@@ -38,21 +38,13 @@
   )
 </script>
 
-<section
-  class="border border-cartographer-border bg-cartographer-panel p-3 shadow-cartographer-panel"
-  aria-label="Map search"
->
-  <h2
-    class="mb-3 border-b border-cartographer-border pb-2 text-sm font-semibold text-cartographer-signal"
-  >
-    Find a map
-  </h2>
+<div role="search" aria-label="Map search">
   <SearchCombobox
     bind:query
     emptyText="No source maps or map sections match."
     label="Name or map section"
     {options}
-    placeholder="e.g. Route29 or MAPSEC..."
+    placeholder="e.g. Route29 or MAPSEC…"
     onSelect={(name) => onSelectMap?.(name, true)}
   />
-</section>
+</div>

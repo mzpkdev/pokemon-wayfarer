@@ -4,6 +4,7 @@
   import { onMount } from "svelte"
 
   import EncounterPanel from "./EncounterPanel.svelte"
+  import RoomBand, { type RoomTab } from "../../shell/RoomBand.svelte"
   import MapDetails from "./MapDetails.svelte"
   import MapSearch from "./MapSearch.svelte"
   import MapViewport from "./MapViewport.svelte"
@@ -126,6 +127,42 @@
       : null,
   )
 
+  /* Floating panels on wide screens: the left window and the inspector cover the map's sides. */
+  const LEFT_WINDOW_PX = 280 + 32
+  const TOOLBAR_PX = 80
+  const inspectorFrame =
+    "min-w-0 m-4 mt-0 lg:pointer-events-none lg:absolute lg:top-4 lg:right-4 lg:bottom-4 lg:m-0 lg:flex lg:w-(--inspector-width) lg:flex-col lg:*:pointer-events-auto"
+
+  let wide = $state(false)
+  let inspectorRem = $derived(activeTab === "map" ? 22 : 30)
+  let obscured = $derived<[number, number, number, number]>(
+    wide ? [16, (inspectorRem + 2) * 16, TOOLBAR_PX, LEFT_WINDOW_PX] : [0, 0, 0, 0],
+  )
+  let views = $derived<RoomTab[]>([
+    {
+      label: "World",
+      current: activeTab === "map",
+      controls: "cartographer-map",
+      onselect: () => (activeTab = "map"),
+    },
+    {
+      label: "Encounters",
+      current: activeTab === "encounters",
+      controls: "cartographer-encounters",
+      onselect: () => (activeTab = "encounters"),
+    },
+  ])
+
+  onMount(() => {
+    const query = window.matchMedia("(min-width: 64rem)")
+    const update = (): void => {
+      wide = query.matches
+    }
+    update()
+    query.addEventListener("change", update)
+    return () => query.removeEventListener("change", update)
+  })
+
   const replaceUrl = (): void => {
     if (!activeBuild || !activeRegion) return
     const next = cartographerUrlWithState(window.location.href, {
@@ -152,6 +189,13 @@
     selectedWarp = null
     selectedObject = null
     if (focus && renderedMapNames.has(map.name)) focusToken += 1
+    queueMicrotask(replaceUrl)
+  }
+
+  const clearMap = (): void => {
+    requestedMap = null
+    selectedWarp = null
+    selectedObject = null
     queueMicrotask(replaceUrl)
   }
 
@@ -205,201 +249,202 @@
   }
 </script>
 
+<RoomBand room="field" tabs={views} tabsLabel="Cartographer views" />
+
 {#if loadState.kind === "loading"}
-  <section
-    class="mx-auto mt-[18vh] max-w-md border border-cartographer-border bg-cartographer-panel p-6"
-  >
-    <p class="m-0 text-sm font-medium text-cartographer-signal">Loading catalog…</p>
-    <div class="mt-4 h-px w-full overflow-hidden bg-cartographer-border">
-      <div class="h-full w-2/5 bg-cartographer-signal"></div>
+  <section class="window mx-auto mt-[18vh] max-w-md p-6" aria-live="polite">
+    <p class="m-0 text-label">Loading catalog…</p>
+    <div class="mt-4 h-3 w-full border-2 border-ink bg-paper">
+      <div class="h-full w-2/5 bg-room"></div>
     </div>
   </section>
 {:else if loadState.kind === "error"}
-  <section
-    class="mx-auto mt-[12vh] max-w-2xl border border-cartographer-diagnostic-border bg-cartographer-diagnostic-panel p-7 shadow-cartographer-error"
-  >
-    <p class="m-0 text-sm font-semibold text-cartographer-rose-400">Catalog unavailable</p>
-    <h1 class="mb-3 mt-3 text-2xl font-semibold">Cartographer unavailable</h1>
-    <p class="text-cartographer-muted">{loadState.message}</p>
+  <section class="window mx-auto mt-[12vh] max-w-2xl p-7" role="alert">
+    <p class="m-0 flex items-center gap-2 text-label">
+      <span class="size-2.5 border-2 border-ink bg-ruby" aria-hidden="true"></span>Catalog
+      unavailable
+    </p>
+    <h2 class="mt-3 mb-3 font-display text-3xl font-semibold">Cartographer unavailable</h2>
+    <p class="text-ink-2">{loadState.message}</p>
     {#if loadState.details.length > 0}
-      <ul>
+      <ul class="font-mono text-sm text-ink-2">
         {#each loadState.details as detail}<li>{detail}</li>{/each}
       </ul>
     {/if}
   </section>
 {:else if !catalog || !activeBuild || !activeRegion}
-  <section
-    class="mx-auto mt-[12vh] max-w-2xl border border-cartographer-border bg-cartographer-panel p-8"
-  >
-    <p>The catalog has no regions.</p>
+  <section class="window mx-auto mt-[12vh] max-w-2xl p-8">
+    <p class="m-0">The catalog has no regions.</p>
   </section>
 {:else}
-  <section class="mx-auto max-w-[1800px] p-[clamp(1rem,2.4vw,2.25rem)]">
-    <header class="mb-5 border-b border-cartographer-border pb-4">
-      <div>
-        <p class="m-0 text-sm font-medium text-cartographer-signal">World maps</p>
-        <h1 class="m-0 mt-1 text-[clamp(1.4rem,2.2vw,2.1rem)] font-semibold tracking-[-0.035em]">
-          {activeBuild.label} · {activeRegion.label}
-        </h1>
-      </div>
-      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <nav class="flex gap-1" aria-label="Cartographer views">
-          <button
-            class="border border-cartographer-border px-3 py-2 text-sm font-medium transition-colors hover:border-cartographer-signal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cartographer-signal"
-            class:border-cartographer-signal={activeTab === "map"}
-            class:bg-cartographer-signal={activeTab === "map"}
-            class:text-cartographer-canvas={activeTab === "map"}
-            aria-controls="cartographer-map"
-            aria-pressed={activeTab === "map"}
-            type="button"
-            onclick={() => (activeTab = "map")}>World</button
+  <!-- The map is the page: a dark canvas under the band, light windows floating over it. -->
+  <div
+    class="relative flex flex-col lg:block lg:h-[calc(100dvh-100px)] lg:overflow-hidden"
+    style:--field-inspector={`${inspectorRem + 2}rem`}
+  >
+    <section
+      class="window z-20 m-4 flex flex-col lg:absolute lg:top-0 lg:left-0 lg:max-h-[calc(100%-2rem)] lg:w-[17.5rem]"
+      aria-labelledby="field-region-title"
+    >
+      <header class="grid gap-3.5 p-3.5 pb-3">
+        <div>
+          <p class="m-0 text-label">World maps</p>
+          <h2
+            id="field-region-title"
+            class="mt-0.5 mb-0 font-display text-2xl leading-tight font-semibold"
           >
-          <button
-            class="border border-cartographer-border px-3 py-2 text-sm font-medium transition-colors hover:border-cartographer-signal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cartographer-signal"
-            class:border-cartographer-signal={activeTab === "encounters"}
-            class:bg-cartographer-signal={activeTab === "encounters"}
-            class:text-cartographer-canvas={activeTab === "encounters"}
-            aria-controls="cartographer-encounters"
-            aria-pressed={activeTab === "encounters"}
-            type="button"
-            onclick={() => (activeTab = "encounters")}>Encounters</button
-          >
-        </nav>
-        <p
-          class="m-0 max-w-md font-cartographer-mono text-[0.68rem] leading-5 tracking-[0.04em] text-cartographer-muted sm:text-right"
-        >
-          {maps.length} source maps · only default-visible surface maps are shown
-        </p>
-      </div>
-      {#if activeTab === "encounters"}
-        <div
-          class="mt-4 flex flex-wrap items-end gap-5 border border-cartographer-border bg-cartographer-panel-raised p-3"
-          aria-label="Encounter scaling controls"
-        >
-          <Slider
-            label="Trainer Rating"
-            minimum={MIN_TRAINER_RATING}
-            maximum={MAX_TRAINER_RATING}
-            value={trainerRating}
-            onValueChange={selectTrainerRating}
-          />
-          {#if activeEncounters && activeEncounters.availableProducts.length > 1}
-            <label class="grid gap-2 text-xs font-medium text-cartographer-muted">
-              Game version
-              <select
-                class="min-w-36 border border-cartographer-border bg-cartographer-field px-2.5 py-2 text-sm text-cartographer-ink focus-visible:border-cartographer-signal focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cartographer-signal"
-                value={activeEncounters.product ?? ""}
-                onchange={(event) => selectProduct(event.currentTarget.value)}
-              >
-                {#each activeEncounters.availableProducts as product (product.id)}
-                  <option value={product.id}>{product.displayName}</option>
-                {/each}
-              </select>
-            </label>
-          {/if}
-          <p class="m-0 text-xs leading-5 text-cartographer-muted">
-            Preview of normal non-randomized ordinary encounters.
-          </p>
+            {activeBuild.label} · {activeRegion.label}
+          </h2>
         </div>
-      {/if}
-    </header>
-    <div class="grid gap-4 xl:grid-cols-[15.5rem_minmax(0,1fr)_20rem]">
-      <aside class="grid content-start gap-3">
+        <MapSearch maps={buildMaps} bind:query={searchQuery} onSelectMap={selectMap} />
+      </header>
+      <!-- Only the lower part scrolls, so the search results are never clipped. -->
+      <div class="grid min-h-0 gap-3.5 overflow-y-auto p-3.5 pt-0 [scrollbar-width:thin]">
         <BuildPicker
           builds={catalog.builds}
           activeBuildId={activeBuild.id}
           onSelectBuild={selectBuild}
         />
         <RegionPicker {regions} activeRegionId={activeRegion.id} onSelectRegion={selectRegion} />
-        <MapSearch maps={buildMaps} bind:query={searchQuery} onSelectMap={selectMap} />
-      </aside>
-      {#if activeTab === "map"}
-        <div id="cartographer-map" class="min-w-0" in:fade={fadeIn}>
-          {#key `${activeBuild.id}-${activeRegion.id}`}
-            <MapViewport
-              {catalog}
-              {maps}
-              selectedMapName={selectedMap?.name}
-              {selectedWarp}
-              {selectedObject}
-              {initialView}
-              focusRequest={focusToken > 0 && selectedMap
-                ? { mapName: selectedMap.name, token: focusToken }
-                : null}
-              {showExits}
-              {showObjects}
-              {showEncounterTrainers}
-              onSelectMap={selectMap}
-              onSelectWarp={(selection) => {
-                selectMap(selection.sourceMapName)
-                selectedWarp = selection
-                selectedObject = null
-                showExits = true
-              }}
-              onSelectObject={(selection) => {
-                selectMap(selection.sourceMapName)
-                selectedObject = selection
-                selectedWarp = null
-                showObjects = true
-              }}
-              onCameraChange={handleCameraChange}
-              onToggleExits={(value) => (showExits = value)}
-              onToggleObjects={(value) => (showObjects = value)}
-              onToggleEncounterTrainers={(value) => (showEncounterTrainers = value)}
+        {#if activeTab === "encounters"}
+          <div
+            class="grid gap-3 border-t-2 border-line pt-3"
+            role="group"
+            aria-label="Encounter scaling controls"
+          >
+            <Slider
+              label="Trainer Rating"
+              minimum={MIN_TRAINER_RATING}
+              maximum={MAX_TRAINER_RATING}
+              value={trainerRating}
+              onValueChange={selectTrainerRating}
             />
-          {/key}
+            {#if activeEncounters && activeEncounters.availableProducts.length > 1}
+              <label class="grid gap-1.5">
+                <span class="text-label">Game version</span>
+                <select
+                  class="w-full border-2 border-ink bg-surface px-2.5 py-1.5 text-sm text-ink"
+                  value={activeEncounters.product ?? ""}
+                  onchange={(event) => selectProduct(event.currentTarget.value)}
+                >
+                  {#each activeEncounters.availableProducts as product (product.id)}
+                    <option value={product.id}>{product.displayName}</option>
+                  {/each}
+                </select>
+              </label>
+            {/if}
+            <p class="m-0 text-xs leading-5 text-ink-3">
+              Preview of normal non-randomized ordinary encounters.
+            </p>
+          </div>
+        {/if}
+        <div class="grid gap-1.5 border-t-2 border-line pt-3">
+          <h3 class="m-0 text-label">Reading the map</h3>
+          <p class="m-0 text-xs leading-5 text-ink-2">
+            {activeTab === "encounters"
+              ? "Blue frames mark maps with source encounter sets. Selected-map tints mark runtime-valid land and water tiles; grouped icons preview each method roster, not exact encounters. Select an icon to inspect its full projected population. Trainer event sprites mark source trainer locations. L, W, R, and F mean land, water, Rock Smash, and fishing."
+              : "Pan, scroll, or pinch to inspect. Select a map for source details. Toggle exits and object kinds when you need them."}
+          </p>
         </div>
-        <div class="min-w-0" in:fade={fadeIn}>
-          <MapDetails
-            maps={buildMaps}
-            {selectedMap}
+        <p class="m-0 border-t-2 border-line pt-2.5 text-xs leading-5 text-ink-3">
+          <span class="font-mono">{maps.length}</span> source maps · only default-visible surface maps
+          are shown
+        </p>
+      </div>
+    </section>
+
+    {#if activeTab === "map"}
+      <div id="cartographer-map" class="min-w-0 lg:absolute lg:inset-0" in:fade={fadeIn}>
+        {#key `${activeBuild.id}-${activeRegion.id}`}
+          <MapViewport
+            {catalog}
+            {maps}
+            selectedMapName={selectedMap?.name}
             {selectedWarp}
             {selectedObject}
-            {renderedMapNames}
-            onSelectWarp={selectWarp}
-            onSelectObject={selectObject}
-            onFocusMap={(name) => selectMap(name, true)}
-          />
-        </div>
-      {:else}
-        <div id="cartographer-encounters" class="min-w-0" in:fade={fadeIn}>
-          {#key `${activeBuild.id}-${activeRegion.id}`}
-            <MapViewport
-              {catalog}
-              {maps}
-              selectedMapName={selectedMap?.name}
-              {initialView}
-              focusRequest={focusToken > 0 && selectedMap
-                ? { mapName: selectedMap.name, token: focusToken }
-                : null}
-              encounterMode
-              {trainerRating}
-              preferredProduct={activeEncounters?.product ?? requestedProduct}
-              {showEncounterTrainers}
-              onSelectMap={selectMap}
-              onSelectObject={(selection) => {
-                selectMap(selection.sourceMapName)
-                selectedObject = selection
-              }}
-              onCameraChange={handleCameraChange}
-              onToggleEncounterTrainers={(value) => (showEncounterTrainers = value)}
-            />
-          {/key}
-        </div>
-        <div class="min-w-0" in:fade={fadeIn}>
-          <EncounterPanel
-            {selectedMap}
-            {selectedObject}
-            encounters={activeEncounters}
-            projection={catalog.wildEncounterProjection}
-            {trainerRating}
-            onSelectTrainer={(trainer) => {
-              if (!selectedMap) return
-              selectedObject = { sourceMapName: selectedMap.name, objectId: trainer.objectId }
+            {initialView}
+            {obscured}
+            focusRequest={focusToken > 0 && selectedMap
+              ? { mapName: selectedMap.name, token: focusToken }
+              : null}
+            {showExits}
+            {showObjects}
+            {showEncounterTrainers}
+            onSelectMap={selectMap}
+            onSelectWarp={(selection) => {
+              selectMap(selection.sourceMapName)
+              selectedWarp = selection
+              selectedObject = null
+              showExits = true
             }}
+            onSelectObject={(selection) => {
+              selectMap(selection.sourceMapName)
+              selectedObject = selection
+              selectedWarp = null
+              showObjects = true
+            }}
+            onCameraChange={handleCameraChange}
+            onToggleExits={(value) => (showExits = value)}
+            onToggleObjects={(value) => (showObjects = value)}
+            onToggleEncounterTrainers={(value) => (showEncounterTrainers = value)}
           />
-        </div>
-      {/if}
-    </div>
-  </section>
+        {/key}
+      </div>
+      <div class={inspectorFrame} style:--inspector-width={`${inspectorRem}rem`} in:fade={fadeIn}>
+        <MapDetails
+          maps={buildMaps}
+          {selectedMap}
+          {selectedWarp}
+          {selectedObject}
+          {renderedMapNames}
+          regionLabel={activeRegion.label}
+          onSelectWarp={selectWarp}
+          onSelectObject={selectObject}
+          onFocusMap={(name) => selectMap(name, true)}
+          onClose={clearMap}
+        />
+      </div>
+    {:else}
+      <div id="cartographer-encounters" class="min-w-0 lg:absolute lg:inset-0" in:fade={fadeIn}>
+        {#key `${activeBuild.id}-${activeRegion.id}`}
+          <MapViewport
+            {catalog}
+            {maps}
+            selectedMapName={selectedMap?.name}
+            {initialView}
+            {obscured}
+            focusRequest={focusToken > 0 && selectedMap
+              ? { mapName: selectedMap.name, token: focusToken }
+              : null}
+            encounterMode
+            {trainerRating}
+            preferredProduct={activeEncounters?.product ?? requestedProduct}
+            {showEncounterTrainers}
+            onSelectMap={selectMap}
+            onSelectObject={(selection) => {
+              selectMap(selection.sourceMapName)
+              selectedObject = selection
+            }}
+            onCameraChange={handleCameraChange}
+            onToggleEncounterTrainers={(value) => (showEncounterTrainers = value)}
+          />
+        {/key}
+      </div>
+      <div class={inspectorFrame} style:--inspector-width={`${inspectorRem}rem`} in:fade={fadeIn}>
+        <EncounterPanel
+          {selectedMap}
+          {selectedObject}
+          encounters={activeEncounters}
+          projection={catalog.wildEncounterProjection}
+          {trainerRating}
+          regionLabel={activeRegion.label}
+          onClose={clearMap}
+          onSelectTrainer={(trainer) => {
+            if (!selectedMap) return
+            selectedObject = { sourceMapName: selectedMap.name, objectId: trainer.objectId }
+          }}
+        />
+      </div>
+    {/if}
+  </div>
 {/if}

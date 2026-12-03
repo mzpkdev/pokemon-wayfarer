@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { MapCatalog } from "./catalog.js"
   import Button from "../../ui/Button.svelte"
+  import { cn } from "../../lib/cn.js"
 
   type Props = {
     regions: MapCatalog["regions"]
@@ -11,24 +12,25 @@
   let { regions, activeRegionId, onSelectRegion }: Props = $props()
 </script>
 
-<nav
-  class="flex flex-wrap items-center gap-1.5 border border-cartographer-border bg-cartographer-panel p-3 shadow-cartographer-panel md:grid md:gap-1.5"
-  aria-label="Regions"
->
-  <div
-    class="mb-2 flex w-full items-center justify-between border-b border-cartographer-border pb-2 md:mb-3"
-  >
-    <h2 class="m-0 text-sm font-semibold text-cartographer-signal">Regions</h2>
-    <span class="text-xs text-cartographer-muted">{regions.length}</span>
+<nav class="grid gap-1.5" aria-label="Regions">
+  <h3 class="m-0 flex items-baseline justify-between text-label">
+    Regions<span class="font-mono text-xs text-ink-3 normal-case">{regions.length}</span>
+  </h3>
+  <div class="grid gap-1">
+    {#each regions as region}
+      {@const active = region.id === activeRegionId}
+      <Button
+        class={cn(
+          "flex min-w-0 items-baseline justify-between gap-2 px-2.5 py-1 text-left text-sm",
+          !active && "border-line",
+        )}
+        variant={active ? "selected" : "subtle"}
+        aria-pressed={active}
+        onclick={() => onSelectRegion?.(region.id)}
+      >
+        <span class="truncate">{region.label}</span>
+        <small class="shrink-0 font-mono text-[11px] font-normal">{region.mapCount} maps</small>
+      </Button>
+    {/each}
   </div>
-  {#each regions as region}
-    <Button
-      class="flex w-auto items-center justify-between gap-2 px-2.5 py-2 text-left text-sm md:w-full"
-      variant={region.id === activeRegionId ? "selected" : "subtle"}
-      onclick={() => onSelectRegion?.(region.id)}
-    >
-      <span>{region.label}</span>
-      <small class="text-xs opacity-75">{region.mapCount} maps</small>
-    </Button>
-  {/each}
 </nav>

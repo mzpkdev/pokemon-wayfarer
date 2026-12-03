@@ -47,34 +47,42 @@
   }: Props = $props()
 </script>
 
-<div
-  class="flex flex-wrap items-center gap-x-4 gap-y-2 bg-cartographer-field px-4 py-3 text-sm text-cartographer-muted"
->
-  <span class="text-xs">{surfaceMapCount} surfaces · {componentCount} groups</span>
-  {#if encounterMode}
-    <span class="font-cartographer-mono text-xs text-cartographer-signal-soft"
-      >{encounterMapCount} encounter maps</span
+<div class="window max-w-[52rem] px-3 py-2.5" role="group" aria-label="Map layers">
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <span class="font-mono text-xs text-ink-3"
+      >{surfaceMapCount} surfaces · {componentCount} groups</span
     >
-    <Checkbox checked={showEncounterTrainers} onCheckedChange={onToggleEncounterTrainers}
-      >Trainer events</Checkbox
-    >
-  {:else}
-    {#if topologyDiagnosticCount > 0}
-      <Checkbox checked={showTopologyConflicts} onCheckedChange={onToggleTopologyConflicts}
-        >Topology diagnostics ({topologyDiagnosticCount})</Checkbox
+    {#if encounterMode}
+      <span class="font-mono text-xs text-ink-2">{encounterMapCount} encounter maps</span>
+      <Checkbox checked={showEncounterTrainers} onCheckedChange={onToggleEncounterTrainers}
+        >Trainer events</Checkbox
       >
+    {:else}
+      {#if topologyDiagnosticCount > 0}
+        <Checkbox checked={showTopologyConflicts} onCheckedChange={onToggleTopologyConflicts}
+          >Topology diagnostics ({topologyDiagnosticCount})</Checkbox
+        >
+      {/if}
+      {#if atlasOverlapCount > 0}
+        <Checkbox checked={showAtlasOverlaps} onCheckedChange={onToggleAtlasOverlaps}
+          >Overlaps ({atlasOverlapCount})</Checkbox
+        >
+      {/if}
+      <Checkbox checked={showExits} onCheckedChange={onToggleExits}>Exits</Checkbox>
+      <Checkbox checked={showObjects} onCheckedChange={onToggleObjects}>Objects</Checkbox>
     {/if}
-    {#if atlasOverlapCount > 0}
-      <Checkbox checked={showAtlasOverlaps} onCheckedChange={onToggleAtlasOverlaps}
-        >Overlaps ({atlasOverlapCount})</Checkbox
+    <div class="ml-auto flex items-center gap-1.5" aria-label="Map controls">
+      <Button
+        class="min-w-8 px-2 py-0.5 font-mono"
+        aria-label="Zoom out"
+        onclick={() => onZoomOut?.()}>−</Button
       >
-    {/if}
-    <Checkbox checked={showExits} onCheckedChange={onToggleExits}>Exits</Checkbox>
-    <Checkbox checked={showObjects} onCheckedChange={onToggleObjects}>Objects</Checkbox>
-  {/if}
-  <div class="ml-0 flex gap-1.5 sm:ml-auto" aria-label="Map controls">
-    <Button class="px-2 py-1 text-xs" onclick={() => onZoomOut?.()}>−</Button>
-    <Button class="px-2 py-1 text-xs" onclick={() => onZoomIn?.()}>+</Button>
-    <Button class="text-xs" onclick={() => onFit?.()}>Fit view</Button>
+      <Button
+        class="min-w-8 px-2 py-0.5 font-mono"
+        aria-label="Zoom in"
+        onclick={() => onZoomIn?.()}>+</Button
+      >
+      <Button class="px-2.5 py-0.5 text-sm" onclick={() => onFit?.()}>Fit view</Button>
+    </div>
   </div>
 </div>

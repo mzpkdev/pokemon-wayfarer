@@ -9,21 +9,14 @@
   let { kinds, onToggle }: Props = $props()
 </script>
 
-<section
-  class="border-t border-cartographer-border bg-cartographer-panel-raised px-4 py-3"
-  aria-label="Object filters"
->
+<section class="window max-w-[52rem] px-3 py-2.5" aria-label="Object filters">
   <div class="flex items-baseline justify-between gap-4">
-    <p
-      class="m-0 font-cartographer-mono text-[0.68rem] font-bold tracking-[0.12em] text-cartographer-muted"
-    >
-      Object filters
-    </p>
-    <span class="font-cartographer-mono text-[0.68rem] text-cartographer-muted">
+    <h2 class="m-0 text-label">Object filters</h2>
+    <span class="font-mono text-xs text-ink-3">
       {kinds.filter((kind) => kind.visible).length}/{kinds.length} kinds
     </span>
   </div>
-  <div class="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 xl:grid-cols-5">
+  <div class="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 xl:grid-cols-4">
     {#each kinds as kind (kind.label)}
       <Checkbox
         checked={kind.visible}

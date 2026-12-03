@@ -26,27 +26,25 @@
   open={trainers.some((trainer) => isSelected(trainer))}
 >
   {#if trainers.length === 0}
-    <p class="m-0 p-4 text-sm text-cartographer-muted">
-      No trainer events are recorded for this map.
-    </p>
+    <p class="m-0 p-4 text-sm text-ink-2">No trainer events are recorded for this map.</p>
   {:else}
-    <p class="m-0 px-4 pt-3 text-sm leading-5 text-cartographer-muted">
+    <p class="m-0 px-4 pt-3 text-sm leading-5 text-ink-2">
       Placed trainer events from this map’s source data.
     </p>
-    <ul class="m-0 grid min-w-0 list-none gap-1.5 p-4">
+    <ul class="m-0 grid min-w-0 list-none gap-1.5 p-3">
       {#each trainers as trainer (trainer.objectId)}
         <li class="min-w-0">
           <Button
             class={cn(
-              "flex min-w-0 w-full items-center gap-3 border-cartographer-border px-3 py-2 text-left hover:border-cartographer-signal hover:bg-cartographer-signal/10 focus-visible:outline-cartographer-signal",
-              isSelected(trainer) && "border-cartographer-signal bg-cartographer-signal/10",
+              "flex w-full min-w-0 items-center gap-3 px-2.5 py-1.5 text-left shadow-none",
+              isSelected(trainer) ? "border-ink bg-room-soft" : "border-line",
             )}
             aria-pressed={isSelected(trainer)}
             onclick={() => onSelectTrainer?.(trainer)}
           >
             {#if trainer.sprite}
               <span
-                class="flex size-9 shrink-0 items-end justify-center border border-cartographer-border bg-cartographer-panel-raised"
+                class="flex size-9 shrink-0 items-end justify-center border-2 border-ink bg-paper"
               >
                 <img
                   src={mapImageUrl(trainer.sprite.path)}
@@ -58,16 +56,14 @@
               </span>
             {/if}
             <span class="min-w-0 flex-1">
-              <span class="block break-words text-sm font-medium">
+              <span class="block break-words text-sm font-semibold">
                 {trainer.kind.action ?? "Trainer event"}
               </span>
-              <span
-                class="mt-0.5 block break-all font-cartographer-mono text-[0.68rem] text-cartographer-muted"
-              >
+              <span class="mt-0.5 block break-all font-mono text-[0.68rem] font-normal text-ink-3">
                 ({trainer.xMetatiles}, {trainer.yMetatiles}) · {trainer.graphicsId}
               </span>
             </span>
-            <span class="shrink-0 font-cartographer-mono text-[0.68rem] text-cartographer-muted">
+            <span class="shrink-0 text-[0.68rem] font-normal text-ink-3">
               {isSelected(trainer) ? "Selected" : trainer.sprite ? "Sprite" : "Marker"}
             </span>
           </Button>

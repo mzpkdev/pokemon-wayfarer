@@ -19,7 +19,7 @@
    * Flip a room to false in the same change that restyles its module.
    */
   const legacy: Record<RoomId, boolean> = {
-    field: true,
+    field: false,
     workbench: true,
     library: true,
     lab: true,
