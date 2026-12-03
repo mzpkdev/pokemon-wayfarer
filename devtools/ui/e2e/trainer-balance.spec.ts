@@ -15,6 +15,21 @@ const setGrowth = async (
   await page.getByRole("button", { name: "Apply growth", exact: true }).click()
 }
 
+/**
+ * Opens a sub-page through its tab: Trainers (the default), Checkpoints (the selected trainer
+ * across world progress), Gym ladder or League (the invitation simulator).
+ */
+const openSection = async (
+  page: Page,
+  name: "Trainers" | "Checkpoints" | "Gym ladder" | "League",
+) => {
+  const tab = page
+    .getByRole("navigation", { name: "Lab sections" })
+    .getByRole("link", { name, exact: true })
+  await tab.click()
+  await expect(tab).toHaveAttribute("aria-current", "page")
+}
+
 test("grows each trainer with world progress and round-trips an exported experiment", async ({
   page,
 }) => {
@@ -66,6 +81,8 @@ test("grows each trainer with world progress and round-trips an exported experim
   await expect(page.getByTestId("ace-2")).toHaveCount(0)
   await expect(order.nth(1)).toContainText("Onix→ Steelix at Lv 35Ace")
   await expect(order.nth(1)).toContainText("Lv. 18")
+  await openSection(page, "Checkpoints")
+  await expect(page.getByTestId("selected-tr")).toHaveText("25")
   // The growth table shows each roster slot's stage and moves at the world progress checkpoints:
   // TR 25, 44, 63, 81 and 100 (team level 18, 30, 41, 51 and 63; team size 2, 4, 5, 6 and 6).
   await expect(page.getByTestId("growth-slot-1")).toHaveText(
@@ -89,6 +106,7 @@ test("grows each trainer with world progress and round-trips an exported experim
   await expect(page.getByTestId("growth-ai-tier")).toHaveText(
     /^AI tier\s*None\s*Aware\s*Aware\s*Smart\s*Smart$/,
   )
+  await openSection(page, "Trainers")
   await expect(page.getByTestId("slot-line-2")).toHaveText("Geodude → Graveler Lv 25 → Golem Lv 38")
   await expect(page.getByTestId("stage-warning-1")).toHaveCount(0)
 
@@ -125,9 +143,11 @@ test("grows each trainer with world progress and round-trips an exported experim
   await expect(page.getByTestId("selected-level")).toHaveText("Lv. 41")
   await expect(page.getByTestId("team-size")).toHaveText("5")
   await expect(page.getByTestId("gap-brock")).toHaveText("-9")
+  await openSection(page, "Checkpoints")
   await expect(page.getByTestId("growth-table").locator("tbody tr").first()).toHaveText(
     /TR\s*25\s*44\s*63\s*81\s*100/,
   )
+  await openSection(page, "Trainers")
   await expect(order).toHaveCount(5)
   await expect(order.nth(3)).toContainText("Onix")
   await expect(order.nth(3)).toContainText("Lv. 35")
@@ -202,7 +222,9 @@ test("sets the player TR directly, with badges as presets, and reads old badge p
   // Steady Brock (25 → 100) at world progress 97: 60.625% rounds to 61%, and 75 × 61% = 45.75.
   await expect(page.getByTestId("selected-tr")).toHaveText("71")
   await expect(page.getByTestId("tr-brock")).toHaveText("71")
+  await openSection(page, "Gym ladder")
   await expect(page.getByTestId("ladder-brock")).toContainText("below -26")
+  await openSection(page, "League")
   await expect(page.getByTestId("event-lineup").locator(":scope > li")).toHaveCount(5)
   // The slider runs 0–200; the field takes any larger TR, which is past 24 badges.
   await page.getByLabel("Player TR slider", { exact: true }).fill("170")
@@ -211,6 +233,7 @@ test("sets the player TR directly, with badges as presets, and reads old badge p
   await input.fill("300")
   await expect(page.getByTestId("player-tr")).toHaveText("300")
   await expect(page.getByTestId("level-cap")).toHaveText("Lv. 100")
+  await openSection(page, "Trainers")
   await expect(page.getByTestId("selected-tr")).toHaveText("100")
   await expect(page.getByTestId("badge-match")).toHaveText("beyond 24 badges")
   await page.reload()
@@ -236,6 +259,7 @@ test("shows the selected trainer's milestones and a team level chart", async ({ 
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.goto("/#trainer-balance")
+  await openSection(page, "Checkpoints")
   const timeline = page.getByTestId("milestones").locator(":scope > li")
   await expect(timeline.first()).toHaveText(
     /^0\s*Onix, Geodude \(team level above the level cap\)$/,
@@ -313,6 +337,7 @@ test("grows Blue with the Rival scaler and shows each trainer's TR at the checkp
   // Umbreon is a final stage, so there is no final-stage warning.
   await expect(page.getByTestId("stage-warning-1")).toHaveCount(0)
   await expect(page.getByLabel("Lead", { exact: true })).toHaveCount(0)
+  await openSection(page, "Checkpoints")
   await expect(page.getByTestId("growth-table").locator("tbody tr").first()).toHaveText(
     /TR\s*0\s*49\s*90\s*129\s*170/,
   )
@@ -323,6 +348,7 @@ test("grows Blue with the Rival scaler and shows each trainer's TR at the checkp
   await page.getByLabel("Rival growth anchor 5 value", { exact: true }).fill("80")
   await page.getByRole("button", { name: "Apply scalers", exact: true }).click()
   await expect(page.getByTestId("selected-tr")).toHaveText("136")
+  await openSection(page, "Trainers")
   await setGrowth(page, { start: "10", archetype: "steady", peak: "180" })
   await expect(page.getByTestId("growth-blue")).toHaveText("10 → 180")
   // A Steady at world progress 120: 10 + 75% of 170 = 137.5, halves round up.
@@ -331,6 +357,7 @@ test("grows Blue with the Rival scaler and shows each trainer's TR at the checkp
 
 test("ranks the Gym Leaders against the player TR in the Gym ladder", async ({ page }) => {
   await page.goto("/#trainer-balance")
+  await openSection(page, "Gym ladder")
   const ladder = page.getByTestId("gym-ladder").locator(":scope > li")
   await expect(ladder).toHaveCount(24)
   await expect(page.getByTestId("ladder-tate-liza")).toContainText("Tate & Liza · double battle")
@@ -364,6 +391,7 @@ test("ranks every eligible trainer by league score and fields the top five, stro
   // Every catalog trainer but the Tate & Liza duo is league-eligible.
   const eligible = 37
   await page.getByRole("button", { name: "Set 8 badges", exact: true }).click()
+  await openSection(page, "League")
   // 8 badges (all Kanto by default) qualify the player: Indigo calls first, on day 7, with no
   // earlier event to fatigue anyone.
   await expect(page.getByTestId("event").locator("h3").first()).toContainText(
@@ -485,32 +513,41 @@ test("ranks every eligible trainer by league score and fields the top five, stro
   await page.getByRole("button", { name: "Show invitation 1", exact: true }).click()
 
   // Norman as a traveller pays only 10 away from Hoenn: floor(95 × 90 / 100) = 85.
+  await openSection(page, "Trainers")
   await page.getByRole("button", { name: /^Norman/ }).click()
   await expect(page.getByLabel("Home region", { exact: true })).toHaveValue("Hoenn")
   await expect(page.getByLabel("Traveller", { exact: true })).not.toBeChecked()
   await page.getByLabel("Traveller", { exact: true }).check()
+  await openSection(page, "League")
   await expect(entrant("norman").nth(5)).toHaveText("traveller")
   await expect(entrant("norman").nth(9)).toHaveText("90")
   await expect(entrant("norman").nth(10)).toHaveText("85")
   // At home in Johto he scores his full 95, but ties go to catalog order: Lt. Surge, Giovanni,
   // Agatha and Jasmine (also 95) rank ahead, so he is eighth and stays out of the lineup.
+  await openSection(page, "Trainers")
   await page.getByLabel("Home region", { exact: true }).selectOption("Johto")
+  await openSection(page, "League")
   await expect(entrant("norman").nth(6)).toHaveText("at home")
   await expect(entrant("norman").nth(10)).toHaveText("95")
   await expect(entrant("norman").first()).toHaveText("8")
   await expect(page.getByTestId("event-lineup")).not.toContainText("Norman")
   // The trainer editor carries the aloof trait: Lance is aloof; unticked, he joins Indigo and
   // fights last there.
+  await openSection(page, "Trainers")
   await page.getByRole("button", { name: /^Lance/ }).click()
   await expect(page.getByTestId("doubles-split")).toHaveCount(0)
   await expect(page.getByLabel("Aloof", { exact: true })).toBeChecked()
   await page.getByLabel("Aloof", { exact: true }).uncheck()
+  await openSection(page, "League")
   await expect(page.getByTestId("event-aloof-lance")).toHaveCount(0)
   await expect(page.getByTestId("event-match-5")).toContainText("Lance")
   await expect(entrant("lance").first()).toHaveText("1")
+  await openSection(page, "Trainers")
   await page.getByLabel("Aloof", { exact: true }).check()
+  await openSection(page, "League")
   await expect(page.getByTestId("event-aloof-lance")).toContainText("skips")
   // Tate & Liza fight a double battle, so even far ahead they are never ranked.
+  await openSection(page, "Trainers")
   await page.getByRole("button", { name: /^Tate & Liza/ }).click()
   await expect(page.getByTestId("double-battle")).toHaveText("Double battle")
   await expect(page.getByTestId("double-battle-note")).toContainText("not in the league pool")
@@ -522,6 +559,7 @@ test("ranks every eligible trainer by league score and fields the top five, stro
   await expect(page.getByTestId("partner-2")).toHaveText("Liza")
   await setGrowth(page, { archetype: "veteran", peak: "300" })
   await expect(page.getByTestId("tr-tate-liza")).toHaveText("300")
+  await openSection(page, "League")
   await expect(page.getByTestId("event-entrants")).not.toContainText("Tate")
 })
 
@@ -529,6 +567,7 @@ test("simulates league invitations: the gate, who calls, answers, fatigue and ch
   page,
 }) => {
   await page.goto("/#trainer-balance")
+  await openSection(page, "League")
   const tr = page.getByLabel("Player TR", { exact: true })
   const setBadges = async (region: string, value: string) => {
     await page.getByLabel(`${region} badges`, { exact: true }).fill(value)
@@ -906,6 +945,7 @@ test("marks ace slots and fights them last, with slot 1 locked and at most three
     /^#4\s*KabutopsAce/,
     /^#1\s*SteelixAce/,
   ])
+  await openSection(page, "Checkpoints")
   await expect(page.getByTestId("growth-slot-4")).toHaveText(/^Slot 4\s*Ace/)
   await expect(page.getByTestId("growth-slot-6")).not.toContainText("Ace")
 })
@@ -1250,9 +1290,11 @@ test("resolves each member's moves from the move pool, lists dormant entries and
   await expect(page.getByTestId("pool-learning-3")).toHaveText(
     "Any learner from Lv 20 (level-up: Steelix at Lv 52)",
   )
+  await openSection(page, "Checkpoints")
   await expect(page.getByTestId("milestone-6")).toContainText("Sandstorm wakes (Onix)")
   // Graveler learns Earthquake through its earlier form Geodude (Lv 34).
   await expect(page.getByTestId("milestone-60")).toContainText("Earthquake wakes (Graveler)")
+  await openSection(page, "Trainers")
 
   // A from level lets a TM learner take an entry, and holds an entry back until it.
   await page.getByLabel("Pool entry 6 from level", { exact: true }).fill("16")
@@ -1410,7 +1452,12 @@ test("keeps controls and teams usable at a narrow viewport", async ({ page }) =>
   await expect(page.getByTestId("world-progress")).toHaveText("10")
   await expect(page.getByTestId("battle-order")).toBeVisible()
   await expect(page.getByTestId("growth-editor")).toBeVisible()
+  await openSection(page, "Checkpoints")
+  await expect(page.getByTestId("growth-table")).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await openSection(page, "Gym ladder")
   await expect(page.getByTestId("gym-ladder")).toBeVisible()
+  await openSection(page, "League")
   await expect(page.getByTestId("not-qualified")).toBeVisible()
   await page.getByRole("button", { name: "Set 8 badges", exact: true }).click()
   await expect(page.getByLabel("Hoenn badges", { exact: true })).toBeVisible()
@@ -1418,4 +1465,41 @@ test("keeps controls and teams usable at a narrow viewport", async ({ page }) =>
   await expect(page.getByTestId("event-lineup")).toBeVisible()
   await expect(page.getByTestId("event-entrants")).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test("routes sub-pages and the selected trainer through the hash", async ({ page }) => {
+  const tab = (name: string) =>
+    page.getByRole("navigation", { name: "Lab sections" }).getByRole("link", { name, exact: true })
+  // The bare module hash opens Trainers, and the hash takes the selected trainer.
+  await page.goto("/#trainer-balance")
+  await expect(tab("Trainers")).toHaveAttribute("aria-current", "page")
+  await expect(page.getByTestId("battle-order")).toBeVisible()
+  await expect(page).toHaveURL(/#trainer-balance\/trainers\?trainer=brock$/)
+  await page.getByRole("button", { name: "Misty Kanto · Gym Leader", exact: true }).click()
+  await expect(page).toHaveURL(/#trainer-balance\/trainers\?trainer=misty$/)
+  // Tabs keep the selection, and each sub-page shows only its own section.
+  await openSection(page, "Checkpoints")
+  await expect(page).toHaveURL(/#trainer-balance\/checkpoints\?trainer=misty$/)
+  await expect(page.getByRole("heading", { name: "Misty", exact: true })).toBeVisible()
+  await expect(page.getByTestId("growth-table")).toBeVisible()
+  await expect(page.getByTestId("battle-order")).toHaveCount(0)
+  await openSection(page, "Gym ladder")
+  await expect(page.getByTestId("gym-ladder")).toBeVisible()
+  await expect(page.getByTestId("growth-table")).toHaveCount(0)
+  await page.goBack()
+  await expect(tab("Checkpoints")).toHaveAttribute("aria-current", "page")
+  // A link from another room opens a sub-page on a trainer.
+  await page.goto("/#trainer-balance/league?trainer=lance")
+  await expect(tab("League")).toHaveAttribute("aria-current", "page")
+  await expect(page.getByTestId("not-qualified")).toBeVisible()
+  await openSection(page, "Trainers")
+  await expect(page.getByTestId("selected-tr")).toHaveText("200")
+  // The shell's trainer links name no section, and an unknown trainer or section is ignored.
+  await page.goto("/#trainer-balance?trainer=winona")
+  await expect(tab("Trainers")).toHaveAttribute("aria-current", "page")
+  await expect(page.getByRole("heading", { name: "Winona", exact: true })).toBeVisible()
+  await page.goto("/#trainer-balance/nowhere?trainer=nobody")
+  await expect(tab("Trainers")).toHaveAttribute("aria-current", "page")
+  await expect(page.getByRole("heading", { name: "Winona", exact: true })).toBeVisible()
+  await expect(page).toHaveURL(/#trainer-balance\/trainers\?trainer=winona$/)
 })
