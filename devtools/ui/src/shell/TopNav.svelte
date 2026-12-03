@@ -1,9 +1,14 @@
 <script lang="ts">
+  import JumpPalette from "./JumpPalette.svelte"
   import { rooms, type RoomId } from "./rooms.js"
 
   type Props = { active: RoomId }
 
   let { active }: Props = $props()
+
+  let palette = $state<ReturnType<typeof JumpPalette> | null>(null)
+
+  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)
 
   const isTyping = (target: EventTarget | null): boolean => {
     if (!(target instanceof HTMLElement)) return false
@@ -70,4 +75,27 @@
       </a>
     {/each}
   </nav>
+  <button
+    class="ml-auto inline-flex h-8 min-w-60 cursor-pointer items-center gap-2.5 self-center border border-[#3a3a3a] bg-[#1e1e1e] pr-1.5 pl-2.5 text-[13px] text-[#aaa59b] hover:border-[#5a5a5a] hover:text-white"
+    type="button"
+    aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
+    onclick={() => palette?.open()}
+  >
+    <svg
+      class="size-3.5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="square"
+      aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg
+    >
+    Jump to anything…
+    <kbd
+      class="ml-auto border border-[#3a3a3a] px-1.5 py-px font-mono text-[10px] text-[#cfcac0]"
+      aria-hidden="true">{isMac ? "⌘K" : "Ctrl K"}</kbd
+    >
+  </button>
 </header>
+
+<JumpPalette bind:this={palette} />
