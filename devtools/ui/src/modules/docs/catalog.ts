@@ -197,6 +197,10 @@ export const groupTabLabel = (group: string): string => {
       return "PRDs"
     case "specs":
       return "Specs"
+    case "roadmap/prds":
+      return "Roadmap PRDs"
+    case "roadmap/specs":
+      return "Roadmap specs"
     default:
       return groupLabel(group)
   }
@@ -239,7 +243,11 @@ export type ShelfSection = {
  */
 export const shelfSections = (documents: ProductDocument[]): ShelfSection[] => {
   const folderOf = (document: ProductDocument): string =>
-    document.path.split("/").slice(1, -1).join("/")
+    document.path
+      .slice(document.group.length + 1)
+      .split("/")
+      .slice(0, -1)
+      .join("/")
   const grouped = Map.groupBy(documents, folderOf)
   return [...grouped.entries()]
     .sort(([left], [right]) => (left === "" ? -1 : right === "" ? 1 : left.localeCompare(right)))

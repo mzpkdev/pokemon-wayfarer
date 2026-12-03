@@ -14,7 +14,7 @@ test("shows product docs from the current checkout", async ({ page }) => {
   await expect(page.getByRole("table").first()).toBeVisible()
 
   const sections = page.getByRole("navigation", { name: "Library sections" })
-  await expect(sections.getByRole("link", { name: "Specs" })).toHaveAttribute(
+  await expect(sections.getByRole("link", { name: "Specs", exact: true })).toHaveAttribute(
     "aria-current",
     "page",
   )
@@ -30,16 +30,19 @@ test("band tabs switch the shelf between product folders", async ({ page }) => {
 
   const shelf = page.getByRole("complementary", { name: "Product documents" })
   const sections = page.getByRole("navigation", { name: "Library sections" })
-  await expect(sections.getByRole("link", { name: "PRDs" })).toHaveAttribute("aria-current", "page")
+  await expect(sections.getByRole("link", { name: "PRDs", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  )
   await expect(shelf.getByRole("link", { name: "Leagues", exact: true })).toHaveAttribute(
     "aria-current",
     "page",
   )
   await expect(page.getByText("Implemented: partial", { exact: true })).toBeVisible()
 
-  await sections.getByRole("link", { name: "Specs" }).click()
+  await sections.getByRole("link", { name: "Specs", exact: true }).click()
   await expect(page).toHaveURL(/#docs\/specs$/)
-  await expect(sections.getByRole("link", { name: "Specs" })).toHaveAttribute(
+  await expect(sections.getByRole("link", { name: "Specs", exact: true })).toHaveAttribute(
     "aria-current",
     "page",
   )
@@ -57,8 +60,8 @@ test("the shelf filter narrows the current folder", async ({ page }) => {
   const filter = shelf.getByRole("searchbox", { name: "Filter documents" })
   await expect(filter).toHaveAttribute("placeholder", /^Filter \d+ PRDs$/)
 
-  await filter.fill("league scaling")
-  await expect(shelf.getByRole("link")).toHaveText(["League scaling"])
+  await filter.fill("interregional circuit")
+  await expect(shelf.getByRole("link")).toHaveText(["Wayfarer interregional League circuit"])
 
   await filter.fill("no such document")
   await expect(shelf.getByRole("link")).toHaveCount(0)

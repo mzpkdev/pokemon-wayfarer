@@ -85,17 +85,23 @@ describe("Docs URLs", () => {
 
 describe("Library shelf", () => {
   const documents = buildDocumentCatalog({
-    "/repo/.product/research/audit.md": "# Traversal audit",
-    "/repo/.product/research/native-hm-windows/revisions/nearby-access/route.md": "# Route",
-    "/repo/.product/research/native-hm-windows/summary.md": "# Summary",
+    "/repo/.product/roadmap/specs/audit.md": "# Traversal audit",
+    "/repo/.product/roadmap/specs/native-hm-windows/revisions/nearby-access/route.md": "# Route",
+    "/repo/.product/roadmap/specs/native-hm-windows/summary.md": "# Summary",
+    "/repo/.product/roadmap/prds/plan.md": "# Plan",
     "/repo/.product/specs/leagues.md": "# Leagues",
     "/repo/.product/prds/leagues.md": "# Leagues PRD",
   })
   const groups = groupDocuments(documents)
-  const research = groups.find((group) => group.id === "research")!.documents
+  const research = groups.find((group) => group.id === "roadmap/specs")!.documents
 
   it("names the band tabs after the folders", () => {
-    expect(groups.map((group) => groupTabLabel(group.id))).toEqual(["PRDs", "Specs", "Research"])
+    expect(groups.map((group) => groupTabLabel(group.id))).toEqual([
+      "PRDs",
+      "Specs",
+      "Roadmap PRDs",
+      "Roadmap specs",
+    ])
   })
 
   it("splits a folder by sub-folder, its own documents first", () => {
@@ -105,11 +111,11 @@ describe("Library shelf", () => {
         paths: documents.map((document) => document.path),
       })),
     ).toEqual([
-      { label: null, paths: ["research/audit.md"] },
-      { label: "Native hm windows", paths: ["research/native-hm-windows/summary.md"] },
+      { label: null, paths: ["roadmap/specs/audit.md"] },
+      { label: "Native hm windows", paths: ["roadmap/specs/native-hm-windows/summary.md"] },
       {
         label: "Native hm windows / Revisions / Nearby access",
-        paths: ["research/native-hm-windows/revisions/nearby-access/route.md"],
+        paths: ["roadmap/specs/native-hm-windows/revisions/nearby-access/route.md"],
       },
     ])
   })
@@ -127,8 +133,8 @@ describe("Library shelf", () => {
 
   it("opens a document, a folder's first document, or the first PRD", () => {
     expect(selectDocument("specs/leagues.md", groups)?.title).toBe("Leagues")
-    expect(selectDocument("research", groups)?.title).toBe("Route")
-    expect(selectDocument("research/", groups)?.title).toBe("Route")
+    expect(selectDocument("roadmap/specs", groups)?.title).toBe("Route")
+    expect(selectDocument("roadmap/specs/", groups)?.title).toBe("Route")
     expect(selectDocument(null, groups)?.path).toBe("prds/leagues.md")
     expect(selectDocument("prds/missing.md", groups)?.path).toBe("prds/leagues.md")
   })
