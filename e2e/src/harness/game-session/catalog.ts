@@ -1000,6 +1000,8 @@ export const storyFlags = {
   badge8: 0x887,
   badge9: 0x888,
   badge16: 0x88f,
+  hideCafeJasmine: 0x089,
+  hideDojoJasmine: 0x0cb,
   seviiLostelleStarted: 0xc00b,
   seviiBikersCleared: 0xc00c,
   seviiLostelleFound: 0xc00d,

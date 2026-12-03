@@ -1,5 +1,19 @@
 OlivineCity_Cafe_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, OlivineCity_Cafe_hns_OnTransition
 	.byte 0
+
+OlivineCity_Cafe_hns_OnTransition:
+	call OlivineCity_Cafe_EventScript_ShowJasmineCameo
+	end
+
+@ Jasmine tours Kanto after the player has Jasmine's badge and has reached Vermilion City,
+@ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
+OlivineCity_Cafe_EventScript_ShowJasmineCameo::
+	goto_if_unset FLAG_VISITED_VERMILION_CITY, Common_EventScript_NopReturn
+	goto_if_unset FLAG_BADGE06_GET, Common_EventScript_NopReturn
+	goto_if_unset FLAG_HIDE_DOJO_JASMINE, Common_EventScript_NopReturn
+	clearflag FLAG_HIDE_CAFE_JASMINE
+	return
 
 OlivineCity_Cafe_EventScript_Jasmine::
 	lock

@@ -1,5 +1,19 @@
 BellchimeTrail_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, BellchimeTrail_hns_OnTransition
 	.byte 0
+
+BellchimeTrail_hns_OnTransition:
+	call BellchimeTrail_EventScript_ShowMortyCameo
+	end
+
+@ Morty tours Kanto after the player has Morty's badge and has reached Vermilion City,
+@ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
+BellchimeTrail_EventScript_ShowMortyCameo::
+	goto_if_unset FLAG_VISITED_VERMILION_CITY, Common_EventScript_NopReturn
+	goto_if_unset FLAG_BADGE04_GET, Common_EventScript_NopReturn
+	goto_if_unset FLAG_HIDE_DOJO_MORTY, Common_EventScript_NopReturn
+	clearflag FLAG_HIDE_BELLCHIME_MORTY
+	return
 
 
 BellchimeTrail_EventScript_Morty::

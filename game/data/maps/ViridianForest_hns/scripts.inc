@@ -3,10 +3,20 @@ ViridianForest_hns_MapScripts::
 	.byte 0
 
 ViridianForest_hns_OnTransition::
+	call ViridianForest_EventScript_ShowBugsyCameo
 	goto_if_ge VAR_VIRIDIAN_FOREST_PICHU, 1, ViridianForest_hns_NoOp
 	specialvar VAR_RESULT, CheckCelebi
 	goto_if_eq VAR_RESULT, TRUE, ViridianForest_EventScript_SetPichu
 	end
+
+@ Bugsy tours Kanto after the player has Bugsy's badge and has reached Vermilion City,
+@ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
+ViridianForest_EventScript_ShowBugsyCameo::
+	goto_if_unset FLAG_VISITED_VERMILION_CITY, Common_EventScript_NopReturn
+	goto_if_unset FLAG_BADGE02_GET, Common_EventScript_NopReturn
+	goto_if_unset FLAG_HIDE_DOJO_BUGSY, Common_EventScript_NopReturn
+	clearflag FLAG_HIDE_VIRIDIAN_BUGSY
+	return
 
 ViridianForest_hns_NoOp::
 	end

@@ -3,12 +3,22 @@ LakeOfRage_hns_MapScripts::
 	.byte 0
 
 LakeOfRage_OnTransition::
+	call LakeOfRage_EventScript_ShowPryceCameo
 	setflag FLAG_VISITED_LAKE_OF_RAGE
 	call_if_lt VAR_MAHOGANY_TOWN_STATE, 2, LakeOfRage_EventScript_HideLois
 	goto_if_lt VAR_MAHOGANY_TOWN_STATE, 14, LakeOfRage_EventScript_SetHighTide
 	special UpdateShoalTideFlag
 	goto_if_set FLAG_SYS_LAKE_OF_RAGE_TIDE, LakeOfRage_EventScript_SetHighTide
 	goto LakeOfRage_EventScript_SetLowTide
+
+@ Pryce tours Kanto after the player has Pryce's badge and has reached Vermilion City,
+@ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
+LakeOfRage_EventScript_ShowPryceCameo::
+	goto_if_unset FLAG_VISITED_VERMILION_CITY, Common_EventScript_NopReturn
+	goto_if_unset FLAG_BADGE07_GET, Common_EventScript_NopReturn
+	goto_if_unset FLAG_HIDE_DOJO_PRYCE, Common_EventScript_NopReturn
+	clearflag FLAG_HIDE_LAKE_PRYCE
+	return
 
 LakeOfRage_EventScript_SetLowTide::
 	setweather WEATHER_NONE
