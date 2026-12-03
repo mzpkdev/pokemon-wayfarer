@@ -142,6 +142,11 @@ class MtEmberRubyPathTests(unittest.TestCase):
         for number in ("1", "2"):
             script = re.search(rf"(?ms)^WayfarerSevii_EventScript_RubyGuard{number}::\n(.*?)^\tend", self.script).group(1)
             self.assertIn("call WayfarerSevii_RubyLead_DismissGuards", script)
+            # The win itself dismisses them: a single battle without a continue script ends the field script.
+            self.assertRegex(script, rf"trainerbattle_single [^\n]*RubyGuard{number}Defeat, WayfarerSevii_RubyLead_GuardDefeated\n")
+        after_battle = re.search(r"(?ms)^WayfarerSevii_RubyLead_GuardDefeated:\n(.*?)^\tend", self.script)
+        self.assertIsNotNone(after_battle)
+        self.assertIn("call WayfarerSevii_RubyLead_DismissGuards", after_battle.group(1))
 
     def test_entrance_never_waits_on_story_state(self):
         onload = re.search(r"(?ms)^WayfarerSevii_MtEmberExterior_OnLoad::\n(.*?)^\tend", self.script).group(1)

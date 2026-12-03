@@ -20680,6 +20680,7 @@
         "WayfarerSevii_RubyLead_EndDismissGuards",
         "WayfarerSevii_RubyLead_EndEnsurePassword",
         "WayfarerSevii_RubyLead_EnsurePassword",
+        "WayfarerSevii_RubyLead_GuardDefeated",
         "WayfarerSevii_RubyLead_NotStarted",
         "WayfarerSevii_RubyLead_NotStartedAll",
         "WayfarerSevii_RubyLead_PasswordKnown",
