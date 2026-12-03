@@ -186,7 +186,7 @@
 
 <svelte:window onscroll={handleScroll} />
 
-<RoomBand room="library" {tabs} />
+<RoomBand room="library" titleTag="p" {tabs} />
 
 <div
   bind:this={shellRoot}

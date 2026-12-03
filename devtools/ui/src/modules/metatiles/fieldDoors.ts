@@ -1,5 +1,5 @@
 import { DEFAULT_FIELD_BUILD, fieldMapHref } from "../../shell/links.js"
-import { catalogUrl } from "../cartographer/urls.js"
+import { loadFieldCatalogJson } from "../../shell/fieldCatalog.js"
 
 /** Which Field build can open each map, by map name. Maps Field doesn't draw are absent. */
 export type FieldMapIndex = ReadonlyMap<string, string>
@@ -26,12 +26,11 @@ export const fieldMapIndexFromCatalog = (value: unknown): FieldMapIndex => {
   return index
 }
 
+/** Shares one catalog read with the rest of the app; `signal` only stops this caller waiting. */
 export const loadFieldMapIndex = async (signal?: AbortSignal): Promise<FieldMapIndex> => {
-  const response = await fetch(catalogUrl(), { signal })
-  if (!response.ok) {
-    throw new Error(`Could not load Field's map catalog (${response.status}).`)
-  }
-  return fieldMapIndexFromCatalog(await response.json())
+  const catalog = await loadFieldCatalogJson()
+  signal?.throwIfAborted()
+  return fieldMapIndexFromCatalog(catalog)
 }
 
 /** A door into Field for `mapName`, or null when Field doesn't draw that map. */

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { tick } from "svelte"
 
-  import { loadCatalog } from "../modules/cartographer/catalog.js"
   import { productDocuments } from "../modules/docs/documents.js"
   import trainerCatalog from "../modules/trainer-balance/catalog.json"
+  import { fieldMapSummaries, loadFieldCatalogJson } from "./fieldCatalog.js"
   import { searchEntries, type JumpEntry } from "./jump.js"
   import { DEFAULT_FIELD_BUILD, fieldMapHref, labTrainerHref, libraryDocHref } from "./links.js"
   import { roomById, rooms } from "./rooms.js"
@@ -41,9 +41,9 @@
   const loadMaps = (): void => {
     if (mapsState !== "idle") return
     mapsState = "loading"
-    loadCatalog()
+    loadFieldCatalogJson()
       .then((catalog) => {
-        mapEntries = catalog.maps.map((map) => ({
+        mapEntries = fieldMapSummaries(catalog).map((map) => ({
           room: "field" as const,
           label: map.name,
           detail: [map.id, map.mapSection, map.region].filter(Boolean).join(" · "),
