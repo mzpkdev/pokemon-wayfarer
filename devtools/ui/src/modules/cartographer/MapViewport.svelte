@@ -1219,28 +1219,21 @@
 {/if}
 
 <style>
-  /* The map's own dark ground: OpenLayers draws on it with the cartographer palette. */
+  /* The map's dark ground: OpenLayers draws on it with the cartographer palette. */
   .map-field {
-    background-color: var(--color-cartographer-field);
+    /* Field's Emerald ground: a near-black green with a faint 32px survey grid. */
+    background-color: #0d1512;
     background-image:
       linear-gradient(
-        color-mix(in srgb, var(--color-cartographer-ink) 3%, transparent) 1px,
+        color-mix(in srgb, var(--color-emerald) 8%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         90deg,
-        color-mix(in srgb, var(--color-cartographer-ink) 3%, transparent) 1px,
+        color-mix(in srgb, var(--color-emerald) 8%, transparent) 1px,
         transparent 1px
-      ),
-      radial-gradient(
-        circle at center,
-        var(--color-cartographer-slate-700) 0,
-        var(--color-cartographer-field) 75%
       );
-    background-size:
-      32px 32px,
-      32px 32px,
-      auto;
+    background-size: 32px 32px;
   }
 
   .map-field :global(.ol-viewport) {
