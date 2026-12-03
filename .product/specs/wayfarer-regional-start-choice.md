@@ -284,7 +284,7 @@ Dispatch Route 101's rescue on saved origin and local rescue state:
   settings and records the Hoenn choice and successful receipt.
 - A Hoenn-origin player resuming after that grant uses the already granted
   partner. Resuming must not permit another grant or a changed choice.
-- A Johto-origin visitor never plays the rescue; Birch thanks them in his lab with no gift.
+- A Johto-origin visitor never plays the rescue; Birch thanks them in his lab with no gift. His later Norman gift is defined by [Regional starter gifts](regional-starter-gifts.md).
 
 `ChooseStarter`/`CB2_GiveStarter` and their callbacks are Wayfarer-aware. The C
 callback writes `VAR_STARTER_MON` for HNS starters, outside the Hoenn script alias
@@ -313,7 +313,7 @@ local choice occurs.
 
 ### Johto opening and Hoenn-origin visitors
 
-A Hoenn-origin visitor to Johto meets an ordinary Elm: no errand, no starter or gift, and no lab-state reset. Mr. Pokémon gives no Mystery Egg, no Silver scene exists for a visitor, and Jessica's trade and the starter preview use the visitor's own origin starter (see [Johto independent story beats](johto-independent-story-beats.md)).
+A Hoenn-origin visitor to Johto meets an ordinary Elm: no errand, no starter choice, and no lab-state reset. Elm's regional starter gift for a hatched Pokémon is defined by [Regional starter gifts](regional-starter-gifts.md). Mr. Pokémon gives no Mystery Egg, no Silver scene exists for a visitor, and Jessica's trade and the starter preview use the visitor's own origin starter (see [Johto independent story beats](johto-independent-story-beats.md)).
 
 Johto-origin players keep the existing Mom, Elm, first starter, Mr. Pokémon,
 Silver, police, and related local scenes. Native starter acquisition

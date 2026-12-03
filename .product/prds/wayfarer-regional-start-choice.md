@@ -4,7 +4,7 @@ Specification: [Wayfarer regional start choice](../specs/wayfarer-regional-start
 
 Implemented: Yes
 
-Not built yet: see [roadmap](../roadmap/prds/regional-starter-gifts.md), which revises the starter gifts.
+Starters from the other lands come from each land's own gifter: see [Regional starter gifts](regional-starter-gifts.md). Steven's Silph Co. gift and Birch's Johto starter for a completed Hoenn Pokédex no longer exist.
 
 ## Intent
 
@@ -110,9 +110,9 @@ starter slot still determines the region's rival branch.
 
 ### Visiting another starting region
 
-A Johto or Kanto starter visiting Hoenn skips the truck, household setup, and Route 101 rescue. Birch thanks them in his lab, with no Hoenn starter and no gift.
+A Johto or Kanto starter visiting Hoenn skips the truck, household setup, and Route 101 rescue. Birch thanks them in his lab, with no Hoenn starter and no gift; his Hoenn starter gift comes later, after Norman, as in [Regional starter gifts](regional-starter-gifts.md).
 
-A Hoenn or Kanto starter visiting Johto meets an ordinary Elm: no errand, no Johto starter choice or gift, and no Silver story (see the [Johto story design](johto-independent-story-beats.md#who-plays-which-story)). Visiting New Bark's house never resets Elm's quest or turns its resident into
+A Hoenn or Kanto starter visiting Johto meets an ordinary Elm: no errand, no Johto starter choice, and no Silver story (see the [Johto story design](johto-independent-story-beats.md#who-plays-which-story)). Elm gives them a Johto starter once they show him a hatched Pokémon ([Regional starter gifts](regional-starter-gifts.md)). Visiting New Bark's house never resets Elm's quest or turns its resident into
 the Hoenn player's mother.
 
 Visiting Pallet does not run the Kanto-origin bedroom, Mom, Oak interception,

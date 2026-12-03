@@ -258,7 +258,7 @@ so there is something to rate.
   not yet thanked (`VAR_BIRCH_LAB_STATE` below 5) apart, for the talk and for his
   place.
 - His rating and his place follow that test, and a Hoenn League win also puts
-  him in his lab, so the National Dex and Johto starter scenes have him even for
+  him in his lab, so the National Dex scene has him even for
   a visitor he has not yet thanked. Petalburg Gym and Wally play no part in the
   test.
 - Once his opening is over he roams as in Emerald (lab, Route 101, Route 103 by
@@ -271,9 +271,12 @@ so there is something to rate.
   it still talks as if the player knows him and the rival.
 - A Hoenn-origin player can ask for the rating right after the Pokédex, in the
   same visit.
-- Birch's Treecko, Torchic, and Mudkip stay for a Hoenn-origin player. His
-  Johto starters for a completed Hoenn Pokédex are a late reward for every
-  origin and are not part of the opening.
+- Birch's Treecko, Torchic, and Mudkip stay the opening starters for a
+  Hoenn-origin player. Every other origin is offered the same three after
+  Norman, at Birch's Pokédex talk (see [Regional starter gifts](regional-starter-gifts.md)).
+  A completed Hoenn Pokédex earns no Johto starter: the lab's
+  `VAR_DEX_UPGRADE_JOHTO_STARTER_STATE` runs only its National Dex upgrade
+  states, 1 to 3.
 
 ### Brendan and May
 

@@ -665,7 +665,7 @@ These are not prizes and are never moved or replaced.
 - **Johto:** Coin Case (GoldenrodCity_UndergroundTunnel_hns local id 8); GS Ball (RuinsOfAlph_B1F_hns local id 15); HM Waterfall (IcePath_1F_hns local id 2); Azure Flute (MtSilver_2F_hns local id 18).
 - **Alola:** UlaUla_Cave_2_hns local id 1 has no script or flag and is left alone.
 - **Sinjoh:** the Growlithe Poke Ball in SinjohRuins_House1_hns local id 7 (a script-driven Pokemon gift).
-- **Hoenn:** starter Poke Balls in Birch's lab and the Brendan/May houses; the Beldum Poke Ball in MossdeepCity_StevensHouse; Electrode and Voltorb battle balls in AquaHideout_B1F and NewMauville_Inside; Storage Key (AbandonedShip_CaptainsOffice); Scanner and the Room keys on AbandonedShip_HiddenFloorRooms; Sacred Ash on NavelRock_Top; the Mirage Tower and Desert Underpass fossils; Steven's Dive HM and the Devon, Wally and Scope quest gifts.
+- **Hoenn:** starter Poke Balls in the Brendan/May houses; the Beldum Poke Ball in MossdeepCity_StevensHouse; Electrode and Voltorb battle balls in AquaHideout_B1F and NewMauville_Inside; Storage Key (AbandonedShip_CaptainsOffice); Scanner and the Room keys on AbandonedShip_HiddenFloorRooms; Sacred Ash on NavelRock_Top; the Mirage Tower and Desert Underpass fossils; Steven's Dive HM and the Devon, Wally and Scope quest gifts.
 
 ### Demoted to dynamic
 

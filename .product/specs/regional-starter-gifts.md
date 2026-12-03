@@ -1,11 +1,11 @@
 # Regional starter gifts
 
 PRD: [Regional starter gifts](../prds/regional-starter-gifts.md)
-Implemented: No
+Implemented: Yes
 
 ## Scope
 
-This specification makes the whole PRD precise for the Wayfarer build: the
+This specification defines the Wayfarer build: the
 seven gifters, what earns each gift, who may receive it, the shared offer and
 give flow, the saved state, and the two removals (Steven's Silph Co. gift and
 Birch's Hoenn-list Johto starter). Birch's visitor flow assumes a visitor never
@@ -29,16 +29,16 @@ gifter's existing quest steps and rewards.
 
 | Gifter | Where they offer | Trio (slot 0, 1, 2) | Earned when | Not offered to |
 | --- | --- | --- | --- | --- |
-| Oak | Pallet lab, `PalletTown_Lab_hns` | Bulbasaur, Charmander, Squirtle | The player has a first win against Blue | Pallet origin |
-| Elm | New Bark lab, `NewBarkTown_Lab_hns` | Chikorita, Cyndaquil, Totodile | The player shows Elm a hatched Pokémon | New Bark origin |
-| Birch | Wherever Birch stands: his lab, Route 101, or Route 103 | Treecko, Torchic, Mudkip | Norman is beaten (`FLAG_DEFEATED_PETALBURG_GYM`) | Littleroot origin |
+| Oak | Pallet lab, `PalletTown_Lab_hns`, once he has welcomed the visitor | Bulbasaur, Charmander, Squirtle | The player has a first win against Blue | Pallet origin |
+| Elm | New Bark lab, `NewBarkTown_Lab_hns` | Chikorita, Cyndaquil, Totodile | The player shows Elm a hatched Pokémon (never saved) | New Bark origin |
+| Birch | Wherever Birch rates the Pokédex: his lab, Route 101, or Route 103 | Treecko, Torchic, Mudkip | Norman is beaten (`FLAG_DEFEATED_PETALBURG_GYM`) and Birch's lab state has reached 5 | Littleroot origin |
 | Cozmo | Fallarbor, `FallarborTown_CozmosHouse` | Snivy, Tepig, Oshawott | The Meteorite is returned (`FLAG_RECEIVED_TM_RETURN`) | No one |
 | Baoba | Safari Zone Gate, `SafariZoneGate_SafariZoneEntrance_hns` | Chespin, Fennekin, Froakie | His challenge is finished (`VAR_BAOBA_QUEST_STATE >= 5`) | No one |
 | Samson Oak | His villa, `Melemele_PlayerHouse_hns` | Rowlet, Litten, Popplio | Melemele Isle's survey is reported (`FLAG_CAUGHT_ALL_MELEMELE`) | No one |
 | Celio | One Island Pokémon Center | Grookey, Scorbunny, Sobble | The Network Machine is repaired (`FLAG_WAYFARER_SEVII_CELIO_REPAIR_COMPLETE`) | No one |
 
-The flags in Birch's and Cozmo's rows are the Hoenn bank's copies, as Hoenn map
-scripts assemble them. Nothing here adds a badge, league, Hall of Fame, or
+The flags in Birch's and Cozmo's rows are the Hoenn bank's copies, read through
+`HOENN_FLAG_ID` as Hoenn map scripts assemble them. Nothing here adds a badge, league, Hall of Fame, or
 Trainer Rating condition.
 
 A player who is not offered a gift never hears about it: the gifter's other
@@ -48,55 +48,54 @@ Pallet player ends with the opening trio plus six gifts, as does every origin.
 ### Earning conditions
 
 **Oak: beat Blue.** Earned when the notable-trainer first-win bit for
-`NOTABLE_TRAINER_BLUE` is set (`NotableFriendship_CountFirstWin`,
-`game/src/notable_friendship.c:98`). Every Wayfarer battle against Blue
+`NOTABLE_TRAINER_BLUE` is set (`NotableFriendship_CountFirstWin`
+in `game/src/notable_friendship.c`). Every Wayfarer battle against Blue
 counts through it: the Pallet lab rival (`TRAINER_WAYFARER_KANTO_BLUE_*`),
 Indigo and its league events (`TRAINER_WAYFARER_INDIGO_BLUE`), and the Saffron
 Dojo rematch (`TRAINER_BLUE_DOJO_HNS`), all aliased to Blue in
-`game/src/data/notable_trainers/catalog.h`. A loss never counts. Add a public
-read, `NotableFriendship_HasFirstWin(characterId)`, and a script special that
-takes the character id in `VAR_0x8004` and returns the bit in `VAR_RESULT`. Do
-not use the friendship score: quest points also raise it.
+`game/src/data/notable_trainers/catalog.h`. A loss never counts. A public
+read, `NotableFriendship_HasFirstWin(characterId)`, exposes the bit to C. The
+friendship score is not used: quest points also raise it. Oak offers the gift in
+the Pallet lab only once he has welcomed the visitor (`VAR_PALLETTOWN_LABSTATE`
+is not 0): at the welcome talk, after it, and at later talks.
 
-**Elm: hatch an Egg and show him.** At a talk, Elm asks to see a Pokémon that
-hatched from an Egg. The player picks one with `special ChoosePartyMon`. It is
+**Elm: hatch an Egg and show him.** At a visitor talk, after his owed Master Ball
+and S.S. Ticket handling, Elm asks to see a Pokémon that hatched from an Egg
+(`NewBarkTown_Lab_EventScript_TryElmStarterGift`), until the gift is taken. The player picks one with `special ChoosePartyMon`. It is
 earned, and offered at once, when the picked Pokémon is not an Egg and its met
-level is 0, which `AddHatchedMonToParty` (`game/src/egg_hatch.c:391`) writes
-for every hatch. A new special, `IsPartyMonHatched`, reads party slot
+level is 0, which `AddHatchedMonToParty` (`game/src/egg_hatch.c`) writes
+for every hatch. The special `IsPartyMonHatched` reads party slot
 `VAR_0x8004`. Any hatched Pokémon counts, including a Togepi from the Mystery
-Egg. Picking another Pokémon gets a short "that one wasn't hatched from an
-Egg" line, and cancelling ends the talk; both can be repeated. Elm asks only
-while the gift is not taken, and showing is not saved: a player who declines
-the choice is asked to show a hatched Pokémon again next time. Elm's ask comes
-after his owed Master Ball and S.S. Ticket handoffs.
+Egg. Picking another Pokémon gets "That one wasn't hatched from an EGG.", and cancelling ends the talk; both can be repeated. Showing is not saved: a player who declines
+the choice is asked to show a hatched Pokémon again next time.
 
 **Birch: beat Norman.** Earned by `FLAG_DEFEATED_PETALBURG_GYM`, and offered
 only once Birch's own opening for this player is over (`VAR_BIRCH_LAB_STATE`
-is 5: the Pokédex handover for a Hoenn-origin player, the lab thanks for a
-visitor). The offer goes at the top of `ProfBirch_EventScript_RatePokedexOrRegister`
-(`game/data/scripts/prof_birch.inc:54`). That script is Birch's talk on Route
-101 and Route 103 (`Route101/map.json:93`, `Route103/map.json:170`), and his
-lab talk reaches it after the visitor thanks and the National upgrade. A
-player can therefore claim the gift wherever Birch is that day, before the
-Pokédex rating.
+has reached 5, the Pokédex handover for a Hoenn-origin player and the lab
+thanks for a visitor). The offer goes at the top of
+`ProfBirch_EventScript_RatePokedexOrRegister` in `game/data/scripts/prof_birch.inc`,
+Birch's Pokédex-rating talk in his lab and on Routes 101 and 103, so a player
+can claim the gift wherever Birch is that day, before the rating. A visitor's
+first lab thanks goes straight to the rating and does not offer; later talks
+do.
 
 **Cozmo: return the Meteorite.** Earned by `FLAG_RECEIVED_TM_RETURN`, which his
 existing thanks sets after TM Return. The offer follows the TM handoff in the
-same talk, and on later talks it replaces his "gave Meteorite" line until taken.
+same talk; on later talks, until taken, the offer replaces his usual "really
+going to help my research" line.
 His offer line explains the Unova Pokémon in his own words, as specimens from a
 far-off region he corresponds with.
 
 **Baoba: finish the Safari challenge.** Earned at `VAR_BAOBA_QUEST_STATE >= 5`.
 The offer follows his stage-4 thanks in the same talk, then sits at the top of
-`..._BaobaDone`, so later talks offer it before the "thriving" line. His is the
+his completed-challenge talk, so later talks offer it before the "thriving" line. His is the
 only Baoba challenge; the Gold Teeth Baoba in Fuchsia
-(`game/data/scripts/wayfarer_fuchsia_safari.inc`) is not a gifter.
+(`wayfarer_fuchsia_safari.inc`) is not a gifter.
 
 **Samson Oak: survey Melemele.** Earned by `FLAG_CAUGHT_ALL_MELEMELE`, which
 his villa dialogue sets when the player reports Melemele Isle's Alolan Rattata,
 Raticate, Meowth and Persian as caught
-(`Alola_Melemele_SamsonOakVilla_Dialogue`, `Melemele_PlayerHouse_hns/scripts.inc`;
-the report branches that set the flag end in `release`). The offer follows the
+(`Alola_Melemele_SamsonOakVilla_Dialogue` in `Melemele_PlayerHouse_hns/scripts.inc`). The offer follows the
 Melemele report in the same talk, before his "keep exploring" or all-isles
 lines. On later talks it goes first in his dialogue, before the Tapu and survey
 branches. The Melemele totem appears only after all four isles are surveyed
@@ -106,21 +105,26 @@ branches. The Melemele totem appears only after all four isles are surveyed
 `FLAG_WAYFARER_SEVII_CELIO_REPAIR_COMPLETE`
 (`game/data/scripts/wayfarer_sevii/story/celio_network.inc`). Both completion
 paths set the flag, show the repair-finished line, then go to the offer.
-`WayfarerSevii_Celio_RepairComplete` offers it on later talks until taken. The
+`WayfarerSevii_Celio_RepairComplete` offers it on later talks until taken,
+before his "running smoothly" line. The
 gift is a deliberate exception to that file's rule that Sevii story scripts
 never touch the PC or Pokédex: a gift Pokémon may go to the PC and is
 registered like any received Pokémon.
 
 ### The offer
 
-Every gifter uses one shared script, `StarterGift_EventScript_Offer`, with the
-gifter's id in `VAR_0x8004`:
+Every gifter uses one shared script file, `game/data/scripts/starter_gifts.inc`,
+with the gifter's id in `VAR_0x8004`. `StarterGift_EventScript_TryOffer` offers
+only when the gift is earned and not taken, then returns so the gifter's normal
+talk continues; `StarterGift_EventScript_Offer` runs the offer unconditionally
+(Elm uses it after his own check). The offer:
 
 1. The gifter's own offer line, naming the deed ("You beat my grandson!", "The
    SAFARI ZONE is thriving!").
-2. A three-way choice of the trio's species names, plus "Not now".
+2. A choice of the trio's three species names, plus "Not now"
+   (`StarterGift_BufferTrio`, `StarterGift_BufferLine`).
 3. For the picked species: its picture (`showmonpic`) and cry, and a yes/no
-   confirmation. No returns to the choice.
+   confirmation. There is no return to the choice.
 4. The give (below), then the gifter's short farewell line.
 
 "Not now", B, or a "no" at the confirmation ends the offer with a short "come
@@ -128,8 +132,11 @@ back any time" line. Nothing is saved, and the next talk offers it again.
 
 ### The give
 
-A special, `StarterGift_Give`, takes the gifter id and slot. It resolves the
-species and gives it at level 5 with no held item.
+A special, `StarterGift_Give`, takes the gifter id in `VAR_0x8004` and the slot
+in `VAR_0x8005`. It resolves the species and gives it at level 5 with no held
+item. `StarterGift_GetStatus` returns none (never offered to this origin, or
+taken), unearned, or offered; `StarterGift_GetSpecies` returns the picked
+species.
 
 - **Party, then PC.** It goes to the party when there is room, else to the PC,
   through `Common_EventScript_GiftMon`, with the fanfare, the nickname prompt,
@@ -144,13 +151,16 @@ species and gives it at level 5 with no held item.
   (`RANDOMIZE_STARTER_AND_GIFT_MON`, reason
   `RANDOMIZER_REASON_STARTER_AND_GIFT_MON`) at every point in the game. Plain
   `givemon` after the first Pokémon uses the fixed-encounter option instead
-  (`ScriptGiveMon`, `game/src/script_pokemon_util.c:655`), so the special
-  resolves the species itself and gives it without a second roll. The one-type
-  challenge does not apply: it belongs to the opening starter.
+  (`ScriptGiveMon` in `game/src/script_pokemon_util.c`), so the special
+  resolves the species itself and gives it without a second roll. Each of the
+  three is rerolled once, seeded by the save's randomizer seed and the species,
+  so the menu, the picture and the gift agree and a repeat talk shows the same
+  Pokémon. The one-type challenge neither replaces nor refuses a gift: it
+  belongs to the opening starter.
 
-The trio table, the taken-flag lookup, and the earned and offered checks live in
-one C file, `game/src/wayfarer_starter_gifts.c`, so every gifter shares one
-definition. Constant data stays in ROM tables.
+One shared table in `game/src/wayfarer_starter_gifts.c` holds each gifter's trio,
+taken flag, offer line and farewell line, with the earned and not-offered
+checks beside it (constants in `game/include/constants/starter_gifts.h`).
 
 ### Saved state
 
@@ -159,29 +169,29 @@ Pokémon and declining an offer are not saved.
 
 | Gifter | Bank for the taken bit |
 | --- | --- |
-| Oak, Elm, Baoba, Samson Oak | The shared Kanto–Johto coast bank (`WAYFARER_COAST_FLAG_ID`), which has free slots |
-| Birch, Cozmo | The Hoenn bank, at an Emerald-unused source id, as `FLAG_MET_HOENN_RIVAL_AS_VISITOR` is |
-| Celio | The Sevii bank |
+| Oak, Elm, Baoba, Samson Oak | The shared Kanto–Johto coast bank (`WAYFARER_COAST_FLAG_ID`), slots 158 to 161 (`FLAG_WAYFARER_STARTER_GIFT_*_TAKEN`) |
+| Birch, Cozmo | The Hoenn bank, at Emerald-unused source flags 0x23 and 0x24 (`WAYFARER_HOENN_BIRCH_STARTER_GIFT_SOURCE_FLAG`, `WAYFARER_HOENN_COZMO_STARTER_GIFT_SOURCE_FLAG`), as `FLAG_MET_HOENN_RIVAL_AS_VISITOR` is |
+| Celio | The Sevii bank, slot 206 (`FLAG_WAYFARER_SEVII_STARTER_GIFT_TAKEN`) |
 
-Each bit must be readable from its gifter's map scripts. The checks for "not
+A source-boundary test reserves the Hoenn source flags. The checks for "not
 offered to" read the origin, never a gift bit. Prerelease saves need no
 migration.
 
 ### Removals
 
-**Steven's Silph Co. gift.** Remove `LOCALID_SILPHCO_STEVEN` from
-`SaffronCity_SilphCo_hns/map.json` and `SaffronCity_SilphCo_EventScript_Steven`
-with its movements and text. `FLAG_GOT_HOENN_STARTER` is left unused.
-`tools/mapjson/tests/test_silph_liberation.py` asserts the gift exists and is
-rewritten to assert that Steven and the gift are gone.
+**Steven's Silph Co. gift.** `LOCALID_SILPHCO_STEVEN` is gone from
+`SaffronCity_SilphCo_hns/map.json`, along with
+`SaffronCity_SilphCo_EventScript_Steven`, its movements and text.
+`FLAG_GOT_HOENN_STARTER` is left unused. Steven is still introduced elsewhere,
+such as Vermilion and the Fuchsia Safari entrance, and the Lati choice in
+Vermilion is unchanged. `tools/mapjson/tests/test_silph_liberation.py` asserts
+that Steven and the gift are gone.
 
 **Birch's Hoenn-list Johto starter.** In `LittlerootTown_ProfessorBirchsLab`,
-remove the Johto-starter states of `VAR_DEX_UPGRADE_JOHTO_STARTER_STATE` (4, 5,
-and 6): the readiness check (`HasAllHoennMons`), the table layouts, the
-Chikorita, Cyndaquil, and Totodile ball objects and scripts, and the "can have
-any one of these rare Pokémon" branches. States 1 to 3, the National upgrade,
-stay. Completing the Hoenn list keeps Birch's Pokédex rating and earns nothing
-else. The ball objects' hide flags may be left unused.
+the Johto-starter states of `VAR_DEX_UPGRADE_JOHTO_STARTER_STATE` (4, 5, and 6)
+are removed: the table layout, the three balls, and the offer and rival lines
+for those states. States 1 to 3, the National Dex upgrade, are unchanged. Completing the Hoenn list keeps Birch's Pokédex rating and earns nothing
+else. The balls' hide flags are left unused.
 
 ### Interactions
 
@@ -195,22 +205,16 @@ else. The ball objects' hide flags may be left unused.
 - **Gifters' quests.** Each existing quest keeps its steps and other rewards.
   A gift offer never blocks or replaces them.
 
-### Documents to update with the implementation
-
-- The PRD's `Implemented` marker, once built.
-- [Home Pokédex lists](../../prds/home-pokedex-lists.md#completion-and-rewards):
-  the Hoenn list earns no Birch Johto starter.
-- [Johto, Hoenn, and Kanto starting regions](../../prds/wayfarer-regional-start-choice.md):
-  point its starter-gift lines at this design.
-
 ## Validation
 
-- **Mechanics tests** (`make check`): each trio resolves to its three
-  species; with the randomizer option on, a gift is rerolled under the
-  starter-and-gift reason and only once; the taken bit is set only after a
-  successful give; `IsPartyMonHatched` is true for met level 0 and false for a
-  wild catch and an Egg; `NotableFriendship_HasFirstWin` follows the bit.
-- **E2E**, one journey per gifter, starting from state set by the harness:
+- **Mechanics tests** (`make check`, `game/test/wayfarer_starter_gifts.c`):
+  each trio resolves to its three species; with the randomizer option on, a
+  gift is rerolled under the starter-and-gift reason and only once; the taken
+  bit is set only after a successful give; `IsPartyMonHatched` is true for met
+  level 0 and false for a wild catch and an Egg; `NotableFriendship_HasFirstWin`
+  follows the bit.
+- **Source boundary:** a test reserves the Hoenn source flags.
+- **E2E** journeys cover the gifters, starting from state set by the harness:
   - Earned: the offer plays, the pick arrives at level 5, and a second talk
     offers nothing.
   - Not earned: the gifter's talk is unchanged.
@@ -221,13 +225,14 @@ else. The ball objects' hide flags may be left unused.
   - Elm: showing a wild-caught Pokémon earns nothing.
   - Birch: the offer plays at his Route 103 placement.
 - **Removals:** the Silph Co. lobby has no Steven; Birch with a complete Hoenn
-  list rates the Pokédex and offers no Johto starter; the existing Birch,
-  Pallet, New Bark, and Silph journeys still pass.
+  list rates the Pokédex and offers no Johto starter (the Silph Co. check is
+  `tools/mapjson/tests/test_silph_liberation.py`); the existing Birch, Pallet,
+  New Bark, and Silph journeys still pass.
 
 ## References
 
 - [Regional starter gifts PRD](../prds/regional-starter-gifts.md)
-- [Hoenn independent story beats](../../specs/hoenn-independent-story-beats.md)
-- [Johto independent story beats](../../specs/johto-independent-story-beats.md)
-- [Sevii independent story beats](../../specs/sevii-independent-story-beats.md)
+- [Hoenn independent story beats](hoenn-independent-story-beats.md)
+- [Johto independent story beats](johto-independent-story-beats.md)
+- [Sevii independent story beats](sevii-independent-story-beats.md)
 - [Notable trainers](notable-trainers.md), for the first-win bit
