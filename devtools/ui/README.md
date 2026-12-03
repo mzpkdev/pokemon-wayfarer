@@ -48,7 +48,9 @@ Each module lives under `src/modules/` and draws its room's band with
 panel), `Door` (a link into another room), and Ark UI wrappers such as the search
 combobox and checkbox. Compose these to keep the visual and accessibility contracts
 consistent. Styles use the light tokens (`ink`, `paper`, `surface`, `room`, …); the
-older `cartographer-*` tokens remain only for modules not yet moved over.
+`cartographer-*` variables are Field's map palette, which OpenLayers reads at runtime.
+⌘K / Ctrl+K opens a palette that jumps to any tool, map, document, or trainer; doors and
+the palette build their links with `src/shell/links.ts`.
 
 The root `pnpm run e2e` command generates both catalogs before running the
 browser test.

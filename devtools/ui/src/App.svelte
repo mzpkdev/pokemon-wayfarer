@@ -7,23 +7,10 @@
   import Docs from "./modules/docs/Docs.svelte"
   import Metatiles from "./modules/metatiles/Metatiles.svelte"
   import TrainerBalance from "./modules/trainer-balance/TrainerBalance.svelte"
-  import RoomBand from "./shell/RoomBand.svelte"
   import TopNav from "./shell/TopNav.svelte"
   import { roomById, roomFromHash, type RoomId } from "./shell/rooms.js"
 
   const fadeIn = { delay: 75, duration: 125, easing: cubicOut }
-
-  /*
-   * Rooms whose module has not been restyled yet. The shell draws their band
-   * and keeps their old dark look; a restyled module draws its own RoomBand.
-   * Flip a room to false in the same change that restyles its module.
-   */
-  const legacy: Record<RoomId, boolean> = {
-    field: false,
-    workbench: false,
-    library: false,
-    lab: false,
-  }
 
   let activeRoom = $state<RoomId>("field")
 
@@ -56,10 +43,7 @@
 
 {#key activeRoom}
   <div in:fade={fadeIn}>
-    {#if legacy[activeRoom]}
-      <RoomBand room={activeRoom} />
-    {/if}
-    <main class={legacy[activeRoom] ? "legacy-dark" : undefined}>
+    <main>
       {#if activeRoom === "field"}
         <Cartographer />
       {:else if activeRoom === "workbench"}

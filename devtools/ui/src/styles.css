@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  /* Raw palette. Tailwind exposes these as bg/text/border-cartographer-*. */
+  /* Field's map palette. OpenLayers reads these at runtime (modules/cartographer/palette.ts),
+     so they stay CSS variables; the app's chrome uses the room tokens below. */
   --color-cartographer-slate-950: #111315;
   --color-cartographer-slate-900: #14171a;
   --color-cartographer-slate-850: #191c20;
@@ -58,17 +59,8 @@
   --color-cartographer-object-variable: var(--color-cartographer-blue-500);
   --color-cartographer-object-expression: var(--color-cartographer-sand-500);
   --color-cartographer-object-unresolved: var(--color-cartographer-rose-500);
-  --font-cartographer-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
-  --shadow-cartographer-panel: 0 1.5rem 4rem
-    color-mix(in srgb, var(--color-cartographer-shadow) 60%, transparent);
-  --shadow-cartographer-float: 0 1.5rem 3rem
-    color-mix(in srgb, var(--color-cartographer-shadow) 80%, transparent);
-  --shadow-cartographer-error: 0 0 0 1px
-    color-mix(in srgb, var(--color-cartographer-diagnostic-border) 20%, transparent);
 
-  /* ── Rooms redesign ───────────────────────────────────────────────
-     Light-first tokens shared by every tool. The cartographer-* tokens above
-     stay until each tool has moved off them (see legacy rooms in App.svelte). */
+  /* Light-first tokens shared by every room. */
   --color-ink: #141414;
   --color-ink-2: #3f3f3f; /* 10:1 on paper */
   --color-ink-3: #5f5d58; /* 6:1 on paper */
@@ -190,38 +182,4 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-ink-2);
-}
-
-/* Tools not yet restyled keep their dark look inside this wrapper. */
-@utility legacy-dark {
-  color: var(--color-cartographer-ink);
-  background: var(--color-cartographer-canvas);
-  font-family:
-    "Instrument Sans", "Avenir Next", Avenir, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  min-height: calc(100vh - 100px);
-}
-
-@layer utilities {
-  .cartographer-scrollbar {
-    scrollbar-color: var(--color-cartographer-border-strong) var(--color-cartographer-field);
-    scrollbar-width: thin;
-  }
-
-  .cartographer-scrollbar::-webkit-scrollbar {
-    height: 0.5rem;
-    width: 0.5rem;
-  }
-
-  .cartographer-scrollbar::-webkit-scrollbar-track {
-    background: var(--color-cartographer-field);
-  }
-
-  .cartographer-scrollbar::-webkit-scrollbar-thumb {
-    background: var(--color-cartographer-border-strong);
-    border: 2px solid var(--color-cartographer-field);
-  }
-
-  .cartographer-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: var(--color-cartographer-signal);
-  }
 }
