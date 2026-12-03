@@ -189,3 +189,104 @@ export const resolveMarkdownHref = (
   if (!candidate || !documentPaths.has(candidate)) return href
   return docsHash(candidate, fragment ? headingSlug(fragment) : null)
 }
+
+/** Short name of a product folder, for the Library band's tabs. */
+export const groupTabLabel = (group: string): string => {
+  switch (group) {
+    case "prds":
+      return "PRDs"
+    case "specs":
+      return "Specs"
+    case "roadmap/prds":
+      return "Roadmap PRDs"
+    case "roadmap/specs":
+      return "Roadmap specs"
+    default:
+      return groupLabel(group)
+  }
+}
+
+export type ImplementedStatus = "yes" | "partial" | "no"
+
+export type DocumentStatus = {
+  implemented: ImplementedStatus | null
+  design: string | null
+}
+
+const designStatusPattern =
+  /^Design status:\s*(v\d+ (?:approved|accepted|draft for review|contract)|draft for review|draft|parked|agreed for v\d+|agreed and implemented)\b/im
+
+/**
+ * Reads the status lines a document opens with, before its first section:
+ * `Implemented: Yes|Partial|No` (or `Implemented in …`) and the short form of
+ * `Design status: …`. Documents without them have no status.
+ */
+export const documentStatus = (source: string): DocumentStatus => {
+  const preamble = source.split(/^##\s/m)[0] ?? ""
+  const implementedMatch = preamble.match(/^Implemented(?::\s*(yes|partial|no)\b|\s+in\b)/im)
+  const implemented = implementedMatch
+    ? ((implementedMatch[1]?.toLowerCase() as ImplementedStatus | undefined) ?? "yes")
+    : null
+  const design = preamble.match(designStatusPattern)?.[1]?.toLowerCase() ?? null
+  return { implemented, design }
+}
+
+export type ShelfSection = {
+  id: string
+  label: string | null
+  documents: ProductDocument[]
+}
+
+/**
+ * Splits one folder's documents by sub-folder: the folder's own documents
+ * first, without a label, then each sub-folder under its readable name.
+ */
+export const shelfSections = (documents: ProductDocument[]): ShelfSection[] => {
+  const folderOf = (document: ProductDocument): string =>
+    document.path
+      .slice(document.group.length + 1)
+      .split("/")
+      .slice(0, -1)
+      .join("/")
+  const grouped = Map.groupBy(documents, folderOf)
+  return [...grouped.entries()]
+    .sort(([left], [right]) => (left === "" ? -1 : right === "" ? 1 : left.localeCompare(right)))
+    .map(([folder, entries]) => ({
+      id: folder || ".",
+      label: folder
+        ? folder
+            .split("/")
+            .map((part) => sentenceCase(wordsFromName(part)))
+            .join(" / ")
+        : null,
+      documents: entries,
+    }))
+}
+
+/** Documents whose title or path contains every word of the query. */
+export const filterDocuments = (documents: ProductDocument[], query: string): ProductDocument[] => {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return documents
+  return documents.filter((document) => {
+    const haystack = `${document.title} ${document.path}`.toLowerCase()
+    return words.every((word) => haystack.includes(word))
+  })
+}
+
+/**
+ * The document a Docs route opens: the document at its path, else the first
+ * document of the folder it names (`#docs/specs`), else the first document of
+ * the first folder.
+ */
+export const selectDocument = (
+  path: string | null,
+  groups: DocumentGroup[],
+): ProductDocument | undefined => {
+  const documents = groups.flatMap((group) => group.documents)
+  const folder = path?.replace(/\/+$/, "")
+  return (
+    documents.find((document) => document.path === path) ??
+    groups.find((group) => group.id === folder)?.documents[0] ??
+    groups[0]?.documents[0]
+  )
+}

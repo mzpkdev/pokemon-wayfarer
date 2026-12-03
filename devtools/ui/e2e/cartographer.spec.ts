@@ -17,9 +17,23 @@ test("previews scaled encounters without remounting the map", async ({ page }) =
   await expect(mapRoster).toContainText(/Magikarp/i)
   await expect(mapRoster).not.toContainText(/Gyarados/i)
   const regionalMap = page.getByRole("region", { name: "Interactive regional map" })
-  const mapBounds = await regionalMap.boundingBox()
-  if (!mapBounds) throw new Error("The regional map needs visible bounds")
-  await regionalMap.click({ position: { x: mapBounds.width / 2, y: mapBounds.height / 2 } })
+  // Windows float over the map, and a focused map is fitted into the area they leave free:
+  // between the left window and the inspector, above the layers stack.
+  const populations = page.getByRole("navigation", { name: "Projected encounter populations" })
+  const [mapBounds, leftBounds, inspectorBounds, layersBounds] = await Promise.all([
+    regionalMap.boundingBox(),
+    page.locator('[aria-labelledby="field-region-title"]').boundingBox(),
+    page.getByLabel("Encounter inspector").boundingBox(),
+    populations.boundingBox(),
+  ])
+  if (!mapBounds || !leftBounds || !inspectorBounds || !layersBounds)
+    throw new Error("The regional map and its floating windows need visible bounds")
+  await regionalMap.click({
+    position: {
+      x: (leftBounds.x + leftBounds.width + inspectorBounds.x) / 2 - mapBounds.x,
+      y: (mapBounds.y + layersBounds.y) / 2 - mapBounds.y,
+    },
+  })
   const rosterPopup = page.getByRole("dialog", { name: /LakeOfRage_hns.*Water/ })
   await expect(rosterPopup).toBeVisible()
   // Lake of Rage is a Wilds place: at Trainer Rating 0 its place level is 9, so the Gyarados
@@ -78,10 +92,7 @@ test("previews scaled encounters without remounting the map", async ({ page }) =
   await expect(gyaradosSlot.getByText(/^Magikarp$/i)).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(rosterPopup).toHaveCount(0)
-  const populationControls = page.getByRole("navigation", {
-    name: "Projected encounter populations",
-  })
-  const waterPopulationButton = populationControls.getByRole("button", { name: "Water" })
+  const waterPopulationButton = populations.getByRole("button", { name: "Water" })
   await waterPopulationButton.focus()
   await waterPopulationButton.press("Enter")
   await expect(rosterPopup).toBeVisible()
@@ -101,7 +112,7 @@ test("previews scaled encounters without remounting the map", async ({ page }) =
 test("shows the cartographer", async ({ page }) => {
   await page.goto("/")
 
-  await expect(page.getByRole("link", { name: "Cartographer" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Field" })).toBeVisible()
   await expect(page.getByRole("navigation", { name: "Regions" })).toBeVisible()
   await expect
     .poll(() =>
@@ -291,8 +302,8 @@ test("shows the cartographer", async ({ page }) => {
   await expect(atlasOverlaps).toBeChecked()
   await expect(page.getByLabel("Overlap details")).toBeVisible()
 
-  await page.getByRole("link", { name: "Metatiles" }).click()
-  await expect(page.getByRole("heading", { name: "Metatiles", exact: true })).toBeVisible()
+  await page.getByRole("link", { name: "Workbench" }).click()
+  await expect(page.getByRole("heading", { name: "Workbench", exact: true })).toBeVisible()
   await expect(
     page.getByText("colors are not assumed to be universal", { exact: false }),
   ).toBeVisible()
@@ -311,6 +322,10 @@ test("shows the cartographer", async ({ page }) => {
   await expect(metatileInspector.getByText(metatileSourceId, { exact: true })).toBeVisible()
   await expect(metatileInspector.getByText("Source tiles", { exact: true })).toBeVisible()
   await metatileInspector.locator('details[aria-label="Used by maps"] > summary').click()
+  await expect(metatileInspector.getByRole("link", { name: /Field/ }).first()).toHaveAttribute(
+    "href",
+    /[?&]map=[^&#]+.*#cartographer$/,
+  )
   await expect
     .poll(() =>
       metatileInspector.evaluate((inspector) => inspector.scrollWidth <= inspector.clientWidth),

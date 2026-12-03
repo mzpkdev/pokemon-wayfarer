@@ -20,6 +20,7 @@
   import View from "ol/View"
   import "ol/ol.css"
 
+  import Button from "../../ui/Button.svelte"
   import MapToolbar from "./MapToolbar.svelte"
   import AtlasOverlapPanel from "./AtlasOverlapPanel.svelte"
   import EncounterRosterPopup from "./EncounterRosterPopup.svelte"
@@ -74,6 +75,8 @@
     onToggleExits?: (value: boolean) => void
     onToggleObjects?: (value: boolean) => void
     onToggleEncounterTrainers?: (value: boolean) => void
+    /** Space the floating panels cover, as [top, right, bottom, left] pixels; fits avoid it. */
+    obscured?: readonly [number, number, number, number]
   }
 
   let {
@@ -97,7 +100,16 @@
     onToggleExits,
     onToggleObjects,
     onToggleEncounterTrainers,
+    obscured = [0, 0, 0, 0],
   }: Props = $props()
+
+  /* Height of the floating layers stack; fits keep the map clear of it on wide screens. */
+  let stackHeight = $state(0)
+
+  const fitPadding = (base: number): number[] =>
+    obscured.map(
+      (edge, index) => (index === 2 && edge > 0 ? Math.max(edge, stackHeight) : edge) + base,
+    )
 
   const baseStyle = new Style({
     fill: new Fill({ color: "rgba(0, 0, 0, 0)" }),
@@ -661,7 +673,7 @@
     const placement = instance.geography.placements[name]
     if (!placement) return
     instance.view.fit(toOpenLayersExtent(placement, catalog.pixelsPerMetatile), {
-      padding: [72, 72, 72, 72],
+      padding: fitPadding(72),
       maxZoom: 3,
     })
   }
@@ -1093,7 +1105,7 @@
       geography,
       extent,
     }
-    view.fit(extent, { padding: [40, 40, 40, 40], maxZoom: 3 })
+    view.fit(extent, { padding: fitPadding(40), maxZoom: 3 })
     if (initialView) {
       view.setCenter(initialView.center)
       view.setZoom(initialView.zoom)
@@ -1110,30 +1122,16 @@
 
 {#if extent}
   <section
-    class="overflow-hidden border border-cartographer-border bg-cartographer-panel shadow-cartographer-panel"
+    class="relative flex flex-col lg:absolute lg:inset-0"
     aria-label="Interactive cartographer"
   >
-    <MapToolbar
-      surfaceMapCount={surfaceMaps.length}
-      componentCount={geography.components.length}
-      topologyDiagnosticCount={topologyDiagnostics.length}
-      atlasOverlapCount={atlasOverlaps.length}
-      {showTopologyConflicts}
-      {showAtlasOverlaps}
-      {showExits}
-      {showObjects}
-      {showEncounterTrainers}
-      {encounterMode}
-      {encounterMapCount}
-      {onToggleExits}
-      {onToggleObjects}
-      {onToggleEncounterTrainers}
-      onToggleTopologyConflicts={(value) => (showTopologyConflicts = value)}
-      onToggleAtlasOverlaps={(value) => (showAtlasOverlaps = value)}
-      onZoomOut={() => instance?.view.setZoom((instance.view.getZoom() ?? 0) - 1)}
-      onZoomIn={() => instance?.view.setZoom((instance.view.getZoom() ?? 0) + 1)}
-      onFit={() => instance?.view.fit(extent, { padding: [40, 40, 40, 40], maxZoom: 3 })}
-    />
+    <div
+      class="map-field h-[60vh] min-h-88 border-y-2 border-ink lg:absolute lg:inset-0 lg:h-auto lg:min-h-0 lg:border-0"
+      bind:this={host}
+      aria-label="Interactive regional map"
+      role="region"
+      tabindex="-1"
+    ></div>
     {#if encounterMode && selectedMapName}
       <p class="sr-only" aria-label="Encounter roster preview">
         {selectedMapName} at Trainer Rating {trainerRating}: {selectedMapRoster.length > 0
@@ -1141,38 +1139,6 @@
           : "unavailable"}
       </p>
     {/if}
-    {#if encounterMode && selectedSurfaceMap && selectedEncounterMethodTypes.length > 0}
-      <nav
-        class="flex flex-wrap items-center gap-2 border-t border-cartographer-border bg-cartographer-panel-raised px-4 py-2"
-        aria-label="Projected encounter populations"
-      >
-        <span class="mr-auto text-xs text-cartographer-muted">Full projected population</span>
-        {#each selectedEncounterMethodTypes as method (method)}
-          <button
-            type="button"
-            class="border border-cartographer-border bg-cartographer-panel px-3 py-1.5 font-cartographer-mono text-xs text-cartographer-ink hover:border-cartographer-signal hover:text-cartographer-signal-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cartographer-signal"
-            aria-haspopup="dialog"
-            onclick={(event) => {
-              const coordinate = encounterPopupCoordinateFor(selectedSurfaceMap, method)
-              if (coordinate)
-                openEncounterPopup(selectedSurfaceMap.name, method, coordinate, event.currentTarget)
-            }}
-          >
-            {method === "land_mons" ? "Land" : "Water"}
-          </button>
-        {/each}
-      </nav>
-    {/if}
-    {#if showObjects && !encounterMode}
-      <ObjectFilterPanel kinds={objectKinds} onToggle={toggleObjectKind} />
-    {/if}
-    <div
-      class="cartographer-map-field h-[58vh] min-h-88 border-t border-cartographer-border md:h-[min(70vh,48rem)] md:min-h-112"
-      bind:this={host}
-      aria-label="Interactive regional map"
-      role="region"
-      tabindex="-1"
-    ></div>
     <div bind:this={popupHost} class:hidden={!encounterPopupDetails}>
       {#if encounterPopup && encounterPopupDetails}
         <EncounterRosterPopup
@@ -1185,47 +1151,92 @@
         />
       {/if}
     </div>
-    {#if !encounterMode}
-      <TopologyConflictPanel diagnostics={topologyDiagnostics} visible={showTopologyConflicts} />
-      <AtlasOverlapPanel overlaps={atlasOverlaps} visible={showAtlasOverlaps} />
-    {/if}
-    <p
-      class="m-0 border-t border-cartographer-border px-4 py-3 font-cartographer-mono text-[0.68rem] leading-5 tracking-[0.04em] text-cartographer-muted"
+    <!-- Layers, filters and diagnostics float bottom-centre, clear of the inspector. -->
+    <div
+      class="z-10 flex flex-col items-stretch gap-3 p-4 lg:pointer-events-none lg:absolute lg:bottom-0 lg:left-[19.5rem] lg:right-[var(--field-inspector,0px)] lg:pl-0 lg:items-center lg:*:pointer-events-auto"
+      bind:clientHeight={stackHeight}
     >
-      {encounterMode
-        ? "Blue frames mark maps with source encounter sets. Selected-map tints mark runtime-valid land and water tiles; grouped icons preview each method roster, not exact encounters. Select an icon to inspect its full projected population. Trainer event sprites mark source trainer locations. L, W, R, and F mean land, water, Rock Smash, and fishing."
-        : "Pan, scroll, or pinch to inspect. Select a map for source details. Toggle exits and object kinds when you need them."}
-    </p>
+      {#if encounterMode && selectedSurfaceMap && selectedEncounterMethodTypes.length > 0}
+        <nav
+          class="window flex flex-wrap items-center gap-2 px-3 py-2"
+          aria-label="Projected encounter populations"
+        >
+          <span class="mr-2 text-label">Full projected population</span>
+          {#each selectedEncounterMethodTypes as method (method)}
+            <Button
+              class="px-2.5 py-1 text-sm"
+              aria-haspopup="dialog"
+              onclick={(event) => {
+                const coordinate = encounterPopupCoordinateFor(selectedSurfaceMap, method)
+                if (coordinate)
+                  openEncounterPopup(
+                    selectedSurfaceMap.name,
+                    method,
+                    coordinate,
+                    event.currentTarget,
+                  )
+              }}
+            >
+              {method === "land_mons" ? "Land" : "Water"}
+            </Button>
+          {/each}
+        </nav>
+      {/if}
+      {#if showObjects && !encounterMode}
+        <ObjectFilterPanel kinds={objectKinds} onToggle={toggleObjectKind} />
+      {/if}
+      {#if !encounterMode}
+        <TopologyConflictPanel diagnostics={topologyDiagnostics} visible={showTopologyConflicts} />
+        <AtlasOverlapPanel overlaps={atlasOverlaps} visible={showAtlasOverlaps} />
+      {/if}
+      <MapToolbar
+        surfaceMapCount={surfaceMaps.length}
+        componentCount={geography.components.length}
+        topologyDiagnosticCount={topologyDiagnostics.length}
+        atlasOverlapCount={atlasOverlaps.length}
+        {showTopologyConflicts}
+        {showAtlasOverlaps}
+        {showExits}
+        {showObjects}
+        {showEncounterTrainers}
+        {encounterMode}
+        {encounterMapCount}
+        {onToggleExits}
+        {onToggleObjects}
+        {onToggleEncounterTrainers}
+        onToggleTopologyConflicts={(value) => (showTopologyConflicts = value)}
+        onToggleAtlasOverlaps={(value) => (showAtlasOverlaps = value)}
+        onZoomOut={() => instance?.view.setZoom((instance.view.getZoom() ?? 0) - 1)}
+        onZoomIn={() => instance?.view.setZoom((instance.view.getZoom() ?? 0) + 1)}
+        onFit={() => instance?.view.fit(extent, { padding: fitPadding(40), maxZoom: 3 })}
+      />
+    </div>
   </section>
 {:else}
-  <p class="p-8">This region has no default-visible surface maps.</p>
+  <p class="window m-4 p-6 lg:absolute lg:top-1/2 lg:left-1/2 lg:m-0 lg:-translate-1/2">
+    This region has no default-visible surface maps.
+  </p>
 {/if}
 
 <style>
-  .cartographer-map-field {
-    background-color: var(--color-cartographer-field);
+  /* The map's dark ground: OpenLayers draws on it with the cartographer palette. */
+  .map-field {
+    /* Field's Emerald ground: a near-black green with a faint 32px survey grid. */
+    background-color: #0d1512;
     background-image:
       linear-gradient(
-        color-mix(in srgb, var(--color-cartographer-ink) 3%, transparent) 1px,
+        color-mix(in srgb, var(--color-emerald) 8%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         90deg,
-        color-mix(in srgb, var(--color-cartographer-ink) 3%, transparent) 1px,
+        color-mix(in srgb, var(--color-emerald) 8%, transparent) 1px,
         transparent 1px
-      ),
-      radial-gradient(
-        circle at center,
-        var(--color-cartographer-slate-700) 0,
-        var(--color-cartographer-field) 75%
       );
-    background-size:
-      32px 32px,
-      32px 32px,
-      auto;
+    background-size: 32px 32px;
   }
 
-  .cartographer-map-field :global(.ol-viewport) {
-    font-family: var(--font-cartographer-mono);
+  .map-field :global(.ol-viewport) {
+    font-family: var(--font-mono);
   }
 </style>

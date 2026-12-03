@@ -27,48 +27,44 @@
 </script>
 
 {#if visible && diagnostics.length > 0}
-  <section
-    class="border-t border-cartographer-diagnostic-border bg-cartographer-diagnostic-panel px-4 py-3"
-    aria-label="Topology diagnostic details"
-  >
-    <p
-      class="m-0 font-cartographer-mono text-[0.68rem] font-bold tracking-[0.12em] text-cartographer-garnet-400"
-    >
-      Topology diagnostics
-    </p>
-    <p class="mb-3 mt-1 text-xs leading-5 text-cartographer-muted">
+  <section class="window w-full max-w-[40rem] px-3 py-2.5" aria-label="Topology diagnostic details">
+    <h2 class="m-0 flex items-center gap-2 text-label">
+      <span class="size-2.5 border-2 border-ink bg-ruby" aria-hidden="true"></span>Topology
+      diagnostics
+    </h2>
+    <p class="mt-1 mb-2 text-xs leading-5 text-ink-2">
       Diagnostics identify a direct disagreement between reciprocal records or a missing reverse
       record.
     </p>
-    <ul class="m-0 grid max-h-48 list-none gap-1.5 overflow-y-auto p-0">
+    <ul class="m-0 grid max-h-40 list-none gap-1.5 overflow-y-auto p-0">
       {#each diagnostics as diagnostic (diagnosticKey(diagnostic))}
-        <li class="border border-cartographer-border bg-cartographer-panel px-3 py-2 text-xs">
+        <li class="border-2 border-line bg-paper px-3 py-2 text-xs">
           {#if diagnostic.code === "direct_connection_mismatch"}
-            <p class="m-0 font-cartographer-mono text-cartographer-signal-soft">
+            <p class="m-0 font-mono text-ink">
               Direct connection mismatch · {connectionLabel(diagnostic.connection)}
             </p>
-            <p class="mb-0 mt-1 text-cartographer-muted">
+            <p class="mb-0 mt-1 text-ink-2">
               Expected reverse: {diagnostic.expectedReverse.direction} · offset {diagnostic
                 .expectedReverse.offsetMetatiles}. Recorded reverse: {connectionLabel(
                 diagnostic.reverseConnection,
               )}.
             </p>
-            <p class="mb-0 mt-1 text-cartographer-muted">{diagnostic.explanation}</p>
-            <p class="mb-0 mt-1 font-cartographer-mono text-[0.65rem] text-cartographer-muted">
+            <p class="mb-0 mt-1 text-ink-2">{diagnostic.explanation}</p>
+            <p class="mb-0 mt-1 break-all font-mono text-[0.68rem] text-ink-3">
               Inspect {diagnostic.connection.source.header.path}{diagnostic.connection.source.header
                 .pointer} and {diagnostic.reverseConnection.source.header.path}{diagnostic
                 .reverseConnection.source.header.pointer}
             </p>
           {:else}
-            <p class="m-0 font-cartographer-mono text-cartographer-signal-soft">
+            <p class="m-0 font-mono text-ink">
               Missing reverse connection · {connectionLabel(diagnostic.connection)}
             </p>
-            <p class="mb-0 mt-1 text-cartographer-muted">
+            <p class="mb-0 mt-1 text-ink-2">
               Expected reverse: {diagnostic.expectedReverse.direction} · offset {diagnostic
                 .expectedReverse.offsetMetatiles}. No reciprocal source record was found.
             </p>
-            <p class="mb-0 mt-1 text-cartographer-muted">{diagnostic.explanation}</p>
-            <p class="mb-0 mt-1 font-cartographer-mono text-[0.65rem] text-cartographer-muted">
+            <p class="mb-0 mt-1 text-ink-2">{diagnostic.explanation}</p>
+            <p class="mb-0 mt-1 break-all font-mono text-[0.68rem] text-ink-3">
               Inspect {diagnostic.connection.source.header.path}{diagnostic.connection.source.header
                 .pointer}
             </p>

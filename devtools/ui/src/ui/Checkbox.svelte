@@ -17,11 +17,11 @@
 
 <ArkCheckbox.Root
   bind:checked
-  class="flex cursor-pointer items-center gap-1.5 text-xs font-medium whitespace-nowrap text-cartographer-muted"
+  class="flex cursor-pointer items-center gap-2 text-sm whitespace-nowrap text-ink-2"
   onCheckedChange={handleCheckedChange}
 >
   <ArkCheckbox.Control
-    class="pointer-events-none flex size-[1.1rem] shrink-0 items-center justify-center border border-cartographer-border bg-cartographer-field leading-none text-cartographer-canvas transition-colors data-[state=checked]:border-cartographer-signal data-[state=checked]:bg-cartographer-signal focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cartographer-signal"
+    class="pointer-events-none flex size-[1.1rem] shrink-0 items-center justify-center border-2 border-ink bg-surface leading-none text-room-ink data-[state=checked]:bg-room data-focus-visible:outline-3 data-focus-visible:outline-offset-2 data-focus-visible:outline-sapphire"
   >
     <ArkCheckbox.Indicator>
       <svg aria-hidden="true" class="block size-3" viewBox="0 0 12 12"

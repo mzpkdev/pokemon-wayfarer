@@ -1,8 +1,7 @@
 <script lang="ts">
   import type { CatalogMetatile, MetatileTileset } from "./catalog.js"
   import { metatileScopedLabel } from "./catalog.js"
-  import { cn } from "../cartographer/lib/cn.js"
-  import Button from "../cartographer/ui-toolkit/Button.svelte"
+  import { cn } from "../../lib/cn.js"
   import MetatilePreview from "./MetatilePreview.svelte"
 
   type Props = {
@@ -10,68 +9,60 @@
     metatiles: readonly CatalogMetatile[]
     selectedId: number | null
     tileset: MetatileTileset
-    usedMetatileCount: number
     onSelect?: (metatile: CatalogMetatile) => void
   }
 
-  let { includeUnused, metatiles, selectedId, tileset, usedMetatileCount, onSelect }: Props =
-    $props()
+  let { includeUnused, metatiles, selectedId, tileset, onSelect }: Props = $props()
 </script>
 
-<section
-  class="min-w-0 border border-cartographer-border bg-cartographer-panel shadow-cartographer-panel"
->
-  <div
-    class="flex items-center justify-between gap-3 border-b border-cartographer-border px-4 py-3"
-  >
-    <div class="min-w-0">
-      <h2 class="m-0 break-words text-sm font-semibold text-cartographer-signal">
-        {tileset.tilesetId}
-      </h2>
-      <p
-        class="mb-0 mt-1 font-cartographer-mono text-[0.65rem] tracking-[0.04em] text-cartographer-muted"
-      >
-        {tileset.kind} · {metatiles.length} shown · {usedMetatileCount} used
-      </p>
-      {#if tileset.atlas.unresolvedTileReferences > 0}
-        <p class="mb-0 mt-1 text-xs text-cartographer-rose-400">
-          {tileset.atlas.unresolvedTileReferences} source tile references use a diagnostic checker.
-        </p>
-      {/if}
-    </div>
-    <span class="shrink-0 font-cartographer-mono text-[0.65rem] text-cartographer-muted"
-      >{tileset.atlas.columns} columns</span
-    >
-  </div>
-  {#if metatiles.length === 0}
-    <p class="m-0 p-5 text-sm text-cartographer-muted">
-      {includeUnused
-        ? "No source metatiles match the current filter."
-        : "This tileset has no metatiles used by maps in this render context."}
-    </p>
-  {:else}
+{#if metatiles.length === 0}
+  <p class="m-0 p-5 text-sm text-ink-3">
+    {includeUnused
+      ? "No source metatiles match the current filter."
+      : "This tileset has no metatiles used by maps in this render context."}
+  </p>
+{:else}
+  <div class="checker p-4">
     <div
-      class="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-px bg-cartographer-border p-px"
+      class="grid grid-cols-[repeat(auto-fill,48px)] justify-center gap-[3px]"
+      role="group"
       aria-label={`${tileset.tilesetId} metatiles`}
     >
       {#each metatiles as metatile (metatile.sourceId)}
-        <Button
+        {@const selected = selectedId === metatile.id}
+        <button
+          type="button"
           class={cn(
-            "group grid min-w-0 place-items-center gap-1.5 border-transparent bg-cartographer-panel px-1.5 py-2 font-cartographer-mono text-[0.61rem] hover:bg-cartographer-panel-raised focus-visible:outline-cartographer-signal",
-            selectedId === metatile.id && "border-cartographer-signal bg-cartographer-signal/10",
+            "relative block size-12 p-0 hover:z-10 hover:outline-2 hover:outline-ink",
+            selected &&
+              "z-10 shadow-[0_0_0_5px_var(--color-ink)] outline-3 outline-offset-1 outline-room hover:outline-3 hover:outline-room",
           )}
+          title={metatileScopedLabel(metatile)}
           aria-label={metatileScopedLabel(metatile)}
-          aria-pressed={selectedId === metatile.id}
-          variant="subtle"
+          aria-pressed={selected}
           onclick={() => onSelect?.(metatile)}
         >
           <MetatilePreview {metatile} size={48} {tileset} />
-          <span
-            class="w-full truncate text-center text-cartographer-muted group-hover:text-cartographer-ink"
-            >0x{metatile.id.toString(16).toUpperCase().padStart(3, "0")}</span
-          >
-        </Button>
+        </button>
       {/each}
     </div>
-  {/if}
-</section>
+  </div>
+{/if}
+
+<style>
+  /* Transparent-pixel checkerboard behind the atlas, as in image editors. */
+  .checker {
+    background-color: #e4e4e2;
+    background-image:
+      linear-gradient(45deg, #d4d4d1 25%, transparent 25%),
+      linear-gradient(-45deg, #d4d4d1 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #d4d4d1 75%),
+      linear-gradient(-45deg, transparent 75%, #d4d4d1 75%);
+    background-size: 16px 16px;
+    background-position:
+      0 0,
+      0 8px,
+      8px -8px,
+      -8px 0;
+  }
+</style>

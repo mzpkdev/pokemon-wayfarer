@@ -45,7 +45,7 @@
 </script>
 
 <div
-  class="flex max-h-[calc(58vh-2rem)] w-[min(42rem,calc(100vw-2rem))] flex-col overflow-hidden border border-cartographer-border-strong bg-cartographer-panel shadow-cartographer-panel"
+  class="flex max-h-[calc(58vh-2rem)] w-[min(42rem,calc(100vw-2rem))] flex-col overflow-hidden window"
   role="dialog"
   aria-modal="false"
   aria-labelledby="encounter-roster-popup-title"
@@ -59,26 +59,19 @@
     }
   }}
 >
-  <header class="flex items-start justify-between gap-4 border-b border-cartographer-border p-4">
+  <header class="flex items-start justify-between gap-4 border-b border-line p-4">
     <div class="min-w-0">
-      <p
-        class="m-0 font-cartographer-mono text-[0.65rem] font-bold uppercase tracking-[0.14em] text-cartographer-signal"
-      >
-        Projected encounter population
-      </p>
+      <p class="m-0 text-label">Projected encounter population</p>
       <h2 id="encounter-roster-popup-title" class="mb-0 mt-1 break-words text-lg font-semibold">
         {mapName} · {methodLabels[method]}
       </h2>
-      <p
-        id="encounter-roster-popup-summary"
-        class="mb-0 mt-1 font-cartographer-mono text-[0.68rem] text-cartographer-muted"
-      >
+      <p id="encounter-roster-popup-summary" class="mb-0 mt-1 font-mono text-[0.68rem] text-ink-3">
         Trainer Rating {trainerRating}{productName ? ` · ${productName}` : ""}
       </p>
     </div>
     <button
       type="button"
-      class="grid size-8 shrink-0 place-items-center border border-cartographer-border bg-cartographer-panel-raised font-cartographer-mono text-base text-cartographer-muted hover:border-cartographer-border-strong hover:text-cartographer-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cartographer-signal"
+      class="grid size-8 shrink-0 cursor-pointer place-items-center border-2 border-ink bg-surface font-mono text-base text-ink hover:bg-room-soft"
       aria-label="Close encounter roster"
       onclick={onClose}
     >
@@ -86,55 +79,49 @@
     </button>
   </header>
 
-  <div class="cartographer-scrollbar min-h-0 flex-1 overflow-y-auto p-4">
+  <div class="[scrollbar-width:thin] min-h-0 flex-1 overflow-y-auto p-4">
     {#if population.sources.length === 0}
-      <p class="m-0 text-sm leading-6 text-cartographer-muted">
+      <p class="m-0 text-sm leading-6 text-ink-3">
         No projected {methodLabels[method].toLowerCase()} population is available for this game version
         at Trainer Rating {trainerRating}.
       </p>
     {:else}
       <div class="grid gap-4">
         {#if population.unavailableTimes.length > 0}
-          <p
-            class="m-0 border border-cartographer-border px-3 py-2 text-xs leading-5 text-cartographer-muted"
-          >
+          <p class="m-0 border border-line px-3 py-2 text-xs leading-5 text-ink-3">
             No {methodLabels[method].toLowerCase()} source is available at
             {population.unavailableTimes.map((time) => timeLabels[time]).join(", ")}.
           </p>
         {/if}
         {#each population.sources as source (source.key)}
           <section
-            class="min-w-0 border border-cartographer-border"
+            class="min-w-0 border border-line"
             aria-label={`Source encounter set ${source.set.baseLabel}`}
           >
-            <header
-              class="border-b border-cartographer-border bg-cartographer-panel-raised px-3 py-2"
-            >
-              <h3 class="m-0 break-all font-cartographer-mono text-xs font-semibold">
+            <header class="border-b border-line bg-paper px-3 py-2">
+              <h3 class="m-0 break-all font-mono text-xs font-semibold">
                 {source.set.baseLabel}
               </h3>
-              <p class="mb-0 mt-1 text-xs text-cartographer-muted">
+              <p class="mb-0 mt-1 text-xs text-ink-3">
                 {placeLabel(source.set.place)} · place level {source.placeLevel} (rolls ±2) · {source
                   .set.runtimeTime} table
               </p>
               {#if source.activations.length > 0}
                 <ul class="mb-0 mt-2 flex list-none flex-wrap gap-1 p-0" aria-label="Runtime use">
                   {#each source.activations as use (`${use.timeOfDay}-${use.resolution}`)}
-                    <li
-                      class="border border-cartographer-border px-2 py-1 font-cartographer-mono text-[0.62rem] text-cartographer-muted"
-                    >
+                    <li class="border border-line px-2 py-1 font-mono text-[0.62rem] text-ink-3">
                       {runtimeUseLabel(use)}
                     </li>
                   {/each}
                 </ul>
               {:else}
-                <p class="mb-0 mt-2 text-xs text-cartographer-muted">
+                <p class="mb-0 mt-2 text-xs text-ink-3">
                   The game picks this table itself rather than by time of day.
                 </p>
               {/if}
             </header>
 
-            <ol class="m-0 grid list-none divide-y divide-cartographer-border p-0">
+            <ol class="m-0 grid list-none divide-y divide-line p-0">
               {#each source.slots as slot (`${slot.source.slotIndex}-${slot.source.speciesId}`)}
                 <li
                   class="grid gap-2 px-3 py-3 sm:grid-cols-[1fr_auto]"
@@ -156,18 +143,14 @@
                           Slot {slot.source.slotIndex + 1}: {slot.source.speciesLabel ??
                             slot.source.speciesId}
                         </p>
-                        <p
-                          class="mb-0 mt-0.5 font-cartographer-mono text-[0.64rem] text-cartographer-muted"
-                        >
+                        <p class="mb-0 mt-0.5 font-mono text-[0.64rem] text-ink-3">
                           table weight {slot.rawWeight}
                         </p>
                       </div>
                     </div>
 
                     {#if slot.outcomes.length > 0}
-                      <ul
-                        class="mb-0 mt-2 grid list-none gap-1 border-l border-cartographer-border pl-3"
-                      >
+                      <ul class="mb-0 mt-2 grid list-none gap-1 border-l border-line pl-3">
                         {#each slot.outcomes as outcome (`${outcome.speciesId}-${outcome.projectedMinimumLevel}`)}
                           <li class="flex min-w-0 items-center gap-2">
                             {#if outcome.sprite}
@@ -181,9 +164,7 @@
                             {/if}
                             <span class="min-w-0 text-sm">
                               <span class="font-medium">{outcome.speciesLabel}</span>
-                              <span
-                                class="block font-cartographer-mono text-[0.64rem] text-cartographer-muted"
-                              >
+                              <span class="block font-mono text-[0.64rem] text-ink-3">
                                 {levelLabel(
                                   outcome.projectedMinimumLevel,
                                   outcome.projectedMaximumLevel,
@@ -194,12 +175,12 @@
                         {/each}
                       </ul>
                     {:else}
-                      <p class="mb-0 mt-2 text-xs text-cartographer-muted">
+                      <p class="mb-0 mt-2 text-xs text-ink-3">
                         Projection unavailable for this slot.
                       </p>
                     {/if}
                   </div>
-                  <p class="m-0 font-cartographer-mono text-xs sm:text-right">
+                  <p class="m-0 font-mono text-xs sm:text-right">
                     <span class="block text-[0.6rem] uppercase tracking-[0.08em]">Selection</span>
                     {percentage(slot.selectionWeight)}
                   </p>

@@ -156,14 +156,13 @@
 
 <style>
   .level-chart {
-    /* Validated against the panel surface (#191c20): the dataviz check passes lightness, chroma,
-       colour-blind separation and contrast. The level cap is also dashed, so identity is never
-       colour alone. The explorer is dark-only, like the rest of the app. */
-    --team: #c98500;
-    --cap: #3987e5;
-    --ink: var(--color-cartographer-ink);
-    --muted: var(--color-cartographer-muted);
-    --grid: #2b3037;
+    /* On the white window: the team line is Gold's readable text colour (5.9:1) and the level
+       cap is Sapphire (4.6:1) and dashed, so identity is never colour alone. */
+    --team: var(--room-text);
+    --cap: var(--color-sapphire);
+    --ink: var(--color-ink);
+    --muted: var(--color-ink-3);
+    --grid: var(--color-line);
     margin: 12px 0 20px;
   }
   figcaption {
@@ -171,14 +170,14 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 6px 12px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     margin-bottom: 6px;
   }
   .chart-title {
     color: var(--ink);
-    font-weight: 500;
-    font-size: 12px;
+    font-weight: 600;
+    font-size: 14px;
   }
   .legend {
     display: flex;
@@ -218,8 +217,8 @@
     overflow: visible;
   }
   .plot:focus-visible {
-    outline: 2px solid var(--accent, #e9be75);
-    outline-offset: 3px;
+    outline: 3px solid var(--color-sapphire);
+    outline-offset: 2px;
   }
   .grid {
     stroke: var(--grid);
@@ -227,6 +226,7 @@
   }
   .tick {
     fill: var(--muted);
+    font-family: var(--font-mono);
     font-size: 9px;
     font-variant-numeric: tabular-nums;
   }
@@ -249,7 +249,7 @@
   }
   .milestone {
     fill: var(--team);
-    stroke: var(--color-cartographer-panel);
+    stroke: var(--color-surface);
     stroke-width: 2;
   }
   .now {
@@ -273,10 +273,10 @@
     gap: 2px;
     min-width: 150px;
     padding: 7px 9px;
-    border: 1px solid var(--color-cartographer-border);
-    border-radius: 5px;
-    background: var(--color-cartographer-field);
-    font-size: 11px;
+    border: 2px solid var(--color-ink);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lift-sm);
+    font-size: 12px;
     color: var(--muted);
     pointer-events: none;
     white-space: nowrap;
@@ -286,10 +286,11 @@
   }
   .chart-tooltip strong {
     color: var(--ink);
-    font-weight: 500;
+    font-weight: 600;
   }
   .chart-tooltip b {
     color: var(--ink);
+    font-family: var(--font-mono);
     font-weight: 500;
   }
   .chart-tooltip .swatch {
