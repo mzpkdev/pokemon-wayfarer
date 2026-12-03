@@ -1,6 +1,20 @@
 CeladonCity_DepartmentStore_5F_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, CeladonCity_DepartmentStore_5F_hns_OnTransition
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, CeladonDeptElevator_OnFrame
 	.byte 0
+
+CeladonCity_DepartmentStore_5F_hns_OnTransition:
+	call CeladonDeptStore5_EventScript_ShowFalknerCameo
+	end
+
+@ Falkner tours Kanto after the player has Falkner's badge and has reached Vermilion City,
+@ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
+CeladonDeptStore5_EventScript_ShowFalknerCameo::
+	goto_if_unset FLAG_VISITED_VERMILION_CITY, Common_EventScript_NopReturn
+	goto_if_unset FLAG_BADGE01_GET, Common_EventScript_NopReturn
+	goto_if_unset FLAG_HIDE_DOJO_FALKNER, Common_EventScript_NopReturn
+	clearflag FLAG_HIDE_CELADON_FALKNER
+	return
 
 CeladonDeptStore5_EventScript_Receptionist::
 	lock

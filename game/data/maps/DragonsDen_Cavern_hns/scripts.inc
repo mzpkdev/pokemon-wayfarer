@@ -1,6 +1,20 @@
 DragonsDen_Cavern_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, DragonsDen_Cavern_hns_OnTransition
 	@map_script MAP_SCRIPT_ON_FRAME_TABLE, DragonsDen_Cavern_OnFrame
 	.byte 0
+
+DragonsDen_Cavern_hns_OnTransition:
+	call DragonsDen_Cavern_EventScript_ShowClairCameo
+	end
+
+@ Clair tours Kanto after the player has Clair's badge and has reached Vermilion City,
+@ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
+DragonsDen_Cavern_EventScript_ShowClairCameo::
+	goto_if_unset FLAG_VISITED_VERMILION_CITY, Common_EventScript_NopReturn
+	goto_if_unset FLAG_BADGE08_GET, Common_EventScript_NopReturn
+	goto_if_unset FLAG_HIDE_DOJO_CLAIR, Common_EventScript_NopReturn
+	clearflag FLAG_HIDE_DEN_CLAIR
+	return
 
 DragonsDen_Cavern_OnFrame::
 	map_script_2 VAR_BLACKTHORN_CITY_STATE, 3, DragonsDen_Cavern_EventScript_Clair

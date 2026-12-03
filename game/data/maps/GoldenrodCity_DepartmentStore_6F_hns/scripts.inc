@@ -1,6 +1,20 @@
 GoldenrodCity_DepartmentStore_6F_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, GoldenrodCity_DepartmentStore_6F_hns_OnTransition
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, GoldenrodDeptElevator_OnFrame
 	.byte 0
+
+GoldenrodCity_DepartmentStore_6F_hns_OnTransition:
+	call GoldenrodDeptStore6_EventScript_ShowWhitneyCameo
+	end
+
+@ Whitney tours Kanto after the player has Whitney's badge and has reached Vermilion City,
+@ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
+GoldenrodDeptStore6_EventScript_ShowWhitneyCameo::
+	goto_if_unset FLAG_VISITED_VERMILION_CITY, Common_EventScript_NopReturn
+	goto_if_unset FLAG_BADGE03_GET, Common_EventScript_NopReturn
+	goto_if_unset FLAG_HIDE_DOJO_WHITNEY, Common_EventScript_NopReturn
+	clearflag FLAG_HIDE_DEPTSTORE_WHITNEY
+	return
 
 GoldenrodDeptStore6_EventScript_Whitney::
 	lock
