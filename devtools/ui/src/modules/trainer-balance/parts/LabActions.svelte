@@ -29,7 +29,10 @@
 </script>
 
 <Button class="h-9 text-sm" onclick={() => importInput.click()}>Import</Button>
-<Button class="h-9 text-sm" variant="solid" onclick={download}>Export experiment</Button>
+<!-- Phones show "Export" so the band keeps room for its tabs; the name stays whole. -->
+<Button class="h-9 text-sm" variant="solid" aria-label="Export experiment" onclick={download}
+  >Export<span class="max-sm:hidden"> experiment</span></Button
+>
 <input
   class="sr-only"
   type="file"

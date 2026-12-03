@@ -1472,8 +1472,13 @@
     flex-basis: 100%;
   }
   .balance-lab .world-panel {
-    grid-template-columns: 76px 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
+  }
+  .balance-lab .badge-count {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
   }
   .balance-lab .badge-count strong {
     font-size: 36px;
