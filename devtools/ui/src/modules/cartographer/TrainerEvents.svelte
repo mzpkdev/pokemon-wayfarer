@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { CatalogObject } from "./catalog.js"
-  import { cn } from "./lib/cn.js"
+  import { cn } from "../../lib/cn.js"
   import type { ObjectSelection } from "./types.js"
-  import Button from "./ui-toolkit/Button.svelte"
-  import CollapsibleSection from "./ui-toolkit/CollapsibleSection.svelte"
+  import Button from "../../ui/Button.svelte"
+  import CollapsibleSection from "../../ui/CollapsibleSection.svelte"
   import { mapImageUrl } from "./urls.js"
 
   type Props = {

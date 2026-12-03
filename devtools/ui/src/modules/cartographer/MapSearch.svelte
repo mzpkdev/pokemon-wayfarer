@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { CatalogMap } from "./catalog.js"
-  import SearchCombobox, { type SearchOption } from "./ui-toolkit/SearchCombobox.svelte"
+  import SearchCombobox, { type SearchOption } from "../../ui/SearchCombobox.svelte"
 
   type Props = {
     maps: readonly CatalogMap[]

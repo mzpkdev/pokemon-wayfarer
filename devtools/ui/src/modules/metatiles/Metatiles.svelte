@@ -14,8 +14,8 @@
   import MetatileCatalogGrid from "./MetatileCatalogGrid.svelte"
   import MetatileContextPicker from "./MetatileContextPicker.svelte"
   import MetatileInspector from "./MetatileInspector.svelte"
-  import Button from "../cartographer/ui-toolkit/Button.svelte"
-  import Checkbox from "../cartographer/ui-toolkit/Checkbox.svelte"
+  import Button from "../../ui/Button.svelte"
+  import Checkbox from "../../ui/Checkbox.svelte"
 
   type LoadState =
     | { kind: "loading" }

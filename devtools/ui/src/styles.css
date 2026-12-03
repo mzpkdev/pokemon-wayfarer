@@ -65,6 +65,38 @@
     color-mix(in srgb, var(--color-cartographer-shadow) 80%, transparent);
   --shadow-cartographer-error: 0 0 0 1px
     color-mix(in srgb, var(--color-cartographer-diagnostic-border) 20%, transparent);
+
+  /* ── Rooms redesign ───────────────────────────────────────────────
+     Light-first tokens shared by every tool. The cartographer-* tokens above
+     stay until each tool has moved off them (see legacy rooms in App.svelte). */
+  --color-ink: #141414;
+  --color-ink-2: #3f3f3f; /* 10:1 on paper */
+  --color-ink-3: #5f5d58; /* 6:1 on paper */
+  --color-paper: #f3f0e8;
+  --color-surface: #ffffff;
+  --color-line: #d9d4c7;
+  --color-emerald: #1fa96b;
+  --color-sapphire: #2f6fed;
+  --color-ruby: #e23b43;
+  --color-gold: #f5b800;
+
+  --font-sans: "Bitter Variable", Georgia, serif;
+  --font-ui: "Bitter Variable", Georgia, serif;
+  --font-display: "Pixelify Sans Variable", "Bitter Variable", serif;
+  --font-pixel: "Silkscreen", "IBM Plex Mono", monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --shadow-lift: 4px 4px 0 var(--color-ink);
+  --shadow-lift-sm: 3px 3px 0 var(--color-ink);
+}
+
+/* The active room's colours. App.svelte sets data-room on <html>. */
+@theme inline {
+  --color-room: var(--room);
+  --color-room-ink: var(--room-ink);
+  --color-room-tint: var(--room-tint);
+  --color-room-soft: var(--room-soft);
+  --color-room-text: var(--room-text);
 }
 
 @layer base {
@@ -73,21 +105,58 @@
     --color-cartographer-signal-strong: var(--color-cartographer-slate-100);
     --color-cartographer-habitat-land: var(--color-cartographer-moss-500);
     --color-cartographer-habitat-water: var(--color-cartographer-blue-500);
-    color: var(--color-cartographer-ink);
-    background: var(--color-cartographer-canvas);
-    font-family:
-      "Instrument Sans", "Avenir Next", Avenir, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+
+    /* Room defaults; each [data-room] below overrides them. */
+    --room: var(--color-ink);
+    --room-ink: #ffffff; /* text on the room colour */
+    --room-tint: #ece8de; /* background dither dot */
+    --room-soft: #eae6dc; /* selected rows */
+    --room-text: var(--color-ink); /* room colour as text, contrast-safe on white */
+
+    color: var(--color-ink);
+    background: var(--color-paper);
+    font-family: var(--font-ui);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Field = Emerald, Workbench = Sapphire, Library = Ruby, Lab = Gold. */
+  :root[data-room="field"] {
+    --room: var(--color-emerald);
+    --room-ink: var(--color-ink);
+    --room-tint: #dcefe4;
+    --room-soft: #d3f0e1;
+    --room-text: #0b6b42;
+  }
+  :root[data-room="workbench"] {
+    --room: var(--color-sapphire);
+    --room-ink: #ffffff;
+    --room-tint: #dde6f8;
+    --room-soft: #dbe5fc;
+    --room-text: #1f52bf;
+  }
+  :root[data-room="library"] {
+    --room: var(--color-ruby);
+    --room-ink: var(--color-ink);
+    --room-tint: #f4dfd9;
+    --room-soft: #fbe0de;
+    --room-text: #b3222a;
+  }
+  :root[data-room="lab"] {
+    --room: var(--color-gold);
+    --room-ink: var(--color-ink);
+    --room-tint: #f1e6c4;
+    --room-soft: #fdf0c4;
+    --room-text: #8a5a00;
   }
 
   body {
-    @apply m-0 min-w-80 bg-cartographer-canvas;
-    background-image: radial-gradient(
-      circle at 78% -10%,
-      var(--color-cartographer-slate-750) 0,
-      transparent 29rem
-    );
+    @apply m-0 min-h-screen min-w-80;
+    background-color: var(--color-paper);
+    /* GBA-era dither in the room's tint, quiet enough to read on. */
+    background-image: radial-gradient(var(--room-tint) 1px, transparent 1.2px);
+    background-size: 6px 6px;
   }
 
   button,
@@ -95,10 +164,41 @@
     font: inherit;
   }
 
-  ::selection {
-    background: color-mix(in srgb, var(--color-cartographer-signal) 33%, transparent);
-    color: var(--color-cartographer-ink);
+  :focus-visible {
+    outline: 3px solid var(--color-sapphire);
+    outline-offset: 2px;
   }
+
+  ::selection {
+    background: var(--room-soft);
+    color: var(--color-ink);
+  }
+}
+
+/* GBA-window panel: ink frame and a hard offset shadow. */
+@utility window {
+  background: var(--color-surface);
+  border: 2px solid var(--color-ink);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Small uppercase pixel label, for section names and field captions. */
+@utility text-label {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+/* Tools not yet restyled keep their dark look inside this wrapper. */
+@utility legacy-dark {
+  color: var(--color-cartographer-ink);
+  background: var(--color-cartographer-canvas);
+  font-family:
+    "Instrument Sans", "Avenir Next", Avenir, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  min-height: calc(100vh - 100px);
 }
 
 @layer utilities {

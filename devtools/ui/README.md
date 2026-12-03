@@ -36,11 +36,19 @@ named with the `__NAME__.md` convention are treated as authoring templates and d
 not appear in navigation. Vite bundles the Markdown at startup and build time.
 Restart the development server after adding or renaming a document.
 
-`src/App.svelte` owns the page shell and module navigation. Each module lives under
-`src/modules/`. Cartographer and its styled interface primitives live in
-`src/modules/cartographer/`, including `ui-toolkit/`. The map search combobox and exits
-checkbox wrap Ark UI; compose these local controls to keep the cartographer's visual and
-accessibility contracts consistent.
+The app is four tools ("rooms"), each wearing a game version's colour: Field
+(Cartographer, Emerald), Workbench (Metatiles, Sapphire), Library (Docs, Ruby), and Lab
+(Trainer balance, Gold). `src/App.svelte` draws the navbar and sets `data-room` on
+`<html>`, which switches the `room` colour tokens in `src/styles.css`; number keys 1–4
+jump between rooms. Rooms keep their modules' hash routes (`#metatiles`, `#docs/…`,
+`#trainer-balance/…`; anything else is Field), defined in `src/shell/rooms.ts`.
+
+Each module lives under `src/modules/` and draws its room's band with
+`src/shell/RoomBand.svelte`. Shared controls live in `src/ui/`: `Window` (the framed
+panel), `Door` (a link into another room), and Ark UI wrappers such as the search
+combobox and checkbox. Compose these to keep the visual and accessibility contracts
+consistent. Styles use the light tokens (`ink`, `paper`, `surface`, `room`, …); the
+older `cartographer-*` tokens remain only for modules not yet moved over.
 
 The root `pnpm run e2e` command generates both catalogs before running the
 browser test.

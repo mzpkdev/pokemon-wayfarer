@@ -35,40 +35,33 @@
   selectionBehavior="preserve"
   onValueChange={handleValueChange}
 >
-  <Combobox.Label class="mb-2 block text-xs font-medium text-cartographer-muted"
-    >{label}</Combobox.Label
-  >
+  <Combobox.Label class="mb-2 block text-label">{label}</Combobox.Label>
   <Combobox.Control>
     <Combobox.Input
-      class="w-full border border-cartographer-border bg-cartographer-field px-2.5 py-2 text-sm text-cartographer-ink placeholder:text-cartographer-muted-soft focus-visible:border-cartographer-signal focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cartographer-signal"
+      class="w-full border-2 border-ink bg-paper px-2.5 py-2 text-sm text-ink placeholder:text-ink-3"
       {placeholder}
       type="search"
     />
   </Combobox.Control>
   {#if query.trim()}
     <Combobox.Positioner class="z-10 w-full">
-      <Combobox.Content
-        class="mt-1 max-h-72 overflow-auto border border-cartographer-border bg-cartographer-panel p-1.5 shadow-cartographer-float"
-      >
+      <Combobox.Content class="window mt-1 max-h-72 overflow-auto p-1.5">
         {#if options.length > 0}
           <Combobox.List class="grid list-none gap-1 p-0">
             {#each options as option (option.value)}
               <Combobox.Item
-                class="flex cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left text-sm outline-none transition-colors hover:bg-cartographer-signal/10 data-[highlighted]:bg-cartographer-signal/10 data-[state=checked]:bg-cartographer-signal/15"
+                class="flex cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left text-sm text-ink outline-none hover:bg-room-soft data-[highlighted]:bg-room-soft data-[state=checked]:font-semibold"
                 item={option}
               >
                 <Combobox.ItemText>{option.label}</Combobox.ItemText>
-                <small
-                  class="text-right break-words font-cartographer-mono text-[0.68rem] text-cartographer-muted"
+                <small class="text-right break-words font-mono text-[0.68rem] text-ink-3"
                   >{option.description}</small
                 >
               </Combobox.Item>
             {/each}
           </Combobox.List>
         {:else}
-          <Combobox.Empty class="block px-3 py-2 text-sm text-cartographer-muted"
-            >{emptyText}</Combobox.Empty
-          >
+          <Combobox.Empty class="block px-3 py-2 text-sm text-ink-3">{emptyText}</Combobox.Empty>
         {/if}
       </Combobox.Content>
     </Combobox.Positioner>

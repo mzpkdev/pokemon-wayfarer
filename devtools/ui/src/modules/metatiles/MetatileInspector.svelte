@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { CatalogMetatile, MetatileTileset } from "./catalog.js"
   import { metatileScopedLabel } from "./catalog.js"
-  import CollapsibleSection from "../cartographer/ui-toolkit/CollapsibleSection.svelte"
+  import CollapsibleSection from "../../ui/CollapsibleSection.svelte"
   import MetatilePreview from "./MetatilePreview.svelte"
 
   type Props = {

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { MetatileCatalogContext } from "./catalog.js"
-  import Button from "../cartographer/ui-toolkit/Button.svelte"
+  import Button from "../../ui/Button.svelte"
 
   type Props = {
     activeContextId: string

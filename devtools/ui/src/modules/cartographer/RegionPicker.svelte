@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { MapCatalog } from "./catalog.js"
-  import Button from "./ui-toolkit/Button.svelte"
+  import Button from "../../ui/Button.svelte"
 
   type Props = {
     regions: MapCatalog["regions"]

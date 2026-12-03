@@ -3,9 +3,9 @@
   import type { ObjectSelection, WarpSelection } from "./types.js"
   import { mapImageUrl } from "./urls.js"
   import { objectPlaceholderFor } from "./object-placeholders.js"
-  import Button from "./ui-toolkit/Button.svelte"
-  import CollapsibleSection from "./ui-toolkit/CollapsibleSection.svelte"
-  import { cn } from "./lib/cn.js"
+  import Button from "../../ui/Button.svelte"
+  import CollapsibleSection from "../../ui/CollapsibleSection.svelte"
+  import { cn } from "../../lib/cn.js"
 
   type Props = {
     maps: readonly CatalogMap[]

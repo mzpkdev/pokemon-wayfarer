@@ -16,7 +16,7 @@
   import EncounterSlotsTable from "./EncounterSlotsTable.svelte"
   import TrainerEvents from "./TrainerEvents.svelte"
   import type { ObjectSelection } from "./types.js"
-  import CollapsibleSection from "./ui-toolkit/CollapsibleSection.svelte"
+  import CollapsibleSection from "../../ui/CollapsibleSection.svelte"
 
   type Props = {
     selectedMap: CatalogMap | null

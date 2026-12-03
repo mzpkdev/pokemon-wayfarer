@@ -21,7 +21,7 @@
   import { visibleSurfaceMaps } from "./geography.js"
   import { resolveMapEncounters } from "./encounters.js"
   import type { ObjectSelection, WarpSelection } from "./types.js"
-  import Slider from "./ui-toolkit/Slider.svelte"
+  import Slider from "../../ui/Slider.svelte"
   import {
     MAX_TRAINER_RATING,
     MIN_TRAINER_RATING,

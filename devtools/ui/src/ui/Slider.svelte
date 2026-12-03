@@ -27,18 +27,16 @@
   onValueChange={handleValueChange}
 >
   <div class="flex items-baseline justify-between gap-4">
-    <ArkSlider.Label class="text-xs font-medium text-cartographer-muted">{label}</ArkSlider.Label>
-    <ArkSlider.ValueText
-      class="font-cartographer-mono text-sm font-semibold text-cartographer-signal"
-    />
+    <ArkSlider.Label class="text-label">{label}</ArkSlider.Label>
+    <ArkSlider.ValueText class="font-mono text-sm font-medium text-ink" />
   </div>
   <ArkSlider.Control class="relative flex h-5 touch-none items-center">
-    <ArkSlider.Track class="h-1 w-full bg-cartographer-border-strong">
-      <ArkSlider.Range class="h-full bg-cartographer-signal" />
+    <ArkSlider.Track class="h-2 w-full border-2 border-ink bg-surface">
+      <ArkSlider.Range class="h-full bg-room" />
     </ArkSlider.Track>
     <ArkSlider.Thumb
       index={0}
-      class="size-4 rounded-full border-2 border-cartographer-canvas bg-cartographer-signal shadow-cartographer-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cartographer-signal"
+      class="size-4 border-2 border-ink bg-room shadow-lift-sm data-focus-visible:outline-3 data-focus-visible:outline-offset-2 data-focus-visible:outline-sapphire"
     >
       <ArkSlider.HiddenInput />
     </ArkSlider.Thumb>

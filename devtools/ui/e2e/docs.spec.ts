@@ -3,7 +3,7 @@ import { expect, test } from "webanvil/e2e"
 test("shows product docs from the current checkout", async ({ page }) => {
   await page.goto("/#docs/specs/prowlers.md?section=scope")
 
-  await expect(page.getByRole("link", { name: "Docs" })).toHaveAttribute("aria-current", "page")
+  await expect(page.getByRole("link", { name: "Library" })).toHaveAttribute("aria-current", "page")
   const navigation = page.getByRole("complementary", { name: "Product documents" })
   await expect(navigation).toBeVisible()
   await expect(navigation.getByRole("link", { name: "[Feature name]" })).toHaveCount(0)

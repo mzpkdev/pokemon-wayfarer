@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Checkbox from "./ui-toolkit/Checkbox.svelte"
+  import Checkbox from "../../ui/Checkbox.svelte"
 
   type Props = {
     kinds: readonly { label: string; count: number; visible: boolean }[]

@@ -101,7 +101,7 @@ test("previews scaled encounters without remounting the map", async ({ page }) =
 test("shows the cartographer", async ({ page }) => {
   await page.goto("/")
 
-  await expect(page.getByRole("link", { name: "Cartographer" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Field" })).toBeVisible()
   await expect(page.getByRole("navigation", { name: "Regions" })).toBeVisible()
   await expect
     .poll(() =>
@@ -291,7 +291,7 @@ test("shows the cartographer", async ({ page }) => {
   await expect(atlasOverlaps).toBeChecked()
   await expect(page.getByLabel("Overlap details")).toBeVisible()
 
-  await page.getByRole("link", { name: "Metatiles" }).click()
+  await page.getByRole("link", { name: "Workbench" }).click()
   await expect(page.getByRole("heading", { name: "Metatiles", exact: true })).toBeVisible()
   await expect(
     page.getByText("colors are not assumed to be universal", { exact: false }),

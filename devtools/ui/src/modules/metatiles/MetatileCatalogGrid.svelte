@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { CatalogMetatile, MetatileTileset } from "./catalog.js"
   import { metatileScopedLabel } from "./catalog.js"
-  import { cn } from "../cartographer/lib/cn.js"
-  import Button from "../cartographer/ui-toolkit/Button.svelte"
+  import { cn } from "../../lib/cn.js"
+  import Button from "../../ui/Button.svelte"
   import MetatilePreview from "./MetatilePreview.svelte"
 
   type Props = {

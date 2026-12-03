@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Button from "./ui-toolkit/Button.svelte"
-  import Checkbox from "./ui-toolkit/Checkbox.svelte"
+  import Button from "../../ui/Button.svelte"
+  import Checkbox from "../../ui/Checkbox.svelte"
 
   type Props = {
     surfaceMapCount: number
