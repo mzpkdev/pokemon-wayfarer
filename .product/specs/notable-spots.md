@@ -1,16 +1,15 @@
 # Notable spots
 
 PRD: [Notable spots](../prds/notable-spots.md)
-Implemented: Partial. Build-time spot extraction, named spots, capacity, home bases, favourites, and the behaviour templates shipped with [PR #147](https://github.com/mzpkdev/pokemon-wayfarer/pull/147). The talk flow shipped for walkers on the road: greeting by friendship stage (with fame), the activity line of the spot kind or the named-spot activity, and the farewell, and a Gym Leader's own-Gym talk wraps the Gym's post-battle line in the same greeting and farewell. The follow-ups (Courier, Egg sitting) are not built.
-Design status: the everyday layer of the **routine and travel**
-design. Spots switched on together with the
-[world simulation](notable-world-simulation.md)'s routines and travel; v0
-haunt placement is unbuilt and unchanged. Spots
-are found automatically from map data, plus a short authored list of
+Implemented: Yes
+
+The everyday layer of the **routine and travel** design. Spots are found
+automatically from map data, plus a short authored list of
 [named spots](#named-spots), in one pool for every region, and carry no
-quests. Home bases are decided; talking at a spot greets by
-friendship but adds none. Capacity values, the search radius, and the activity lines
-are placeholders.
+quests. Talking at a spot greets by friendship but adds none. Capacity
+values, the search radius, and the activity lines are placeholders.
+
+Not built yet: see [roadmap](../roadmap/specs/notable-spots.md).
 
 ## Scope
 
@@ -22,22 +21,15 @@ bases and favourites as trainer values, the talk flow at spots and its
 activity lines, the behaviour templates each kind uses, the Gym exit-spawn
 rule, and the saved-state stance.
 
-- [Notable haunts](notable-haunts.md) owns the haunts, their placement and
-  quests, the [activity list](notable-haunts.md#activities) that spots
-  extend, the [talk flow](notable-haunts.md#talk-flow) whose greeting and
-  follow-up steps spots reuse, and the
-  [travel engine note](notable-haunts.md#travel-and-on-map-walking).
 - The [world simulation](notable-world-simulation.md) owns activity cycles: when a trainer
   does which activity, travel between maps, the world record,
   and the heartbeat. This spec owns only what happens once an activity is
-  chosen. The
-  [travel proof of concept](../research/notable-trainer-travel-poc.md) is
-  its evidence so far. Spots are the destinations of the
+  chosen. Spots are the destinations of the
   [world simulation](notable-world-simulation.md), which specifies all of that.
 - [Notable trainers](notable-trainers.md) owns friendship and its events,
   and holds home bases and favourites in the catalog. Favourites are
-  authored with each trainer's activity cycle in the
-  [routines research file](../research/notable-trainer-routines.md).
+  authored with each trainer's activity cycle in
+  `game/tools/wayfarer_world/routines.json`.
 - [Gym Leader scaling](gym-leader-scaling.md) owns badge-encounter
   coverage, which names each Gym's leader.
 
@@ -54,17 +46,15 @@ short authored list of one-off places that the extraction adds to the same
 pool. A spot names no trainer and offers no quest. It holds one trainer at
 a time, except a named spot with a capacity of 2.
 
-**Haunts** stay the authored special places with quests. A haunt's standing
-tile is never also a spot; the extraction drops any spot that lands on one.
-In the same way, a detected spot on a named spot's tile is dropped.
-Trainers spend most of their time at spots, and haunts are the highlights.
+A detected spot on a named spot's tile is dropped. Trainers spend their
+time at spots.
 
 ### Spot kinds
 
 Each kind lists its detection source and what the trainer does there. A
 trainer only does what the walker can do: walk to a tile, face a
-direction, show an emote, and pass through a door. "Occasional" means a
-placeholder 1 in 8 dwell ticks.
+direction, and pass through a door. The emotes a trainer shows at a spot are
+the [ambience](notable-ambience.md) beats.
 
 | # | Kind | Detection | What the trainer does |
 | ---: | --- | --- | --- |
@@ -72,10 +62,10 @@ placeholder 1 in 8 dwell ticks.
 | 2 | Poké Mart and department store | A door into a store: its interior plus the floors reached from it, with shelves somewhere and a vendor somewhere. | Faces a shelf; now and then takes the stairs or escalator to another floor. |
 | 3 | Game Corner | A door whose destination is a Game Corner. | Stands at a slot machine, facing it. |
 | 4 | Other Gyms | A door whose destination is a Gym. | "Just leaving" ([below](#just-leaving)). |
-| 5 | Tall grass | Tall-grass metatile behaviour. | Roams the patch, with an occasional "!". |
-| 6 | Water's edge | Land tiles beside fishable water. | Faces the water in a "fishing" pose, with an occasional "!". |
+| 5 | Tall grass | Tall-grass metatile behaviour. | Roams the patch; its "!" is the `grass_rustle` beat. |
+| 6 | Water's edge | Land tiles beside fishable water. | Faces the water in a "fishing" pose; its "!" is the `water_bite` beat. |
 | 7 | Town squares and benches | Open areas of town and city maps, plus an authored list of bench and lookout tiles. | Idles and looks around. |
-| 8 | Chatting with an NPC | An existing NPC object on the map. | Stands adjacent, facing them, with an occasional "…". |
+| 8 | Chatting with an NPC | An existing NPC object on the map. | Stands adjacent, facing them; its "…" is the `chat_talk` beat. |
 | 9 | Named spot | An authored row ([named spots](#named-spots)). | Stands on the authored tile, facing what's beside it. |
 
 The "fishing" pose is facing the water and standing still; there is no rod
@@ -84,7 +74,7 @@ trainer stands still facing into the room.
 
 ### Detection sources
 
-Verified against `game/` at the time of writing. Line numbers are for
+Line numbers are for
 orientation and may drift.
 
 **Doors.** Every `warp_events` entry in a map's `map.json` names its
@@ -112,8 +102,7 @@ interior:
 
 The warp's destination is the signal, not the door tile: most door tiles
 carry the collision bit, and many outdoor-to-interior warps sit on arrow
-or plain tiles rather than a door behaviour
-([inventory](../research/notable-spots-inventory.md#hns-frlg-and-emerald-differences)).
+or plain tiles rather than a door behaviour.
 
 **Classifying the interior.** Map names are not reliable:
 `MAP_CIANWOOD_POKECENTER_HNS` breaks the usual `_POKEMON_CENTER` pattern,
@@ -317,12 +306,10 @@ A **named spot** (kind 9) is a one-off place with character that no
 detection rule can see: a lab, a tower, a café, a Day Care, a harbour. They
 are authored as one small list next to the eight detected kinds, and join
 the same pool. The starting list, 59 rows across the four regions, is
-[notable named spots](../research/notable-named-spots.md); its Haunt column
-marks the rows whose map also hosts a haunt. The build uses
-`game/tools/wayfarer_world/named_spots.json`: 58 rows, since the Cerulean
-Bike Shop's only door can never fire, so no walker can reach it (it is
-recorded under `dropped`), and the Berry Forest row stands at (19, 28) on the
-west pond's shore, not (28, 11), a pocket walkers can't enter.
+`game/tools/wayfarer_world/named_spots.json`: 58 rows. The Cerulean Bike
+Shop's only door can never fire, so no walker can reach it (it is recorded
+under `dropped`), and the Berry Forest row stands at (19, 28) on the west
+pond's shore, a pocket walkers can enter.
 
 Each row authors:
 
@@ -331,7 +318,7 @@ Each row authors:
 | Spot | a short label | Names the row for review, such as "Oak's Lab"; never shown in game. |
 | Map | a map name | The variant Wayfarer plays: HNS for Kanto and Johto, FireRed and LeafGreen for Sevii and the Kanto ports, Emerald for Hoenn. |
 | Tile | `(x, y)` | Where the trainer stands. |
-| Activities | one or two from the [activity list](notable-haunts.md#activities), with the spots' fish and visit | What a trainer does there: train, care, study, home, relax, shop, gamble, sightsee, fish, visit, or lie low. |
+| Activities | one or two from the [activity list](#activities-and-kinds) | What a trainer does there: train, care, study, home, relax, shop, gamble, sightsee, fish, visit, or lie low. |
 | Capacity | 1, or 2 outdoors | How many trainers it holds at once. |
 | Template | optional: Stand and face, or Sit or idle | How the trainer behaves there; without one, the default for the activity ([behaviour templates](#behaviour-templates)). |
 | Note | a short phrase | Why the place is there; for review only, never shown in game. |
@@ -346,26 +333,22 @@ tile, in the same order.
 the build on any of these:
 
 - the map doesn't exist, isn't in Wayfarer's scope (the
-  [inventory's scoping rule](../research/notable-spots-inventory.md#scope):
-  selected by mapjson for Wayfarer, in one of the four regions, and
-  reachable), or is in a different region from the row's list;
+  scoping rule: selected by mapjson for Wayfarer, in one of the four
+  regions, and reachable), or is in a different region from the row's list;
 - the tile is outside the map, not walkable land, not reachable from the
   map's warps and edges with the walker's collision rules, or holds an
   object or a warp;
-- the tile is a haunt's standing tile, or another named spot's tile;
+- the tile is another named spot's tile;
 - there are no activities, more than two, or one not on the list;
 - the capacity is above 1 on an interior (`MAP_TYPE_INDOOR` or
   `MAP_TYPE_NONE`) or above 2 elsewhere, or a capacity-2 spot has no free
   4-neighbour for its second trainer.
 
-A detected spot on a named spot's tile is dropped, as on a haunt's tile.
 Likewise no two spots share a tile (each seats its own trainer): where two
 detected spots land on one tile (an NPC chat on a Mart clerk's tile, a
 water's edge inside a tall grass patch), the more specific kind keeps it,
 in kind order (Center, store, Game Corner, Gym, tall grass, water's edge,
 square, bench, NPC chat). A named spot's second tile counts as taken.
-A map can hold both a haunt and named spots, as long as their tiles differ;
-haunt authors check the named-spot list in turn.
 
 ### Capacity
 
@@ -378,19 +361,17 @@ routine design:
 | Outdoor (every other map type) | 3 (placeholder; 2 if the object or search budget needs it) |
 
 The cap counts every notable whose current destination is on that map,
-whether at a spot, a named spot, or a haunt. Each spot also holds at most
-one trainer, except a named spot with capacity 2, and a haunt keeps its own
-[capacity](notable-haunts.md#capacity). A department store floor and a Gym
-are interiors, so each holds one. So does an interior that hosts both a
-haunt and a named spot, such as the Fighting Dojo: while a trainer is at
-the haunt, the named spot is full. The cap is enforced when choosing a
+whether at a spot or a named spot. Each spot also holds at most one
+trainer, except a named spot with capacity 2. A department store floor and a
+Gym are interiors, so each holds one. The cap is enforced when choosing a
 spot: a full spot or full map is never chosen.
 
 ### Activities and kinds
 
-The [activity list](notable-haunts.md#activities) gains two activities for
-spots: **fish** and **visit**. v0 haunt tags are unchanged. Each activity
-picks the spot kinds it can use:
+There are eleven activities: **train**, **care**, **study**, **home**,
+**relax**, **gamble**, **shop**, **lie low**, **sightsee**, and the two
+that spots add, **fish** and **visit**. Each activity picks the spot kinds
+it can use:
 
 | Activity | Kinds |
 | --- | --- |
@@ -404,9 +385,8 @@ picks the spot kinds it can use:
 
 Every activity also takes the [named spots](#named-spots) that list it.
 Study, home, lie low, and sightsee have no detected kind, so named spots
-(and haunts) are their only spots; a step with home and no named spot is
-up to the routine design. Whether a step lands on a spot or a haunt is the
-routine's choice; this spec only lists both as candidates.
+are their only spots; a step with no candidate is skipped (step 5 of
+[choosing a spot](#choosing-a-spot)).
 
 ### Choosing a spot
 
@@ -416,7 +396,7 @@ function of:
 - the trainer and their activity;
 - their [home base](#home-base) and the search radius;
 - the current occupancy: every other notable's destination, from the
-  travel records and the haunt placement;
+  travel records;
 - world progress (`GetTrainerRating()`); and
 - content (the spot table, the authored overrides, and favourites).
 
@@ -499,9 +479,9 @@ radius, so it reaches signature places outside the home radius:
 
 A favourite is used whenever it fits the activity and has room; otherwise
 the derived pick runs. Each serves one step of the trainer's activity
-cycle, and both are authored together in the
-[routines research file](../research/notable-trainer-routines.md), whose
-check resolves every favourite to a spot that offers its activity. Aloof
+cycle, and both are authored together in
+`game/tools/wayfarer_world/routines.json`, and the build resolves every
+favourite to a spot that offers its activity. Aloof
 trainers' favourites are remote spots, and a non-traveller's stay in their
 home region.
 
@@ -560,10 +540,9 @@ holds the tiles its template needs, as the
 | Named spot | The authored tile, its derived facing, the second trainer's tile at capacity 2, and its template. |
 
 **Capabilities.** The templates use only what the walker can already do.
-The [travel proof of concept](../research/notable-trainer-travel-poc.md)
-verified walking to a tile with the engine's collision and re-planning
-when blocked, dwelling, and passing through a door (south-facing doors
-only, its constraint 6). Facing is an ordinary movement
+The walker walks to a tile with the engine's collision and re-plans
+when blocked, dwells, and passes through a door (south-facing doors
+only). Facing is an ordinary movement
 action, and the emotes are the ones in
 [walker behaviours](#walker-behaviours): "!" with
 `MOVEMENT_ACTION_EMOTE_EXCLAMATION_MARK`
@@ -575,7 +554,7 @@ line 38), with "?" as the fallback.
 **The five templates:**
 
 1. **Stand and face.** Walk to the anchor tile, face the target, and
-   idle. Now and then, show the kind's emote, if it has one.
+   idle.
 2. **Wander in area.** Pick a tile in the area, walk to it, pause, and
    repeat. During a pause, the trainer may turn to look around. The
    anchor is the area tile nearest the trainer's arrival.
@@ -585,22 +564,22 @@ line 38), with "?" as the fallback.
 4. **Just leaving.** Spawn near the exit and walk out, as
    [just leaving](#just-leaving) describes.
 5. **Sit or idle.** Stand on a fixed tile, facing a fixed direction, with
-   no emote. No sitting frame exists, so "sitting" is standing still.
+   no beat. No sitting frame exists, so "sitting" is standing still.
 
 **Kinds and templates:**
 
-| Kind | Template | Emote |
+| Kind | Template | Ambience beat |
 | --- | --- | --- |
 | Center counter | Stand and face | none |
 | Center side | Sit or idle | none |
 | Mart and store | Browse | none |
 | Game Corner | Stand and face | none |
 | Other Gyms | Just leaving | none |
-| Tall grass | Wander in area | "!" |
-| Water's edge | Stand and face (the "fishing" pose) | "!" |
+| Tall grass | Wander in area | `grass_rustle` |
+| Water's edge | Stand and face (the "fishing" pose) | `water_bite` |
 | Town square | Wander in area | none |
 | Bench or lookout | Sit or idle | none |
-| Chatting with an NPC | Stand and face | "…" ("?" as fallback) |
+| Chatting with an NPC | Stand and face | `chat_talk` |
 | Named spot | The row's template; by default, from the activity | see below |
 
 A named spot is one tile, so it takes Stand and face or Sit or idle; the
@@ -609,15 +588,15 @@ in an optional Template field. Without one, the template follows the
 activity the trainer is doing there, as the
 [activity line](#talk-flow) does:
 
-| Activity | Default template | Emote |
+| Activity | Default template | Ambience beat |
 | --- | --- | --- |
 | study | Stand and face | none |
 | care | Stand and face | none |
 | shop | Stand and face | none |
 | gamble | Stand and face | none |
-| train | Stand and face | "!" |
-| fish | Stand and face | "!" |
-| visit | Stand and face | "…" ("?" as fallback) |
+| train | Stand and face | none |
+| fish | Stand and face | none |
+| visit | Stand and face | none |
 | relax | Sit or idle | none |
 | sightsee | Sit or idle | none |
 | home | Sit or idle | none |
@@ -633,9 +612,7 @@ rolls. Each walker keeps a step counter `k` in RAM, starting at 0. The
 next tile or shelf is entry `(c + 7k) mod n` of the area or floor list,
 skipping the current and taken ones, where `c` is the trainer's position
 in catalog order and `n` the number of entries (if 7 divides `n`, the
-stride is the next prime that doesn't). An emote shows on the dwell ticks
-where `(c + t) mod 8 = 0`, with `t` the walker's tick counter: the
-placeholder 1 in 8 of [spot kinds](#spot-kinds). Browse takes another
+stride is the next prime that doesn't). Browse takes another
 floor on every third move, when the store has one and that floor is
 under its [capacity](#capacity); the move is an exit through an interior
 warp, and hands off to the travel record as a door does.
@@ -646,15 +623,13 @@ trainer (placeholders):
 | Constant | Placeholder |
 | --- | ---: |
 | Dwell tick | 60 frames |
-| Emote cadence | 1 in 8 dwell ticks |
 | Wander pause | 3 dwell ticks |
 | Browse interval | 8 dwell ticks |
 | Browse floor change | every 3rd move |
 
 **No saved state.** Templates add nothing to the save. The step and tick
-counters live in the local actor's RAM, as the proof of concept's walker
-state does, and are rebuilt on load or when the engine heap resets on
-menus and warps (its constraint 4): the actor walks back to the spot's
+counters live in the local actor's RAM, and are rebuilt on load or when the
+engine heap resets on menus and warps: the actor walks back to the spot's
 anchor and starts the template over. So a reload can change where a
 wandering trainer stands, but never which spot they are at.
 
@@ -668,33 +643,49 @@ Nothing is authored per detected spot.
 
 ### Talk flow
 
-Talking to a trainer at a spot runs three steps, with no menu:
+Talking to a trainer at a spot, or to a walker on the road, runs three
+steps, with no menu:
 
-1. **Greeting**, by friendship stage, exactly as the haunt
-   [talk flow](notable-haunts.md#talk-flow) picks it (`MEET` or `HEARD`,
-   `AGAIN`, `HELLO`, `CLOSE`). Talking adds no
-   [friendship](notable-trainers.md#friendship): a trainer the player has
-   only talked to stays a Stranger. After the first greeting they are
-   [introduced](notable-story-continuity.md#1-acquaintance), so a Stranger
-   greets with `MEET` or `HEARD` once and `AGAIN` after that. Friendship lives on the trainer, so a win or a quest anywhere
+1. **Greeting**, picked by the trainer's [friendship
+   stage](notable-trainers.md#friendship) (Stranger, Met, Friend, or Close),
+   read when the talk starts, never the score or the events behind it:
+
+   | Stage | Greeting |
+   | --- | --- |
+   | Stranger | `MEET`, or `HEARD` when the player's **fame** reaches them. An [introduced](notable-story-continuity.md#1-acquaintance) Stranger greets with `AGAIN`. |
+   | Met | `AGAIN`. |
+   | Friend | `HELLO`. |
+   | Close | `CLOSE`. |
+
+   Talking adds no [friendship](notable-trainers.md#friendship): a trainer the
+   player has only talked to stays a Stranger. After the first greeting they
+   are [introduced](notable-story-continuity.md#1-acquaintance), so a
+   Stranger greets with `MEET` or `HEARD` once and `AGAIN` after that.
+   Friendship lives on the trainer, so a win or a story beat anywhere
    changes the greeting everywhere.
-2. **Follow-up or activity line.** The follow-ups play at spots as at
-   haunts, in the same order, at most one per talk:
-   1. [Courier delivery](notable-haunts.md#delivery), while the trainer is
-      the active parcel's recipient;
-   2. the [Egg sitting follow-up](notable-haunts.md#the-follow-up), while
-      the trainer has an outstanding egg; and
-   3. the [Courier trail](notable-haunts.md#refreshing-the-trail), while
-      the trainer is the active parcel's sender.
-
-   Otherwise, the spot kind's activity line.
+2. **Activity line**, the spot kind's (below).
 3. **Farewell:** `BYE`.
 
-There are no quests, battles, rewards, or `QUIRK`s at spots, except a
-follow-up's own reward. A **meeting** at a spot is one stay: from the
-trainer's arrival there until they leave. The Egg sitting follow-up and
-the Courier trail play once per stay, as they play once per placement at a
-haunt.
+There are no quests, battles, or rewards at spots.
+
+**Fame.** The player's fame reaches a trainer when the player's TR is at
+least `min(80, their TR - 10)`, or the player reigns as champion at any
+[league](leagues.md) or is a [Master](sevii-masters.md#master). TR 80 is
+where every league knows the player ([qualifying](leagues.md#qualification)),
+so from there every stranger has heard of them; below it, a trainer notices
+the player once the player's TR comes within 10 of their own, read at the
+moment of the meeting. Titles count because league wins give no TR. Fame
+needs no saved data and only changes a Stranger's greeting.
+
+**Voice bits.** The greeting and farewell are a notable trainer's voice
+bits: `MEET` (introducing themselves, with their name), `HEARD` (a first
+meeting where fame has reached them; always contains `{PLAYER}`), `AGAIN`,
+`HELLO`, `CLOSE`, and `BYE`. They carry the trainer's personality and never
+mention a place. `{PLAYER}` is the player's name and `{STR_VAR_1}` the buddy
+slot's current species. The catalog (`game/tools/notable_trainers/catalog.json`)
+holds the text, and `generate.py` checks that each fits the message box. The
+phone's `HELLO`, `CLOSE`, and `BYE` are separate bits
+([phone contacts](notable-trainers.md#phone-contacts)).
 
 **Activity lines.** One shared line per kind, neutral, describing only the
 activity, never a trainer's personality or a favour, so every trainer can
@@ -723,44 +714,17 @@ and visit, and for the rest:
 | lie low | "Keeping my head down for a while." |
 | home | "Just spending some time at home." |
 
-### Courier recipients at spots
-
-A [Courier recipient](notable-haunts.md#the-recipient)
-can be a trainer out at a spot, not only one at a haunt. `{PLACE}` then
-says the spot map's own location name: the name of its region-map section,
-such as "CERULEAN CITY" or "ROUTE 2". Spots have no authored name of their
-own, unlike a haunt's Name; a named spot's Spot column is a review label.
-
-The source is each map's `region_map_section`
-([CeruleanCity_hns/map.json](../../game/data/maps/CeruleanCity_hns/map.json),
-line 6: `MAPSEC_CERULEAN_CITY`), which mapjson writes into the map header
-([mapjson.cpp](../../game/tools/mapjson/mapjson.cpp), line 1185) as
-`regionMapSectionId`. `GetMapName`
-([region_map.c](../../game/src/region_map.c), line 2652) turns a section
-into its name, such as "CERULEAN CITY"
-([region_map_sections.json](../../game/src/data/region_map/region_map_sections.json),
-lines 728-729). The debug warp menu reads another map's name the same way,
-through `Overworld_GetMapHeaderByGroupAndId`
-([debug.c](../../game/src/debug.c), line 1543). One catch: `GetMapName`
-looks names up in `GetActiveRegionMapEntries` (line 306), which picks the
-Hoenn, Sevii, or Kanto and Johto table from the *player's* current map.
-Naming a recipient on a map from another region needs the table for that
-map's region, not the player's.
-
 ### Saved state
 
-Spots add little or none, beyond what routines and travel will save. The
-spot table, overrides, and favourites are ROM content. Spot choice is
-derived from the inputs above, so a trainer's spot follows from their
-travel record and is never stored on its own. The once-per-stay follow-up
-and trail bits belong in that record, and clear when the trainer arrives
-somewhere new.
+Spots add no saved data beyond what routines and travel save. The spot
+table, overrides, and favourites are ROM content. Spot choice is derived from
+the inputs above, so a trainer's spot follows from their travel record and is
+never stored on its own.
 
 ## Engine notes
 
-What building spots needs, on top of the routine and travel work the
-[travel proof of concept](../research/notable-trainer-travel-poc.md)
-validated ([travel engine note](notable-haunts.md#travel-and-on-map-walking)).
+What spots need, on top of the routine and travel work of the
+[world simulation](notable-world-simulation.md).
 
 ### Spot extraction
 
@@ -784,8 +748,8 @@ counts per map, so detection gaps show up in review.
 
 ### Walker behaviours
 
-The proof of concept's walker walks to a tile and re-plans when blocked.
-The [behaviour templates](#behaviour-templates) build on that, and need:
+The walker walks to a tile and re-plans when blocked. The
+[behaviour templates](#behaviour-templates) build on that, and use:
 
 - **Face and dwell:** stand on a tile facing a direction, counting dwell
   ticks.
@@ -793,22 +757,20 @@ The [behaviour templates](#behaviour-templates) build on that, and need:
   square) after a pause, chosen by the templates' deterministic rotation.
 - **Emotes:** "!" with `MOVEMENT_ACTION_EMOTE_EXCLAMATION_MARK`
   ([event_object_movement.h](../../game/include/constants/event_object_movement.h),
-  line 177). "…" needs an emote frame: `FLDEFF_EMOTE`
+  line 177). "…" is a follower emote through `FLDEFF_EMOTE`
   ([field_effects.h](../../game/include/constants/field_effects.h),
-  line 38) shows the follower emotes, and whether one reads as "…" is
-  unchecked; the question mark is the fallback.
+  line 38), with "?" as the fallback.
 - **Floors:** take an interior warp (stairs, escalator) between store
-  floors. The proof of concept only handled south-facing doors, so these
-  warps need their own collision exception and approach facing.
+  floors. Doors are south-facing only, so these warps have their own
+  collision exception and approach facing.
 
 ### Interiors
 
 A trainer at an indoor spot is **inside** in their travel record: the
-record holds how they arrived (by door), as in the proof of concept's
-phase 2, and the local actor spawns them when the player enters that
-interior. Heartbeat time only moves on map changes, so a trainer inside
-can't come out while the player waits at the door; that needs the
-gameplay timer the proof of concept named.
+record holds how they arrived (by door), and the local actor spawns them
+when the player enters that interior. Heartbeat time only moves on map
+changes, so a trainer inside can't come out while the player waits at the
+door.
 
 ### Risks
 
@@ -818,36 +780,18 @@ gameplay timer the proof of concept named.
   walker keeps its slot while hidden. The interior cap of 1 is there for
   this.
 - **Following Pokémon.** `OW_FOLLOWERS_ENABLED` is `TRUE`
-  ([overworld.h](../../game/include/config/overworld.h), line 61), and the
-  proof of concept switched the following Pokémon off to free slots. A
-  rule for it is needed before spots run
-  ([open risk](notable-haunts.md#open-risk-overworld-followers)).
+  ([overworld.h](../../game/include/config/overworld.h), line 61), so the
+  following Pokémon takes an object slot too. The walkers' follower rule
+  hides it while slots are tight
+  ([local actor budget](notable-world-simulation.md#local-actor-budget)).
 - **Detection gaps.** Benches and lookouts need the authored list; open
   squares can misfire; multi-room Gyms and unusual names need the content
   signals, not names; the Two Island Joyful Game Corner has Game Corner
   music but no slot machines, so it yields no spot; and tileset attribute
-  formats differ by family. The
-  [inventory](../research/notable-spots-inventory.md#remaining-issues)
-  lists what the revised rules still get wrong.
-
-## Later
-
-- Favourites and routines moving from the
-  [research file](../research/notable-trainer-routines.md) into the
-  catalog.
-- More detected kinds, such as libraries, if the named-spot list grows
-  past what is comfortable to author.
-- Per-trainer activity lines, if the shared ones get stale.
-- Play style or momentum tweaking template timing, so that a rising
-  trainer moves faster (shorter pauses and browse intervals).
+  formats differ by family.
 
 ## References
 
 - [Notable spots PRD](../prds/notable-spots.md)
-- [Notable haunts](notable-haunts.md)
 - [Notable trainers](notable-trainers.md)
 - [Gym Leader scaling](gym-leader-scaling.md)
-- [Notable trainer travel proof of concept](../research/notable-trainer-travel-poc.md)
-- [Notable spots inventory (draft)](../research/notable-spots-inventory.md)
-- [Notable named spots (starting list)](../research/notable-named-spots.md)
-- [Notable trainer routines](../research/notable-trainer-routines.md)

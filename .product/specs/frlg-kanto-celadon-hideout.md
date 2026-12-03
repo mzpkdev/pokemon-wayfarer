@@ -4,7 +4,7 @@ PRD: [FRLG Kanto story on HNS maps](../prds/frlg-kanto-story-on-hns-maps.md) (th
 
 Supporting requirements: [FRLG Kanto independent story beats](../prds/frlg-kanto-independent-story-beats.md#celadon-lavender-and-the-flute)
 
-Implemented: Yes ([PR #124](https://github.com/mzpkdev/pokemon-wayfarer/pull/124))
+Implemented: Yes
 
 This adventure restores the five existing FRLG Hideout interiors in Wayfarer:
 B1F–B4F and the elevator. It is independent of badges, other regions, Pokémon
@@ -99,49 +99,8 @@ entrance, elevator, boss, and world-map state uses flags `0x4B6–0x4CD`;
 independent trainer victories use `0x4CE–0x4DA`. The elevator floor variable is
 `0x40D9`. Source FRLG names alias these values only for Wayfarer.
 
-## Validation
+## Checks
 
-Validated on the task worktree based on `29fbcee2c8` (current `main` when the
-port started). No map binaries changed. The five interior maps retain their
-original object events, background events, and warp geometry. Removing the two
-Wayfarer-only additions leaves the Game Corner map JSON identical to baseline.
+No map binaries changed. The five interior maps keep their FRLG object events, background events, and warp geometry. Removing the two Wayfarer-only additions leaves the Game Corner map JSON identical to the source.
 
-The E2E ROM and production release build pass. The release uses 31,598,348 ROM
-bytes, leaving 1,956,084 bytes free; the normal 512 KiB reserve check passes.
-EWRAM is 249,417 bytes and IWRAM is 25,576 bytes. Required tileset, sprite, and
-elevator-animation symbols are present in the linked E2E ROM.
-
-All 18 Hideout emulator cases pass, covering entrance and no-party refusals,
-real trainer wins, loss/retry, guard and reward persistence, full-pocket retries,
-arrow tiles, both barriers, elevator round trips/cancellation/reload, the Faraway
-Island sentinel, region-map placement, and preserved casino interactions. All
-13 current S.S. Anne regression cases pass. Native Wayfarer tests pass 119/119,
-including trainer-flag isolation, the usable-party gate, and Giovanni graphics.
-
-The map catalog suite passes 29 tests. Trainer roster generation and scaling
-checks pass with no structural failures. Sevii content and port audits pass;
-their frozen-source checks retain exact insertion allowances for this port.
-Standalone HNS/FRLG conditional preprocessing of the changed door, region, and
-graphics-pointer code is unchanged. These are preprocessing checks, not full
-standalone ROM builds.
-
-Independent source review is clear after correcting the donor-only party
-helper, guarded sight handling, and catalog warp-override handling. The
-repository-wide E2E style check still reports preexisting issues in unrelated
-files; type checking and scoped formatting/lint pass for this port.
-
-
-Reproduce the principal checks from the repository root:
-
-```sh
-make -C game -j8 CXX=g++ e2e
-SKYEMU_ROM="$PWD/game/pokemon-wayfarer-e2e.gba" \
-SKYEMU_SYMS="$PWD/game/pokemon-wayfarer-e2e.sym" \
-pnpm --dir e2e exec wa test src/journeys/wayfarer-celadon-hideout.e2e.ts src/journeys/wayfarer-ss-anne-adventure.e2e.ts
-make -C game -j8 CXX=g++ BUILD=wayfarer check TESTS=Wayfarer
-make -C game -j8 CXX=g++ BUILD=wayfarer release
-```
-
-Use the repository-supported Node 24 environment. Build configurations run
-serially because they share generated map files. The `CXX=g++` override selects
-the available host compiler on the validation machine.
+`e2e/src/journeys/wayfarer-celadon-hideout.e2e.ts` covers entrance and no-party refusals, real trainer wins, loss/retry, guard and reward persistence, full-pocket retries, arrow tiles, both barriers, elevator round trips/cancellation/reload, the Faraway Island sentinel, region-map placement, and preserved casino interactions. Native Wayfarer tests (`make -C game BUILD=wayfarer check TESTS=Wayfarer`) cover trainer-flag isolation, the usable-party gate, and Giovanni graphics. The release build keeps its 512 KiB free-space reserve.

@@ -1,9 +1,9 @@
 # Reach assignments
 
 PRD: [Wild encounters v2](../prds/wild-encounters-v2.md)
-Implemented: Yes (Wayfarer)
+Implemented: Yes
 
-Design status: v0 approved. It covers every Wayfarer map with wild encounters:
+It covers every Wayfarer map with wild encounters:
 Kanto, Johto, the Sevii Islands, Alola, Sinjoh, Hoenn and two remote islands.
 
 ## Scope
@@ -78,8 +78,8 @@ on deeper floors only.
 
 Kanto has 67 maps with wild encounters in Wayfarer, in 46 rows. The safe
 roads were checked against the walkable map graph: every town keeps a path of
-Road maps. Retired
-proof-of-concept maps are excluded. Places with several maps, such as a
+Road maps.
+Proof-of-concept maps are excluded. Places with several maps, such as a
 dungeon's floors, share one row. Dungeon floors are listed from the entrance to
 the deepest floor. That order is authored, not derived from warps.
 
@@ -421,7 +421,7 @@ only drive trainers and items, since nothing spawns there.
 | `MAP_MT_CHIMNEY` | Jagged Pass | Wilds: the summit above the trail |
 | `MAP_UNDERWATER_ROUTE127`, `MAP_UNDERWATER_ROUTE128` | Underwater Route 126 | Outlands: deep water |
 | `MAP_SOUTHERN_ISLAND_INTERIOR_HNS` | Southern Island | Outlands |
-| `MAP_NAVEL_ROCK_TOP` | Remote islands | Outlands (retired: Navel Rock is unreachable in Wayfarer, so the assignment never applies) |
+| `MAP_NAVEL_ROCK_TOP` | Remote islands | Outlands (Navel Rock is unreachable in Wayfarer, so the assignment never applies) |
 
 #### New dungeons
 

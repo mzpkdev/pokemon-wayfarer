@@ -1,12 +1,11 @@
 # Wild level scaling
 
 PRD: [Wild encounters v2](../prds/wild-encounters-v2.md)
-Implemented: Yes (Wayfarer)
+Implemented: Yes
 
-Design status: v0 approved. It sets how a wild Pokémon's level and stage come from
-your Trainer Rating (TR) and the place you meet it. Every number below is a
-placeholder for playtesting, but each one is exact, so the implementation has
-nothing to guess.
+It sets how a wild Pokémon's level and stage come from
+your Trainer Rating (TR) and the place you meet it. Every number below is
+exact and tuned by playtesting.
 
 ## Scope
 
@@ -79,7 +78,7 @@ What this means at a glance:
 ### Encounter rates
 
 A table's encounter rate comes from its method and terrain, not from the map.
-The same rate holds by day and by night. All values are placeholders:
+The same rate holds by day and by night:
 
 | Method and terrain | Rate |
 | --- | ---: |
@@ -98,7 +97,7 @@ available: how often a fish bites comes from each rod's bite chance in
 ### Road encounter rate
 
 Road maps keep travel quick with a lower encounter rate. Walking and surfing,
-including underwater, use 60% of the rate on a Road map (a placeholder),
+including underwater, use 60% of the rate on a Road map,
 rounded to the nearest whole value. Rock Smash and Headbutt keep the full
 rate everywhere, since the player chose to act, and fishing bites don't change
 by reach. Wilds, Outlands and
@@ -259,10 +258,9 @@ as the [prowlers spec](prowlers.md#prowlers) defines.
   Morning and day use a map's day table, and evening and night use its night
   table. Every method follows the same rule, and every reader of the wild
   population uses it too.
-- **This replaced the old projection.** The v0 wild level curve, authored
-  levels, the retention shape, the cumulative maximum, the per-table level
-  offsets and the old species floors are gone. A wild level is the place's
-  level at your TR, then the steps above. Every scaler only rises, so a
+- **One level rule.** A wild level is the place's level at your TR, then the
+  steps above, with no per-slot authored level, retention shape, cumulative
+  maximum, per-table level offset or species floor. Every scaler only rises, so a
   higher TR never lowers a place's level.
 - **Pokémon Tower's ghost Marowak** takes its floor's level (6F), with no
   spread, once the player has the Silph Scope. Other scripted and static
@@ -275,7 +273,7 @@ as the [prowlers spec](prowlers.md#prowlers) defines.
   A species' minimum applies wherever it appears as a prowler, in any slot,
   at any stage of its line.
 - **Randomized encounters** keep the place's level and spread but skip the
-  stage mix, young levels and prowler minimums, as the randomizer does today.
+  stage mix, young levels and prowler minimums.
 - **DexNav, the Pokédex area screen and other readers of the wild population**
   use the same rules, so what they show matches what appears.
 - **The shared evolution-level table must cover every non-level evolution of a
@@ -298,13 +296,9 @@ as the [prowlers spec](prowlers.md#prowlers) defines.
   form, and the trainer data uses no Generation IX species outside those
   evolutions. The build and the mechanics tests must pass with the switch off.
 - **The tables fit the ROM budget.** The v2 tables hold 13,176 slots in 1,464
-  method and time-of-day tables across 356 table keys. Stored in the
+  method and time-of-day tables across 356 table keys, an estimated 92 KiB in the
   engine's structs, with a level pair per slot and four times of day per
-  header, they were estimated at about 92 KiB, about 22 KiB more than the old
-  70 KiB of encounter data, against 874 KiB of headroom before the protected
-  reserve. Dropping the per-slot levels, which v2 no longer uses, was
-  estimated to bring them to about 66 KiB. The shipped tables still carry a
-  placeholder level pair per slot.
+  header. The level pair is a placeholder, since v2 levels come from the place.
 
 ## Validation
 

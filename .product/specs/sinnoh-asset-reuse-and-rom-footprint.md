@@ -11,9 +11,8 @@ linked-ROM review. It does not require a parallel asset inventory.
 ## Asset authority
 
 The checked-in layout, tileset, palette, and graphics references are the build authority.
-The separate asset manifest, reuse taxonomy, blocker gate, hashes, proof commands, output
-sections, consumer lists, and per-map asset references were import evidence and are not
-maintained as a second database.
+There is no separate asset manifest, reuse taxonomy, blocker gate, hash list, proof
+command, or per-map asset reference list; no second database is maintained.
 
 ## Reuse rules
 
@@ -32,8 +31,8 @@ or `make check` prerequisite. The offline audit may receive a checkout of the pi
 donor and compare catalog membership, IDs, dimensions, properties, topology, and empty
 content. Routine builds do not fetch the donor or rehash its complete asset tree.
 
-If an alias or donor baseline changes, review that concrete change. Do not rebuild a
-generic provenance framework in anticipation of future drift.
+If an alias or donor baseline changes, that concrete change is reviewed; there is no
+generic provenance framework.
 
 ## ROM accounting
 
@@ -43,7 +42,7 @@ catalog has no Sinnoh-specific thresholds, raw exceptions, or rollout stages.
 
 The release must remain within Wayfarer's ROM limit and protected reserve. If it does
 not, prefer exact aliases and content-preserving compression. Removing geography or
-changing decoded map content requires a separate product decision.
+changing decoded map content is a product decision.
 
 ## Validation
 
@@ -51,4 +50,4 @@ changing decoded map content requires a separate product decision.
 - The default hybrid Wayfarer build links within the ROM limit; the linker's computed
   raw size is retained only as a comparison baseline.
 - Existing maps render from unchanged asset owners.
-- A release size report confirms the ROM and reserve limits before shipping.
+- The release size report confirms the ROM and reserve limits.

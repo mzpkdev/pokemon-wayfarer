@@ -1,15 +1,16 @@
 # Notable world simulation
 
 PRD: [Notable world simulation](../prds/notable-world-simulation.md)
-Implemented: Partial. Walkers on routines, the heartbeat, travel, the saved record, and the local actor shipped in [PR #147](https://github.com/mzpkdev/pokemon-wayfarer/pull/147). Talking to a walker shipped: the greeting by friendship, the line of the activity it is doing or heading for, and the farewell; talking adds nothing, and the follow-ups are not built. A phone call to a notable contact reads the record to say where they are ([phone](#interactions)). A Gym Leader's own-Gym talk shipped: the Gym's script runs unchanged while it owes the player something, and once nothing is owed the talk is the greeting, the Gym's existing post-battle line, and the farewell. Haunts as destinations, the Masters partner, and momentum remain, so no trainer is ever Pinned or Away: partner yet; Bruno, Koga, and the face-only-sprite trainers keep their fixed spots. The offline itinerary report is built (`game/tools/wayfarer_world_report/`); the in-game debug menu is not (only the `gWayfarerWorldDebug` counters exist).
-Design status: draft for review. The model is decided: a saved, abstract
-**world simulation** advanced by a map-change **heartbeat**, plus a
-**local actor** on the player's map, with a handoff both ways, as the
-[travel proof of concept](../research/notable-trainer-travel-poc.md)
-showed. Destinations are [spots](notable-spots.md) only. Routines, life
+Implemented: Yes
+
+A saved, abstract **world simulation** advanced by a map-change
+**heartbeat**, plus a **local actor** on the player's map, with a handoff
+both ways. Destinations are [spots](notable-spots.md) only. Routines, life
 events, the walker graph, the saved record, and the local actor budget are
 specified here. Every number marked placeholder is waiting for tuning. The
-[save layout](#where-it-lives) is decided: one PC box fewer.
+[save layout](#where-it-lives) takes one PC box.
+
+Not built yet: see [roadmap](../roadmap/specs/notable-world-simulation.md).
 
 ## Scope
 
@@ -26,9 +27,6 @@ determinism, the debug and balance report, and acceptance.
   "just leaving" rule, and the talk flow at spots. This spec decides
   *when* a trainer does which activity and moves them there; spots decide
   *where*.
-- [Notable haunts](notable-haunts.md) owns haunts, v0 haunt placement, and
-  the [talk flow](notable-haunts.md#talk-flow) follow-ups. Haunts are not
-  destinations here yet ([haunts, later](#haunts-later)).
 - [Notable trainers](notable-trainers.md) owns the catalog, TR and growth,
   the traveller and aloof traits, and friendship. This spec reads them.
 - [Leagues](leagues.md) owns lineups, event resolution, fatigue, and
@@ -36,7 +34,7 @@ determinism, the debug and balance report, and acceptance.
   This spec reads their state and adds one hook at event resolution
   ([life events](#life-events)).
 - The [in-game clock](in-game-clock.md) exists, but this spec does not
-  run on it yet: it runs on map changes ([later](#later)).
+  run on it: the world moves on map changes.
 
 ## Behavior
 
@@ -49,11 +47,10 @@ with one saved [world record](#the-world-record): Brock, Misty, Lt. Surge,
 Erika, Janine, Sabrina, Blaine, Giovanni, Blue, Lorelei, Lance, Falkner, Bugsy, Whitney, Morty, Chuck, Jasmine, Pryce, Clair, Will,
 Karen, Norman, Juan, Wallace, and Steven.
 
-The other **13 entries** are not simulated in v0: Tate & Liza, who are
-never placed, and twelve trainers whose sprite can only face, not walk
+The other **13 entries** are not simulated: Tate & Liza, who are never
+placed, and twelve trainers whose sprite can only face, not walk
 ([walking sprites](#known-limitation-walking-sprites)). They have no
-record and no routine, and behave as today: their fixed map objects and
-v0 haunt placement are unchanged.
+record and no routine: their fixed map objects stay.
 
 At any moment a simulated trainer is in exactly one **state**. The first
 row that applies wins:
@@ -61,14 +58,16 @@ row that applies wins:
 | State | Applies when | In the world |
 | --- | --- | --- |
 | Away: league | They are in the accepted event's [event lineup](leagues.md#event-lineup), from acceptance until the event ends (won, lost, or left). | Not shown anywhere. They are at the league. |
-| Away: partner | The player is a [Master](sevii-masters.md#master) and they are the resolved [partner](sevii-masters.md#partner): the partner choice, or Lorelei without one. | Not shown. They travel with the player. |
-| Pinned at a haunt | v0 [haunt placement](notable-haunts.md#placement) has placed them at a haunt. | Shown at the haunt, exactly as v0 does today. |
+| Away: partner | The player is a [Master](sevii-masters.md#master) and they are the resolved [partner](../roadmap/specs/sevii-masters.md#partner): the partner choice, or Lorelei without one. | Not shown. They travel with the player. |
+| Pinned at a haunt | v0 [haunt placement](../roadmap/specs/notable-haunts.md#placement) has placed them at a haunt. | Shown at the haunt. |
 | Home-locked | A Gym Leader whose badge the player doesn't hold yet. | In their Gym, as the Gym's own leader object. No local actor. |
 | Simulated | Everyone else. | Travelling or dwelling in the world below. |
 
 The first four are **derived**: recomputed from league state, the partner,
 haunt placement, and badges whenever those change and on load. The record
-still saves which one held last, so a change is noticed and handled once.
+saves which one held last, so a change is noticed and handled once. Neither
+the Masters partner nor haunt placement is built, so no trainer is ever
+Away: partner or Pinned at a haunt.
 
 A **Simulated** trainer is in one of two **activity states**:
 
@@ -77,8 +76,7 @@ A **Simulated** trainer is in one of two **activity states**:
 - **Dwelling:** at their destination spot, for a number of heartbeats.
 
 Either one is **inside** when the trainer's current node is an interior
-(`map_type` `MAP_TYPE_INDOOR` or `MAP_TYPE_NONE`), as in the proof of
-concept's "inside a building" state.
+(`map_type` `MAP_TYPE_INDOOR` or `MAP_TYPE_NONE`).
 
 **Leaving a derived state.** When a derived state stops applying:
 
@@ -102,8 +100,7 @@ object the badge battle uses. It is shown while the leader is
 their record is dwelling at home in their Gym, and hidden otherwise. A leader
 at home in their Gym takes no local actor and doesn't count towards the
 Gym's [capacity](notable-spots.md#capacity). While a leader is pinned at
-a haunt or away and still unbeaten, their Gym object stays shown, as v0
-already shows both today.
+a haunt or away and still unbeaten, their Gym object stays shown.
 
 ### Known limitation: walking sprites
 
@@ -111,7 +108,7 @@ A local actor walks, so only a trainer with a **Full** overworld sprite
 can be simulated: the standard 9-frame sheet, facing and walking in all
 four directions, animated by `sAnimTable_Standard`
 ([object_event_anims.h](../../game/src/data/object_events/object_event_anims.h),
-line 1223). A read-only sprite audit found:
+line 1223):
 
 - **Full (25, simulated):** the HNS `*_HNS` sprites for the Kanto and
   Johto trainers; FireRed and LeafGreen's `LORELEI`, compiled through the
@@ -121,26 +118,20 @@ line 1223). A read-only sprite audit found:
   but has no walk frames. Roxanne, Brawly, Wattson, Flannery, Winona,
   Tate & Liza, Sidney, Phoebe, Glacia, Drake, Agatha, Bruno, and Koga.
 
-Evidence: the graphics pointer table
-([object_event_graphics_info_pointers.h](../../game/src/data/object_events/object_event_graphics_info_pointers.h):
-the HNS block near lines 1068-1108, the Emerald entries near 678-691 and
-775, the Sevii block near 953-1016), and the sheet sizes in
-`graphics/object_events/pics/people/` (144×32 for a Full sheet, 48×32 for
-a face-only one). Frames were counted from sheet widths and the pic and
-animation tables, not checked visually. An earlier count said 27 Full
-sprites; Bruno's and Koga's sheets (HNS and FireRed) are 48×32, face-only,
-so the confirmed count is 25.
+The sheet sizes in `graphics/object_events/pics/people/` tell them apart
+(144×32 for a Full sheet, 48×32 for a face-only one), and the graphics are
+in the pointer table
+([object_event_graphics_info_pointers.h](../../game/src/data/object_events/object_event_graphics_info_pointers.h)).
+Bruno's and Koga's sheets (HNS and FireRed) are 48×32, face-only.
 
 Hoenn is hit hardest: only Norman, Juan, Wallace, and Steven walk there.
-The face-only trainers' routines stay authored, marked not simulated in
-v0, in the [routines research file](../research/notable-trainer-routines.md),
-so they can join once they walk. The fix is new 9-frame sheets for the
-13; a generic stand-in sprite would break their identity, so it is
-rejected for v0 ([later](#later)).
+The face-only trainers' routines stay authored, marked not simulated, in
+`game/tools/wayfarer_world/routines.json`, so they can join once they walk.
+A generic stand-in sprite would break their identity, so none is used.
 
 ### Two layers
 
-The design has two layers, as the proof of concept validated.
+There are two layers.
 
 1. **World simulation.** Off-screen, abstract, and saved. Each trainer is
    a [world record](#the-world-record): a node of the
@@ -148,8 +139,7 @@ The design has two layers, as the proof of concept validated.
    position, and a dwell. A [heartbeat](#heartbeat) advances every
    trainer who isn't on the player's map. No tiles, no objects, no
    pathfinding over the grid.
-2. **Local actor.** On the player's map only. The proof of concept's
-   walker: an object event that walks tile by tile with the engine's
+2. **Local actor.** On the player's map only: an object event that walks tile by tile with the engine's
    collision checks, re-plans when blocked, goes through doors, and plays
    the spot's [behaviour template](notable-spots.md#behaviour-templates)
    once it arrives. It reports every exit and arrival back to the record.
@@ -173,14 +163,13 @@ current node is on the player's new map, in
 | On the player's map at the last save | The tile saved in the [local actor block](#the-world-record). |
 
 Spawning waits until the player's field controls unlock, so the engine's
-forced door step can finish first (a proof-of-concept finding). A
+forced door step can finish first. A
 spawned travelling actor walks on towards its next hop, or to its spot if
 the spot is on this map.
 
 **Interiors.** A trainer inside a building is spawned when the player
-enters that interior, exactly as the proof of concept's followable indoor
-stops: the player can follow a trainer through a door and find them
-inside, walking to their spot.
+enters that interior: the player can follow a trainer through a door and
+find them inside, walking to their spot.
 
 ### Handoff: local to world
 
@@ -194,7 +183,7 @@ A local actor hands back to the record when it:
   the return adds 16. The actor stays visible in the loaded connection
   strip until it walks out of view, keeps its object and sprite if the
   player crosses after it, and is rebased into the new map's coordinates
-  without a respawn (the proof of concept's seam follow-up). A visible
+  without a respawn. A visible
   actor in the strip never advances through the graph.
 - **Leaves by a door, stairs, or a transit warp.** The record moves to the
   node behind the warp, arrival by door; the actor is removed after its
@@ -215,11 +204,10 @@ it is treated as a record on its current node, travelling as usual.
 ### Walker graph
 
 The world simulation travels over a **walker graph** generated at build
-time. Map adjacency is not enough: the proof of concept found
-`Route2_hns` cut in two by solid rows 41-45, with its middle gate behind a
-Cut tree at (15, 69), so its south end can't reach Pewter on foot, and
-Route 2's north border includes wall tiles
-([constraints](../research/notable-trainer-travel-poc.md#constraints-discovered)).
+time. Map adjacency is not enough: `Route2_hns` is cut in two by solid
+rows 41-45, with its middle gate behind a Cut tree at (15, 69), so its south
+end can't reach Pewter on foot, and Route 2's north border includes wall
+tiles.
 
 **Nodes** are **walkable regions within maps**: each strongly connected
 component of the moves a walking NPC can make, flood-filled with NPC
@@ -284,7 +272,7 @@ spot, and no warp is dropped.
   arrival is "water", and its crossing indexes the reverse water edge,
   whose shore tile is where an arrival by water spawns.
 
-**Filters (v0):** walking on land. No Cut, Strength, Rock Smash, or
+**Filters:** walking on land. No Cut, Strength, Rock Smash, or
 ledge jumps on land; Cut trees, boulders, and smashable rocks are solid.
 **One-way moves** never join nodes: walkers never fall through holes or
 jump ledges, and one-way warps point one way. A warp event on a plain floor
@@ -305,9 +293,9 @@ B2F (28, 42). The local walker still meets the real objects.
 
 **Known limitation: unreachable favourites.** A favourite the graph can't
 reach stays in the routines file, disabled with the obstacle that blocks
-it, and the cycle step it serves may be skipped. Today:
+it, and the cycle step it serves may be skipped:
 
-- (Resolved.) Victory Road is one-way for walkers: from the League
+- Victory Road is one-way for walkers: from the League
   reception gate it climbs to Route 23 only by falling through 1F's hole
   and jumping B1F's ledge, and from Indigo Plateau there is no way down on
   foot. The authored Elite Four fly (above) joins Indigo Plateau and the
@@ -329,9 +317,8 @@ heartbeat when several long trips start together (all-badges report:
 about 250 expanded nodes per heartbeat on average). Inside the map load
 this cost up to 1,642 scanlines (about 7 frames, with all badges), a
 visible stutter on a seamless edge. The heartbeat is therefore
-[spread over the following field frames](#heartbeat): on the E2E ROM a
-warp takes 40.2 frames on average and 42 at most (main: 40), and the
-worst single frame of heartbeat work is 144 scanlines on a seam and 188
+[spread over the following field frames](#heartbeat): a warp takes about
+40 frames (42 at most), and the worst single frame of heartbeat work is 144 scanlines on a seam and 188
 on warps. That worst frame is one spot choice, which can't be split (up
 to about 120 scanlines). The remaining cost is time: a heartbeat finishes
 after 10 field frames on a seam (median; worst 48), and the
@@ -366,7 +353,7 @@ same content:
 - a trainer could get stuck: a node holding a spot has no path back to
   its home base's node (one-way edges included);
 - a map is wider or taller than 255 tiles (the record stores a u8
-  crossing; the largest layout today is 170×160,
+  crossing; the largest layout is 170×160,
   `LAYOUT_OLIVINE_CITY_LIGHTHOUSE_HNS`);
 - there are more than 4,095 nodes or 16,383 spots (the record's field
   widths); or
@@ -379,14 +366,14 @@ unreachable spots, so a split like Route 2's shows up in review.
 ### Heartbeat
 
 The world moves on a roamer-style **heartbeat**: one tick on each map load
-from a camera transition or a warp, as the proof of concept did. The
+from a camera transition or a warp. The
 engine's roamers move at the same points: `LoadMapFromCameraTransition`
 calls `MoveAllRoamers`, and `LoadMapFromWarp` calls
 `MoveAllRoamersToOtherLocationSets` ([engine notes](#engine-notes)). The
 heartbeat runs after the player's new map is known.
 
 **Not a heartbeat:** Continue (it restores the map without advancing the
-world; proof of concept), opening the Bag or any menu, battles, and
+world), opening the Bag or any menu, battles, and
 scripts that reload the same map without a transition.
 
 **One heartbeat**, in [priority order](#priority):
@@ -441,9 +428,8 @@ Until the heartbeat is done:
   was under way.
 - **New Game, Continue and load** drop it.
 
-**Default: map-change time.** Dwell is counted in heartbeats. This is
-recommended for v0 because it is proven, cheap, saved, and deterministic.
-Its known limits:
+**Map-change time.** Dwell is counted in heartbeats, which is cheap, saved,
+and deterministic. Its known limits:
 
 - standing still freezes the off-screen world; and
 - a trainer inside a building can't leave on their own while the player
@@ -451,10 +437,7 @@ Its known limits:
 
 The local dwell on the player's map ([local to
 world](#handoff-local-to-world)) softens the first limit for the trainers
-the player can see. A gameplay timer, or the
-[in-game clock](in-game-clock.md), can later replace or add to the
-heartbeat without changing the record: a clock tick would run the same
-step 2.
+the player can see.
 
 ### Priority
 
@@ -485,20 +468,19 @@ steps**, each one activity from the
 [activity list](notable-spots.md#activities-and-kinds) (care, shop,
 gamble, train, relax, fish, visit, study, home, sightsee, lie low). The
 cycle repeats. Cycles and [favourites](notable-spots.md#favourites) are
-authored together, per trainer, in the
-[routines research file](../research/notable-trainer-routines.md), which
-the build reads as `game/tools/wayfarer_world/routines.json`. A trainer without a cycle would use the
-placeholder default **train → care → relax → home**; every simulated
-trainer has one.
+authored together, per trainer, in
+`game/tools/wayfarer_world/routines.json`. A trainer without a cycle would
+use the placeholder default **train → care → relax → home**; every
+simulated trainer has one.
 
 A favourite is how a trainer reaches a signature place outside their
 home radius. Lt. Surge's cycle is home → visit → gamble → train: his visit
-favourite is the Vermilion harbour named spot, which now lists visit, and
+favourite is the Vermilion harbour named spot, which lists visit, and
 his gamble favourite is the Celadon Game Corner, 5 map hops from Vermilion.
 Giovanni's is gamble → lie low → home: the Celadon Game Corner and the
 Burned Tower (the only lie-low named spot, in Johto) are both beyond his
 8-hop radius from Viridian, so his favourites reach them. The routines
-file's check finds a candidate for every step of every cycle; the
+file's build check finds a candidate for every step of every cycle; the
 [itinerary report](#debug-and-balance-report) shows skips per trainer in
 play.
 
@@ -562,7 +544,10 @@ only from saved league state and TR:
 | Celebrating | The trainer who became a league's reigning champion at that event's resolution: the strongest of a declined event or of an accepted event the player lost or left, or the Masters partner crowned by a lost final ([reigning champion](leagues.md#reigning-champion)). | relax, then visit, limited to public kinds and the home map first (then the narrow radius). |
 | Brooding | The trainer who lost the final: in an accepted event the player won, the last member in battle order (fought in match 5; at the Masters, the partner). | lie low, then train, limited to remote spots and picking the **farthest** candidate in radius instead of the nearest. |
 | Recovering | Every other member of the resolved event's lineup, accepted or declined. Fatigue (50) applies to the same trainers. | home, then relax. |
-| Preparing | Derived, not stored: either the trainer is in the **provisional lineup** while an invitation waits for an answer, or their [momentum](notable-haunts.md#momentum) is rising. | Provisional lineup: every non-home step becomes train. Rising momentum: a relax or sightsee step becomes train. |
+| Preparing | Derived, not stored: either the trainer is in the **provisional lineup** while an invitation waits for an answer, or their [momentum](../roadmap/specs/notable-haunts.md#momentum) is rising. | Provisional lineup: every non-home step becomes train. Rising momentum: a relax or sightsee step becomes train. |
+
+Momentum is not built, so only the provisional lineup makes a trainer
+Preparing.
 
 **Setting and lasting.** Celebrating, brooding, and recovering are set by
 one hook at event resolution, in the same transaction
@@ -608,8 +593,7 @@ When a dwell runs out (in a heartbeat, or locally while watched):
   trainer Dwelling. Arrival through an edge or a warp records the
   arrival kind and crossing for the [spawn](#handoff-world-to-local).
 - **Capacity on the move.** A map's **occupancy** counts every notable
-  on the map now or with their destination on it, each once; haunt-pinned
-  trainers count on their haunt's map. A hop into a map other than the
+  on the map now or with their destination on it, each once. A hop into a map other than the
   trainer's destination map is allowed only while occupancy is under the
   [capacity](notable-spots.md#capacity) (interior 1, outdoor 3 as a
   placeholder, 2 if the budget needs it). A hop into the destination map
@@ -631,32 +615,30 @@ When a dwell runs out (in a heartbeat, or locally while watched):
   The cap that limits notables per map also limits actors.
 - **Object slots.** The engine has 16 object events
   (`OBJECT_EVENTS_COUNT`), shared with the map's own objects, the
-  following Pokémon, and haunt objects. An actor is spawned at runtime
+  following Pokémon. An actor is spawned at runtime
   (not from a map template), so no map needs an object template per
   trainer. With no free slot, the actor isn't spawned: the trainer stays
   in their record, unseen, and is spawned when a slot frees up. An actor
   keeps its slot while visible; it is freed when the actor leaves. Hidden
-  objects still collide, so the walker never hides in place (proof of
-  concept).
-- **Following Pokémon.** The proof of concept switched the player's
-  following Pokémon off to free slots. Recommended rule, as an
-  [open question](#open-questions): notable actors take priority, and the
-  follower is hidden while fewer than 2 slots (placeholder) would remain
-  free with every actor spawned, and comes back when the actors leave.
+  objects still collide, so the walker never hides in place.
+- **Following Pokémon.** Notable actors take priority: the player's
+  following Pokémon is hidden while fewer than 2 slots (placeholder) would
+  remain free with every actor spawned, and comes back when the actors
+  leave.
 - **Shared search scheduler.** Only one grid search runs at a time,
   across all actors on the map, in one shared heap workspace (11,308 bytes: `struct WalkerWork`)
-  at eight node expansions per field update (the proof of concept
-  measured slices of about 0.56-0.63 of a frame). Requests queue in
+  at eight node expansions per field update (slices of about 0.56-0.63
+  of a frame). Requests queue in
   priority order; an actor waiting for a search stands still or keeps
   playing its template. A blocked step re-queues a search, and four
   blocked steps drop the goal and re-plan.
 - **Heap resets.** Menus and warps reset the engine heap. The workspace
-  is dropped and rebuilt, and each actor re-plans from its current tile
-  (proof of concept, constraint 4). Template counters live in RAM and
+  is dropped and rebuilt, and each actor re-plans from its current tile.
+  Template counters live in RAM and
   restart at the spot's anchor, as the spots spec allows.
 - **Talking.** An actor's AI is suspended while the player's field
   controls are locked, so a talk never lets the dwell or a step run on
-  (a proof-of-concept fix: `faceplayer` alone was not enough).
+  (`faceplayer` alone is not enough).
 - **Story scenes win.** An actor is never spawned on a map whose story
   scene currently shows an object for the same character (Blue's rival
   battles, Giovanni's Rocket scenes); the record waits there unseen.
@@ -666,7 +648,7 @@ When a dwell runs out (in a heartbeat, or locally while watched):
 
 - **Talk flow.** Talking to a local actor at a spot runs the
   [spots talk flow](notable-spots.md#talk-flow): greeting by friendship,
-  a follow-up or the activity line, farewell. Talking to a travelling
+  the activity line, farewell. Talking to a travelling
   actor runs the same flow with the line of the activity they are heading
   for. Talking adds no friendship anywhere.
 - **Own Gym.** Talking to a Gym Leader's own Gym object runs the Gym's
@@ -678,21 +660,6 @@ When a dwell runs out (in a heartbeat, or locally while watched):
   farewell. The leader greets the player the same way at home as on the
   road. Norman is the one exception: in the native Hoenn household he is the
   player's father, so his Gym lines play without a greeting there.
-- **Follow-ups go where the trainer is.** The
-  [Courier delivery](notable-haunts.md#delivery), the
-  [Egg sitting follow-up](notable-haunts.md#the-follow-up), and the
-  [Courier trail](notable-haunts.md#refreshing-the-trail) play wherever
-  the player finds the trainer, in the
-  [haunt talk flow's](notable-haunts.md#talk-flow) order. A **stay** is
-  one Dwelling period at one spot; the once-per-stay bits live in the
-  record and clear when the trainer arrives at a new spot.
-- **Courier `{PLACE}`.** The sender names the recipient's current map:
-  the location name of the region-map section of their record's node's
-  map, as
-  [Courier recipients at spots](notable-spots.md#courier-recipients-at-spots)
-  describes ("CERULEAN CITY", "ROUTE 2"). An away or home-locked
-  recipient is named by their home base's map, and a pinned one as the
-  haunts spec names a haunt.
 - **Gyms.** A visitor walks out as the player walks in, and never blocks
   a badge battle ([just leaving](notable-spots.md#just-leaving)).
 - **Leagues.** The simulation never changes selection, lineups, or
@@ -707,24 +674,19 @@ When a dwell runs out (in a heartbeat, or locally while watched):
 
 ### The world record
 
-Each simulated trainer has one record. The proof of concept's 12 bytes
-held a current and destination map, arrival kind and crossing, local x
-and y, state, goal, and dwell. Spots change it:
-
-- the **current map** becomes a **node** (a region within a map);
-- the **destination map** becomes a **destination spot**;
-- the **goal** becomes the **routine position** and **activity**;
-- **local x and y** move out to a shared **local actor block**, since only
-  trainers on the player's map need a tile; everyone else spawns at a
-  spot, an edge, or a door; and
-- it gains the life event, the once-per-stay bits, and the waited bit.
+Each simulated trainer has one record: the current **node** (a region
+within a map), a **destination spot**, the **routine position** and
+**activity**, a state, the arrival kind and crossing, and a dwell, plus the
+life event and the waited bit. Only trainers on the player's map need a
+tile, so local x and y live in a shared **local actor block**; everyone
+else spawns at a spot, an edge, or a door.
 
 **Record, 8 bytes (64 bits):**
 
 | Field | Bits | Holds |
 | --- | ---: | --- |
 | `node` | 12 | The current walker-graph node (0-4,095). |
-| `destKind` | 2 | None, spot, or home place; the fourth value is reserved for [haunts](#haunts-later). |
+| `destKind` | 2 | None, spot, or home place; the fourth value is reserved for [haunts](../roadmap/specs/notable-world-simulation.md#haunts-as-destinations). |
 | `destId` | 14 | The spot id (0-16,383) in the generated spot table. |
 | `state` | 3 | Travelling, Dwelling, Away: league, Away: partner, Pinned, or Home-locked. |
 | `arrival` | 3 | None, north, south, east, west, door, transit, or water (all 8 values used). |
@@ -734,7 +696,7 @@ and y, state, goal, and dwell. Spots change it:
 | `dwell` | 6 | Heartbeats left (0-63). |
 | `lifeEvent` | 2 | None, recovering, celebrating, or brooding. |
 | `lifeSteps` | 2 | Override steps left (0-3). |
-| `stayBits` | 2 | The once-per-stay Egg sitting follow-up and Courier trail bits. |
+| `stayBits` | 2 | Reserved, always zero. |
 | `waited` | 1 | Blocked last heartbeat. |
 | reserved | 3 | Zero. |
 
@@ -748,129 +710,55 @@ walker graph's 16-bit content hash.
 
 **Total:** 25 × 8 = 200 bytes of records, plus 9 and 4, is 213 bytes,
 **216 bytes** padded to a word. Adding the twelve placeable face-only
-trainers later ([walking sprites](#known-limitation-walking-sprites)) takes
-it to 37 records, 312 bytes.
+trainers once they walk ([walking sprites](#known-limitation-walking-sprites))
+takes it to 37 records, 312 bytes.
 
 #### Save budget
 
-Status (2026-11-27): this is the design-time budget, kept as the record of why
-the PC has 13 boxes. Everything it waited on has merged. PR #139 (saved
-leagues) is on main. `TOTAL_BOXES_COUNT` is 13. `PokemonStorage` holds the
-league teams, the 216-byte `WayfarerWorldState`, the daily slots and the ferry
-voyage, under a `STATIC_ASSERT` of 35,712 bytes. Friendship is built, in
-SaveBlock3, at 56 bytes: scores, first-win, number-shown, introduced and
-story-beat bits. The haunt, Masters and traded-slot rows below are still
-unbuilt, so their sizes stay estimates. The world state's 216 bytes are the
-records (200), the local actor block (9), the header (4), and the walker
-layer's own flag byte plus padding.
-
-Measured with `sizeof` against this branch's headers (cross-compiled for
-`POKEMON_WAYFARER`), and against open PR
-[#139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)
-(`task/v0-trainer-runtime`, saved leagues) at commit `6160294f26`:
-
-| Block | Capacity | Used (main) | Free (main) | Free with PR #139 |
-| --- | ---: | ---: | ---: | ---: |
-| SaveBlock1 | 15,872 | 15,760 | 112 | 112 |
-| SaveBlock2 | 3,968 | 3,892 | 76 | 76 |
-| SaveBlock3 | 1,624 | 1,160 | 464 | 276 |
-| `PokemonStorage` | 35,712 | 34,144 | 1,568 | 112 |
-
-PR #139 adds `LeagueEventState` (180 bytes) to SaveBlock3 and the five
-saved league teams (`LeagueSavedTeams`, 1,456 bytes, 288 per team) to
-`PokemonStorage`.
-
-**What else competes,** all specified but not yet in code:
-
-| State | Owner | Size | Intended home |
-| --- | --- | ---: | --- |
-| Friendship scores and first-win bits | [Notable trainers](notable-trainers.md#friendship) | 43 | SaveBlock3 (haunt and notable state) |
-| Reward counters | [Haunts](notable-haunts.md#saved-state) | 19 | SaveBlock3 |
-| Egg sitting outstanding bits and counts | Haunts | 24 | SaveBlock3 |
-| Handicap bits | Haunts | 10 | SaveBlock3 |
-| Courier state | Haunts | 2 | SaveBlock3 |
-| Per-haunt claim, placement, follow-up, and quest bits (22 Kanto haunts) | Haunts | about 28 | SaveBlock3 |
-| Quest in progress | Haunts | about 2 | SaveBlock3 |
-| Masters partner choice and tag selection | [Sevii Masters](sevii-masters.md#saved-state) | about 2 | league state |
-| Traded-slot records (16 × 40) | Haunts | 640 | `PokemonStorage` |
-| Masters lineup: 8 opponents and the partner, at PR #139's 288 bytes a team | Sevii Masters | about 1,150 more than PR #139's five | `PokemonStorage` |
-| Follower NPC state, if enabled for walks | Haunts | 24 | SaveBlock3 |
-| Daily world slots (day stamp, cleared and home-beaten bits, day-start phone sets) | [Daily world slots](daily-world-slots.md#save-state) | 330 | `PokemonStorage` |
-
-**Where it fits.**
-
-- **SaveBlock3** is where the proof of concept put its record, next to
-  the haunt state. With PR #139 it has 276 bytes free; the haunt and
-  friendship state above take about 133 of them, and the follower NPC 24,
-  leaving about **120**. The world's 216 bytes **do not fit**. Today, on
-  main, they would fit (464 free), but only by taking the space the
-  haunts and leagues already count on.
-- **`PokemonStorage`** has 112 bytes free with PR #139. That already
-  can't hold the haunts' 640-byte traded-slot pool or the Masters'
-  larger lineup, let alone the world. With 14 boxes it **does not fit**
-  either; with 13 it does ([where it lives](#where-it-lives)).
-- **SaveBlock1** (112 free) and **SaveBlock2** (76 free) are too small.
-- The **special sectors** (Hall of Fame, Trainer Hill, recorded battle,
-  sectors 28-31) sit outside the two alternating save slots, so they
-  can't be written atomically with the rest of the save. Not an option.
-
-**Risk, plainly:** once saved leagues land, no save block has room for
-the world simulation, and `PokemonStorage` is already short for the
-haunts and the Masters. The [decision below](#where-it-lives) frees a PC
-box to make that room.
+The world state is 216 bytes: the records (200), the local actor block (9),
+the header (4), and the walker layer's own flag byte plus padding.
+`PokemonStorage` holds it, next to the five saved league teams
+(`LeagueSavedTeams`, 1,456 bytes, 288 per team), the daily world slots and
+the ferry voyage, under a `STATIC_ASSERT` of 35,712 bytes: the nine storage
+sectors. Friendship lives in SaveBlock3 at 56 bytes (scores, first-win,
+number-shown, introduced and story-beat bits), which is capped at 1,624
+bytes. SaveBlock1 and SaveBlock2 have no room for the world, and the special
+sectors (Hall of Fame, Trainer Hill, recorded battle, sectors 28-31) sit
+outside the two alternating save slots, so they can't be written atomically
+with the rest of the save. Neither is an option, so the world lives in
+`PokemonStorage`, which has room for it only with one PC box fewer.
 
 #### Where it lives
 
-**Decision: one PC box fewer (14 to 13).** This is a **cross-cutting
-save-layout decision**: it frees the room in `PokemonStorage` that the
-world state, the haunts' trade pool, and the Masters' extra teams all need,
-and each of those specs points here.
+**The PC has one box fewer (13, not 14).** This is a **cross-cutting
+save-layout rule**: it frees the room in `PokemonStorage` that the world
+state needs, and the other specs that save into `PokemonStorage` point
+here.
 
 - **Freed.** A box is 30 slots of the 80-byte `BoxPokemon`, a 9-byte name,
   and a wallpaper byte, 2,410 bytes. The struct then pads the fusion
   Pokémon that follow to a word, so `sizeof(struct PokemonStorage)` drops
-  by **2,408 bytes**: from 34,144 to 31,736 on main, and from 35,600 to
-  33,192 with PR #139 (`sizeof` compiled with `arm-none-eabi-gcc
-  -mabi=apcs-gnu`, as the build does, against this branch and PR #139's
-  headers). The nine storage sectors hold 35,712 bytes.
-- **What it hosts.** With PR #139, `PokemonStorage` has **2,520 bytes**
-  free after the change. It takes the `WayfarerWorldState` (216 for the
-  25 simulated trainers), the haunts'
-  [traded-slot pool](notable-haunts.md#saved-state) (640), and the
-  [Masters lineup](sevii-masters.md#saved-state) growth: 8 opponents and the
-  partner at 288 bytes a team, 2,592 plus PR #139's 16-byte header, against
-  PR #139's 1,456, so about 1,152 more. That is 2,008 bytes, leaving a
-  margin of about **512 bytes**. Adding the twelve face-only trainers later
-  (96 bytes, 312 in all) leaves about **416**, and the 330-byte
-  [daily world slots](daily-world-slots.md#save-state) state then leaves about
-  **86**. Without PR #139 (main
-  today) 3,976 bytes would be free.
-- **Depends on PR #139.** Saved leagues
-  ([#139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)) add
-  `LeagueSavedTeams` to `PokemonStorage`, so the margin above is counted
-  with it merged. If Leagues later saves its teams more compactly, the
-  margin grows; if it grows them, the margin shrinks first.
+  by **2,408 bytes**. The nine storage sectors hold 35,712 bytes.
+- **What it hosts.** The `WayfarerWorldState` (216 bytes for the 25
+  simulated trainers) beside the league teams (1,456), the 330-byte
+  [daily world slots](daily-world-slots.md#save-state) state and the ferry
+  voyage. The margin is small, and the build fails when the struct outgrows
+  the sectors.
 - **Game-wide.** `TOTAL_BOXES_COUNT`
   ([pokemon_storage_system.h](../../game/include/pokemon_storage_system.h),
-  line 4) is read across the PC code, so the PC shows **13 boxes** in every
-  Wayfarer game, not only for the simulation. Prerelease saves don't carry
-  over and need no migration, per the repository's save policy
-  ([AGENTS.md](../../AGENTS.md#save-compatibility)).
+  line 19) is read across the PC code, so the PC shows **13 boxes** in every
+  Wayfarer game.
 
 **Layout:**
 
 1. Keep the record at **8 bytes** and the whole world state as **one
    contiguous struct** (`WayfarerWorldState`, 216 bytes) with a
    `STATIC_ASSERT` on its size, never in SaveBlock1.
-2. Append it to **`PokemonStorage`**, after the 13 boxes, beside the trade
-   pool and the league teams.
+2. Append it to **`PokemonStorage`**, after the 13 boxes, beside the league
+   teams.
 3. Keep the build-time size check: `PokemonStorageFreeSpace`
-   ([save.c](../../game/src/save.c), line 123) fails the build rather than
+   ([save.c](../../game/src/save.c), line 150) fails the build rather than
    overflowing the storage sectors.
-
-Shrinking the record further (about 6 bytes, by deriving the crossing from
-the edge's lane and narrowing dwell) would save about 75 bytes; it isn't
-needed with the margin above.
 
 ### New Game
 
@@ -911,8 +799,7 @@ choice (the spots spec's rotation), [priority order](#priority), path
 ties by edge order, and the life-event hook. The same save and the same
 sequence of map loads always give the same world, however the heartbeat
 is spread over frames and wherever a heap reset interrupts it. Continue
-doesn't advance it; a save and reload restores identical record bytes
-(proof of concept).
+doesn't advance it; a save and reload restores identical record bytes.
 
 ### Debug and balance report
 
@@ -933,12 +820,11 @@ loads, or "stays on one map"). It reports:
   the heartbeat is spread over frames, so this is total work, not a single
   frame's.
 
-In game, a debug menu shows a trainer's record, warps the player to a
-trainer, and forces a heartbeat. Balance is informational.
+In game, `gWayfarerWorldDebug` holds counters. Balance is informational.
 
 ## Engine notes
 
-Verified against `game/` at the time of writing; line numbers may drift.
+Line numbers may drift.
 
 - **Roamer heartbeat points.** `LoadMapFromCameraTransition`
   ([overworld.c](../../game/src/overworld.c), line 976) calls
@@ -952,7 +838,7 @@ Verified against `game/` at the time of writing; line numbers may drift.
   `ViridianCity_hns` connects `MAP_ROUTE2_HNS` up at offset 16 and
   `MAP_ROUTE1_HNS` down at offset 2
   ([map.json](../../game/data/maps/ViridianCity_hns/map.json)), the
-  offsets the proof of concept used. The largest connection offset in
+  offsets of the Viridian example above. The largest connection offset in
   `data/maps` is 120.
 - **Collision.** `GetCollisionAtCoords`
   ([event_object_movement.h](../../game/include/event_object_movement.h),
@@ -978,30 +864,21 @@ Verified against `game/` at the time of writing; line numbers may drift.
   ([save.h](../../game/include/save.h), lines 8 and 31) and capped at
   1,624 bytes (`WayfarerSaveBlock3SectorAllocation`,
   [save.c](../../game/src/save.c), line 93). `PokemonStorageFreeSpace`
-  asserts the storage size (line 123). Sectors 28-31 are the special
-  sectors (save.h, lines 33-36). `struct PokemonStorage` holds 14 boxes
-  today
+  asserts the storage size (line 150). Sectors 28-31 are the special
+  sectors (save.h, lines 33-36). `struct PokemonStorage` holds 13 boxes
+  in Wayfarer builds
   ([pokemon_storage_system.h](../../game/include/pokemon_storage_system.h),
-  line 4); the [save layout](#where-it-lives) takes it to 13.
+  line 19; see the [save layout](#where-it-lives)).
 - **Map sizes.** The largest layout is 170×160
   (`LAYOUT_OLIVINE_CITY_LIGHTHOUSE_HNS`,
   [layouts.json](../../game/data/layouts/layouts.json)), so u8 tiles and
   crossings fit.
 
-## Haunts (later)
-
-Haunts will plug in as a second destination kind (the record's reserved
-`destKind` value): a routine step could pick a haunt as well as a spot,
-and haunt placement would become the simulation's choice. Until then,
-v0 haunt placement stays exactly as
-[specced](notable-haunts.md#placement), and a placed trainer is Pinned at
-their haunt.
-
 ## Acceptance
 
 1. **Scope.** The 25 trainers with a walking sprite have a record; Tate &
    Liza and the twelve face-only trainers have none and keep their fixed map
-   objects and haunt placement. Each derived
+   objects. Each derived
    state applies exactly when its table row says, with the given
    precedence.
 2. **Follow across an edge.** A trainer leaving the player's map by an
@@ -1024,8 +901,7 @@ their haunt.
 8. **Budget.** At most 3 actors on a map; one grid search at a time;
    no slice over one frame in the measured scenarios; actors recover after
    menus and warps.
-9. **Talk.** The spots talk flow and follow-ups play at any spot; Courier
-   `{PLACE}` names the recipient's current map.
+9. **Talk.** The spots talk flow plays at any spot and on the road.
 10. **Save.** Save, reset, and Continue restore identical records and the
     actors on the player's map at their saved tiles; Continue doesn't
     advance the world; a content-hash change re-seats records without an
@@ -1037,11 +913,6 @@ their haunt.
 
 ## Open questions
 
-- **Following Pokémon:** accept the recommended rule (actors first, the
-  follower hidden while slots are tight), or keep followers and cap
-  actors at 2 outdoors.
-- **Preparing by momentum:** does turning relax and sightsee into train
-  make rising trainers train too often mid-game, when many are rising?
 - **Provisional lineup:** is training while the invitation waits the
   right reading of "upcoming lineup", given that accepted lineups are
   away?
@@ -1055,35 +926,10 @@ their haunt.
 - **Story-gated walls:** whether the walker graph reads flagged blockers
   at New Game only (placeholder) or rebuilds edges as story flags change.
 
-## Later
-
-- **In-game clock:** a gameplay timer or the [in-game clock](in-game-clock.md) driving
-  ticks between map changes, so dwelling and interiors move while the
-  player stands still.
-- **Haunts as destinations** ([above](#haunts-later)).
-- **Walking sprites for the face-only trainers:** new 9-frame sheets for
-  the 13 ([walking sprites](#known-limitation-walking-sprites)), so they
-  can be simulated with the routines already authored.
-- **Surf- and Cut-aware walkers:** walkers that surf, cut, or push
-  boulders in view, and Cut and Strength edges in the graph, for trainers
-  whose team can use them. Off-screen water edges exist already
-  ([walker graph](#walker-graph)).
-- **Routines into the catalog:** the cycles and favourites live in
-  `game/tools/wayfarer_world/routines.json` (from the
-  [routines research file](../research/notable-trainer-routines.md)); they
-  can become catalog values.
-- Play style or momentum shaping dwell lengths.
-
 ## References
 
 - [Notable world simulation PRD](../prds/notable-world-simulation.md)
 - [Notable spots](notable-spots.md)
-- [Notable haunts](notable-haunts.md)
 - [Notable trainers](notable-trainers.md)
 - [Leagues](leagues.md)
 - [Sevii Masters](sevii-masters.md)
-- [Notable trainer travel proof of concept](../research/notable-trainer-travel-poc.md)
-- [Notable spots inventory (draft)](../research/notable-spots-inventory.md)
-- [Notable named spots (starting list)](../research/notable-named-spots.md)
-- [Notable trainer routines](../research/notable-trainer-routines.md)
-- [Kanto and Johto inter-region travel](../research/kanto-johto-inter-region-travel.md)

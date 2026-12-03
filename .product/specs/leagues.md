@@ -1,34 +1,32 @@
 # Leagues
 
 PRD: [Leagues](../prds/leagues.md)
-Implemented: Partial ([PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)
-and [PR #172](https://github.com/mzpkdev/pokemon-wayfarer/pull/172)). The [runtime slice](../../game/docs/wayfarer-trainer-runtime.md)
-provides selected and saved teams, event resolution, and hall conditions; Indigo
-and Hoenn invitations by phone on the in-game clock (the countdown, call
-rotation, accepting and declining, decline resolution, result calls) and the
-reigning-champion lobby text. The Sevii Masters stays out of the call rotation
-and keeps its lobby acceptance until [its format](sevii-masters.md) ships; the
-Gallery wall remains deferred.
-Design status: v0 approved: leagues as locations whose **league events** reach
-the player as **invitations** by phone. From player TR 80 a league calls every 7
-in-game days (restarted when each invitation resolves, stopped while an accepted
-event waits); only a league that knows the player calls (Indigo with a Kanto or
-Johto badge, Hoenn with a Hoenn badge; the Sevii Masters, which will call once
-the player is a [Master](sevii-masters.md#master), stays out of the rotation
-until its format ships), round-robin by a call counter: the eligible league
-that called least recently, ties to the most badges, then Indigo.
-Accepting freezes a lineup that waits for the player, with one attempt;
-declining runs the event without them. A league score per eligible trainer
-(Trainer Rating (TR) scaled by willingness, from travel cost and fatigue),
-aloof trainers joining only a base lineup near their level, the top five by
-league score with no randomness, ascending battle order, match N in **hall** N
-(each themed Elite Four room a named hall with one fixed **hall condition**
-for both sides; Champion rooms neutral). A **reigning champion** per league,
-Indigo and Hoenn reign records, and first-win one-time effects. The Sevii
-Masters' own lineup rules, tag format, partner, and Gallery are in [Sevii
-Masters](sevii-masters.md). Balance is informational for now. Today's
-[interregional circuit](wayfarer-interregional-league-circuit.md) stays the
-record of Today's admission, fixed league order, and replays.
+Implemented: Partial
+
+Leagues are locations whose **league events** reach the player as
+**invitations** by phone. From player TR 80 a league calls every 7 in-game
+days (restarted when each invitation resolves, stopped while an accepted event
+waits); only a league that knows the player calls (Indigo with a Kanto or
+Johto badge, Hoenn with a Hoenn badge; the Sevii Masters stays out of the
+rotation), round-robin by a call counter: the eligible league that called
+least recently, ties to the most badges, then Indigo. Accepting freezes a
+lineup that waits for the player, with one attempt; declining runs the event
+without them. A league score per eligible trainer (Trainer Rating (TR) scaled
+by willingness, from travel cost and fatigue), aloof trainers joining only a
+base lineup near their level, the top five by league score with no
+randomness, ascending battle order, match N in **hall** N (each themed Elite
+Four room a named hall with one fixed **hall condition** for both sides;
+Champion rooms neutral). A **reigning champion** per league, Indigo and Hoenn
+reign records, and first-win one-time effects. The [runtime
+slice](../../game/docs/wayfarer-trainer-runtime.md) provides selected and
+saved teams, event resolution, and hall conditions, and Indigo and Hoenn
+invitations by phone on the in-game clock. The Sevii Masters' own lineup
+rules, tag format, partner, and Gallery are in [Sevii
+Masters](sevii-masters.md). Balance is informational. The [interregional
+circuit](wayfarer-interregional-league-circuit.md) documents the admission,
+fixed league order, and replays that invitations replace.
+
+Not built yet: see [roadmap](../roadmap/specs/leagues.md).
 
 ## Scope
 
@@ -56,19 +54,15 @@ regional integration.
   never restates how they are computed.
 - [Player Trainer Rating](player-trainer-rating.md) owns the player's TR,
   which this spec reads only for the qualification gate and as world
-  progress. A league win adds no player TR; the old +8 per first league
-  win is documented in the circuit spec as the record of the pre-v0 circuit.
-- Today's [interregional circuit spec](wayfarer-interregional-league-circuit.md)
-  stays the record of Today's admission, fixed league order, and replays, and
-  keeps owning the first-league-win facts, ceremonies,
-  and unlocks this spec reuses. This spec replaces its
-  admission, order, replay, and loss rules with invitations and one attempt
-  per accepted event (built in Wayfarer; the old rules remain compiled only
-  with `WAYFARER_LEAGUE_EVENTS` off).
+  progress. A league win adds no player TR.
+- The [interregional circuit spec](wayfarer-interregional-league-circuit.md)
+  owns the first-league-win facts, ceremonies, and unlocks this spec reuses.
+  Admission, order, replay, and loss in Wayfarer are this spec's invitations
+  and one attempt per accepted event; the circuit's own rules are compiled
+  only with `WAYFARER_LEAGUE_EVENTS` off.
 
-This replaces the fixed lineups and the level policy based on the
-player's TR when entering a league in [League scaling](league-scaling.md),
-which stays the record of the pre-v0 circuit.
+League lineups are the notable trainers at their own TR, not fixed room
+occupants whose levels follow the player's TR when entering a league.
 
 ## League identity
 
@@ -150,7 +144,7 @@ The conditions:
 | Stealth Rock (both sides) | Stealth Rock on each side | Until cleared, like any hazard |
 
 A side condition covers every battler on its side, and starting hazards hit
-every lead (two in singles; a Masters [tag match](sevii-masters.md#tag-matches)
+every lead (two in singles; a Masters [tag match](../roadmap/specs/sevii-masters.md#tag-matches)
 has four): the first-turn switch-in events run the hazard block for every
 battler, and the engine then handles any lead that fainted from them
 (`FIRST_TURN_FAINTED_BATTLERS` in
@@ -167,7 +161,7 @@ The v0 halls, by match:
 | 4 | Lance's Hall (`PokemonLeague_LancesRoom_Frlg`): Tailwind (both sides) | Drake's Hall (`EverGrandeCity_DrakesRoom`): Sea of Fire (both sides) | Karen's Hall (`PokemonLeague_KarensRoom_hns`): Wonder Room |
 | 5 | Champion's Room (`PokemonLeague_ChampionsRoom_Frlg`): neutral | Champion's Room (`EverGrandeCity_ChampionsRoom`): neutral | `PokemonLeague_ChampionsRoom_hns`: neutral |
 
-Each chain is Today's room chain in
+Each chain is the room chain in
 [league_circuit.c](../../game/src/league_circuit.c) (`sIndigoRooms`,
 `sHoennRooms`, `sMastersRooms`), where the room at position N already hosts
 match N. Indigo's and Hoenn's four Elite Four rooms map one to one onto
@@ -203,7 +197,7 @@ cannot appear in a lineup twice. People with similar names remain distinct.
 A trainer is **eligible** when they are a notable trainer with valid growth
 values and a valid roster, battle alone (not as a duo), are enabled, and have
 validated presentation, including a back pic for battling as a Masters
-[partner](sevii-masters.md#partner). Tate & Liza are a notable duo who fight
+[partner](../roadmap/specs/sevii-masters.md#partner). Tate & Liza are a notable duo who fight
 only together, so they are league-ineligible, as opponents and as partners. Red
 is not a notable trainer in v0, so he is league-ineligible and keeps his
 separate mastery encounter. Region, title, and story availability neither add
@@ -270,11 +264,10 @@ badges and lifetime wins then. A league calls only where the player is known
 - **Indigo** is eligible once the player holds at least one Kanto or Johto
   badge;
 - **Hoenn** is eligible once the player holds at least one Hoenn badge; and
-- the **Sevii Masters** will be eligible once the player is a
-  [Master](sevii-masters.md#master). **Until its tag format ships it is out
-  of the rotation**: it never calls, and is never chosen, so in v0 only
-  Indigo and Hoenn call. Meanwhile a Master accepts a Masters event at its
-  lobby, as before invitations: only while no other invitation or accepted
+- the **Sevii Masters** would be eligible once the player is a
+  [Master](sevii-masters.md#master), but **it is out of the rotation**: it
+  never calls, and is never chosen, so only Indigo and Hoenn call. A Master
+  accepts a Masters event at its lobby: only while no other invitation or accepted
   event waits, and that acceptance takes the next call number as a call
   would (so the call-number rules below hold unchanged), stops the countdown,
   and restarts it when the event ends.
@@ -291,17 +284,14 @@ number**. Among the eligible leagues, the last call numbers decide,
 1. The eligible league whose last call has the **lowest number** calls. A
    league that has never called has no number and counts as lowest.
 2. A tie (only possible between leagues that have never called) goes to the
-   league with the **most badges**. The Masters, once it calls, is never in a
-   tie: it becomes eligible only after lifetime wins at Indigo and Hoenn, so
-   both have called by then.
+   league with the **most badges**.
 3. A remaining tie (Indigo and Hoenn with equal badges) goes to **Indigo**.
 
 So the very first call comes from the eligible league with the most badges,
 and each eligible league then calls in turn. When only one league is
 eligible, it calls every time, repeating as often as needed; a league that
-becomes eligible later (a first badge in its regions, or the Masters after
-the second of the two regional first wins) has never called, so it calls
-next (the Masters' turn waits for its format). Badges from any
+becomes eligible later (a first badge in its regions) has never called, so it
+calls next. Badges from any
 region count toward the gate; which regions they come from decides who may call and breaks
 ties.
 
@@ -320,8 +310,7 @@ midway, ends the event. The player cannot enter a league that has no
 accepted event of theirs, and the countdown stays stopped until the event
 ends.
 
-A **Masters** event (until the Masters calls) is accepted at its lobby
-instead: the same selection, frozen lineup, and one attempt, with no
+A **Masters** event is accepted at its lobby instead: the same selection, frozen lineup, and one attempt, with no
 invitation before it.
 
 ### Decline
@@ -438,9 +427,9 @@ win](sevii-masters.md#masters-gallery) instead.
 
 ## Saved state
 
-Keep Today's saved first-league-win facts (`indigoCleared`, `mastersCleared`,
-`hoennCleared`, which serve as the lifetime wins) and pending ceremony phase.
-Add:
+The saved first-league-win facts (`indigoCleared`, `mastersCleared`,
+`hoennCleared`, which serve as the lifetime wins) and the pending ceremony
+phase are kept. The state also holds:
 
 - the **invitation state**, exactly one of: not qualified; counting down, with
   the **days remaining** and the **last counted day**; **invited** by a
@@ -559,8 +548,8 @@ After five victories, one transaction atomically:
 - makes the player the league's reigning champion (at the Masters, also
   adding the player's [Gallery win](sevii-masters.md#masters-gallery));
 - if this is the player's first-ever win at this league, records the lifetime
-  win and Today's first-league-win effects other than player TR, which a win
-  never changes, and queues Today's ceremony; a repeat win instead gives its
+  win and the first-league-win effects other than player TR, which a win
+  never changes, and queues the ceremony; a repeat win instead gives its
   [repeat-win reward](#first-and-repeat-wins);
 - saves the event's lineup as the most recent resolved lineup, releases the run
   and the accepted event, restarts the countdown (7 days remaining from
@@ -598,7 +587,7 @@ Each match fights with the trainer's own team at their own TR, as
 [Notable trainers](notable-trainers.md) composes it for any battle: there is
 no league-specific level offset, role adjustment, or six-member competitive
 profile. Its AI flags come from [Trainer AI](trainer-ai.md) at the
-trainer's TR, as in any notable battle. The old `[-4,-3,-2,-1,+1]` room offsets are removed.
+trainer's TR, as in any notable battle.
 
 Construct from the saved event lineup. Resolve the selected trainer and roster owner
 before applying league policy; never identify enrollment from class, map, or
@@ -651,10 +640,10 @@ through a per-battle override, as
   needed. These maps are shared with the standalone FRLG build, so its rooms
   show the weather there too, and a battle in them starts in it; that is
   accepted, since only Wayfarer is a product target. No hall room
-  script sets or resets weather today, and none may.
+  script sets or resets weather, and none may.
 
 A neutral hall writes no starting status and keeps the room's own weather
-(none in every league room today), and its empty `gStartingStatuses` also
+(none in any league room), and its empty `gStartingStatuses` also
 discards anything the trainer's authored data contributed. The starting
 statuses belong to the battle: the engine consumes them as it applies them,
 reconstruction of the same match writes the same condition, and every other
@@ -663,17 +652,16 @@ engine's usual sources unchanged.
 
 Challenge options keep their overrides. Party randomizers keep their
 precedence but cannot reroll participants: the trainer species randomizer may
-bypass authored parties as it does today but still uses the saved people and
+bypass authored parties as it does elsewhere but still uses the saved people and
 order. Its legacy party for a selected trainer is that trainer's own authored
 source party: their league source party where they have one, otherwise their
 Gym party (Lorelei's League party for Lorelei, Brock's Gym party for Brock in
-match 1 at Indigo), as today's constructor randomizes the party of the trainer
-it builds; another room occupant's old fixed party never stands in. XP uses actual species and levels. Prize money uses the trainer's
-inventoried source reward basis and class, not the old room occupant, and team
+match 1 at Indigo), as the constructor randomizes the party of the trainer it builds; another room occupant's fixed party never stands in. XP uses actual species and levels. Prize money uses the trainer's
+inventoried source reward basis and class, not the room's fixed occupant, and team
 size must not shift it.
 
 The Masters' tag matches and its final against the partner are built as
-[Sevii Masters](sevii-masters.md#battle-construction) describes.
+[Sevii Masters](../roadmap/specs/sevii-masters.md#battle-construction) describes.
 
 ## Load validation
 
@@ -685,10 +673,8 @@ never generates a lineup or places a call.
 - The invitation state is exactly one of its four kinds. Counting down holds
   days remaining (0 to 7) and a last counted day; invited and accepted name a
   league whose last call number equals the call counter (the league that
-  called most recently; the Masters only once the player is a
-  [Master](sevii-masters.md#master)); an invitation names Indigo or Hoenn,
-  since the Masters never calls until its format ships; badges are not
-  rechecked, since badges never decrease.
+  called most recently); an invitation names Indigo or Hoenn, since the
+  Masters never calls; badges are not rechecked, since badges never decrease.
 - An owed result call names Indigo or Hoenn and the outcome, and agrees with
   that league's reigning champion: the player after a win, a trainer after a
   loss or leaving.
@@ -757,9 +743,8 @@ the league's champion, a loss or leaving names the reigning champion, and
 both say the next invitation will come. Before an answer, lineups are
 unavailable and inspection generates nothing.
 
-The Masters' calls (once it calls), its caretaker, asking a partner by
-phone, and its Gallery are presented as [Sevii
-Masters](sevii-masters.md#presentation) describes.
+The Masters' caretaker, asking a partner by phone, and its Gallery are
+presented as [Sevii Masters](sevii-masters.md#presentation) describes.
 
 Each lobby names the league's reigning champion (or none yet; at the
 Masters, its caretaker does). Without an accepted event there, Indigo's and
@@ -768,8 +753,8 @@ Hoenn's staff turn the player away with the immediate reason
 the TR needed; an unanswered call; an event accepted at another league;
 that this league invites only trainers with a badge from its regions (when
 it doesn't know the player); or that only invited trainers may enter, and how
-many days until the next call is due. Lobby acceptance is retired for them; the Masters' caretaker still
-offers its event to a Master (with the same refusals). A player who has no
+many days until the next call is due. Indigo's and Hoenn's lobbies do not
+accept events; the Masters' caretaker offers its event to a Master (with the same refusals). A player who has no
 phone yet, or whose call is held after a failed answer, is handed the waiting
 invitation (from either league) by Indigo's or Hoenn's lobby staff, or the
 Masters' caretaker, instead, and answers it there the same way. Answers save
@@ -793,7 +778,7 @@ animations for that weather, room, terrain, Tailwind, Sea of Fire, or hazard.
 
 ### First and repeat wins
 
-The player's first-ever win at each league keeps the one-time effects as Today's
+The player's first-ever win at each league keeps the one-time effects as the
 [interregional circuit](wayfarer-interregional-league-circuit.md) implements
 them: Indigo's shared Kanto/Johto Champion recognition with one Hall of Fame
 registration, Hoenn's own recognition, Hall of Fame, regional cleanup, and full
@@ -802,8 +787,7 @@ Blue's Saffron Dojo battle after the first Indigo win; the Masters' wins
 bring only what [Sevii Masters](sevii-masters.md#masters-gallery) lists. A
 repeat win gives the prize money of its battles and the reigning-champion
 title and nothing else: the one-time effects never repeat, and whether a
-repeat win shows a short ceremony follows Today's replay presentation until
-designed. Wins grant no TR. Ceremony handling stays idempotent across callbacks,
+repeat win shows a short ceremony follows the circuit's replay presentation. Wins grant no TR. Ceremony handling stays idempotent across callbacks,
 reloads, and interrupted saves, and must finish before the next call rings.
 
 ### Story dependencies and travel
@@ -852,11 +836,11 @@ Existing code to review, not new APIs:
   [Sevii content manifest](../../game/src/data/wayfarer_sevii_maps.json), and
   [Blue Dojo scripts](../../game/data/maps/SaffronCity_FightingDojoVIP_hns/scripts.inc).
 - The Masters' tag match path, listed in [Sevii
-  Masters](sevii-masters.md#integration).
+  Masters](../roadmap/specs/sevii-masters.md#tag-matches).
 
 ## Balance report
 
-League balance is informational in v0; tuning comes later. The
+League balance is informational. The
 [explorer](../../devtools/ui/README.md#trainer-balance-explorer) simulates a
 chosen number of invitations at a chosen player TR (world progress) and badge
 split (Kanto, Johto, Hoenn), with the player's answer to each (accept and
@@ -871,7 +855,7 @@ trainer's TR, team level, willingness, league score, rank, and reign flags, the
 base lineup level, each aloof trainer's check (team level against base lineup
 level + 10, joins or skips), and the resulting lineup. The Masters adds [its
 own rows](sevii-masters.md#balance-report). It doesn't show each match's hall
-and condition yet ([Later](#later)). It asserts no fixed lineup, finalist, or
+and condition. It asserts no fixed lineup, finalist, or
 strength target. The report is informational; it also confirms
 that no aloof trainer in an Indigo or Hoenn lineup is more than 10 levels
 above the base lineup level. The Gym ladder and team targets stay in
@@ -880,9 +864,9 @@ above the base lineup level. The Gym ladder and team targets stay in
 ## Acceptance
 
 Check in an inventory: aliases, roster references, presentation coverage,
-exclusion reasons, provenance, and content versions. Required implementation
-evidence (the mechanics suites and E2E journeys named at the end now cover
-most of it; balance playtesting is not recorded):
+exclusion reasons, provenance, and content versions. The mechanics suites and
+E2E journeys named at the end cover most of it; balance playtesting is
+reported separately:
 
 1. **Registry.** Reject duplicate characters or aliases, unresolved source
    IDs, missing assets, double-battle flags, and trainers without valid
@@ -925,10 +909,9 @@ most of it; balance playtesting is not recorded):
    world progress.
 5. **Which league calls.** Known-there eligibility: with no badge in a league's
    regions that league never calls (Indigo counting Kanto and Johto), and the
-   Masters never calls in v0, even for a Master (until its format ships, it
-   keeps lobby acceptance, refused while a call waits). Among the eligible leagues the least
-   recently called calls, a never-called league first: with three eligible
-   leagues (once the Masters calls) they call in a fixed rotation. Ties go to the most badges, then to
+   Masters never calls, even for a Master (it keeps lobby acceptance, refused
+   while a call waits). Among the eligible leagues the least recently called
+   calls, a never-called league first. Ties go to the most badges, then to
    Indigo; the very first call comes from the most-badges eligible league. A
    single eligible league calls repeatedly; a league that becomes eligible later
    calls next. With no eligible league, a due call waits and is checked again
@@ -1021,29 +1004,6 @@ standalone configurations when shared code changes, and measure ROM/RAM
 against the reserve policy. E2E needs explicit prebuilt ROM and symbol paths.
 Report balance playtesting separately from structural checks.
 
-## Later
-
-- Seeded or reputation-based league choice, as candidate consumers of the
-  [playthrough seed framework](playthrough-seed-framework.md) or a future
-  reputation system.
-- Invitation news: who won the events the player declined, as NPC gossip, TV,
-  or phone news.
-- Special invitational events.
-- Event rewards tuning, interval tuning, and qualification threshold tuning.
-- Balancing tools: tune travel costs, fatigue, the floor, and the aloof margin
-  against the lineup reports, and set league balance targets.
-- Seeded lineups, varying which willing trainers come per save.
-- Rotation weights and rotation history.
-- Role windows and standing-based matches, with a nearest-standing fallback for
-  empty windows.
-- A Trainer Card view of the three leagues and their reigning champions.
-- Winning-team records per league event, and presentation of a player's
-  record across a run of events.
-- Gym arenas with their own field conditions, like the halls
-  ([Notable trainers](notable-trainers.md#later)).
-- Each match's hall and condition in the balance explorer.
-- The Masters' own Later items are in [Sevii Masters](sevii-masters.md#later).
-
 ## References
 
 - [Leagues PRD](../prds/leagues.md)
@@ -1052,5 +1012,4 @@ Report balance playtesting separately from structural checks.
 - [Trainer AI](trainer-ai.md)
 - [Player Trainer Rating](player-trainer-rating.md)
 - [Interregional League circuit](wayfarer-interregional-league-circuit.md)
-- [Existing League scaling contract](league-scaling.md)
 - [Party construction](../../game/src/battle_main.c)

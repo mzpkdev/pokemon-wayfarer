@@ -1,5 +1,5 @@
 {
-  "_comment": "Named spots (kind WORLD_SPOT_NAMED), converted from .product/research/notable-named-spots.md. Optional 'template': 'stand_and_face' or 'sit_or_idle'; without one the runtime uses the activity's default template.",
+  "_comment": "Named spots (kind WORLD_SPOT_NAMED). Optional 'template': 'stand_and_face' or 'sit_or_idle'; without one the runtime uses the activity's default template.",
   "dropped": [
     {"label": "Cerulean Bike Shop", "map": "CeruleanCity_BikeShop_hns", "why": "Its only door, Cerulean City warps 6, 8 and 9 at (13-15, 40), is MB_NON_ANIMATED_DOOR with collision: it never fires (TryDoorWarp opens only animated doors), so no edge leads in (critic loop cycle 2, T2). The shop is closed in HGSS."}
   ],

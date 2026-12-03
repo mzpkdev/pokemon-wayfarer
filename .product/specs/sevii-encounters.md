@@ -1,12 +1,12 @@
 # Sevii encounters
 
 PRD: [Wild encounters v2](../prds/wild-encounters-v2.md)
-Implemented: Yes (Wayfarer)
+Implemented: Yes
 
-Design status: v0 approved. It sets the rules and targets for the Sevii Islands'
+It sets the rules and targets for the Sevii Islands'
 encounter tables. The tables themselves are in the
-[Sevii table spec](sevii-encounter-tables.md). Every share and count below is a
-placeholder for playtesting.
+[Sevii table spec](sevii-encounter-tables.md). Shares and counts below are tuned by
+playtesting.
 
 ## Scope
 
@@ -37,9 +37,6 @@ Sevii uses the same format as [Kanto and Johto](kanto-johto-encounters.md):
 - Each method has a day table and a night table.
 - Each slot holds a species line, written as its stage cap, and a rarity
   weight. Slots hold no levels.
-
-The tables are designed fresh. The old FireRed and LeafGreen tables are only a
-reference for what lived where.
 
 ### Natives: Galar across the islands
 
@@ -207,7 +204,7 @@ table is new.
 
 The native HM guarantee covers Sevii's field moves: Surf, Cut, Rock Smash,
 Strength and Waterfall, the ones its maps need. The
-[catch-window audit's v2 revision](../research/native-hm-windows/revisions/wild-encounters-v2/README.md) checks them across TR 0–160, and checks
+native HM audit (`make wild-encounters-v2-hm-audit`) checks them across TR 0–160, and checks
 that every island offers a Surf carrier within walking distance of its harbor
 from two badges on. Galar's Arrokuda–Barraskewda and Chewtle–Drednaw carry
 Surf, Chewtle carries Waterfall, and Weepinbell carries Cut.

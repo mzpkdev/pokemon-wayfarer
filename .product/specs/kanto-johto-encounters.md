@@ -1,12 +1,12 @@
 # Kanto and Johto encounters
 
 PRD: [Wild encounters v2](../prds/wild-encounters-v2.md)
-Implemented: Yes (Wayfarer)
+Implemented: Yes
 
-Design status: v0 approved. It sets the rules and targets for Kanto's and Johto's
+It sets the rules and targets for Kanto's and Johto's
 encounter tables. The tables themselves are in the
 [Kanto](kanto-encounter-tables.md) and [Johto](johto-encounter-tables.md)
-table specs. Every share and count below is a placeholder for playtesting.
+table specs. Shares and counts below are tuned by playtesting.
 
 ## Scope
 
@@ -51,9 +51,6 @@ Each slot holds:
 
 Slots hold no levels. Levels come from the map's reach, and the stage comes
 from the level through the downward rule and the stage mix.
-
-The tables are designed fresh. The old tables are only a reference for what
-lived where.
 
 ### The Generation I–II gradient
 
@@ -213,7 +210,7 @@ Den, and the water starters.
   Pokémon that knows Surf or Whirlpool, fishing entries 1–3 include a local
   carrier by day and by night. In Kanto and Johto that means Vermilion City and
   its port, Cinnabar Island, Olivine City and its port, Cianwood City and
-  Blackthorn City for Surf, and Dragon's Den for Whirlpool. The catch-window
+  Blackthorn City for Surf, and Dragon's Den for Whirlpool. The native HM
   audit still decides whether each carrier knows the move at its level.
 - **Surfing:** no family holds a surfing table's first slot on more than eight
   maps in a region, so sea routes don't all lead with Tentacool.
@@ -237,9 +234,9 @@ Den, and the water starters.
 
 ### Native HM sources
 
-The [catch-window audit's v2 revision](../research/native-hm-windows/revisions/wild-encounters-v2/README.md) checked these tables and placed
+The native HM audit (`make wild-encounters-v2-hm-audit`) checks these tables and places
 the carriers each crossing needs, such as Horsea–Seadra at Cianwood and
-Olivine and Wooper–Quagsire at Blackthorn; Quagsire's Surf moves to level 28
+Olivine and Wooper–Quagsire at Blackthorn; Quagsire learns Surf at level 28
 there. Any change to a crossing's first fishing entries must re-run the
 audit.
 

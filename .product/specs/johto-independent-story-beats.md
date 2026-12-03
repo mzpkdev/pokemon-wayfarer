@@ -8,20 +8,13 @@ Implemented: Yes
 This specification makes the whole Johto PRD precise for the Wayfarer build.
 It covers every Johto adventure, Silver's chapters in Johto and Kanto, the
 visitor rules, the legendary ceremony and Pewter's Wing, and the Mahogany road.
-It also settles the PRD's three scene-level questions: what starts the Radio
+It also fixes the PRD's three scene-level rules: what starts the Radio
 Tower takeover, who introduces the ceremony, and how the Rocket endings read.
 
-The [gate audit](../research/johto-story-beat-gates.md) is the evidence for
-today's behavior. It names the scripts and lines quoted here.
-
-Only the Wayfarer build matters. Edit shared HNS scripts in place, and add no
-`IS_WAYFARER` guards or dual paths just to preserve standalone HNS. Standalone
-HNS may pick up the new behavior. Changes are scripts, `map.json` events, and
-local Wayfarer state.
-No `map.bin`, layout, tileset, collision, or elevation edit is authorized.
-Prerelease saves need no migration. Packaging the work into one or several PRs
-is up to the implementation, as long as each merged step leaves every adventure
-completable.
+Only the Wayfarer build matters. Shared HNS scripts are edited in place, with
+no `IS_WAYFARER` guards or dual paths to preserve standalone HNS. The changes
+are scripts, `map.json` events, and local Wayfarer state, with no `map.bin`,
+layout, tileset, collision, or elevation edit.
 
 ## Behavior
 
@@ -33,7 +26,7 @@ origin, never the saved map, the starter variable, or
 `FLAG_JOHTO_STARTER_CHOICE_COMMITTED`.
 
 **Adventure progress is separate.** Each adventure owns its progress. A scene
-writes only the progress of its own adventure, and only forward. Today these
+writes only the progress of its own adventure, and only forward. In stock HNS these
 town variables are shared and overwritten:
 
 | Variable | Adventures that write it today |
@@ -46,26 +39,26 @@ town variables are shared and overwritten:
 | `VAR_VIOLET_CITY_STATE` | Violet setup, Falkner, Elm's Togepi call, the Route 32 guard |
 | `VAR_NEWBARKTOWN_LABSTATE` | Elm's errand, Blackthorn's Elm call, Elm's Master Ball, the ceremony, the post-League call |
 
-Split them into per-adventure Wayfarer state, or guard every write so it
-cannot rewind or skip another adventure. Either way, every interleaving in
-[Validation](#validation) must hold. Map scripts that read the old variables
-for object visibility or dialogue must read the owning adventure's state.
-Allocate new flags and variables through the existing Wayfarer framework, as
-the Kanto local adventures do.
+They are split into per-adventure Wayfarer state, or every write is guarded so
+it cannot rewind or skip another adventure. Every interleaving in
+[Validation](#validation) holds. Map scripts that read the old variables
+for object visibility or dialogue read the owning adventure's state. New flags
+and variables come from the Wayfarer framework, as in the Kanto local
+adventures.
 
 **Town setup.** Violet, Azalea, Goldenrod, Ecruteak, Olivine, Mahogany, and
 Blackthorn run their first-visit setup on the player's first entry into the
-town by any route, including ship, Magnet Train, and Fly. Today it runs from
+town by any route, including ship, Magnet Train, and Fly. In stock HNS it runs from
 coordinate triggers on approach roads: the Route 31 gate for Violet, and Routes
 33, 34, 37, 39, and 42 for the others. Blackthorn's setup lives inside
-Mahogany's, so arriving by Routes 45 and 46 skips it. Move each to its own
-town's map load, behind a dedicated setup-done flag. Don't reuse the visited
-flags: `FLAG_VISITED_BLACKTHORN_CITY` is set on transition, before load
+Mahogany's, so arriving by Routes 45 and 46 skips it. Each setup runs from its own
+town's map load, behind a dedicated setup-done flag. The visited
+flags are not reused: `FLAG_VISITED_BLACKTHORN_CITY` is set on transition, before load
 scripts run, and `FLAG_VISITED_MAHOGANY_TOWN` is set only by the setup itself.
-Move the Blackthorn and Dragon's Den writes, including the Den cavern hides
-for Clair, Lance, and Silver, out of Mahogany's setup into Blackthorn's.
-Remove the old road triggers. Elm's "Has that EGG hatched yet?" call no
-longer rides on Goldenrod's setup: it belongs to the Togepi Egg beat (see
+The Blackthorn and Dragon's Den writes, including the Den cavern hides
+for Clair, Lance, and Silver, are in Blackthorn's setup, not Mahogany's.
+The old road triggers do not exist. Elm's "Has that EGG hatched yet?" call
+does not ride on Goldenrod's setup: it belongs to the Togepi Egg beat (see
 [Elm's egg call](#elms-egg-call)).
 
 Setup only initializes state that is still at its initial value, and never
@@ -91,12 +84,12 @@ trainers, 55 otherwise), serves Johto's legendary stages. It is the same
 constant as the existing `WAYFARER_BIRD_CAPTURE_TR`
 (`game/include/wayfarer_sevii_story.h`), including for the Mt. Silver Moltres,
 and Mewtwo uses it as well, so every legendary tier reads one
-number. Compare with `GetTrainerRating()`.
+number, compared with `GetTrainerRating()`.
 
 ### Visitors
 
-Remove the visitor Elm flow from #75. That means `NewBarkTown_Lab_EventScript_VisitorIntro`
-and the visitor starter choice, gift, and storage retry, plus their
+Visitors have no Elm starter flow: no `NewBarkTown_Lab_EventScript_VisitorIntro`,
+no visitor starter choice, gift, or storage retry, and no
 `FLAG_JOHTO_STARTER_CHOICE_COMMITTED` writes. For visitors:
 
 - Elm has ordinary professor dialogue. He offers no errand, starter, or gift,
@@ -107,9 +100,9 @@ and the visitor starter choice, gift, and storage retry, plus their
   (`VioletCity_hns:9,178-188`), the egg call, the Blackthorn call, and
   the post-League call. The Violet Pokémon Center aide never appears for
   visitors, so they get no Togepi Egg. Under the League circuit the post-League
-  call (`VAR_NEWBARK_TOWN_STATE` 6) and the S.S. ticket handoff no longer fire:
+  call (`VAR_NEWBARK_TOWN_STATE` 6) and the S.S. ticket handoff do not fire:
   the circuit's Indigo clear runs in C and never writes that state. The S.S.
-  ferry design and the professors' National upgrade replace them, so Port Oak
+  ferries and the professors' National upgrade cover them, so Port Oak
   and the ticket are not owed. Elm stops sending the player to the League once
   they have entered the Indigo League (`FLAG_WAYFARER_JOHTO_INDIGO_ENTERED`).
 - The egg chain keeps its order. Elm's Violet call and the aide's Togepi Egg wait
@@ -120,21 +113,21 @@ and the visitor starter choice, gift, and storage retry, plus their
   Mr. Pokémon directions are never replaced while the errand is owed.
 - Silver never appears. Every Silver object and trigger stays hidden or inert,
   and no host adventure waits on him (see [Silver](#silver)). That includes
-  the New Bark Silver, which the Hoenn-origin setup reveals today
+  the New Bark Silver, which the Hoenn-origin setup must keep hidden
   (`wayfarer_origin.c:53-56`, `NewBarkTown_hns:26-33`). The Route 22 Celebi
   scene is exempt: the Kanto story PRD owns it, and it plays for every origin
   that meets its conditions.
 - The Route 32 guard gives the Miracle Seed on first conversation, with no
   Silver, Togepi Egg, or Violet Gym check. The same applies to Johto-origin
-  players. Record it with its own receipt flag. Today its completion is Violet
+  players. It has its own receipt flag. In stock HNS its completion is Violet
   state 5, which Falkner's win rewrites to 3.
 - Jessica's Tauros trade on Melemele (`Melemele_House_hns:67-69`) uses the
   visitor's own origin starter slot in place of the Johto starter slot. The
-  slot order is Grass, Fire, Water in all three regions, so today's mapping
+  slot order is Grass, Fire, Water in all three regions, so the mapping
   carries over unchanged.
-- Audit every other reader of `FLAG_JOHTO_STARTER_CHOICE_COMMITTED` or
-  `VAR_STARTER_MON`, including the starter preview at `game/src/scrcmd.c:2664`.
-  No reader may lock a visitor out of content or default to a Johto starter.
+- Every other reader of `FLAG_JOHTO_STARTER_CHOICE_COMMITTED` or
+  `VAR_STARTER_MON`, including the starter preview at `game/src/scrcmd.c:2664`,
+  is checked: no reader locks a visitor out of content or defaults to a Johto starter.
 
 Johto-origin players keep the opening and Elm's errand as the start-choice
 specification defines them, including the Togepi Egg.
@@ -173,55 +166,54 @@ trigger with no battle, or a declined offer does not start it.
 From chapter 3 on, every row also requires the lab theft (lab state ≥ 5).
 In this table "not won" refers to that chapter's own battle. Each scene also
 keeps its local condition, for example being inside the hideout or the
-occupation. Azalea's battle still follows Bugsy's win, as today; that is
+occupation. Azalea's battle follows Bugsy's win; that is
 Silver's own scene, not a host adventure. Starting a battle sets the stored value to that chapter, which
 retires every earlier scene. A retired scene's object is hidden and its
 trigger does nothing. Retiring grants no money, experience, items, or victory
 credit. A loss leaves the stored value unchanged, so the same battle is
 offered again. Non-battle scenes never change the stored value.
 
-Replace every existing `FLAG_JOHTO_STARTER_CHOICE_COMMITTED` deferral on
-Silver with these checks.
+Silver's scenes use these checks, not a `FLAG_JOHTO_STARTER_CHOICE_COMMITTED`
+deferral.
 
 **Host adventures do not wait on him.**
 
 - Burned Tower: when the chapter 5 battle is unavailable (visitor, retired, or
   won earlier), the 1F trigger runs the floor collapse and B1F release without
   Silver, using neutral text. The release, roamers, and Morty's sage follow as
-  today. Give Silver his own hide flag; today he shares
+  in HNS. Silver has his own hide flag; in stock HNS he shares
   `FLAG_HIDE_BURNED_TOWER_NPCS` with Eusine and Morty.
-- Goldenrod Underground: the occupation's step past the Switches room (today
-  Goldenrod state 8 → 9) happens without Silver when chapter 8 is unavailable.
+- Goldenrod Underground: the occupation's step past the Switches room (Goldenrod state 8 → 9) happens without Silver when chapter 8 is unavailable.
 - Mahogany hideout and Ecruteak: their scenes are skipped; nothing depends on
   them.
 
 When his battle is available, the forced Burned Tower and Underground battles
-keep today's loss behavior: a loss sends the player back, and the host step
+keep their loss behavior: a loss sends the player back, and the host step
 waits for a win or for a later chapter to retire the battle.
 
-**Victory Road.** Replace the coordinate trigger with a Silver object on a tile
+**Victory Road.** Silver is an object, not a coordinate trigger, on a tile
 beside the three-tile lane at `(27-29,7)`, off every traversal path, shown while
 chapter 10 is playable. Talking to him asks whether to
-battle. Declining or losing never blocks the corridor. Remove his dependency
-on `VAR_ROUTE27_STATE` and on the `LeagueCircuit_IsKnownThere` skip. Update
+battle. Declining or losing never blocks the corridor. He does not depend
+on `VAR_ROUTE27_STATE` or on the `LeagueCircuit_IsKnownThere` skip.
 `game/tools/league_circuit/test_scripts.py:287-294`
-(`test_corridor_bypass_leaves_story_unwritten`), which pins that skip, so the
-corridor still writes no story state while Silver's offer stays available.
+(`test_corridor_bypass_leaves_story_unwritten`) checks that the
+corridor writes no story state while Silver's offer stays available.
 If the player has already competed at Indigo, his opener drops "Are you going
 to take the Pokémon League challenge?" and opens from "…Don't make me laugh."
 "Competed" means the player has started at least one Indigo run, whether they
-won or lost. Record it with a new flag set when an Indigo circuit run begins.
+won or lost. A new flag is set when an Indigo circuit run begins.
 
 **Ecruteak.** The chapter 9 scene leaves the Kimono chain. It plays at its
-existing tile once the Radio Tower is resolved. It no longer reads or writes
-the theater variable (today it sets theater 5, `EcruteakCity_hns:97`) and no
-longer reads Elm's handoff.
+existing tile once the Radio Tower is resolved. It does not read or write
+the theater variable (stock HNS sets theater 5, `EcruteakCity_hns:97`) and
+does not read Elm's handoff.
 
-**Mt. Moon.** Silver at Mt. Moon is hidden until chapter 11 is playable. This
-supersedes the Mt. Moon specification's always-visible Silver
+**Mt. Moon.** Silver at Mt. Moon is hidden until chapter 11 is playable. The
+Mt. Moon specification's always-visible Silver
 (`frlg-kanto-mt-moon.md:26-29`), the new-game flag clear
 (`data/scripts/new_game.inc:438`), and its traversal test
-(`test_hns_open_world_traversal.py:523-550`). Crossing the cave never needs him.
+(`test_hns_open_world_traversal.py:523-550`) do not apply. Crossing the cave never needs him.
 
 **Dialogue that must match what happened:**
 
@@ -266,7 +258,7 @@ rules, not the Well's state.
 
 Eusine's 1F introduction plays on first entry however the player reached
 Ecruteak. The release follows the [Silver](#silver) rule. Morty's gym-door sage
-steps aside only after the release, as today. Morty's badge no longer writes
+steps aside only after the release. Morty's badge does not write
 Burned Tower state. Ecruteak's setup never clears `FLAG_RELEASED_BEASTS` or
 the beasts' caught flags.
 
@@ -276,7 +268,7 @@ The Theater Rocket and the Surf handoff own their progress, separately from
 the ceremony. The Surf giver gives HM Surf only after the Rocket is beaten,
 from either his conversation or his trigger, once, with the handoff rule. His
 talk script stops writing theater state 3 from any other state. Ceremony
-staging and Elm no longer set `FLAG_HIDE_ECRUTEAK_CITY_THEATER_NPCS`; the
+staging and Elm do not set `FLAG_HIDE_ECRUTEAK_CITY_THEATER_NPCS`; the
 gauntlet hides only what it needs while it runs and restores it after.
 
 ### Lighthouse medicine
@@ -289,27 +281,26 @@ played normally. When the player brings the medicine before Jasmine asked:
 - At the lighthouse top, Jasmine's delivery opens with a short variant. She
   explains that Amphy is ill before asking whether the medicine will cure it.
 
-Delivery completes the errand and returns Jasmine to her Gym, as today.
+Delivery completes the errand and returns Jasmine to her Gym.
 
 ### Lake of Rage, the hideout, and Pryce
 
 The Gyarados, Lance, the shop raid, the hideout, and its finale keep their
-order in Lake-owned state. Pryce's victory no longer writes it, and the
-Gyarados no longer rewinds anything. The Route 43 toll runs only while the Lake
+order in Lake-owned state. Pryce's victory does not write it, and the
+Gyarados rewinds nothing. The Route 43 toll runs only while the Lake
 and hideout adventure is unresolved. Lance's lines stay as they are, since they
 describe this adventure.
 
 ### Mahogany road
 
-Remove the RageCandyBar merchant's road block: the 48 coordinate events at
-`(30,12-14)` and their push-back script. He keeps his shop, the Wayfarer TR-mart
-menu, and neutral dialogue that no longer refers to the road. Route 44, Ice
+The RageCandyBar merchant has no road block: the 48 coordinate events at
+`(30,12-14)` and their push-back script are gone. He keeps his shop, the Wayfarer TR-mart
+menu, and neutral dialogue that does not refer to the road. Route 44, Ice
 Path, and Blackthorn follow ordinary traversal; the Ice Path Kimono push stays.
 
-Update the HNS traversal specification's merchant invariant
-(`hns-open-world-region-traversal.md:339`) and the merchant test at
-`game/tools/traversal/tests/test_hns_open_world_traversal.py:1116-1144`, which
-pin the block.
+The merchant test at
+`game/tools/traversal/tests/test_hns_open_world_traversal.py:1116-1144`
+checks the road is open.
 
 ### Radio Tower takeover
 
@@ -325,16 +316,17 @@ shows the Rockets, hides the Goldenrod NPCs, hides the scout and the 2F
 policeman, and sets the takeover's first step. The player stays in Goldenrod.
 Declining changes nothing, and the nearby Cooltrainer's line about the man
 still stands. The scout's start writes no Mahogany state and no
-`VAR_TRIGGER_ELM_ROCKET_CALL`; today's setup sets Mahogany 16 and the call
-variable 2 (`Mahoganytown_hns:32-33`), and those writes must not carry over.
+`VAR_TRIGGER_ELM_ROCKET_CALL`; stock HNS setup sets Mahogany 16 and the call
+variable 2 (`Mahoganytown_hns:32-33`), and those writes do not carry over.
 
-Remove `MahoganyTown_Gym_EventScript_TryArmRocketTakeover`, its calls from the
+`MahoganyTown_Gym_EventScript_TryArmRocketTakeover`, its calls from the
 Chuck, Jasmine, and Pryce victories and Mahogany's OnLoad, and the
-`Mahoganytown_EventScript_RocketTrigger` calls: the OnFrame entries in
-Mahogany and Olivine and the `goto` in Cianwood's Fly handoff
-(`CianwoodCity_hns:46`). Remove Elm's takeover call. Update the tests that pin
-the arming: `game/tools/league_circuit/test_scripts.py:67-87` and
-`game/tools/traversal/tests/test_hns_open_world_traversal.py:1026-1049`.
+`Mahoganytown_EventScript_RocketTrigger` calls (the OnFrame entries in
+Mahogany and Olivine and the `goto` in Cianwood's Fly handoff,
+`CianwoodCity_hns:46`) do not exist. Elm has no takeover call. The tests at
+`game/tools/league_circuit/test_scripts.py:67-87` and
+`game/tools/traversal/tests/test_hns_open_world_traversal.py:1026-1049`
+check the arming.
 
 **During the occupation.** It persists through travel and save/reload until
 resolved. The 1F radio quiz is unavailable while it runs and can never regress
@@ -370,17 +362,15 @@ back") stays, since it holds in every order.
 
 ### Clair, Dragon's Den, and Elm's Master Ball
 
-Remove the Blackthorn gym boy's badge 5–7 check (`BlackthornCity_hns:8-16,80-101`)
-and any Wayfarer-only Clair badge branch in `BlackthornCity_Gym_hns`. Clair,
-the Den, and the deferred Rising Badge keep their sequence and recovery. Update
-the circuit specification's line on Clair's Chuck, Jasmine, and Pryce badges
-and the traversal test that pins the gym boy
-(`test_hns_open_world_traversal.py:1178-1206`).
+The Blackthorn gym boy has no badge 5–7 check (`BlackthornCity_hns:8-16,80-101`),
+and `BlackthornCity_Gym_hns` has no Wayfarer-only Clair badge branch. Clair,
+the Den, and the deferred Rising Badge keep their sequence and recovery. The traversal test
+(`test_hns_open_world_traversal.py:1178-1206`) checks the gym boy.
 
-After the Den, Blackthorn advances from its post-Den state (today 4) to done
-(today 5) for every origin:
+After the Den, Blackthorn advances from its post-Den state (4) to done
+(5) for every origin:
 
-- **Johto-origin:** Elm's call plays, as today, and Elm gives the Master Ball
+- **Johto-origin:** Elm's call plays, and Elm gives the Master Ball
   at the lab.
 - **Visitors:** there is no call, and Blackthorn advances when they arrive.
   The call is a frame script, so it must leave the post-Den state or it would
@@ -393,13 +383,13 @@ The Master Ball has its own owed and received state, set when the Den trial
 completes. Elm checks it before any other lab branch, so it works:
 
 - before the errand's egg return;
-- before the Violet aide has been met (today `FLAG_HIDE_NEWBARKTOWN_LAB_AIDE`
-  is checked first, `NewBarkTown_Lab_hns:97`);
+- before the Violet aide has been met (stock HNS checks `FLAG_HIDE_NEWBARKTOWN_LAB_AIDE`
+  first, `NewBarkTown_Lab_hns:97`);
 - after the ceremony.
 
-Clair's trial no longer writes lab state, so it cannot overwrite the errand.
+Clair's trial does not write lab state, so it cannot overwrite the errand.
 Elm gives exactly one Master Ball under the handoff rule, with no TR gate. His
-handoff no longer writes theater state, `FLAG_HIDE_ECRUTEAK_SILVER`, the
+handoff does not write theater state, `FLAG_HIDE_ECRUTEAK_SILVER`, the
 theater NPC flag, or the Kimono flag. His "the Kimono Girls are waiting" line
 plays only while the trial is available and unfinished. The ceremony stops
 writing lab state. Silph's Master Ball is unaffected.
@@ -420,9 +410,8 @@ one, and points the player to Baoba at the Route 39 farm.
 **Trial.** With the selected branch's Wing in the Bag, the Radio Tower
 resolved, and TR at `WAYFARER_LEGENDARY_TR`, Zuki offers the trial. Accepting runs the existing
 `LegendaryCutscene` and five battles. The Kimono Girls appear only for the
-trial and afterwards. Remove the theater state-5 entry triggers and Elm's
-activation. The Bell, the sage-office Clear Bell access, the ceremony, and the
-level 50 encounter follow as today. The encounter maps keep dispatching on
+trial and afterwards. There are no theater state-5 entry triggers or Elm activation. The Bell, the sage-office Clear Bell access, the ceremony, and the
+level 50 encounter follow HNS. The encounter maps keep dispatching on
 legendary progress, which only the ceremony and Pewter's gift can now set.
 The ceremony sets only the selected legendary's progress (forward only) and
 never the other's, so Pewter's gift can tell an unresolved encounter from a
@@ -456,9 +445,9 @@ Pewter's old man gives the other branch's Wing only when all hold:
 - TR at `WAYFARER_LEGENDARY_TR`;
 - he has not given it before.
 
-Before a branch is chosen he has ordinary dialogue, and the branch-0 path no
-longer ends with the lock held. Once a branch is chosen, he explains whichever
-requirement is unmet. Record his gift in its own flag; a tossed Wing is not
+Before a branch is chosen he has ordinary dialogue, and the branch-0 path does not
+end with the lock held. Once a branch is chosen, he explains whichever
+requirement is unmet. His gift has its own flag; a tossed Wing is not
 given again. His gift sets the other legendary's progress to its level 70
 available state (4) only while that legendary's own encounter is unresolved.
 It keeps the `FLAG_HIDE_TINTOWER_GUARD` or `FLAG_HIDE_WHIRL_ISLANDS_TENTACRUEL`
@@ -472,21 +461,6 @@ Eusine's Cianwood greeting (`CianwoodCity_hns:271`) becomes a first meeting
 when the player has not seen his Burned Tower introduction. Likewise, his
 Burned Tower introduction becomes "We meet again" when the player already met
 him in Cianwood, so he introduces himself once whichever comes first.
-
-### Related documents updated with this work
-
-When implementing, update:
-
-- the league circuit specification's Johto story lines: the takeover's arming,
-  Clair's badges, and the Victory Road corridor rule;
-- the HNS traversal specification's merchant invariant;
-- the start-choice specification's visitor Elm flow, marking it superseded:
-  step 4's dormant Johto pre-Elm state (lines 222–223), the visitor Elm
-  section (lines 317–372), and Validation lines 461 and 465;
-- the Mt. Moon specification's always-visible Silver;
-- `notable-world-simulation.md:297-301`, which assumes Silver blocks the Burned
-  Tower for visitors;
-- this specification's `Implemented` marker.
 
 ## Validation
 
@@ -542,8 +516,6 @@ Mechanical checks extend the existing script and journey tests. Cover:
 
 ## References
 
-- [Johto story beat gates](../research/johto-story-beat-gates.md)
-- [Johto legendary ceremony gates](../research/johto-legendary-ceremony-gates.md)
 - [Silph President Master Ball](silph-president-master-ball.md)
 - [Power Plant old generating hall](frlg-kanto-power-plant.md)
 - [Wayfarer regional start choice](wayfarer-regional-start-choice.md)

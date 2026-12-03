@@ -1,28 +1,22 @@
 # Trainer Rating party progression
 
-PRD: [Trainer Rating wild encounter and party progression](../prds/trainer-rating-wild-encounter-scaling.md)
-Implemented: Partial. The v0 level cap curve, the half-experience reduction (battle and Day Care awards) and level-cap obedience are live in Wayfarer ([PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)). Only the experience reduction has mechanics tests (`game/test/trainer_rating.c`); the obedience, Exp. Candy and catch-penalty checks and the cross-build acceptance listed below are not covered.
+PRD: [Trainer Rating party progression](../prds/trainer-rating-party-progression.md)
+Implemented: Yes
 
-Today's [circuit producer](../../game/src/league_circuit.c) implements +8/+8/+8
-first-league-win contributions for Indigo, Masters, and Hoenn, and Today's cap
-anchors below are the wild curve plus 10. Both run only when `WAYFARER_V0_TRAINERS`
-is off; Wayfarer ships the v0 formula, where league wins add no TR and the cap
-follows the v0 curve.
-
-The v0 TR design (rescaled formula, uncapped TR, scalers, and notable
-trainers' separate TR) is in [Player Trainer Rating](player-trainer-rating.md);
-this document owns the v0 level cap curve in
-[v0 level cap curve](#v0-level-cap-curve). Everything else below is Today.
+The level cap curve, the half-experience reduction (battle, catch, Exp. Share
+and Day Care awards) and level-cap obedience are live. The TR design (badge
+scale, uncapped TR, scalers, and notable trainers' separate TR) is in
+[Player Trainer Rating](player-trainer-rating.md); this document owns the
+[level cap curve](#level-cap-curve). Mechanics tests in
+`game/test/trainer_rating.c` cover the experience reduction.
 
 ## Scope
 
 This specification defines the Wayfarer level cap, numerical experience
-reduction, and obedience rules derived from Trainer Rating (TR). The TR
-foundation owns the shared value and persistence; the interregional League
-circuit supplies its global badge and first-league-win inputs. The wild
-encounter scaling specification owns ordinary wild levels and species
-eligibility. Regional starts and circuit opponent tiers are not prerequisites
-for this foundation or for the party-progression mechanics.
+reduction, and obedience rules derived from Trainer Rating (TR). The
+[TR lifecycle](player-trainer-rating.md#trainer-rating-lifecycle)
+owns the shared value and persistence; [Wild encounters v2](../prds/wild-encounters-v2.md)
+owns ordinary wild levels and species eligibility.
 
 The existing missing-badge catch penalty remains active under its existing
 rules. This specification does not replace, disable, or remap that penalty.
@@ -32,61 +26,9 @@ rules. This specification does not replace, disable, or remap that penalty.
 ### Level cap curve
 
 Wayfarer derives one level cap from the current TR. The cap is not saved
-separately. Every consumer clamps TR to the inclusive range 0 through 80 and
-resolves the cap from this independently authored table:
-
-| TR | Level cap |
-| ---: | ---: |
-| 0 | 15 |
-| 4 | 16 |
-| 8 | 18 |
-| 16 | 23 |
-| 30 | 30 |
-| 40 | 42 |
-| 55 | 60 |
-| 65 | 80 |
-| 80 | 100 |
-
-For a TR between two rows, linearly interpolate between their caps and
-round to the nearest integer, with an exact half rounded upward. In equivalent
-integer terms, for adjacent rows `(r0, c0)` and `(r1, c1)` and a clamped TR
-`r`:
-
-```text
-cap = c0 + roundHalfUp((r - r0) * (c1 - c0) / (r1 - r0))
-```
-
-The result is clamped to 1 through 100. The curve is monotonic and produces
-these global circuit examples. The
-[circuit](wayfarer-interregional-league-circuit.md) allows all badges before any
-league win. The examples include the approved +8 per first league win, already
-implemented by Today's circuit producer. The badge formula and level cap curve
-are unchanged:
-
-| Progress | TR | Level cap |
-| --- | ---: | ---: |
-| New game | 0 | 15 |
-| 4 total badges, no league wins | 16 | 23 |
-| 8 total badges, no league wins | 40 | 42 |
-| 8 total badges, Indigo won | 48 | 52 |
-| 16 total badges, Indigo won | 56 | 62 |
-| 16 total badges, Indigo and Masters won | 64 | 78 |
-| 24 total badges, no league wins | 56 | 62 |
-| 24 total badges, Indigo won | 64 | 78 |
-| 24 total badges, Indigo and Masters won | 72 | 89 |
-| 24 total badges, all three leagues won | 80 | 100 |
-
-These initial values equal the current wild encounter level anchor plus 10.
-The party curve remains separate source data. Changing wild encounter anchors
-does not change party caps, and changing party caps does not change wild
-encounters.
-
-### v0 level cap curve
-
-On the [v0 TR scale](player-trainer-rating.md#formula-v0) the level
-cap uses these placeholder anchors, interpolated as a
-[scaler](player-trainer-rating.md#scalers) and flat at Lv 100 from TR 160.
-Unlike Today's cap, it is not tied to the wild level curve plus 10:
+separately. It is an independently authored [scaler](player-trainer-rating.md#scalers)
+on the [v0 TR scale](player-trainer-rating.md#formula-v0), interpolated between
+anchors and flat at Lv 100 from TR 160:
 
 | Badges | v0 TR | Level cap |
 | ---: | ---: | ---: |
@@ -96,9 +38,10 @@ Unlike Today's cap, it is not tied to the wild level curve plus 10:
 | 16 | 120 | 75 |
 | 24 | 160 | 100 |
 
-In v0, league wins do not move the cap. Experience reduction, obedience, Exp.
-Candy, Rare Candy, and the missing-badge catch penalty are unchanged; they
-read whatever cap this curve yields.
+League wins do not move the cap. The wild level curve and the level cap curve
+are separate source data: changing one does not change the other. Experience
+reduction, obedience, Exp. Candy, Rare Candy, and the missing-badge catch
+penalty read whatever cap this curve yields.
 
 ### Numerical experience
 
@@ -169,8 +112,7 @@ Link battles, recorded battles, Battle Frontier battles, and the player's
 in-game battle partner keep their existing obedience exemptions. Existing
 species-specific obedience rules remain in force. Wayfarer does not derive its
 obedience threshold from regional badge flags, and a regional eighth badge does
-not bypass the TR cap. Other product builds retain their existing obedience
-behavior until they explicitly adopt this specification.
+not bypass the TR cap. Other product builds keep their existing obedience behavior.
 
 ### Missing-badge catch penalty
 
@@ -200,52 +142,30 @@ feature. Its progressively smaller divisors do not implement the flat one-half
 rule. Wayfarer may reuse its call sites only after they route through the rules
 defined here.
 
-The cap is derived from existing saved TR, and obedience uses existing Pokémon
-ownership, met-level, and current-level data. The feature does not require a
-separately saved cap or new per-Pokémon state.
+The cap is derived from saved TR, and obedience uses existing Pokémon
+ownership, met-level, and current-level data. There is no separately saved cap
+or new per-Pokémon state.
 
-### Validation
+### Coverage
 
-Deterministic tests must cover:
+Deterministic tests cover the cap curve (every anchor, interpolation, range,
+monotonicity), numerical awards below, at, crossing and above the cap, the
+one-point minimum, and challenge-cap ordering. The behavior contract also
+requires:
 
-1. Every integer TR from 0 through 80, exact anchor values,
-   round-half-up interpolation, range clamping, and monotonic caps.
-2. The cap curve's anchor values, including level 15 at TR 0 and level 100
-   at TR 80, with controlled seeded TR values for values normally supplied by
-   the later circuit.
-3. Numerical awards wholly below the cap, ending exactly at it, crossing it,
-   and beginning at or above it.
-4. Even, odd, one-point, and zero reduced portions, including the positive
-   one-point minimum.
-5. Battle participation, catch experience, Exp. Share, and Day Care through the
-   shared reduction rules.
-6. Trade, held-item, global experience, and challenge-option multiplier
-   ordering, followed by any stricter challenge level cap.
-7. Normal Exp. Candy and Rare Candy use below, at, and above the level cap,
-   including the full displayed Exp. Candy award.
-8. Same-OT Pokémon met below, exactly at, and above the cap, including a current
-   level above the cap in every case.
-9. Foreign-OT Pokémon below, exactly at, and above the cap, including a foreign
-   Pokémon that grows while the cap is unchanged.
-10. Eggs, each retained battle-format exemption, existing species-specific
-    rules, and the removal of regional badge and eighth-badge authority in
-    Wayfarer.
-11. Immediate obedience changes when TR raises the cap, plus save
-    and load with no separately persisted cap.
-12. Unchanged missing-badge catch odds across representative badge counts and
-    wild levels, including a capture that is also above the level cap.
-13. Unchanged experience and obedience behavior in builds that have not adopted
-    the Wayfarer party progression rules.
-
-Compile the affected battle, party, item, Day Care, capture, and TR objects for
-every supported product build. Build at least one complete Wayfarer ROM and
-exercise the TR 0, seeded mid-curve, and TR 80 boundaries. The later circuit
-specification owns testing its badge and first-league-win inputs.
+1. Battle participation, catch experience, Exp. Share, and Day Care all use
+   the shared reduction.
+2. Exp. Candy and Rare Candy keep their ordinary rewards below, at, and above
+   the cap.
+3. Same-OT Pokémon are checked by met level and foreign-OT Pokémon by current
+   level, at, below and above the cap; Eggs always obey; each retained
+   battle-format exemption holds.
+4. Raising TR changes obedience immediately, with no separately persisted cap.
+5. Missing-badge catch odds are unaffected by the cap.
 
 ## References
 
-- [Trainer Rating wild encounter scaling](trainer-rating-wild-encounter-scaling.md)
-- [Wayfarer interregional League circuit](wayfarer-interregional-league-circuit.md)
+- [Trainer Rating lifecycle](player-trainer-rating.md#trainer-rating-lifecycle)
 - [Level-cap configuration](../../game/include/config/caps.h)
 - [Level-cap runtime](../../game/src/caps.c)
 - [Experience awards](../../game/src/battle_script_commands.c)

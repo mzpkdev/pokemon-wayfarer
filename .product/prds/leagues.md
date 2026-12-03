@@ -1,24 +1,20 @@
 # Leagues
 
-Implemented: Partial. Selected and saved teams, event resolution, hall
-conditions, and Indigo and Hoenn invitations by phone (the seven-day
-countdown, taking turns, accepting and declining, result calls, and the
-lobbies naming each reigning champion) are playable. The Sevii Masters doesn't
-call yet: until its tag format ships it keeps its lobby acceptance.
-Championship-history presentation remains.
-Design status: v0 approved: once the player qualifies (TR 80), a league
-phones with an invitation every seven in-game days; only leagues that know
-them call (where they hold a badge; the [Sevii Masters](sevii-masters.md)
-once they are a Master), taking turns: whichever called longest ago calls
-next. Accept and the event waits for them, with one attempt; decline and the
+Implemented: Partial
+
+Once the player qualifies (TR 80), a league phones with an invitation every
+seven in-game days; only leagues that know them call (where they hold a
+badge), taking turns: whichever called longest ago calls next. Accept and the event waits for them, with one attempt; decline and the
 season goes on without them. Someone always holds each league's title. Each
 lineup is the five strongest trainers who are willing to come (favouring
 those at home and fresh, with aloof trainers joining only a strong enough
 base lineup), with no randomness, fought in ascending order; the Sevii
 Masters changes the lineup and the format. Each themed Elite Four room is a
 named hall with one fixed field condition for both sides; the Champion rooms
-are neutral. Balance is informational for now. Terms follow the
+are neutral. Balance is informational. Terms follow the
 [glossary](player-trainer-rating.md#glossary).
+
+Not built yet: see [roadmap](../roadmap/prds/leagues.md).
 
 ## Intent
 
@@ -32,12 +28,10 @@ the league is and who played last. Each opponent fights as the same person the
 player meets elsewhere, at their own Trainer Rating (TR) and with their own
 team, so a league battle and a Gym battle with Clair are the same Clair.
 
-Leagues replaces the old fixed lineups and their levels scaled from the
-player's TR when entering a league
-([League scaling](league-scaling.md),
-[interregional League circuit](wayfarer-interregional-league-circuit.md)); it
-shipped in Wayfarer with [PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139),
-and those two documents remain the record of the pre-v0 circuit.
+League lineups are made of notable trainers at their own TR, not fixed room
+occupants whose levels follow the player's TR. The
+[interregional League circuit](wayfarer-interregional-league-circuit.md)
+documents the entrances, rooms, and ceremonies leagues build on.
 
 ## Design
 
@@ -70,15 +64,13 @@ play. Leagues needs only the clock's day count, which moves forward as you
 play and can't be set back.
 
 **Who calls.** Only a league that knows the player calls: Indigo once they
-hold a Kanto or Johto badge, Hoenn once they hold a Hoenn badge, and the Sevii
-Masters once they are a [Master](sevii-masters.md#design). The leagues
-that know them take turns: the one that called longest ago calls next, and one
+hold a Kanto or Johto badge, and Hoenn once they hold a Hoenn badge. The
+leagues that know them take turns: the one that called longest ago calls next, and one
 that has never called goes first. When that is a tie, the league where they
 have earned the most badges calls (Indigo counts Kanto and Johto badges,
-Hoenn counts Hoenn badges), and on equal counts, Indigo. The Masters is never
-in such a tie: it knows the player only after Indigo and Hoenn have both
-called. Until the Masters' own format ships, it stays out of the turns and
-never calls; a Master accepts its event at its door instead. So the first call comes from where they have the most badges, and a
+Hoenn counts Hoenn badges), and on equal counts, Indigo. The Sevii Masters
+stays out of the turns and never calls; a [Master](sevii-masters.md#design)
+accepts its event at its door instead. So the first call comes from where they have the most badges, and a
 player known in only one region hears from that league every time until
 another league knows them. If the player qualifies while no league knows
 them (possible only with a future source of TR), no call comes: the call
@@ -184,7 +176,7 @@ way the champion reigns until the league's next event. The game remembers,
 for each notable trainer, whether they have ever reigned at Indigo and
 whether they have ever reigned at Hoenn, which decides who is a Master.
 
-**Winning.** The player's first win at each league keeps today's records,
+**Winning.** The player's first win at each league keeps the existing records,
 ceremonies, and unlocks, all once only; what the Masters gives is in [Sevii
 Masters](sevii-masters.md#design). Winning again brings prize money and the
 title back. No win gives the player TR: a league is a test, not a source of
@@ -193,8 +185,7 @@ power ([Player Trainer Rating](player-trainer-rating.md)).
 **Presentation.** Invitations and results come by phone call, on a
 Pokégear/PokéNav-style phone as in HeartGold/SoulSilver and Emerald; the exact
 phone screens are an implementation detail. Indigo's and Hoenn's calls come
-from their front desks; the Masters' calls, once it calls, come from its
-caretaker ([Sevii Masters](sevii-masters.md#presentation)). The lobby, or a
+from their front desks. The lobby, or a
 sign at each hall's door, names the hall and its condition, so the player
 knows what's ahead before the match starts, and a snow or sandstorm hall
 shows its weather in the room.
@@ -204,16 +195,17 @@ invitations for a chosen TR and badge split and the player's answer to each,
 showing who calls and why, each event's lineup, who is tired, and who reigns,
 and for any event each trainer's league score, the base lineup level, and which
 aloof trainers join or skip, and who has reigned at Indigo and Hoenn (the
-Masters adds [its own](sevii-masters.md#balance)); tuning comes later. The
-explorer doesn't show each match's hall yet (Later). Hall conditions aren't
-tuned against lineups: they're identity, and they apply to both sides. The
-lineup comes from the strongest trainers of the moment, so it tends to sit a
-little above the player; with all 24 badges both sides reach level 100, and
-tougher endgame teams (better items, stats, movesets) are Later.
+Masters adds [its own](sevii-masters.md#balance)). The explorer doesn't show
+each match's hall. Hall conditions aren't tuned against lineups: they're
+identity, and they apply to both sides. The lineup comes from the strongest
+trainers of the moment, so it tends to sit a little above the player; with
+all 24 badges both sides reach level 100.
 
 ## Sample playthrough
 
 The player holds all eight Kanto badges and all eight Hoenn badges, TR 120.
+The Sevii Masters calls in this walkthrough too, but it is not built: see the
+[roadmap](../roadmap/prds/leagues.md).
 To keep the example simple, their TR stays at 120 throughout, and they fight
 each accepted event on the day of its call, as in the balance explorer.
 
@@ -224,17 +216,17 @@ each accepted event on the day of its call, as in the balance explorer.
 2. Day 14: Hoenn calls. The player accepts and beats Sidney, Winona, Juan,
    Phoebe, and Norman. With Indigo and Hoenn both won, the player is a
    Master, so from day 21 the Sevii Masters takes every third call (days 21,
-   42, 63, and 84; see [Sevii Masters](sevii-masters.md#sample-playthrough)).
+   42, 63, and 84; see [Sevii Masters](../roadmap/prds/sevii-masters.md#sample-playthrough)).
 3. Days 28 to 49: the player declines everything. Blue takes Indigo's title,
    then Giovanni, a traveller, takes Hoenn's away from home; then Giovanni
    takes Indigo's title too. He has now reigned at both.
 4. Day 56: Norman takes Hoenn's title. Days 70 and 77: Blue reigns at Indigo
    again, Giovanni at Hoenn again. Then the Masters calls on day 84
-   ([Sevii Masters](sevii-masters.md#sample-playthrough)).
+   ([Sevii Masters](../roadmap/prds/sevii-masters.md#sample-playthrough)).
 
 ## Records and recognition
 
-The player's first win at each league keeps Today's records, as the
+The player's first win at each league keeps its records, as the
 [interregional League circuit](wayfarer-interregional-league-circuit.md)
 implements them; repeat wins give prize money and the title only.
 
@@ -261,13 +253,13 @@ lineup level, the lineup, battle order, and the halls and their conditions.
 The Sevii Masters' own rules, its format, partner, phone numbers, and
 Gallery, belong to [Sevii Masters](sevii-masters.md).
 
-Out of scope for v0: seeded or reputation-based league choice, news of who won
+Out of scope: seeded or reputation-based league choice, news of who won
 the events the player declined (beyond the Masters Gallery), special
 invitational events, balance targets for leagues, and field conditions
 outside the leagues' halls (such as Gym arenas). Red's unlock after all
-three leagues and Blue's Dojo stay as they are. The pre-v0 circuit, with its
-fixed order and replays, stays documented as the old record; its record,
-ceremony, and unlock rules carry over to first wins. Player TR follows [Player Trainer
+three leagues and Blue's Dojo stay as they are. The record, ceremony, and
+unlock rules of the [interregional League
+circuit](wayfarer-interregional-league-circuit.md) apply to first wins. Player TR follows [Player Trainer
 Rating](player-trainer-rating.md), where league wins add nothing. Wild
 encounters, shops, regular trainers, and standalone builds follow their own
 contracts, except that the snow and sandstorm halls' shared room maps carry
@@ -291,31 +283,10 @@ follow their own TR.
 - [Player Trainer Rating specification](../specs/player-trainer-rating.md):
   the player's TR, which league wins do not raise in v0.
 
-## Later
-
-- Seeded or reputation-based league choice
-  ([Playthrough-seeded variation](playthrough-seeded-variation.md)).
-- Invitation news: who won the events the player declined, as NPC gossip, TV,
-  or phone news.
-- Special invitational events.
-- Tuning event rewards, the seven-day interval, and the TR that qualifies
-  the player.
-- Balancing tools: tuning travel cost, fatigue, and the aloof margin against
-  the lineup reports, and league balance targets.
-- Seeded lineups and rotation.
-- Role windows (such as elite and headliner) and standing-based selection.
-- Matchmaking lineups around the player's TR.
-- NPC badge records.
-- Gym arenas with their own field conditions, like the halls
-  ([Notable trainers](notable-trainers.md#later)).
-- Each match's hall and its condition in the balance explorer.
-- The Masters' own Later items are in [Sevii Masters](sevii-masters.md#later).
-
 ## References
 
 - [Player Trainer Rating](player-trainer-rating.md)
 - [Sevii Masters](sevii-masters.md)
 - [Notable trainers](notable-trainers.md)
 - [Interregional League circuit](wayfarer-interregional-league-circuit.md)
-- [League scaling](league-scaling.md)
 - [Player progression](../specs/trainer-rating-party-progression.md)

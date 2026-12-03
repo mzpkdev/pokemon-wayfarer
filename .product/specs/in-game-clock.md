@@ -1,12 +1,11 @@
 # In-game clock
 
 PRD: [In-game clock](../prds/in-game-clock.md)
-Implemented: Yes. The clock, what play time counts, the new game, a new day
-and the removed ways of setting time shipped in
-[PR #170](https://github.com/mzpkdev/pokemon-wayfarer/pull/170) with a
-90-minute day (16×), a 10:00 start and the engine's hours; the 2-hour day
-(12×), the 8:00 start and [Wayfarer's times of day](#times-of-day) replaced
-those afterwards.
+Implemented: Yes
+
+The clock, what play time counts, the new game, a new day, the removed ways of
+setting time and [Wayfarer's times of day](#times-of-day) are in the ROM: a
+2-hour day (12×) starting at 8:00.
 
 ## Scope
 
@@ -19,7 +18,7 @@ Each daily system keeps its own rules for what a new day does; this spec only
 says which clock and which day they read. [Daily world slots](daily-world-slots.md#the-day),
 [phone rematches](phone-rematches.md) and [Leagues](leagues.md#invitations)
 own their day handling. The [notable world simulation](notable-world-simulation.md)
-does not run on the clock yet.
+does not run on the clock.
 
 ## Behavior
 

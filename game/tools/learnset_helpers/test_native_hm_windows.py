@@ -16,9 +16,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[3]
-EVIDENCE = ROOT / '.product/research/native-hm-windows'
-REVISION = EVIDENCE / 'revisions/nearby-access'
-V2_REVISION = EVIDENCE / 'revisions/wild-encounters-v2'
+EVIDENCE = ROOT / 'game/tools/wild_encounters/v2/hm_data'
+REVISION = EVIDENCE / 'nearby-access'
+V2_REVISION = EVIDENCE / 'wild-encounters-v2'
 BASE_COMMIT = '479b0c83aea4ad90feb0af649e83ccb1a5916770'
 SOURCES = {
     'modern': 'game/src/data/pokemon/level_up_learnsets/gen_7.h',

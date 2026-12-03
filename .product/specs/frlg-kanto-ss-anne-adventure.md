@@ -2,7 +2,7 @@
 
 PRD: [FRLG Kanto story on HNS maps](../prds/frlg-kanto-story-on-hns-maps.md)
 
-Superseded in part by [S.S. ferries](ss-ferries.md): boarding and return through the Vermilion menu's "Board S.S. Anne" row after the captain's reward, "leaving the ship does not start a voyage", and "must not add destinations, voyages or schedules".
+The Anne is also a ferry once the player can board it whenever it is in port; see [S.S. ferries](ss-ferries.md).
 
 Supporting requirements:
 
@@ -14,7 +14,7 @@ Implemented: Yes
 
 ## Outcome
 
-Wayfarer imports the FireRed and LeafGreen S.S. Anne as one self-contained
+Wayfarer includes the FireRed and LeafGreen S.S. Anne as one self-contained
 Vermilion adventure. The player boards with an S.S. Ticket, explores the ship,
 battles its Trainers, collects its items, meets Blue, helps the captain, and
 receives Cut.
@@ -23,13 +23,12 @@ The ship remains available after the captain's reward so optional rooms and
 missed rewards cannot be lost. Its ordinary item spots join
 [daily world slots](daily-world-slots.md) like every other region's, so the
 ship holds daily finds; see [Daily world slots on board](#daily-world-slots-on-board).
-The Anne doesn't become transport or a service hub here; the later, built
-[S.S. ferries](ss-ferries.md) change makes it a ferry the player can board
+The adventure itself is not transport or a service hub; the [S.S. ferries](ss-ferries.md) feature lets the player board the Anne as a ferry
 whenever it is in port.
 
 ## Port boundary
 
-Import exactly these 25 interiors and the layouts, scripts, graphics, text, and
+Wayfarer has exactly these 25 interiors and the layouts, scripts, graphics, text, and
 audio they require:
 
 | Area | Maps |
@@ -39,7 +38,7 @@ audio they require:
 | Other guest areas | `SSAnne_3F_Corridor_Frlg`, `SSAnne_B1F_Corridor_Frlg`, `SSAnne_B1F_Room1_Frlg` through `SSAnne_B1F_Room5_Frlg` |
 | Service and deck | `SSAnne_CaptainsOffice_Frlg`, `SSAnne_Deck_Frlg`, `SSAnne_Kitchen_Frlg` |
 
-Preserve the source interior graph, ordinary NPCs, dialogue, doors, Trainer
+The source interior graph, ordinary NPCs, dialogue, doors, Trainer
 battles, visible items, included hidden items, and room rewards unless this
 specification explicitly adapts them. Saving in any imported interior and
 reloading must leave a valid route back to Vermilion.
@@ -66,53 +65,11 @@ map-section IDs in another build.
 
 ### Boarding and return
 
-**As built:** the fixed selector and the "Other Destinations" submenu below were
-replaced by the [S.S. ferries](ss-ferries.md) menu. Vermilion's sailor now lists the
-ship in port, Sevii Islands, "BOARD S.S. ANNE" until the captain's reward, and Cancel
-(`DrawWayfarerVermilionPortMenu` in `game/src/wayfarer_sevii_ferry.c`). The Anne row
-still needs only an S.S. Ticket and still warps to the 1F corridor at `(19, 2)`.
+Vermilion's sailor lists the ferry ship in port (if any), "SEVII ISLANDS", "BOARD S.S. ANNE" until the captain's reward, and Cancel (`DrawWayfarerVermilionPortMenu` in `game/src/wayfarer_sevii_ferry.c`). The Anne row is evaluated before any regular S.S. Aqua gate and requires only possession of `ITEM_SS_TICKET`. A missing Ticket uses the established refusal and leaves the player at the dock. Cancel and B change no story or travel state.
 
-Extend the Wayfarer-only top-level Vermilion selector to these fixed results:
+Selecting Anne fades directly to the 1F corridor at `(19, 2)`. Both corridor exit warps return to the walkable Vermilion dock position `(8, 9)`. Leaving the ship does not reopen the harbor menu or start a voyage. Boarding and leaving do not change S.S. Aqua, Sevii, Hoenn-entry, respawn, or regional-travel state. The Ticket is never consumed.
 
-| Result | Choice |
-| --- | --- |
-| 0 | Sevii Islands |
-| 1 | Other Destinations |
-| 2 | Board S.S. Anne |
-| 3 | Cancel |
-
-Preserve the first two branches exactly. **Sevii Islands** remains available
-before regular Aqua eligibility is tested. **Other Destinations** remains
-behind `WayfarerCanUseRegularAqua()` and opens its existing six-entry menu:
-
-| Result | Existing service |
-| --- | --- |
-| 0 | Slateport |
-| 1 | Southern Island |
-| 2 | Birth Island |
-| 3 | Faraway Island |
-| 4 | Battle Frontier |
-| 5 | Exit |
-
-**Board S.S. Anne** is evaluated at the top level, before the regular Aqua
-gate, and requires only possession of `ITEM_SS_TICKET`. It must remain
-selectable when the player is ineligible for regular Aqua travel, without
-making **Other Destinations** available early. A missing Ticket uses the
-established refusal and leaves the player at the dock. Cancel, B, and the
-submenu's Exit change no story or travel state.
-
-Selecting Anne fades directly to the 1F corridor at `(19, 2)`. Both corridor
-exit warps return to the walkable Vermilion dock position `(8, 9)`. Leaving the
-ship does not reopen the harbor menu or start a voyage. Boarding and leaving
-must not change S.S. Aqua, Sevii, Hoenn-entry, respawn, or regional-travel
-state. The Ticket is never consumed.
-
-The ship does not register a heal or respawn location. Blackout follows the
-existing last-valid-heal behavior, and the player can board again afterward
-without reset or loss of unfinished content.
-
-The implementation must extend the existing exact-menu audit rather than
-weakening it. Standalone HNS keeps its current menu and eligibility behavior.
+The ship does not register a heal or respawn location. Blackout follows the last-valid-heal behavior, and the player can board again afterward without reset or loss of unfinished content. Standalone HNS keeps its own menu and eligibility behavior.
 
 ### Daily world slots on board
 
@@ -126,8 +83,7 @@ captain's reward. Once those are done the "Board S.S. Anne" row is gone from the
 (its "visiting hours are over" refusal is a fallback), and the player boards the
 Anne as a ferry instead, where the daily finds are within reach.
 
-This section supersedes, for daily world slots only, the rules below that keep
-the nine dynamic items one-time or forbid renewable items.
+The nine dynamic items are daily, not one-time; every other item and encounter is one-time.
 
 ### One adventure, permanently recoverable
 
@@ -182,15 +138,13 @@ The source approach triggers converge on one nonblocking Wayfarer scene. It
 plays at most once, does not start a battle, and does not
 claim a childhood rivalry for a visitor, replace the player's own rival, set unrelated Kanto
 story completion, or block the captain. A visiting origin meets Blue as a
-visiting Trainer. As built, a Pallet-origin player instead gets a short greeting
+visiting Trainer. A Pallet-origin player instead gets a short greeting
 from a rival who needs no introduction, with the same one-time state. The scene
-is gone once the player's first Indigo win is committed
-([PR #239](https://github.com/mzpkdev/pokemon-wayfarer/pull/239)). Later
-Kanto-origin Blue chapters are not built and must preserve captain access and the one-time state.
+is gone once the player's first Indigo win is committed. It never blocks captain access, and its one-time state is kept.
 
 ### Items
 
-Import the seven interior item balls and four interior hidden items:
+The ship has seven interior item balls and four interior hidden items:
 
 - TM31, Stardust, X Attack, TM44, Ether, Super Potion, and Great Ball;
 - the B1F Hyper Potion; and
@@ -219,15 +173,13 @@ defined by the HM field-use specification.
 
 ## State and isolation
 
-Allocate named Wayfarer states for the eleven included items, captain
-completion, Blue scene, and 16 Trainer victories. Use currently free saved
-capacity selected at implementation time and verify it against the then-current
-main branch; numeric allocations from an unmerged branch are not authoritative.
-No save-layout migration is expected.
+Named Wayfarer states cover the eleven included items, captain
+completion, Blue scene, and 16 Trainer victories, using free saved
+capacity. No save-layout migration is involved.
 
-Do not alias source constants whose zero or reused values are meaningful in
-another build. Imported map scripts must use the new Wayfarer names under the
-Wayfarer build guard. Existing concrete HNS and Emerald identifiers remain
+Source constants whose zero or reused values are meaningful in
+another build are not aliased. Map scripts use the Wayfarer names under the
+Wayfarer build guard. Existing concrete HNS and Emerald identifiers are
 stable.
 
 Anne state is isolated from Bill's rescue, S.S. Aqua, Seagallop, Hoenn entry,
@@ -239,8 +191,7 @@ one, and his rescue remains playable.
 
 ## Acceptance
 
-Implementation is complete only when automated checks and emulator coverage
-demonstrate all of the following:
+Automated checks and emulator coverage demonstrate all of the following:
 
 1. Exactly the 25 named interiors and their required layouts are selected in
    Wayfarer; the exterior and unrelated FRLG maps remain excluded. Event-script
@@ -251,9 +202,7 @@ demonstrate all of the following:
    location has a valid path to one of the two corridor exits. Boarding at
    `(19, 2)` and returning to dock `(8, 9)` are safe. Save/reload and blackout
    preserve consumed and unfinished content and permit re-entry.
-3. The top-level selector keeps Sevii and Other Destinations at results 0 and
-   1, adds Anne at result 2, and moves Cancel to result 3. The six-entry Aqua
-   submenu retains its labels, indices, eligibility, and destinations. Anne
+3. The Vermilion sailor menu lists the Anne row until the captain's reward, and Anne
    accepts any S.S. Ticket independently of Aqua eligibility. Refusal,
    cancellation, boarding, and return change no other transport state.
 4. All 16 Trainers have unique parties and persistent one-time defeat state.
@@ -272,5 +221,5 @@ demonstrate all of the following:
    entry nor completion alters Aqua, Seagallop, Hoenn-entry, Bill, badge,
    origin, or unrelated story state.
 8. Standalone FRLG and HNS builds retain their original map selection, menus,
-   scripts, counts, and state definitions. A coordinated Wayfarer release build
+   scripts, counts, and state definitions. The Wayfarer release build
    passes the repository's ROM reserve requirement.

@@ -396,7 +396,7 @@ MISC_TOOL_DIR := $(TOOLS_DIR)/misc
 AUTO_GEN_TARGETS +=  $(INCLUDE_DIRS)/constants/script_commands.h
 
 # The v2 table checker (rules, carriers, terrain coverage) gates the header; it reruns only when its inputs change.
-WILD_ENCOUNTERS_V2_CHECK_DEPS := $(wildcard $(WILD_ENCOUNTERS_V2_DATA_DIR)/*.json) $(WILD_ENCOUNTERS_TOOL_DIR)/v2/check.py ../.product/specs/prowlers.md ../.product/research/native-hm-windows/revisions/wild-encounters-v2/roster_v2.json
+WILD_ENCOUNTERS_V2_CHECK_DEPS := $(wildcard $(WILD_ENCOUNTERS_V2_DATA_DIR)/*.json) $(WILD_ENCOUNTERS_TOOL_DIR)/v2/check.py ../.product/specs/prowlers.md $(WILD_ENCOUNTERS_TOOL_DIR)/v2/hm_data/wild-encounters-v2/roster_v2.json
 $(WILD_ENCOUNTERS_V2_CHECK_STAMP): $(WILD_ENCOUNTERS_V2_CHECK_DEPS)
 	@mkdir -p $(dir $@)
 	PYTHONDONTWRITEBYTECODE=1 python3 $(WILD_ENCOUNTERS_TOOL_DIR)/v2/check.py
@@ -982,7 +982,7 @@ ram-report-test:
 .PHONY: wild-encounters-v2-check wild-encounters-v2-hm-audit
 wild-encounters-v2-check: $(WILD_ENCOUNTERS_V2_CHECK_STAMP)
 
-# Slow (about a minute): replays the native HM catch windows over every v2 table. Writes audit_*.json beside the research README.
+# Slow (about a minute): replays the native HM catch windows over every v2 table. Writes audit_*.json beside roster_v2.json in tools/wild_encounters/v2/hm_data.
 wild-encounters-v2-hm-audit:
 	PYTHONDONTWRITEBYTECODE=1 python3 $(WILD_ENCOUNTERS_TOOL_DIR)/v2/hm_audit.py scenarios
 	PYTHONDONTWRITEBYTECODE=1 python3 $(WILD_ENCOUNTERS_TOOL_DIR)/v2/hm_audit.py regional

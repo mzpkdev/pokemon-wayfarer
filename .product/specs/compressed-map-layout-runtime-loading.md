@@ -44,10 +44,9 @@ may allocate and release a buffer around one operation. No decompressed layout r
 resident during ordinary field play.
 
 Hybrid loading may produce a brief visible hitch when the player crosses a connected-map
-boundary without a fade. This is accepted for the current implementation. The loader does
-not preload adjacent layouts or retain a decoded-layout cache solely to remove that pause;
-those mechanisms would extend memory lifetimes and add state that this feature does not
-otherwise need. Faded warps use the same bounded loading model.
+boundary without a fade. This is accepted. The loader does
+not preload adjacent layouts or retain a decoded-layout cache to remove that pause;
+those would extend memory lifetimes and add state the feature does not otherwise need. Faded warps use the same bounded loading model.
 
 ## Access API
 
@@ -59,7 +58,7 @@ Production code uses the map-layout module for:
 - scoped read-only views for consumers that need several source reads.
 
 The field loader, all four connection directions, Battle Pyramid, Trainer Hill, Secret
-Bases, decorations, origin/persistence helpers, and any future direct consumer use this
+Bases, decorations, origin/persistence helpers, and any other direct consumer use this
 boundary. The source audit prevents new direct payload dereferences.
 
 ## Failure behavior

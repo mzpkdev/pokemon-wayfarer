@@ -1,21 +1,22 @@
 # Daily world slots
 
 PRD: [Daily world slots](../prds/daily-world-slots.md)
-Implemented: Yes. The item half: the day, deterministic
-draws, the saved daily state, the item spot generator and tables, the map-load and
-Continue hooks for item balls, the spawn check, hidden items and the Itemfinder, and the
-debug and E2E day and seed override. The trainer half: the trainer slot and group
-generator (`game/tools/wayfarer_trainer_slots`), the dialogue audit with its reviewed
-resolutions, who stands where today, the map-load and Continue hook, the battle and sight
-paths, the day-start phone snapshots and `WhereIsTrainerToday`. Calls, phone numbers,
-readiness and the rematch table growth are in [Phone rematches](phone-rematches.md), also
-implemented; [what the trainer half left for it](#what-the-trainer-half-leaves-for-the-phone)
-lists the seams it used.
+Implemented: Yes
 
-Superseded in part by [S.S. ferries](ss-ferries.md): ship trainers as one-time content.
+The item half covers the day, deterministic draws, the saved daily state, the
+item spot generator and tables, the map-load and Continue hooks for item balls,
+the spawn check, hidden items and the Itemfinder, and the debug and E2E day and
+seed override. The trainer half covers the trainer slot and group generator
+(`game/tools/wayfarer_trainer_slots`), the dialogue audit with its reviewed
+resolutions, who stands where today, the map-load and Continue hook, the battle
+and sight paths, the day-start phone snapshots and `WhereIsTrainerToday`. Calls,
+phone numbers, readiness and the rematch table growth are in
+[Phone rematches](phone-rematches.md);
+[what the trainer half leaves for it](#what-the-trainer-half-leaves-for-the-phone)
+lists the seams it uses.
 
-Design status: draft. Numbers are placeholders for playtesting. Item pools and
-static prizes are in [World items](world-items.md); trainer levels are in
+Numbers are tunable. Item pools and static prizes are in
+[World items](world-items.md); trainer levels are in
 [trainer party scaling](trainer-party-scaling.md#v0-levels); phone numbers,
 calls and rematch readiness are in [Phone rematches](phone-rematches.md).
 
@@ -101,7 +102,7 @@ registering a phone number, handing over a gift and speaking. The reviewed
 lists add Pokemon Tower, the Trick House puzzle rooms, Silph Co., the Rocket
 Hideouts, the Game Corner hideout entrance, the villain grunt classes, and the
 two Route 26 trainers authored on two maps. The S.S. Anne, S.S. Aqua and
-S.S. Tidal trainers are no longer excluded: the [S.S. ferries](ss-ferries.md#passengers)
+S.S. Tidal trainers are included: the [S.S. ferries](ss-ferries.md#passengers)
 put them in the rotation like route trainers, and their first battles still run
 where they are authored. Of 901 `ORDINARY` trainer slots
 (1,051 trainer objects in all, pairs counting once per trainer), 705 are daily
@@ -214,7 +215,7 @@ counts are in `include/constants/world_trainer_slots.h` and `world_item_spots.h`
 
 | Block | Free before | Added | Left after |
 | --- | ---: | --- | ---: |
-| `PokemonStorage` (13 boxes, PR #139 merged, after the 2,104 bytes other specs plan) | 416 | 324 | 92 |
+| `PokemonStorage` (13 boxes, after the 2,104 bytes other specs plan) | 416 | 324 | 92 |
 | SaveBlock1 | 112 | 18 (`trainerRematches` 100 to 118) | 94 |
 
 The `PokemonStorage` figure is Notable world simulation's: of its 2,520
@@ -509,7 +510,7 @@ teams. This spec ships the seams it reads:
 
 ## Interactions
 
-- **Vs. Seeker:** retired. The Vermilion Pokémon Center giver isn't compiled
+- **Vs. Seeker:** not part of Wayfarer. The Vermilion Pokémon Center giver isn't compiled
   into Wayfarer, and no daily path reads Vs. Seeker readiness.
 - **Randomizer settings:** a draw resolves the occupant or item first; the
   trainer and item randomizers then apply as they do to authored content.

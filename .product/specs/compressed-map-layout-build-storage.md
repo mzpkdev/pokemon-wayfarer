@@ -24,7 +24,7 @@ The build exposes exactly two modes:
 Wayfarer defaults to `hybrid`. Standalone products default to `raw`.
 
 There is no policy file, canary stage, minimum-savings threshold, raw exception list,
-or legacy mode. A future exception must be justified by a reproduced product defect.
+or legacy mode. An exception needs a reproduced product defect to justify it.
 
 ## Generated format
 
@@ -46,7 +46,7 @@ time/runtime allocation bounds, not versioned format metadata.
 
 ## Build verification
 
-For every selected layout, the generator must:
+For every selected layout, the generator:
 
 1. read the exact source bytes;
 2. generate an independent GBA LZ77 candidate in hybrid mode;
@@ -60,8 +60,8 @@ Any read, encode, decode, or equality failure stops the build.
 
 The JSON report contains only information useful for size review: mode, raw/stored
 sizes, selected codec, hybrid round-trip result, totals, and maximum bounds. Raw mode
-does not claim a compression round trip that did not run. The report does not contain
-CRCs, Git revisions, policy hashes, rollout stages, or a duplicate text report.
+claims no compression round trip it did not run. The report contains no
+CRCs, Git revisions, policy hashes, rollout stages, or duplicate text report.
 
 ## Build integration
 

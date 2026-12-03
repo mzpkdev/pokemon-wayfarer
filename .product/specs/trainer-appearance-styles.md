@@ -1,8 +1,7 @@
 # Trainer appearance styles
 
 PRD: [Trainer appearance styles](../prds/trainer-appearance-styles.md)
-Implemented: Yes ([PR #88](https://github.com/mzpkdev/pokemon-wayfarer/pull/88)). Four styles shipped; Red and Leaf stay deferred, as the approved v1 scope says.
-Scope: Approved four-style v1 (2026-09-09); Red and Leaf deferred.
+Implemented: Yes
 
 ## Scope
 
@@ -219,13 +218,13 @@ gender/version-only link data. Recorded battles retain their existing format
 and legacy rendering when they lack appearance identity, as allowed by the PRD;
 never reinterpret an arbitrary recorded actor as the current save's player.
 
-### Implementation and acceptance
+### Implementation and checks
 
 Implement the appearance registry and save lifecycle first, then the picker
 and local-rendering integrations, and complete the asset manifest and missing
-art before acceptance. A picker-only change does not satisfy this spec.
+art before release. A picker-only change does not satisfy this spec.
 
-| Area | Required evidence |
+| Area | Required checks |
 | --- | --- |
 | Picker | Capture all four rows/previews at 240 by 160; exercise wraparound, B, held directions, rapid changes and A during transitions; confirm the displayed style is the saved style. |
 | Callback lifecycle | Name rejection, naming return, challenge return, fast intro, abandoned setup followed by a new flow, and final shrink retain or reset selection as specified. |
@@ -243,8 +242,8 @@ gender mapping, pending-to-persistent handoff, and movement-state preservation
 when sheets are shared. Extend the existing
 [new-game E2E playbook](../../e2e/src/playbooks/new-game-intro.ts) to accept an
 explicit style and origin and assert resulting state. The E2E README
-describes the Wayfarer e2e ROM build these runs use. Use actual emulator
-captures for UI and animation acceptance; compilation and an asset inventory
+describes the Wayfarer e2e ROM build these runs use. UI and animation checks use actual emulator
+captures; compilation and an asset inventory
 alone cannot prove visible correctness. Follow the repository restriction on
 serial builds because different map versions share generated files.
 

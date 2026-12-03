@@ -1,11 +1,11 @@
 # Sinjoh encounters
 
 PRD: [Wild encounters v2](../prds/wild-encounters-v2.md)
-Implemented: Yes (Wayfarer)
+Implemented: Yes
 
-Design status: v0 approved. It sets the rules for Sinjoh's encounter tables. The
+It sets the rules for Sinjoh's encounter tables. The
 tables themselves are in the [Sinjoh table spec](sinjoh-encounter-tables.md).
-Every share below is a placeholder for playtesting.
+Shares below are tuned by playtesting.
 
 ## Scope
 
@@ -142,10 +142,10 @@ re-enter. Route 49's lake and waterfalls and the cavern's two Strength boulders
 open nothing new, so Surf, Strength and Waterfall stay outside Sinjoh's native
 HM guarantee.
 
-The [catch-window audit's v2 revision](../research/native-hm-windows/revisions/wild-encounters-v2/README.md)
+The native HM audit (`make wild-encounters-v2-hm-audit`)
 checks Rock Smash across Sinjoh, and on both sides of the rocks: in Mt. Silver's
 waterfall room and the cavern's mouth, and in Sinjoh beyond them. Graveler,
-which learns Rock Smash at 26 in that revision, carries it: a Graveler slot
+which learns Rock Smash at 26, carries it: a Graveler slot
 stays below Golem's level, so it keeps the move. Hisuian Sneasel and
 Teddiursa carry it at lower levels. Any change to those slots must re-run the
 audit.

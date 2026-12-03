@@ -1,9 +1,9 @@
 # Prowlers
 
 PRD: [Wild encounters v2](../prds/wild-encounters-v2.md)
-Implemented: Yes (Wayfarer)
+Implemented: Yes
 
-Design status: v0 approved. It holds only the agreed rules. The reward lists cover
+It holds the rules. The reward lists cover
 every included generation: Generations I, II, III, V, VI, VII and VIII, with
 their regional forms. Generation IV's list waits for a future Sinnoh, apart
 from the rows Sinjoh uses.
@@ -243,7 +243,7 @@ Generation IV species that extend a Generation I–III line are marked
 **Extension**. They appear with their line in its home region, not in Sinjoh.
 Sinjoh's blend holds nine Generation IV species of its own: Snover, Riolu,
 Bronzor, Drifloon, Chingling, Croagunk, Buizel, Shellos and Finneon. Their rows
-and the Extension rows apply today.
+and the Extension rows apply.
 
 | Species | Why | Temperament | Base stat total | Notes |
 | --- | --- | --- | --- | --- |

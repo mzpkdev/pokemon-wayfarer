@@ -5,9 +5,9 @@ Implemented: Yes
 
 ## Scope
 
-This specification defines the permanent tests and the one-time checks required before
-hybrid becomes Wayfarer's default. It intentionally does not define rollout stages,
-evidence bundles, cache protocols, or long-lived performance thresholds.
+This specification defines the permanent tests and the size and memory checks for
+hybrid storage, Wayfarer's default. It defines no rollout stages, evidence bundles,
+cache protocols, or long-lived performance thresholds.
 
 ## Permanent automated coverage
 
@@ -43,21 +43,20 @@ The hybrid E2E image must pass:
 
 A brief hitch at an unfaded connected-map seam is accepted. Playable validation still
 fails on prolonged stalls, lost or stuck input, audio disruption, corrupted presentation,
-or incorrect connection results. Removing the accepted hitch does not justify adjacent-map
-preloading or a persistent decoded-layout cache in this version.
+or incorrect connection results. The accepted hitch does not justify adjacent-map
+preloading or a persistent decoded-layout cache.
 
 ## Size and memory checks
 
-Before default enablement, compare the linker's computed raw and hybrid Wayfarer sizes.
-Net saving must be at least 1 MiB after descriptors, loader code, and alignment. The raw
+The linker's computed raw and hybrid Wayfarer sizes differ by at least 1 MiB net
+of descriptors, loader code, and alignment. The raw
 link may exceed the 32 MiB output ceiling; its computed region use is still the baseline.
 
 Mechanics telemetry verifies one scratch allocation per field-load context and release
-after copying. The generated maximum decoded size must fit the established field heap
-budget.
+after copying. The generated maximum decoded size fits the field heap budget.
 
 ## Recovery
 
-Use the ordinary prior-known-good release if a production regression is discovered. Raw
+A production regression is recovered with the ordinary prior-known-good release. Raw
 mode remains a test baseline, not a deployable Wayfarer rollback image. No separate legacy
 implementation is maintained, and storage mode does not alter save data.

@@ -3,11 +3,11 @@
 PRDs: [Hoenn phone rematches](../prds/hoenn-phone-rematches.md),
 [Sevii and Kanto coast phone rematches](../prds/sevii-coast-phone-rematches.md),
 [Daily world slots](../prds/daily-world-slots.md#phone-numbers-and-rematches)
-Implemented: Yes. Code: `game/src/wayfarer_phone.c` (flags, team tiers, region step, number offer),
+Implemented: Yes
+Code: `game/src/wayfarer_phone.c` (flags, team tiers, region step, number offer),
 `wayfarer_daily_trainers.c` (contact index space), `match_call.c` (calls), the Pokénav list files, `vs_seeker.c`
-(retired). Call texts: `game/data/text/match_call_{hns,hoenn,sevii_coast}.inc`, keyed by the lists in
-`game/src/data/wayfarer_phone_*.h`; `game/tools/wayfarer_phone_texts` audits them. Where the build differs from the
-rules below, the rules were corrected; [Build notes](#build-notes) records why.
+(not part of Wayfarer). Call texts: `game/data/text/match_call_{hns,hoenn,sevii_coast}.inc`, keyed by the lists in
+`game/src/data/wayfarer_phone_*.h`; `game/tools/wayfarer_phone_texts` audits them. [Implementation details](#implementation-details) records how the rules below map to the code.
 
 ## Scope
 
@@ -57,7 +57,7 @@ owned by Notable trainers.
   - `MatchCall_IsRematchable_Trainer` (`pokenav_match_call_data.c`): reads
     `trainerRematches`.
   - `GetRematchTrainerIdVSSeeker` (`vs_seeker.c`): returns the normal
-    rematch level path (its Sevii and coast branches are retired).
+    rematch level path (its Sevii and coast branches are compiled out).
   - The loops over `REMATCH_SPECIAL_TRAINER_START` also cover the appended
     range: `UpdateRandomTrainerRematches` (`battle_setup.c`), and in
     `match_call.c` the random-call candidate loop with its
@@ -125,7 +125,7 @@ automatic registration in `RegisterTrainerInMatchCall` for Wayfarer. A trainer w
   unlocked by Trainer Rating (below), in the rematch table or the Sevii or coast
   registry. After the last, they keep it. Registering later never lowers it.
   Winning clears readiness. Levels come from [regular trainer scaling](trainer-party-scaling.md);
-  the HNS badge-level ceiling no longer applies in Wayfarer.
+  the HNS badge-level ceiling does not apply in Wayfarer.
 - **Teams, trainers without a registered number.** A trainer with no number,
   or whose number you declined, doesn't use readiness. Their rematch teams
   unlock with Trainer Rating, counted in authored order so a trainer with
@@ -202,9 +202,9 @@ longer runs once the home slot rotates, so:
 
 ## Vs. Seeker
 
-Retired. Its giver isn't compiled into Wayfarer. Remove its readiness paths for
-the Sevii and coast registries and stop it from suppressing step-based
-rematches; the item itself is left unobtainable.
+Not part of Wayfarer. Its giver isn't compiled in and the item is unobtainable.
+Its readiness paths for the Sevii and coast registries are removed, and it
+doesn't suppress step-based rematches.
 
 ## Validation
 
@@ -225,9 +225,9 @@ rematches; the item itself is left unobtainable.
   its home map, and makes only General calls after that day's rematch or gift.
 - Every Battle and FoundItem text contains `{STR_VAR_2}`, and every text fits the text box.
 
-## Build notes
+## Implementation details
 
-Resolutions made while implementing, kept as the record of why the rules above read as they do.
+How the rules above map to the code.
 
 - **Hoenn indexes.** The 36 Hoenn contacts whose Emerald names HNS does not reuse (`REMATCH_JERRY` .. `REMATCH_KIRA_AND_DAN`,
   contacts 29-64) keep those names in the empty indexes 28-63. The 28 whose names HNS reuses (`ROSE` .. `KAREN`, contacts
@@ -243,11 +243,11 @@ Resolutions made while implementing, kept as the record of why the rules above r
   a team the rating chose is not recorded for them).
 - **Region.** Hoenn is told by the map's source (its section ids are Emerald's and clash with HNS's); the Sevii sections
   by their own lists; Kanto (which includes the coast) and Johto by section range. The region counter is the existing
-  step counter (`VAR_ROUTE_STEP_COUNTER_HNS`), no longer reset on map change. The pick, the gift roll and the gift item
+  step counter (`VAR_ROUTE_STEP_COUNTER_HNS`), not reset on map change. The pick, the gift roll and the gift item
   use the daily rolls `DAILY_ROLL_PHONE_PICK`, `_GIFT` and `_ITEM`, keyed by the game's step count and the contact.
 - **Place names.** `WayfarerGetPlaceNameOfMap` names a map in any region. A name longer than 16 characters ("OLIVINE
   LIGHTHOUSE", Jeffrey's and Huey's home) drops its first word.
-- **Number offer.** `SetMatchCallRegisteredFlag` no longer registers; `STD_REGISTER_MATCH_CALL` asks (needs the Pokégear),
+- **Number offer.** `SetMatchCallRegisteredFlag` does not register; `STD_REGISTER_MATCH_CALL` asks (needs the Pokégear),
   so the scripts' `register_matchcall` keeps their flavour text and then offers. A win with no after-battle script of the
   trainer's own (a wanderer, or a Sevii or coast contact) runs `PhoneOffer_EventScript_AfterBattle`.
 - **Asking again.** A contact that wanders is asked again after a later win. A contact with no daily slot (Joey, Tully,
@@ -277,7 +277,7 @@ Resolutions made while implementing, kept as the record of why the rules above r
 - **Vs. Seeker.** Clearing rematch state when a map loads with a Vs. Seeker in the Bag is inert in Wayfarer.
 - **Nicole.** Her row is empty in Wayfarer (`REMATCH_NICOLE_HNS` stays only so the index keeps its meaning), so she is not a
   contact and can't be registered.
-- **Readiness sources.** The 255 region steps are the only one: entering a map no longer readies a contact
+- **Readiness sources.** The 255 region steps are the only one: entering a map does not ready a contact
   (`TryUpdateRandomTrainerRematches` returns at once), and a contact already holding a gift is not picked again. The step
   event tells a contact's region without a home lookup (`PhoneContact_HomeRegion`, held equal to `PhoneContact_Region`
   by a test) and gathers the candidates in one pass, so it stays cheap with every contact registered.
@@ -288,7 +288,7 @@ Resolutions made while implementing, kept as the record of why the rules above r
   fixed home.
 - **Contact list.** Each entry's place is named from its home map (`WayfarerGetPlaceNameOfMap`), and the ready Poké
   Ball also shows for the Sevii and coast contacts.
-- **Save.** `SAVE_VERSION` was 15 when phone rematches shipped (17 with notable contacts' number-shown bits). E2E and test builds can force the next call with `gMatchCallDebugContact`.
+- **Save.** E2E and test builds can force the next call with `gMatchCallDebugContact`.
 - **Rematch tooling.** The Hoenn rows are compiled, so `tools/trainer_scaling/reach.py` reads them from the Wayfarer table.
 
 ## Hoenn call texts
@@ -4207,9 +4207,9 @@ MatchCall_COAST_Melissa_Battle::
 
 ## HNS Battle and gift texts
 
-Every existing `MatchCall_HNS_*_Battle` text is replaced as below so it names today's place, and so is each gift contact's `FoundItem` text, which named the home route. The General texts are unchanged.
+Every `MatchCall_HNS_*_Battle` text names today's place, as below, and so does each gift contact's `FoundItem` text. The General texts are HNS's own.
 
-39 Battle labels and 9 FoundItem labels rewritten (labels unchanged). Nicole's Battle text is dropped with her entry, which Wayfarer doesn't compile.
+39 Battle labels and 9 FoundItem labels. Nicole's Battle text is dropped with her entry, which Wayfarer doesn't compile.
 
 ```asm
 @ Joey - Youngster, Route 30

@@ -2,12 +2,9 @@
 
 PRD: [FRLG Kanto story on HNS maps](../prds/frlg-kanto-story-on-hns-maps.md)
 
-Dependencies: [FRLG Kanto independent story beats](../prds/frlg-kanto-independent-story-beats.md), [Wayfarer runtime foundation](wayfarer-runtime-foundation.md), [Trainer-only story encounters](trainer-only-story-encounters.md), [Trainer party scaling](trainer-party-scaling.md)
+Dependencies: [FRLG Kanto independent story beats](../prds/frlg-kanto-independent-story-beats.md), [Wayfarer runtime foundation](wayfarer-runtime-foundation.md), [Trainer-only story encounters](../roadmap/specs/trainer-only-story-encounters.md), [Trainer party scaling](trainer-party-scaling.md)
 
-Implemented: Yes ([PR #125](https://github.com/mzpkdev/pokemon-wayfarer/pull/125))
-
-Delivery: [PR #125](https://github.com/mzpkdev/pokemon-wayfarer/pull/125), adapted from the earlier donor milestone
-to the current Wayfarer trainer and flag allocations.
+Implemented: Yes
 
 ## Scope and map integration
 
@@ -23,12 +20,12 @@ tileset, or sprite asset. In particular, no generated `map.bin` is edited.
 The map events must be schema-valid `wayfarer_only` additions in
 `Route24_hns/map.json`; its static terrain remains owned by Porymap.
 
-The current HNS layout is 30 by 22. Its static tile data verifies
+The HNS layout is 30 by 22. Its static tile data has
 the dry wood bridge at the positions below. Add six fixed, downward-facing
 event objects with
 elevation zero, `TRAINER_TYPE_NONE`, and sight zero. The specified interaction
 tile is directly south of each actor. All six actor and interaction tiles are
-validated wood bridge tiles. Elevation zero matches the current HNS Route 24
+validated wood bridge tiles. Elevation zero matches the HNS Route 24
 event convention even though the raw bridge tiles have elevation three.
 
 | Order | Object | Position | South approach | Overworld graphic |
@@ -148,8 +145,8 @@ no new save field, migration, or global item policy is required.
 
 ## Trainer identity and scaling
 
-Append the following six Wayfarer Trainers after the current Kanto adventure
-trainer range. Since [PR #157](https://github.com/mzpkdev/pokemon-wayfarer/pull/157) the party
+The following six Wayfarer Trainers follow the Kanto adventure
+trainer range. The party
 file stores each Pokémon at its final evolution stage and the scaler steps it back
 to the stage its level supports, so the table below lists the FRLG source species
 and a Pokémon already at its evolution level shows its later stage (Cale's file
@@ -223,15 +220,11 @@ state-4 transition, then continue north on `x=18`. Exercise states 4 and 5
 directly as well, to prove no new actor overlaps or blocks the retained scene
 or its ordinary path. The visual check must confirm that every selected tile is
 dry, walkable in its intended direction, and renders at elevation zero over the
-elevation-three bridge. Run focused map, story, regular trainer, item-pocket,
-scaling, and relevant Machine Part regression checks, then obtain native critic
-review. Record the incremental release-ROM size and remaining physical free
-space after the milestone; do not silently cut content or begin unrelated
-optimization if the reserve is insufficient.
+elevation-three bridge. Focused map, story, regular trainer, item-pocket,
+scaling, and relevant Machine Part regression checks cover the rest, and the release ROM keeps its free-space reserve.
 
 ## References
 
-- [FRLG Kanto story conflicts](../research/frlg-hns-kanto-story-conflicts.md)
 - [Kanto independent story beats](../prds/frlg-kanto-independent-story-beats.md)
 - [Machine Part repair and Power Plant](frlg-kanto-power-plant.md)
 - [FRLG Route 24 source](../../game/data/maps/Route24_Frlg/scripts.inc)

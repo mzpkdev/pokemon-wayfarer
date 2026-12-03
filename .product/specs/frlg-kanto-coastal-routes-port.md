@@ -3,35 +3,28 @@
 PRD: [FRLG Cinnabar, Seafoam Islands, and coastal routes port](../prds/frlg-cinnabar-seafoam-port.md)
 Implemented: Yes
 
-Implemented in [PR #112](https://github.com/mzpkdev/pokemon-wayfarer/pull/112).
-
-The historical `CoastPoc` maps proved navigation with empty object and
-encounter events. This implemented specification replaced that preview with
-the complete FRLG Route 19, Route 20, Route 21 North, and Route 21 South
-content in Wayfarer. The
+Wayfarer includes the complete FRLG Route 19, Route 20, Route 21 North, and Route 21 South
+content. The
 [coastal integration specification](frlg-cinnabar-seafoam-integration.md)
 owns links to Cinnabar, Seafoam, Fuchsia, and Pallet, shared state allocation,
 and the release budget.
 
 ## Selected maps and traversal
 
-Select the four FRLG route layouts, tilesets, music, events, and scripts for
-Wayfarer under `MAP_ROUTE19`, `MAP_ROUTE20`, `MAP_ROUTE21_NORTH`, and
+The four FRLG route layouts, tilesets, music, events, and scripts are Wayfarer's maps under `MAP_ROUTE19`, `MAP_ROUTE20`, `MAP_ROUTE21_NORTH`, and
 `MAP_ROUTE21_SOUTH`. Wayfarer-specific variants may adapt source events and
 layouts while retaining these final logical map IDs. Route 19 runs from
 Fuchsia to Route 20. Route 20 runs from Route 19
 to Cinnabar and has both Seafoam 1F entrances. Route 21 South and North form
-one uninterrupted Cinnabar-to-Pallet route. Keep the source FRLG maps and
-standalone HNS maps unchanged; a Wayfarer variant may adapt their identifiers
-and events. The final Wayfarer catalog has one playable version of each route
-section. It must not leave a second HNS or empty preview path that duplicates
+one uninterrupted Cinnabar-to-Pallet route. The source FRLG maps and
+standalone HNS maps are unchanged. The Wayfarer catalog has one playable version of each route
+section, with no second HNS or navigation-only path that duplicates
 Trainers, items, or encounters.
 
-Fuchsia and Pallet remain Wayfarer's selected HNS towns. Inspect their
-boundaries with the adjacent FRLG routes in Porymap. Fix shoreline tiles,
-elevation, collision, Surf launch and landing points, and camera previews as
-needed. Check the Route 19/Fuchsia, Route 19/20, Route 20/Cinnabar, Route 21
-South/Cinnabar, Route 21 South/North, and Route 21 North/Pallet connections in
+Fuchsia and Pallet remain Wayfarer's selected HNS towns. Their
+boundaries with the adjacent FRLG routes are authored in Porymap, with shoreline tiles,
+elevation, collision, Surf launch and landing points, and camera previews fixed there. The Route 19/Fuchsia, Route 19/20, Route 20/Cinnabar, Route 21
+South/Cinnabar, Route 21 South/North, and Route 21 North/Pallet connections work in
 both directions, including saving and reloading near each seam. Mixed primary
 or secondary tilesets must not corrupt the entering frame or its outgoing
 preview. Preserve the approved native-Surf access from Pallet to Cinnabar
@@ -42,20 +35,20 @@ water, including Routes 19 and 20; no route-specific badge or HM-item check
 may be introduced. The Pallet-to-Cinnabar Route 21 crossing remains the
 required settlement access path.
 
-Remove the selected HNS Route 19 Kingler blockade and dialogue that treats
+There is no HNS Route 19 Kingler blockade or dialogue that treats
 Blaine's defeat as the condition for opening the Fuchsia coast. No FRLG route
 Trainer or NPC may close the only open-world route. Ordinary sight-based
 Trainer battles remain possible. Route 20's Seafoam entrances stay usable
 from both sides independently of Mansion, Gym, or Articuno progress.
 
 Do not add a Route 19 warp to `Route19_UnusedHouse_Frlg`: its source map has
-no entrance, objects, or reward. Retire the HNS Route 19 Cave entrance and
-its Kyogre encounter from active Wayfarer content. Hoenn's Marine Cave remains
+no entrance, objects, or reward. The HNS Route 19 Cave entrance and
+its Kyogre encounter are not in Wayfarer. Hoenn's Marine Cave remains
 the later Kyogre capture site under the Hoenn story contract; the route port
 must not create a second capture or leave a reachable orphan cave. Standalone
 HNS retains its cave and encounter.
-Retire the unconnected HNS Fuchsia Route 19 Gate from the final Wayfarer
-catalog; its old exit still names `MAP_ROUTE19_HNS`. The selected Fuchsia
+The HNS Fuchsia Route 19 Gate is not in the Wayfarer
+catalog. The selected Fuchsia
 exterior connects directly to FRLG Route 19.
 
 ## Objects, Trainers, and items
@@ -90,30 +83,21 @@ solved. Compose this with Wayfarer's route time-of-day wild setup. The
 [Seafoam specification](frlg-seafoam-islands-port.md) owns the boulder and
 current behavior inside the cave.
 
-Inventory every selected object flag, hidden-item flag, Trainer ID, rematch
-entry, map script, and referenced text before enabling the content. Allocate
-Wayfarer state where raw FRLG IDs are zero, collide with HNS/Emerald, or denote
+Every selected object flag, hidden-item flag, Trainer ID, rematch
+entry, map script, and referenced text has Wayfarer state where raw FRLG IDs are zero, collide with HNS/Emerald, or denote
 a different event. Preserve the same encounter or reward identity only when
 it truly represents the same one-time result. Standalone FRLG and HNS retain
 their original flags and scripts.
 
-Audit non-map consumers of the retired HNS route IDs. In particular, rematch
-entries must not target an unreachable HNS Route 20, and Kanto roamer
-adjacency must use the selected FRLG Route 19, Route 20, and both Route 21
-sections without sending roamers to retired maps. Update encounter-generator
-retirement lists, native-HM coverage fixtures, and battle-environment records
-that still name the old route IDs. Preserve standalone HNS behavior.
+Non-map consumers use the FRLG route IDs: rematch
+entries do not target HNS Route 20, and Kanto roamer
+adjacency uses the selected FRLG Route 19, Route 20, and both Route 21
+sections. Native-HM coverage fixtures and battle-environment records
+name the FRLG route IDs. Standalone HNS behavior is unchanged.
 
 ## Ordinary wild encounters
 
-Use `game/src/data/wild_encounters.json` as the authored source. Register each
-selected route map in the Kanto encounter manifest with separate map identity
-and complete day/night source binding. Reuse the HNS Route 19 and Route 20
-Surf and fishing tables on the matching FRLG layouts. Reuse the HNS Route 21
-land, Surf, and fishing tables for both FRLG North and South, retaining both
-playable map bindings. Copy donor slots and level ranges exactly into
-Wayfarer-owned encounter rows; leave standalone HNS rows unchanged. Apply
-Wayfarer's Standard Rod and TR rules. No encounter header in the
+Wild encounters for the four route maps are authored in `game/src/data/wild_encounters_v2/kanto.json` (see [Wild encounters v2](../prds/wild-encounters-v2.md)), each with a separate map identity and complete day/night source binding under `MAP_ROUTE19`, `MAP_ROUTE20`, `MAP_ROUTE21_NORTH`, and `MAP_ROUTE21_SOUTH`, with Wayfarer's Standard Rod and TR rules. Standalone HNS rows are unchanged. No encounter header in the
 Wayfarer release points to a route that is absent or unreachable.
 
 ## Acceptance
@@ -141,9 +125,8 @@ Wayfarer release points to a route that is absent or unreachable.
 5. Enter and leave Seafoam through both Route 20 doors. Unfinished boulder
    chains reset on Route 20; stopped currents remain solved. Neither door nor
    the Fuchsia and Pallet crossings depends on Blaine or another story win.
-6. Build the production Wayfarer ROM and measure the linked size against the
-   unchanged reserve, alongside the full coastal port. No POC-only map,
-   orphaned HNS route payload, or duplicate route event is part of the final
+6. The production Wayfarer ROM meets its size reserve. No navigation-only map,
+   orphaned HNS route payload, or duplicate route event is in the
    release.
 
 ## References
@@ -152,5 +135,5 @@ Wayfarer release points to a route that is absent or unreachable.
 - [FRLG Route 20](../../game/data/maps/Route20_Frlg/map.json)
 - [FRLG Route 21 North](../../game/data/maps/Route21_North_Frlg/map.json)
 - [FRLG Route 21 South](../../game/data/maps/Route21_South_Frlg/map.json)
-- [Kanto wild encounters](kanto-wild-encounters.md)
+- [Wild encounters v2](../prds/wild-encounters-v2.md)
 - [Coastal and state integration](frlg-cinnabar-seafoam-integration.md)

@@ -41,7 +41,7 @@
 #if IS_WAYFARER
 
 // Notable trainer friendship (.product/specs/notable-trainers.md#friendship) and the talk flow built on it
-// (notable-haunts.md#talk-flow, notable-spots.md#talk-flow).
+// (notable-spots.md#talk-flow).
 
 void Test_EndTrainerBattle(void);
 void Test_EndRematchBattle(void);

@@ -2,7 +2,9 @@
 
 PRD: [Sevii independent story beats](../prds/sevii-independent-story-beats.md)
 
-Implemented: Yes — delivered in [PR #104](https://github.com/mzpkdev/pokemon-wayfarer/pull/104) on the [content-overlay foundation](https://github.com/mzpkdev/pokemon-wayfarer/pull/101).
+Implemented: Yes
+
+Built on the [content overlay](sevii-content-overlay.md).
 
 ## Scope and authority
 
@@ -22,7 +24,7 @@ Ruby to visit an island.
 
 ## Story entry points
 
-Restore the original Bill and Celio objects in the One Island Pokémon Center as
+The original Bill and Celio objects stand in the One Island Pokémon Center as
 Wayfarer-owned actors. They offer independent work through direct conversation;
 arrival on One Island starts no quest automatically.
 
@@ -43,13 +45,13 @@ arrival on One Island starts no quest automatically.
 - Celio retains completion-conditioned dialogue. Neither actor blocks
   the Center desk, PC, stairs, door, or ferry route.
 
-This settles the PRD's entry-point question: Bill in the One Island Center owns
+Entry points: Bill in the One Island Center owns
 the Meteorite; Celio in the same Center owns the gem investigation. The two
 offers may be accepted in either order.
 
 ## Saved state
 
-Allocate the following symbolic state in the Wayfarer Sevii namespace. Numeric
+The following symbolic state lives in the Wayfarer Sevii namespace. Numeric
 IDs are generated only after a collision audit.
 
 | Objective | Required state |
@@ -75,7 +77,7 @@ structural audit does not attempt to interpret every script transition.
 
 ## Lostelle and the Meteorite
 
-Restore Lostelle's father in Two Island's Game Corner. Talking to him while the
+Lostelle's father stands in Two Island's Game Corner. Talking to him while the
 rescue is incomplete starts or resumes the local search whether or not the
 player has met Bill or owns the Meteorite.
 
@@ -105,7 +107,7 @@ Meteorite but does not consume it. After the reunion he accepts the actual item,
 records delivery, and offers the original Moon Stone reward. A full Items
 pocket leaves the Moon Stone claim available without replaying the reunion or
 consuming another Meteorite. Preserve the Three Island defender's original Full
-Restore as a separate post-biker claim; a full pocket leaves that claim pending.
+Restore is a separate post-biker claim; a full pocket leaves that claim pending.
 Each receipt is independent and one-time.
 
 If the player rescues Lostelle first, Bill's later offer and the delivery still
@@ -117,9 +119,9 @@ Celio starts one investigation with two simultaneously available leads.
 
 ### Ruby lead
 
-- Remove the source Champion, National Pokédex, and network-repair gates.
-- Restore the Mt. Ember Rocket guards, their battles, the Ruby chamber, the Ruby,
-  and the first Warehouse password. Ruby Path itself is always open: the guards
+- The source Champion, National Pokédex, and network-repair gates do not apply.
+- The Mt. Ember Rocket guards, their battles, the Ruby chamber, the Ruby,
+  and the first Warehouse password are present. Ruby Path itself is always open: the guards
   stand beside the cave mouth, not on it, and only the Ruby waits on Celio's
   request and both guard wins. Once both are beaten the guards leave for good.
 - The guards are objective battles. A loss returns through normal recovery and
@@ -130,8 +132,8 @@ Celio starts one investigation with two simultaneously available leads.
 
 Moltres is independent of the guards, Ruby, and Celio completion.
 
-Restore the three Five Island Meadow Rocket Trainers and the one Outcast Island
-Rocket Trainer as story-owned local confrontations after Celio's investigation
+The three Five Island Meadow Rocket Trainers and the one Outcast Island
+Rocket Trainer are story-owned local confrontations after Celio's investigation
 starts. They remain optional, do not teach either Warehouse password, and hide
 after Warehouse completion. Their victories use independent defeat state and
 do not advance Ruby or Sapphire recovery.
@@ -193,8 +195,8 @@ These exclusions settle the PRD's communications-effects question.
 
 ### Lorelei and Icefall Cave
 
-Restore Lorelei and the three Rocket actors in Icefall Cave without requiring
-Celio, either gem, Giovanni, or a league win. Preserve the cave traversal and
+Lorelei and the three Rocket actors in Icefall Cave appear without requiring
+Celio, either gem, Giovanni, or a league win. The cave traversal and
 the source battle against Rocket Grunt 45. Loss or departure leaves that battle
 and all actors needed to continue pending.
 
@@ -208,7 +210,7 @@ changes Warehouse completion.
 
 ### Selphy and Lost Cave
 
-Restore Selphy at the end of Lost Cave. Her battle is an objective battle;
+Selphy stands at the end of Lost Cave. Her battle is an objective battle;
 winning records defeat and stages her return. Loss, escape from the cave, or
 blackout leaves her available without resetting the directional puzzle.
 
@@ -219,20 +221,20 @@ each request result; a failed reward delivery remains claimable.
 
 ### Memorial Pillar and Water Labyrinth
 
-Restore the Tectonix memorial interaction. Consume Lemonade only when the
-offering is accepted, then grant the original source reward through a separate
+The Tectonix memorial interaction consumes Lemonade only when the
+offering is accepted, then grants the original source reward through a separate
 receipt. A full destination pocket preserves the reward claim.
 
-Restore the Water Labyrinth Egg giver. Preserve the source friendship test and
-Togepi Egg. Do not add a Trainer Rating (TR) or story gate. When the party is
-full, retain the offer until a party slot is free; do not redirect the Egg to
-the PC. Record receipt only after the Egg exists in the party.
+The Water Labyrinth Egg giver keeps the source friendship test and
+Togepi Egg, with no Trainer Rating (TR) or story gate. When the party is
+full, the offer waits until a party slot is free; the Egg is never redirected to
+the PC. Receipt is recorded only after the Egg exists in the party.
 
 ### Tutors, trades, and passive island actors
 
-Restore locally usable tutors, trades, Pokémon-showing interactions, signs, and
-flavor actors whose complete dependencies fit the Wayfarer overlay. Preserve
-their source prerequisites unless those prerequisites are one of the removed
+Locally usable tutors, trades, Pokémon-showing interactions, signs, and
+flavor actors whose complete dependencies fit the Wayfarer overlay are present.
+They keep their source prerequisites unless those prerequisites are one of the removed
 campaign gates named by this specification. One-time moves, trades, gifts, and
 rewards use independent receipts.
 
@@ -242,7 +244,7 @@ duplicates those records.
 
 ## Rival scene
 
-Restore the shared later-island rival scene only after the player has cleared at
+The shared later-island rival scene plays only after the player has cleared at
 least one Wayfarer League. Early arrival at Four or Six Island does nothing and
 does not consume the scene. Once eligible, the first visit to either source
 location plays its location-appropriate version and sets the shared
@@ -257,7 +259,7 @@ allocate a rival Trainer party for this scene.
 
 ## Moltres
 
-Restore Moltres at the Mt. Ember summit. Use the shared bird threshold
+Moltres is at the Mt. Ember summit and uses the shared bird threshold
 `WAYFARER_BIRD_CAPTURE_TR`, consistent with Articuno and Zapdos. It aliases
 `WAYFARER_LEGENDARY_TR`: 120 under the v0 trainers (≈ 16 badges on the
 [v0 TR scale](player-trainer-rating.md#formula-v0)), 55 otherwise. The player
@@ -309,19 +311,17 @@ Retain focused mechanics or emulator coverage for representative high-risk paths
 6. Moltres below/at threshold and unresolved battle retry.
 7. Unchanged ferry and the 135-map exploration sweep.
 
-Use focused checks while iterating. The stable validation is the content audit
-plus focused story and exploration emulator journeys against one fresh Wayfarer
-E2E ROM. Run the production release-size check once when runtime content changes;
-do not repeat broad product builds for metadata-only reductions.
+The stable validation is the content audit plus focused story and exploration
+emulator journeys against one fresh Wayfarer E2E ROM. The production
+release-size check runs when runtime content changes.
 
-The shipped evidence includes representative Bill, Lostelle (walked from the
-Port through each ordered biker), Mt. Ember Ruby Path (guards, then the open
-cave), rival-scene, and Moltres journeys plus native checks for shared retry and
-transaction behavior. The content tests also walk the layout collision so an
-actor boxed in or standing on the only path fails the audit. The merged validation snapshot is
-recorded once in the [content overlay](sevii-content-overlay.md).
+The journeys cover Bill, Lostelle (walked from the Port through each ordered
+biker), Mt. Ember Ruby Path (guards, then the open cave), the rival scene, and
+Moltres, plus native checks for shared retry and transaction behavior. The
+content tests also walk the layout collision so an actor boxed in or standing on
+the only path fails the audit. The live rival scene has no emulator journey.
 
-## Delivered milestones
+## Adventures
 
 1. Lostelle, bikers, Hypno, Meteorite, reunion, and Moon Stone.
 2. Lorelei and Icefall Cave.
@@ -329,13 +329,11 @@ recorded once in the [content overlay](sevii-content-overlay.md).
 4. Celio request, Ruby branch, Sapphire theft, Warehouse, deliveries, and repair.
 5. Rival scene and Moltres.
 
-The milestones were delivered together. Their gameplay contracts remain
-independent; the validation above states the coverage actually exercised.
+Their gameplay contracts are independent.
 
 ## References
 
 - [Sevii content overlay](sevii-content-overlay.md)
 - [Sevii Trainer restoration](sevii-trainer-restoration.md)
-- [Trainer-only story encounter audit](../research/trainer-only-story-encounter-gates.md)
 - [Trainer party scaling](trainer-party-scaling.md)
 - [Sevii exploration map port](sevii-exploration-map-port.md)

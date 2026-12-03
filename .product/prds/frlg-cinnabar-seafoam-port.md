@@ -1,10 +1,6 @@
 # FRLG Cinnabar, Seafoam Islands, and coastal routes port
 
-Implemented: Yes. The unlocked Cinnabar interior preview and initial HNS
-map retirement merged in
-[PR #110](https://github.com/mzpkdev/pokemon-wayfarer/pull/110). The full FRLG
-Cinnabar, Seafoam, Route 19, Route 20, and Route 21 North/South port replaced
-that preview in [PR #112](https://github.com/mzpkdev/pokemon-wayfarer/pull/112).
+Implemented: Yes
 
 ## Intent
 
@@ -21,85 +17,58 @@ Route 20 connects Cinnabar, both Seafoam entrances, and Route 19; both Route
 21 sections connect Pallet to Cinnabar. The HNS Kingler blockade and its
 Blaine-dependent Route 19 dialogue do not control this coast.
 
-The [unlocked interior preview](../specs/frlg-cinnabar-unlocked-interiors.md)
-records the interim slice delivered before the full port. Its empty Gym,
-Mansion, and Lab behavior is historical and is superseded by the completed
-town and coastal specifications below.
-
 ## Design
 
 ### Cinnabar Island
 
-Replace Wayfarer's erupted HNS island with the full FRLG town exterior and its
-connected interiors. The island stays intact throughout this feature. Keep the
-Mansion's four floors, statue switches, diaries, Trainers, items, wild Pokémon,
-and B1F Secret Key. The Secret Key opens the town Gym. Keep its six quiz doors,
+Cinnabar is the full FRLG town exterior with its connected interiors. The island stays intact. The Mansion has its four floors, statue switches, diaries, Trainers, items, wild Pokémon,
+and B1F Secret Key. The Secret Key opens the town Gym. The Gym has its six quiz doors,
 Gym Trainers, Blaine battle, Volcano Badge, and TM38 reward. Blaine appears and
 awards the badge only at Cinnabar; the Seafoam and Fighting Dojo relocation
-scenes no longer run in Wayfarer.
+scenes do not run in Wayfarer. Blaine has no cameo, and nothing else opens his
+Saffron Dojo seat, so his Dojo rematch can't be reached. Not built yet: see
+[roadmap](../roadmap/prds/frlg-cinnabar-seafoam-port.md#blaines-cameo).
 
-Keep all four Lab rooms and their trades, Metronome tutor, and fossil revival.
+The four Lab rooms keep their trades, Metronome tutor, and fossil revival.
 Helix Fossil, Dome Fossil, and Old Amber each produce their existing species
-through a deposit, leave-and-return, and collection flow. Preserve the Center's
-healing and Fly/whiteout destination, its second-floor service space, and the
-Mart's shop. Services must have a working interaction or a clear unavailable
-response; a reachable dead interaction is not an acceptable port.
+through a deposit, leave-and-return, and collection flow. The Center heals and is the Fly/whiteout destination, with its second-floor service space, and the
+Mart has its shop. Every service has a working interaction or a clear unavailable
+response; there is no reachable dead interaction.
 
-Replace Cinnabar's eruption dialogue and volcanic encounters with dialogue and
-encounters appropriate to the intact FRLG town. Remove the HNS New Bark shortcut
-from the replaced exterior. A future eruption is outside this design.
+Dialogue and encounters suit the intact FRLG town: there is no eruption dialogue, no volcanic encounters, and no New Bark shortcut. An eruption is outside this design.
 
 ### Seafoam Islands
 
-Replace Wayfarer's two-floor HNS ice cave, relocated Gym, and Gym-linked Secret
-Cave with FRLG's 1F through B4F. Preserve both Route 20 entrances, the floor
-connections, Strength boulders, currents, and stopped-current layouts. Articuno
+Seafoam is FRLG's 1F through B4F, with no HNS ice cave, relocated Gym, or Secret Cave. Both Route 20 entrances, the floor
+connections, Strength boulders, currents, and stopped-current layouts are intact. Articuno
 is the cave's single local legendary encounter on B4F. The player can explore
 the cave before becoming eligible to battle or capture Articuno; an ineligible
 visit cannot consume the encounter. Its readiness rule belongs to the Kanto
 legendary design.
 
-The HNS Secret Cave contains only a Groudon battle and no other reward or
-activity. Do not carry that cave or a second Groudon into FRLG Seafoam. Groudon's
+FRLG Seafoam has no Secret Cave and no Groudon. Groudon's
 capture belongs to Hoenn's Terra Cave and its separate story rules.
 
 ### Routes 19, 20, and 21
 
-Replace Wayfarer's HNS route selection and empty coast-preview events with
-the complete FRLG route content. Preserve the FRLG route layouts and their
+The routes are the complete FRLG route content, with the FRLG layouts and their
 regular trainers, non-Trainer NPCs, signs, hidden items, Surf and fishing
 encounters, and Route 21 land encounters. The two FRLG Route 21 maps form one
 continuous Pallet-to-Cinnabar crossing. Trainer battles use Wayfarer's scaling
 and defeat-state rules, and route encounter sources follow its combined
 FireRed/LeafGreen day/night ecology policy.
 
-Keep both Seafoam doorways on Route 20, with FRLG's reset of unfinished
-boulder paths when the player returns to the route. Preserve the open-world
-native-Surf crossing without requiring Blaine's badge, a story victory, or an
-HM item. The route port does not bring back the HNS Route 19 Kingler blockade,
+Both Seafoam doorways on Route 20 reset unfinished
+boulder paths when the player returns to the route. The open-world
+native-Surf crossing works without requiring Blaine's badge, a story victory, or an
+HM item. There is no HNS Route 19 Kingler blockade,
 Seafoam Gym directions, or duplicate HNS route Trainers and encounters.
-The old HNS Route 19 Cave is not another Wayfarer Kyogre site; Hoenn's Marine
+The HNS Route 19 Cave is not a Wayfarer Kyogre site; Hoenn's Marine
 Cave remains the later Kyogre capture destination under its own story rules.
 
 ### Blue and independent stories
 
-Move Blue's one-time Cinnabar introduction to the Viridian City exterior at
-the Gym entrance. He invites the player inside. In this standalone port, Blue
-was Wayfarer's Viridian Gym Leader and sole Earth Badge giver in that delivered
-port. The implemented finale now assigns both roles to Giovanni. Meeting Blue requires no
-Cinnabar visit, Blaine victory, League
-clear, or other region's story. Replace references to the eruption or to a
-Cinnabar meeting that did not occur. His later Dojo and League appearances
-must follow their own rules rather than depend on visiting Cinnabar.
-
-This Blue introduction and Gym path describe the historical coastal port. The
-implemented [Viridian finale](../specs/frlg-kanto-viridian-finale.md) now
-supersedes them: Giovanni owns the FRLG Gym and Earth Badge, Blue is absent from
-Viridian, and his current Dojo unlock follows committed Indigo victory. The
-v0 [notable trainers](notable-trainers.md) design gives Blue
-and Blaine their own growing TR and roster for every battle with them;
-it does not restore Blue as Viridian's badge owner. The port's source parties
-remain provenance references, not mandatory opening teams.
+Blue is not at Cinnabar and does not meet the player there. Giovanni owns the FRLG Viridian Gym and the Earth Badge, and Blue is absent from Viridian; see the [Viridian finale](../specs/frlg-kanto-viridian-finale.md). Blue's Dojo unlock follows committed Indigo victory. The [notable trainers](notable-trainers.md) design gives Blue and Blaine their own growing TR and roster for every battle with them. No dialogue claims a Cinnabar meeting or an eruption. The port's source parties are provenance references, not mandatory opening teams.
 
 Blaine's victory does not summon Bill or start a voyage. Bill's Meteorite
 delivery and all Sevii travel and stories retain their independently owned
@@ -127,10 +96,10 @@ requirements.
 Mansion and Gym progress is local: the player may reach the island and use its
 Center, Mart, and Lab before obtaining the Secret Key. Seafoam exploration is
 also independent of the Mansion and Blaine. The selected Route 20 and Route 21
-connections must allow travel in both directions with Wayfarer's approved
+connections allow travel in both directions with Wayfarer's approved
 native Surf rules, without a story victory or HM item requirement.
 
-The port must preserve one Blaine badge award, one Articuno encounter, and
+The coast gives one Blaine badge award, one Articuno encounter, and
 claimable one-time items and fossil rewards after travel, save/reload, a full
 Bag or party, and an interrupted battle where applicable. Trainer parties use
 Wayfarer's scaling rules; stock FRLG levels alone do not define Wayfarer
@@ -149,13 +118,11 @@ difficulty.
   shop at the Mart before and after defeating Blaine.
 - Traverse both Seafoam entrances and all five floors; stop each current,
   reach Articuno, and verify an early visit does not consume it.
-- Meet Blue at Viridian before visiting Cinnabar, after visiting it, and after
-  beating Blaine. Each path gives the same single invitation.
+- Visit Viridian before and after Cinnabar and after beating Blaine. Giovanni holds the Gym in each case and no dialogue mentions a Cinnabar meeting.
 
 ## References
 
 - [Cinnabar implementation specification](../specs/frlg-cinnabar-town-port.md)
-- [Unlocked Cinnabar interior preview](../specs/frlg-cinnabar-unlocked-interiors.md)
 - [HNS Cinnabar and Seafoam map retirement](../specs/frlg-cinnabar-seafoam-hns-retirement.md)
 - [Seafoam implementation specification](../specs/frlg-seafoam-islands-port.md)
 - [Coastal route implementation specification](../specs/frlg-kanto-coastal-routes-port.md)

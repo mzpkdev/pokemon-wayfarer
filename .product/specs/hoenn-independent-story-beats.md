@@ -8,22 +8,15 @@ Implemented: Yes
 This specification makes the whole Hoenn PRD precise for the Wayfarer build.
 It covers every Hoenn local adventure, the connected villain story, the lines
 that change with the order of play, Brendan, May, and Wally, Norman and
-Wattson, and the later Rayquaza, Groudon, and Kyogre captures. It also settles
-the PRD's five scene-level questions.
+Wattson, and the later Rayquaza, Groudon, and Kyogre captures. It also fixes
+the PRD's five scene-level rules.
 
-The [gate audit](../research/hoenn-story-beat-gates.md) is the evidence for
-today's behavior. It names the scripts and lines quoted here. Where it marks a
-fact as inferred or not covered, confirm the fact before relying on it.
-
-Only the Wayfarer build matters. Edit the Emerald Hoenn scripts in place, and
-add no `IS_WAYFARER` guards or dual paths just to preserve standalone Emerald.
-Standalone Emerald may pick up the new behavior. Keep a guard only where a
-change calls Wayfarer-only code, such as the Trainer Rating or the player's
-origin. Changes are scripts, `map.json` events, and local Wayfarer state.
-No `map.bin`, layout, tileset, collision, or elevation edit is authorized.
-Prerelease saves need no migration. Packaging the work into one or several PRs
-is up to the implementation, as long as each merged step leaves every adventure
-completable.
+Only the Wayfarer build matters. The Emerald Hoenn scripts are edited in place,
+with no `IS_WAYFARER` guards or dual paths to preserve standalone Emerald. A
+guard exists only where a change calls Wayfarer-only code, such as the Trainer
+Rating or the player's origin. The changes are scripts, `map.json` events, and
+local Wayfarer state, with no `map.bin`, layout, tileset, collision, or
+elevation edit.
 
 ## Behavior
 
@@ -31,10 +24,10 @@ completable.
 
 **Adventure progress is separate.** Each adventure owns its progress. A scene
 writes only the progress of its own adventure, and only forward. A Gym win
-awards its badge and nothing that belongs to another adventure. Before this
-work these writes crossed adventures (each is split or guarded below):
+awards its badge and nothing that belongs to another adventure. In stock
+Emerald these writes cross adventures (each is split or guarded below):
 
-| Write before this work | Problem |
+| Emerald write | Problem |
 | --- | --- |
 | Roxanne's defeat sets `VAR_RUSTBORO_CITY_STATE` to 1 | It is the only start of the Rustboro theft, and it would rewind a theft already under way. |
 | Rustboro's, Dewford's, Mauville's, and Lavaridge's defeats each raise `VAR_PETALBURG_GYM_STATE` | Petalburg Gym is readied for battle only when the count reaches 6. |
@@ -43,17 +36,17 @@ work these writes crossed adventures (each is split or guarded below):
 | Steven's Dive scene removes the Seafloor Cavern guard | Seafloor needs the Aqua branch too. |
 | Petalburg's Scott meeting sets `VAR_SCOTT_STATE` to 1 | It resets the count when it is not the first meeting. |
 
-Split shared variables into per-adventure Wayfarer state, or guard every write
-so it cannot rewind or skip another adventure. Either way, every interleaving
-in [Validation](#validation) must hold. Map scripts that read the old
-variables for object visibility or dialogue must read the owning adventure's
-state. Allocate new flags and variables through the existing Wayfarer
-framework, as the Kanto and Johto adventures do.
+Shared variables are split into per-adventure Wayfarer state, or every write
+is guarded so it cannot rewind or skip another adventure. Every interleaving
+in [Validation](#validation) holds. Map scripts that read the old
+variables for object visibility or dialogue read the owning adventure's
+state. New flags and variables come from the Wayfarer framework, as in the
+Kanto and Johto adventures.
 
 **State is derived where it can be.** When a scene needs two adventures to be
 done, check both where the scene starts, in the map's load or transition
-script or in the scene's own trigger. Don't make one adventure's ending script
-set the other's flags. A pure check survives every order, a save and reload,
+script or in the scene's own trigger. One adventure's ending script never sets
+the other's flags. A pure check survives every order, a save and reload,
 and regional travel.
 
 **Truthful dialogue.** A line stays when it is true. When it recalls an event
@@ -61,8 +54,7 @@ the player has not played, use a short first-meeting line or drop the recall.
 When it announces a plan the player has already seen carried out, use a short
 withdraw line. The variants in this specification give the meaning; final copy
 matches the speaker's voice and the existing text style. The named lines are
-the ones the audit found. While editing a scene, read its other lines and
-apply the same rule.
+the ones that recall an unplayed event; the same rule applies to a scene's other lines.
 
 **An item proves a delivery.** A delivery completes only while the player
 holds its item. Without the item the recipient has a first-meeting line, sets
@@ -84,7 +76,7 @@ and Birch gives them no starter, as the
 
 **Legendary threshold.** The later Rayquaza, Groudon, and Kyogre captures use
 the one constant Johto's legendaries use, `WAYFARER_LEGENDARY_TR` in
-`game/include/wayfarer_sevii_story.h` (120 under the v0 trainers, 55 otherwise). Compare with `GetTrainerRating()`.
+`game/include/wayfarer_sevii_story.h` (120 under the v0 trainers, 55 otherwise), compared with `GetTrainerRating()`.
 
 **Scott.** Petalburg's meeting raises `VAR_SCOTT_STATE` with `addvar`, as the
 other twelve do. Scott's meetings may then happen in any order.
@@ -93,43 +85,43 @@ other twelve do. Scott's meetings may then happen in any order.
 
 - The street scene outside Devon (`RustboroCity_EventScript_StolenGoodsScene`)
   plays the first time the player crosses its five tiles while the theft has
-  not started. Roxanne's badge neither starts it nor is needed for it. Remove
-  the Gym's write of `VAR_RUSTBORO_CITY_STATE`.
+  not started. Roxanne's badge neither starts it nor is needed for it. The
+  Gym does not write `VAR_RUSTBORO_CITY_STATE`.
 - The scene plays once, and beating Roxanne at any point never starts it,
-  replays it, or rewinds it. Nothing reads Rustboro state 0 today, and the two
+  replays it, or rewinds it. Nothing reads Rustboro state 0, and the two
   writers that jump the state to 8 (Briney's sail and the Route 104 rival)
   cannot run before state 6, so keying the five triggers on state 0 is enough.
-- The scene shows the employee, the grunt, Peeko, and Briney as it does today,
+- The scene shows the employee, the grunt, Peeko, and Briney as in Emerald,
   including for visitors, whose baseline hides them.
 - From there the adventure keeps its order: the employee's request, the
   Rusturf Tunnel grunt and the Devon Parts, Peeko's return to Briney, the
   Great Ball, and Mr. Stone's Letter and PokéNav.
 - The employee's robbery line recalls the player's help in Petalburg Woods.
-  Trace the Woods scene's state. Without that scene, he asks for help with no
-  recall.
+  The line reads the Woods scene's state; without that scene, he asks for help
+  with no recall.
 - Mr. Briney keeps sailing until the Hoenn Hall of Fame, which puts him on the
   S.S. Tidal as in Emerald and retires him from sailing at the same moment
-  (`EventScript_HideMrBriney`). Norman's defeat no longer
-  hides him, and Tate & Liza's defeat no longer shows the second Briney in
-  Stern's shipyard. That shipyard cameo is dropped: it is the price of Briney
-  never standing in two places and never retiring in the middle of an errand.
+  (`EventScript_HideMrBriney`). Norman's defeat does not
+  hide him, and Tate & Liza's defeat does not show the second Briney in
+  Stern's shipyard. That shipyard cameo does not exist: Briney never stands in
+  two places and never retires in the middle of an errand.
 
 ### Devon deliveries
 
 - Steven takes the Letter and Stern takes the Parts only from a player who
   holds the item (see [Shared rules](#shared-rules)). The rewards and state
-  each delivery sets today stay the same.
+  each delivery sets are Emerald's.
 - The deliveries complete in either order, and neither needs the other. From
   Dewford, Briney offers Slateport once the Letter is delivered or the player
   holds the Parts.
 - Dock mentions the Devon Goods only to a player who holds the Parts.
 - Talking to Dock sends Team Aqua's queue away from the museum door
   (`FLAG_HIDE_SLATEPORT_CITY_TEAM_AQUA`) for every player and on every branch
-  of his script. Today only his default branch does, and the queue stands on
+  of his script. In Emerald only his default branch does, and the queue stands on
   the only tiles that reach the door, so a player with the Mind Badge or a
-  Kanto or Johto Hall of Fame who talks to him first never opens the museum.
-  Hide the queue before his script branches. The queue is also gone once the
-  harbor scene has played.
+  Kanto or Johto Hall of Fame who talks to him first would never open the
+  museum. The queue is hidden before his script branches. The queue is also
+  gone once the harbor scene has played.
 - Dock's Mind Badge line, that Mr. Briney has joined the shipyard, goes with
   the shipyard cameo (see [Rustboro theft and Peeko](#rustboro-theft-and-peeko)).
 - Ordinary access to the museum, the shipyard, the harbor, Granite Cave, and
@@ -141,15 +133,15 @@ other twelve do. Scott's meetings may then happen in any order.
 | State | Where Stern is | Parts delivery |
 | --- | --- | --- |
 | Before Magma Hideout | Museum 2F. | The existing confrontation with the grunts and Archie. |
-| Magma Hideout done, harbor scene not yet played | The Slateport street, then the harbor, as today. The museum Stern is hidden. | Waits for the harbor scene. |
+| Magma Hideout done, harbor scene not yet played | The Slateport street, then the harbor, as in Emerald. The museum Stern is hidden. | Waits for the harbor scene. |
 | Harbor scene played | The harbor. | A plain handover: Stern takes the Parts with a short line. There are no grunts and no Archie. |
 
 The plain handover sets what the museum delivery sets, so every later reader
 of `FLAG_DELIVERED_DEVON_GOODS` behaves the same, and it hides the museum's
 grunts. One thing differs: Scott's meeting outside the museum is staged at the
-museum door and does not play after a harbor handover. Count it toward
-`VAR_SCOTT_STATE`, register his call, and mark it done, so nothing waits on
-it. Stern stays at the harbor after the harbor scene, as today, and no later
+museum door and does not play after a harbor handover. It counts toward
+`VAR_SCOTT_STATE`, his call is registered, and it is marked done, so nothing waits on
+it. Stern stays at the harbor after the harbor scene, and no later
 scene may hide him from a player who still holds the Parts. Completing the
 harbor scene never removes the Parts or their delivery.
 
@@ -159,9 +151,9 @@ with a first-meeting line.
 
 **The harbor.** The harbor's patrons, its ferry attendant, and Slateport's
 ferry berth are closed only while the harbor scene is waiting to play (harbor
-state 1). They return when the scene ends. Tate & Liza's defeat no longer
-reopens them: today it is the only thing that does, so a player who wins that
-badge first loses the berth for good.
+state 1). They return when the scene ends. Tate & Liza's defeat does not
+reopen them (in Emerald it is the only thing that does, so a player who won
+that badge first would lose the berth for good).
 
 ### Meteor Falls and Mt. Chimney
 
@@ -192,8 +184,8 @@ badge first loses the berth for good.
 
 ### Steven and Kecleon, and the desert survey
 
-Both meet the design. Keep the Route 120 scene's early and late greetings and
-its Kecleon recovery, and keep the desert survey's and Lavaridge's shared
+Both meet the design. The Route 120 scene's early and late greetings and
+its Kecleon recovery stay, as does the desert survey's and Lavaridge's shared
 Go-Goggles check. The survey and that check were compiled out of Wayfarer, so
 both are compiled in with this work.
 
@@ -202,11 +194,10 @@ both are compiled in with this work.
 - Wattson stays in his Gym until the player holds the Dynamo Badge and has
   taken TM Shock Wave from him. After that, and until TM Thunderbolt is
   claimed, he is outside in Mauville City with the New Mauville request, as in
-  Emerald. Norman plays no part: remove the `FLAG_DEFEATED_PETALBURG_GYM`
-  condition from the relocation and the relocation call from Norman's defeat.
+  Emerald. Norman plays no part: the relocation does not read `FLAG_DEFEATED_PETALBURG_GYM`,
+  and Norman's defeat does not call it.
 - Where he stands is decided only on entering Mauville City and on entering
-  the Gym, from those three facts. Remove the relocation call from the badge
-  scene: it runs before TM Shock Wave is given, and he must not vanish in
+  the Gym, from those three facts. The badge scene does not call the relocation: it runs before TM Shock Wave is given, and he must not vanish in
   front of the player.
 - A full Bag in the badge scene leaves TM Shock Wave with the Gym's Wattson.
   He does not step outside while it is owed.
@@ -219,19 +210,19 @@ both are compiled in with this work.
 
 ### Norman and Wally
 
-- Norman accepts the challenge once Wally's catching tutorial is done. Remove
-  the four-Hoenn-badge condition and the advice lines that send the player to
+- Norman accepts the challenge once Wally's catching tutorial is done, with
+  no four-Hoenn-badge condition and no advice lines that send the player to
   other Gyms.
-- The end of the tutorial readies the Gym for battle. Today the Gym is ready
+- The end of the tutorial readies the Gym for battle. In Emerald the Gym is ready
   only when four other Gyms have raised `VAR_PETALBURG_GYM_STATE` to 6. At
   that state the Gym opens its rooms and puts Norman at the back, and the same
   moment runs `Common_EventScript_ReadyPetalburgGymForBattle`, which shows the
   Gym guide and expands Petalburg Mart's stock. At the end of the tutorial,
-  set the state to 6, call that script, and reload the Gym around the player,
+  the state is set to 6, that script is called, and the Gym reloads around the player,
   since its load script has already run for this visit. The rooms open and
   Norman stands at the back: left at the entrance he would battle there, and
-  his victory scene is staged for the back room. Remove the other Gyms'
-  increments.
+  his victory scene is staged for the back room. The other Gyms do not
+  increment it.
 - No Norman line counts or asks for badges. `NormanIntro` and
   `VisitorNormanIntro` open without "four GYM BADGES" and, for the visitor,
   without "as I promised".
@@ -239,7 +230,7 @@ both are compiled in with this work.
   native and visitor variants stay as the regional-origin design selects them.
 - No other Gym's defeat changes Petalburg Gym's state.
 - Juan's line after his battle counts the badges left ("There remains but one
-  BADGE… FORTREE"). Make it badge-neutral.
+  BADGE… FORTREE"). It is badge-neutral.
 - Wally's Mauville battle is offered only after the Petalburg tutorial, since
   his lines recall it. Verdanturf keeps its Mauville prerequisite. On Victory
   Road, Wally appears only after the tutorial, and his "losing to you that
@@ -342,10 +333,10 @@ the introduction.
   not on the summit and its three triggers do nothing. The rest of Mt. Pyre is
   open as usual.
 - With Archie gone the player can reach the old couple before the theft, which
-  today they cannot. The old lady's line at that state already mourns the
+  Emerald does not allow. The old lady's line at that state already mourns the
   stolen orbs. Before the theft she speaks of the orbs she and her husband
   guard.
-- Derive this on entering the summit. The baseline never hides Archie and the
+- This is derived on entering the summit. The baseline never hides Archie and the
   grunts, so the summit must hide them before Mt. Chimney and show them after
   it, until the theft has played.
 - The theft, the Magma Emblem, the Jagged Pass entrance, and Magma Hideout
@@ -367,10 +358,10 @@ leave Hoenn between their steps.
 
 **Submarine theft and Aqua Hideout.**
 
-- The Slateport street and harbor scenes start after Magma Hideout, as today.
+- The Slateport street and harbor scenes start after Magma Hideout, as in Emerald.
 - Aqua Hideout stays fully playable until Matt's battle is won. Only Aqua's
   own escape removes its grunts and Matt: the escape scene sets
-  `FLAG_HIDE_AQUA_HIDEOUT_GRUNTS`, and Tate & Liza's defeat no longer does.
+  `FLAG_HIDE_AQUA_HIDEOUT_GRUNTS`, and Tate & Liza's defeat does not.
 - Lines that tell of the hideout's fall follow Aqua's escape
   (`FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE`), not the seventh badge: the harbor
   Stern's, and the Lilycove lines in the motel, the city, and the Pokémon
@@ -383,9 +374,8 @@ leave Hoenn between their steps.
 
 - Tate & Liza's Gym is always open, and its win awards the badge.
 - The Space Center invasion starts once Groudon has woken
-  (`FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT`), without the Mind Badge (owner
-  decision, revised 2026-11-14: "start on Groudon alone"; the earlier
-  badge-plus-Groudon gate left the whole finale behind an unrelated Gym). Check
+  (`FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT`), without the Mind Badge, so the
+  finale never sits behind an unrelated Gym. Check
   it on entering Mossdeep City, and only while the invasion has never started
   (`VAR_MOSSDEEP_CITY_STATE` 0), so it starts once. A player who has beaten
   Tate & Liza first finds nothing different: the invasion begins on their first
@@ -400,7 +390,7 @@ leave Hoenn between their steps.
   order and what they set. HM Dive and Hoenn's Dive authorization still come
   from Steven. Nothing in the branch checks Aqua Hideout.
 - `FLAG_DEFEATED_MAGMA_SPACE_CENTER` is cleared by a later call, so nothing
-  uses it to mean the branch is done. Use the receipt of Steven's Dive,
+  uses it to mean the branch is done. The branch is done on the receipt of Steven's Dive,
   `FLAG_RECEIVED_HM_DIVE`.
 
 ### Seafloor Cavern and the weather crisis
@@ -418,13 +408,13 @@ leave Hoenn between their steps.
   player therefore cannot reach the cavern without the Mossdeep branch, and
   the state the guard exists for is "Steven's Dive, but Aqua has not escaped".
 - The Aqua grunt in front of the cavern door stays until both are true. He
-  stands on the only tile that reaches the door. Check both on entering the
-  cavern entrance. Steven's Dive scene no longer removes him.
+  stands on the only tile that reaches the door. Both are checked on entering the
+  cavern entrance. Steven's Dive scene does not remove him.
 - Room 9's scene checks the same two conditions before it starts.
 - From Room 9 on, the story keeps its order: Route 128, Sootopolis, the Cave
   of Origin, the Sky Pillar awakening, and the return to Sootopolis.
 - No step requires catching a legendary Pokémon or a Trainer Rating.
-- Juan's Gym opens when the crisis is resolved, as today, with no other badge
+- Juan's Gym opens when the crisis is resolved, as in Emerald, with no other badge
   condition.
 
 ### Dialogue variants
@@ -460,12 +450,12 @@ captures do. The gate is `WAYFARER_LEGENDARY_TR`: 120 under the v0 trainers that
 Wayfarer runs, 55 otherwise.
 
 - **Rayquaza.** It waits at the top of Sky Pillar once the crisis is resolved,
-  as today. Interacting with it below the threshold gives a not-ready line and leaves
+  as in Emerald. Interacting with it below the threshold gives a not-ready line and leaves
   it there. At the threshold the battle starts.
 - **Groudon and Kyogre.** The Weather Institute scientist reports abnormal
   weather once the crisis is resolved and the player has `WAYFARER_LEGENDARY_TR`. He is the only
-  source of the report, so these two also need the Institute rescued. Remove the
-  `FLAG_SYS_GAME_CLEAR` check from the scientist and from the 1F hint: no Hall
+  source of the report, so these two also need the Institute rescued. The scientist and the 1F hint do not check
+  `FLAG_SYS_GAME_CLEAR`: no Hall
   of Fame in any region is needed, and none is enough. Below the threshold the
   scientist keeps the line he has when there is no abnormal weather. The
   scientist is the only activator and the Trainer Rating never falls, so Terra
@@ -475,7 +465,7 @@ Wayfarer runs, 55 otherwise.
 - The not-ready line follows Zapdos's: the Pokémon watches warily, and the
   player needs more experience before challenging it.
 - An unmet requirement never consumes an encounter. Fleeing, losing, and
-  catching behave as today.
+  catching behave as in Emerald.
 - Other Hoenn legendary and event encounters are untouched.
 
 ### Related documents updated with this work
@@ -539,7 +529,7 @@ Mechanical checks extend the existing script and journey tests. Cover:
 - **Birch:** as a visitor, walk Route 101: no rescue starts, and Birch is in his
   lab. Enter the lab: nothing plays. Talk to him: he thanks you for the visit and
   rates your Pokédex with no starter offered. A Hoenn-origin player still
-  rescues him and is rated right after the Pokédex. Never enter Petalburg Gym.
+  rescues him and is rated right after the Pokédex. Petalburg Gym is never entered.
 - **Steven:** win the Hoenn League at Steven's-house state 1, then collect Dive.
 - **Mt. Pyre:** climb to the summit before Mt. Chimney. No Aqua, no theft,
   the old lady speaks of orbs still in her care, and access is ordinary.
@@ -566,8 +556,6 @@ Mechanical checks extend the existing script and journey tests. Cover:
 
 ## References
 
-- [Hoenn story beat gates](../research/hoenn-story-beat-gates.md)
-- [Regional story independence audit](../research/regional-story-beat-independence.md)
 - [Johto independent story beats](johto-independent-story-beats.md)
 - [Wayfarer Hoenn content specification](wayfarer-hoenn-content-port.md)
 - [Wayfarer interregional League circuit](wayfarer-interregional-league-circuit.md)

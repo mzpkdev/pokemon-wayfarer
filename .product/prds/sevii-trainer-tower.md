@@ -1,6 +1,7 @@
 # Sevii Trainer Tower
 
-Status: Implemented on `main` in [PR #102](https://github.com/mzpkdev/pokemon-wayfarer/pull/102), using the [PR #101](https://github.com/mzpkdev/pokemon-wayfarer/pull/101) overlay foundation.
+Implemented: Yes
+Specification: [Sevii Trainer Tower](../specs/sevii-trainer-tower.md)
 
 ## Intent
 
@@ -131,11 +132,10 @@ continuation handlers.
 
 ## Playtesting checklist and coverage
 
-This is the full product checklist, not a record that each case has run. The
-delivered emulator journey exercises player-input start and confirmed
-abandonment; focused mechanics tests cover completion gating, records, party
-restoration, and pending prizes. A live eight-floor completion in every format
-has not been exercised end to end.
+This is the full product checklist. The emulator journey exercises player-input
+start and confirmed abandonment; focused mechanics tests cover completion gating,
+records, party restoration, and pending prizes. A live eight-floor completion in
+every format has no end-to-end test.
 
 - Enter before any Sevii story, inspect services and records, and start each of
   the four formats.

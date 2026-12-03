@@ -1,27 +1,23 @@
 # S.S. ferries
 
+Implemented: Yes
 Specifications: [S.S. ferries](../specs/ss-ferries.md)
 
-Implemented: Yes ([S.S. ferries spec](../specs/ss-ferries.md); sailing in PR #177, cabins in PR #182, passengers in PR #185).
+Not built yet: see [roadmap](../roadmap/prds/ss-ferries.md).
 
-Design status: agreed for v0. Times build on the
-[in-game clock](in-game-clock.md#design)'s times of day and its by-day and
-by-night halves.
+Times build on the [in-game clock](in-game-clock.md#design)'s times of day and
+its by-day and by-night halves.
 
 ## Intent
 
-Wayfarer's regions are linked by a patchwork of boats, each with its own
-destination menu: the S.S. Aqua's three-way menu, the Seagallop's island
-pages, a deckhand's Route 104 hop, a captain's one boat to Alola. Picking a
-destination from a list makes the sea a loading screen.
-
-The three big ships, the **S.S. Aqua**, the **S.S. Anne** and the **S.S. Tidal**,
-become the backbone instead: real ships on short loops, each calling at its
-own ports in order. Between them they reach every region. No single ship goes
+Picking a destination from a list makes the sea a loading screen. Instead,
+the three big ships, the **S.S. Aqua**, the **S.S. Anne** and the **S.S. Tidal**,
+are the backbone of travel between regions: real ships on short loops, each
+calling at its own ports in order. Between them they reach every region. No single ship goes
 everywhere, so crossing the world means reading the harbor board, catching
 the right ship and changing ships at a shared port. Ports trade ships between
 day and night, so the harbors feel alive and the trip is a small plan of its
-own. The other boats stay as extra, slower ways around.
+own. The other boats (the Seagallop, the Route 104 boat, the Route 13 boat to Alola) are extra, slower ways around.
 
 ## Design
 
@@ -116,8 +112,6 @@ example:
   hold with Flash;
 - a seasick passenger: bring an Antidote or a Full Heal;
 - a tourist from Alola: show a Pokémon from your own region;
-- a lost-and-found lady: find the brooch she dropped somewhere on deck;
-- a fisherman: show a Pokémon you caught with a rod;
 - a scientist: show a fully evolved Pokémon;
 - a rich kid: trade the cabin for a Nugget;
 - an old sea dog: answer a sailor's quiz about the ports;
@@ -156,8 +150,8 @@ you've just boarded stays the same half hour before it casts off.
 One **S.S. Ticket** works on all three ships, and it's the only thing that
 guards them: get it in any region and you can ride all three, whichever
 region you started in. It's checked at every gangway and never used up. Its
-sources stay as they are (the S.S. Aqua's maiden voyage, Bill in Kanto, and
-the Hoenn start's gifts).
+sources are the S.S. Aqua's maiden voyage, Bill in Kanto, and
+the Hoenn start's gifts.
 
 A ship joins the network when its story is done:
 
@@ -165,25 +159,24 @@ A ship joins the network when its story is done:
   Johto start gets the Ticket on the maiden voyage, which stays as it is, so
   for them the Aqua joins once that voyage is over.
 - **S.S. Anne:** as soon as the captain gives his reward. Until then she
-  stays at Vermilion for the adventure, as today. When he rewards you, she
+  stays at Vermilion for the adventure. When he rewards you, she
   casts off for One Island half an in-game hour later, whatever the time of
   day: walk down the gangway to stay in Vermilion, or stay aboard and sail.
   After that she follows the table. Trainers you skipped are still aboard.
-- **S.S. Tidal:** from the start, for anyone holding the Ticket. It no longer
-  waits for Hoenn's League.
+- **S.S. Tidal:** from the start, for anyone holding the Ticket.
 
 Before a ship is in service, its slots in the table stay empty.
 
 ### Event islands
 
-The ships' destination menus go, but the special trips to the event islands
-stay where their own games had them. Lilycove's harbor sailor offers a
+The ships have no destination menus. The special trips to the event islands
+are where their own games had them. Lilycove's harbor sailor offers a
 charter to Southern Island (with the Eon Ticket), Faraway Island (with the Old
 Sea Map) and the Battle Frontier, each shown only when you qualify, as in
 Emerald. Birth Island stays on the Seagallop from Vermilion and the Sevii
-harbors, as in FireRed and LeafGreen. Navel Rock is retired in Wayfarer: the
-Seagallop no longer offers it, and its maps stay in the build, unreachable.
-The copies of these trips at Olivine and Slateport go.
+harbors, as in FireRed and LeafGreen. Navel Rock is unreachable: the
+Seagallop does not offer it, though its maps are in the build. Olivine and
+Slateport offer none of these trips.
 
 ### Departure boards
 
@@ -194,14 +187,13 @@ don't show ships, and nothing ashore shows who's aboard.
 
 ## Boundaries
 
-- **The other boats stay** as they are: the Seagallop between Vermilion and
+- **The other boats** are separate from the network: the Seagallop between Vermilion and
   the Sevii Islands (with its Birth Island ticket), the Route
   104 boat, and the Route 13 boat to Alola, which keeps its Strange Souvenir
   check. They are extras, not part of the network.
-- **The ships' menus go.** The S.S. Aqua's Olivine, Vermilion and Slateport
-  destination menu and the S.S. Tidal's Slateport, Lilycove and Battle
-  Frontier menu are replaced by the loops, apart from Lilycove's event-island
-  charters. The Battle Frontier isn't a stop on any loop.
+- **The ships have no destination menus.** The loops replace them, apart
+  from Lilycove's event-island charters. The Battle Frontier isn't a stop on
+  any loop.
 - **No new ports.** Ships call at existing harbors and landings: Vermilion's,
   Olivine's, Slateport's and Lilycove's ports, the One Island and Seven Island
   Seagallop harbors, and Melemele's boat landing. Cinnabar gets no pier.
@@ -212,8 +204,8 @@ don't show ships, and nothing ashore shows who's aboard.
   trainers.
 - **Sleeping in a cabin is the only time skip**, and it only skips the rest of a
   leg. There is no waiting bench at the harbors.
-- **No change to the S.S. Ticket's source**, the Anne's captain's adventure or
-  the Aqua's maiden voyage, other than what happens after them.
+- **The S.S. Ticket's source**, the Anne's captain's adventure and the
+  Aqua's maiden voyage are unchanged; the network begins after them.
 - Only the Wayfarer build.
 
 ## Balance
@@ -254,6 +246,6 @@ don't show ships, and nothing ashore shows who's aboard.
   promised this ferry change
 - [HnS open-world traversal](../specs/hns-open-world-region-traversal.md), for
   the Aqua's maiden voyage
-- [Wayfarer Hoenn entry](../specs/wayfarer-hoenn-entry.md), whose Aqua circuit
-  and Slateport attendant this replaces
+- [Wayfarer Hoenn entry](../specs/wayfarer-hoenn-entry.md), for first-arrival
+  initialization
 - [Sevii exploration](sevii-exploration-port.md), for the Seagallop

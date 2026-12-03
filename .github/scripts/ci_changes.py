@@ -17,9 +17,6 @@ ROOT_DOCS = {"AGENTS.md", "README.md", "CONTRIBUTING.md", "CHANGELOG.md"}
 # CI. test_ci_changes.py keeps this list in sync with the references in game/.
 BUILD_INPUT_DOCS = frozenset({
     ".product/prds/wayfarer-hoenn-integration.md",
-    ".product/research/notable-named-spots.md",
-    ".product/research/notable-trainer-routines.md",
-    ".product/research/pokedex-obtainability.md",
     ".product/specs/daily-world-slots.md",
     ".product/specs/home-pokedex-lists.md",
     ".product/specs/in-game-clock.md",
@@ -38,7 +35,6 @@ BUILD_INPUT_DOCS = frozenset({
     ".product/specs/wayfarer-regional-start-choice.md",
     ".product/specs/world-items.md",
 })
-BUILD_INPUT_DOC_DIRS = (".product/research/native-hm-windows/",)
 WEBSITE_DIR = "website/"
 WEBSITE_FILES = frozenset({".github/workflows/website.yml"})
 STATUSES = {"added", "removed", "modified", "renamed", "copied", "changed", "unchanged"}
@@ -53,7 +49,7 @@ def safe_path(path):
 def documentation_path(path):
     if not safe_path(path):
         return False
-    if path in BUILD_INPUT_DOCS or path.startswith(BUILD_INPUT_DOC_DIRS):
+    if path in BUILD_INPUT_DOCS:
         return False
     return path in ROOT_DOCS or (
         path.startswith((".product/", "docs/")) and path.endswith(".md")

@@ -128,7 +128,7 @@ class ClassificationTests(unittest.TestCase):
 
 class BuildInputDocTests(unittest.TestCase):
     def test_build_input_docs_run_full_ci(self):
-        for path in sorted(BUILD_INPUT_DOCS) + [".product/research/native-hm-windows/locations.md"]:
+        for path in sorted(BUILD_INPUT_DOCS):
             with self.subTest(path=path):
                 self.assertFalse(documentation_path(path))
 

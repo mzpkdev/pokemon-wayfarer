@@ -1,6 +1,6 @@
 # Sevii exploration port
 
-Status: Implemented.
+Implemented: Yes
 
 ## Intent
 
@@ -8,12 +8,12 @@ Add the seven ordinary Sevii Islands to the Wayfarer build as a faithful FRLG
 exploration region. Players can visit the island hubs, follow their outdoor
 routes, enter their caves and buildings, and find the local wild Pokemon.
 
-The initial port shipped geography and encounters. The current Wayfarer build
-also layers the delivered regular trainers, independent story, and Trainer
+The port provides geography and encounters. The Wayfarer build
+also layers regular trainers, independent story, and Trainer
 Tower on that exploration baseline; their gameplay contracts are owned by their
 respective product and technical documents.
 
-The approved interregional circuit additionally adapts Seven Island's existing
+The interregional circuit additionally adapts Seven Island's existing
 two-room battle house as the entrance to the Sevii Masters Challenge. That
 event-layer use preserves this port's geography, unconditional island access,
 and 135-map catalog; it does not add the excluded unused house.
@@ -23,8 +23,8 @@ and 135-map catalog; it does not add the excluded unused house.
 ### Region access
 
 Add Sevii Islands as a permanent special destination at Wayfarer's existing
-Vermilion dock. It must coexist with the S.S. Aqua route and any separately
-approved S.S. Anne option. Selecting Sevii for the first time sails to One
+Vermilion dock. It must coexist with the S.S. Aqua route and any separate
+S.S. Anne option. Selecting Sevii for the first time sails to One
 Island. Every numbered-island harbor then offers Vermilion and all seven
 numbered islands, with a return option available on every visit.
 
@@ -37,7 +37,7 @@ shown-ticket, unlock, or story flags. The Sevii port does not own or change
 the island's maps, encounters, actors, battles, static Pokemon, puzzles, items,
 rewards, or non-ferry scripts.
 
-Navel Rock is retired in Wayfarer. Its Lugia and Ho-Oh needed the Mystic
+Navel Rock is not part of Wayfarer. Its Lugia and Ho-Oh needed the Mystic
 Ticket, which only comes from Mystery Gift, so the Seagallop does not offer
 the island. Its maps stay in the build, unreachable. Johto keeps both birds.
 
@@ -63,7 +63,7 @@ catalog.
 Do not import the FRLG copies of Birth Island or Navel Rock. The existing
 Wayfarer Birth Island remains a separate, unchanged feature. This port may add
 only the ferry destination and return routing needed to connect it in the same
-way as FRLG. Navel Rock gets no routing: it is retired and unreachable.
+way as FRLG. Navel Rock gets no routing: it is unreachable.
 
 Keep self-contained environmental traversal where it is part of exploring the
 map. This includes Icefall Cave's ice and holes, Lost Cave's directional route,
@@ -87,7 +87,7 @@ The exploration baseline retains the scripts needed for:
 
 The baseline does not itself own story actors, Trainers, Trainer Tower battles,
 scripted encounters, gifts, trades, rewards, or quest handoffs. Those selected
-interactions are layered through the delivered [story](sevii-independent-story-beats.md),
+interactions are layered through the [story](sevii-independent-story-beats.md),
 [regular trainer](../specs/sevii-trainer-restoration.md), and
 [Trainer Tower](sevii-trainer-tower.md) contracts; all other source content
 remains excluded.
@@ -122,7 +122,7 @@ they do not replace the authored Sevii roster.
 - The [Sevii independent story design](sevii-independent-story-beats.md) is
   implemented as a compatible layer on this exploration baseline.
 - Birth Island remains owned by its existing Wayfarer content; Navel Rock is
-  retired and unreachable.
+  unreachable.
   Preserve all of Birth Island's current story, Trainers, encounters, static
   Pokemon, puzzles, tickets, items, rewards, and state. Only its ferry
   connection is part of this plan. Its special route passes through Vermilion
@@ -130,7 +130,7 @@ they do not replace the authored Sevii roster.
   pages.
 - Moltres, Hypno, the Sapphire theft, Ruby delivery, Lostelle, Lorelei's
   confrontation, Selphy, Rocket Warehouse battles, and Trainer Tower are owned
-  by the delivered content layers, not this baseline.
+  by the content layers, not this baseline.
 - New text is limited to ferry destination labels and service prompts. No new
   narrative or flavor NPC dialogue, quest journal, island story, reward
   economy, Pokemon, field move, or encounter-balancing pass is included.
@@ -140,7 +140,7 @@ they do not replace the authored Sevii roster.
 ## Interactions
 
 The existing Wayfarer Vermilion dock remains the authority for the S.S. Aqua
-and other approved special destinations. Sevii adds one independent choice and
+and other special destinations. Sevii adds one independent choice and
 must not advance, consume, or hide another route. The future
 [S.S. Anne adventure port](../specs/frlg-kanto-ss-anne-adventure.md) adds its
 own independent choice and owns all Anne behavior.
@@ -160,8 +160,8 @@ Pokémon are outside this baseline and owned by the story layer where selected.
 Existing Birth Island Pokémon remain unchanged.
 
 The complete port must fit the 32 MiB ROM and retain the active release reserve.
-If the full catalog cannot meet that gate, implementation pauses for an
-approved content-preserving storage optimization. It does not silently remove
+If the full catalog cannot meet that gate, implementation pauses for a
+content-preserving storage optimization. It does not silently remove
 islands, interiors, or encounter profiles.
 
 ## Playtesting
@@ -190,8 +190,8 @@ islands, interiors, or encounter profiles.
 ## References
 
 - [Sevii map port specification](../specs/sevii-exploration-map-port.md)
-- [Sevii wild encounter specification](../specs/sevii-wild-encounters.md)
+- [Sevii encounters specification](../specs/sevii-encounters.md)
 - [FRLG open-world regional traversal](frlg-open-world-region-traversal.md)
-- [Kanto wild encounters](kanto-wild-encounters.md)
+- [Wild encounters v2](wild-encounters-v2.md)
 - [Badge-free HM field use](hm-field-use.md)
 - [Wayfarer Hoenn content port](../specs/wayfarer-hoenn-content-port.md)

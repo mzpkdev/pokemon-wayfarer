@@ -1,11 +1,11 @@
 # Wayfarer regional start choice
 
 PRD: [Johto, Hoenn, and Kanto starting regions](../prds/wayfarer-regional-start-choice.md)
-Implemented: Yes ([PR #75](https://github.com/mzpkdev/pokemon-wayfarer/pull/75); the Kanto start came with [PR #135](https://github.com/mzpkdev/pokemon-wayfarer/pull/135))
+Implemented: Yes
 
 ## Scope
 
-Implement one Wayfarer-only professor choice that dispatches to native Johto,
+One Wayfarer-only professor choice that dispatches to native Johto,
 Hoenn, or Kanto new-game initialization. This specification owns the choice,
 saved origin, shared profile launch, minimum visitor adaptations, initial
 recovery, and Hoenn-origin access to the existing Aqua circuit. The dedicated
@@ -16,11 +16,10 @@ The runtime foundation continues to own the composite map catalog, persistent
 namespaces, and active-region dispatch. Existing progression specifications
 continue to own Trainer Rating (TR), encounters, field moves, and League rules.
 
-This is the regional-start extension anticipated by the Hoenn integration and
-League documents. On implementation it supersedes their Johto-only entry
-assumption and the blanket exclusion of native Hoenn arrival scripts. Their
-visitor rules remain applicable to Johto-origin players, and their existing
-maiden-voyage requirement remains applicable to Johto-origin Aqua travel.
+This is the regional-start extension of the Hoenn integration and
+League documents. Native Hoenn arrival scripts are allowed. The Hoenn
+visitor rules apply to Johto-origin players, and the
+maiden-voyage requirement applies to Johto-origin Aqua travel.
 
 ## Behavior
 
@@ -97,9 +96,8 @@ Existing "{PLAYER}{KUN}, are you ready?" and adventure send-off
 Existing player transition, farewell, and shrink into the chosen opening
 ```
 
-`Task_NewGameHnsSpeech_ReshowProfessorMon` currently restores the professor
-and Pokémon and immediately prints `gText_Oak_YourePlayer`. For Wayfarer,
-route this point into the new exchange instead. Wait for the sprite fade and
+`Task_NewGameHnsSpeech_ReshowProfessorMon` restores the professor
+and Pokémon. In Wayfarer it then runs the origin question (`NewGameHnsSpeech_AskOrigin`) instead of printing `gText_Oak_YourePlayer`. Wait for the sprite fade and
 question printing to finish before opening the list. Keep Oak and his Pokémon
 visible through selection, confirmation, and the travel remark. Only then
 print `gText_Oak_YourePlayer` once and resume
@@ -219,10 +217,9 @@ where necessary so later blanket clears cannot erase regional initialization:
    and other global defaults once. Preserve the current default money of 3,000.
 3. Establish the HNS world baseline once for all origins. Initialize the
    separate Hoenn bank as uninitialized with no starter choice or receipt.
-4. Store origin and apply the selected profile below. (The dormant Johto
-   pre-Elm state for Hoenn-origin visitors is superseded: visitors get no
-   Elm errand, and Hoenn's profile now hides the New Bark Silver; see
-   [Johto independent story beats](johto-independent-story-beats.md).) Native
+4. Store origin and apply the selected profile below. Hoenn-origin visitors get no
+   Elm errand, and Hoenn's profile hides the New Bark Silver; see
+   [Johto independent story beats](johto-independent-story-beats.md). Native
    Hoenn baseline writes stay in the Hoenn bank. Shared equipment/system flags change only when
    their authored handoffs occur.
 5. Set the initial map, current-region state, visited-region bit, and initial
@@ -235,10 +232,7 @@ They do not require future origins to begin at home or with an empty party.
 Any later profile's initial grants and regional state adjustments must be
 declared and applied once after shared defaults, never through a second reset.
 
-`EventScript_ResetAllMapFlagsHnS` currently runs after `WarpToTruck` and ends
-by setting New Bark respawn and resetting berries. Move its state writes
-before the selected regional profile and warp, or split those writes from
-the legacy wrapper. Its shared item and berry setup still executes once;
+`EventScript_ResetAllMapFlagsHnS` runs from `NewGameInitData`; Wayfarer does not call `WarpToTruck` there, and the selected regional profile sets the warp and recovery. Its shared item and berry setup still executes once;
 do not also repeat it in the common initializer. No late HNS reset may
 overwrite Hoenn's home, visited bits, or opening variables.
 
@@ -269,9 +263,8 @@ preserving the native campaign.
 
 ### Native Hoenn content and starter flow
 
-`InsideOfTruck` is currently excluded by
-`game/tools/wayfarer_hoenn_content/classification.json`. Include it as required
-native-opening content. Include its layout, graphics, step callback, dynamic
+`InsideOfTruck` is classified as required native-opening content in
+`game/tools/wayfarer_hoenn_content/classification.json`. Its layout, graphics, step callback, dynamic
 exit, scripts, source aliases, and heal-location dependencies in the generated
 Wayfarer content closure. Retain existing map IDs; append any genuinely new
 catalog entries. Regenerate manifests and audit expectations through the
@@ -291,14 +284,12 @@ Dispatch Route 101's rescue on saved origin and local rescue state:
   settings and records the Hoenn choice and successful receipt.
 - A Hoenn-origin player resuming after that grant uses the already granted
   partner. Resuming must not permit another grant or a changed choice.
-- A Johto-origin visitor retains the existing-party rescue and optional lab
-  gift defined by the Hoenn content port. (Superseded by [PR #231](https://github.com/mzpkdev/pokemon-wayfarer/pull/231): visitors
-  never play the rescue; Birch thanks them in his lab with no gift.)
+- A Johto-origin visitor never plays the rescue; Birch thanks them in his lab with no gift.
 
-Adapt `ChooseStarter`/`CB2_GiveStarter` and their callbacks explicitly. The C
-callback currently writes `VAR_STARTER_MON`, outside the Hoenn script alias
-boundary. For native Hoenn in Wayfarer, write the dedicated Hoenn choice and
-receipt state, never the HNS starter variable. The choice is the selected
+`ChooseStarter`/`CB2_GiveStarter` and their callbacks are Wayfarer-aware. The C
+callback writes `VAR_STARTER_MON` for HNS starters, outside the Hoenn script alias
+boundary. For native Hoenn in Wayfarer, it writes the dedicated Hoenn choice
+(`VAR_HOENN_STARTER_CHOICE`) and `FLAG_HOENN_STARTER_RECEIVED`, never the HNS starter variable. The choice is the selected
 local slot even if a configured challenge substitutes the actual species.
 Keep the existing challenge restrictions and first-battle presentation; do
 not create a new challenge mode or permit the menu to silently select an origin.
@@ -322,56 +313,21 @@ local choice occurs.
 
 ### Johto opening and Hoenn-origin visitors
 
-> **Superseded by [Johto independent story beats](johto-independent-story-beats.md).**
-> The visitor Elm flow below (the dormant pre-Elm state, the visitor
-> introduction, starter choice and optional gift, and the Silver guard on an
-> uncommitted choice) was removed. A visitor's Elm is an ordinary professor who
-> offers no errand, starter or gift and never resets lab state; Mr. Pokémon
-> gives no Mystery Egg; no Silver scene exists for a visitor; and Jessica's
-> trade and the starter preview use the visitor's own origin starter. The
-> Johto-origin paragraph below, the household bypass and the Pokédex rules still
-> stand. The text below is kept as history.
-
+A Hoenn-origin visitor to Johto meets an ordinary Elm: no errand, no starter or gift, and no lab-state reset. Mr. Pokémon gives no Mystery Egg, no Silver scene exists for a visitor, and Jessica's trade and the starter preview use the visitor's own origin starter (see [Johto independent story beats](johto-independent-story-beats.md)).
 
 Johto-origin players keep the existing Mom, Elm, first starter, Mr. Pokémon,
-Silver, police, and related local scenes. Update native starter acquisition to
-set the Johto committed/received markers at their actual commit points.
+Silver, police, and related local scenes. Native starter acquisition
+sets the Johto committed/received markers at their actual commit points.
 
-For Hoenn-origin players, initialize the dormant Johto opening to the
-pre-Elm state without requiring New Bark's Mom interaction: town state 2,
-lab state 0, with the corresponding pre-theft NPC visibility. Apply this once
-as part of the Hoenn new-game profile after the HNS baseline; do not apply it
-on later arrival. Keep unrelated HNS world state at its normal fresh baseline.
+Hoenn-origin players do not initialize the Johto opening: New Bark's Elm lab is not reset and no Johto starter choice is made.
 
-Elm's visitor introduction recognizes the existing party and offers the local
-choice before starting any story that reads `VAR_STARTER_MON`. A committed
-choice advances the same local quest state as the native selection: lab state
-2 and town state 3. The optional gift is a separate transaction:
-
-| Situation | Result |
-| --- | --- |
-| Cancel before choosing | No choice, gift, or quest advancement. The player can leave and return. |
-| Confirm a slot | Store Johto choice once; enable its Silver branch and local errand. |
-| Accept gift with room | Give the selected level-5 Pokémon using existing party/PC delivery rules; mark received only on success. |
-| Decline or no storage room | Preserve the committed choice and quest advancement; leave the gift unreceived. |
-| Return for gift | Offer the same selected Pokémon without repeating the intro, changing the choice, or resetting the quest. |
-
-Guard Silver events that require the choice when it is still uncommitted;
-they wait without blocking unrelated traversal. Once committed, the existing
-Johto starter branch controls every Silver party. Never default it from the
-Hoenn starter index, current party, or current region.
-
-Replace uses of the shared `FLAG_SYS_POKEMON_GET` as proof of Elm starter
-selection with the appropriate Johto-local committed/received condition in
-the opening's lab, starter-ball, and rival scripts. Retain the global flag
-for shared party availability. Audit direct Elm interaction as well as the
-coordinate-triggered introduction so both reach the same visitor branch.
+The shared `FLAG_SYS_POKEMON_GET` is the global flag for party availability; the Johto-local committed/received flags (not that flag) prove Elm starter selection in the opening's lab, starter-ball, and rival scripts.
 
 Hoenn-origin visitors bypass New Bark household intro triggers, including
 the upstairs clock setup, before those triggers can move the player, change
-the shared clock, or write town/lab state. Keep a visitor-safe
-household interaction and any existing healing service; do not start Mom's
-savings or family tutorial for a visitor. Johto-origin visitors likewise
+the shared clock, or write town/lab state. A visitor-safe
+household interaction and any existing healing service remain, and Mom's
+savings or family tutorial does not start for a visitor. Johto-origin visitors likewise
 retain Hoenn's visitor household behavior. Audit Norman, Mom, Oak, and rival
 dialogue that assumes home origin and adapt only affected passages. Shared
 Pokédex receipt is idempotent and never clears, replaces, or downgrades records.
@@ -379,7 +335,7 @@ Pokédex receipt is idempotent and never clears, replaces, or downgrades records
 ### Shared equipment and local recovery
 
 Birch's native starter acknowledgement gives a Hoenn-origin player the shared
-Pokégear availability currently granted by New Bark's Mom. Use one shared
+Pokégear availability that New Bark's Mom also grants. Use one shared
 equipment helper for the menu/Match Call system flags, callable from both
 native handoffs. Region-specific contacts register through their own story
 events; Birch must not fabricate an introduction to Silver. Keep the existing
@@ -423,10 +379,9 @@ supply a different eligibility condition without setting either stock
 opening's milestone.
 Ticket acquisition is likewise selected by the profile's port interaction
 policy; the Littleroot rule below is not inferred from its entry region.
-The Kanto origin's Aqua eligibility and ticket acquisition are later travel
-work. Until that work lands, its required profile callbacks return ineligible
+The Kanto origin's required profile callbacks return ineligible
 for regular Aqua service and offer no Slateport Ticket grant; its bounded
-opening must not fabricate either stock milestone.
+opening does not fabricate either stock milestone.
 
 Every regular leg also requires `ITEM_SS_TICKET` in the Bag. This predicate
 is derived from existing origin/receipt/voyage state; do not store another
@@ -472,35 +427,27 @@ that a mixed-region script writes the intended bank.
 | New-game state | All three origins, all four appearance/gender mappings, preserved challenge settings, zero TR/badges/clears, correct visited bits, correct home, and correct initialized marker. |
 | Native starters | All three local choices in each region, exact-once delivery, native first-battle loss continuation versus visitor rescue retry, correct local rival branch, and no writes to the other starter choice. |
 | Shared services | Each origin's owned running-shoes, Pokégear, Pokédex, later-professor, and pre-Center recovery behavior works through the actual Wayfarer UI and scripts. Kanto grants its Pokédex and five Poké Balls during Parcel delivery but not Daisy's deferred Town Map. |
-| Visitor stories | Johto-to-Hoenn rescue still uses the existing party. (Superseded by PR #231: visitors skip the rescue and meet Birch in his lab.) (Superseded: the Hoenn-to-Johto Elm choice, gift and reclaim are removed; visitors get an ordinary Elm and Mr. Pokémon, no Silver, and the Johto story beats stand alone.) |
+| Visitor stories | A Johto- or Kanto-origin visitor to Hoenn never plays the Route 101 rescue; Birch thanks them in his lab with no gift. A visitor to Johto meets an ordinary Elm and Mr. Pokémon, with no errand, starter, gift, or Silver scene. |
 | Persistence | Save/reload at permitted opening checkpoints, after starter choice, after local rewards, in another region, and after completing the full circuit; no opening replay or origin change. |
 | Travel | Fresh Hoenn reaches Slateport, obtains Ticket, visits Olivine and Vermilion, and returns to progressed Hoenn with zero badges/clears; Johto still completes its maiden voyage and all three regular legs. |
 | Recovery | Early first-battle loss, ordinary blackout before first Center, local blackout after each travel leg, Teleport where available, and existing Hoenn special whiteout cases. |
-| Progression | Hoenn-origin access to all 24 badges and the existing League circuit, including return journeys; no hidden Johto-origin or maiden-voyage gate. (The deferred Elm story is superseded.) |
+| Progression | Hoenn-origin access to all 24 badges and the existing League circuit, including return journeys; no hidden Johto-origin or maiden-voyage gate. |
 | Build isolation | Wayfarer includes truck closure and all three runtime profiles, fits its save-block limits and the 32 MiB ROM budget; standalone HNS/Emerald/FRLG retain their existing flow and compile without Wayfarer-only state references. |
 | Authoring boundary | A test-only custom profile in the same region as a stock profile can enter a non-house map, use its own milestones and recovery, and resume without invoking Mom, rival, professor, or stock starter setup. Its own travel predicate works with both stock starter/voyage milestones unset. Unknown IDs are rejected, and menu reordering preserves IDs. |
 
 Add targeted mechanics/state tests for origin initialization, helper predicates,
 starter isolation, and repeated arrival. Extend the existing E2E new-game
 playbook to take an explicit origin and assert the resulting map/state rather
-than relying only on a fixed sequence of A presses. Run the appropriate ROM
-and Hoenn content/source-boundary audits serially, following the repository's
-shared-generated-map build restriction. Validate supported starter-changing
+than relying only on a fixed sequence of A presses. The ROM
+and Hoenn content/source-boundary audits cover the profiles, and supported starter-changing
 challenge settings for both the displayed choice and the resulting rival slot.
-
-Record source/manifest validation separately from emulator acceptance. The
-regional-start design is not complete until Johto and Hoenn pass their owned
-opening/travel checks and Kanto passes the dedicated opening specification.
-Keep `Implemented: No` for this documentation change.
 
 ## Open questions
 
 ### Task-worktree implementation decisions
 
-The implementation in `task/regional-start-implementation` uses
-`wayfarer_origin.h` as the registration and launcher boundary. This section
-records its concrete API; it does not change the main-branch implementation
-status above. Emulator acceptance is recorded separately from source audits.
+`wayfarer_origin.h` is the registration and launcher boundary. This section
+records its concrete API.
 
 - `WayfarerOriginProfile` owns entry map/warp, initial recovery, one-time
   initialization, a field opening callback, four regional scene policies, and
@@ -544,18 +491,17 @@ status above. Emulator acceptance is recorded separately from source audits.
   and extensions. Once [Home Pokédex lists](home-pokedex-lists.md) lands, the
   Johto and Kanto values both select the Kanto–Johto home list and Hoenn the
   Hoenn home list.
-  This supersedes the earlier unconditional Johto default for playable starts
+  This per-origin selection is the default for playable starts
   in the regional Pokédex specification.
 - Shared defaults and the explicitly HNS-sourced baseline run before profile
   setup. Hoenn baseline scripts use fixed Hoenn operands. Save version 7
   rejects incompatible prerelease layouts and unknown origin IDs before
   Continue; no origin is inferred from a saved map.
 
-The [paper exercise](../research/custom-origin-framework-exercise.md) originally
-identified the questions below. The task decisions above define the engine
+The decisions above define the engine
 interfaces; each future origin still needs authored content, stock-campaign
-prerequisite handling, and integration tests. These questions remain review
-criteria for that work, rather than additional playable origins in this release:
+prerequisite handling, and integration tests. These questions are review
+criteria for that work, not additional playable origins:
 
 - What are the named regional scene interception points and handler results,
   including precedence between custom first-contact scenes, visitor handlers,
@@ -568,14 +514,6 @@ criteria for that work, rather than additional playable origins in this release:
   and how does each front end confirm a validated ID for the shared launcher?
 
 ## References
-
-The [custom origin paper exercise](../research/custom-origin-framework-exercise.md)
-tests the profile model with three different flows and records unresolved
-general-authoring contracts. Those findings are design follow-ups, not
-implemented support or additional v1 origins.
-
-Source inspection baseline: `baa362db65`. Function and script labels below
-are navigation anchors; this document specifies changes to their current behavior.
 
 - [HNS professor speech](../../game/src/oak_speech_hns.c): challenge return and final send-off.
 - [Oak's existing dialogue](../../game/data/text/oak_speech_hns.inc): the world introduction, name confirmation, challenge acknowledgement, and closing lines.

@@ -1,6 +1,6 @@
 # Wild encounters v2
 
-Implemented: Yes (Wayfarer)
+Implemented: Yes
 
 Specifications: [Prowlers](../specs/prowlers.md), [Reach assignments](../specs/reach-assignments.md),
 [Kanto and Johto encounters](../specs/kanto-johto-encounters.md), [Hoenn encounters](../specs/hoenn-encounters.md),
@@ -11,26 +11,17 @@ Specifications: [Prowlers](../specs/prowlers.md), [Reach assignments](../specs/r
 [Safari encounter tables](../specs/safari-encounter-tables.md), [Sinjoh encounters](../specs/sinjoh-encounters.md),
 [Sinjoh encounter tables](../specs/sinjoh-encounter-tables.md), [Wild level scaling](../specs/wild-level-scaling.md)
 
-Design status: v0 approved. It replaces the retired wild-encounter docs: the
-[Kanto](kanto-wild-encounters.md) and [Johto](johto-wild-encounters.md)
-encounter PRDs and specs, the Sevii encounter spec, the wild-encounter parts of
-[Trainer Rating scaling](trainer-rating-wild-encounter-scaling.md) and its
-spec, and the authored under-level research. [Standard Rod
-fishing](standard-rod-fishing.md) and the native HM docs stay in force. Terms
-follow the [glossary](player-trainer-rating.md#glossary) plus the terms below.
-All numbers are placeholders for playtesting.
+Terms follow the [glossary](player-trainer-rating.md#glossary) plus the terms
+below. [Standard Rod fishing](standard-rod-fishing.md) and the native HM docs
+apply alongside these tables. Numeric values are tuned by playtesting.
 
 ## Intent
 
-Before v2, wild levels came from the original games' tables, squeezed by a
-global Trainer Rating curve. Danger reflected each game's old story order, not
-the place itself. Late in the game every area converged to the same level, and
-early routes offered little worth the trip.
-
-V2 makes danger something players read from geography, and gives every region
-its own natives. Roads are safe and remote places are dangerous. Each region is
-home to its own generations, so travelling between regions means meeting
-different Pokémon.
+Wild danger is something players read from geography, and every region has its
+own natives. Roads are safe and remote places are dangerous, so danger reflects
+the place rather than a game's story order, and early routes stay worth the
+trip. Each region is home to its own generations, so travelling between regions
+means meeting different Pokémon.
 
 ## Terms
 
@@ -120,8 +111,7 @@ may disobey until your cap catches up, which is the price of a strong catch.
   is smaller than outdoors.
 - **Tables follow the map.** A map has a land, surfing, fishing, or Headbutt
   and Rock Smash table only where it has grass, cave floor, water, Headbutt
-  trees or breakable rocks to trigger it. This covers the maps with wild
-  encounters today; maps without them stay that way. A few places
+  trees or breakable rocks to trigger it. Maps without wild encounters stay that way. A few places
   deliberately have none:
   - patches of grass or water under 10 tiles;
   - rocks that only clear a path or solve a puzzle;
@@ -172,7 +162,7 @@ the source games.
 | VII | Alola, with a small blend of other generations where they fit |
 | VIII (Galar) | Sevii, with a small blend of other generations where they fit. Sevii becomes the Galar region |
 | VI (Kalos) | The Safari Zones' reserve, split across the Kanto, Johto and Hoenn Safari Zones |
-| IV (Sinnoh) | Reserved for a future Sinnoh region, so it needn't be complete yet. Its babies and its evolutions of older lines come with those lines, and a few species that fit Sinjoh join Sinjoh's blend |
+| IV (Sinnoh) | Reserved for a future Sinnoh region, so it isn't complete. Its babies and its evolutions of older lines come with those lines, and a few species that fit Sinjoh join Sinjoh's blend |
 | IX (Paldea) | Not included, and switched off to free space. Its evolutions of older lines, such as Annihilape, Farigiraf, Kingambit and Dudunsparce, stay through the engine's cross-generation switch |
 
 **The Kalos reserve.** Kalos lives only in the three Safari Zones, apart from
@@ -184,7 +174,7 @@ contest day. See the [Safari Zones spec](../specs/safari-zones.md).
 **Hoenn's west-to-east gradient.** Gen III is Hoenn's identity, and Gen V's
 share of encounter slots rises the further east you travel. Gen V replaces the
 Gen I–II species Hoenn drops. Day and night tables follow each species'
-behaviour, not its generation. The bands below are placeholders:
+behaviour, not its generation. The bands below are approximate:
 
 | Band | Areas | Gen V share |
 | --- | --- | --- |
@@ -221,12 +211,9 @@ mythical.
 
 - Final values for the reach levels, the encounter rates of each method and
   terrain, the Road encounter rate, dungeon intents, level spread, stage mix
-  and prowler minimum levels. The current numbers are placeholders for
-  playtesting.
+  and prowler minimum levels are open to playtesting.
 
 ## References
 
 - [Player Trainer Rating](player-trainer-rating.md)
-- [Native HM catch windows](native-hm-catch-windows.md), re-audited for these
-  tables in its [v2 revision](../research/native-hm-windows/revisions/wild-encounters-v2/README.md)
-- [Authored under-level wild encounters](../research/authored-under-level-wild-encounters.md)
+- [Native HM catch windows](native-hm-catch-windows.md)

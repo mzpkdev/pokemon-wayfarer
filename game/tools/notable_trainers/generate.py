@@ -43,8 +43,8 @@ FRUSTRATION = {move: category for category, moves in {
 TOXIC_MOVES = ("Toxic", "Toxic Spikes")
 
 
-# Voice bits the friendship talk flow wires (notable-haunts.md#talk-flow). The remaining bits of the voices research
-# draft (ASK, YES, QUIRK, ...) belong to haunts and are not game data yet.
+# Voice bits the friendship talk flow wires (notable-spots.md#talk-flow). The remaining bits (ASK, YES, QUIRK, ...)
+# belong to haunts and are not game data yet (see the notable-haunt-voice-bits roadmap spec).
 VOICE_BITS = ("meet", "heard", "again", "hello", "close", "bye")
 # Phone voice bits (notable-trainers.md#phone-contacts): the greeting by stage (Friend, Close) and the farewell of a
 # call to a notable contact. Every trainer who can be a contact has them; Tate & Liza, who give no number, have none.
@@ -54,7 +54,7 @@ MESSAGE_LINE_PIXELS = 208
 MESSAGE_BOX_LINES = 2
 # The phone's call box is narrower: a 28-tile window whose text starts 32 pixels in (pokenav_match_call_gfx.c).
 PHONE_LINE_PIXELS = 192
-# Worst-case characters a placeholder prints: a player name, and a species name (the voices research counts both so).
+# Worst-case characters a placeholder prints: a player name and a species name, each at its longest.
 PLACEHOLDER_CHARS = {"PLAYER": 7, "BUDDY": 10}
 # {BUDDY} is the buddy slot's current species: the talk code copies it into gStringVar1 before the line prints.
 PLACEHOLDER_TOKEN = {"PLAYER": "{PLAYER}", "BUDDY": "{STR_VAR_1}"}

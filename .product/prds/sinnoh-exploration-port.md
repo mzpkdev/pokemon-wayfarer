@@ -1,18 +1,19 @@
 # Sinnoh geography foundation
 
-Implemented: Yes. The 133-map catalog is checked in and compiled. Sinnoh itself is not playable: it has no entry route, events, encounters or story.
+Implemented: Yes
+
+The 133-map catalog is checked in and compiled. Sinnoh itself is not reachable or playable: it has no entry route, events, encounters or story.
 
 ## Intent
 
-Preserve the available Sinnoh geography in Wayfarer as checked-in source material for a
-future player-facing region. This milestone imports and compiles the donor catalog; it
-does not pretend that an empty map scaffold is a playable Sinnoh product.
+Keep the available Sinnoh geography in Wayfarer as checked-in source material. The
+build imports and compiles the donor catalog; an empty map scaffold is not a playable
+Sinnoh product, and the game does not present it as one.
 
-The donor baseline is
-[`LiderMorti00/Sinnoh-pokeemerald-expansion`](https://github.com/LiderMorti00/Sinnoh-pokeemerald-expansion)
+The donor baseline is the `LiderMorti00/Sinnoh-pokeemerald-expansion` repository at
 commit `4eed17cc63c4ec8c24fbb20fe49e8d65cb4870d8`.
 
-## Delivered catalog
+## Catalog
 
 The Wayfarer-only catalog contains 133 maps and 133 layouts across nine Sinnoh groups,
 with 233 warps and 114 connections. It contains no object, coordinate, or background
@@ -25,19 +26,18 @@ FireRed, and LeafGreen builds do not select Sinnoh content.
 ## Current product boundary
 
 Sinnoh has no production entry route, guaranteed return, encounters, services, story,
-regional map, Fly page, progression, or League role. Therefore this milestone does not
-add:
+regional map, Fly page, progression, or League role. Therefore the build has no:
 
-- a test-only warp/return runtime;
+- test-only warp/return runtime;
 - saved current/visited Sinnoh region state;
 - Town Map, Fly, item, or party-menu guards for an unreachable region; or
-- emulator traversal requirements for all 133 empty maps.
+- emulator traversal requirements for the 133 empty maps.
 
-`REGION_SINNOH` and source classification remain because the checked-in maps carry that
-identity. Player-facing runtime state is deferred until a separate product proposal
-defines arrival, return, healing/blackout behavior, and progression.
+`REGION_SINNOH` and source classification exist because the checked-in maps carry that
+identity. There is no player-facing runtime state: no arrival, return, healing/blackout
+behavior, or progression.
 
-Sinnoh remains unavailable in player-facing gameplay. The Wayfarer Devtools
+Sinnoh is unavailable in player-facing gameplay. The Wayfarer Devtools
 Cartographer and Metatiles browsers may inspect its checked-in maps, layouts, and
 tilesets without adding runtime reachability or saved region state.
 
@@ -72,14 +72,7 @@ Content-preserving aliasing and compression are preferred to removing imported g
 - Existing regions and standalone builds remain unaffected.
 - The optional maintainer audit succeeds when provided the pinned donor checkout.
 
-These checks establish a reliable source foundation. They do not approve Sinnoh as a
-playable region.
-
-## Future product decisions
-
-A later proposal must choose a playable slice and define its entry/return route, events,
-encounters, services, regional UI, persistence, recovery behavior, and validation. Only
-then should runtime region state or map-specific safety branches be introduced.
+These checks establish a reliable source foundation, not a playable region.
 
 ## References
 

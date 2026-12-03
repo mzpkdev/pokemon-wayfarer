@@ -1,22 +1,17 @@
 # Hoenn phone rematches
 
-Implemented: Yes. Shipped in [PR #164](https://github.com/mzpkdev/pokemon-wayfarer/pull/164) together with the Sevii and coast contacts, under daily world slots; the table, save and contact-list limits below were raised as the spec records, and readiness is the 255 region steps, not a home-map count.
-
+Implemented: Yes
 Specification: [Phone rematches](../specs/phone-rematches.md)
 
-Design status: draft. Terms follow the [glossary](player-trainer-rating.md#glossary)
+Terms follow the [glossary](player-trainer-rating.md#glossary)
 and [daily world slots](daily-world-slots.md#terms).
 
 ## Intent
 
 Johto and Kanto route trainers such as Joey give you their number, call you on
 the Pokégear and ask for rematches with stronger teams. Hoenn's route trainers
-had the same relationship in Emerald through Match Call, but in Wayfarer it
-does nothing. Their scripts still say "Registered … in the POKéGEAR", yet
-nothing is registered and no rematch ever happens.
-
-This design brings Hoenn's rematch trainers onto the Pokégear phone so that
-every region's route trainers work the same way.
+work the same way: they register on the Pokégear, call, and come back with
+stronger teams, so every region's route trainers behave alike.
 
 ## Design
 
@@ -37,10 +32,9 @@ A Hoenn phone trainer behaves exactly like an HNS phone trainer:
   rematch.
 - **Rematch teams:** each rematch uses their next authored Emerald team, up to
   five. Teams Emerald skips, such as Cindy's second, stay skipped. Levels
-  follow [regular trainer scaling](trainer-party-scaling.md), which already
-  picks the rematch team first and then scales it.
-- **Gifts:** none. Emerald's Hoenn trainers never gave gifts by phone, and
-  this design doesn't add any.
+  follow [regular trainer scaling](trainer-party-scaling.md), which picks the
+  rematch team first and then scales it.
+- **Gifts:** none. Emerald's Hoenn trainers never gave gifts by phone.
 
 ### Call texts
 
@@ -57,12 +51,6 @@ Pokégear's per-trainer call format.
   requires. Emerald's "different route" requests already do this ("You can
   find me around {place}").
 
-### Before daily world slots
-
-If this ships before daily world slots, Hoenn phone trainers stay at their
-home spots and readiness works as it does for HNS phone trainers today: 255
-steps on their home map. Battle requests then name the home map.
-
 ## Boundaries
 
 - No new trainers, teams or maps. All 64 trainers, every rematch team and the
@@ -75,34 +63,30 @@ steps on their home map. Battle requests then name the home map.
 
 - **Trainers:** 64 rematch entries. Every team they reference is already
   defined in Wayfarer's trainer data.
-- **Texts:** Emerald's 319 Match Call text blocks, which Wayfarer already
-  includes but never shows. They need converting and auditing, as above.
-- **Hoenn map scripts** already run the register and rematch steps. They start
-  working once the trainers are in the rematch table.
+- **Texts:** Emerald's 319 Match Call text blocks, converted and audited as above.
+- **Hoenn map scripts** run the register and rematch steps for the trainers in
+  the rematch table.
 
 ## Constraints
 
 - **Wayfarer only.**
 - **Rematch table:** Wayfarer compiles HNS's table, which reuses Emerald's
   entry names for different people (Emerald's Rose slot holds Joey). Hoenn
-  trainers get their own new entries and never reuse an HNS one. Entries 28–63
-  are empty today and can take 36 of them. The other 28 need the table to grow
-  past its 90 entries.
-- **Growing the table** hits three limits, all of which must be raised:
-  - The phone registration flags (`0x310`–`0x369`) end flush against the HNS
-    extended content flags and can't grow. They stay for indexes 0–89, and the
-    28 appended indexes use a free flag window at `0x8BE`–`0x8D9`.
-  - The saved rematch progress array holds 100 entries.
-  - The Pokégear contact list holds 99 rows, special contacts included, with no
-    bounds check. With HNS's trainers, these 64 and the 41 from
-    [Sevii and Kanto coast phone rematches](sevii-coast-phone-rematches.md),
-    it must hold about 140 ordinary contacts plus the special ones.
-- **Save layout:** Wayfarer has no released saves, so moving these blocks
-  needs no migration (see `AGENTS.md`). Cost: one byte and one flag per new
-  trainer, under 100 bytes in total.
+  trainers have their own entries and never reuse an HNS one. Entries 28–63
+  hold 36 of them; the other 28 are appended after the table's original 90
+  entries, for 118 rows in all.
+- **Flags and saved state:** the phone registration flags (`0x310`–`0x369`)
+  cover indexes 0–89 and end flush against the HNS extended content flags. The
+  28 appended indexes use a free flag window at `0x8BE`–`0x8D9`. The saved
+  rematch progress array holds 118 entries. The cost is one byte and one flag
+  per new trainer, under 100 bytes in total.
+- **Contact list:** the Pokégear contact list holds the special headers, 160
+  ordinary contacts (HNS's trainers, these 64 and the 41 from
+  [Sevii and Kanto coast phone rematches](sevii-coast-phone-rematches.md)) and
+  the notable contacts, with a bounds check.
 - **Badge level ceiling:** HNS caps rematch team levels by badges with a table
-  tuned to Johto and Kanto. Regular trainer scaling already sets levels, so the
-  ceiling must not cut Hoenn teams short. Check this during implementation.
+  tuned to Johto and Kanto. That ceiling does not apply in Wayfarer, where
+  regular trainer scaling sets levels.
 
 ## Playtesting
 

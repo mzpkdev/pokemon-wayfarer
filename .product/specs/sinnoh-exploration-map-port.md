@@ -29,9 +29,9 @@ Checked-in map JSON is the effective runtime topology. The compact repair list d
 the 34 donor edges that required correction. It contains only source edge, replacement,
 and reason; it does not duplicate complete before/after/return fixtures.
 
-Generation verifies destination IDs and frozen aggregate topology. A future playable
-slice must separately validate collision, elevations, seams, warps, and guaranteed
-return paths for the maps it exposes.
+Generation verifies destination IDs and frozen aggregate topology. Collision,
+elevations, seams, warps, and return paths are not validated, because no player can
+enter these maps.
 
 ## Runtime boundary
 
@@ -39,9 +39,8 @@ Maps retain explicit Sinnoh provenance and `REGION_SINNOH`. No saved Sinnoh curr
 visited flags, test traversal helper, or Town Map/Fly UI branches are present because no
 player can enter the region.
 
-When a production entry is approved, add only the persistence and recovery behavior
-required by that route. Do not infer a complete regional system from source names or
-map-section ranges.
+There is no production entry route, so no persistence or recovery behavior exists for
+one, and no regional system is inferred from source names or map-section ranges.
 
 ## Tooling
 
@@ -50,9 +49,8 @@ Normal generation reads checked-in source without network or donor replay.
 audit. A maintainer may pass the pinned donor checkout directly to the audit when
 reviewing a deliberate refresh.
 
-The removed importer/freeze pipeline is not part of routine development. Updating the
-donor baseline is an explicit migration that may introduce a purpose-built one-time
-import script if needed.
+There is no importer or freeze pipeline in routine development. Updating the donor
+baseline is an explicit migration.
 
 ## Validation
 
@@ -62,5 +60,5 @@ import script if needed.
   limit. Raw mode remains a generator and runtime mechanics-test baseline.
 - Standalone builds link without Sinnoh selection.
 
-Full-map emulator traversal, Sinnoh save/reload, regional UI, healing, blackout, and Fly
-tests are deferred with the player-facing feature that would make them meaningful.
+There are no full-map emulator traversal, Sinnoh save/reload, regional UI, healing,
+blackout, or Fly tests, because no player can enter the region.

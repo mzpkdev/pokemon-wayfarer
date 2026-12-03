@@ -1,19 +1,17 @@
 # Notable trainers
 
 PRD: [Notable trainers](../prds/notable-trainers.md)
-Implemented: Partial. Wayfarer runs the v0 catalog, trainer TR growth, rosters,
-move pools, battle snapshot, and league lineups ([PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)). Friendship
-shipped: the saved score and first-win bit, first wins from every battle kind (Gym, story, rematch, league event, tag
-matches), the quest-points API for haunts, and the number handover (one system line at the first Friend crossing, owed
-until it has played). [Phone contacts](#phone-contacts) shipped: a trainer at Friend or above is in the contact list,
-and a call is their phone greeting, where they are right now, and their farewell. The Masters partner remains. The
-browser explorer is placeholder tooling.
-Design status: v0 contract. The model is accepted. Rosters are approved
-content (draft v1: species, order, and aces); their battle content (move
-pools, and items where a slot doesn't match its source party) is still
-placeholder. Growth
-values (start TR, archetype, peak TR), home regions, trait assignments, and
-every anchor marked placeholder are catalog content under review.
+Implemented: Yes
+
+The notable trainer model: the v0 catalog, trainer TR growth, rosters, move
+pools, the battle snapshot, league lineups, friendship and phone contacts.
+Rosters are approved content (species, order, and aces); their battle content
+(move pools, and items where a slot doesn't match its source party) is
+placeholder. Growth values (start TR, archetype, peak TR), home regions, trait
+assignments, and every anchor marked placeholder are catalog content under
+review. The browser explorer is placeholder tooling.
+
+Not built yet: see [roadmap](../roadmap/specs/notable-trainers.md).
 
 **Catalog.** "Catalog" in this spec means the ROM's data source,
 `game/tools/notable_trainers/catalog.json`: `generate.py` validates it and
@@ -41,9 +39,6 @@ rather than restating it.
 - [Trainer AI](trainer-ai.md) owns the AI flags of every notable trainer
   battle: the play style, AI skill, ace protection, and the boss flag.
 - [Leagues](leagues.md) owns league lineups and their lifecycle.
-- [Notable haunts](notable-haunts.md) places notable trainers in the
-  overworld and owns the meaning of the buddy and reward pool
-  values ([below](#haunt-and-routine-values)).
 - [Notable spots](notable-spots.md) is the everyday layer of the routine and
   travel design. It owns the meaning of the home-base and
   favourite-spots values.
@@ -52,9 +47,6 @@ rather than restating it.
   ([evolution stages](player-trainer-rating.md#evolution-stages));
   [party progression](trainer-rating-party-progression.md) owns the level cap
   curve.
-- [Trainer roster influence](trainer-roster-influence.md) is parked and not
-  part of v0; it records the extension path from filler slots to filler pools
-  and trades.
 
 The only growth is [growth with world progress](#growth-with-world-progress).
 Player TR, the level cap, experience, obedience, wild and static encounters,
@@ -126,8 +118,9 @@ willingness.
 A **trait** is an opt-in yes/no behaviour of a notable trainer, authored per
 entry as a boolean that defaults to `false`. Traits are independent of each
 other and of the archetype. v0 has two traits, **traveller** and **aloof**;
-the [league lineup rule](leagues.md#selection-and-order) and
-[haunt placement](notable-haunts.md#candidates) read them. Assignments
+the [league lineup rule](leagues.md#selection-and-order) and the
+[world simulation](notable-world-simulation.md#choosing-the-steps-spot) read
+them. Assignments
 follow lore and are reviewable content.
 
 ### Traveller
@@ -174,13 +167,11 @@ team's aces.
 
 ## Haunt and routine values
 
-Each entry also authors a **buddy** (one roster slot, 1-6). Notable trainers
-also appear at haunts in the overworld, and
-[Notable haunts](notable-haunts.md#trainer-values) owns what it means.
-Each entry also authors a **reward pool**, an ordered list of items and
-lessons with a from-TR gate each, which pays for finished haunt quests;
-[Notable haunts](notable-haunts.md#rewards-and-claims) owns what it means
-and its rules. Each entry also carries a **home base**, the map a
+Each entry also authors a **buddy** (one roster slot, 1-6): the trainer's
+anime companion, their later-game companion, or else their iconic ace. The
+voice bits' `{BUDDY}` slot resolves at runtime to that slot's current species
+after the [downward rule](player-trainer-rating.md#evolution-stages), even
+before the slot has joined the team. Each entry also carries a **home base**, the map a
 trainer's routine measures from;
 [Notable spots](notable-spots.md#home-base) owns what it means and lists
 each trainer's. The [world simulation](notable-world-simulation.md) moves
@@ -210,11 +201,12 @@ Stranger. Events only add weighted points (placeholders):
 | Event | Points | Bounds |
 | --- | ---: | --- |
 | First win | +10 | Once: the first win over them, in any kind of battle. Later wins add nothing. |
-| Haunt quest completed | +10 | Each completed [quest](notable-haunts.md#quests), at most once per placement. Strangers can take quests too. |
+| Haunt quest completed | +10 | Each completed [quest](../roadmap/specs/notable-haunts.md#quests), at most once per placement. Strangers can take quests too. |
 | Story beat completed | +10 | Once per beat on the [story beat list](notable-story-continuity.md#5-story-beats), when the beat completes. Not on an attempt, a decline or a loss. |
 
-So Met means the player has beaten, helped or shared a story beat with them
-once, and Friend takes two of those: battles alone never make a friend.
+Haunt quests are not built, so wins and story beats are the only events.
+Met means the player has beaten them or shared a story beat with them once,
+and Friend takes two of those: battles alone never make a friend.
 
 Rules:
 
@@ -230,8 +222,8 @@ Rules:
   battles add nothing. A partner battle inside a story beat adds nothing
   either; the beat itself pays when it completes.
 - **Consumers read only the stage, never the events or the score.** They are
-  the greetings of every talk (at [haunts](notable-haunts.md#talk-flow),
-  [spots](notable-spots.md#talk-flow), on the road, and in a leader's
+  the greetings of every talk (at [spots](notable-spots.md#talk-flow), on
+  the road, and in a leader's
   [own Gym](notable-world-simulation.md#interactions)), and the
   [phone](#phone-contacts): a trainer at Friend or above is a contact. The
   number is handed over when the score first crosses the Friend threshold, by
@@ -243,11 +235,8 @@ Rules:
   its end: a save or reset before then keeps it owed, and it plays after the
   reload. Several owed at
   once play one at a time, in character order. Tate & Liza keep a score, but
-  they give no number and cannot be the partner, and they are not placed at
-  haunts in v0.
-- **Until haunts ship**, the first win is the only event, so every trainer
-  stops at Met and nobody reaches Friend. That is expected: the number
-  handover is built and tested, and quests open the way to it.
+  they give no number and cannot be the partner, and they are not placed in
+  the world.
 
 Saved state: one score byte per notable trainer, one **first-win bit** per
 notable trainer (the bit records that the first win was counted), and one
@@ -262,8 +251,8 @@ under the Met threshold, a number-shown bit set with a score under the Friend
 threshold or for Tate & Liza, a set bit past the last character, or a score
 for an unknown character, is an invalid save.
 
-Later sources of points (gifts, tag battles beside the trainer, trades,
-partnering) are not in v0.
+Gifts, tag battles beside the trainer, trades, and partnering give no
+points.
 
 ## Trainer rating
 
@@ -288,7 +277,7 @@ partnering) are not in v0.
 - **Placeholders.** Every trainer's growth values are placeholders authored
   on the v0 scale, tuned in the explorer, and re-authored with playtesting
   against the [balance targets](#balance-targets). Rosters are approved
-  draft v1 content; only their battle content remains placeholder.
+  content; only their battle content is placeholder.
 
 ## Growth with world progress
 
@@ -378,7 +367,7 @@ Team level and team size are scalers as defined in
 **Team level** has its own anchors (placeholder). Below TR 40 it sits below
 the level cap curve, so early notable fights are fair.
 From TR 40 up it equals the
-[v0 level cap curve](trainer-rating-party-progression.md#v0-level-cap-curve),
+[v0 level cap curve](trainer-rating-party-progression.md#level-cap-curve),
 so a trainer at TR 80 and a player capped at TR 80 (8 badges) mean the same
 level. The level cap itself is unchanged.
 
@@ -435,7 +424,7 @@ as a late reveal. Roster slot 1 is the **signature Pokémon**: an ace, present
 from TR 0, and always fought last. Offsets stay per slot, whatever the flag.
 
 **Battle order** sends filler slots first, in reverse list order, then aces,
-in reverse list order. Example (Brock's draft v1 roster, species at their
+in reverse list order. Example (Brock's roster, species at their
 authored final stage): Steelix (ace), Golem, Crobat, Kabutops, Omastar,
 Aerodactyl (ace).
 
@@ -450,9 +439,7 @@ Aerodactyl (ace).
 
 Members step down by level through the
 [downward rule](player-trainer-rating.md#evolution-stages) and never evolve
-forward, except a POKéMON the player traded into a filler slot, which takes
-the slot's species and evolves forward, never below its traded stage
-([traded slot](notable-haunts.md#the-trainers-team-after-a-trade)).
+forward.
 Moves are resolved from the [move pool](#move-pools) against the
 member's current species, so a stepped-down member needs no special case.
 Brock (a Steady, start TR 25, peak TR 100) shows it: his slot 1 Steelix
@@ -536,9 +523,7 @@ learn level, so they need a from level, and it alone decides their timing.
   [Gym Leader scaling](gym-leader-scaling.md#overrides-and-enablement) owns
   that precedence.
 - **Per-slot content.** Held items, abilities, natures, and IVs/EVs stay per
-  roster slot. A POKéMON the player traded into a filler slot draws from the
-  pool like any filler, but keeps its own ability, nature, and IVs
-  ([traded slot](notable-haunts.md#the-trainers-team-after-a-trade)).
+  roster slot.
 
 **Frustration rule.** When authoring a pool, draw on at most one
 frustration category per trainer, and keep the trainer's most iconic one. A
@@ -564,7 +549,7 @@ evasion never also lists Toxic or Toxic Spikes. The catalog script holds the
 move-to-category map and rejects a pool that breaks the rule. The rule covers
 pool entries; a member's natural level-up moves are not checked.
 
-Example (Brock's draft pool, resolved against the game's learnsets): Bind,
+Example (Brock's pool, resolved against the game's learnsets): Bind,
 Stealth Rock, Sandstorm (from Lv 20), Curse, Stone Edge, Earthquake, Rock
 Slide, Heavy Slam, Rock Blast, Cross Poison, Explosion. Bind is his one
 frustration category (trapping). At world progress 0 his slot 1 ace, Onix at
@@ -587,10 +572,7 @@ progress, scaler, archetype, roster, evolution-level table, move pool, and
 learnset content versions, and the resolved team
 before constructing the opponent: per member, the roster slot index and every
 resolved battle value the snapshot uses (species/form, level, moves, item,
-ability, nature, IVs/EVs, and battle order). Resolution reads the trainer's
-traded slot, if any, whose rules
-[Notable haunts](notable-haunts.md#the-trainers-team-after-a-trade) owns.
-Reconstruction within the battle reuses that snapshot, and the battle's AI
+ability, nature, IVs/EVs, and battle order). Reconstruction within the battle reuses that snapshot, and the battle's AI
 flags are resolved alongside it
 ([Trainer AI](trainer-ai.md#runtime-and-the-override-point)); teardown clears it, and world progress gained during the
 battle never changes it. A retry at the same world progress produces an
@@ -632,8 +614,7 @@ message boxes, or four at a spot:
 1. **Greeting**, by stage: the trainer's phone `HELLO` at Friend, their phone
    `CLOSE` at Close.
 2. **Where they are right now**, one shared line by where they are (below),
-   naming the place: the location name of the map's region-map section, as
-   [Courier `{PLACE}`](notable-world-simulation.md#interactions) does
+   naming the place: the location name of the map's region-map section
    ("CERULEAN CITY", "ROUTE 2"). At a spot, the
    [activity line](notable-spots.md#talk-flow) of what they are doing
    follows in its own box.
@@ -642,7 +623,7 @@ message boxes, or four at a spot:
 A call adds no friendship, changes nothing, and has no follow-ups or asks.
 
 **Phone voice bits.** Each contact has three phone lines beside their
-[voice bits](notable-haunts.md#dialogue): phone `HELLO`,
+[voice bits](notable-spots.md#talk-flow): phone `HELLO`,
 phone `CLOSE`, and phone `BYE`. They carry the same personality as the
 in-person lines but suit a call (no "good to see you"). They are catalog
 content (`phone` in the catalog), may use `{PLAYER}` and `{BUDDY}`, and each
@@ -654,12 +635,12 @@ lines). Tate & Liza have none. Placeholders for review.
 | Where | Applies when | Line (placeholder) |
 | --- | --- | --- |
 | League | They are in the accepted league event's [lineup](leagues.md#event-lineup), from acceptance until the event ends. Read live, for every trainer. | "I'm at the POKéMON LEAGUE, getting ready for you!" |
-| Partner | Their record is Away: partner ([Sevii Masters](sevii-masters.md#partner); not reachable until the partner ships). | "I'm right here with you, remember?" |
+| Partner | Their record is Away: partner ([Sevii Masters](../roadmap/specs/sevii-masters.md#partner); the partner is not built, so no record is in this state). | "I'm right here with you, remember?" |
 | Own Gym | A Gym Leader whose record is Home-locked, or Dwelling at home in their Gym; or a face-only Hoenn Gym Leader (below). | "I'm at my GYM in {PLACE} right now." |
 | League hall | A face-only Elite Four member (below). | "I'm at the POKéMON LEAGUE in {PLACE}." |
 | Travelling | Their record is Travelling: the map of their current node. | "I'm on the road right now, passing through {PLACE}." |
 | At a spot | Their record is Dwelling (not at home in their own Gym): the map of their current node, then the activity line. | "I'm around {PLACE} right now." |
-| Around | Their record is Pinned (the map of their node), or still Away: league after the event ended (their home base map, where they reappear at the next heartbeat). | "I'm around {PLACE} right now." |
+| Around | Their record is still Away: league after the event ended (their home base map, where they reappear at the next heartbeat). | "I'm around {PLACE} right now." |
 | Unknown | No place can be named. | "I'm out and about right now." |
 
 The call reads the [world record](notable-world-simulation.md#the-world-record)
@@ -678,8 +659,8 @@ City, and Agatha, Bruno, and Koga Indigo Plateau (League hall).
 not route contacts, and random calls choose only among those. They have no
 rematches, readiness, gifts, or Battle and FoundItem texts.
 
-**Partner.** Asking a contact to be the Masters partner is
-[later](sevii-masters.md#later); until then a call only talks.
+**Partner.** Asking a contact to be the Masters partner is not built; a call
+only talks.
 
 ## Validation
 
@@ -738,7 +719,7 @@ rematches, readiness, gifts, or Battle and FoundItem texts.
 - Friendship: scores start at 0 and never decrease, cap at 255, and the stage
   follows the thresholds (0, 10, 20, 60); a first win adds 10 once in every
   kind of battle (both opponents of a tag match), and repeat wins add nothing;
-  a quest adds 10; talks, losses, declines, and partnering add nothing; the number is handed over once, at the Friend crossing; scores
+  a story beat adds 10 once per beat; talks, losses, declines, and partnering add nothing; the number is handed over once, at the Friend crossing; scores
   survive reloads and prune with removed characters.
 - Determinism: trainer TR and resolution are pure functions of world progress
   and content, independent of party, badges or league wins beyond their effect
@@ -755,9 +736,9 @@ rules (placeholders tuned in the explorer):
 - **Leagues (informational).** League lineups depend on willingness and the
   invitations (fatigue from the most recent resolved event), so the catalog
   report shows league scores and lineups per league event ([Leagues](leagues.md#balance-report)) instead of asserting a strength
-  target; league balance comes later. At 160 the team-level and level-cap
+  target; league balance is tuned with playtesting. At 160 the team-level and level-cap
   scalers both reach their Lv 100 ceiling; challenge beyond that needs a
-  quality scaler (Later).
+  quality scaler, which is not built.
 - **Start TR means how established a trainer is** when the journey begins.
   Blue (who leaves Pallet with the player) starts at TR 0. Gym Leaders are
   established: placeholder starts sit in TR 18–40 (opening team level about
@@ -787,12 +768,11 @@ rules (placeholders tuned in the explorer):
   peak TR: every peak TR is at least 71.
 
 The [explorer](../../devtools/ui/README.md#trainer-balance-explorer) is
-placeholder evidence and predicts species, sizes, levels, moves, and the
+placeholder tooling and predicts species, sizes, levels, moves, and the
 resolved AI flags. Playtesting owns combat balance (moves, items, how the AI
-plays). The policy is enabled: Gym, rematch, story
-and league battles with a notable trainer resolve through it
-([PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)). Catalog
-content and playtest evidence are still placeholders under review.
+plays). Gym, rematch, story
+and league battles with a notable trainer resolve through the policy.
+Catalog content is placeholder and under review.
 
 ## Open questions
 
@@ -801,44 +781,12 @@ content and playtest evidence are still placeholders under review.
 - Battle content: author each trainer's move pool; items and abilities per
   roster slot.
 
-## Later
-
-- Calls from notable contacts: random calls, news, and invitations by
-  stage.
-- Asking a contact to be the Masters partner by phone
-  ([Sevii Masters](sevii-masters.md#partner)).
-- Notable trainer status for more characters, such as Red.
-- Difficulty signposting: in-world hints about who is too strong (Gym guides,
-  NPC gossip, a Trainer Card line), since TR is hidden.
-- Testable feel targets for playtesting (first Gym winnable with a lightly
-  trained team, first league at 8 badges near the level cap, late routes
-  harmless to a capped team).
-- A definition of the "next Gym's highest/lowest level" cap in an open world.
-- Archetypes rolled per save (seeded), and other per-save seeded variation of
-  trainers.
-- Per-trainer speed multipliers and custom growth curves.
-- Weighting TR sources differently for world progress.
-- Notable trainers also growing from their own battles.
-- Filler pools (weighted picks with seeded variation and gameplay-flag
-  modifiers) and authored trade offers that fill filler slots; aces stay
-  fixed ([roster influence](trainer-roster-influence.md)). Haunt
-  [trades](notable-haunts.md#trade) are the v0 slice.
-- Quality scalers beyond Lv 100 (items, IVs/EVs, movesets) with a higher
-  ceiling TR, so extra TR stays meaningful; AI skill tiers belong to
-  [Trainer AI](trainer-ai.md#later).
-- Offsets that shrink as TR rises.
-- Gym arenas: a fixed field condition for both sides in a Gym battle, from
-  the Gym as a place rather than the leader, like the leagues'
-  [halls](leagues.md#halls).
-
 ## References
 
 - [Player Trainer Rating](player-trainer-rating.md)
 - [Leagues](leagues.md)
 - [Sevii Masters](sevii-masters.md)
-- [Notable haunts](notable-haunts.md)
 - [Notable spots](notable-spots.md)
 - [Gym Leader scaling](gym-leader-scaling.md)
 - [Trainer AI](trainer-ai.md)
 - [Player progression](trainer-rating-party-progression.md)
-- [Trainer roster influence](trainer-roster-influence.md)

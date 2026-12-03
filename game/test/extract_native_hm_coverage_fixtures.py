@@ -25,7 +25,7 @@ import extract_wild_encounter_v2_fixtures as common  # noqa: E402
 
 GAME, REPO = common.GAME, common.REPO
 TARGET = TEST_DIR / "data/native_hm_coverage.h"
-REVISIONS = REPO / ".product/research/native-hm-windows/revisions"
+REVISIONS = GAME / "tools/wild_encounters/v2/hm_data"
 SCENARIO_FILES = (REVISIONS / "nearby-access/scenarios.json", REVISIONS / "wild-encounters-v2/scenarios_regions.json")
 SCENARIO_TRS = range(20, 161)  # the crossing guarantee starts at two badges
 REGIONAL_TRS = range(0, 161)

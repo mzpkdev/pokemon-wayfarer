@@ -1,6 +1,5 @@
 // Behavioral oracle transcribed from the standalone FireRed/LeafGreen map
-// scripts under game/data/maps/*_Frlg; see
-// .product/research/frlg-pallet-opening-inventory.md. The harness normalizes
+// scripts under game/data/maps/*_Frlg. The harness normalizes
 // every FRLG line/page/scroll control to a newline while retaining every word.
 
 const pages = (...value: string[]): string => value.join("\n")

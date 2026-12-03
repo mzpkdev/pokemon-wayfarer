@@ -4,9 +4,9 @@ PRD: [FRLG Kanto story on HNS maps](../prds/frlg-kanto-story-on-hns-maps.md)
 
 Dependencies: [FRLG Kanto independent story beats](../prds/frlg-kanto-independent-story-beats.md), [HM field use](hm-field-use.md), [Wayfarer runtime foundation](wayfarer-runtime-foundation.md)
 
-Implemented: Yes ([PR #125](https://github.com/mzpkdev/pokemon-wayfarer/pull/125))
+Implemented: Yes
 
-Implementation: [PR #125](https://github.com/mzpkdev/pokemon-wayfarer/pull/125). This local adventure is independent of the other Kanto adventures and of Celadon Hideout.
+This local adventure is independent of the other Kanto adventures and of Celadon Hideout.
 
 ## Scope and integration
 
@@ -15,16 +15,16 @@ The two local objectives are parallel: obtain Surf from a Devon attendant and
 find Gold Teeth for the visiting Baoba, who gives Strength. Both are available
 through the ordinary Fuchsia Safari admission and are reachable without Surf,
 Strength, Koga, a badge, or another story adventure. Existing local admission
-is deliberately retained; it is not an unrelated story prerequisite.
+stays; it is not an unrelated story prerequisite.
 
-Devon continues to operate Fuchsia Safari. Baoba, the former Warden and the
-existing Johto Safari research host, is visiting his former Fuchsia home. He
+Devon continues to operate Fuchsia Safari. Baoba, the Johto Safari research host and
+former Warden, is visiting his former Fuchsia home. He
 lost his Gold Teeth while inspecting the Safari; when the player finally returns
 them, he keeps the Teeth while giving the Strength reward. Dialogue must state
 this arrangement, rather than claim that Fuchsia Safari is closed or that Baoba
 is unavailable overseas.
 
-This milestone changes only Wayfarer-selected events and Wayfarer dialogue
+The adventure changes only Wayfarer-selected events and Wayfarer dialogue
 variants in these existing HNS locations:
 
 | Location | Wayfarer addition or adaptation |
@@ -121,7 +121,7 @@ player presents actual Teeth. Otherwise he checks the TM/HM pocket, grants
 Strength, and confirms success. Only after either successful new grant or this
 at-giver pre-owned-HM reconciliation does the script remove
 `ITEM_GOLD_TEETH`, set `0x959`, and use the completed dialogue. It also sets
-`0x957`, so a previously unclaimed Beach object cannot recreate the returned
+`0x957`, so an unclaimed Beach object cannot recreate the returned
 Teeth.
 
 If the TM/HM pocket is full, Baoba keeps neither the Teeth nor completion state:
@@ -175,7 +175,5 @@ pre-owned Strength. Assert every failed handoff is retryable without an
 unearned receipt or lost Teeth, while every reconciled pre-owned result requires
 its actual local interaction. Save/reload between pickup, handoff, and retry.
 
-Run focused native/map-generator and static tests plus admission-script parity,
-the relevant Wayfarer runtime tests, and Kanto adventure regressions after
-shared generator/runtime changes. Build only in the coordinated map-version
-sequence. Report actual test results, release size, and any gaps from this task.
+Focused native/map-generator and static tests, admission-script parity,
+the Wayfarer runtime tests, and Kanto adventure regressions cover the rest.

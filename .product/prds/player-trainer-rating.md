@@ -1,12 +1,6 @@
 # Player Trainer Rating
 
-Implemented: Yes (Wayfarer, [PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)).
-The badge scale, uncapped saved TR that never decreases, and every consumer
-listed below, including notable-trainer world progress and league
-invitations, are live. The old formula survives only in builds with
-`WAYFARER_V0_TRAINERS` off.
-Design status: v0 accepted. How TR is earned and how the world answers it are
-approved; the exact numbers are placeholders tuned by playtesting.
+Implemented: Yes
 
 ## Intent
 
@@ -35,17 +29,14 @@ League wins give you nothing. A league is a test of what you have built, not a
 source of power: winning one proves you are ready, and your next step still
 comes from badges.
 
-The pre-v0 formula, where each first league win also raised TR and the total
-stopped at a fixed ceiling, is no longer what Wayfarer runs.
-
 ### No ceiling
 
-In v0, TR has no upper limit. All 24 badges take you to the top of today's
-content, but stronger future content can go higher.
+In v0, TR has no upper limit. All 24 badges take you to the top of the
+current content, but stronger future content can go higher.
 
 Everything TR drives has its own ceiling instead. Your level cap, for example,
 rises with every badge until it reaches level 100 with all 24 badges and then
-stays there. Future content can add new things that keep growing past today's
+stays there. Future content can add new things that keep growing past the current
 range, so extra TR still means something.
 
 ### How the world answers
@@ -71,12 +62,12 @@ range, so extra TR still means something.
   cap. The cap is soft: Pokémon past it earn less experience and may disobey.
   The Level Cap challenge option uses this same cap, so it follows TR rather
   than Johto or Kanto badge flags, and a Hoenn start gets it too
-  ([wild encounter and party progression](trainer-rating-wild-encounter-scaling.md)).
+  ([party progression](trainer-rating-party-progression.md)).
 - **Wild encounters**
   ([Wild encounters v2](wild-encounters-v2.md)).
 - **Regular trainers and Gym members**
   ([regular trainer and Gym member scaling](trainer-party-scaling.md)).
-- **Poké Mart stock**, unlocking at the same badge counts as today
+- **Poké Mart stock**, unlocking at set badge counts
   ([Poké Marts](global-tr-pokemarts.md)).
 - **World progress.** Notable trainers read your TR as world progress and
   grow with it, each in their own way and up to their own best
@@ -239,14 +230,14 @@ changes yours.
   is the final against your partner.
 - **Tag battle:** two against two, each trainer bringing three Pokémon: you
   and your partner against a pair from the lineup in each Sevii Masters
-  hall ([tag matches](../specs/sevii-masters.md#tag-matches)).
+  hall ([tag matches](../roadmap/specs/sevii-masters.md#tag-matches)).
 - **Friendship score:** a saved number from 0 to 255 that each notable
   trainer has for the player. It only goes up, through a few bounded events:
   a first win over them, a finished haunt quest
   ([friendship](../specs/notable-trainers.md#friendship)).
 - **Fame:** whether a stranger has heard of you: your TR is 80 or more, or
   within 10 of theirs, or you hold a league title or are a Master
-  ([notable haunts](../specs/notable-haunts.md#talk-flow)).
+  ([notable haunts](../roadmap/specs/notable-haunts.md#talk-flow)).
 - **Friendship stage:** Stranger, Met, Friend, or Close, read from the
   friendship score against fixed thresholds. Other systems read only the
   stage.
@@ -256,11 +247,11 @@ changes yours.
 - **Partner:** the contact you last asked to join you at the Sevii Masters,
   or Lorelei if you have never asked anyone. They fight beside you in the
   tag battles, never in the lineup, and face you in the final
-  ([partner](../specs/sevii-masters.md#partner)).
+  ([partner](../roadmap/specs/sevii-masters.md#partner)).
 - **Haunt:** an authored overworld place, with a quest, where you can meet
   a notable trainer between their Gym and league battles. No haunt belongs
   to one trainer: each is filled by whoever fits it best at the time
-  ([haunts](../specs/notable-haunts.md#haunts)).
+  ([haunts](../roadmap/specs/notable-haunts.md#haunts)).
 - **Spot:** an everyday place, such as a Pokémon Center counter, a Mart
   shelf, or a patch of tall grass, found automatically from map data, where
   a notable trainer spends most of their time once routines and travel
@@ -292,15 +283,15 @@ changes yours.
   ([life events](../specs/notable-world-simulation.md#life-events)).
 - **Buddy:** a notable trainer's companion Pokémon, one slot of their
   roster, named at its current stage, so Brock's buddy is Onix early and
-  Steelix later ([trainer values](../specs/notable-haunts.md#trainer-values)).
+  Steelix later ([trainer values](../roadmap/specs/notable-haunts.md#trainer-values)).
 - **Reward pool:** a notable trainer's short, ordered list of gifts for
   quests at haunts: items, and lessons that teach one of the moves they
   like. Each opens once the trainer's TR is high enough, and each quest
   pays the next one
-  ([rewards and claims](../specs/notable-haunts.md#rewards-and-claims)).
+  ([rewards and claims](../roadmap/specs/notable-haunts.md#rewards-and-claims)).
 - **Momentum:** whether a notable trainer is rising (getting stronger fast
   right now) or settled; rising trainers go training at haunts, settled ones
-  relax or sightsee ([momentum](../specs/notable-haunts.md#momentum)).
+  relax or sightsee ([momentum](../roadmap/specs/notable-haunts.md#momentum)).
 - **Hall:** a league room where one match is fought, named after an Elite
   Four member whose theme the room carries (such as Lorelei's Hall) without
   meaning they fight there. Match 1 is in the first hall, match 2 in the
@@ -319,8 +310,7 @@ changes yours.
   one-time effects; later wins are repeat wins (prize money and the title,
   plus a Gallery win at the Masters).
 - **Challenge options:** the opt-in challenge menu.
-- **Today / v0 / Later:** what the game does now, the accepted design, and
-  ideas deferred for now.
+- **Later:** ideas deferred for now.
 - **Placeholder:** a value waiting to be authored or tuned.
 
 ## Boundaries
@@ -335,11 +325,7 @@ changes yours.
 
 ## Later
 
-- More ways to earn TR: renown, and exploration or catching paths.
-- Scalers whose ceilings lie beyond today's range, arriving with the content
-  that pushes TR higher.
-- Further tuning of the treadmill (the world scaling alongside the player's
-  growth) and the widening world gap, as late routes fall behind.
+Not built yet: see [roadmap](../roadmap/prds/player-trainer-rating.md).
 
 ## References
 
@@ -347,6 +333,6 @@ changes yours.
 - [Notable trainers](notable-trainers.md)
 - [Leagues](leagues.md)
 - [Trainer AI](trainer-ai.md)
-- [Wild encounter and party progression](trainer-rating-wild-encounter-scaling.md)
+- [Party progression](trainer-rating-party-progression.md)
 - [Regular trainer and Gym member scaling](trainer-party-scaling.md)
 - [Poké Marts](global-tr-pokemarts.md)

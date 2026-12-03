@@ -1,54 +1,28 @@
 # Standard Rod fishing progression
 
-For Wayfarer, [Wild encounters v2](../prds/wild-encounters-v2.md) replaces this document's level
-and eligibility rules. Every rod rolls the place's level
-as [wild level scaling](wild-level-scaling.md#encounter-level) defines;
-TR eligibility, level projection, predecessor resolution and the encounter
-replacements below go, and the v2 encounter tables hold each map's fishing
-entries. The quality profiles, bite chances, rod progression and givers stay
-in force.
-
-For Wayfarer, the approved [Native HM catch windows](native-hm-catch-windows.md)
-revision replaces named-carrier accessibility assertions with eligible catches
-that actually know the required utility at each TR and time. Its selected
-[nearby-access proposal](../research/native-hm-windows/revisions/nearby-access/proposal.json)
-requires an 8% chance at one reachable land source or successful Old Rod fishing
-source, without summing across places. A qualifying fishing source therefore
-provides at least 2% per unmodified cast. The v2 revision re-checks this
-against the v2 tables, and a production test replays its scenarios
-(`game/test/native_hm_catch_coverage.c`); full route acceptance remains
-pending.
-
-Only the proposal's enumerated encounter replacements override the no-table-edit
-boundaries below for Wayfarer. Apply each fishing replacement consistently to
-all matching time profiles and derived rod views, with fail-closed validation
-as defined in the catch-window spec. Global weights, bite rates, rod progression
-and selection rules remain unchanged.
-
 PRD: [Standard Rod fishing progression](../prds/standard-rod-fishing.md)
+
 Implemented: Yes
 
-The six-contributor progression, dedicated Hoenn flags, and post-Super-Rod
-handling are implemented. Validation passed 23 Standard Rod mechanics tests,
-including all 120 distinct giver orders, and six Wayfarer emulator journeys.
-The journeys cover Hoenn awards and repeat visits, mixed-region upgrades,
-Dewford's capped tutorial, and Kanto-to-Hoenn travel followed by save/reload.
-The Wayfarer release ROM builds and passes its size check. The separate native
-HM catch-window full route acceptance noted above remains pending.
+Every rod rolls the place's level as
+[wild level scaling](wild-level-scaling.md#encounter-level) defines, and the
+v2 encounter tables hold each map's fishing entries. Traversal accessibility
+follows the [Native HM catch windows](../prds/native-hm-catch-windows.md): a
+reachable land source or successful Old Rod fishing source must offer at least
+8% per successful encounter, without summing across places, so a fishing source
+provides at least 2% per unmodified cast. A production test replays these
+scenarios (`game/test/native_hm_catch_coverage.c`).
 
 ## Scope
 
 This specification defines the three global Standard Rod weight profiles, the
-runtime selection order, order-independent upgrades from six existing rod
-givers across Johto, Kanto, and Hoenn, and validation for the HNS/Wayfarer build. It
-also defines the changes required in ordinary fishing population readers and
-development tools.
+runtime selection order, order-independent upgrades from six rod givers across
+Johto, Kanto, and Hoenn, and validation for the HNS/Wayfarer build. It also
+defines ordinary fishing population readers and development tools.
 
-It does not change authored fishing entries or levels, giver locations and
-access gates, the fishing animation or reeling minigame, the special Route 119
-Feebas encounter, or pre-feature save compatibility.
-The separate Wayfarer catch-window proposal owns its enumerated species/level
-replacements; no other map-specific population changes are included.
+It does not cover the fishing entries or levels themselves (the v2 encounter
+tables own them), giver locations and access gates, the fishing animation or
+reeling minigame, the special Route 119 Feebas encounter, or save conversion.
 
 ## Behavior
 
@@ -67,18 +41,17 @@ The exact weights are:
 | Good Rod | 25 | 18 | 12 | 10 | 9 | 7 | 6 | 5 | 4 | 4 | 100 |
 | Super Rod | 12 | 10 | 11 | 10 | 10 | 10 | 10 | 9 | 9 | 9 | 100 |
 
-Add `game/src/data/standard_rod_fishing.json` as the single authored source for
+`game/src/data/standard_rod_fishing.json` is the single authored source for
 these profiles. Its top-level shape includes:
 
 - `schemaVersion`, which must equal 1.
 - `qualityWeights`, with exactly the keys `OLD_ROD`, `GOOD_ROD`, and
   `SUPER_ROD` and the corresponding vectors above.
 
-Keep the existing `fishing_mons.groups` object in `wild_encounters.json` as
-rarity-band metadata. Its single legacy `encounter_rates` vector no longer
-drives fishing selection or display. The encounter generator must validate
-that each quality vector has exactly ten positive integer values that fit in
-`u8` and totals 100.
+The `fishing_mons.groups` object in `wild_encounters.json` is rarity-band
+metadata only; its `encounter_rates` vector drives neither fishing selection
+nor display. The encounter generator validates that each quality vector has
+exactly ten positive integer values that fit in `u8` and totals 100.
 
 The generator emits the validated profiles for the ROM and uses the same parsed
 values for its balance report and Cartographer projection. The profiles must
@@ -97,8 +70,8 @@ order:
 
 1. Resolve the active map, time-of-day fishing table, and the current rod's
    ten-entry profile.
-2. Calculate Trainer Rating (TR) eligibility for every entry. An entry with
-   `SPECIES_NONE` is ineligible in both normal and randomized modes.
+2. Mark entries eligible. An entry with `SPECIES_NONE` is ineligible in both
+   normal and randomized modes.
 3. Sum the current quality's weights for eligible entries only. If the total is
    zero, report that the current spot has no fishing encounter and do not enter
    the hooked sequence.
@@ -108,16 +81,15 @@ order:
    the selected position across the ordered sequence of eligible entries, not
    across fixed raw indices. An ineligible entry can never be restored by the
    mirror.
-6. Roll the selected entry's authored level, apply TR level
-   projection and predecessor resolution, and create the encounter through the
-   existing ordinary fishing path.
+6. Resolve the encounter's level and stage through the place's level and the
+   slot's stage rules, and create it through the ordinary fishing path.
 
 Removing ineligible entries therefore renormalizes the remaining profile
-weights. A selected empty or locked entry never consumes a successful bite.
+weights. A selected empty entry never consumes a successful bite.
 
-Randomized mode continues to bypass predecessor and species-floor filtering,
-apart from always excluding `SPECIES_NONE`. It receives the selected authored
-species and the raw entry index from 0 through 9. The index is never converted
+Randomized mode bypasses predecessor and species-floor filtering, apart from
+always excluding `SPECIES_NONE`. It receives the selected species and the raw
+entry index from 0 through 9. The index is never converted
 to a rod-relative value.
 
 The existing Route 119 Feebas check remains before normal profile selection.
@@ -159,8 +131,8 @@ flag checks and helper arguments use these dedicated flags: the HNS
 `FLAG_RECEIVED_OLD_ROD`, `FLAG_RECEIVED_GOOD_ROD`, and `FLAG_RECEIVED_SUPER_ROD`
 aliases resolve to zero and cannot record contributions. Do not use rod
 possession or `FLAG_GOT_SUPER_ROD` as contribution state. The S.S. Aqua
-transition currently clears `FLAG_GOT_SUPER_ROD`; no regional transition may
-clear any of the six dedicated contribution flags.
+transition clears `FLAG_GOT_SUPER_ROD`; no regional transition clears any of
+the six dedicated contribution flags.
 
 Each flag records a successful award by that NPC, not an interaction. A giver
 whose flag is set uses repeat dialogue or its existing follow-up. For an unset
@@ -260,35 +232,29 @@ population. They may resolve that population through one rod quality rather
 than repeating identical roster checks for all three qualities. They do not
 show exact probabilities.
 
-Cartographer keeps separate Old, Good, and Super views because their odds
-differ. Each view contains all ten entries, applies its quality's generated
+Cartographer keeps separate Old, Good, and Super views because their odds differ. Each view contains all ten entries, applies its quality's generated
 weights, shows eligibility and renormalized probability, and labels the former
 groups as rarity bands rather than exclusive rod partitions.
 
-Bump the generated Cartographer projection to schema version 2. (The v2
-projection, `game/tools/wild_encounters/v2/cartographer_projection.py`, is at
-version 3 and carries the fishing weights per quality in its top-level
-`weights`.) Every fishing
-profile row includes a `weights` array copied from its quality profile and has
-`runtimeSlotCount` equal to 10. Non-fishing profile rows keep their existing
-shape. The catalog validates the ten weights and the slot count, then the UI
-calculates eligible totals and displayed probabilities from that profile row.
-It no longer derives fishing slots or odds from `fishing_mons.groups` or the
+The generated Cartographer projection
+(`game/tools/wild_encounters/v2/cartographer_projection.py`, schema version 3)
+carries the fishing weights per quality in its top-level `weights`. Every
+fishing profile row includes a `weights` array copied from its quality profile
+and has `runtimeSlotCount` equal to 10. Non-fishing profile rows keep their
+existing shape. The catalog validates the ten weights and the slot count, then
+the UI calculates eligible totals and displayed probabilities from that profile
+row. It does not derive fishing slots or odds from `fishing_mons.groups` or the
 legacy shared `encounter_rates` vector.
 
-Traversal accessibility uses the reviewed nearby-source, actual-known-move
-validation in the Native HM catch-window specification. Its selected scenario
-report includes Surf and the Den's required Whirlpool acquisition. This
-contract defines no permanent named-carrier records for other builds.
+Traversal accessibility uses the nearby-source, actual-known-move validation
+in the Native HM catch-window specification, including Surf and the Den's
+required Whirlpool acquisition.
 
-The wild encounter generator's deterministic balance report
-covers every Wayfarer map profile and time-of-day variant at every
-integer TR from 0 through 80 (the old scale; v0: 0 through
-160, 0 to 24 badges, on the [v0 TR scale](player-trainer-rating.md#formula-v0)).
-Wild encounters v2 replaced this report for Wayfarer: the generator no longer
-writes it, and `make wild-encounters-v2-check`, `make wild-encounters-v2-hm-audit`
-and the Cartographer projection (`game/tools/wild_encounters/v2/`) cover
-the same ground. For every quality it reported:
+`make wild-encounters-v2-check`, `make wild-encounters-v2-hm-audit` and the
+Cartographer projection (`game/tools/wild_encounters/v2/`) cover every Wayfarer
+map profile and time-of-day variant at every integer TR from 0 through 160
+(0 to 24 badges, the [TR scale](../prds/player-trainer-rating.md#how-you-earn-it)).
+For every quality they report:
 
 - Raw entry weights and eligible entries.
 - Renormalized entry and aggregate species probabilities.
@@ -296,19 +262,14 @@ the same ground. For every quality it reported:
   mirror rule.
 - Probability per successful encounter and per unmodified cast using the 25,
   50, and 75 percent base bite rates.
-- Expected unmodified casts for qualifying fishing catches in the selected
-  catch-window scenarios.
+- Expected unmodified casts for qualifying fishing catches in the catch-window
+  scenarios.
 
-The traversal results need data re-verification against the
-[v0 wild level curve](trainer-rating-wild-encounter-scaling.md#v0-wild-level-curve)
-before they are claimed on the v0 scale.
-
-Wayfarer uses the selected catch-window scenarios to validate traversal
-accessibility. Generation fails if profile shape or totals drift, an eligible
-entry has zero weight, any Old Rod entry falls below the PRD's minimum, or a
-required scenario lacks a qualifying reachable source under the catch-window
-contract. A qualifying fishing source must provide at least 8 percent per
-successful Old Rod encounter and 2 percent per unmodified cast.
+Generation fails if profile shape or totals drift, an eligible entry has zero
+weight, any Old Rod entry falls below the PRD's minimum, or a required scenario
+lacks a qualifying reachable source under the catch-window contract. A
+qualifying fishing source provides at least 8 percent per successful Old Rod
+encounter and 2 percent per unmodified cast.
 
 ### Validation
 
@@ -316,7 +277,7 @@ Automated validation must cover:
 
 - Exact profile values, totals, ten-entry views, and every weighted-roll
   boundary for all three qualities.
-- Empty-entry exclusion, TR filtering, renormalization, and Lure
+- Empty-entry exclusion, renormalization, and Lure
   mirroring for both full and filtered profiles.
 - Raw slot handoff to the randomizer, zero-data spots, rod-independent Feebas,
   and the unchanged bite probabilities and modifier cap.
@@ -348,8 +309,7 @@ fishing table, and Route 119 Feebas.
 
 ## References
 
-- [Trainer Rating wild encounter scaling specification](trainer-rating-wild-encounter-scaling.md)
-- [Authored under-level wild encounters](../research/authored-under-level-wild-encounters.md)
+- [Wild level scaling](wild-level-scaling.md)
 - [Wild encounter data](../../game/src/data/wild_encounters.json)
 - [Wild encounter runtime](../../game/src/wild_encounter.c)
 - [Fishing runtime](../../game/src/fishing.c)

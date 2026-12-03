@@ -1,9 +1,9 @@
 # Alola encounter tables
 
 PRD: [Wild encounters v2](../prds/wild-encounters-v2.md)
-Implemented: Yes (Wayfarer)
+Implemented: Yes
 
-Design status: v0 approved. These tables follow the
+These tables follow the
 [Alola encounter rules](alola-encounters.md). They are the source of truth for
 Alola's wild-encounter data: every slot below maps one to one to a slot in the
 game's encounter tables. Playtesting may change the picks.
