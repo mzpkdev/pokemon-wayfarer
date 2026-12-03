@@ -641,7 +641,12 @@
     {
       "path": "game/data/event_scripts.s",
       "after": "#include \"constants/league_circuit.h\"\n",
-      "insertion": "#include \"constants/notable_trainers.h\"\n"
+      "insertion": "#include \"constants/notable_trainers.h\"\n#include \"constants/starter_gifts.h\"\n"
+    },
+    {
+      "path": "game/data/event_scripts.s",
+      "after": "\t.include \"data/scripts/prof_birch.inc\"\n",
+      "insertion": "#if IS_WAYFARER\n\t.include \"data/scripts/starter_gifts.inc\"\n#endif\n"
     },
     {
       "path": "game/data/event_scripts.s",

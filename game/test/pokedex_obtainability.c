@@ -4,7 +4,7 @@
 #include "constants/pokedex.h"
 
 // Spec: .product/specs/home-pokedex-lists.md, "Obtainability". The Pokédex completion checks (the
-// home-list diploma and Birch's Johto starter, the National Shiny Charm) skip a species that is
+// home-list diploma, the National Shiny Charm) skip a species that is
 // dexNotRequired, or mythical without dexForceRequired; every other entry must be obtainable.
 // tools/wayfarer_pokedex/obtainability.py decides what a Wayfarer player can obtain and records the
 // entries it cannot place in obtainability.json; `--write` refreshes the table below from that record,

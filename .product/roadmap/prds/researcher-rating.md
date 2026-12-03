@@ -517,7 +517,7 @@ pick a party Pokémon, then checks its line and where it was met.
 ## References
 
 - [Player Trainer Rating](player-trainer-rating.md)
-- [Regional starter gifts](regional-starter-gifts.md)
+- [Regional starter gifts](../../prds/regional-starter-gifts.md)
 - [FRLG Cinnabar, Seafoam Islands, and coastal routes port](../../prds/frlg-cinnabar-seafoam-port.md)
 - [S.S. ferries](ss-ferries.md)
 - [Safari Zones](../../specs/safari-zones.md)

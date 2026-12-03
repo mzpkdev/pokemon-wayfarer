@@ -146,9 +146,7 @@ Every count and completion helper reads one of these sets:
 - Consumers whose meaning follows from the table: the Lilycove game designers
   (`game/data/maps/LilycoveCity_CoveLilyMotel_2F/scripts.inc`; the
   diploma and Oval Charm need the home list, the Shiny Charm needs every
-  enabled species), the diploma text (`game/src/diploma.c`), Birch's Johto
-  starter (`game/data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`,
-  the Hoenn home list complete), the Trainer Card star
+  enabled species), the diploma text (`game/src/diploma.c`), the Trainer Card star
   (`game/src/trainer_card.c`), and the ferry passenger who asks for a
   Pokémon from the player's home region (see
   [The two home lists](#the-two-home-lists)).
@@ -194,7 +192,7 @@ test ROM.
 | Pallet lab, `OakWelcomeKanto` branch (`game/data/maps/PalletTown_Lab_hns/scripts.inc`) | For `ORIGIN_LITTLEROOT`: the welcome ends with the upgrade and a short line of Oak's, before the eight-badge jump, unless already held or the player has no Pokédex. Oak in the Johto Champion's room is not a lab talk and does not upgrade. |
 | Pallet lab, `OakDex` at eight Kanto badges | Upgrade only, guarded by `FLAG_SYS_NATIONAL_DEX`, with no extension grant. Reached by New Bark and Littleroot origins; a Pallet origin's lab talk is the opening script, which never comes here. |
 | Olivine port Oak (`game/data/maps/OlivineCity_PortInside_hns/scripts.inc`) | The upgrade, with a short acknowledgement in place of the upgrade lines when it is already held; the exit is unchanged. This is the stay-at-home upgrade for a Pallet origin. |
-| Birch's lab after the Hoenn Hall of Fame (`game/data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`, armed by `game/data/scripts/hall_of_fame.inc`) | The upgrade scene, then the Johto-starter chain through `VAR_DEX_UPGRADE_JOHTO_STARTER_STATE`. The scene also arms Scott's Battle Frontier call. When the upgrade is already held, `goto_if_set FLAG_SYS_NATIONAL_DEX` skips the upgrade block (lines, Birch's walk to the machine, flag and special) for a short acknowledgement that leads into "But listen."; Birch's walk is skipped whole, so he stays in place. Littleroot's "I have something to show you" line (`game/data/maps/LittlerootTown/scripts.inc`) has a guarded variant that fits. |
+| Birch's lab after the Hoenn Hall of Fame (`game/data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`, armed by `game/data/scripts/hall_of_fame.inc`) | The upgrade scene, through states 1 to 3 of `VAR_DEX_UPGRADE_JOHTO_STARTER_STATE`; completing the Hoenn list earns no Johto starter. The scene also arms Scott's Battle Frontier call. When the upgrade is already held, `goto_if_set FLAG_SYS_NATIONAL_DEX` skips the upgrade block (lines, Birch's walk to the machine, flag and special) for a short acknowledgement that leads into "But listen."; Birch's walk is skipped whole, so he stays in place. Littleroot's "I have something to show you" line (`game/data/maps/LittlerootTown/scripts.inc`) has a guarded variant that fits. |
 | Mr. Pokémon's house, randomizer path (`game/data/maps/Route30_MrPokemonsHouse_hns/scripts.inc`) | Upgrade, guarded by `FLAG_SYS_NATIONAL_DEX` like the others. |
 
 - A home professor never upgrades a traveller: Birch's first-meeting upgrade
@@ -267,8 +265,7 @@ journeys cover:
   to Birch in his lab, and sees it in National mode after his thanks; a Littleroot origin
   talks to Elm first and Oak second, and only Elm upgrades; a Littleroot origin
   who never leaves Hoenn gets the upgrade after the Hall of Fame, and one who
-  already holds it hears the acknowledgement, still arms Scott's call, and
-  still reaches the Johto-starter chain; a New Bark origin at eight Kanto
+  already holds it hears the acknowledgement, still arms Scott's call; a New Bark origin at eight Kanto
   badges gets Oak's upgrade with no grant; a Pallet origin gets it at the
   Olivine port; each professor's second visit does not upgrade again.
 - **Saves:** a save keeps its origin's home list and its progress, and its mask

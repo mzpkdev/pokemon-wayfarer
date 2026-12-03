@@ -90,8 +90,9 @@ Egg, Silver steals from the lab, and his scenes follow the rules under
 [Silver](#silver).
 
 Visitors, who start in Kanto or Hoenn, receive none of that. They get no
-Elm errand, no Johto starter choice or starter gift, no Mystery Egg or Togepi
-Egg, and no Silver scenes. Mr. Pokémon is an ordinary resident to them, and
+Elm errand, no Johto starter choice, no Mystery Egg or Togepi Egg, and no
+Silver scenes. Elm's one gift to them is a Johto starter, offered once they show
+him a Pokémon hatched from an Egg ([Regional starter gifts](regional-starter-gifts.md)). Mr. Pokémon is an ordinary resident to them, and
 Elm is a professor they have not met. Every other Johto adventure, Gym,
 reward, and the legendary ceremony stays available.
 
@@ -403,7 +404,7 @@ encounter activation must not bypass its new prerequisites.
   complete it.
 - [Regional start choice](wayfarer-regional-start-choice.md) and
   [its specification](../specs/wayfarer-regional-start-choice.md): visitors
-  lose Elm's errand, the Johto starter choice, and its gift.
+  lose Elm's errand and the Johto starter choice; Elm's hatched-Pokémon starter gift is theirs.
 - [Kanto story on HNS maps](frlg-kanto-story-on-hns-maps.md): Silver's
   forward progression follows Blue's rule. Silver's Mt. Moon battle stays
   optional on the traversal lane.

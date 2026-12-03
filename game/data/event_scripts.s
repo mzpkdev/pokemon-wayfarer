@@ -7,6 +7,7 @@
 #include "constants/global.h"
 #include "constants/league_circuit.h"
 #include "constants/notable_trainers.h"
+#include "constants/starter_gifts.h"
 #include "constants/wayfarer_origin.h"
 #include "constants/wayfarer_ferry.h"
 #include "constants/apprentice.h"
@@ -1439,6 +1440,9 @@ Common_EventScript_EndPublicFerrySailingPresentation::
 	return
 
 	.include "data/scripts/prof_birch.inc"
+#if IS_WAYFARER
+	.include "data/scripts/starter_gifts.inc"
+#endif
 
 @ Below could be split as ferry.inc aside from the Rusturf tunnel script
 Common_EventScript_FerryDepart::

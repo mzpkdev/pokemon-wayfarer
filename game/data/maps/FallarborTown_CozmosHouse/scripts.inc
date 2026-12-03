@@ -26,6 +26,11 @@ FallarborTown_CozmosHouse_EventScript_PlayerHasMeteorite::
 	call Common_EventScript_PlayerHandedOverTheItem
 	setflag FLAG_RECEIVED_TM_RETURN
 	msgbox FallarborTown_CozmosHouse_Text_ReallyGoingToHelpMyResearch, MSGBOX_DEFAULT
+#if IS_WAYFARER
+	@ Regional starter gifts: returning the METEORITE earns COZMO's Unova starter, offered after TM RETURN.
+	setvar VAR_0x8004, STARTER_GIFT_COZMO
+	call StarterGift_EventScript_TryOffer
+#endif
 	release
 	end
 
@@ -66,9 +71,22 @@ FallarborTown_CozmosHouse_EventScript_DeclineGiveMeteorite::
 	end
 
 FallarborTown_CozmosHouse_EventScript_GaveMeteorite::
+#if IS_WAYFARER
+	@ Until the Unova starter is taken, its offer replaces this line.
+	setvar VAR_0x8004, STARTER_GIFT_COZMO
+	specialvar VAR_RESULT, StarterGift_GetStatus
+	goto_if_eq VAR_RESULT, STARTER_GIFT_STATUS_OFFERED, FallarborTown_CozmosHouse_EventScript_OfferUnovaStarter
+#endif
 	msgbox FallarborTown_CozmosHouse_Text_ReallyGoingToHelpMyResearch, MSGBOX_DEFAULT
 	release
 	end
+
+#if IS_WAYFARER
+FallarborTown_CozmosHouse_EventScript_OfferUnovaStarter::
+	call StarterGift_EventScript_Offer
+	release
+	end
+#endif
 
 FallarborTown_CozmosHouse_EventScript_CozmosWife::
 	lock

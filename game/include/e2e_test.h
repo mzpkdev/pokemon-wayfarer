@@ -233,12 +233,15 @@ struct E2ETestFlagPatch
     u8 reserved;
 };
 
+// E2ETestMonFixture.isEgg: an Egg, or a Pokémon that hatched from one (met level 0).
+#define E2E_TEST_FIXTURE_HATCHED 2
+
 struct E2ETestMonFixture
 {
     u16 species;
     u16 moves[MAX_MON_MOVES];
     u8 level;
-    u8 isEgg;
+    u8 isEgg; // FALSE, TRUE, or E2E_TEST_FIXTURE_HATCHED
 };
 
 struct E2ETestPartyMonFixture

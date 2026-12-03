@@ -6,6 +6,8 @@ export type MonFixture = {
   moves?: Move[]
   level?: number
   egg?: boolean
+  // Hatched from an Egg: met at level 0.
+  hatched?: boolean
 }
 
 export type PartyMonFixture = MonFixture & {
@@ -24,6 +26,7 @@ export const toWireMon = (mon: MonFixture): MonFixtureWire => ({
   moves: Array.from({ length: maxMoves }, (_, index) => moves[mon.moves?.[index] ?? "none"]),
   level: mon.level ?? 20,
   egg: mon.egg ?? false,
+  ...(mon.hatched ? { hatched: true } : {}),
 })
 
 export const toWirePartyMon = (mon: PartyMonFixture): PartyMonFixtureWire => ({

@@ -123,6 +123,8 @@ PalletTown_Lab_EventScript_Oak::
 #if IS_WAYFARER
 	@ A HOENN TRAINER who had no POKéDEX at the welcome gets the NATIONAL Mode at a later talk
 	call_if_ne VAR_PALLETTOWN_LABSTATE, 0, PalletTown_Lab_EventScript_TryUpgradeVisitorPokedex
+	@ Regional starter gifts: once OAK has welcomed a visitor, a win over BLUE earns his Kanto starter.
+	call_if_ne VAR_PALLETTOWN_LABSTATE, 0, PalletTown_Lab_EventScript_TryOfferKantoStarter
 #endif
 	goto_if_eq VAR_PALLETTOWN_LABSTATE, 1, PalletTown_Lab_EventScript_OakBadgeCheck
 	goto_if_eq VAR_PALLETTOWN_LABSTATE, 2, PalletTown_Lab_EventScript_OakDex
@@ -131,6 +133,7 @@ PalletTown_Lab_EventScript_Oak::
 	setvar VAR_PALLETTOWN_LABSTATE, 1
 #if IS_WAYFARER
 	call PalletTown_Lab_EventScript_WelcomeUpgradeVisitorPokedex
+	call PalletTown_Lab_EventScript_TryOfferKantoStarter
 #endif
 #if IS_WAYFARER && WAYFARER_LEAGUE_CIRCUIT_ENABLED
 	specialvar VAR_RESULT, WayfarerGetKantoBadgeCountForScript
@@ -143,6 +146,12 @@ PalletTown_Lab_EventScript_Oak::
 	end
 
 #if IS_WAYFARER
+@ A Pallet player never gets here: OAK's own trio was their opening starter.
+PalletTown_Lab_EventScript_TryOfferKantoStarter::
+	setvar VAR_0x8004, STARTER_GIFT_OAK
+	call StarterGift_EventScript_TryOffer
+	return
+
 @ FRLG EventScript_ProfOak, by opening phase.
 PalletTown_Lab_EventScript_KantoOak::
 	specialvar VAR_RESULT, WayfarerKanto_GetPhase

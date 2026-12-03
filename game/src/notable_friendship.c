@@ -166,6 +166,11 @@ bool8 NotableFriendship_CountFirstWin(u8 characterId)
     return TRUE;
 }
 
+bool8 NotableFriendship_HasFirstWin(u8 characterId)
+{
+    return IsCharacterId(characterId) && GetBit(gSaveBlock3Ptr->notableFriendship.firstWin, characterId);
+}
+
 void NotableFriendship_CountTrainerWin(u16 trainerId)
 {
     const struct NotableTrainer *trainer = GetNotableTrainerForEncounter(trainerId);

@@ -249,6 +249,9 @@ export const maps = {
   "mays-house-1f": { mapGroup: 32, mapNum: 2 },
   "mays-house-2f": { mapGroup: 32, mapNum: 3 },
   "birch-lab": { mapGroup: 32, mapNum: 4 },
+  "cozmos-house": { mapGroup: 36, mapNum: 6 },
+  "baoba-safari-entrance": { mapGroup: 22, mapNum: 32 },
+  "melemele-villa": { mapGroup: 26, mapNum: 0 },
   "route-101": { mapGroup: 31, mapNum: 16 },
   "route-103": { mapGroup: 31, mapNum: 18 },
   "littleroot-town": { mapGroup: 31, mapNum: 9 },
@@ -1030,6 +1033,18 @@ export const storyFlags = {
   powerPlantHiddenMaxElixirClaimed: 0x95b,
   powerPlantHiddenThunderStoneClaimed: 0x95c,
   powerPlantMagnetonTradeCompleted: 0x2ff,
+  // Regional starter gifts (.product/specs/regional-starter-gifts.md): taken flags and deeds.
+  starterGiftOakTaken: 0xe09e,
+  starterGiftElmTaken: 0xe09f,
+  starterGiftBaobaTaken: 0xe0a0,
+  starterGiftSamsonOakTaken: 0xe0a1,
+  starterGiftBirchTaken: 0x6023,
+  starterGiftCozmoTaken: 0x6024,
+  seviiStarterGiftTaken: 0xc0ce,
+  hoennTmReturnReceived: 0x60e5,
+  hoennReceivedPokedexFromBirch: 0x68e4,
+  caughtAllMelemele: 0x46d,
+  seviiCelioRepairComplete: 0xc028,
 } as const
 
 export const species = {
@@ -1122,6 +1137,18 @@ export const species = {
   electivire: 466,
   magnezone: 462,
   porygon: 137,
+  snivy: 495,
+  tepig: 498,
+  oshawott: 501,
+  chespin: 650,
+  fennekin: 653,
+  froakie: 656,
+  rowlet: 722,
+  litten: 725,
+  popplio: 728,
+  grookey: 810,
+  scorbunny: 813,
+  sobble: 816,
 } as const
 
 export const moves = {

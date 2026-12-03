@@ -28,20 +28,6 @@
       "flag": "0"
     },
     {
-      "local_id": "LOCALID_SILPHCO_STEVEN",
-      "graphics_id": "OBJ_EVENT_GFX_STEVEN_HNS",
-      "x": 17,
-      "y": 14,
-      "elevation": 0,
-      "movement_type": "MOVEMENT_TYPE_FACE_UP",
-      "movement_range_x": 0,
-      "movement_range_y": 0,
-      "trainer_type": "TRAINER_TYPE_NONE",
-      "trainer_sight_or_berry_tree_id": "0",
-      "script": "SaffronCity_SilphCo_EventScript_Steven",
-      "flag": "FLAG_GOT_HOENN_STARTER"
-    },
-    {
       "graphics_id": "OBJ_EVENT_GFX_BEAUTY_HNS",
       "x": 5,
       "y": 6,

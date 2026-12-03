@@ -14,7 +14,9 @@ CONSTANTS = {'FALSE': 0, 'TRUE': 1, 'NO': 0, 'YES': 1,
              'MON_GIVEN_TO_PARTY': 0, 'MON_GIVEN_TO_PC': 1, 'MON_CANT_GIVE': 2,
              'HOENN_STARTER_CHOICE_TREECKO': 0, 'HOENN_STARTER_CHOICE_TORCHIC': 1,
              'HOENN_STARTER_CHOICE_MUDKIP': 2, 'HOENN_STARTER_CHOICE_NONE': 65535,
-             'ORIGIN_SCENE_VISITOR': 0, 'ORIGIN_SCENE_NATIVE': 1, 'ORIGIN_SCENE_AUTHORED': 2}
+             'ORIGIN_SCENE_VISITOR': 0, 'ORIGIN_SCENE_NATIVE': 1, 'ORIGIN_SCENE_AUTHORED': 2,
+             'STARTER_GIFT_STATUS_NONE': 0, 'STARTER_GIFT_STATUS_UNEARNED': 1,
+             'STARTER_GIFT_STATUS_OFFERED': 2, 'PARTY_NOTHING_CHOSEN': 255}
 
 
 def source(map_name, wayfarer=True):
@@ -39,6 +41,11 @@ class Script:
         self.hoenn = False
         self.starter_slot = 3
         self.policy = policy
+        # Elm's regional starter gift: taken (or never offered) unless a test opens it, and the
+        # party slot the player shows (PARTY_NOTHING_CHOSEN for a cancel) and whether it hatched.
+        self.starter_gift_status = 0
+        self.shown_slot = 0
+        self.shown_hatched = False
         self.effects = []
         self.grants = []
         self.calls = []
@@ -95,7 +102,11 @@ class Script:
                                      'WayfarerGetOriginStarterSlot': self.starter_slot,
                                      'WayfarerGetJohtoStarterSpecies': 'selected-species',
                                      'GetInGameTradeSpeciesInfo': 0,
-                                     'IsNuzlockeNicknamingActive': 0}[fn])
+                                     'IsNuzlockeNicknamingActive': 0,
+                                     'StarterGift_GetStatus': self.starter_gift_status,
+                                     'IsPartyMonHatched': int(self.shown_hatched)}[fn])
+            elif command == 'special' and args[0] == 'ChoosePartyMon':
+                self.vars['VAR_0x8004'] = self.shown_slot
             elif command == 'msgbox':
                 self.messages.append(args[0])
                 if args[-1] == 'MSGBOX_YESNO':
@@ -116,6 +127,10 @@ class Script:
                                  'lt': lambda: a < b, 'gt': lambda: a > b, 'le': lambda: a <= b}[cond]()
                 if taken:
                     target = args[-1]
+                    if target == 'Common_EventScript_NopReturn':
+                        if command.startswith('goto'):
+                            pc = stack.pop()
+                        continue
                     if command.startswith('call'):
                         self.calls.append(target)
                     if target in stop:
@@ -293,6 +308,42 @@ class VisitorScripts(unittest.TestCase):
         again.vars['VAR_NEWBARKTOWN_LABSTATE'] = 1
         again.run(PREFIX + 'Elm')
         self.assertNotIn('NewBarkTown_Lab_Text_ElmUpgradePokedex', again.messages)
+
+    def test_elm_asks_for_a_hatched_pokemon_until_his_gift_is_taken(self):
+        # .product/specs/regional-starter-gifts.md: a hatched Pokémon shown opens the shared offer;
+        # any other answer leaves the gift open, and nothing is saved by the asking.
+        hatched = Script(LAB, policy=0)
+        hatched.starter_gift_status = 1
+        hatched.shown_hatched = True
+        hatched.run(PREFIX + 'Elm')
+        self.assertIn('NewBarkTown_Lab_Text_ElmShowHatchedMon', hatched.messages)
+        self.assertEqual(hatched.stopped, 'StarterGift_EventScript_Offer')
+        self.assertEqual(hatched.vars['VAR_0x8004'], 'STARTER_GIFT_ELM')
+        self.assertEqual(hatched.flags, set())
+
+        caught = Script(LAB, policy=0)
+        caught.starter_gift_status = 1
+        caught.run(PREFIX + 'Elm')
+        self.assertEqual(caught.messages, ['NewBarkTown_Lab_Text_VisitorElm',
+                                           'NewBarkTown_Lab_Text_ElmShowHatchedMon',
+                                           'NewBarkTown_Lab_Text_ElmNotHatched'])
+        self.assertIsNone(caught.stopped)
+        self.untouched(self, caught)
+
+        cancelled = Script(LAB, policy=0)
+        cancelled.starter_gift_status = 1
+        cancelled.shown_slot = 255
+        cancelled.run(PREFIX + 'Elm')
+        self.assertEqual(cancelled.messages, ['NewBarkTown_Lab_Text_VisitorElm',
+                                              'NewBarkTown_Lab_Text_ElmShowHatchedMon'])
+        self.untouched(self, cancelled)
+
+        # Taken, or never offered to this origin: Elm does not ask.
+        for status in (0, 2):
+            script = Script(LAB, policy=0)
+            script.starter_gift_status = status
+            script.run(PREFIX + 'Elm')
+            self.assertNotIn('NewBarkTown_Lab_Text_ElmShowHatchedMon', script.messages)
 
     def test_lab_entry_triggers_end_cleanly(self):
         for entry in ('TriggerStartLabLeft', 'TriggerStartLabRight', 'TriggerStartLab', 'ElmIntro'):

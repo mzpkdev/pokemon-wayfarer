@@ -1102,6 +1102,8 @@ NewBarkTown_Lab_EventScript_AuthoredEnd::
 @ Visitors (every origin but New Bark) get an ordinary professor: no errand, starter or gift,
 @ and no lab or town state is written by this conversation. Elm's Master Ball and S.S. ticket
 @ are the exceptions: they follow their own owed and received flags, as for the Johto origin.
+@ After them, until it is taken, Elm asks to see a POKéMON hatched from an EGG: showing one
+@ earns his regional starter gift (.product/specs/regional-starter-gifts.md).
 @ Elm is the first professor a HOENN TRAINER may meet in JOHTO, so whichever branch ran, the talk
 @ ends with the NATIONAL Mode for one who has a POKéDEX and lacks it; the flag is the record.
 NewBarkTown_Lab_EventScript_VisitorElm::
@@ -1120,8 +1122,30 @@ NewBarkTown_Lab_EventScript_VisitorElmNoBall::
 NewBarkTown_Lab_EventScript_VisitorElmNoTicket::
 	msgbox NewBarkTown_Lab_Text_VisitorElm, MSGBOX_DEFAULT
 NewBarkTown_Lab_EventScript_VisitorElmEnd:
+	call NewBarkTown_Lab_EventScript_TryElmStarterGift
 	call NewBarkTown_Lab_EventScript_TryUpgradeVisitorPokedex
 	goto NewBarkTown_Lab_EventScript_ReleaseEnd
+
+@ Showing is not saved: a player who cancels, or shows a POKéMON that did not hatch, is asked
+@ again at the next talk. Any hatch counts, the Mystery Egg's TOGEPI included.
+NewBarkTown_Lab_EventScript_TryElmStarterGift::
+	setvar VAR_0x8004, STARTER_GIFT_ELM
+	specialvar VAR_RESULT, StarterGift_GetStatus
+	goto_if_ne VAR_RESULT, STARTER_GIFT_STATUS_UNEARNED, Common_EventScript_NopReturn
+	msgbox NewBarkTown_Lab_Text_ElmShowHatchedMon, MSGBOX_DEFAULT
+	special ChoosePartyMon
+	waitstate
+	lock
+	faceplayer
+	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, Common_EventScript_NopReturn
+	specialvar VAR_RESULT, IsPartyMonHatched
+	goto_if_eq VAR_RESULT, FALSE, NewBarkTown_Lab_EventScript_ElmNotHatched
+	setvar VAR_0x8004, STARTER_GIFT_ELM
+	goto StarterGift_EventScript_Offer
+
+NewBarkTown_Lab_EventScript_ElmNotHatched:
+	msgbox NewBarkTown_Lab_Text_ElmNotHatched, MSGBOX_DEFAULT
+	return
 
 NewBarkTown_Lab_EventScript_TryUpgradeVisitorPokedex::
 	specialvar VAR_RESULT, WayfarerIsHoennOrigin
@@ -1156,6 +1180,13 @@ NewBarkTown_Lab_Text_VisitorElm:
 	.string "I study how POKéMON evolve and\n"
 	.string "hatch. Every trainer I meet adds\l"
 	.string "something to my research.$"
+NewBarkTown_Lab_Text_ElmShowHatchedMon:
+	.string "ELM: Have you hatched an EGG yet?\n"
+	.string "Please, show me a POKéMON that\l"
+	.string "hatched from one!$"
+NewBarkTown_Lab_Text_ElmNotHatched:
+	.string "ELM: Hmm… That one wasn't hatched\n"
+	.string "from an EGG.$"
 NewBarkTown_Lab_Text_ElmUpgradePokedex:
 	.string "ELM: Is that a POKéDEX from HOENN?\n"
 	.string "It can't show JOHTO's POKéMON yet!\p"

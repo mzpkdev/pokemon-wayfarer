@@ -13,10 +13,10 @@ world slots specs.
 | Johto | 187 | 71 | 62 (40 / 19 / 3) | 196 | 7 | 62 |
 | Alola | 11 | 5 | 10 (5 / 5 / 0) | 6 | 1 | 10 |
 | Sinjoh | 10 | 11 | 8 (3 / 2 / 3) | 13 | 1 | 8 |
-| Hoenn | 160 | 107 | 44 (22 / 19 / 3) | 223 | 19 | 44 |
-| total | 511 | 327 | 210 | 628 | 42 | 210 |
+| Hoenn | 160 | 107 | 44 (22 / 19 / 3) | 223 | 16 | 44 |
+| total | 511 | 327 | 210 | 628 | 39 | 210 |
 
-838 kept spots (the save's slot indices), 42 fixed rows (story items and unreachable spots), 120 other excluded rows (Battle Pyramid, contest halls and empty hidden rows).
+838 kept spots (the save's slot indices), 39 fixed rows (story items and unreachable spots), 120 other excluded rows (Battle Pyramid, contest halls and empty hidden rows).
 
 ## Reach tiers
 
@@ -1042,9 +1042,6 @@ Every item spot by region. Status is prize (kept flag, gives its prize once), dy
 | 645 | Route110_TrickHousePuzzle8 local id 4 (2,2) | ITEM_BEAD_MAIL | dynamic | Road | opens onto Route110 |
 | - | LittlerootTown_BrendansHouse_2F local id 15 (3,4) | - | fixed | - | rival's Poke Ball (script-driven) |
 | - | LittlerootTown_MaysHouse_2F local id 16 (5,4) | - | fixed | - | rival's Poke Ball (script-driven) |
-| - | LittlerootTown_ProfessorBirchsLab local id 4 (6,8) | - | fixed | - | starter Poke Balls (Pokemon gift) |
-| - | LittlerootTown_ProfessorBirchsLab local id 5 (6,8) | - | fixed | - | starter Poke Balls (Pokemon gift) |
-| - | LittlerootTown_ProfessorBirchsLab local id 6 (6,8) | - | fixed | - | starter Poke Balls (Pokemon gift) |
 | - | MossdeepCity_StevensHouse local id 2 (4,3) | - | fixed | - | Beldum Poke Ball (Pokemon gift) |
 | - | AquaHideout_B1F local id 6 (16,9) | - | fixed | - | Electrode battle balls (wild battle) |
 | - | AquaHideout_B1F local id 8 (16,10) | - | fixed | - | Electrode battle balls (wild battle) |

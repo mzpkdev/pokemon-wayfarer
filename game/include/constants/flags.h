@@ -2692,6 +2692,8 @@
 #define FLAG_WAYFARER_SEVII_BILL_MET WAYFARER_SEVII_FLAG_ID(204)
 // BILL has caught his boat after handing over the METEORITE (One Island was only a stop on his way).
 #define FLAG_WAYFARER_SEVII_HIDE_ONE_ISLAND_BILL WAYFARER_SEVII_FLAG_ID(205)
+// Celio's regional starter gift was taken (src/wayfarer_starter_gifts.c).
+#define FLAG_WAYFARER_SEVII_STARTER_GIFT_TAKEN WAYFARER_SEVII_FLAG_ID(206)
 #define FLAG_WAYFARER_SILVER_AZALEA_COMPLETE 0x93D
 #define FLAG_WAYFARER_SILVER_BURNED_TOWER_COMPLETE 0x93E
 #define FLAG_WAYFARER_BURNED_TOWER_DISCOVERED 0x93F
@@ -2759,7 +2761,8 @@
 #define FLAG_WAYFARER_COAST_TRAINER_DEFEAT_LAST  WAYFARER_COAST_FLAG_ID(108)
 #define FLAG_WAYFARER_COAST_REMATCH_PENDING_FIRST WAYFARER_COAST_FLAG_ID(109)
 #define FLAG_WAYFARER_COAST_REMATCH_PENDING_LAST  WAYFARER_COAST_FLAG_ID(117)
-// Johto story flags occupy the coast bank's slots 128-191; 156-191 are reserved.
+// Johto story flags occupy the coast bank's slots 128-191; 158-161 hold the regional
+// starter gifts below and 162-191 are reserved.
 #define FLAG_WAYFARER_JOHTO_RADIO_TOWER_RESOLVED WAYFARER_COAST_FLAG_ID(128)
 // Town setup-done flags: each town's first-visit setup runs once behind its own flag.
 #define FLAG_WAYFARER_JOHTO_SETUP_VIOLET         WAYFARER_COAST_FLAG_ID(129)
@@ -2804,6 +2807,14 @@
 // Elm's "has that EGG hatched yet?" call is owed: set by the Togepi Egg handoff in Violet (Johto origin only),
 // cleared when a Johto town plays the call or when the player shows Elm the hatched Togepi first.
 #define FLAG_WAYFARER_JOHTO_ELM_EGG_CALL_OWED         WAYFARER_COAST_FLAG_ID(157)
+// Regional starter gifts (.product/specs/regional-starter-gifts.md): one taken bit per gifter, set only
+// after the gift Pokémon has been added. Only src/wayfarer_starter_gifts.c reads and writes them.
+#define FLAG_WAYFARER_STARTER_GIFT_OAK_TAKEN        WAYFARER_COAST_FLAG_ID(158)
+#define FLAG_WAYFARER_STARTER_GIFT_ELM_TAKEN        WAYFARER_COAST_FLAG_ID(159)
+#define FLAG_WAYFARER_STARTER_GIFT_BAOBA_TAKEN      WAYFARER_COAST_FLAG_ID(160)
+#define FLAG_WAYFARER_STARTER_GIFT_SAMSON_OAK_TAKEN WAYFARER_COAST_FLAG_ID(161)
+#define FLAG_WAYFARER_STARTER_GIFT_BIRCH_TAKEN      HOENN_FLAG_ID(WAYFARER_HOENN_BIRCH_STARTER_GIFT_SOURCE_FLAG)
+#define FLAG_WAYFARER_STARTER_GIFT_COZMO_TAKEN      HOENN_FLAG_ID(WAYFARER_HOENN_COZMO_STARTER_GIFT_SOURCE_FLAG)
 // Background hidden-item fields are 13 bits, so reserve distinct HNS-bank
 // slots below 0x1000 for the seven coast hidden items.
 #define FLAG_WAYFARER_HIDDEN_ITEM_ROUTE20_STARDUST 0x942

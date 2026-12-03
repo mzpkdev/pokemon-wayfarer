@@ -94,9 +94,10 @@ completing National earns the Shiny Charm. Gen IV species and the species the
 world has no source for are marked not required; the audit that records them is
 in the [specification](../specs/home-pokedex-lists.md#obtainability).
 
-Completing the Hoenn list earns Birch's Johto starter, and completing the
-Kanto–Johto list earns its diplomas and scenes. The Hoenn list includes Gen V,
-so Birch's reward asks for Gen V too.
+Completing the Hoenn list earns Birch's Pokédex rating and nothing more: his
+Johto starter reward is gone, and each land's starters come from its own gifter
+([Regional starter gifts](regional-starter-gifts.md)). Completing the
+Kanto–Johto list earns its diplomas and scenes. The Hoenn list includes Gen V.
 
 In person, a professor rates the home list
 and, once the Pokédex is National, also reports the National counts. By phone,

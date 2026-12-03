@@ -177,6 +177,24 @@ class SourceBoundaryTests(unittest.TestCase):
             GENERATOR_MODULE.FLAG_LOW_START <= 0x4FF <= GENERATOR_MODULE.FLAG_LOW_END
         )
 
+    def test_reserved_starter_gift_source_flags_are_unused(self):
+        # Birch's and Cozmo's regional starter gifts keep their taken bits at these
+        # Emerald-unused source ids; only src/wayfarer_starter_gifts.c touches them.
+        authored_paths = [
+            GAME / "data" / "event_scripts.s",
+            *sorted((GAME / "data" / "scripts").glob("*.inc")),
+            *sorted(MAPS.glob("*/map.json")),
+            *sorted(MAPS.glob("*/scripts.inc")),
+        ]
+        for name in ("FLAG_UNUSED_0x023", "FLAG_UNUSED_0x024"):
+            uses = [str(path.relative_to(GAME)) for path in authored_paths if name in path.read_text()]
+            self.assertEqual(uses, [], name)
+        persistence = (GAME / "include" / "constants" / "wayfarer_persistence.h").read_text()
+        self.assertIn("#define WAYFARER_HOENN_BIRCH_STARTER_GIFT_SOURCE_FLAG 0x23", persistence)
+        self.assertIn("#define WAYFARER_HOENN_COZMO_STARTER_GIFT_SOURCE_FLAG 0x24", persistence)
+        for source_id in (0x23, 0x24):
+            self.assertTrue(GENERATOR_MODULE.FLAG_LOW_START <= source_id <= GENERATOR_MODULE.FLAG_LOW_END)
+
     def test_emerald_map_event_operands_are_mappable(self):
         checked = 0
         for _, data in self.emerald_maps():
@@ -330,6 +348,8 @@ class SourceBoundaryTests(unittest.TestCase):
             "VAR_WALLY_CALL_STEP_COUNTER": "product",
             # HnS's New Game setup (new_game.inc) writes it through the common dispatch table; Emerald's id is Route 110's state
             "VAR_GOLDENROD_CITY_STATE": "other",
+            # Only Baoba's HnS Safari Zone Gate writes it, on its engine id; the regional starter gifts read that id
+            "VAR_BAOBA_QUEST_STATE": "other",
             # Battle Frontier, Battle Tent and Trainer Hill facility state is shared with the engine by rule
             # (ENGINE_SHARED_STATE), so it needs no entry here
             # Pokenav match-call and rematch tables: the HNS contacts read engine ids, the Scott/Hoenn rows already use HOENN_FLAG_ID

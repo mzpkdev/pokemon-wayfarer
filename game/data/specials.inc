@@ -897,4 +897,10 @@ gSpecials::
     def_special NotableStory_MarkIntroduced
     def_special NotableStory_CompleteBeat
     def_special NotableStory_IsWhitneyAtTower
+    def_special StarterGift_GetStatus
+    def_special StarterGift_GetSpecies
+    def_special StarterGift_BufferTrio
+    def_special StarterGift_BufferLine
+    def_special StarterGift_Give
+    def_special IsPartyMonHatched
 #endif

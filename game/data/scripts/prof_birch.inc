@@ -69,6 +69,10 @@ ProfBirch_EventScript_RatePokedexOrRegister::
 #if IS_WAYFARER
 	@ Only BIRCH in Hoenn runs this script: ELM rates the POKéDEX over the phone. The phone has no
 	@ BIRCH to register, so he goes straight to the rating.
+	@ Regional starter gifts: it is his talk in the lab and on Routes 101 and 103, so beating NORMAN
+	@ earns his Hoenn starter wherever he is that day, offered before the rating.
+	setvar VAR_0x8004, STARTER_GIFT_BIRCH
+	call StarterGift_EventScript_TryOffer
 #elif IS_HNS
 	goto_if_eq VAR_NEWBARKTOWN_LABSTATE, 3, ProfBirch_EventScript_GoFindMrPokemon
 	goto_if_eq VAR_NEWBARKTOWN_LABSTATE, 4, ProfBirch_EventScript_Robbery

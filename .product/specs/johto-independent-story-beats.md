@@ -89,11 +89,13 @@ number, compared with `GetTrainerRating()`.
 ### Visitors
 
 Visitors have no Elm starter flow: no `NewBarkTown_Lab_EventScript_VisitorIntro`,
-no visitor starter choice, gift, or storage retry, and no
+no visitor starter choice or storage retry, and no
 `FLAG_JOHTO_STARTER_CHOICE_COMMITTED` writes. For visitors:
 
-- Elm has ordinary professor dialogue. He offers no errand, starter, or gift,
-  and never resets lab state.
+- Elm has ordinary professor dialogue. He offers no errand or starter choice, and
+  never resets lab state. His one gift to a visitor is the hatched-Pokémon
+  starter gift of [Regional starter gifts](regional-starter-gifts.md), after his
+  Master Ball and S.S. Ticket handling.
 - Mr. Pokémon has ordinary dialogue and gives no Mystery Egg.
   `MrPokemonHouse_EventScript_WaitForElm` must not hold a visitor.
 - Elm's calls are Johto-origin only: the Togepi call after Falkner

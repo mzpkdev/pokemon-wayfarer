@@ -47,8 +47,9 @@ owns the immediate post-liberation reward, success-only receipt, full-pocket
 retry, and pending-marker consumption. It has no readiness threshold and does
 not gate liberation, recovered lobby services, or the Giovanni finale.
 
-Steven keeps the existing HNS lobby interaction and Hoenn starter gift. The
-gift and its receipt are independent of Silph occupation and liberation.
+Steven no longer stands in the HNS lobby, and the lobby no longer gives a Hoenn
+starter. Hoenn starters come from Birch
+([Regional starter gifts](regional-starter-gifts.md)).
 
 Current Johto and Hoenn visitors have no personal Blue rivalry. Exclude the
 7F Blue object and all three TRAINER_RIVAL_SILPH source branches. Do not read
@@ -70,7 +71,7 @@ Kanto opening, or a future Blue chapter.
 ## Maps, access, and graphics
 
 The HNS lobby is 36 by 22. Its entrance at (8,20) remains unchanged. Existing
-Officer (31,2), Steven (17,14), and receptionist (5,6) remain in place. Use
+Officer (31,2) and receptionist (5,6) remain in place. Use
 event interactions rather than static lobby warps:
 
 | Player action | Required result |
@@ -305,9 +306,6 @@ actual item transaction:
 4. A failed add leaves the receipt clear and the Officer retryable. It never
    removes access to 2F.
 
-Steven's current lobby script remains reachable in Wayfarer. Its existing
-starter choice, gift, and receipt are not gated by Silph state.
-
 The President uses an occupied-building hostile line while
 FLAG_SILPH_LIBERATED_HNS is clear. After a win, his explicit Wayfarer handler
 offers the immediate reward defined in [Silph President Master Ball](silph-president-master-ball.md).
@@ -349,9 +347,8 @@ Exercise Card Key and each door through map loads; all visible and hidden item
 transactions; Lapras party, PC, and full-party-plus-PC retry; Thunder Wave
 decline/cancel/success retry behavior; and Up-Grade's existing-item
 pre-owned-plus-one transaction with a clear receipt, full-pocket retry,
-successful receipt, and continued 2F access. Confirm Steven's existing Hoenn
-starter interaction remains available while unclaimed, regardless of whether
-Silph has been liberated, with its existing receipt behavior. Validate the President reward
+successful receipt, and continued 2F access. Confirm the lobby has no Steven and no Hoenn starter gift
+(`tools/mapjson/tests/test_silph_liberation.py`). Validate the President reward
 under its separate specification, including full-pocket retry and one-time
 receipt; its pending marker gates no lobby service or finale.
 
