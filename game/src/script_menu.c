@@ -845,15 +845,15 @@ static void CreatePCMultichoice(void)
         pixelWidth = DisplayTextAndGetWidth(sPCNameStrings[i], pixelWidth);
     }
 
-    if (FlagGet(FLAG_SYS_GAME_CLEAR))
+    if (HasAnyRegionGameClear())
     {
         pixelWidth = DisplayTextAndGetWidth(gText_HallOfFame, pixelWidth);
     }
 
     width = ConvertPixelWidthToTileWidth(pixelWidth);
 
-    // Include Hall of Fame option if player is champion
-    if (FlagGet(FLAG_SYS_GAME_CLEAR))
+    // Include Hall of Fame option once any League is cleared
+    if (HasAnyRegionGameClear())
     {
         numChoices = 5;
         windowId = CreateWindowFromRect(0, 0, width, 10);

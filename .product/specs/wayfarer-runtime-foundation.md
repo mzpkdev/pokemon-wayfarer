@@ -108,6 +108,16 @@ HNS constants. The standard flag and variable accessors route Hoenn constants
 to the Hoenn bank. Scripts do not need to know which save structure holds the
 value.
 
+State that engine code owns stays in the engine's ids, and Hoenn scripts use
+those ids instead of a Hoenn copy (`ENGINE_SHARED_STATE` in
+`tools/wayfarer_source_constants/generate.py`). This covers the Pokégear, the
+Battle Frontier's facility state, symbols and rewards, the Battle Tents, and
+Trainer Hill, so there is one Frontier for Hoenn and HNS and its rewards are
+given once. The Battle Frontier's fly spot stays in each region's own bank.
+Engine code that reads a Hoenn story fact, such as the rival's Rayquaza call
+or Scott's and the rival's Pokégear contacts, reads it from the Hoenn bank by
+its Emerald id. The source-boundary test lists what is still split.
+
 The following behaviors are forbidden:
 
 - defining a reachable Hoenn persistent flag as zero;
@@ -182,7 +192,9 @@ The interregional circuit aggregates regional badges and its canonical Indigo,
 Masters, and Hoenn first-league-win facts for qualification and Trainer Rating
 (TR). Circuit results never limit badge collection. Hoenn scripts that reveal
 local postgame content must still check Hoenn Champion or Hoenn game-clear
-state, not Indigo, Masters, or a generic global flag.
+state, not Indigo, Masters, or a generic global flag. Engine features that are
+not any region's content, the PC's HALL OF FAME option and the post-game
+easy-chat words, unlock on any region's League clear (`HasAnyRegionGameClear`).
 
 Whiteout, Hall of Fame, daily reset, and new-game code must dispatch cleanup to
 the applicable league and region. A whiteout in Johto cannot relocate a Hoenn

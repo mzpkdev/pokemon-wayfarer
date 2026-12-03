@@ -547,9 +547,17 @@ bool32 ShouldDoRoxanneCall(void)
     return TRUE;
 }
 
+// The rival's Rayquaza call is armed by HOENN's Space Center scene and cleared by the call itself, so its flag
+// and step counter live in HOENN's bank. Only a player who has the rival's number gets it: the Route 104 and
+// Rustboro scenes that give it are the Hoenn-origin rivalry, so visitors never hear from them. Like every call,
+// it waits for the Pokégear's phone.
+#define RIVAL_RAYQUAZA_CALL_FLAG          HOENN_FLAG_ID(0x075) // FLAG_DEFEATED_MAGMA_SPACE_CENTER
+#define RIVAL_RAYQUAZA_CALL_STEP_COUNTER  HOENN_VAR_ID(0x40F6) // VAR_RIVAL_RAYQUAZA_CALL_STEP_COUNTER
+#define RIVAL_REGISTERED_FLAG             HOENN_FLAG_ID(0x0FD) // FLAG_ENABLE_RIVAL_MATCH_CALL
+
 bool32 ShouldDoRivalRayquazaCall(void)
 {
-    if (FlagGet(FLAG_DEFEATED_MAGMA_SPACE_CENTER))
+    if (FlagGet(RIVAL_RAYQUAZA_CALL_FLAG) && FlagGet(RIVAL_REGISTERED_FLAG) && FlagGet(FLAG_HAS_MATCH_CALL))
     {
         switch (gMapHeader.mapType)
         {
@@ -557,7 +565,7 @@ bool32 ShouldDoRivalRayquazaCall(void)
         case MAP_TYPE_CITY:
         case MAP_TYPE_ROUTE:
         case MAP_TYPE_OCEAN_ROUTE:
-            if (++(*GetVarPointer(VAR_RIVAL_RAYQUAZA_CALL_STEP_COUNTER)) < 250)
+            if (++(*GetVarPointer(RIVAL_RAYQUAZA_CALL_STEP_COUNTER)) < 250)
                 return FALSE;
             break;
         default:

@@ -293,9 +293,7 @@ bool8 WayfarerSeviiTryClaimSelphyPendingReward(void)
 
 bool8 WayfarerSeviiHasAnyLeagueClear(void)
 {
-    return GetGameClearStateForRegion(REGION_KANTO)
-        || GetGameClearStateForRegion(REGION_JOHTO)
-        || GetGameClearStateForRegion(REGION_HOENN);
+    return HasAnyRegionGameClear();
 }
 
 bool8 WayfarerSeviiIsMainlandGiovanniComplete(void)
