@@ -3049,7 +3049,8 @@ that mode that also picks the move.
   that also sends Chuck to the Dojo. Jasmine's Steelix trade at Olivine Gym
   opens with her Dojo seat. Blaine has no cameo: it stood on
   `CinnabarIsland_hns`, which Wayfarer replaces with FRLG Cinnabar, and
-  nothing else opens his Dojo seat, so his Dojo rematch can't be reached.
+  nothing else opens his Dojo seat, so his Dojo rematch can't be reached
+  ([Blaine's cameo](../prds/frlg-cinnabar-seafoam-port.md#blaines-cameo)).
 - Retiring the cameos moves Jasmine's trade: it needs a new home, since
   haunt [trades](#trade) are generic, never a trainer's authored offer.
 
