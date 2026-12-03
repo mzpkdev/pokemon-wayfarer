@@ -320,9 +320,7 @@ lines and the trainer's voice bits.
   until the event ends.
 - **Existing cameos.** The HNS cameos, one-off meetings that send the player
   to the Saffron Dojo for a rematch, and the Dojo's rematch room are replaced
-  by haunts. Today several Johto cameos never appear, because nothing
-  reveals them, which also locks away those leaders' Dojo rematches and
-  Jasmine's trade ([cameo bug](../specs/notable-haunts.md#cameos-and-the-dojo)).
+  by haunts ([cameos](../specs/notable-haunts.md#cameos-and-the-dojo)).
   Haunts host no rematches, so the Dojo's rematches have no replacement
   until rematch spots come ([Later](#later)).
 

@@ -3042,22 +3042,15 @@ that mode that also picks the move.
   rematches pay Battle Points (`givebp`). Haunts replace the cameos and
   absorb the rematch room as the Dojo back room; its rematch seats, nurse,
   and clerk are retired with it.
-- **Bug: cameos that never appear.** The Morty, Pryce, and Jasmine cameos
-  are hidden at New Game (`FLAG_HIDE_BELLCHIME_MORTY`, `FLAG_HIDE_LAKE_PRYCE`,
-  `FLAG_HIDE_CAFE_JASMINE` in
-  [new_game.inc](../../../game/data/scripts/new_game.inc)) and no script
-  clears those flags; only their own cameo scripts set them again. So their
-  Dojo seats (`FLAG_HIDE_DOJO_*`) never open, and neither does Jasmine's
-  Steelix trade, which needs `FLAG_HIDE_DOJO_JASMINE` clear. The same
-  search finds no clear for Falkner's, Bugsy's, Whitney's, and Clair's cameo
-  flags (`FLAG_HIDE_CELADON_FALKNER`, `FLAG_HIDE_VIRIDIAN_BUGSY`,
-  `FLAG_HIDE_DEPTSTORE_WHITNEY`, `FLAG_HIDE_DEN_CLAIR`), so those look
-  unreachable too; this needs an in-game check. Blaine's cameo stands on
-  `CinnabarIsland_hns`, which Wayfarer doesn't ship, so it is likely unreachable
-  as well.
-- Retiring the cameos removes these dead ends; Jasmine's trade needs a new
-  home, since haunt [trades](#trade) are generic, never a trainer's
-  authored offer.
+- **When cameos stand.** A Kanto leader's cameo appears after the player
+  beats that leader's Gym. A Johto leader's cameo (Falkner, Bugsy, Whitney,
+  Morty, Jasmine, Pryce, Clair) appears on entering its map once the player
+  holds that leader's badge and has visited Vermilion City, the condition
+  that also sends Chuck to the Dojo. Jasmine's Steelix trade at Olivine Gym
+  opens with her Dojo seat. Blaine's cameo stands on `CinnabarIsland_hns`,
+  which Wayfarer doesn't ship, so his seat is likely unreachable.
+- Retiring the cameos moves Jasmine's trade: it needs a new home, since
+  haunt [trades](#trade) are generic, never a trainer's authored offer.
 
 ### Prize money
 

@@ -29,8 +29,9 @@ reach me here") only plays for a player he has met.
 
 Out of scope:
 
-- The dead HNS cameos (Pryce at the Lake, Morty at Bellchime, the Dojo
-  pointers), which still stand.
+- The HNS Johto leader cameos (Falkner, Bugsy, Whitney, Morty, Jasmine,
+  Pryce, Clair), which appear once the player holds the leader's badge and
+  has reached Vermilion City, and point to the Saffron Dojo.
 - The Celebi flashbacks of Giovanni.
 - Story TMs that repeat notable lesson rewards.
 - The HNS post-badge cameos that point to the Saffron Dojo: Janine at the
