@@ -3,39 +3,33 @@
 PRD: [FRLG Cinnabar and Seafoam Islands port](../prds/frlg-cinnabar-seafoam-port.md)
 Implemented: Yes
 
-Implemented in [PR #112](https://github.com/mzpkdev/pokemon-wayfarer/pull/112).
-
-The [unlocked interior preview](frlg-cinnabar-unlocked-interiors.md) records
-the separate interim milestone that preceded this completed town port.
-
 ## Scope
 
-Select the intact FRLG Cinnabar exterior and its twelve local interior maps for
-Wayfarer: Mansion 1F, 2F, 3F, B1F; Gym; Lab entrance, lounge, research room,
+Wayfarer uses the intact FRLG Cinnabar exterior and its twelve local interior maps: Mansion 1F, 2F, 3F, B1F; Gym; Lab entrance, lounge, research room,
 experiment room; Pokémon Center 1F and 2F; and Mart. This spec owns their
 local events and rewards. The
 [route specification](frlg-kanto-coastal-routes-port.md) owns FRLG Route 20
 and both Route 21 sections. The companion integration spec owns route seams,
-state allocation, Fly/respawn routing, and Blue's Viridian introduction.
+state allocation, and Fly/respawn routing.
 
 ## Behavior
 
 ### Town and entrances
 
-Use `CinnabarIsland_Frlg` with its 24×20 layout, town map identity, FRLG
+The town is `CinnabarIsland_Frlg` with its 24×20 layout, town map identity, FRLG
 graphics, Cinnabar music, outdoor objects, and five building entrances. Each
-entrance and each interior exit returns to the matching exterior door. Select
-the listed interior layouts, events, and scripts as a closed set. Remove the
-HNS island and HNS Pokémon Center from the selected Wayfarer catalog; do not
-carry over the New Bark warp, eruption actors, or relocated-Gym sign. The
+entrance and each interior exit returns to the matching exterior door. The
+listed interior layouts, events, and scripts are a closed set. The
+HNS island and HNS Pokémon Center are not in the Wayfarer catalog, and there is
+no New Bark warp, eruption actor, or relocated-Gym sign. The
 center, Lab, Mart, and Mansion are accessible without the Secret Key. Visiting
 town does not alter another adventure's state.
 
 ### Mansion and Secret Key
 
-Keep all four FRLG floors, their stairs, falls, statue switches, diary
+The Mansion has all four FRLG floors, their stairs, falls, statue switches, diary
 interactions, seven Trainers, visible and hidden items, and wild encounters.
-Switches must change the intended barriers on all affected floors and restore
+Switches change the intended barriers on all affected floors and restore
 their state on load. The B1F Secret Key is a one-time pickup. Obtaining it
 unlocks the Cinnabar Gym door; reaching the island, defeating another Leader,
 or owning a different key does not. An already collected Key continues to
@@ -44,7 +38,7 @@ under the game's key-item policy.
 
 ### Gym and Blaine
 
-Keep the FRLG Gym layout, six quiz doors, seven Trainers, Gym Guy, statues,
+The Gym keeps the FRLG layout, six quiz doors, seven Trainers, Gym Guy, statues,
 photo, and Blaine. Each quiz door opens by its authored correct answer or
 Trainer outcome and restores its state on reentry. Blaine has one initial
 reward-bearing battle at this Gym. His victory awards Wayfarer's Kanto
@@ -55,15 +49,14 @@ claimable on return; repeated dialogue does not award another badge or TM.
 His party and the seven Gym Trainers participate in Wayfarer's scaling and
 trainer-defeat systems rather than using unadjusted standalone FRLG progression.
 
-The selected Wayfarer build contains no reward-bearing Blaine battle in
-Seafoam and no relocation to the Fighting Dojo. Replace stock FRLG Gym lines
-that set `FLAG_BADGE07_GET`, use a conflicting defeat flag, or start the Bill
+Wayfarer has no reward-bearing Blaine battle in
+Seafoam and no relocation to the Fighting Dojo. The Gym scripts (`wayfarer_cinnabar_full_scripts.inc`) do not set the stock FRLG `FLAG_BADGE07_GET`, use a conflicting defeat flag, or start the Bill
 scene. Blaine's victory does not change Sevii travel, Meteorite, Bill, or
 Seagallop state.
 
 ### Lab, Center, and Mart
 
-Keep the Lab entrance and all three rooms, including three distinct one-time
+The Lab entrance and all three rooms keep three distinct one-time
 in-game trades and the Metronome tutor. Each trade checks the requested
 species, records completion only after a successful exchange, and cannot be
 repeated after travel or reload. The fossil scientist accepts Helix Fossil,
@@ -85,16 +78,10 @@ starting Bill's story.
 
 ### Town encounters and presentation
 
-Select HNS Cinnabar's Surf and fishing tables as donors for the FRLG town map
-through Wayfarer's encounter pipeline; keep standalone HNS bindings intact.
-The effective Wayfarer catch table may apply a product-scoped native Surf
-replacement where required to meet the existing accessibility floor. Preserve
-the authored HNS donor slots and the exact Old Rod Chinchou rate.
-If Wayfarer's active encounter policy requires a native Surf source or
-day/night coverage, preserve it explicitly under the new town map identity.
-Keep building objects, signs, doors, sounds, and collision consistent with
-the FRLG layout. Rewrite or suppress HNS and FRLG dialogue that asserts an
-eruption, Blaine's relocation, a prior Cinnabar meeting with Blue, or a forced
+Cinnabar's Surf and fishing encounters come from the Wayfarer encounter tables (`MAP_CINNABAR_ISLAND`; see [Wild encounters v2](../prds/wild-encounters-v2.md)), which provide the native Surf source and day/night coverage. Standalone HNS bindings are intact.
+Building objects, signs, doors, sounds, and collision consistent with
+the FRLG layout. No dialogue asserts an
+eruption, Blaine's relocation, a Cinnabar meeting with Blue, or a forced
 Bill/Sevii voyage.
 
 ### Acceptance
@@ -106,11 +93,11 @@ Bill/Sevii voyage.
 3. Exercise all three Lab trades, the tutor, and all three fossils, including
    a full party or Bag, repeated interaction, and save/reload while a revival
    is pending.
-4. Heal, whiteout, and Fly to the new town; use its Mart and Center before
+4. Heal, whiteout, and Fly to the town; use its Mart and Center before
    Blaine. Confirm no Cinnabar action starts Bill's Sevii trip or reveals a
    second Blaine encounter.
 5. Check wild methods, trainer scaling, door/collision art, music, and the
-   town's visible condition in a playable Wayfarer ROM.
+   town's visible condition in the Wayfarer ROM.
 
 ## References
 

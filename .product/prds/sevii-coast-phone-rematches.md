@@ -1,24 +1,20 @@
 # Sevii and Kanto coast phone rematches
 
-Implemented: Yes. Shipped in [PR #164](https://github.com/mzpkdev/pokemon-wayfarer/pull/164) together with the Hoenn contacts; the contact-list and save limits below were raised as the spec records.
-
+Implemented: Yes
 Specification: [Phone rematches](../specs/phone-rematches.md)
 
-Design status: draft. Terms follow the [glossary](player-trainer-rating.md#glossary)
+Terms follow the [glossary](player-trainer-rating.md#glossary)
 and [daily world slots](daily-world-slots.md#terms).
 
 ## Intent
 
-Wayfarer ported FireRed and LeafGreen route trainers to Sevii and to Kanto's
-coast (Routes 19–21), and wired their stronger rematch teams into the
-Vs. Seeker. The Vs. Seeker can't be obtained in Wayfarer, so those teams are
-never seen. Everywhere else, route trainers give you their number and call
-you for rematches.
-
-This design gives the FRLG trainers phone numbers and moves their existing
-rematch teams onto the Pokégear, so route trainers work the same way in every
-region. The Vs. Seeker retires, as [daily world
-slots](daily-world-slots.md#vs-seeker) describes.
+Wayfarer's FireRed and LeafGreen route trainers on Sevii and on Kanto's coast
+(Routes 19–21) have stronger rematch teams that were written for the
+Vs. Seeker. The Vs. Seeker can't be obtained in Wayfarer, so the phone carries
+those teams instead: these trainers give you their number and call you for
+rematches, so route trainers work the same way in every region. The
+Vs. Seeker is not part of Wayfarer, as
+[daily world slots](daily-world-slots.md#vs-seeker) describes.
 
 ## Design
 
@@ -36,8 +32,7 @@ That's 41 phone contacts. A family can be a pair, such as Twins, who share one
 number and battle together.
 
 The other 32 Sevii families have only their base team, as in FireRed and
-LeafGreen, whose trainer data has no rematch team for any of them. The Vs.
-Seeker registry simply repeats their base team. They get no number. They still wander and battle
+LeafGreen, whose trainer data has no rematch team for any of them. The Vs. Seeker registry simply repeats their base team. They get no number. They still wander and battle
 you again under daily world slots, and regular trainer scaling still makes
 them stronger as your Trainer Rating grows.
 
@@ -56,7 +51,7 @@ They behave exactly like HNS phone trainers:
 
 ### Call texts
 
-FRLG trainers never had phone calls, so their texts are new. Each contact gets
+FRLG trainers had no phone calls, so their texts are new. Each contact gets
 the same set an HNS phone trainer has: three chats and one battle request.
 
 - **Voice:** each trainer sounds like their FRLG self, based on their class
@@ -73,28 +68,27 @@ the same set an HNS phone trainer has: three chats and one battle request.
 - The rematch teams, their order and the trainers' battle dialogue stay as the
   Sevii and coast ports authored them.
 - No new teams. Families without a stronger team stay without a number.
-- The Vs. Seeker's retirement belongs to [daily world
+- The Vs. Seeker's absence is described in [daily world
   slots](daily-world-slots.md#vs-seeker).
+
 
 ## Constraints
 
 - **Wayfarer only.**
 - **Save:** each family already keeps its rematch stage and a "ready" bit in
   Wayfarer's own Sevii and coast save data, outside the shared rematch array.
-  The phone reuses those, and the "ready" bit now comes from the region step count (no call
-  sets it) instead of the Vs. Seeker. Phone registration adds one flag per contact, 41 in total.
-- **Contact list:** the Pokégear lists ordinary contacts by scanning the HNS
-  rematch table. It must also list these registries' contacts.
+  The phone reuses those, and the "ready" bit comes from the region step count
+  (no call sets it). Phone registration adds one flag per contact, 41 in total.
+- **Contact list:** the Pokégear lists ordinary contacts from the HNS rematch
+  table and from these registries.
 - **Shared capacity:** with HNS's Johto and Kanto trainers, the
-  [Hoenn port](hoenn-phone-rematches.md) and these 41, there are about 140
-  ordinary contacts plus the special ones. The Pokégear list holds 99 rows
-  today and must grow. The Hoenn design covers that change, and this design
-  depends on it.
+  [Hoenn contacts](hoenn-phone-rematches.md) and these 41, the list holds 160
+  ordinary contacts plus the special and notable ones.
 
 ## Playtesting
 
 - Do the new texts read as the same trainers you fought?
-- With about 140 route trainers able to call, does the phone ring too often?
+- With about 160 route trainers able to call, does the phone ring too often?
 
 ## References
 

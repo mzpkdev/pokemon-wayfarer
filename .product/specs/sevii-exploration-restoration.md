@@ -2,14 +2,14 @@
 
 PRD: [Daily world slots](../prds/daily-world-slots.md) (prerequisite) and
 [Sevii exploration port](../prds/sevii-exploration-port.md)
-Implemented: Yes (Wayfarer)
+Implemented: Yes
 
 ## Scope
 
-The [Sevii exploration port](../prds/sevii-exploration-port.md) says to keep
-breakable rocks, boulders, field-move terrain and fixed signs, but the build
-only kept the events its manifest lists one by one. This spec restores what
-the port meant to keep, exactly as authored in the FRLG source maps:
+The [Sevii exploration port](../prds/sevii-exploration-port.md) keeps
+breakable rocks, boulders, field-move terrain and fixed signs. The manifest
+lists the kept events one by one, and this spec covers them, exactly as authored
+in the FRLG source maps:
 
 | Content | Count | Notes |
 | --- | ---: | --- |
@@ -53,8 +53,8 @@ and dolls were simply never listed.
 
 #### Manifest
 
-- Remove both item exclusions.
-- Add one `retained_events` row per item, owned by the exploration domain,
+- Neither item is excluded.
+- Each item has one `retained_events` row, owned by the exploration domain,
   with a matching `content_id` in the exploration inventory
   (`exploration.<map>.object.N` or `exploration.<map>.bg.N`). The row's source
   is an exact copy of the FRLG event, as the schema requires.
@@ -70,19 +70,17 @@ every `FLAG_HIDE_*` item flag is 0, which never persists a pickup, and every
   the cracked-ice tiles and 0 and 10–60 are used, so slots 61 upward are free;
   the bank has 256 slots and is already sized in SaveBlock3). Picking the item up runs `removeobject`, which sets the flag.
 - **Hidden items (58):** a hidden item event stores its flag as a 13-bit offset
-  from `FLAG_HIDDEN_ITEMS_START`, so a Sevii bank flag doesn't fit. Add a
+  from `FLAG_HIDDEN_ITEMS_START`, so a Sevii bank flag doesn't fit. A
   Sevii hidden-item marker, following Hoenn's
   `WAYFARER_HOENN_HIDDEN_ITEM_MARKER`: the encoded value carries the marker
   plus a Sevii bank slot, `GetHiddenItemFlagId` decodes it to the Sevii flag,
   and mapjson emits it for Sevii rows. Each hidden item gets
   `FLAG_WAYFARER_SEVII_HIDDEN_<MAP>_<N>`. The Itemfinder must see them.
 
-Allocate the 97 slots together, record them where the Sevii state contracts
-expect, and check that none overlaps another Sevii or Wayfarer flag.
-
-As built, item balls take slots 61–99 and hidden items 100–157, declared in
+The 97 slots are allocated together and checked so that none overlaps another
+Sevii or Wayfarer flag. Item balls take slots 61–99 and hidden items 100–157, declared in
 `include/constants/flags.h` beside the other exploration slots. The manifest's
-state contracts only cover story, Trainer and Tower owners, so exploration
+state contracts cover only story, Trainer and Tower owners, so exploration
 pickups aren't listed there; tests check that no slot overlaps another Sevii
 flag or contract state. The hidden-item marker is `0x1F00`, the top page of the
 Hoenn-marked range, which no Emerald flag reaches.
@@ -90,10 +88,10 @@ Hoenn-marked range, which no Emerald flag reaches.
 #### Scripts
 
 The 39 FRLG item-ball scripts compile in Wayfarer, but the Sevii audit only
-accepts `WayfarerSevii_*` labels. Add a wrapper per item ball in a new
-exploration script module, `data/scripts/wayfarer_sevii/items.inc`, each
-running `finditem <item>` and ending. Allow `finditem` in that module and
-export the labels. Hidden items use the shared hidden-item script and need no
+accepts `WayfarerSevii_*` labels. Each item ball has a wrapper in the
+exploration script module `data/scripts/wayfarer_sevii/items.inc`, running
+`finditem <item>` and ending; the audit allows `finditem` in that module and the
+labels are exported. Hidden items use the shared hidden-item script and need no
 wrapper.
 
 ### Field-move terrain
@@ -101,7 +99,7 @@ wrapper.
 Retain every Rock Smash rock, Cut tree and Strength boulder as an exploration
 row with its FRLG position, graphics and movement. They use the shared
 `EventScript_RockSmash`, `EventScript_CutTree` and `EventScript_StrengthBoulder`
-helpers; add the first two to the approved exploration helpers beside the
+helpers; the first two are approved exploration helpers beside the
 Strength one. Rocks and trees keep FRLG's behavior of coming back when the map
 reloads, and need no flags.
 
@@ -112,13 +110,13 @@ hub still needs no field move, as the port requires.
 
 ### Signs
 
-Retain the 85 signs as exploration bg rows. Each needs a `WayfarerSevii_*`
-wrapper that shows the original text, in a new `signs.inc` exploration script
+Retain the 85 signs as exploration bg rows. Each has a `WayfarerSevii_*`
+wrapper that shows the original text, in the `signs.inc` exploration script
 module that allows only message commands. Braille signs keep their Braille
 text. A sign whose text points to story that the Wayfarer story port changed is
 reworded to stay accurate, or left out with a reason.
 
-As built:
+In detail:
 
 - The 22 Rocket Warehouse pen signs are story rows. Their FRLG text switches
   from locked to fled on the Warehouse clearance, which the story port owns, so
@@ -155,8 +153,8 @@ flags.
   `manifest_baseline.projection_sha256` in
   `game/tools/wayfarer_sevii_content/baseline.json` together, from the audit.
   The map, layout and wild-encounter digests don't change.
-- Extend the hidden-item tests in `game/tools/mapjson/tests/` for the Sevii
-  marker, and the Sevii content, port and script generator tests for the new
+- The hidden-item tests in `game/tools/mapjson/tests/` for the Sevii
+  marker, and the Sevii content, port and script generator tests, cover the new
   rows and module.
 
 ## Validation

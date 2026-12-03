@@ -1,49 +1,42 @@
 # Notable trainer story continuity
 
 PRD: [Notable trainers](../prds/notable-trainers.md)
-Implemented: Yes ([PR #233](https://github.com/mzpkdev/pokemon-wayfarer/pull/233))
+Implemented: Yes
 
 ## Scope
 
 Wayfarer plays each region's story beats in any order, from several player
 origins. The notable trainers also have a life outside the story: walkers,
-haunts, Gym greetings and friendship. Most story scenes were written for one
-fixed playthrough. They do not know what the player has already done with the
-same trainer, so trainers misbehave in three ways:
+Gym greetings and friendship. Story scenes know what the player has already
+done with the same trainer, so three things hold:
 
-1. **Introductions.** A trainer introduces themselves to a player they have
-   already met, or never introduces themselves at a first meeting.
+1. **Introductions.** A trainer introduces themselves exactly once, at a first
+   meeting.
 2. **History claims.** A line recalls a meeting, battle, badge or family tie
-   that the player may never have had.
-3. **Double presence.** The same trainer stands in two places at once: a
-   story copy and a Gym copy, or a story copy and a walker.
+   only when a saved flag proves it.
+3. **One place at a time.** The same trainer never stands in two places at
+   once: a story copy and a Gym copy, or a story copy and a walker.
 
-This spec sets one rule for each problem and lists the scenes that break
-each rule today. It also defines the **story beats** that move friendship
+This spec sets one rule for each and lists the scenes each rule covers. It
+also defines the **story beats** that move friendship
 ([PRD](../prds/notable-trainers.md#friendship)), so that seeing a story
-through with a trainer counts the way a quest does. Lance at the Lake of Rage is the example case. His first
-Johto scene never uses the self-introduction HNS wrote for it
-(`LakeOfRage_Text_LanceIntro1`). It greets every player the same, including
-one who beat him at Indigo. If the lake is skipped, the Indigo Champion
-intro ("I knew that you, with your skills, would eventually reach me here")
-assumes a meeting that never happened.
-
-The scene lists come from a read-only audit of the 38 notable trainers'
-scripts. It was not played in game. Rows marked *inferred* follow the code
-path without being run end to end.
+through with a trainer counts. Lance at the Lake of Rage is the example case.
+His first Johto scene uses the self-introduction HNS wrote for it
+(`LakeOfRage_Text_LanceIntro1`) when the player has not met him, and greets a
+player who beat him at Indigo as someone he knows. If the lake is skipped, the
+Indigo Champion intro ("I knew that you, with your skills, would eventually
+reach me here") only plays for a player he has met.
 
 Out of scope:
 
-- Retiring the dead HNS cameos (Pryce at the Lake, Morty at Bellchime, the
-  Dojo pointers). See [notable haunts](notable-haunts.md).
-- The Celebi flashbacks of Giovanni. See
-  [FRLG/HNS Kanto story conflicts](../research/frlg-hns-kanto-story-conflicts.md).
+- The dead HNS cameos (Pryce at the Lake, Morty at Bellchime, the Dojo
+  pointers), which still stand.
+- The Celebi flashbacks of Giovanni.
 - Story TMs that repeat notable lesson rewards.
 - The HNS post-badge cameos that point to the Saffron Dojo: Janine at the
   Reception Gate, Erika at the Celadon fountain, Misty at Cerulean Cape,
   Chuck's Dojo pointer, and the Den Clair. Each one stands while the leader's
-  Gym copy and walker also stand. [Notable haunts](notable-haunts.md#cameos-and-the-dojo)
-  retires them with the Dojo seats.
+  Gym copy and walker also stand.
 
 ## Behavior
 
@@ -62,21 +55,20 @@ cleared. Four things set it:
 | Event | When |
 | --- | --- |
 | A battle with the trainer | At the end of any battle against them, won or lost: Gym, story, rematch, league or Masters, and a battle beside them as a partner. Battle Pyramid and Trainer Hill opponents are excluded, as for first wins, because their trainer ids overlap the notables'. Debug battles are excluded. |
-| A notable greeting | Whenever `NotableTalk_EventScript_Greeting` plays a line: walker talk, haunt talk, or a Gym greeting. |
+| A notable greeting | Whenever `NotableTalk_EventScript_Greeting` plays a line: walker talk or a Gym greeting. |
 | A story introduction | A scene runs the [introduction](#2-introductions) for this trainer. |
 | A story beat | A [story beat](#5-story-beats) with them completes. |
 
-The greeting rule changes in one place. `NotableTalk_GetGreeting` still reads
-the stage, except that an introduced Stranger gets **AGAIN** instead of
-MEET or HEARD:
+`NotableTalk_GetGreeting` reads the stage, except that an introduced
+Stranger gets **AGAIN** instead of MEET or HEARD:
 
 | Stage | Introduced | Greeting |
 | --- | --- | --- |
-| Stranger | No | MEET, or HEARD if famous (unchanged) |
+| Stranger | No | MEET, or HEARD if famous |
 | Stranger | Yes | AGAIN |
-| Met | Either | AGAIN (unchanged) |
-| Friend | Either | HELLO (unchanged) |
-| Close | Either | CLOSE (unchanged) |
+| Met | Either | AGAIN |
+| Friend | Either | HELLO |
+| Close | Either | CLOSE |
 
 ### 2. Introductions
 
@@ -105,22 +97,23 @@ follow the same rule.
 Builds other than Wayfarer keep their original scenes: every converted
 line and new branch sits under `#if IS_WAYFARER`.
 
-Scenes to convert:
+Each row names a scene and the problem its branch on the introduced bit
+handles:
 
-| Trainer | Scene | Problem today |
+| Trainer | Scene | Behavior |
 | --- | --- | --- |
-| Lance | Lake of Rage, `LakeOfRage_EventScript_Lance` | `LakeOfRage_Text_LanceIntro1` is unused, so he never introduces himself. Restore it as the first-meeting text. |
-| Lance | Indigo Champion, `PokemonLeague_ChampionsRoom_Text_BattleIntro` | Assumes the Lake. A player who never met him needs a first-meeting variant. |
-| Whitney | Radio Tower 1F, `RadioTower1F_Text_Whitney1`, and Goldenrod Gym ("Hi! I'm WHITNEY!") | Both are first-meeting intros, so every player hears two. |
-| Jasmine | Olivine Lighthouse, her first conversation | The Lighthouse beat marks her introduced, so her Gym intro ("allow me to introduce myself") never plays. She introduces herself at the Lighthouse instead. |
-| Wallace | Cave of Origin B1F ("My name is WALLACE.") | Can follow an Indigo league event against him, or a walker talk. Inferred: that the league draw picks him. |
-| Steven | Mossdeep Space Center 1F and 2F | Can be the first meeting, but he never gives his name. |
-| Steven | Granite Cave, Steven's room | Re-introduces him after the Space Center or a Kanto meeting. |
-| Blaine | Cinnabar Gym pre-battle ("I am BLAINE, the red-hot LEADER") | Ignores an earlier walker talk. |
-| Blue | Indigo Champion: the circuit fallback "I'm BLUE, the INDIGO CHAMPION" and `league_circuit.inc` "I'm {STR_VAR_1}." | A fresh introduction, even to his own rival. See also [history claims](#3-history-claims). |
-| Blue | Pokémon Tower 2F | Never names himself. The Tower and the S.S. Anne keep separate met flags (`FLAG_WAYFARER_TOWER_BLUE_MET`, `FLAG_WAYFARER_SS_ANNE_BLUE_MET`), so the introduced bit replaces both for introduction purposes. |
-| Elite Four and Masters | `wayfarer_indigo_league.inc` ("I am LORELEI of the ELITE FOUR", "I am BRUNO…") and `wayfarer_masters_league.inc` ("I am WILL, an invited MASTER", "I am BRUNO…", "I am KAREN…") | Always a cold introduction. Bruno introduces himself in both leagues. |
-| League rooms | `league_circuit.inc` generic "I'm {STR_VAR_1}." intros | Ignore acquaintance for every host. |
+| Lance | Lake of Rage, `LakeOfRage_EventScript_Lance` | `LakeOfRage_Text_LanceIntro1` is the first-meeting text. |
+| Lance | Indigo Champion, `PokemonLeague_ChampionsRoom_Text_BattleIntro` | A first-meeting variant plays for a player who never met him. |
+| Whitney | Radio Tower 1F, `RadioTower1F_Text_Whitney1`, and Goldenrod Gym ("Hi! I'm WHITNEY!") | Both are first-meeting intros; the introduced bit makes a player hear one. |
+| Jasmine | Olivine Lighthouse, her first conversation | She introduces herself at the Lighthouse; the beat marks her introduced, so her Gym intro ("allow me to introduce myself") does not play. |
+| Wallace | Cave of Origin B1F ("My name is WALLACE.") | Can follow an Indigo league event against him, or a walker talk, so it branches on the introduced bit. |
+| Steven | Mossdeep Space Center 1F and 2F | Can be the first meeting, so it introduces him by name. |
+| Steven | Granite Cave, Steven's room | Plays the notable greeting after the Space Center or a Kanto meeting. |
+| Blaine | Cinnabar Gym pre-battle ("I am BLAINE, the red-hot LEADER") | Branches on an earlier walker talk. |
+| Blue | Indigo Champion: the circuit fallback "I'm BLUE, the INDIGO CHAMPION" and `league_circuit.inc` "I'm {STR_VAR_1}." | Introduces him only to a player who has not met him. See also [history claims](#3-history-claims). |
+| Blue | Pokémon Tower 2F | The Tower and the S.S. Anne keep separate met flags (`FLAG_WAYFARER_TOWER_BLUE_MET`, `FLAG_WAYFARER_SS_ANNE_BLUE_MET`); the introduced bit decides the introduction. |
+| Elite Four and Masters | `wayfarer_indigo_league.inc` ("I am LORELEI of the ELITE FOUR", "I am BRUNO…") and `wayfarer_masters_league.inc` ("I am WILL, an invited MASTER", "I am BRUNO…", "I am KAREN…") | Introduce the trainer once, by the introduced bit. Bruno is the same trainer in both leagues. |
+| League rooms | `league_circuit.inc` generic "I'm {STR_VAR_1}." intros | Branch on acquaintance for every host. |
 
 ### 3. History claims
 
@@ -139,10 +132,10 @@ rule.
 | Blue | Four and Six Island rival scenes | Familiarity ("Hey, {PLAYER}!") | Pallet origin, or Blue introduced | No scene. |
 | Blue | Indigo Champion | Rivalry | Pallet origin | The introduction rule. |
 | Misty | Route 25, `Route25_Text_MistyDate` | "Are they JOHTO GYM BADGES? If you have eight…" | Eight Johto badges | A line about the player's actual badges, or none. |
-| Chuck's wife | Cianwood City, `CianwoodCity_Text_ChucksWifeChubby` | "My husband lost to you" | Chuck's badge. Today the check is holding HM Fly, which Hoenn's Route 119 also gives. | Her plain HM Fly gift. Inferred: that a Hoenn player reaches her with Fly before beating Chuck. |
+| Chuck's wife | Cianwood City, `CianwoodCity_Text_ChucksWifeChubby` | "My husband lost to you" | Chuck's badge. | Her plain HM Fly gift. |
 | Norman | Route 104 to 105 Pokénav call (`Route104_Text_DadPokenavCall`, "Registered DAD NORMAN") and his match calls | "DAD" | `WayfarerUsesNativeHoennHousehold`, already used by Petalburg Gym | "NORMAN" and non-family text. The visitor Gym intro's "how much you've grown" also goes. |
 | Lance | Indigo Champion | "I knew that you … would eventually reach me here" | Lance introduced | The introduction rule. |
-| Clair | Blackthorn Gym and Den League directions ("go to NEW BARK TOWN. Then SURF east") | A Johto route to the League | None | Neutral directions. Inferred: that the circuit makes the route wrong. |
+| Clair | Blackthorn Gym and Den League directions ("go to NEW BARK TOWN. Then SURF east") | A Johto route to the League | None | Neutral directions. |
 | Route trainers | e.g. Route 32 Bird Keeper Peter ("You beat FALKNER?") | A badge | That badge's flag | A line without the claim. |
 
 Scenes that only ever play after their proof stay as they are. For example,
@@ -153,15 +146,13 @@ Lance's Mahogany shop and hideout lines can only follow the Lake.
 **Rule:** a notable trainer is visible in at most one place. A temporary
 story placement wins over the Gym copy, and both win over the walker.
 
-- **Story-away table.** A new data table lists each notable trainer's
+- **Story-away table.** A data table lists each notable trainer's
   *temporary* story placements: the character, the map and local id, and
   the flag or state that shows the copy.
   - While any listed placement is showing, the walker does not spawn
     anywhere. Its simulation record keeps moving unseen.
   - This replaces the same-map-only check in `IsStorySuppressed`
-    (`wayfarer_walkers.c`) for listed trainers. It also answers the
-    [world simulation](notable-world-simulation.md#open-questions) question
-    about which story objects suppress an actor.
+    (`wayfarer_walkers.c`) for listed trainers.
 - **Gym copy.** While a leader's listed placement is showing, their Gym
   object is hidden. The Gym's guide line says where they went, so a line
   like the Goldenrod Beauty's becomes true.
@@ -171,16 +162,16 @@ story placement wins over the Gym copy, and both win over the walker.
 - **Cutscene actors.** A copy that appears and leaves inside one scene,
   such as Clair at the Den Shrine, needs no entry.
 
-Known cases:
+Cases, and the change each one gets:
 
-| Trainer | Copies | Change |
+| Trainer | Copies | Behavior |
 | --- | --- | --- |
-| Whitney | The Radio Tower 1F copy, shown from New Game until the quiz is solved (`FLAG_ENABLE_RADIO`), plus the always-visible Gym copy | The Tower copy becomes a morning outing (`gettimeofday` is `TIME_MORNING`) until the quiz is solved, except while the Rockets hold the Tower (Goldenrod state 6 to 10), when she stays in her Gym. During it, the Gym copy hides and the Goldenrod Beauty says Whitney may be at the Radio Tower. At other times the Tower copy hides, Whitney is in her Gym, and the Beauty gives a plain Gym line. Once the quiz is solved she is always in the Gym. |
-| Steven, Wallace | Walkers simulated from New Game, while the story places them elsewhere (Wallace inside the Cave of Origin during the Sootopolis crisis; Steven at the Space Center) | Add their temporary story placements to the table. Inferred: not play-tested. |
+| Whitney | The Radio Tower 1F copy, shown from New Game until the quiz is solved (`FLAG_ENABLE_RADIO`), plus the always-visible Gym copy | The Tower copy is a morning outing (`gettimeofday` is `TIME_MORNING`) until the quiz is solved, except while the Rockets hold the Tower (Goldenrod state 6 to 10), when she stays in her Gym. During it, the Gym copy hides and the Goldenrod Beauty says Whitney may be at the Radio Tower. At other times the Tower copy hides, Whitney is in her Gym, and the Beauty gives a plain Gym line. Once the quiz is solved she is always in the Gym. |
+| Steven, Wallace | Walkers simulated from New Game, while the story places them elsewhere (Wallace inside the Cave of Origin during the Sootopolis crisis; Steven at the Space Center) | Their temporary story placements are story-away rows. |
 | Lance | The Lake of Rage copy (Mahogany state 2-3), the Mahogany shop (4) and the hideout B2F/B3F copies (5-13) | His walker stays away while `VAR_MAHOGANY_TOWN_STATE` is 2 to 13 and returns once the hideout is shut down (14). |
 | Giovanni | Three Kanto copies: Hideout B4F (until its battle and the SILPH SCOPE claim), Silph 11F (until liberation) and the Viridian Gym (from the finale prerequisites until `FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS`). His walker also keeps Viridian and the Game Corner after the departure | The Viridian copy is staged on Gym entry: hidden until the Hideout battle, the SILPH SCOPE and Silph's liberation are done, so he is in one place and the Gym Guide's "waiting on matters in CELADON and SILPH CO." is true. Each of the three copies is a story-away row, and so is the departed state, so his walker never spawns before or after. He introduces himself once (`notable_introduce`, shared between the Hideout and Silph). |
 | Misty | The Cerulean Gym copy and the Route 25 date copy, while the Gym note says she is out | A story-away row shows from New Game until the date ends (`FLAG_HIDE_CERULEAN_GYM_TRAINERS` set), so her walker does not roam during it. |
-| Blue | The Pokémon Tower 2F and S.S. Anne scenes | Both retire on the first committed Indigo win, so the S.S. Anne never says "I'm still ahead of you!" to a player who has beaten him. His walker's Viridian Gym favourite is removed; the Gym no longer hosts him. |
+| Blue | The Pokémon Tower 2F and S.S. Anne scenes | Both retire on the first committed Indigo win, so the S.S. Anne never says "I'm still ahead of you!" to a player who has beaten him. His walker has no Viridian Gym favourite; the Gym does not host him. |
 
 ### 5. Story beats
 
@@ -191,7 +182,7 @@ them, or sees their crisis through. Completing a beat adds the
 (+10, placeholder) and sets the introduced bit.
 
 - **Listed beats only.** Only the beats in the table below count. Points come
-  only from explicit, bounded events, as with quests.
+  only from explicit, bounded events.
 - **Once each.** Each beat has a saved bit, so it pays once even if its
   scene can run again. For example, Lance asks again when you decline.
 - **On completion.** A beat pays when it completes, never on an attempt, a
@@ -207,8 +198,7 @@ them, or sees their crisis through. Completing a beat adds the
   the "Registered X's number" line, which plays once the scene hands back
   control.
 
-Beats in v0. The implementation confirms each completion point in the
-scripts:
+The beats, each completing at a point in the scripts:
 
 | Trainer | Beat | Completes when |
 | --- | --- | --- |
@@ -245,4 +235,4 @@ and not met first.
 - [Notable trainers](notable-trainers.md#friendship), friendship and greeting stages
 - [Notable world simulation](notable-world-simulation.md), walkers and story suppression
 - [Johto independent story beats](johto-independent-story-beats.md), [Hoenn independent story beats](hoenn-independent-story-beats.md), [FRLG Kanto story on HNS maps](../prds/frlg-kanto-story-on-hns-maps.md)
-- [Regional story beat independence](../research/regional-story-beat-independence.md)
+

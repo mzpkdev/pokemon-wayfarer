@@ -1,25 +1,23 @@
 # Daily world slots
 
-Implemented: Yes. The item slots ([Item slots](#item-slots)), the trainer slots,
-the trainer ranges, the dialogue audit, and phone numbers, calls and
-rematches ([Phone rematches](../specs/phone-rematches.md)) are implemented.
+Implemented: Yes
+
 
 Specifications: [Daily world slots](../specs/daily-world-slots.md),
 [World items](../specs/world-items.md),
 [Sevii exploration restoration](../specs/sevii-exploration-restoration.md),
 [Phone rematches](../specs/phone-rematches.md)
 
-Design status: draft. All numbers are placeholders for playtesting. Terms
-follow the [glossary](player-trainer-rating.md#glossary) and the
+All numbers are tunable. Terms follow the [glossary](player-trainer-rating.md#glossary) and the
 [wild encounters v2 terms](wild-encounters-v2.md#terms), plus the terms below.
 
 ## Intent
 
 Wayfarer's regular trainers and overworld items were placed for each original
-game's story order. In an open world that order no longer exists. Every
-trainer is a one-time fight and every item a one-time pickup, so a route you
-have cleared is empty for good. Late in the game, routes are a row of fixed
-fights you can't lose, and revisiting them gives you nothing.
+game's story order, which an open world doesn't follow. Without daily slots,
+every trainer would be a one-time fight and every item a one-time pickup, so a
+route you have cleared would be empty for good, and late routes would be a row
+of fixed fights you can't lose.
 
 Daily world slots turn each regular trainer spot and each item spot into a
 slot that changes from day to day. Trainers and prize items, such as TMs,
@@ -197,18 +195,17 @@ Phone numbers and rematches belong to the trainer, not the spot:
 
 #### Vs. Seeker
 
-The Vs. Seeker retires. Wayfarer wired it up for the FRLG trainers it ported,
-on Sevii (64 rematch families) and the Kanto coast, Routes 19–21 (9 families).
-However, the item can't be obtained today: its only giver is FRLG's Vermilion
-Pokémon Center, and Wayfarer uses HNS's Vermilion. Those rematches are
-therefore unreachable, so retiring it takes nothing away from players.
+The Vs. Seeker is not part of Wayfarer. The FRLG trainers on Sevii (64
+rematch families) and the Kanto coast, Routes 19–21 (9 families) have rematch
+scripts that expect it, but its only giver is FRLG's Vermilion Pokémon Center,
+and Wayfarer uses HNS's Vermilion, so the item can't be obtained.
 
-Rotation already brings every beaten trainer back on later days, and rematch
-teams unlock by phone or by Trainer Rating, so a Vs. Seeker would only add
-same-day repeat battles, which the "wait a day" rule rules out. The Sevii and
-coast families with stronger teams get phone numbers through the separate
-[Sevii and Kanto coast phone rematches](sevii-coast-phone-rematches.md)
-design, which reuses their Vs. Seeker teams.
+Rotation brings every beaten trainer back on later days, and rematch teams
+unlock by phone or by Trainer Rating, so a Vs. Seeker would only add same-day
+repeat battles, which the "wait a day" rule rules out. The Sevii and coast
+families with stronger teams get phone numbers through
+[Sevii and Kanto coast phone rematches](sevii-coast-phone-rematches.md),
+which reuses their Vs. Seeker teams.
 
 ### Item slots
 
@@ -302,43 +299,37 @@ Itemfinder finds hidden dynamic items the same way it finds authored ones.
   the closest tuning.
 - **Region size shapes variety.** Once a region is cleared, the median trainer
   range has about 7 trainers, and about 14 slots are alone in their range
-  (2026-10-07 inventory). Before that, a range's variety is the number of its
+    in the generated tables. Before that, a range's variety is the number of its
   trainers you have beaten.
 
 ## Content
 
-The 2026-10-07 inventory of the Wayfarer build, with the Battle Pyramid's
-generated objects excluded:
-The counts below are that day's; today's generated tables hold 705 trainer
-slots and 838 item spots, Sevii included.
+The generated tables hold 705 daily trainer slots and 838 item spots, Sevii
+included, from these sources in the Wayfarer build (the Battle Pyramid's
+generated objects are excluded):
 
-- **Trainer slots:** 1,182 in total, of which about 719 look regular and 463
-  look like story trainers. Regular slots by region: Hoenn 377, Johto 141,
-  Kanto 97, Sevii 85, Alola 19. The classification report settles the final
-  split.
-- **Item slots:** 762 in total: 485 item balls and 277 hidden items. About
-  155 hold non-consumable items (TMs, held items, key items, evolution stones
-  and items, one HM), the raw material for the curated static prizes. Escape
-  Ropes are consumables in Wayfarer and become dynamic. Hoenn and the FRLG
-  Kanto ports keep every authored item.
-- **Sevii items (prerequisite):** Sevii's 97 FRLG items (39 item balls and 58
-  hidden items) were left out by the
-  [exploration port](sevii-exploration-port.md) and have since been restored. The
-  [Sevii exploration restoration](../specs/sevii-exploration-restoration.md)
-  brings them back first, with the rest of what the port meant to keep, so
-  Sevii's spots start with their authored items like every other region.
-- **Dialogue audit (required):** a trainer's intro and post-battle lines move
+- **Trainer slots:** 705 daily slots (676 singles and 29 pairs) of regular
+  trainers across Hoenn, Johto, Kanto, Sevii and Alola. The
+  classification report settles which trainers are daily.
+- **Item slots:** 838 spots, 511 item balls and 327 hidden items. 210 of them
+  hold the curated static prizes (TMs, held items, evolution stones and items),
+  and 628 are dynamic. Escape Ropes are
+  consumables in Wayfarer and become dynamic. Hoenn and the FRLG Kanto ports
+  keep every authored item.
+- **Sevii items:** Sevii's 97 FRLG items (39 item balls and 58 hidden items)
+  start with their authored items like every other region
+  ([Sevii exploration restoration](../specs/sevii-exploration-restoration.md)).
+- **Dialogue audit:** a trainer's intro and post-battle lines move
   with them. Every candidate's lines are audited before it can be daily. Lines
   that name a place, landmark or local event get neutral wording, or the
   trainer leaves the pool.
 - **Rematches:** 176 rematch families (a pair counts once) have rematch
-  scripts, through three separate systems. This design puts all of them on the
+  scripts, through three separate systems. All of them follow the
   rules in [Phone numbers and rematches](#phone-numbers-and-rematches):
   - 39 Johto and Kanto trainers from HNS give a phone number and call for
     tiered rematches (Nicole is not compiled in Wayfarer).
   - 64 Hoenn trainers registered for Emerald's Match Call. Wayfarer compiles the
-    HNS rematch table, which had no Hoenn entries, so these rematches were
-    inert at design time. [Phone rematches](../specs/phone-rematches.md) now
+    HNS rematch table, so [Phone rematches](../specs/phone-rematches.md)
     gives them table rows.
   - 73 FRLG families, 64 on Sevii and 9 on Kanto's Routes 19–21, support
     Vs. Seeker rematches, but the Vs. Seeker can't be obtained in Wayfarer.
@@ -346,7 +337,7 @@ slots and 838 item spots, Sevii included.
 ## Interactions
 
 - **Trainer party scaling:** daily trainers are regular trainers for
-  scaling. This replaces that design's rule that adds no repeatable farming.
+  scaling, so beaten trainers come back at the level of the spot they stand in.
 - **Wild encounters v2:** item pools follow the
   [reach assignments](../specs/reach-assignments.md).
 - **Notable walkers:** walkers and slots are independent. A walker never
@@ -393,4 +384,4 @@ slots and 838 item spots, Sevii included.
 - [Wild encounters v2](wild-encounters-v2.md)
 - [Global TR Poké Marts](global-tr-pokemarts.md)
 - [Notable world simulation](notable-world-simulation.md)
-- [Playthrough-seeded variation](playthrough-seeded-variation.md)
+- [Playthrough-seeded variation](../roadmap/prds/playthrough-seeded-variation.md)

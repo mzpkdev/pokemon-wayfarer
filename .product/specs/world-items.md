@@ -1,18 +1,15 @@
 # World items
 
 PRD: [Daily world slots](../prds/daily-world-slots.md#item-slots)
-Implemented: Yes. The item spot generator (`game/tools/wayfarer_item_slots`)
-reads these tables and builds the spots, prizes and pools; the weights and odds
-stay placeholders for playtesting.
-
-Design status: draft. Every weight and odds value is a placeholder for
-playtesting.
+Implemented: Yes
+The item spot generator (`game/tools/wayfarer_item_slots`) reads these tables
+and builds the spots, prizes and pools. The weights and odds are tunable.
 
 ## Scope
 
 This spec authors Wayfarer's overworld item spots: item balls and hidden items.
 It defines the dynamic pools and lists every region's static prizes and trails,
-Sevii included as if its item port were already done.
+Sevii included.
 
 It doesn't cover the daily roll itself, the save state for cleared spots or
 the map-load hook. Those belong to the daily world slots spec. Berry trees, gift

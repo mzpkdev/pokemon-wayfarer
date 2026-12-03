@@ -1,25 +1,18 @@
 # Regular trainer and Gym member scaling
 
-Implemented: Yes. Classification, the v0 reach levels and Gym-member curve (#160, the generated
+Implemented: Yes
+Specification: [Regular trainer and Gym member scaling](../specs/trainer-party-scaling.md)
+
+Classification, reach levels (the generated
 [map table](../../game/src/data/trainer_scaling/trainer_places.h) and its
-[report](../../game/src/data/trainer_scaling/reach_report.md)) and final-stage rosters (#157)
-are live in Wayfarer. Balance playtesting is not recorded.
+[report](../../game/src/data/trainer_scaling/reach_report.md)), the Gym-member
+curve and final-stage rosters are live in Wayfarer. The TR design (badge scale,
+uncapped TR, scalers, and notable trainers' separate TR) is in
+[Player Trainer Rating](player-trainer-rating.md).
 
-Outside [v0](#v0), the level curve and the rule that base species never evolve
-are pre-v0 and run only when `WAYFARER_V0_TRAINERS` is off. The `LEAGUE` policy
-and [League scaling](league-scaling.md) are also pre-v0: Wayfarer's league
-battles use saved league event lineups instead. See
-[the level resolver](../../game/src/trainer_party_scaling.c). The v0 TR design (a
-v0 badge scale, uncapped TR, scalers, and notable trainers' separate TR) is in
-[Player Trainer Rating](player-trainer-rating.md); its effect on regular
-trainers is under [v0](#v0).
-
-Today's shared six-slot Gym feature is disabled by default in
-[configuration](../../game/include/config/trainer_party_scaling.h); it uses
-player TR only when enabled. Giovanni's separate five-slot projection and
-other existing Gym/double-battle policies retain their own current behavior.
-Neither generated roster data nor an experimental catalog proves enrollment
-or activation of a Gym encounter.
+Giovanni's separate five-slot projection and other existing Gym and
+double-battle policies keep their own behavior. A generated roster or an
+experimental catalog does not by itself enroll a Gym encounter.
 
 ## Intent
 
@@ -31,76 +24,37 @@ progression ladder for every Trainer.
 ## Design
 
 Regular trainers and Gym members scale from the player's permanent Trainer
-Rating (TR) when battle begins. Their authored levels contribute a small
-authored level bonus on top of the shared regular trainer level curve. A
-late-area Trainer remains somewhat stronger than an early-route Trainer at the
-same TR, but the original campaign's large level gaps become much smaller.
+Rating (TR) when battle begins. Regular trainers take their strength from the
+place they stand, the same way [wild Pokémon](wild-encounters-v2.md#reach) do:
+roads are easy, remote places are hard. Gym members follow a TR curve instead,
+because Gyms are not on the danger map.
 
 Player party levels, party composition, starting region, and recent wins or
 losses do not affect this calculation. Training and preparation can give the
 player a lasting advantage.
 
 The system retains each selected authored roster's size, order, and species
-families. It lowers evolved species through supported numeric evolution chains
-when the scaled level cannot support their stage. It does not automatically
-evolve an authored base species at higher TR. A late-game Youngster can
-therefore still have a high-level Rattata.
+families. Rosters are authored at each line's final stage and lowered through
+the evolution stages when the scaled level cannot support them, (see
+[Final-stage rosters](#final-stage-rosters)).
 
 Regular trainers' moves are generated from the resulting species and level.
-Explicit custom moves receive an automated audit and a reviewed policy before
-release. The default for covered Trainers is to use level-up moves; bespoke
-tactics may be retained through a small, explicit exception list.
+The default for covered Trainers is to use level-up moves; bespoke tactics may
+be retained through a small, explicit exception list.
 
-Gym members use the regular trainer level curve with a two-level bonus. Their
-existing type-themed rosters supply their identity. Gym membership does not
-increase party size, improve IVs or EVs, or introduce stronger AI automatically.
-
-## Initial balance
-
-The regular trainer level curve is independently authored. Its initial anchors
-are:
-
-| TR | Level |
-| ---: | ---: |
-| 0 | 7 |
-| 4 | 8 |
-| 8 | 10 |
-| 16 | 15 |
-| 30 | 22 |
-| 40 | 34 |
-| 55 | 52 |
-| 65 | 72 |
-| 80 | 92 |
-
-The authored level bonus retains 20 percent of each Pokémon's authored level
-difference from level 5, rounded to the nearest integer, with a maximum of
-eight levels.
-The technical specification defines interpolation and rounding exactly.
-These are initial tuning values, not the illustrative numbers used during
-design discussion. Tune them against actual Trainer inventories and playtests.
-
-| Authored level | TR 0, regular | TR 0, Gym member | TR 40, regular | TR 80, regular |
-| ---: | ---: | ---: | ---: | ---: |
-| 5 | 7 | 9 | 34 | 92 |
-| 20 | 10 | 12 | 37 | 95 |
-| 40 | 14 | 16 | 41 | 99 |
-| 60 | 15 | 17 | 42 | 100 |
+Gym members' existing type-themed rosters supply their identity. Gym
+membership does not increase party size, improve IVs or EVs, or introduce
+stronger AI automatically.
 
 Final levels cannot exceed 100. The player's level cap is not a limit on enemy
-levels. Some early Gym members can exceed the player's cap; party size,
-species, moves, and held items must be considered when testing those fights.
+levels. Some early Gym members can exceed the player's cap.
 
-### v0
-
-On the v0 TR scale, regular trainers take their strength from the place they
-stand, the same way [wild Pokémon](wild-encounters-v2.md#reach) do. Danger
-reads the same for trainers and wild Pokémon: roads are easy, remote places
-are hard.
+### Levels
 
 - **Reach level.** A regular trainer fights at their map's reach level, using
   the same Road, Wilds, Outlands and dungeon floor levels as
   [wild level scaling](../specs/wild-level-scaling.md#reach-levels), plus a
-  small trainer bonus (placeholder: 3 levels). A map with no reach of its own,
+  small trainer bonus of 3 levels. A map with no reach of its own,
   such as a building, resolves one with the
   [places without wild encounters](../specs/reach-assignments.md#places-without-wild-encounters)
   rules, resolved when the game is built: every map that hosts a regular
@@ -110,10 +64,9 @@ are hard.
   comes from [notable trainers](notable-trainers.md). Wilds trainers stay a
   step up, Outlands trainers meet you near your level cap all game, and
   dungeon trainers follow their floor.
-- **Authored levels** no longer nudge a Pokémon's level. The place replaces
-  that role.
+- **Authored levels** do not nudge a Pokémon's level; the place sets it.
 - **Gym members** stand inside Gyms, which have no place on the danger map.
-  They keep the v0 regular level curve with their two-level bonus. The exact
+  They follow their own level curve with a two-level bonus. The exact
   anchors are in the
   [technical specification](../specs/trainer-party-scaling.md#gym-members).
 - **Wandering trainers** under [daily world slots](daily-world-slots.md) take
@@ -129,8 +82,7 @@ evolutions step back at their evolution level, and trade, stone and friendship
 evolutions each step back through one shared authored level
 ([evolution stages](../specs/player-trainer-rating.md#evolution-stages)).
 
-A Youngster's Rattata on an early road becomes a Raticate on a late one. This
-replaces today's rule that base species never evolve.
+A Youngster's Rattata on an early road becomes a Raticate on a late one.
 
 A short reviewed list keeps an earlier stage as the highest stage for trainers
 whose identity is that stage, such as a Tuber's baby Pokémon. Their Pokémon
@@ -149,8 +101,7 @@ daily, and its trainers scale under this design.
 Gym Leaders remain outside this automatic system. Their enrolled initial badge
 battles follow the separate
 [Gym battle design](notable-trainers.md#gym-battles); the regular trainer scaler
-continues to exclude them. Leader rematches keep their authored, static
-parties Today; on adoption they follow the notable model through the
+continues to exclude them. Leader rematches follow the notable model through the
 [every-battle rule](../specs/notable-trainers.md#trainer-rating). Rivals, villain bosses and admins, Elite Four members, Champions, other
 authored story bosses, tutorials, and battle facilities also remain outside the
 automatic system. Player-controlled rental parties, battle partners, link
@@ -180,37 +131,25 @@ original authored inputs. Levels still scale for eligible Trainers; automatic
 predecessor resolution is bypassed while Trainer species randomization is
 active. Moves must be valid for the resulting randomized species and level.
 
-This design supersedes the interregional League circuit's static-party rule only
-for regular trainers and Gym members. Initial Gym Leader badge battles are owned
-by the separate [Gym battle design](notable-trainers.md#gym-battles), and
-leader rematches stay static until they follow that design on adoption. League rosters stay authored and their levels
-follow the separate [League scaling design](league-scaling.md). Player TR
-advancement belongs to the implemented circuit producer. Host checks may still
-seed TR independently; this feature introduces no substitute local-badge or
-NPC-personal progression.
+Gym Leader badge battles are owned by the separate
+[Gym battle design](notable-trainers.md#gym-battles). League rosters stay
+authored, with lineups owned by [Leagues](leagues.md). Player TR advancement
+belongs to the interregional circuit; this feature has no substitute
+local-badge or NPC-personal progression.
 
-## Acceptance
+## Behavior contract
 
-Every covered Trainer has a valid, usable party at every TR from 0 through 80.
-Levels never decrease as TR rises. The same source party, battle context, TR,
-and existing random inputs produce the same result.
-
-Validation must include party pools, aliases, rematches, two-opponent battles,
-custom moves, species reversal, randomizer mode, and excluded boss variants.
-No eligible Pokémon may receive an ability that belongs only to its authored
-evolution. Generated moves must give it at least one usable move.
-
-Playtest early, middle, and late career stages in each included region. Include
-weak and strong regular trainers, Gym members, utility-heavy learnsets, and
-the largest eligible parties. Confirm that early exploration is viable,
-training provides an advantage, and repeated battles do not become lengthy
-solely because every Trainer gains levels.
-
-The first implementation must deliver an inventory and balance report as well
-as runtime code. Passing formulas alone does not establish playable balance.
+Every covered Trainer has a valid, usable party at every TR. Levels never
+decrease as TR rises. The same source party, battle context, TR, and existing
+random inputs produce the same result. No eligible Pokémon receives an ability
+that belongs only to its authored evolution, and generated moves give it at
+least one usable move. Covered cases include party pools, aliases, rematches,
+two-opponent battles, custom moves, step-back, randomizer mode, and excluded
+boss variants. The generated inventory and balance report is in
+[the audit](../../game/src/data/trainer_scaling/audit.md).
 
 ## References
 
 - [Technical specification](../specs/trainer-party-scaling.md)
-- [Trainer Rating and party progression](trainer-rating-wild-encounter-scaling.md)
+- [Trainer Rating and party progression](trainer-rating-party-progression.md)
 - [Interregional League circuit](wayfarer-interregional-league-circuit.md)

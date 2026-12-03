@@ -1,16 +1,15 @@
 # Wayfarer Surf Pokémon pixel sheet deduplication
 
 PRD: [Wayfarer Surf Pokémon pixel sheet deduplication](../prds/wayfarer-surf-pokemon-pixel-sheet-deduplication.md)
-Implemented: Yes
 
-Validation: [paired release and runtime evidence](../research/surf-pixel-deduplication/validation.md)
+Implemented: Yes
 
 ## Scope
 
 This specification defines how Wayfarer stores one pixel blob for each of 61
-normal/shiny Surf Pokémon pairs whose generated 4bpp sheets are byte-identical.
-It defines the allowlist, source-level alias, divergence test, linked-output
-checks, ROM-size proof, and representative Surf smoke tests.
+normal/shiny Surf Pokémon pairs whose generated 4bpp sheets are byte-identical:
+the allowlist, source-level alias, divergence test, linked-output checks, ROM
+size, and representative Surf smoke tests.
 
 It does not change Surf gameplay, supported species or forms, source image
 assets, palettes, frame tables, sprite templates, or animation behavior. It
@@ -20,7 +19,7 @@ does not authorize sharing any of the other 78 normal/shiny pairs.
 
 ### Graphics and frame-table sources
 
-The implementation works within the existing Surf mount pipeline:
+The Surf mount pipeline is:
 
 - `game/graphics/object_events/pics/pokemon/surfable/` contains the authored
   normal and shiny PNG sheets, generated 4bpp sheets, and their separate
@@ -35,7 +34,7 @@ The implementation works within the existing Surf mount pipeline:
   through 11. Sneasel has eight mount and eight overlay frames, Wailord has
   eight mount frames and no overlay table, and Kyogre has six mount frames and
   no overlay table. The templates suppress overlays for Wailmer, Wailord, and
-  Kyogre. These exceptions remain unchanged. Entries use 4x4 tiles for 32x32
+  Kyogre. Entries use 4x4 tiles for 32x32
   mounts or 8x8 tiles for 64x64 mounts.
 - `game/src/data/object_events/surfable/surfable_pokemon_templates.h` keeps the
   normal and shiny palette arrays, normal and shiny mount and overlay template
@@ -47,10 +46,10 @@ The implementation works within the existing Surf mount pipeline:
   movement.
 
 Within the runtime data, only the pixel definitions in
-`surfable_pokemon_graphics.h` and the new alias manifest change. The roster,
-palettes, picture tables, templates, and runtime selection code remain
-structurally and behaviorally unchanged. The implementation also adds the
-validation test and its Makefile integration described below.
+`surfable_pokemon_graphics.h` and the alias manifest express the sharing. The
+roster, palettes, picture tables, templates, and runtime selection code treat
+every entry alike. The validation test and its Makefile integration are
+described below.
 
 ### Approved aliases
 
@@ -130,8 +129,7 @@ could merge constants opportunistically.
 
 ### Alias mechanism
 
-Add
-`game/src/data/object_events/surfable/surfable_pokemon_pic_aliases.h` as an
+`game/src/data/object_events/surfable/surfable_pokemon_pic_aliases.h` is an
 X-macro manifest. Each row records the C symbol suffix and the normal and shiny
 asset stems. The manifest is the single reviewed allowlist used by both the C
 definitions and the source test.
@@ -140,37 +138,32 @@ For each row, `surfable_pokemon_graphics.h` continues to emit the normal pixel
 array once with `INCBIN_U32`. It does not emit an `INCBIN_U32` for the shiny
 sheet. Instead, a macro expansion declares
 `gSurfableShinyPokemonPic_Name` as a strong GCC alias of
-`gSurfablePokemonPic_Name` with `__attribute__((alias(...)))`. The repository
-already uses this compiler-supported alias facility. Declare the shiny array
-with `ARRAY_COUNT(gSurfablePokemonPic_Name)` so both linked symbols have the
-same type and size, as well as the external names expected by the shiny picture
-tables. Emit each alias after its normal target definition in the same
-translation unit. An incomplete `extern const u32 ...[]` alias is not allowed
-because the compiler treats it as a one-element array under the project's
-warning settings.
+`gSurfablePokemonPic_Name` with `__attribute__((alias(...)))`. The shiny
+array is declared with `ARRAY_COUNT(gSurfablePokemonPic_Name)` so both linked
+symbols have the same type and size, as well as the external names expected by
+the shiny picture tables. Each alias follows its normal target definition in
+the same translation unit. (An incomplete `extern const u32 ...[]` alias would
+be treated as a one-element array under the project's warning settings.)
 
-A preprocessor name substitution, a second pointer object, identical-code
-folding, or a post-link ROM patch does not satisfy this specification. The
-linked ELF must contain both named pixel symbols at the same address and
+The sharing is a strong alias, not a preprocessor name substitution, a second
+pointer object, identical-code folding, or a post-link ROM patch. The
+linked ELF contains both named pixel symbols at the same address and
 only one copy of their bytes. The 78 non-allowlisted shiny symbols continue to
 own their existing `INCBIN_U32` data and link at addresses different from their
 normal symbols.
 
 The PNG and palette assets and both normal and shiny conversion rules remain
 in place. Generating both 4bpp outputs lets the test detect divergence and lets
-an artist remove a row from the allowlist before introducing distinct shiny
-pixels.
+an artist remove a row from the allowlist before adding distinct shiny pixels.
 
 ### Preserved identities and behavior
 
-The implementation must not reorder, combine, or regenerate any of the four
-normal/shiny mount and overlay picture-table families. Normal tables continue
-to reference `gSurfablePokemonPic_Name`; shiny tables continue to reference
-`gSurfableShinyPokemonPic_Name`. Their linked pixel address may match only for
-an approved row.
+The four normal/shiny mount and overlay picture-table families stay separate.
+Normal tables reference `gSurfablePokemonPic_Name`; shiny tables reference
+`gSurfableShinyPokemonPic_Name`. Their linked pixel address matches only for an
+approved row.
 
-The following data and behavior stay byte-for-byte or entry-for-entry
-equivalent unless link-address relocation is unavoidable:
+The following are per entry and do not depend on the sharing:
 
 - all normal, shiny, and modern-shiny pixel palettes and palette tags;
 - the ordered 139-entry Surf species and form roster;
@@ -185,25 +178,25 @@ equivalent unless link-address relocation is unavoidable:
 
 ### Divergence and inventory test
 
-Add a Python standard-library test under
-`game/tools/surfable/tests/test_surfable_pokemon_pic_aliases.py` and a focused
-Make target named `surfable-pokemon-pixel-alias-test`. Make the test, or a
-validation stamp with the same complete inputs, a prerequisite of every
-Wayfarer ELF target, including normal, release, mechanics-test, and E2E builds.
-Keep the focused target in the Wayfarer `check` path as well. No Wayfarer link
-may proceed after an aliased source pair diverges. The test parses active
+A Python standard-library test,
+`game/tools/surfable/tests/test_surfable_pokemon_pic_aliases.py`, runs through
+the Make target `surfable-pokemon-pixel-alias-test`. The test, or a validation
+stamp with the same complete inputs, is a prerequisite of every Wayfarer ELF
+target, including normal, release, mechanics-test, and E2E builds, and the
+target is in the Wayfarer `check` path as well. No Wayfarer link proceeds after
+an aliased source pair diverges. The test parses active
 definitions rather than scanning filenames alone, so commented assets such as
 Rhyhorn cannot enter the inventory.
 
 The Make target explicitly depends on the normal and shiny 4bpp output for
 every manifest row. Those prerequisites force `spritesheet_rules.mk` to
-regenerate both sides from their PNG sources even though the linker no longer
-consumes the approved shiny outputs. A clean release build must therefore run
+regenerate both sides from their PNG sources even though the linker does not
+consume the approved shiny outputs. A clean release build therefore runs
 the byte comparison against current generated data rather than stale or
 missing files.
 
-The test must fail with the affected symbol and paths when any of these rules
-is broken:
+The test fails with the affected symbol and paths when any of these rules is
+broken:
 
 1. The manifest does not contain exactly 61 unique names and source pairs.
 2. A manifest row does not map to active normal and shiny Surf picture names,
@@ -219,47 +212,38 @@ is broken:
    shiny pixel definition.
 
 The test compares raw 4bpp bytes, not PNG pixels or image hashes stored in the
-test. This makes any intentional edit actionable: remove the row to keep the
-new shiny sheet separate, or make the source pair equal again.
+test. A failure has two fixes: remove the row to keep a new shiny sheet separate, or
+make the source pair equal again.
 
 ### Linked output and ROM size
 
-Build baseline and optimized Wayfarer release ROMs from clean worktrees at the
-same source revision except for this optimization. Use the same compiler,
-configuration, release flags, and accepted ROM baseline. Do not run another
-map-version build concurrently because generated map files are shared.
-
-Run `make -j"$(nproc)" BUILD=wayfarer release syms` in `game/` for both
-worktrees. Preserve `pokewayfarer-release.gba`,
-`pokewayfarer-release-size.json`, `pokewayfarer-release.map`, and
-`pokewayfarer-release.sym` from each build.
-
-The optimized linked output must satisfy all of these checks:
+`make BUILD=wayfarer release syms` in `game/` produces
+`pokewayfarer-release.gba`, `pokewayfarer-release-size.json`,
+`pokewayfarer-release.map`, and `pokewayfarer-release.sym`. Against a build that
+stores both sheets of every pair, the linked output satisfies all of these:
 
 1. Every approved `gSurfablePokemonPic_Name` and
    `gSurfableShinyPokemonPic_Name` pair appears in the symbol output with
    equal addresses and sizes.
 2. All 78 non-allowlisted normal/shiny pixel symbols appear with different
    addresses.
-3. No approved pair occupies two data ranges in the linker map. Symbol aliases
-   at one range are expected.
+3. No approved pair occupies two data ranges in the linker map; the symbol
+   aliases share one range.
 4. `rom.used_bytes`, `rom.end_address`, and linked `__rom_end` are exactly
-   430,080 bytes (`0x69000`) lower than the baseline. Do not use the `.gba`
-   file length for this comparison because the build pads it to 32 MiB.
-5. With the current linker classification, the size report's `other` category
-   is exactly 430,080 bytes smaller because the Surf picture symbols link
+   430,080 bytes (`0x69000`) lower. The `.gba` file length does not show this
+   because the build pads it to 32 MiB.
+5. The size report's `other` category is exactly 430,080 bytes smaller because the Surf picture symbols link
    there. Every other category, including `graphics`, has the same size.
 6. The release build still satisfies the Wayfarer ROM limit and reserve checks.
 
-Treat a smaller or larger delta as a failure until unrelated build changes,
-alignment, or an accidental extra alias have been identified. The measured
-payload is aligned to four bytes, so the approved implementation requires the
-exact reduction rather than a minimum threshold.
+A smaller or larger delta is a failure until unrelated build changes,
+alignment, or an accidental extra alias are identified. The payload is aligned
+to four bytes, so the reduction is exact rather than a minimum threshold.
 
 ### Surf smoke tests
 
-Use a Wayfarer release or E2E-enabled ROM that can place a chosen normal or
-shiny Pokémon with Surf in the selected party slot. Run both normal and shiny
+A Wayfarer release or E2E-enabled ROM that can place a chosen normal or shiny
+Pokémon with Surf in the selected party slot runs both normal and shiny
 variants for every row below.
 
 | Mount | Sheet class | Size and identity | Purpose |
@@ -273,11 +257,11 @@ variants for every row below.
 
 For each variant, start Surf from land, face and move in all four directions,
 pause long enough to observe bobbing, cross a map transition, start and end a
-fishing interaction while mounted, dismount, and mount again. Confirm the
+fishing interaction while mounted, dismount, and mount again. Each shows the
 correct species or form silhouette, normal or shiny palette, player layering,
-overlay, frame order, movement synchronization, and cleanup. No case may show
-the fallback Surf blob, borrow another roster entry, retain an overlay after
-dismounting, or change animation behavior from the baseline build.
+overlay, frame order, movement synchronization, and cleanup. No case shows the
+fallback Surf blob, borrows another roster entry, or retains an overlay after
+dismounting.
 
 ## References
 

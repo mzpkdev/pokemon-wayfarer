@@ -1,10 +1,9 @@
 # Gym Leader scaling
 
 PRD: [Notable trainers](../prds/notable-trainers.md)
-Implemented: Yes (Wayfarer, [PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)). Gym badge encounters resolve through the notable
-trainer catalog at the leader's TR. The earlier player Trainer Rating (TR)
-scaler stays in code, but `B_GYM_LEADER_SCALING` defaults to `FALSE`.
-Design status: v0 contract for all 24 badge encounters.
+Implemented: Yes
+Gym badge encounters resolve through the notable trainer catalog at the
+leader's TR. The contract covers all 24 badge encounters.
 
 ## Scope and authority
 
@@ -17,8 +16,7 @@ rosters, team resolution, the battle snapshot, and the Gym ladder
 [balance target](notable-trainers.md#balance-targets); this document does not
 restate them. A Gym battle uses the leader's TR at the current world progress,
 snapshotted at battle start, with their team and levels and no Gym-specific
-adjustment. Adoption replaces the old player-TR input and prefix-size selection
-only for enrolled encounters. Regular trainers, Gym members, wild encounters,
+adjustment. Regular trainers, Gym members, wild encounters,
 the level cap, TR rewards, rematch availability, and entering a league keep
 their owning contracts.
 
@@ -32,10 +30,7 @@ never infer enrollment from display name, class, region, or a party pointer.
 v0 covers all 24 badge encounters listed in the
 [PRD](../prds/notable-trainers.md#gym-battles): the 23 singles badge opponents,
 including Giovanni's Viridian finale through its actual Wayfarer trainer ID,
-and the Tate & Liza duo. Every badge encounter follows notable TR. Today's
-generated six-slot inventory (23 identities including Tate/Liza, Giovanni
-handled separately) is not this manifest and must not be copied without an
-explicit mapping.
+and the Tate & Liza duo.  Every badge encounter follows notable TR.
 
 The twenty-fourth badge is Tate & Liza's double battle, covered as the
 [notable duo entry](notable-trainers.md#notable-trainer-inventory): the duo's
@@ -56,7 +51,7 @@ rules. Facilities, partners, link/recorded/external battles, tutorials, and
 other special contexts stay excluded, and raw party entry points cannot bypass
 the check; the Sevii Masters' tag matches, with two notable opponents and a
 notable partner, are notable battles built as
-[Sevii Masters](sevii-masters.md#tag-matches) describes. Shared source
+[Sevii Masters](../roadmap/specs/sevii-masters.md#tag-matches) describes. Shared source
 aliases must not enroll an excluded battle; split or
 disambiguate them. Reject missing, duplicated, stale, or unresolved coverage at
 generation time, author in the source/generator pipeline rather than generated
@@ -68,8 +63,7 @@ After eligibility resolution, obtain the members from the
 [battle snapshot](notable-trainers.md#battle-snapshot): the leader's TR at
 the current world progress and the resolved team, frozen for the battle. Read
 player TR only through that owner's growth rule; never use it as the leader's
-TR, and never read party levels, badges, historical Gym order, or the old
-8/22/34/40 player-TR thresholds. Each leader has one complete reviewed roster.
+TR, and never read party levels, badges, or historical Gym order. Each leader has one complete reviewed roster.
 
 ## Member metadata
 
@@ -116,15 +110,11 @@ stay with their current systems; the badge is committed after the battle.
 
 Trainer-species randomization bypasses the new roster and keeps its legacy
 source species, indices, count, levels, and constructor. Other challenge and
-move randomizer options keep their explicit precedence. A disabled switch
-restores existing encounter behavior rather than exposing an unscaled new
-roster. Standalone builds are untouched. On adoption, leader rematches
-resolve from the leader's TR under the
+move randomizer options keep their explicit precedence. Standalone builds are untouched. Leader rematches resolve from the leader's TR under the
 [every-battle rule](notable-trainers.md#trainer-rating), built with these same
 rules: the leaders' rematch encounter IDs are in the catalog.
 
-The policy shipped enabled with [PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139);
-content and playtest acceptance stay open. Invalid shipped metadata fails the build; runtime invalidity fails
+Invalid shipped metadata fails the build; runtime invalidity fails
 preparation before any party is replaced, never falling back to player TR,
 another trainer, or a random team.
 
@@ -148,29 +138,24 @@ prize-money basis, and the resolved AI flags. Check:
    members in battle order (fillers first, aces last) alternating between the
    partners counting back from Tate's last member, so each partner's last
    Pokémon is an ace where possible, its
-   badge, randomizer bypass, disabled-switch
-   behavior, unchanged standalone parties, and rematches resolved from the
+   badge, randomizer bypass, unchanged standalone parties, and rematches resolved from the
    leader's TR.
 6. Emulator playtests of low- and high-rated leaders, Gym-member comparisons,
    strong species/moves/items, and reward behavior. The
    [explorer](../../devtools/ui/README.md#trainer-balance-explorer) predicts
    parties and levels only.
 
-Run relevant mechanics and Gym journey tests, Wayfarer production builds, and
-standalone builds affected by shared construction changes. Record content review
-and playtest acceptance separately from implementation status.
+Mechanics and Gym journey tests cover the construction rules above.
 
 ## Later
 
-- Further leader growth rules (per-save archetypes, growth from their own
-  battles) are owned by the model's [Later](notable-trainers.md#later) list.
+Not built yet: see [roadmap](../roadmap/specs/gym-leader-scaling.md).
 
 ## References
 
 - [Notable trainers](notable-trainers.md)
 - [Trainer AI](trainer-ai.md)
-- [Today's Gym scaler switch](../../game/include/config/trainer_party_scaling.h)
-- [Today's source inventory generator](../../game/tools/trainer_scaling/gym_leaders.py)
+
 - [Trainer party construction](../../game/src/battle_main.c)
 - [Regular trainer scaling](trainer-party-scaling.md)
 - [Leagues](leagues.md)

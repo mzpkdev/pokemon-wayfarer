@@ -1,12 +1,12 @@
 # Alola encounters
 
 PRD: [Wild encounters v2](../prds/wild-encounters-v2.md)
-Implemented: Yes (Wayfarer)
+Implemented: Yes
 
-Design status: v0 approved. It sets the rules and targets for Alola's encounter
+It sets the rules and targets for Alola's encounter
 tables. The tables themselves are in the
-[Alola table spec](alola-encounter-tables.md). Every share and count below is a
-placeholder for playtesting.
+[Alola table spec](alola-encounter-tables.md). Shares and counts below are tuned by
+playtesting.
 
 ## Scope
 
@@ -42,9 +42,6 @@ the arrival village, so one island has one land table for day and one for night.
 therefore fuller than a typical route's: about ten different species each. If
 the islands are later split into smaller maps, their species spread across the
 new maps.
-
-The tables are designed fresh. The old tables are only a reference for what
-lived where.
 
 ### Natives across the islands
 
@@ -162,7 +159,7 @@ names each map's type.
   Melemele, and the islands are linked only by Surf until the Tapu signs open
   fast travel. So each island's own shore and grass must offer a Surf carrier
   from two badges on, as the
-  [catch-window audit's v2 revision](../research/native-hm-windows/revisions/wild-encounters-v2/README.md) checks. Mareanie–Toxapex and
+  native HM audit (`make wild-encounters-v2-hm-audit`) checks. Mareanie–Toxapex and
   Wishiwashi carry it at sea, with Luvdisc and Pelipper.
 
 ### Day and night

@@ -2,20 +2,18 @@
 
 Specifications: [In-game clock](../specs/in-game-clock.md)
 
-Implemented: Yes.
+Implemented: Yes
 
-Design status: agreed and implemented. The 90-minute day with the engine's
-hours shipped first; the 2-hour day with Wayfarer's own times of day below
-replaced it. Both lengths are placeholders for playtesting.
+The day length is a tunable value.
 
 ## Intent
 
 Wayfarer's days drive a lot of the world: the daily world slots, phone
-rematches, berries, day and night, and league invitations. Today those
-days follow the cartridge's real-time clock (RTC), so the world changes while
-the game is off, a player who plays one long session sees one day, and anyone
-can skip days by setting a clock. Wayfarer instead keeps its own clock that
-runs only while you play. A day passes every 2 hours of play, so a long
+rematches, berries, day and night, and league invitations. If those days
+followed the cartridge's real-time clock (RTC), the world would change while
+the game is off, a player who plays one long session would see one day, and
+anyone could skip days by setting a clock. Wayfarer instead keeps its own clock
+that runs only while you play. A day passes every 2 hours of play, so a long
 session sees the world change a few times, and every player gets the same
 pace. The day has its own shape: a long bright day framed by a morning, an
 evening and a night of equal length, so each time of day lasts long enough
@@ -36,8 +34,7 @@ cutscenes. It stops on the title screen and its menus, and while the game is
 off. Exactly which screens stop it is in the
 [spec](../specs/in-game-clock.md#what-play-time-counts).
 
-**Times of day.** Wayfarer sets its own hours instead of the engine's, whose
-evening lasted under 4 minutes of play and whose night lasted 41:
+**Times of day.** Wayfarer sets its own hours instead of the engine's:
 
 | Time of day | Hours | Play time |
 | --- | --- | --- |
@@ -59,7 +56,7 @@ map while the grass held night ones.
 The day also splits into two equal halves that are easy to read on a clock:
 **by day** is the Day period (8:00–20:00) and **by night** is evening, night
 and morning together (20:00–8:00), an hour of play each. Systems that only
-need "day or night", like the [S.S. ferries](#later), use these halves.
+need "day or night", like the [S.S. ferries](../specs/ss-ferries.md), use these halves.
 
 **A new game starts by day.** The player's first day starts at 8:00 on
 day 1, the start of the day period, with an hour of daylight ahead.
@@ -95,7 +92,7 @@ can't happen.
 - The times of day keep their names and their meaning to every system that
   reads them; only their hours change. No system gains or loses a time of day.
 - The notable world simulation keeps running on map changes; the clock does
-  not drive it yet ([notable world simulation](../specs/notable-world-simulation.md#later)).
+  not drive it yet ([notable world simulation](../roadmap/specs/notable-world-simulation.md#the-in-game-clock)).
 - No save migration: prerelease saves are not carried over.
 
 ## Balance
@@ -117,12 +114,6 @@ Shoal Cave tide lasts 30 minutes instead of 22.5.
 - Does a 2-hour day feel right for daily slots and rematches?
 - Are 20-minute mornings, evenings and nights long enough to notice and use?
 - Should league invitations come after fewer days, now that a day is longer?
-
-## Later
-
-- **S.S. ferries.** Built: the S.S. Aqua, Anne and Tidal sail between regions,
-  and ports shared by two ships host one by day and the other by night
-  ([S.S. ferries](ss-ferries.md)), on this clock's halves.
 
 ## References
 

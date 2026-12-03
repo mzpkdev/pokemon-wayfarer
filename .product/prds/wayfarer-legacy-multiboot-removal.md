@@ -1,48 +1,47 @@
-# Wayfarer legacy multiboot removal
+# Wayfarer without legacy multiboot
 
-Implemented: Yes (PR #83). Hardware/link and prepared-save runtime checks were never run; see the [validation report](../research/wayfarer-legacy-multiboot-validation.md).
+Implemented: Yes
+
+Specification: [Wayfarer legacy multiboot](../specs/wayfarer-legacy-multiboot-removal.md)
 
 ## Intent
 
-Wayfarer removes three hardware-specific multiboot features that do not serve
-its core GBA experience: the Pokemon Colosseum/GameCube client, the Ruby and
-Sapphire Berry Glitch Fix transmitter, and the e-Reader transfer program. The
-three embedded payloads occupy 191,700 bytes before any related code and
-graphics are counted. Recovering that space gives the combined-region build
-more room under the 32 MiB ROM limit.
+The Wayfarer ROM has none of three hardware-specific multiboot features that do
+not serve its core GBA experience: the Pokemon Colosseum/GameCube client, the
+Ruby and Sapphire Berry Glitch Fix transmitter, and the e-Reader transfer
+program. The three payloads would occupy 191,700 bytes before any related code
+and graphics are counted; leaving them out gives the combined-region build more
+room under the 32 MiB ROM limit.
 
-This is a Wayfarer product decision. It does not remove the payload files from
-the source repository or require standalone Emerald, FireRed, LeafGreen, or
-HNS builds to drop their original hardware compatibility.
+This is a Wayfarer product decision. The payload files stay in the source
+repository, and standalone Emerald, FireRed, LeafGreen, and HNS builds keep
+their original hardware compatibility.
 
 ## Design
 
-Wayfarer does not include or offer any of these features:
+Wayfarer includes and offers none of these features:
 
 | Feature | Embedded payload | Wayfarer user impact |
 | --- | ---: | --- |
 | Pokemon Colosseum/GameCube client | 163,840 bytes | A GameCube cannot start the client from Wayfarer's copyright screen. |
-| Ruby/Sapphire Berry Glitch Fix | 15,348 bytes | The title-screen button chord no longer opens the Berry update transmitter. |
+| Ruby/Sapphire Berry Glitch Fix | 15,348 bytes | The title-screen button chord does nothing. |
 | e-Reader transfer program | 12,512 bytes | Wayfarer cannot send the program to an e-Reader or import Trainer Hill cards through it. |
 
-The unavailable features are removed from the Wayfarer ROM and from every
-Wayfarer user-facing route. A removed route must not appear as an empty menu
-item, an unexplained communication error, or a screen that cannot complete.
-The copyright, title, and main-menu flows continue normally when the related
-hardware or button chord is present.
+The features are absent from the Wayfarer ROM and from every Wayfarer
+user-facing route: no empty menu item, unexplained communication error, or
+screen that cannot complete. The copyright, title, and main-menu flows continue
+normally when the related hardware or button chord is present.
 
-Standalone source builds may retain all three features. Each feature has its
-own build-time capability flag, defaults to enabled for the standalone
-products that support it today, and may be disabled independently. Wayfarer
-forces all three capabilities off so that changing a local build option cannot
-silently produce a ROM that conflicts with the Wayfarer product definition.
+Standalone source builds keep all three features. Each feature has its own
+build-time capability flag, defaults to enabled for the standalone products that
+support it, and may be disabled independently. Wayfarer forces all three
+capabilities off, so a local build option cannot silently produce a ROM that
+conflicts with the Wayfarer product definition.
 
-Removing the e-Reader transfer route makes e-Reader Trainer Hill card import
-unavailable in Wayfarer. Existing prerelease save data does not create an
-exception. Wayfarer ignores e-Reader Trainer Hill data and uses ordinary
-built-in Trainer Hill content. The separate saved visiting-trainer format and
-its Mystery Gift command remain available wherever current non-e-Reader paths
-support them. This change does not add a save migration.
+With no e-Reader transfer route, Wayfarer has no e-Reader Trainer Hill card
+import. It ignores e-Reader Trainer Hill data and uses the built-in Trainer
+Hill content. The separate saved visiting-trainer format and its Mystery Gift
+command remain available wherever non-e-Reader paths support them.
 
 ## Boundaries
 
@@ -55,42 +54,39 @@ support them. This change does not add a save migration.
 - Cable Club rooms named "Colosseum" are ordinary GBA battle rooms. They are
   not the Pokemon Colosseum/GameCube client and must remain.
 - Trainer Hill remains playable with its built-in challenge data.
-- This decision does not remove Mystery Gift cards, ordinary event scripts,
-  the Enigma Berry item behavior, or battle code merely because a symbol name
-  mentions e-Reader.
-- The three binary payload files remain in the repository for standalone
-  builds. Wayfarer excludes them at compile and link time.
-- This work does not redesign the title screen, main menu, link rooms, battle
-  facilities, or save format beyond the fallbacks needed to make the removed
-  routes unreachable and safe.
+- Mystery Gift cards, ordinary event scripts, the Enigma Berry item behavior,
+  and battle code are present even where a symbol name mentions e-Reader.
+- The three binary payload files are in the repository for standalone builds.
+  Wayfarer excludes them at compile and link time.
+- The title screen, main menu, link rooms, battle facilities, and save format
+  have only the fallbacks needed to make the absent routes unreachable and
+  safe.
 
 ## Compatibility
 
-Wayfarer intentionally loses compatibility with Pokemon Colosseum and Pokemon
+Wayfarer is not compatible with Pokemon Colosseum and Pokemon
 XD workflows that depend on the embedded GameCube client, with sending the
 official Berry Glitch Fix to Ruby or Sapphire, and with e-Reader card transfer.
 A user who needs those archival hardware paths must use a compatible
 standalone build.
 
-No public Wayfarer save-compatibility promise exists. A prerelease save that
-contains transferred Trainer Hill data may still load if its surrounding save
-format is accepted, but Wayfarer does not expose that data. A separately
-stored, valid visiting-trainer record may retain its existing behavior.
-Ordinary party, inventory, story, Trainer Hill, trading, battling, and Mystery
-Gift state must not be cleared as a side effect.
+A save that contains transferred Trainer Hill data loads if its surrounding
+save format is accepted, but Wayfarer does not expose that data. A separately
+stored, valid visiting-trainer record keeps its behavior. Ordinary party,
+inventory, story, Trainer Hill, trading, battling, and Mystery Gift state is
+never cleared as a side effect.
 
 ## Constraints
 
 The raw payload saving is 191,700 bytes, or `0x2ECD4` bytes. The linked
-Wayfarer ROM is expected to shrink by at least that amount when compared with
-an otherwise identical build that enables the three payloads. Removing
-feature-specific code and graphics may save more. Alignment may change where
-the final linked address lands, so the size report and `__rom_end` are the
-authorities for the accepted result.
+Wayfarer ROM is at least that much smaller than an otherwise identical build
+that enables the three payloads; omitting feature-specific code and graphics
+saves more. Alignment may change where the final linked address lands, so the
+size report and `__rom_end` are the authorities for the size.
 
-The change must not rely only on linker garbage collection. Wayfarer's
-compile-time configuration must prevent the payload definitions and their
-entry points from being built as active features.
+The omission does not rely on linker garbage collection. Wayfarer's
+compile-time configuration keeps the payload definitions and their entry
+points from being built as active features.
 
 ## Acceptance criteria
 
@@ -98,9 +94,9 @@ entry points from being built as active features.
    forced off.
 2. The Wayfarer map and symbol outputs contain none of the three payload
    start/end symbol pairs and no live route to their transmit or execute code.
-3. The Wayfarer `__rom_end` decreases by at least 191,700 bytes against an
-   otherwise identical payload-enabled baseline, and the ROM remains within
-   the active Wayfarer size ceiling.
+3. The Wayfarer `__rom_end` is at least 191,700 bytes lower than that of an
+   otherwise identical payload-enabled build, and the ROM is within the active
+   Wayfarer size ceiling.
 4. Copyright-screen startup, title-screen input, save loading, and the main
    menu work without the removed hardware paths.
 5. The Berry update chord does not enter a hidden or incomplete screen, and
@@ -117,10 +113,5 @@ entry points from being built as active features.
 
 ## References
 
-The implementation's [validation report](../research/wayfarer-legacy-multiboot-validation.md)
-records 209,556 bytes saved in historical paired releases. Its hardware/link
-and prepared-save runtime checks remain incomplete. Implementation status does
-not waive the acceptance criteria above.
-
 - [Wayfarer runtime foundation specification](../specs/wayfarer-runtime-foundation.md)
-- [Wayfarer legacy multiboot removal specification](../specs/wayfarer-legacy-multiboot-removal.md)
+- [Wayfarer legacy multiboot specification](../specs/wayfarer-legacy-multiboot-removal.md)

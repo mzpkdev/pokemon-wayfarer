@@ -2,7 +2,9 @@
 
 PRD: [Sevii Trainer Tower](../prds/sevii-trainer-tower.md)
 
-Implemented: Yes — delivered in [PR #102](https://github.com/mzpkdev/pokemon-wayfarer/pull/102) on the [content-overlay foundation](https://github.com/mzpkdev/pokemon-wayfarer/pull/101).
+Implemented: Yes
+
+Built on the [content overlay](sevii-content-overlay.md).
 
 ## Scope and authority
 
@@ -28,9 +30,9 @@ Use the current source implementations as behavioral inputs:
   Sevii exploration catalog; and
 - the Single, Double, and Knockout layout variants for all eight floors.
 
-Add a focused `HAS_TRAINER_TOWER_CONTENT` capability enabled by standalone FRLG
-and Wayfarer Sevii. Replace relevant `IS_FRLG` compilation guards with that
-capability only after auditing each guarded symbol. `FREE_TRAINER_TOWER` remains
+A focused `HAS_TRAINER_TOWER_CONTENT` capability is enabled by standalone FRLG
+and Wayfarer Sevii. The relevant compilation guards use that
+capability, not `IS_FRLG`, each guarded symbol having been audited. `FREE_TRAINER_TOWER` remains
 a build-size switch for products that do not ship the feature; the production
 Wayfarer configuration must fail if the feature is specified as enabled while
 the switch removes required data.
@@ -59,7 +61,7 @@ Sevii map and Trainer specifications.
 
 ## Persistent and transient state
 
-Add Wayfarer-owned persistent state rather than exposing standalone FRLG save
+Wayfarer-owned persistent state is used rather than exposing standalone FRLG save
 layout conditionally:
 
 | Field | Meaning |
@@ -74,8 +76,8 @@ status, and healed run-entry party snapshot. It is initialized only
 after eligibility and healing succeed.
 
 The run-entry party snapshot records party members, healed HP, restored PP,
-cleared status, held items, and party order. Restore it after loss, draw,
-abandonment, or successful prize resolution. Do not restore Bag quantities;
+cleared status, held items, and party order. It is restored after loss, draw,
+abandonment, or successful prize resolution. Bag quantities are not restored;
 deliberately consumed Bag items stay
 consumed. Do not save an active run. Loading a save always starts outside an
 active challenge with records intact.
@@ -220,12 +222,11 @@ Sevii journeys cover travel and unrelated content; do not duplicate their
 catalog coverage or add test-only runtime commands when player input can
 exercise the behavior.
 
-Run serial builds because map versions share generated files. The final
-production-equivalent Wayfarer release must pass the active ROM reserve. The
-merged validation snapshot is recorded once in the
-[content overlay](sevii-content-overlay.md).
+Run serial builds because map versions share generated files. The
+production-equivalent Wayfarer release must pass the active ROM reserve
+([content overlay](sevii-content-overlay.md)).
 
-The shipped emulator journey covers player-input challenge start and confirmed
+The emulator journey covers player-input challenge start and confirmed
 abandonment. Focused mechanics tests cover records, eight-floor completion
 gating, restoration, and pending prizes. It does not constitute a live run
 through all eight floors in every format.

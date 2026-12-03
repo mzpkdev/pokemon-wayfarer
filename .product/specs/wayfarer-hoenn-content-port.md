@@ -1,34 +1,17 @@
 # Wayfarer Hoenn content port
 
-For Wayfarer, the approved [Native HM catch windows](native-hm-catch-windows.md)
-revision supersedes named native-utility carriers and permanent-retention
-assumptions in this document. Its core implementation is complete, while full
-route acceptance remains pending. Regional routes, field-use authorization,
-scaling and unrelated mechanics remain unchanged; standalone builds retain
-their existing contract.
+For Wayfarer, native-utility Pokémon follow [Native HM catch windows](native-hm-catch-windows.md).
+Regional routes, field-use authorization, scaling and unrelated mechanics are as
+below; standalone builds keep their own contract.
 
 PRD: [Wayfarer Hoenn integration](../prds/wayfarer-hoenn-integration.md)
-Implemented: Partial; content and the circuit runtime exist, full
-content/balance acceptance remains separate.
-
-Status (2026-11-27): the shipped Wayfarer build runs the v0 [Leagues](leagues.md) events ([PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139), [PR #172](https://github.com/mzpkdev/pokemon-wayfarer/pull/172)): Hoenn calls by invitation and fields saved event lineups. The fixed Tier 3 admission and saved-TR league scaling called "Today" below are the pre-v0 fallback that compiles only when `WAYFARER_LEAGUE_EVENTS` is off.
-
-Today's [circuit producer](../../game/src/league_circuit.c) uses fixed Tier 3
-Hoenn admission, the
-[League level resolver](../../game/src/trainer_party_scaling.c) uses the
-player's Trainer Rating (TR) saved when entering a league, and the shared
-six-slot Gym feature is disabled by default in
-[configuration](../../game/include/config/trainer_party_scaling.h). The
-[PRD](../prds/wayfarer-hoenn-integration.md) summarizes the v0
-[notable trainers](notable-trainers.md) and [Leagues](leagues.md) successors,
-which this content port does not implement.
+Implemented: Yes
 
 ## Scope
 
-The draft [regional start choice](wayfarer-regional-start-choice.md) defines
+The [regional start choice](wayfarer-regional-start-choice.md) defines
 the native Hoenn exception to the visitor-only opening below, including truck
-content and first-starter acquisition. That extension is implemented
-([PR #75](https://github.com/mzpkdev/pokemon-wayfarer/pull/75)).
+content and first-starter acquisition.
 
 This specification defines the Hoenn content included in Wayfarer and the rules
 for making that content work with the HNS engine. It covers maps, NPCs, items,
@@ -38,7 +21,7 @@ and content-completeness validation.
 The runtime foundation owns map generation, persistent storage, regional state
 isolation, and the ROM budget. This specification owns the adapted Birch
 rescue and Hoenn campaign. The Hoenn entry specification owns the first
-supported interregional trip and safe Slateport handoff. The implemented
+interregional arrival and safe harbor handoff. The implemented
 Emerald open-world traversal specification remains authoritative for Hoenn's
 opening settlement network.
 
@@ -125,15 +108,13 @@ Trainer records follow these rules:
   double-battle behavior in source data. Regular trainers and Gym members then
   apply [Trainer-party scaling](trainer-party-scaling.md) at battle creation;
   rivals and bosses remain excluded. Initial Gym Leader badge battles use the
-  separate [Gym Leader scaling](gym-leader-scaling.md), which owns their current
-  six-slot rosters and player-TR selection. In the v0 design, singles Gym
-  Leaders instead use their own TR, grown from world progress, and six-slot
-  roster; source Emerald parties are provenance, not mandatory opening teams. In
-  v0, Tate and Liza are one notable duo that keeps its double battle and badge
-  and stays out of league lineups. Today's Hoenn League retains its Tier 3
-  source rosters and applies the separate [League scaling
-  specification](league-scaling.md) to their battle levels. Species, party
-  sizes, moves, items, abilities, and AI remain authored.
+  separate [Gym Leader scaling](gym-leader-scaling.md): singles Gym Leaders use
+  their own TR, grown from world progress, and a six-slot roster; source
+  Emerald parties are provenance, not mandatory opening teams. Tate and Liza
+  are one notable duo that keeps its double battle and badge and stays out of
+  league lineups. Hoenn League battles come from the [Leagues](leagues.md)
+  saved event lineup. Species, party sizes, moves, items, abilities, and AI
+  remain authored.
 - Other than an initial Gym Leader badge battle enrolled in the Gym Leader
   scaling specification, the same authored party is selected regardless of the
     player's TR or HNS difficulty option.
@@ -177,7 +158,7 @@ exposed to systems such as DexNav and Pokédex area data when those systems
 already consume ordinary encounter profiles.
 
 The following encounters retain their authored level and do not enter ordinary
-wild scaling unless an existing approved specification already says otherwise:
+wild scaling unless a specification says otherwise:
 
 - gifts and starters;
 - static and scripted encounters;
@@ -192,21 +173,16 @@ The population before level projection must match Emerald exactly.
 
 ### Native utility learnsets
 
-Wayfarer compiles the HNS and Hoenn rows from the native HM utility learnset
-specification together. It does not inherit the standalone HNS rule that
-suppresses Hoenn rows when `IS_HNS` is selected.
+Wayfarer builds the native utility learnsets of
+[Native HM catch windows](native-hm-catch-windows.md) for the HNS and Hoenn
+rosters together, and does not apply the standalone HNS rule that suppresses
+Hoenn rows when `IS_HNS` is selected.
 
-The union behavior follows these rules:
-
-- Existing HNS utility additions remain available to their Johto and Kanto
-  encounter populations.
-- Existing Hoenn utility additions remain available to Hoenn encounter
-  populations through the current learnset source.
+- HNS utility additions are available to their Johto and Kanto encounter
+  populations, and Hoenn utility additions to Hoenn encounter populations.
 - Duplicate additions for the same species, move, and level are emitted
   once.
-- Standalone HNS and Emerald builds retain their existing regional rows.
-- Wayfarer adds no new utility species or schedules beyond the two existing
-  regional sets.
+- Standalone HNS and Emerald builds keep their own regional rows.
 
 Any player who enters Hoenn without first catching a Johto utility user
 must be able to obtain the Hoenn-native users required by the Emerald traversal
@@ -234,23 +210,12 @@ late-game Hoenn progression.
 
 ### Adapted Hoenn opening
 
-Since [PR #231](https://github.com/mzpkdev/pokemon-wayfarer/pull/231), Birch's Route 101 rescue plays only for Hoenn-origin players; see
+Birch's Route 101 rescue plays only for Hoenn-origin players; see
 the [Hoenn story beats specification](hoenn-independent-story-beats.md). A
 visitor's first Hoenn arrival marks the rescue done, so Route 101 has no
 trigger, and Birch waits in his lab. At the first talk he thanks the visitor,
 hands over a Pokédex if they have none, upgrades it to National and rates it,
-with no starter and no gift. The existing-party rescue below is the design this
-replaced:
-
-1. Approaching the retained trigger starts Birch's normal request for help.
-2. The battle uses the first non-Egg, non-fainted Pokémon in the player's
-   existing party and never opens Emerald's forced starter-selection Bag.
-3. A loss or interruption uses normal recovery and leaves the rescue available
-   to retry.
-4. A successful rescue advances only the Hoenn opening state required to visit
-   Birch's lab.
-5. Birch thanks the player and rates their Pokédex. A player with no Pokédex is
-   handed one first. There is no starter choice and no gift.
+with no starter and no gift.
 
 `VAR_HOENN_STARTER_CHOICE` starts at `HOENN_STARTER_CHOICE_NONE` and stays there
 for a visitor. `FLAG_HOENN_STARTER_RECEIVED` stays unset. Neither value reads or
@@ -275,11 +240,6 @@ initial PC, or initial Pokédex sequence. Hoenn scripts instead use the visitor
 baseline prepared for the adapted rescue. Brendan or May remains the local
 rival according to the normal player-gender relationship without replacing the
 Wayfarer player, family, home, or Trainer identity.
-
-This existing-party rescue was the visitor branch used by the staged Hoenn
-entry milestone, until PR #231 retired it. It does not define a future Hoenn native new-game opening.
-That future opening, including its initial party and starter behavior, is
-separately scoped and does not gate the Johto-start interregional circuit.
 
 ### Main campaign and regional progression
 
@@ -323,15 +283,14 @@ circuit and requires the shared Indigo and Sevii Masters Challenge wins. Trainer
 cards or badge displays that show regional progress identify the region. The
 separate circuit summary shows the global total and stage results.
 
-Today's [circuit contract](wayfarer-interregional-league-circuit.md) requires
+The [circuit contract](wayfarer-interregional-league-circuit.md) requires
 all eight Hoenn badges to remain obtainable with no league wins while
 preserving coherent regional quests, including Juan's weather storyline.
 The [Wattson placement helper](../../game/data/maps/MauvilleCity_Gym/scripts.inc)
 runs on entering Mauville City and his Gym. He steps outside once the Dynamo
 Badge is won and TM Shock Wave taken, and returns for good once TM Thunderbolt
 is claimed. Norman plays no part, and the order of badges does not matter.
-These source checks establish the implemented branch, not campaign playtest
-acceptance. The v0 per-leader TR changes singles Gym strength
+Per-leader TR changes singles Gym strength
 without adding a league-win prerequisite or changing badge ownership.
 
 Hoenn badges alter Wayfarer TR through the global badge total.
@@ -398,16 +357,11 @@ standalone HNS continues to present Whirlpool as HM08.
 
 ### Hoenn League and game clear
 
-Today, Hoenn is fixed Tier 3 after all twenty-four badges and committed Indigo
-and Masters first league wins. Its authored source rosters use the player's TR
-saved when entering the league, under [League scaling](league-scaling.md).
-Hoenn-specific Champion/game-clear ownership and local cleanup remain in force.
-
-The v0 [Leagues design](leagues.md) replaces today's admission, league order,
-and fixed participants with [invitations](leagues.md#invitations) and
-league-score lineups; [Notable trainers](notable-trainers.md) owns their TR
-and teams.
-Completion still owns this league's result and regional effects, independently
+Hoenn is a [Leagues](leagues.md) league: it calls by
+[invitation](leagues.md#invitations) and fields a league-score lineup;
+[Notable trainers](notable-trainers.md) owns their TR and teams.
+Hoenn-specific Champion/game-clear ownership and local cleanup apply.
+Completion owns this league's result and regional effects, independently
 of who was selected.
 
 Completing it must:
@@ -450,8 +404,8 @@ Static and automated validation must prove all of the following:
 2. Every warp and connection resolves and every required interior can be
    entered and exited.
 3. Every reachable Hoenn flag and variable is valid in the Wayfarer namespace.
-4. Birch's rescue uses the existing party, never opens forced starter selection,
-   and remains retryable after a loss or interruption.
+4. A visitor's Route 101 has no Birch rescue, and Birch's first lab talk thanks
+   them and rates their Pokédex with no starter.
 5. Hoenn starter choice and delivery remain separate from each other and from
    the HNS starter. Cancel, leave-with-Birch, successful delivery, and failed
    delivery preserve their specified states.
@@ -460,21 +414,18 @@ Static and automated validation must prove all of the following:
    Pokédex, storage, options, and Trainer ID.
 7. Every Trainer reference resolves to the expected authored source party and a
    distinct defeat bit. Non-League Hoenn source parties other than enrolled
-   initial Gym Leader rosters match Emerald, while Hoenn League parties match
-      today's fixed Tier 3 content. When implementing the v0 successor design,
-   validate resolved rosters and the saved event lineup instead; original
-   Emerald parties serve as provenance references. Eligible regular trainer
-   battle parties then apply the separate Trainer-party projection; initial Gym
-   Leader badge battles follow the Gym Leader scaling specification. Hoenn
-   League battle levels follow the
-   [League scaling specification](league-scaling.md) using the run snapshot.
+   initial Gym Leader rosters match Emerald. Hoenn League parties come from the
+   saved event lineup and its resolved rosters; original Emerald parties serve
+   as provenance references. Eligible regular trainer battle parties apply the
+   separate Trainer-party projection; initial Gym Leader badge battles follow
+   the Gym Leader scaling specification.
 8. Every ordinary HNS and Hoenn Trainer remains below ID 2,048, every partner
    Trainer remains at or above 2,048, and partner battles resolve correctly.
 9. Global difficulty does not change ordinary Hoenn source roster selection.
-      TR transforms eligible regular trainer and Gym member battle parties
+   TR transforms eligible regular trainer and Gym member battle parties
    under the Trainer-party scaling specification. Enrolled initial Gym Leader
    badge battles follow the separate Gym Leader scaling specification. Leader
-   rematches remain static Today; on adoption they follow the notable model
+   rematches follow the notable model
    through the [every-battle rule](notable-trainers.md#trainer-rating).
 10. Every authored ordinary wild profile exists in Wayfarer, preserves its
    source population, and uses HNS level projection.
@@ -533,7 +484,6 @@ test.
 - [Emerald open-world regional traversal](emerald-open-world-region-traversal.md)
 - [Wayfarer interregional League circuit](wayfarer-interregional-league-circuit.md)
 - [Gym Leader scaling](gym-leader-scaling.md)
-- [Trainer Rating wild encounter scaling](trainer-rating-wild-encounter-scaling.md)
+- [Trainer Rating lifecycle](player-trainer-rating.md#trainer-rating-lifecycle)
 - [HM field use](hm-field-use.md)
-- [Native HM utility learnsets](native-hm-learnsets.md)
-- [Emerald and Hoenn traversal research](../research/emerald-hoenn-story-traversal-blockers.md)
+- [Native HM catch windows](native-hm-catch-windows.md)

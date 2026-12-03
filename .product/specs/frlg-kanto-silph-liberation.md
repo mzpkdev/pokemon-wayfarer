@@ -2,11 +2,9 @@
 
 PRD: [FRLG Kanto story on HNS maps](../prds/frlg-kanto-story-on-hns-maps.md)
 
-Dependencies: [FRLG Kanto independent story beats](../prds/frlg-kanto-independent-story-beats.md), [trainer party scaling](trainer-party-scaling.md), [trainer-only story encounters](trainer-only-story-encounters.md), [Wayfarer runtime foundation](wayfarer-runtime-foundation.md), [compressed map-layout runtime loading](compressed-map-layout-runtime-loading.md), [Wayfarer Hoenn entry](wayfarer-hoenn-entry.md), [Wayfarer interregional League circuit](wayfarer-interregional-league-circuit.md)
+Dependencies: [FRLG Kanto independent story beats](../prds/frlg-kanto-independent-story-beats.md), [trainer party scaling](trainer-party-scaling.md), [trainer-only story encounters](../roadmap/specs/trainer-only-story-encounters.md), [Wayfarer runtime foundation](wayfarer-runtime-foundation.md), [compressed map-layout runtime loading](compressed-map-layout-runtime-loading.md), [Wayfarer Hoenn entry](wayfarer-hoenn-entry.md), [Wayfarer interregional League circuit](wayfarer-interregional-league-circuit.md)
 
-Implemented: Yes ([PR #125](https://github.com/mzpkdev/pokemon-wayfarer/pull/125))
-
-Delivery: [PR #125](https://github.com/mzpkdev/pokemon-wayfarer/pull/125), alongside the Mt. Moon, Safari, and Nugget Bridge local adventures. The donor implementation is not a validation result for current main.
+Implemented: Yes
 
 ## Scope
 
@@ -362,17 +360,10 @@ and (30,2), use both access interactions, return from 2F and floor 1 without
 a loop, visit every imported floor, inspect occupied and liberated states,
 solve door and panel progression, receive Lapras without Blue, lose and retry
 Giovanni, observe current-floor occupation removal, use restored lobby
-services, and save/reload. Obtain native critic review before accepting the
-implementation.
-
-Measure incremental release-ROM size and remaining physical free space. Preserve
-the mandatory 512 KiB production reserve check. If the reserve is exceeded,
-record the measured cost under the user's development authorization; do not
-silently cut this specified content or begin unrelated optimization.
+services, and save/reload. The release ROM keeps its 512 KiB free-space reserve.
 
 ## References
 
-- [FRLG Kanto story conflicts](../research/frlg-hns-kanto-story-conflicts.md)
 - [Kanto independent story beats](../prds/frlg-kanto-independent-story-beats.md)
 - [Celadon Rocket Hideout on Wayfarer](frlg-kanto-celadon-hideout.md)
 - [Nugget Bridge on Wayfarer](frlg-kanto-nugget-bridge.md)

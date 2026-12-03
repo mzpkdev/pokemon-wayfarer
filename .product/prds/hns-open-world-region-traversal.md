@@ -1,22 +1,11 @@
 # HNS open-world regional traversal
 
 Specification: [HNS open-world regional traversal](../specs/hns-open-world-region-traversal.md)
-Implemented: Yes. The Kanto and Johto settlement network is built and checked in `make check`; the native HM catch windows revision's full route acceptance is still pending.
+Implemented: Yes
 
-For Wayfarer, the approved [Native HM catch windows](native-hm-catch-windows.md)
-revision supersedes named native-utility carriers and permanent-retention
-assumptions in this document. Its core implementation is complete, while full
-route acceptance remains pending. Regional routes,
-field-use authorization, scaling and unrelated mechanics remain unchanged;
-standalone builds retain their existing contract.
+In Wayfarer, native Surf and other utility moves come from [Native HM catch windows](native-hm-catch-windows.md). Standalone builds keep their own contract.
 
-The implemented [FRLG Cinnabar and Seafoam Islands port](frlg-cinnabar-seafoam-port.md)
-supersedes this PRD's former Cinnabar, Seafoam, and Route 19 through Route 21
-map and encounter selection. This PRD continues to require the native-Surf
-settlement connection to Cinnabar; the port owns its FRLG Cinnabar endpoint,
-the FRLG Seafoam replacement, and FRLG Route 19, Route 20, and Route 21 North
-and South. The HNS coast behavior below is historical;
-standalone HNS remains unchanged.
+Wayfarer selects Cinnabar, Seafoam, and Route 19 through Route 21 from the [FRLG Cinnabar and Seafoam Islands port](frlg-cinnabar-seafoam-port.md): FRLG Cinnabar, the FRLG Seafoam floors, and FRLG Route 19, Route 20, and Route 21 North and South. This PRD requires the native-Surf settlement connection to Cinnabar; the port owns its endpoint and routes. Standalone HNS keeps its own coast.
 
 ## Player outcome
 
@@ -95,7 +84,7 @@ The Standard Rod fishing PRD makes the required existing fishing slots eligible 
 
 Acceptance here covers a prepared player crossing to Cianwood and Cinnabar in both directions. It does not guarantee recovery when the player lacks the Old Rod or Poké Balls, has a full party, or deposits, releases, or forgets Surf on the last user.
 
-A separate traversal-recovery PRD owns those softlock-prevention and emergency-return requirements. This PRD may be accepted independently and must not be cited as proof that Johto's or Kanto's settlement network is softlock-safe.
+This PRD provides no softlock-prevention or emergency-return behavior and is not proof that Johto's or Kanto's settlement network is softlock-safe.
 
 ## Out of scope
 
@@ -103,11 +92,10 @@ A separate traversal-recovery PRD owns those softlock-prevention and emergency-r
 - Alola and Sinjoh retain their existing entry, travel, encounter, and reward progression. Early access to either region requires a later PRD.
 - Mt. Silver, the League corridor, Victory Road, Cerulean Cave, and other endgame locations are outside this pass.
 - The Vermilion Snorlax route, Route 19 coast, Underground Paths, and other redundant connections may remain gated shortcuts.
-- The full coastal port supersedes that Route 19 allowance: its selected FRLG
-  route stays open independently of Blaine and the HNS Kingler blockade.
+- Wayfarer's FRLG Route 19 stays open independently of Blaine and the HNS Kingler blockade.
 - This pass does not redesign those redundant shortcuts and does not approve their current broad campaign gates as a pattern for future work.
 
-## Target acceptance
+## Acceptance
 
 - From a new save after the opening, visit the nine named Johto settlements without badges, HM items, earlier or unrelated story-completion flags, or a required scripted or story battle victory. Ordinary sight-based trainer battles are permitted. Native Surf is allowed only for Cianwood.
 - Before Mom is visited, walk Route 30 from Cherrygrove to Route 31 and back without changing its map, scripts, or staged objects.
@@ -125,16 +113,15 @@ A separate traversal-recovery PRD owns those softlock-prevention and emergency-r
 - Confirm this pass does not change Alola or Sinjoh entry, transport, visit flags, encounters, or rewards.
 - Return from Kanto without repeating the maiden-voyage story.
 - Use each bypass first, then return and complete its preserved story normally.
-- Historical implementation check: with a native Surf user prepared before each crossing, cross to Cianwood and Cinnabar in both directions using the then-selected encounter geometry and no HM03 or badge. The full FRLG coastal port has its own route and encounter acceptance.
+- With a native Surf user prepared before each crossing, cross to Cianwood and Cinnabar in both directions without HM03 or a badge.
 - Confirm no native HM other than Surf becomes a prerequisite for settlement access.
 - Confirm Cut and Rock Smash still expose shortcuts and optional content where intended.
-- Historical implementation check: confirm this traversal pass did not change the position, trainer type, or sight range of any ordinary sight-based trainer. The full coastal port uses FRLG route actors.
+- Confirm ordinary sight-based trainers keep their position, trainer type, and sight range.
 
 ## References
 
-- [Story-blocking traversal audit](../research/story-blocking-traversal-audit.md)
 - [Wayfarer interregional League circuit](wayfarer-interregional-league-circuit.md)
 - [Badge-free HM field use](hm-field-use.md)
-- [Native HM utility learnsets](native-hm-learnsets.md)
+- [Native HM catch windows](native-hm-catch-windows.md)
 - [Standard Rod fishing](standard-rod-fishing.md)
 - [HNS open-world regional traversal specification](../specs/hns-open-world-region-traversal.md)

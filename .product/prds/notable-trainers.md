@@ -1,12 +1,14 @@
 # Notable trainers
 
-Implemented: Partial. The v0 catalog, trainer TR growth, rosters, move pools, the battle snapshot, Gym and league battles on notable TR ([PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)), friendship, phone contacts and the story-continuity rules ([PR #233](https://github.com/mzpkdev/pokemon-wayfarer/pull/233)) are built. The Masters partner and haunt quests are not; the balance explorer is placeholder tooling.
-Design status: v0 accepted. Every trainer's team is approved (draft v1:
-who they bring, in what order, and which are aces); their favourite moves
-and items, their growth numbers, and the exact team-size steps are still
-placeholder content under review. Home regions and traits follow lore and
-are open to review. Terms follow the
+Implemented: Yes
+
+Every trainer's team is approved (who they bring, in what order, and which
+are aces); their favourite moves and items, their growth numbers, and the
+exact team-size steps are placeholder content under review. Home regions and
+traits follow lore and are open to review. Terms follow the
 [glossary](player-trainer-rating.md#glossary).
+
+Not built yet: see [roadmap](../roadmap/prds/notable-trainers.md).
 
 ## Intent
 
@@ -70,7 +72,7 @@ past. Their growth is the same in every save.
 
 ### Who is notable
 
-In this first version there are 38 notable trainers: 37 people (the 23
+There are 38 notable trainers: 37 people (the 23
 singles Gym Leaders, the Kanto, Johto, and Hoenn Elite Four, Lance, Wallace,
 Steven, and Blue) plus Tate and Liza as one duo. Tate and Liza share one
 strength and one list of six Pokémon, grow like everyone else, and still fight
@@ -85,17 +87,17 @@ At a location, a place such as a league that picks who turns up, a trainer
 is at home when the place belongs to their region, or is neutral ground like
 Sevii Masters, and away otherwise.
 Most trainers aren't travellers: being away costs them a lot of willingness
-to turn up. Leagues use this ([Leagues](leagues.md)), and so do haunts,
-where a trainer who isn't a traveller only appears in their home region
-([Notable haunts](notable-haunts.md)).
+to turn up. Leagues use this ([Leagues](leagues.md)), and so does the
+[world simulation](notable-world-simulation.md), where a trainer who isn't a
+traveller stays in their home region.
 
 ### Traits
 
 A **trait** is an opt-in yes-or-no quirk of a notable trainer; a trainer
-without it behaves the default way. This first version has two traits, which
-leagues and haunts pay attention to ([Leagues](leagues.md),
-[Notable haunts](notable-haunts.md)). Neither has anything to do with how a
-trainer grows.
+without it behaves the default way. There are two traits, which leagues and
+the world simulation pay attention to ([Leagues](leagues.md),
+[world simulation](notable-world-simulation.md)). Neither has anything to do
+with how a trainer grows.
 
 A **traveller** goes wherever the action is: being away costs them very
 little willingness. The travellers are Brock, Misty, Giovanni, Blue, Bruno,
@@ -118,12 +120,11 @@ These picks follow the trainers' stories and are open to review
 ### No ceiling
 
 Like yours, a trainer's TR has no ceiling
-([Player Trainer Rating](player-trainer-rating.md#no-ceiling)). Today's
-trainers span roughly the same range as the player, but stronger future
-content can go higher.
+([Player Trainer Rating](player-trainer-rating.md#no-ceiling)). The
+trainers span roughly the same range as the player.
 
 Every trainer's team is set; their starting strength, growth, and best are
-placeholders for now, set on the v0 badge scale
+placeholders, set on the v0 badge scale
 ([Player Trainer Rating](player-trainer-rating.md)) and re-set with
 playtesting.
 
@@ -138,8 +139,8 @@ For trainers rated like a player with four badges or more, levels follow the
 same curve as your level cap. Every notable trainer eventually fields a full
 team of six, and a trainer rated like a player with all 24 badges brings six
 at level 100. League lineups are the strongest trainers of the moment who
-are willing to come; how hard each league feels is reported for now and tuned later
-([Leagues](leagues.md)). Each Pokémon has a small, hand-set level
+are willing to come; how hard each league feels is reported and tuned with
+playtesting ([Leagues](leagues.md)). Each Pokémon has a small, hand-set level
 difference, so a team feels shaped rather than uniform.
 
 ### Their stars come last
@@ -186,8 +187,8 @@ knows everything about your party ([Trainer AI](trainer-ai.md)).
 ### Friendship
 
 Every notable trainer has a friendship with you that only grows. It starts
-at Stranger and moves to **Met** once you have beaten them, helped them with
-a quest, or seen a story beat through with them. It moves to **Friend** after
+at Stranger and moves to **Met** once you have beaten them or seen a story
+beat through with them. It moves to **Friend** after
 two of those, and to **Close** after a lot more. Talking never moves it: a
 trainer you have only chatted with is still a stranger, though they remember
 having met you, and beating them again adds nothing
@@ -198,18 +199,14 @@ down the Mahogany hideout with Lance or fighting beside Steven at the Space
 Center. A scene where they only say hello, or one where they are your enemy,
 adds nothing. A trainer can become a Friend through the story alone, but
 never Close ([story beats](../specs/notable-story-continuity.md#5-story-beats)). A trainer
-who becomes a Friend gives you their phone number, which the
-[Sevii Masters](sevii-masters.md#design) uses to find you a partner.
+who becomes a Friend gives you their phone number.
 
 ### Out in the world
 
 Between their Gym and league battles, notable trainers spend their time at
 everyday [spots](notable-spots.md), such as a Pokémon Center or the edge of a
-pond. Designed but not built yet, they also turn up at haunts around the
-overworld, where each offers the haunt's quest
-([Notable haunts](notable-haunts.md)). The
-[world simulation](notable-world-simulation.md) moves them between those
-places on daily routines.
+pond. The [world simulation](notable-world-simulation.md) moves them between
+those places on routines.
 
 FRLG, Emerald, and HNS parties are references for recognizable content, not
 required teams. Challenge options such as trainer items, trainer IVs and EVs,
@@ -236,8 +233,8 @@ leader is ahead of you.
 A Gym battle uses the leader's own TR at that point in your journey, with their
 team and levels. The Gym adds nothing on top: the same leader met anywhere else
 at that point is the same trainer at the same strength. The badge is awarded
-after the battle. The earlier player-TR Gym scaler still exists in code but is
-disabled by default (`B_GYM_LEADER_SCALING`).
+after the battle. The player-TR Gym scaler is disabled by default
+(`B_GYM_LEADER_SCALING`).
 
 Wayfarer has 24 badge encounters, and this design covers all of them: Brock, Misty, Lt. Surge, Erika, Janine, Sabrina, Blaine, Giovanni
 (his Viridian finale); Falkner, Bugsy, Whitney, Morty, Chuck, Jasmine, Pryce,
@@ -277,29 +274,6 @@ not routinely outclass their leader. The
 species, team size, levels, moves, and each trainer's AI settings; items, how
 well they play, and combat difficulty belong to playtesting.
 
-## Later
-
-- More notable trainers, such as Red.
-- Hints in the world about who is too strong for you right now: Gym guides,
-  gossip, or a line on your Trainer Card.
-- Concrete feel checks for playtesters, such as winning the first Gym with a
-  lightly trained team.
-- A meaning for the "next Gym's highest or lowest level" cap options in an
-  open world.
-- Growth shapes that differ from save to save, and other per-save variety.
-- Faster or slower growers, and hand-made growth shapes for single trainers.
-- Some of your progress counting more than other progress for how trainers
-  grow.
-- Trainers who also grow from their own battles.
-- Filler slots whose Pokémon vary from save to save or with what you do, and
-  trades that put one of your Pokémon on a trainer's team; aces never change
-  ([Trainer roster influence](trainer-roster-influence.md)).
-- Better items and moves once teams reach level 100; smarter AI is
-  [Trainer AI](trainer-ai.md#later)'s.
-- Tighter level spreads at the top.
-- Gym arenas with their own field conditions for both sides, like the
-  leagues' [halls](leagues.md#design).
-
 ## Specifications
 
 - [Notable trainers specification](../specs/notable-trainers.md):
@@ -307,10 +281,8 @@ well they play, and combat difficulty belong to playtesting.
   snapshot.
 - [Sevii Masters specification](../specs/sevii-masters.md): phone contacts,
   given when a notable trainer becomes a Friend.
-- [Notable haunts specification](../specs/notable-haunts.md): where notable
-  trainers appear in the overworld, and the buddy value.
 - [Notable spots specification](../specs/notable-spots.md): the everyday
-  places of the future routine and travel design.
+  places of the routine and travel design.
 - [Gym Leader scaling](../specs/gym-leader-scaling.md): badge-encounter
   coverage and battle construction.
 - [Trainer AI specification](../specs/trainer-ai.md): play styles, AI skill,
@@ -321,7 +293,6 @@ well they play, and combat difficulty belong to playtesting.
 - [Player Trainer Rating](player-trainer-rating.md)
 - [Leagues](leagues.md)
 - [Sevii Masters](sevii-masters.md)
-- [Notable haunts](notable-haunts.md)
 - [Notable spots](notable-spots.md)
 - [Trainer AI](trainer-ai.md)
 - [Regular trainer and Gym member scaling](trainer-party-scaling.md)

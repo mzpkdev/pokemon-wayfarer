@@ -1,14 +1,12 @@
 # Player Trainer Rating
 
 PRD: [Player Trainer Rating](../prds/player-trainer-rating.md)
-Implemented: Yes. Wayfarer runs the v0 formula, the uncapped saved high-water
-value, and the level cap, wild, regular trainer, Poké Mart and notable-trainer world progress consumers
-([PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)), and
-the TR 80 gate for phone league invitations (Indigo and Hoenn; the Sevii
-Masters keeps its lobby acceptance until its format ships). Mart tier acceptance is tracked in
-[Global TR Poké Marts](global-tr-pokemarts.md).
-Design status: v0 accepted. The v0 formula is approved; every scaler anchor
-is a placeholder tuned by playtesting.
+Implemented: Yes
+Wayfarer runs the v0 formula, the uncapped saved high-water value, the level
+cap, wild, regular trainer, Poké Mart and notable-trainer world progress
+consumers, and the TR 80 gate for phone league invitations (Indigo and Hoenn;
+the Sevii Masters keeps its lobby acceptance until its format ships). Scaler
+anchors are tunable values.
 
 ## Scope and ownership
 
@@ -18,11 +16,8 @@ TR-driven property uses, the v0 player-TR scalers, the shared
 [evolution stages](#evolution-stages), and the list of what player TR drives. Consumers keep their own current behavior and their own curves, and
 link here for the shared model.
 
-- The [interregional League circuit](wayfarer-interregional-league-circuit.md#trainer-rating)
-  implements today's formula's badge and first-league-win contributions.
-- [Wild encounter scaling](trainer-rating-wild-encounter-scaling.md#trainer-rating-lifecycle)
-  implements the getter, its persistence, and the standalone builds' own
-  progression.
+- [Trainer Rating lifecycle](#trainer-rating-lifecycle) below defines the
+  getter and its persistence.
 - [Notable trainers](notable-trainers.md) own trainer TR, the team-level
   scaler, and the team-size step scaler; [Leagues](leagues.md) own league
   lineups.
@@ -52,26 +47,33 @@ League wins give **0 TR**: leagues test the player and grant no power.
 Losses, replays and repeat wins, repeated ceremonies, and Red add nothing. TR stays uncapped,
 so future sources can add more above 160.
 
-### Formula (Today)
-
-Wayfarer TR is the global badge contribution (4 per badge for badges 1–4, 6
-for 5–8, 1 for 9–24) plus +8 for each canonical first league win (Indigo,
-Masters, Hoenn), clamped to 0–80. The exact contract and milestones are in the
-[circuit contract](wayfarer-interregional-league-circuit.md#trainer-rating).
-It is compiled only when `WAYFARER_V0_TRAINERS` is off; Wayfarer ships v0.
-
 ### Range
 
-| | Today | v0 |
-| --- | --- | --- |
-| Formula | Badges 4/6/1, +8 per first league win | Badges 1–8 +10, 9–24 +5, league wins 0 |
-| All 24 badges, no league wins | 56 | 160 |
-| Value | Clamped to 0–80 on every read | Non-negative integer, no upper limit |
-| Consumers | Clamp to 0–80, then look up their table | Look up their scaler, flat past its last anchor |
-| Units | TR points | TR points (integers, no ×10) |
+| | v0 |
+| --- | --- |
+| Formula | Badges 1–8 +10, 9–24 +5, league wins 0 |
+| All 24 badges | 160 |
+| Value | Non-negative integer, no upper limit |
+| Consumers | Look up their scaler, flat past its last anchor |
+| Units | TR points (integers) |
 
-Nothing in v0 hardcodes a maximum. Today's content happens to span 0–160;
-each scaler reaches its ceiling at its own last anchor.
+Nothing hardcodes a maximum. The current content spans 0–160; each scaler
+reaches its ceiling at its own last anchor.
+
+## Trainer Rating lifecycle
+
+TR is a non-negative integer with no upper limit. A new Wayfarer game starts
+at 0.
+
+The [Wayfarer getter](../../game/src/trainer_rating.c) derives a candidate from
+the global badge count (the [v0 formula](#formula-v0))
+through the [circuit producer](../../game/src/league_circuit.c), compares it with
+the stored value, and saves the higher one. The stored value is a high-water
+mark in the save block (`wayfarerHoenn.trainerRatingHighWater`). Replays and
+league wins add no TR, and no later read lowers it.
+
+Consumers read the value through `GetTrainerRating()` and resolve their own
+scaler from it ([what TR drives](#what-player-tr-drives)).
 
 ## Scalers
 
@@ -98,7 +100,7 @@ badges):
 
 | Scaler | Form | Anchors (TR → Lv) | Owner |
 | --- | --- | --- | --- |
-| Level cap | interpolated | (0,15) (40,28) (80,50) (120,75) (160,100) | [Party progression](trainer-rating-party-progression.md#v0-level-cap-curve) |
+| Level cap | interpolated | (0,15) (40,28) (80,50) (120,75) (160,100) | [Party progression](trainer-rating-party-progression.md#level-cap-curve) |
 | Road level | interpolated | (0,5) (40,20) (80,38) (120,56) (160,74) | [Wild level scaling](wild-level-scaling.md#reach-levels) |
 | Wilds bonus | interpolated | (0,4) (80,6) (160,11) | [Wild level scaling](wild-level-scaling.md#reach-levels) |
 | Outlands bonus | interpolated | (0,8) (40,8) (80,12) (160,24) | [Wild level scaling](wild-level-scaling.md#reach-levels) |
@@ -118,8 +120,8 @@ Intent:
   [notable trainers](notable-trainers.md#trainer-scalers), whose team level
   matches the level cap from TR 40 up.
 
-The Mart tiers keep today's badge milestones: each current threshold maps to
-the v0 TR at the same badge count. Obedience, the half-experience rule that
+The Mart tiers sit on the badge milestones: each threshold is the v0 TR at its
+badge count. Obedience, the half-experience rule that
 makes the level cap soft, and Exp. Candy and Rare Candy rules are unchanged,
 because they are relative to the level cap.
 
@@ -133,7 +135,7 @@ steps down its predecessor chain, one stage at a time, until the level supports
 the stage. There is never forward evolution: a low stage at a high level stays
 as it is. The one exception is a POKéMON the player traded to a notable
 trainer, which evolves forward by these levels and never steps down below its
-traded stage ([traded slot](notable-haunts.md#the-trainers-team-after-a-trade)).
+traded stage ([traded slot](../roadmap/specs/notable-haunts.md#the-trainers-team-after-a-trade)).
 
 **No baby forms.** Stepping down never enters a baby form, whatever the
 evolution method: the chain ends at the first stage above the baby, which
@@ -176,9 +178,8 @@ result is a baby form.
 | [Regular trainers and Gym members](trainer-party-scaling.md#species-moves-and-per-pokémon-fields) | Authored species at the effective level |
 | [Wild encounters](wild-level-scaling.md#stage-mix) | Ordinary non-randomized encounters at their encounter level, with the stage mix |
 
-Regular trainers (PR #157) and wild encounters step down every evolution method
-through this table in Wayfarer; builds with `WAYFARER_V0_TRAINERS` off step down numeric
-level evolutions only.
+Regular trainers and wild encounters step down every evolution method
+through this table.
 
 ## What player TR drives
 
@@ -187,7 +188,7 @@ reads a notable trainer's TR:
 
 | Consumer | Owner |
 | --- | --- |
-| Level cap, experience reduction, obedience | [Party progression](trainer-rating-party-progression.md) ([PRD](../prds/trainer-rating-wild-encounter-scaling.md)) |
+| Level cap, experience reduction, obedience | [Party progression](trainer-rating-party-progression.md) ([PRD](../prds/trainer-rating-party-progression.md)) |
 | Wild encounter levels | [Wild level scaling](wild-level-scaling.md) |
 | Regular trainers and Gym members (battle snapshot) | [Trainer party scaling](trainer-party-scaling.md) |
 | Poké Mart stock (counter-open snapshot) | [Global TR Poké Marts](global-tr-pokemarts.md) |
@@ -215,12 +216,7 @@ above. Standalone builds are unchanged.
 
 ## Later
 
-- Further ways to earn TR: renown, and exploration or catching paths.
-- Scalers whose ceilings lie beyond today's range (team quality, AI, Mart
-  tiers). Guideline: content that pushes TR higher comes with a scaler whose
-  ceiling TR is higher, so extra TR stays meaningful.
-- Further tuning of the treadmill (world scaling vs player growth) and the
-  widening world gap; the v0 curves already let routes fall behind late.
+Not built yet: see [roadmap](../roadmap/specs/player-trainer-rating.md).
 
 ## References
 

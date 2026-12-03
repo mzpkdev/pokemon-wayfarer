@@ -1,7 +1,7 @@
 # HM field use
 
 PRD: [HM field use](../prds/hm-field-use.md)
-Implemented: Yes, with one exception. Wayfarer's Dive (added as HM09) is not badge-free: it is allowed per map source, by the Mind Badge on HNS maps and by the received-Dive flag on Hoenn maps (`WayfarerIsDiveAuthorizedForMap`).
+Implemented: Yes
 
 ## Scope
 
@@ -13,7 +13,7 @@ It does not relocate HMs, change how they are awarded, alter their battle behavi
 
 ### Field-use eligibility
 
-A badge is never required to use an HM in the field. This applies to central field-move checks, automatic overworld triggers, party-menu actions, and build-specific map scripts.
+A badge is never required to use an HM in the field, except Wayfarer's Dive (added as HM09). `WayfarerIsDiveAuthorizedForMap` allows Dive by map source: on HNS maps it requires `FLAG_BADGE07_GET` (the Mind Badge), and on Hoenn maps it requires `WAYFARER_HOENN_DIVE_AUTHORIZATION_FLAG`, the received-Dive flag. This applies to central field-move checks, automatic overworld triggers, party-menu actions, and build-specific map scripts.
 
 For a requested HM, the game resolves an automatic field user in this order:
 
@@ -42,7 +42,7 @@ The resolver must return enough information to distinguish these failure states:
 
 Non-HM field actions retain their existing eligibility. In particular, move-only actions without a machine item must not acquire an HM ownership requirement.
 
-HNS designates Whirlpool rather than Dive as HM08. HNS Dive remains a non-HM field action and keeps its existing eligibility, including its current badge condition; this feature must not make it badge-free or require a nonexistent Dive HM in that build.
+HNS designates Whirlpool rather than Dive as HM08. HNS Dive is a non-HM field action with its own eligibility, including its badge condition; this feature does not make it badge-free or require a nonexistent Dive HM in that build.
 
 FireRed/LeafGreen compiles the shared non-HNS HM08 Dive item and move mapping, but no current FireRed/LeafGreen content awards or uses it. That latent mapping is outside this feature and does not require field-use or playtest coverage unless another feature makes Dive available in those builds.
 
@@ -61,11 +61,11 @@ Existing context rules remain in force. Fly still requires a valid map and desti
 
 Surf availability and all other automatic checks must ignore Eggs and accept fainted Pokémon. They must use the same ownership, compatibility, and HMs Overwrite rules as scripted interactions.
 
-HNS Whirlpool must be registered or otherwise routed through the same HM resolver as the other field moves. Encountering a whirlpool without a badge is allowed, but traversal only begins after a valid Whirlpool user is resolved. Before movement begins, the script buffers that user and displays the HNS-style "{Pokémon} used Whirlpool!" message. No new field-move banner or animation is required. The current badge-only path with its user check disabled is not acceptable.
+HNS Whirlpool is routed through the same HM resolver as the other field moves. Encountering a whirlpool without a badge is allowed, but traversal only begins after a valid Whirlpool user is resolved. Before movement begins, the script buffers that user and displays the HNS-style "{Pokémon} used Whirlpool!" message. There is no field-move banner or animation.
 
 ### Feedback and tutorials
 
-Successful field use keeps the active build's existing Pokémon nickname, move name, animation, sound, and follower presentation where those elements already exist. The standard success message remains valid when the move is used without being learned because the selected Pokémon is still the performer. Whirlpool adopts the named-user message described above because its current script does not identify a performer.
+Successful field use keeps the active build's existing Pokémon nickname, move name, animation, sound, and follower presentation where those elements already exist. The standard success message is valid when the move is used without being learned because the selected Pokémon is still the performer. Whirlpool uses the named-user message described above.
 
 Failure feedback states the actionable cause:
 
@@ -91,7 +91,7 @@ The affected Gym dialogue includes:
 - FireRed/LeafGreen: Brock, Misty, Lt. Surge, Erika, Koga, and the Cerulean Badge Guy explanations.
 - HNS: Falkner, Bugsy, Whitney, Morty, Chuck, and Pryce.
 
-Supporting dialogue and denial text must also be revised wherever it says or implies that a Pokémon must learn an HM, a badge enables field use, or HM moves cannot be forgotten. This includes the Granite Cave Flash hint, Rustboro school and Cutter's House explanations, Route 118 and Route 119 hints, the S.S. Anne captain, the Route 2 Flash aide, Chuck's wife, Lance's Whirlpool explanation, both Move Deleters, and the global HM-forgetting messages.
+Supporting dialogue and denial text never says or implies that a Pokémon must learn an HM, a badge enables field use, or HM moves cannot be forgotten. This includes the Granite Cave Flash hint, Rustboro school and Cutter's House explanations, Route 118 and Route 119 hints, the S.S. Anne captain, the Route 2 Flash aide, Chuck's wife, Lance's Whirlpool explanation, both Move Deleters, and the global HM-forgetting messages.
 
 ### Content implementation inventory
 
@@ -109,17 +109,17 @@ The supporting map scripts are:
 - FireRed/LeafGreen: `SSAnne_CaptainsOffice_Frlg/scripts.inc`, `Route2_EastBuilding_Frlg/scripts.inc`, and `Route14_Frlg/scripts.inc`.
 - HNS: `IlexForest_hns/scripts.inc`, `CianwoodCity_hns/scripts.inc`, `RocketHideout_B2F_hns/scripts.inc`, `BlackthornCity_House3_hns/scripts.inc`, and the Surf removal in `AzaleaTown_hns/scripts.inc`.
 
-The shared engine strings are `gText_CantUseUntilNewBadge` and `gText_HMMovesCantBeForgotten2` in `game/src/strings.c`, plus `STRINGID_HMMOVESCANTBEFORGOTTEN` in `game/src/battle_message.c`. Remove or replace every reachable use so none of these strings can teach the old behavior.
+The shared engine strings are `gText_CantUseUntilNewBadge` and `gText_HMMovesCantBeForgotten2` in `game/src/strings.c`, plus `STRINGID_HMMOVESCANTBEFORGOTTEN` in `game/src/battle_message.c`. No reachable use teaches a badge requirement or non-forgettable HMs.
 
-Dialogue replacement preserves the speaker's surrounding reward or tutorial context. Gym text removes HM permission claims; regional tutorial text explains the new rule once; move-specific hints stop saying the move must be learned; HM-forgetting text is deleted or replaced with accurate ordinary move-management guidance.
+Dialogue keeps the speaker's surrounding reward or tutorial context. Gym text makes no HM permission claims; regional tutorial text explains the rule once; move-specific hints do not say the move must be learned; HM-forgetting text gives accurate ordinary move-management guidance.
 
 ### HM moves, items, and party management
 
-An HM move can be forgotten or replaced anywhere an ordinary move can be forgotten or replaced. This includes ordinary move learning, the Move Deleter, and move replacement during evolution or other supported move-learning flows. The special protection for the last Pokémon that knows Surf is removed.
+An HM move can be forgotten or replaced anywhere an ordinary move can be forgotten or replaced. This includes ordinary move learning, the Move Deleter, and move replacement during evolution or other supported move-learning flows. There is no special protection for the last Pokémon that knows Surf.
 
 Knowing an HM does not prevent a Pokémon from being swapped out after a catch, deposited in a Box, moved between party and storage, or released. Other restrictions unrelated to HM knowledge remain unchanged.
 
-HM items remain reusable, non-consumable, and non-discardable. Their teaching behavior and battle move data remain unchanged. No map initializer, transition, or story script may silently remove an owned HM. The HNS first-entry Azalea initialization must stop removing HM Surf while preserving its unrelated state initialization.
+HM items remain reusable, non-consumable, and non-discardable. Their teaching behavior and battle move data remain unchanged. No map initializer, transition, or story script may silently remove an owned HM. The HNS first-entry Azalea initialization does not remove HM Surf.
 
 Existing acquisition and reward conditions remain unchanged. For example, an HM may still be awarded after a Gym victory or story event. Once acquired, its field use is governed only by this specification.
 
@@ -150,13 +150,13 @@ Deterministic tests must cover the shared resolver and every caller-specific rul
 
 The missing-HM and no-qualified-Pokémon cases must assert their distinct failure categories and player messages, not only that traversal failed. HNS script coverage must make the same distinction rather than falling back to one generic obstacle message.
 
-Tests must also verify that every player-available HM unlock ignores badges, that non-HM and latent field moves keep their prior rules, and that automatic Surf checks use the shared eligibility behavior.
+Tests must also verify that every player-available HM unlock ignores badges (except Wayfarer Dive), that non-HM and latent field moves keep their own rules, and that automatic Surf checks use the shared eligibility behavior.
 
-Script or integration coverage must exercise at least one contextual obstacle, Surf, Fly, Flash, and HNS Whirlpool. Whirlpool coverage must assert the selected user, the named-user message, and traversal. HNS coverage must confirm that each legacy badge or received-HM permission check has been removed without removing unrelated story state. Carry HM Surf across the first Route 33 to Azalea trigger and confirm that the item remains in the Bag.
+Script or integration coverage must exercise at least one contextual obstacle, Surf, Fly, Flash, and HNS Whirlpool. Whirlpool coverage must assert the selected user, the named-user message, and traversal. HNS coverage confirms that no badge or received-HM permission check remains for HM field use, and that unrelated story state is intact. Carry HM Surf across the first Route 33 to Azalea trigger and confirm that the item remains in the Bag.
 
 Party-management coverage must confirm that HM moves can be replaced, the last Surf user can use the Move Deleter, HM users can be catch-swapped and stored, and no HM-specific release restriction remains.
 
-Build or compile the affected field-move, party-menu, storage, and script objects for Emerald, FireRed, LeafGreen, and HNS. Complete ROM playtesting must cover each build's available HMs with badges unset, including known, unlearned-compatible, missing-item, incompatible-party, Egg-only, fainted-only, and HMs Overwrite cases. The dialogue pass must confirm that no reachable text still teaches the old badge, learned-move, or non-forgettable rules.
+Build or compile the affected field-move, party-menu, storage, and script objects for Emerald, FireRed, LeafGreen, and HNS. Complete ROM playtesting must cover each build's available HMs with badges unset, including known, unlearned-compatible, missing-item, incompatible-party, Egg-only, fainted-only, and HMs Overwrite cases. A dialogue pass confirms that no reachable text teaches a badge, learned-move, or non-forgettable rule.
 
 ## References
 

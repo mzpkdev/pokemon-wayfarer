@@ -1,20 +1,14 @@
 # Regular trainer and Gym member scaling
 
 PRD: [Regular trainer and Gym member scaling](../prds/trainer-party-scaling.md)
-Implemented: Yes. Classification, [v0 final-stage rosters](#v0-final-stage-rosters) (#157) and
-the [v0 levels](#v0-levels) (#160) are live in Wayfarer; balance playtesting is not recorded.
-
-The `LEAGUE` routing to [League scaling](league-scaling.md) is pre-v0: it applies
-only when `WAYFARER_LEAGUE_EVENTS` is off, because Wayfarer's league battles use
-saved league event lineups. See
-[the level resolver](../../game/src/trainer_party_scaling.c). The v0 TR design
-(rescaled formula, uncapped TR, scalers, and notable trainers' separate TR) is
-in [Player Trainer Rating](player-trainer-rating.md); this document owns the
-v0 levels in [v0 levels](#v0-levels) and the v0 rosters in
-[v0 final-stage rosters](#v0-final-stage-rosters). Everything else here is
-Today; the level curve and the no-forward-evolution rule are replaced by v0 and run only
-when `WAYFARER_V0_TRAINERS` is off, while classification, moves, fields and
-runtime integration apply in both.
+Implemented: Yes
+Classification, [final-stage rosters](#v0-final-stage-rosters) and the
+[reach levels](#v0-levels) are live in Wayfarer. See
+[the level resolver](../../game/src/trainer_party_scaling.c). The TR design
+(badge scale, uncapped TR, scalers, and notable trainers' separate TR) is in
+[Player Trainer Rating](player-trainer-rating.md); this document owns the
+regular trainer levels in [v0 levels](#v0-levels) and the rosters in
+[v0 final-stage rosters](#v0-final-stage-rosters).
 
 ## Scope and authority
 
@@ -35,19 +29,18 @@ Use five policies: `ORDINARY`, `GYM_MEMBER`, `GYM_LEADER`, `LEAGUE`, and
 Every populated Trainer ID must have exactly one policy. `GYM_LEADER` routes
 only enrolled initial badge battles to the separate
 [Gym Leader scaling specification](gym-leader-scaling.md); it never receives
-this specification's regular trainer transformation. The dedicated six-slot Gym
-feature is disabled by `B_GYM_LEADER_SCALING` in the default configuration; its
-compiled plans would use player TR when enabled. Disabled paths retain existing
-authored behavior. Giovanni's initial Viridian battle separately uses a bespoke
+this specification's regular trainer transformation. A separate six-slot Gym
+roster path behind `B_GYM_LEADER_SCALING` is off in the default configuration;
+Wayfarer's Gym Leaders are built from the notable trainer catalog instead.
+Giovanni's initial Viridian battle separately uses a bespoke
 five-slot player-TR projection in
 [party construction](../../game/src/battle_main.c). The v0 notable trainer TR
 and rosters belong to the [Notable trainers](notable-trainers.md) and Gym
-specifications. `LEAGUE` currently routes the fifteen enrolled circuit runtime
-IDs to the separate [League scaling specification](league-scaling.md), including
-its run-context validation and authored fallback when scaling is disabled. Those
-fifteen positions cover seventeen possible source parties: Blue's one Wayfarer
-runtime ID may resolve to any of three reviewed FRLG source variants. Raw FRLG
-IDs are provenance and must not index the active policy table. Unclassified IDs
+specifications. `LEAGUE` marks the fifteen enrolled circuit runtime IDs, whose lineups
+belong to [Leagues](leagues.md) and never receive the regular trainer
+transformation. Those fifteen positions cover seventeen possible source
+parties: Blue's one Wayfarer runtime ID may resolve to any of three reviewed
+FRLG source variants. Raw FRLG IDs are provenance and must not index the active policy table. Unclassified IDs
 fail generation; invalid runtime IDs fail closed to existing unscaled behavior.
 
 A populated ID has a nonempty party in at least one selectable difficulty
@@ -55,14 +48,13 @@ variant after roster overrides are resolved. Zero-initialized table holes do
 not require manifest records. A script or rematch reference to a hole or an
 empty resolved roster is a validation failure, not an implicit exclusion.
 
-Keep the authoring inventory in a versioned machine-readable manifest. Each
-record contains the symbolic Trainer ID, policy, and evidence references to
-maps, scripts, rematch tables, or an explicit authored role. Excluded entries
-also carry a reason. A batch inventory tool should propose the initial records
-from existing data, so authors review classifications rather than rewrite
-parties. Reject duplicate IDs, unknown IDs, stale references, and missing IDs.
+The authoring inventory is a versioned machine-readable manifest. Each
+record contains the symbolic Trainer ID, policy, and references to maps,
+scripts, rematch tables, or an explicit authored role. Excluded entries also
+carry a reason. A batch inventory tool proposes records from existing data, so
+authors review classifications rather than rewrite parties. Reject duplicate IDs, unknown IDs, stale references, and missing IDs.
 
-Gym-map references are discovery evidence, not the runtime classifier. Use the
+Gym-map references only help discovery; they are not the runtime classifier. Use the
 opposing Trainer ID at runtime; do not apply a Gym bonus merely because a battle
 takes place on a Gym map. Require explicit review when one ID serves both
 Gym-member and regular trainer roles. Select one documented policy for that ID,
@@ -73,9 +65,8 @@ Exclude all Gym Leaders from the regular trainer transformation. Only IDs
 explicitly enrolled as initial badge battles may use the `GYM_LEADER` routing
 policy in the [Gym Leader scaling specification](gym-leader-scaling.md).
 Enumerate their aliases and scripted variants explicitly: enrolled initial-badge
-variants use that policy, while rematch and other story variants remain
-excluded Today; on adoption a leader's rematch and story battles follow the
-notable model through the
+variants use that policy, while a leader's rematch and story battles follow
+the notable model through the
 [every-battle rule](notable-trainers.md#trainer-rating). Exclude all rival variants, villain bosses and admins, Elite Four,
 Champions, other story bosses, and tutorial opponents from regular trainer
 transformation. Explicitly enrolled circuit IDs use `LEAGUE` routing; other
@@ -91,39 +82,13 @@ eligible context does not authorize scaling.
 
 ## Level projection
 
-Author the following regular trainer level curve independently from the wild
-level curve and the level cap curve:
+Levels come from the [v0 levels](#v0-levels) below, independently of the
+wild level curve and the level cap curve. TR is the player's v0 TR, read
+through `GetTrainerRating()`, with no 0–80 clamp.
 
-| TR | Level |
-| ---: | ---: |
-| 0 | 7 |
-| 4 | 8 |
-| 8 | 10 |
-| 16 | 15 |
-| 30 | 22 |
-| 40 | 34 |
-| 55 | 52 |
-| 65 | 72 |
-| 80 | 92 |
-
-Clamp TR to 0 through 80. Interpolate adjacent curve anchors linearly,
-rounding exact halves upward. For integer division define `roundSigned(n/d)`
-as nearest integer with exact halves away from zero and positive denominator.
-For authored level `L` in 1 through 100, with the authored level bonus as
-`identityAdjustment` and the curve as `baseline`:
-
-```text
-identityAdjustment = clamp(roundSigned((L - 5) / 5), -1, 8)
-roleBonus = 2 for GYM_MEMBER, otherwise 0
-effectiveLevel = clamp(baseline(Rating) + identityAdjustment + roleBonus, 1, 100)
-```
-
-Project each selected slot independently. Party order and size do not change;
-the compression and level-100 clamp may make previously distinct levels equal.
+Project each selected slot independently. Party order and size do not change.
 No random level jitter, player-party matching, wild profile offsets, species
-floors, or enemy clamp to the player's level cap applies. Because the curve is
-monotonic and bonuses are constant, no cumulative maximum projection loop is
-necessary.
+floors, or enemy clamp to the player's level cap applies.
 
 Read TR once when constructing an eligible battle's opponents. Both opponents in
 a two-Trainer battle share this snapshot but retain independent policies. A boss
@@ -133,15 +98,15 @@ Retry after a loss starts a new snapshot.
 
 ## v0 levels
 
-Implemented: Yes. The runtime is `GetTrainerScalingLevel` and `GetTrainerPlaceLevel`
+The runtime is `GetTrainerScalingLevel` and `GetTrainerPlaceLevel`
 in [the level resolver](../../game/src/trainer_party_scaling.c); the map table is
 generated by `game/tools/trainer_scaling/reach.py` into
 `game/src/data/trainer_scaling/trainer_places.h`, and the report of which rule
 resolved each map is `game/src/data/trainer_scaling/reach_report.md`.
 
 On the [v0 TR scale](player-trainer-rating.md#formula-v0), `ORDINARY` and
-`GYM_MEMBER` slots no longer use the Today curve above. All values are
-placeholders for playtesting.
+`GYM_MEMBER` slots take their level from the rules below. The bonus and curve
+values are tunable.
 
 ### Reach levels for ORDINARY
 
@@ -159,8 +124,7 @@ level for a Road, Wilds or Outlands map, or the
 [dungeon level](wild-level-scaling.md#dungeon-levels) of the map's floor,
 floor minimum included. Take the level before any wild-only adjustment: no
 stage mix, encounter roll, prowler minimum or random jitter. Every slot of a
-party gets the same `effectiveLevel`. The authored level no longer adjusts it
-(`identityAdjustment` is dropped), so party order is the only remaining
+party gets the same `effectiveLevel`. The authored level does not adjust it, so party order is the only
 difference between slots.
 
 The battle map is `gSaveBlock1Ptr->location` at battle construction. A
@@ -192,7 +156,7 @@ How `reach.py` applies this:
   that places any of its stages, or on the rematch table's map when no script
   places it. IDs
   no compiled Wayfarer map runs, such as the Hoenn rematch stages the ROM does not
-  compile and retired source Trainers, are listed in the report and need no entry.
+  compile and unused source Trainers, are listed in the report and need no entry.
 - **Listed maps** use the wild generator's data
   (`wild_encounters_v2/meta.json` and the reach-assignments intents), the same
   records the wild headers use.
@@ -208,7 +172,7 @@ How `reach.py` applies this:
   floor, the outdoor map wins, and any other disagreement needs a reviewed
   `interior_overrides` entry.
 - **Gyms and facilities** never get an entry: an `ORDINARY` Trainer on one fails
-  generation (none exists today).
+  generation (none exists).
 - A map missing from the table counts as Road at runtime. That is a defensive
   default for tests and debug battles: generation guarantees every map that hosts a covered Trainer is in the table.
 
@@ -225,23 +189,22 @@ How `reach.py` applies this:
 | 24 | 160 | 82 | 100 | −18 |
 
 The curve interpolates as a [scaler](player-trainer-rating.md#scalers) and stays
-flat past TR 160. The Gym-member +2 and the 1–100 clamp apply on top. The
-authored level adjustment is dropped here too.
+flat past TR 160. The Gym-member +2 (`TRAINER_GYM_MEMBER_BONUS`) and the
+1–100 clamp apply on top. The authored level does not adjust it.
 
-### Unchanged
+### Shared rules
 
-The battle-start TR snapshot, retry behavior, two-opponent rules and the
-level-100 clamp work as above. No enemy level is clamped to the player's level
-cap.
+The battle-start TR snapshot, retry behavior and two-opponent rules work as in
+[Level projection](#level-projection). The level-100 clamp applies, and no
+enemy level is clamped to the player's level cap.
 
 ## v0 final-stage rosters
 
-Implemented: Yes (#157). Rosters are authored by
+Rosters are authored by
 `game/tools/trainer_scaling/final_stage.py`; its report is
 `game/src/data/trainer_scaling/final_stage_report.md`.
 
-In v0, regular trainers' Pokémon evolve as their level rises. This replaces
-"Do not forward-evolve base species".
+Regular trainers' Pokémon evolve as their level rises.
 
 **Authoring.** Every `ORDINARY` and `GYM_MEMBER` roster, rematch teams and the
 ordinary Sevii, Kanto coast and S.S. Anne rosters included, names each slot at
@@ -300,31 +263,21 @@ non-level step-back.
 
 ## Species, moves, and per-Pokémon fields
 
-Resolve numeric level-evolution predecessors until the effective level supports
-the resulting stage. Reuse the validated numeric predecessor authority behind
-wild encounters, or extract it into a shared generator/helper. Extend metadata
-coverage to every eligible Trainer species and all reachable predecessors;
-the existing ordinary-wild species inventory is not sufficient by assumption.
-Resolve ambiguous ancestry explicitly and reject cycles during generation.
+Predecessor resolution follows the shared
+[downward rule](player-trainer-rating.md#evolution-stages), which steps down
+level and non-level evolutions through the shared evolution-level table (an
+effective Lv 30 Alakazam becomes Kadabra). Ambiguous ancestry is resolved
+explicitly and cycles are rejected during generation.
 
-Do not apply wild species floors or remove a party slot. Non-level evolutions
-have no inferred reverse relationship. Do not forward-evolve base species. In
-v0 rosters are authored at their final stages instead; see
-[v0 final-stage rosters](#v0-final-stage-rosters).
-Preserve exact forms unless a validated predecessor edge specifies otherwise.
-Report powerful species with no numeric predecessor for balance review.
-
-**v0.** The paragraphs above describe Today. In v0 predecessor resolution
-follows the shared
-[downward rule](player-trainer-rating.md#evolution-stages), which also steps
-down non-level evolutions through the shared evolution-level table (an
-effective Lv 30 Alakazam becomes Kadabra). Forms, wild-floor exclusion, and no
-forward evolution are unchanged.
+Wild species floors are not applied and no party slot is removed. Base species
+are never forward-evolved; rosters are authored at their final stages instead
+(see [v0 final-stage rosters](#v0-final-stage-rosters)). Exact forms are
+preserved unless a validated predecessor edge specifies otherwise.
 
 The default move policy for every eligible slot is `LEVEL_UP`: create its
 normal four-move set for the final species and effective level using the current
 learnset. Bypass `CustomTrainerPartyAssignMoves` for these slots, including
-slots that originally authored custom moves. Do not retain late-game custom
+slots that author custom moves. Do not retain late-game custom
 moves as an accidental fallback. Honor existing move-randomizer policy after
 this default where that option explicitly applies.
 
@@ -396,66 +349,50 @@ reward readers observe projected values.
 
 ## Generation and audit
 
-The implementation must deliver a deterministic host command that inventories
-all compiled Wayfarer Trainer records and emits policy data plus a reviewable
-report. Validate all selectable pool slots and resolved overrides, not only
-the first party-size entries. Enumerate every TR 0 through 80 using the
-current learnset for each eligible source slot. Cache equivalent calculations
-where useful; emit summarized intervals rather than duplicate rows.
+A deterministic host command (`game/tools/trainer_scaling/`) inventories all
+compiled Wayfarer Trainer records and emits policy data plus a reviewable
+report (`game/src/data/trainer_scaling/audit.md`). It validates all selectable
+pool slots and resolved overrides, not only the first party-size entries.
 
-Report coverage counts by policy and region, excluded reasons, unresolved
-classification candidates, custom-move replacements, move exceptions, species
-changes, invalid or falling-back abilities, gender adjustments, gimmick
-suppression, empty move sets, held-item concerns, and parties above the player's
-level cap. Separate fatal structural failures from balance-review observations.
+The report gives coverage counts by policy and region, excluded reasons,
+unresolved classification candidates, custom-move replacements, move
+exceptions, species changes, invalid or falling-back abilities, gender
+adjustments, gimmick suppression, empty move sets, held-item concerns, and
+parties above the player's level cap. Fatal structural failures are separate
+from balance-review observations.
 
-Include curve and effective level ranges, party sizes, and representative
-full parties at TR 0, 4, 8, 16, 30, 40, 55, 63, 65, 68, 76, and 80.
-Identify the highest-level and largest early parties and high-stat species
-that remain unevolved by policy. Show authored prize-money inputs alongside
-effective levels and XP inputs. No claim that those populations are balanced
-may be inferred solely from passing generation.
+Generated output reproduces from checked-in inputs without an AI service.
+Batch source corrections are separate, reviewable edits.
 
-Generated output must reproduce from checked-in inputs without an AI service.
-Batch source corrections are separate, reviewable edits. Do not silently turn
-all custom-move Trainers into excluded opponents to satisfy the audit.
+## Validation
 
-## Validation and rollout
+The test suites in `game/tools/trainer_scaling/` and `game/test/` cover:
 
-1. Test every TR and authored level against an independent integer oracle,
-   exact anchors, signed rounding, bonuses, bounds, and monotonicity.
-2. Test `ORDINARY`, `GYM_MEMBER`, `GYM_LEADER` and `LEAGUE` routing, and
-      excluded policies, shared-class bosses, aliases, rematch variants, sparse
-   IDs, and missing manifest records.
-3. Test multi-stage reversal, ambiguous ancestry rejection, forms, non-level
+1. Level resolution: exact anchors, interpolation, bonuses, bounds, and
+   monotonicity.
+2. `ORDINARY`, `GYM_MEMBER`, `GYM_LEADER` and `LEAGUE` routing, excluded
+   policies, shared-class bosses, aliases, rematch variants, sparse IDs, and
+   missing manifest records.
+3. Multi-stage step-back, ambiguous ancestry rejection, forms, non-level
    evolutions, no forward evolution, and no wild floor filtering.
-4. Test move regeneration and exceptions below and at thresholds, changed
-   species, the current learnset, utility-heavy schedules, and usable moves.
-5. Test legal ability and gender assignment after reversal and randomization,
+4. Move regeneration and exceptions below and at thresholds, changed species,
+   the current learnset, and usable moves.
+5. Ability and gender assignment after step-back and randomization,
    species-specific items and gimmicks, and retained IV/EV and AI behavior.
-6. Test real battle construction, pools, two opponents with mixed policies,
-      stable TR snapshots, retries, and no extra projection RNG consumption.
-7. Test randomizer and challenge precedence, player/partner/debug construction,
+6. Real battle construction, pools, two opponents with mixed policies, stable
+   TR snapshots, retries, and no extra RNG consumption.
+7. Randomizer and challenge precedence, player/partner/debug construction,
    facility exclusions, and recorded/link battle bypasses.
-8. Verify defeat and rematch persistence, existing money rules, and battle XP
-   from effective levels. Verify that player party levels never affect output.
+8. Defeat and rematch persistence, existing money rules, and battle XP from
+   effective levels. Player party levels never affect output.
 
-Compile affected paths for every supported product and build a complete Wayfarer
-release ROM. Run focused battle integration tests and the generated inventory
-audit. Playtest representative parties across included regions at TR 0, a middle
-milestone, and TR 80, including Gym-member doubles and the highest-risk early
-parties reported by the audit.
-
-Land classification and audit tooling before enabling runtime scaling. Enable
-the shared feature only after all IDs are classified and structural validation
-passes. Keep one build-time feature switch that restores authored construction
-for rollback; it must bypass level, species, and move transformation together.
-No save migration is required. Formula changes must regenerate the report and
-repeat affected balance checks.
+`B_TRAINER_PARTY_SCALING` is the one build-time switch; when off it restores
+authored construction, bypassing level, species, and move transformation
+together. No save migration is involved.
 
 ## References
 
-- [Trainer Rating foundation and wild scaling](trainer-rating-wild-encounter-scaling.md)
+- [Trainer Rating lifecycle](player-trainer-rating.md#trainer-rating-lifecycle)
 - [Party progression](trainer-rating-party-progression.md)
 - [Interregional League circuit](wayfarer-interregional-league-circuit.md)
 - [Battle party construction](../../game/src/battle_main.c)

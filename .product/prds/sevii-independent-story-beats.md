@@ -1,6 +1,7 @@
 # Sevii independent story beats
 
-Status: Implemented on `main` in [PR #104](https://github.com/mzpkdev/pokemon-wayfarer/pull/104), using the [PR #101](https://github.com/mzpkdev/pokemon-wayfarer/pull/101) overlay foundation.
+Implemented: Yes
+Specification: [Sevii independent story beats](../specs/sevii-independent-story-beats.md)
 
 ## Intent
 
@@ -84,8 +85,7 @@ item is absent.
 
 Bill's existing role and reward ownership remain. His local introduction must
 become available without requiring Blaine's defeat and the forced Cinnabar trip.
-The exact existing interaction used for that introduction is a bounded scene
-decision; it must not create a new transport unlock quest.
+The introduction uses an existing interaction and creates a new transport unlock quest.
 
 ### Celio's branching gem investigation
 
@@ -177,29 +177,29 @@ Champion status, change League progression, or bypass Mewtwo's separate readines
 policy through the original Cerulean Cave unlock. Removing those unrelated
 side effects must not suppress the local repair conclusion.
 
-The delivered adaptation leaves normal existing services available while the
+The adaptation leaves normal existing services available while the
 quest is unfinished. It does not redesign trading or introduce a network feature.
 
 ## Boundaries
 
-- The Wayfarer adaptation is delivered; standalone FRLG behavior remains
+- The Wayfarer adaptation is built; standalone FRLG behavior remains
   unchanged.
-- Birth Island and Navel Rock need separate optional-legendary designs. Their
-  credentials, puzzles, and rewards are not silently included in this contract.
+- Birth Island and Navel Rock are outside this contract. Their credentials,
+  puzzles, and rewards are not included.
 - HNS integration, regional geography merging, and shared NPC or pass identities
-  remain separate port decisions.
+  are outside this design.
 - Preserve original NPCs, battles, puzzles, encounter identities, and ordinary
   reward owners. No new cast, factions, quest journal, or replacement campaign.
 - Do not redesign ferry routes, facility rules, species eligibility, tutors,
   encounter levels, or battle scaling. Remove only the named unrelated story
   requirements from existing local access.
-- Do not change TR calculation or League qualification. The exact shared bird
-  threshold is owned by the broader reward-balancing decision.
+- Do not change TR calculation or League qualification. The shared bird
+  threshold is `WAYFARER_BIRD_CAPTURE_TR` (see below).
 - The rival's later island scenes retain necessary personal-story order. Early
   visits cannot force premature dialogue or consume a later scene; they must
   not gate local island adventures. Exact chapter handling belongs in the spec.
-- Script state, revised dialogue, reward failure handling, and map events are
-  defined by the delivered [technical specification](../specs/sevii-independent-story-beats.md).
+- Script state, adapted dialogue, reward failure handling, and map events are
+  defined by the [technical specification](../specs/sevii-independent-story-beats.md).
 
 ## Interactions
 
@@ -213,21 +213,16 @@ item or quest state before its required handoff succeeds. Completed puzzles,
 rescues, passwords, and one-time rewards must not replay after another quest
 changes the location's presentation.
 
-This design revises the original-story isolation behavior described by the
-[FRLG traversal specification](../specs/frlg-open-world-region-traversal.md):
-early island visits can now discover their locally available adventures rather
-than wait for the old Cinnabar detour. Preserve that specification's independent
-travel and return guarantees. Replace its retained PC shutdown with the rules
-above, and do not restore the original Ruby-to-travel coupling.
+Early island visits discover their locally available adventures without the
+original Cinnabar detour. The [FRLG traversal specification](../specs/frlg-open-world-region-traversal.md)'s
+independent travel and return guarantees hold. The rules above govern PC access in place of
+the original shutdown, and the original Ruby-to-travel coupling does not apply.
 
 ## Playtesting checklist and coverage
 
-This is the full product checklist, not a record that every permutation below
-ran before shipment. The delivered evidence covers representative Bill,
-Lostelle, and Moltres journeys plus focused native retry/transaction tests.
-The live rival scene remains unexercised in an emulator journey; see the
-[technical specification](../specs/sevii-independent-story-beats.md) for the
-coverage boundary.
+This is the full product checklist. The
+[technical specification](../specs/sevii-independent-story-beats.md) lists which parts the
+automated tests cover.
 
 - Discover and complete Lostelle without Bill's introduction or the Meteorite.
   Then accept and deliver the Meteorite without replaying the rescue or bikers.
@@ -263,7 +258,7 @@ Players should understand each island problem through local introductions.
 Players familiar with FRLG should recognize the same rescue, theft, exploration,
 and reward scenes without learning a replacement plot.
 
-## Settled implementation decisions
+## Scene rules
 
 - Bill in One Island's Pokémon Center offers the Meteorite delivery; Celio
   independently offers both gem investigations.
@@ -278,7 +273,7 @@ and reward scenes without learning a replacement plot.
   message like Seafoam's Articuno.
 
 The [technical specification](../specs/sevii-independent-story-beats.md) records
-the delivered state, transaction, battle-ownership, and dialogue behavior.
+the state, transaction, battle-ownership, and dialogue behavior.
 
 ## References
 

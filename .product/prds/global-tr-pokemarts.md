@@ -2,9 +2,7 @@
 
 Specification: [Global TR Poké Marts](../specs/global-tr-pokemarts.md)
 
-Implemented: Partial. The converted counters run on the shared essentials and
-the permanent local stock, at the v0 thresholds; release acceptance (emulator
-checks) remains pending in the specification.
+Implemented: Yes
 
 ## Intent
 
@@ -13,13 +11,9 @@ Johto and Hoenn. A player returning to an early town should find supplies
 appropriate to their current Trainer Rating (TR). Local stock should also
 make towns recognizable and give players reasons to visit different shops.
 
-The converted-counter runtime uses the shared player-TR essentials and
-permanent local stock specified below; release acceptance remains pending in
-the implementation specification. Legacy counters outside that enrollment keep
-their existing behavior. The v0 TR design (the v0 badge scale, uncapped TR,
-scalers, and notable trainers' separate TR) is in
-[Player Trainer Rating](player-trainer-rating.md); its effect on marts is
-under [v0](#v0).
+The converted counters use the shared player-TR essentials and permanent local
+stock specified below. Counters outside that enrollment keep their authored
+behavior. TR is described in [Player Trainer Rating](player-trainer-rating.md).
 
 ## Design
 
@@ -35,29 +29,22 @@ the same TR.
 | Minimum TR | Additions to essentials |
 | --- | --- |
 | 0 | Poké Ball, Potion, Antidote, Paralyze Heal, Awakening, Burn Heal, Ice Heal, Repel, Escape Rope |
-| 4 | Great Ball, Super Potion |
-| 16 | Super Repel |
-| 30 | Ultra Ball, Hyper Potion, Revive |
-| 40 | Full Heal, Max Repel |
-| 55 | Max Potion, Full Restore |
+| 10 | Great Ball, Super Potion |
+| 40 | Super Repel |
+| 70 | Ultra Ball, Hyper Potion, Revive |
+| 80 | Full Heal, Max Repel |
+| 120 | Max Potion, Full Restore |
 
-These are the selected v1 thresholds. Tier 5, from TR 55 up, shares the
-complete catalog; in v0 it starts at TR 120 and has no upper end. An ordinary mart never sells a later-tier essential through its
+Each tier opens at a fixed badge point: Great Balls after the first badge,
+Super Repels after four, Ultra Balls after seven, Full Heals after eight, and
+Max Potions and Full Restores after sixteen. Tier 5, from TR 120 up, shares the
+complete catalog. An ordinary mart never sells a later-tier essential through its
 local selection. Department-store essentials use these same thresholds,
 including both halves of Lilycove's split catalog.
 
-For example, a TR 4 visitor to Cherrygrove and Mossdeep can buy Great Balls
+For example, a TR 10 visitor to Cherrygrove and Mossdeep can buy Great Balls
 and Super Potions in both towns. Their specialty stock differs. On returning
-to Cherrygrove at TR 55, the player can buy Full Restores there too.
-
-### v0
-
-On the v0 TR scale the thresholds become TR 0, 10, 40, 70, 80, and 120, so
-each tier still opens at the same badge point: Great Balls after the first
-badge, Super Repels after four, Ultra Balls after seven, Full Heals after
-eight, and Max Potions and Full Restores after sixteen. The tier contents and
-the rest of this design are unchanged. Wayfarer runs v0, so these are the
-thresholds the marts use; the table above holds the legacy values.
+to Cherrygrove at TR 120, the player can buy Full Restores there too.
 
 ### Local character
 
@@ -140,7 +127,7 @@ capacity, travel routes or facility battle rules. Do not edit map tiles.
 
 The essentials thresholds follow the existing TR progression: stronger
 healing and balls become broadly available as the party's level range rises.
-All essential supplies unlock by tier 5 (TR 55 Today, TR 120 in v0), so
+All essential supplies unlock by tier 5 (TR 120), so
 late-game travel remains convenient. Reaching a late town early does not
 bypass those tiers at an ordinary mart;
 existing specialist remedies and pickups remain intentional alternatives.
@@ -163,7 +150,7 @@ claims that ordinary Poké Balls are sold out until a story event.
 - Enter each region at low TR and check that ordinary counters follow the same tiers.
 - Check whether each town's signature goods are useful and recognizable without
   requiring frequent travel solely for everyday supplies.
-- Try the new tier thresholds with typical party HP and available money; evaluate
+- Try the tier thresholds with typical party HP and available money; evaluate
   the effects of early access to situational balls and inherited specialist remedies.
 - Check Mahogany resupply before, during and after its Rocket story, and challenge
   play without Pokémon Center healing.

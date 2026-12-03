@@ -3,7 +3,7 @@
 
 // Notable trainer friendship and the talk flow built on it.
 // Specs: .product/specs/notable-trainers.md#friendship (score, stages, events),
-// notable-haunts.md#talk-flow (greeting choice), notable-spots.md#talk-flow (activity lines),
+// notable-spots.md#talk-flow (greeting choice, fame, voice bits and activity lines),
 // notable-world-simulation.md#interactions (talking to a walker).
 
 #include "global.h"

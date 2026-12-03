@@ -11,7 +11,7 @@ export type DocumentGroup = {
   documents: ProductDocument[]
 }
 
-const preferredGroupOrder = ["prds", "specs", "research"]
+const preferredGroupOrder = ["prds", "specs", "roadmap/prds", "roadmap/specs"]
 
 const wordsFromName = (name: string): string => {
   return name
@@ -60,9 +60,18 @@ export const groupLabel = (group: string): string => {
       return "Product requirements"
     case "specs":
       return "Specifications"
+    case "roadmap/prds":
+      return "Roadmap: product requirements"
+    case "roadmap/specs":
+      return "Roadmap: specifications"
     default:
       return sentenceCase(wordsFromName(group))
   }
+}
+
+const documentGroup = (path: string): string => {
+  const [top = "other", kind] = path.split("/")
+  return top === "roadmap" && kind && path.split("/").length > 2 ? `${top}/${kind}` : top
 }
 
 export const buildDocumentCatalog = (sources: Record<string, string>): ProductDocument[] => {
@@ -72,7 +81,7 @@ export const buildDocumentCatalog = (sources: Record<string, string>): ProductDo
       if (!path) return []
       return [
         {
-          group: path.split("/")[0] ?? "other",
+          group: documentGroup(path),
           path,
           source,
           title: documentTitle(path, source),

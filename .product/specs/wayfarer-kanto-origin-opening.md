@@ -1,11 +1,11 @@
 # Wayfarer Kanto origin opening
 
 PRD: [Pallet Town Kanto origin opening](../prds/wayfarer-kanto-origin-opening.md)
-Implemented: Yes ([PR #135](https://github.com/mzpkdev/pokemon-wayfarer/pull/135))
+Implemented: Yes
 
 ## Scope
 
-Implement the Wayfarer-only `ORIGIN_PALLET` opening on selected HNS maps. This
+The Wayfarer-only `ORIGIN_PALLET` opening runs on selected HNS maps. This
 specification owns origin registration, entry and initial recovery, Pallet
 household framing, Oak's interception, the Kanto starter choice, Blue's first
 lab battle, opening-only interference suppression, Oak's Parcel receipt in the
@@ -25,9 +25,7 @@ beat.
 
 Every opening line, branch, and interaction the FRLG opening shows between the
 bedroom and Oak's Pokédex and Poké Ball handoff appears verbatim on its HNS
-host, in FRLG order, for the Pallet origin. The
-[FRLG Pallet opening inventory](../research/frlg-pallet-opening-inventory.md)
-is the oracle. Ambient lines a player meets on that path, Oak's in-battle
+host, in FRLG order, for the Pallet origin. The FRLG source scripts (see References) are the oracle. Ambient lines a player meets on that path, Oak's in-battle
 tutorial for the first Blue battle, and the Viridian Mart Parcel scene are
 included. FRLG `{RIVAL}` is shown as `BLUE`, because HNS `{RIVAL}` names the
 Johto rival. Only paths FRLG never reaches, such as a full Bag, a failed gift,
@@ -384,10 +382,9 @@ identity and does not hide, rewrite, or reconcile it.
 
 ### Validation
 
-Add targeted mechanics/state tests and emulator coverage. Validation must
-include:
+Targeted mechanics/state tests and emulator coverage include:
 
-| Area | Required evidence |
+| Area | Required coverage |
 | --- | --- |
 | Origin | ID 3 resolves only to `ORIGIN_PALLET`; entry region, bedroom spawn, initial Kanto catalog, visited state, and Red's-house recovery are correct. Invalid IDs remain rejected. |
 | Appearance | Gold, Kris, Brendan, and May choices retain their selected field/battle graphics and matching gender state through the full opening. No FRLG player sprite is required or selected. |
@@ -405,13 +402,8 @@ include:
 | Dialogue | A full on-foot playthrough on every supported appearance asserts every field message verbatim and in order, with no unasserted message, and every first-battle message, including Oak's tutorial on the win, loss, and naturally fought paths. |
 | Build isolation | Wayfarer compiles and passes map/script validation with the new profile. Standalone HNS, Emerald, FireRed, and LeafGreen compile with their existing opening behavior and no Wayfarer-only state reference. |
 
-Run ROM builds that share generated map outputs serially. Record source/manifest
-checks separately from emulator acceptance. The behavior landed on `main` in
-[PR #135](https://github.com/mzpkdev/pokemon-wayfarer/pull/135).
-
 After the opening, Oak's lab joins the shared badge check: a Pallet-origin player
-with eight Kanto badges can have Oak open Mt. Silver like any other origin
-([PR #239](https://github.com/mzpkdev/pokemon-wayfarer/pull/239)). Daisy's "you battled Blue" line
+with eight Kanto badges can have Oak open Mt. Silver like any other origin. Daisy's "you battled Blue" line
 waits until the first Blue battle is resolved, and after the opening she keeps her
 HNS tea and grooming service (no Town Map gift yet).
 
@@ -426,7 +418,6 @@ HNS tea and grooming service (no Town Map gift yet).
 - [HNS Route 1 scripts](../../game/data/maps/Route1_hns/scripts.inc)
 - [HNS Viridian scripts](../../game/data/maps/ViridianCity_hns/scripts.inc)
 - [HNS Viridian Mart scripts](../../game/data/maps/ViridianCity_Mart_hns/scripts.inc)
-- [FRLG Pallet opening inventory](../research/frlg-pallet-opening-inventory.md)
 - [FRLG Pallet source sequence](../../game/data/maps/PalletTown_Frlg/scripts.inc)
 - [FRLG Oak lab source sequence](../../game/data/maps/PalletTown_ProfessorOaksLab_Frlg/scripts.inc)
 - [FRLG Viridian Mart Parcel source](../../game/data/maps/ViridianCity_Mart_Frlg/scripts.inc)

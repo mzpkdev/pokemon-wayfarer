@@ -4,7 +4,7 @@ PRD: [FRLG Kanto story on HNS maps](../prds/frlg-kanto-story-on-hns-maps.md#powe
 
 Supporting requirements: [FRLG Kanto independent story beats](../prds/frlg-kanto-independent-story-beats.md#late-game-rewards) and [HNS open-world traversal](hns-open-world-region-traversal.md#magnet-train-restoration).
 
-Implemented: Yes (2026-09-24). The Wayfarer port is covered by focused source, native-state, and SkyEmu journeys described under Evidence.
+Implemented: Yes
 
 ## Place and content
 
@@ -60,12 +60,12 @@ Give the hall's Zapdos a dedicated persistent resolved state and visibility stat
 - Exercise catch, KO, run, teleport, and blackout separately, then leave/reenter, save/reload, and finish the League. Only run, teleport, and blackout permit another battle; completion never respawns.
 - Complete the existing repair with and without prior hall exploration. Confirm Thunder TM/Part failure recovery and the Misty, radio, Copycat, Underground Path, train, and Magneton trade behaviors.
 
-## Evidence
+## Checks
 
-- [Focused SkyEmu journey](../../e2e/src/journeys/wayfarer-power-plant.e2e.ts): 16/16 cases pass, including staffed-room traversal and repair gating, a controller-only maze route, all exits and content, full-pocket recovery, successful Magneton trade, every Zapdos outcome, real blackout recovery, and save/reload.
-- [Magnet Train](../../e2e/src/journeys/hns-magnet-train-traversal.e2e.ts), [Kanto traversal](../../e2e/src/journeys/hns-kanto-traversal.e2e.ts), and [radio handoff](../../e2e/src/journeys/wayfarer-kanto-scope-handoff.e2e.ts) regressions: all 22 consumer cases pass against the implementation ROM.
-- [League circuit journey](../../e2e/src/journeys/wayfarer-league-circuit.e2e.ts): the full 13-case circuit passes and retains resolved Zapdos state through the earliest Kanto Hall of Fame route.
-- [Focused map/source tests](../../game/tools/mapjson/tests/test_power_plant.py) and [native persistence test](../../game/test/wayfarer_persistence.c): map selection/state allocation and `WAYFARER_LEGENDARY_TR` eligibility pass; the final strict production build passes its enforced ROM reserve check without any `map.bin` change.
+- [Focused SkyEmu journey](../../e2e/src/journeys/wayfarer-power-plant.e2e.ts): covers staffed-room traversal and repair gating, a controller-only maze route, all exits and content, full-pocket recovery, successful Magneton trade, every Zapdos outcome, real blackout recovery, and save/reload.
+- [Magnet Train](../../e2e/src/journeys/hns-magnet-train-traversal.e2e.ts), [Kanto traversal](../../e2e/src/journeys/hns-kanto-traversal.e2e.ts), and [radio handoff](../../e2e/src/journeys/wayfarer-kanto-scope-handoff.e2e.ts) regressions cover the consumers.
+- [League circuit journey](../../e2e/src/journeys/wayfarer-league-circuit.e2e.ts): the full circuit retains resolved Zapdos state through the earliest Kanto Hall of Fame route.
+- [Focused map/source tests](../../game/tools/mapjson/tests/test_power_plant.py) and [native persistence test](../../game/test/wayfarer_persistence.c): cover map selection/state allocation and `WAYFARER_LEGENDARY_TR` eligibility. No `map.bin` changed, and the production build passes its ROM reserve check.
 - [FRLG Power Plant map](../../game/data/maps/PowerPlant_Frlg/map.json) and [scripts](../../game/data/maps/PowerPlant_Frlg/scripts.inc)
 - [HNS entrance hall](../../game/data/maps/Route10_PowerPlantEntrance_hns/map.json), [back room](../../game/data/maps/Route10_PowerPlantBackRoom_hns/map.json), and [Route 10 Zapdos](../../game/data/maps/Route10_hns/scripts.inc)
 - [Battle return callback](../../game/src/battle_setup.c) and [Hall of Fame reset](../../game/data/maps/PokemonLeague_HallOfFame_hns/scripts.inc)

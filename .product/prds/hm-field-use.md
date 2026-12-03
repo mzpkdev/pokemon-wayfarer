@@ -1,6 +1,7 @@
 # Badge-free HM field use
 
-Implemented: Yes, with one exception. Wayfarer's Dive (added as HM09) is not badge-free: it is allowed per map source, by the Mind Badge on HNS maps and by the received-Dive flag on Hoenn maps (`WayfarerIsDiveAuthorizedForMap`). Specification: [HM field use](../specs/hm-field-use.md).
+Implemented: Yes
+Specification: [HM field use](../specs/hm-field-use.md)
 
 ## Intent
 
@@ -10,7 +11,9 @@ This behavior applies to Emerald, FireRed and LeafGreen, and HNS.
 
 ## Design
 
-Badges never authorize HM field use. Earning or missing a badge does not change whether Cut, Fly, Surf, Strength, Flash, Rock Smash, Waterfall, Dive, or Whirlpool can be used outside battle in a build where that HM exists.
+Badges never authorize HM field use, with one exception: Wayfarer's Dive (added as HM09). Earning or missing a badge does not change whether Cut, Fly, Surf, Strength, Flash, Rock Smash, Waterfall, or Whirlpool can be used outside battle in a build where that HM exists.
+
+Wayfarer's Dive is authorized per map source (`WayfarerIsDiveAuthorizedForMap`): by the Mind Badge on HNS maps and by the received-Dive flag on Hoenn maps.
 
 When the player attempts to use an HM in the field, the game selects its user in this order:
 
@@ -30,7 +33,7 @@ HM items remain reusable and non-discardable. Once obtained, an HM remains in th
 
 ## Boundaries
 
-Existing HM acquisition points, story conditions, and reward gates remain unchanged. A badge may still be required to receive an HM when that badge is part of the existing reward sequence. For example, Chuck's wife may still wait for the Storm Badge before giving Fly, but the dialogue must present Fly as a reward rather than a field-use permission granted by the badge.
+Existing HM acquisition points, story conditions, and reward gates remain unchanged. A badge may still be required to receive an HM when that badge is part of the existing reward sequence. For example, Chuck's wife may still wait for the Storm Badge before giving Fly, but the dialogue presents Fly as a reward rather than a field-use permission granted by the badge.
 
 This feature does not change Pokémon compatibility tables, HM numbering, move effects in battle, map obstacles, puzzles, animations, or destination rules such as which Fly locations have been visited. It does not add Bag commands for field use or change non-HM field moves. Separate content may add HM moves to level-up learnsets without changing these eligibility rules.
 
@@ -42,7 +45,7 @@ The open-world regional traversal designs continue to define which settlements m
 
 ## Balance
 
-HM acquisition remains the standard path to each field ability, but it is not the only path. Before finding the HM, a Pokémon that already knows the move can provide earlier access while occupying a party slot and move slot. After finding it, any compatible party Pokémon can provide the field action without learning the move. Removing the badge check keeps both paths independent of Gym order.
+HM acquisition remains the standard path to each field ability, but it is not the only path. Before finding the HM, a Pokémon that already knows the move can provide earlier access while occupying a party slot and move slot. After finding it, any compatible party Pokémon can provide the field action without learning the move. Both paths are independent of Gym order.
 
 The HMs Overwrite exception protects challenge runs whose party restrictions or randomized movesets could otherwise remove every compatible user. It does not grant an HM the player has not obtained.
 
@@ -56,26 +59,26 @@ The rule covers every HM field interaction compiled into each build:
 | FireRed/LeafGreen | Cut, Fly, Surf, Strength, Flash, Rock Smash, and Waterfall |
 | HNS | Cut, Fly, Surf, Strength, Flash, Rock Smash, Waterfall, and Whirlpool |
 
-Gym victory dialogue must stop claiming that a badge permits field use. The affected speakers are:
+Gym victory dialogue never claims that a badge permits field use. The speakers are:
 
-| Build or region | Gym dialogue to revise |
+| Build or region | Gym dialogue |
 | --- | --- |
 | Emerald, Hoenn | Roxanne, Brawly, Wattson, Flannery, Norman, Winona, Tate and Liza, and Juan |
 | FireRed/LeafGreen, Kanto | Brock, Misty, Lt. Surge, Erika, and Koga |
 | HNS, Johto | Falkner, Bugsy, Whitney, Morty, Chuck, and Pryce |
 
-The remaining victory speech may describe the badge's other effects, the Gym Leader's reaction, or the HM reward where one exists. It must not imply that a badge licenses an HM, even if the HM is received at the same point.
+The victory speech may describe the badge's other effects, the Gym Leader's reaction, or the HM reward where one exists. It does not imply that a badge licenses an HM, even if the HM is received at the same point.
 
-Supporting dialogue and messages that teach or enforce the old rules also need revision:
+Supporting dialogue and messages teach the field-use rules and never claim a badge, learning the move, or a non-forgettable HM is needed:
 
-| Build or region | Content to revise |
+| Build or region | Content |
 | --- | --- |
 | Emerald, Hoenn | Cutters House HM tutorial, Granite Cave Flash NPC, Scott at the Rustboro Pokémon School, Route 118 Surf NPC, Route 119 rival Fly explanation, and the Lilycove Move Deleter |
 | FireRed/LeafGreen, Kanto | S.S. Anne captain, Route 2 Flash aide, Cerulean Badge Guy, Route 14 HM-forgetting advice, and any Move Deleter text shared with other builds |
 | HNS, Johto | Chuck's wife, Lance's Whirlpool explanation, the Blackthorn Move Deleter, Azalea's first-entry Surf removal, and any shared HM tutorial text |
-| Shared text | Messages that say HM moves cannot be forgotten, that another badge is needed, or that protect the last Surf user |
+| Shared text | No message says HM moves cannot be forgotten, that another badge is needed, or protects the last Surf user |
 
-Each build should explain the complete rule once at an early, ordinary HM handoff or tutorial touchpoint. That explanation should say that a Pokémon which already knows the move can use it without the HM. Otherwise, the player can teach the HM or carry it with a compatible Pokémon without changing that Pokémon's moveset. Badges are not required. The tutorial may mention that some wild Pokémon already know field moves, but it should not list the native utility roster. Gym Leaders and later HM givers should not repeat the full tutorial.
+Each build explains the complete rule once at an early, ordinary HM handoff or tutorial touchpoint. That explanation says that a Pokémon which already knows the move can use it without the HM. Otherwise, the player can teach the HM or carry it with a compatible Pokémon without changing that Pokémon's moveset. Badges are not required. The tutorial may mention that some wild Pokémon already know field moves, but it does not list the native utility roster. Gym Leaders and later HM givers do not repeat the full tutorial.
 
 ## Presentation
 
@@ -83,7 +86,7 @@ Terrain-bound moves remain contextual. The player initiates Cut, Surf, Strength,
 
 Fly and Flash appear as party actions on a compatible Pokémon when the corresponding HM is owned. A Pokémon that already knows Fly or Flash retains the action without relying on Bag ownership. HMs Overwrite exposes the action on any selected non-Egg party Pokémon when the HM is owned. This explicit selection overrides the automatic user order.
 
-Failure feedback should tell the player what is missing. Attempts without the HM and without a Pokémon that knows the move should point to the missing HM. Attempts with the HM but no eligible Pokémon should say that none of the party Pokémon can use it. No message should mention a badge requirement.
+Failure feedback tells the player what is missing. Attempts without the HM and without a Pokémon that knows the move point to the missing HM. Attempts with the HM but no eligible Pokémon say that none of the party Pokémon can use it. No message should mention a badge requirement.
 
 ## Interactions
 
@@ -98,7 +101,7 @@ Failure feedback should tell the player what is missing. Attempts without the HM
 
 ## Playtesting
 
-Test each HM available in Emerald, FireRed/LeafGreen, and HNS with no badges and with the badge that previously authorized it. Both states should produce the same result when the party and Bag are otherwise identical.
+Test each HM available in Emerald, FireRed/LeafGreen, and HNS with no badges and with the badge that Gym Leader awards. Both states produce the same result when the party and Bag are otherwise identical.
 
 For every build, cover these eligibility cases:
 
@@ -116,14 +119,14 @@ Confirm that contextual obstacles, Surf entry, Fly, Flash, save and reload, map 
 
 Use the Move Deleter and ordinary move replacement on every HM move available in each build. Deposit and catch-swap the only Pokémon that knows an HM, including the only Surf user, and confirm no HM-specific protection remains.
 
-Replay every affected Gym reward and HM handoff. HM items must still be awarded at their existing points, while no dialogue or system message says that badges authorize field use or that HM moves cannot be forgotten. After the centralized tutorial, new players should be able to explain both the known-move route without an HM and the HM-plus-compatible-Pokémon route without relying on Gym dialogue.
+Replay every affected Gym reward and HM handoff. HM items must still be awarded at their existing points, while no dialogue or system message says that badges authorize field use or that HM moves cannot be forgotten. After the centralized tutorial, new players can explain both the known-move route without an HM and the HM-plus-compatible-Pokémon route without relying on Gym dialogue.
 
 Carry HM Surf through the first Route 33 to Azalea trigger in HNS and confirm that the transition does not remove it from the Bag.
 
 ## References
 
 - [Technical specification](../specs/hm-field-use.md)
-- [Native HM utility learnsets](native-hm-learnsets.md)
+- [Native HM catch windows](native-hm-catch-windows.md)
 - [Emerald open-world regional traversal](emerald-open-world-region-traversal.md)
 - [FireRed and LeafGreen open-world regional traversal](frlg-open-world-region-traversal.md)
 - [HNS open-world regional traversal](hns-open-world-region-traversal.md)

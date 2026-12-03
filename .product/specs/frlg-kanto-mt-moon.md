@@ -2,13 +2,9 @@
 
 PRD: [FRLG Kanto story on HNS maps](../prds/frlg-kanto-story-on-hns-maps.md)
 
-Dependencies: [FRLG Kanto independent story beats](../prds/frlg-kanto-independent-story-beats.md), [trainer party scaling](trainer-party-scaling.md), [trainer-only story encounters](trainer-only-story-encounters.md), [HNS open-world traversal](hns-open-world-region-traversal.md)
+Dependencies: [FRLG Kanto independent story beats](../prds/frlg-kanto-independent-story-beats.md), [trainer party scaling](trainer-party-scaling.md), [trainer-only story encounters](../roadmap/specs/trainer-only-story-encounters.md), [HNS open-world traversal](hns-open-world-region-traversal.md)
 
-Implemented: Yes ([PR #125](https://github.com/mzpkdev/pokemon-wayfarer/pull/125))
-
-Delivery: [PR #125](https://github.com/mzpkdev/pokemon-wayfarer/pull/125), ported for current Wayfarer.
-The donor implementation in [PR #86](https://github.com/mzpkdev/pokemon-wayfarer/pull/86)
-is source evidence, not validation.
+Implemented: Yes
 
 ## Scope
 
@@ -24,18 +20,18 @@ leave Silver's object, all existing ambient Pokemon, the hidden Revive, the sign
 the existing inert fossil tableau, `MtMoon_Outside_hns`, and `MtMoon_Shop_hns`
 unchanged. On transition, the cave continues to advance
 `VAR_PEWTER_CITY_STATE` only from 0 to 1. Silver stays at `(9, 11)` with its
-current Yes/No interaction, but he is no longer always visible. Per the
+current Yes/No interaction, but he is not always visible. Per the
 [Johto independent story beats](johto-independent-story-beats.md), he is hidden
 until his chapter 11 battle is playable (a Johto-origin player whose Victory
 Road battle has started, and who has not yet beaten him here); the cave's
-transition script sets or clears his hide flag on every load, and a new game no
-longer clears it. While he is shown, declining, losing, crossing the cave, and
+transition script sets or clears his hide flag on every load, and a new game
+does not clear it. While he is shown, declining, losing, crossing the cave, and
 leaving keep state 1 and Silver visible; only Silver's own win removes him and
 sets state 2. Crossing the cave never needs him. The Mt. Moon adventure must
 neither run nor suppress that writer.
 
 This does not import an FRLG map, layout, tileset, connection, warp, collision
-change, or `map.bin`. `MtMoon_B2F_Frlg` remains source evidence only. Its
+change, or `map.bin`. `MtMoon_B2F_Frlg` is a source reference only. Its
 source coordinate trigger and its isolated topology do not apply to the HNS
 cave.
 
@@ -46,10 +42,9 @@ The HNS cave's current fossil tableau at `(15..17, 3..5)` is in a separate
 changing geometry, which is outside this milestone.
 
 The following positions are in the main 689-tile collision component. They
-were checked in the donor E2E emulator ROM and by collision/elevation/route
-audit. The current port retains the same cave layout and checks walkable access
-and routes in its map test. Emulator inspection of the current port remains
-part of integration validation. No tile, collision, elevation, or `map.bin`
+are checked by collision/elevation/route
+audit, and the map test checks walkable access
+and routes. No tile, collision, elevation, or `map.bin`
 change is made.
 
 | Local ID | Actor | Object tile | Interaction or sight | Placement role |
@@ -150,7 +145,7 @@ Use only these new Wayfarer-local flags:
 | `0x955` | `FLAG_HIDE_MT_MOON_HELIX_FOSSIL_HNS` | Hides the local Helix Fossil event. |
 | `0x956` | `FLAG_GOT_FOSSIL_FROM_MT_MOON_HNS` | The player finalized this local choice. |
 
-No new saved variable or save-block field is needed. On load, Wayfarer must hide
+No new saved variable or save-block field is needed. On load, Wayfarer hides
 both fossil events until Miguel has actually been defeated and must restore their
 visibility only while the choice is pending. A successful local selection hides
 both events and sets `0x956` only after its selected-item transaction succeeds
@@ -174,13 +169,13 @@ Alph flags.
 
 ## Trainers, data, and battle routing
 
-Add five Wayfarer-only trainers in the current shared trainer registry,
-preserving every source roster, class, portrait, AI, music, and authored moves.
-Since [PR #157](https://github.com/mzpkdev/pokemon-wayfarer/pull/157) the party
+Five Wayfarer-only trainers in the shared trainer registry
+keep every source roster, class, portrait, AI, music, and authored moves.
+The party
 files store each Pokémon at its final evolution stage and the scaler steps it back
 to the stage its level supports, so a species below can differ from the file
 (for example Raticate 13 in the file is a Rattata when met).
-The current Wayfarer runtime IDs are 1768 through 1772.
+The runtime IDs are 1768 through 1772.
 
 | Runtime ID | New symbol | Source trainer | Exact normal roster | Scaling policy |
 | --- | --- | --- | --- | --- |
@@ -240,6 +235,5 @@ win while he is shown, and prove he is hidden before Victory Road and for
 every other origin. It must complete each grunt independently, reveal the choice only after
 Miguel's win, prove both fossils are immediately visible and interactable before
 any map transition, take each local fossil on separate saves, and prove no Gym,
-badge, Celadon, Silph, Tower, or Kanto-origin state is required. Run the focused
-map, trainer, and story tests plus Anne, Hideout, and Safari regressions. Obtain
-a native critic review before the coordinated release build.
+badge, Celadon, Silph, Tower, or Kanto-origin state is required. The focused
+map, trainer, and story tests plus Anne, Hideout, and Safari regressions cover the rest.

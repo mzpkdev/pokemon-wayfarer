@@ -1,14 +1,10 @@
 # Emerald open-world regional traversal
 
-For Wayfarer, the approved [Native HM catch windows](native-hm-catch-windows.md)
-revision supersedes named native-utility carriers and permanent-retention
-assumptions in this document. Its core implementation is complete, while full
-route acceptance remains pending. Regional routes, field-use authorization,
-scaling and unrelated mechanics remain unchanged; standalone builds retain
-their existing contract.
 
 PRD: [Emerald open-world regional traversal](../prds/emerald-open-world-region-traversal.md)
 Implemented: Yes
+
+In Wayfarer, native Surf and other utility moves come from [Native HM catch windows](native-hm-catch-windows.md). Standalone builds keep their own contract.
 
 ## Scope
 
@@ -78,8 +74,8 @@ FireRed/LeafGreen, HNS, or Johto traversal requirements.
 | Route 119 rival | Remove the rival trigger at `(26,31)` and retain `(25,31)` for the battle and Fly reward. The second lane crosses without starting or completing the encounter. |
 | Lilycove east outlet | The city load script never installs the twelve blocking Wailmer metatiles. It does not set `FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE` or change the submarine, Aqua Hideout, Mt. Pyre, or Slateport theft state. |
 
-Each lane must work from both directions in every state that previously created
-or removed its blocker. Saving and reloading on either side must not restore the
+Each lane must work from both directions in every state in which the base game would create
+or remove its blocker. Saving and reloading on either side must not restore the
 blocker or advance its story.
 
 ### Route 104 public ferry
@@ -299,9 +295,7 @@ victory. Surf may be supplied only for the approved water-crossing cases.
 
 ## References
 
-- [Emerald and Hoenn traversal research](../research/emerald-hoenn-story-traversal-blockers.md)
-- [Cross-build story-blocking traversal audit](../research/story-blocking-traversal-audit.md)
 - [Wayfarer interregional League circuit](wayfarer-interregional-league-circuit.md)
 - [HM field-use specification](hm-field-use.md)
-- [Native HM utility learnsets](native-hm-learnsets.md)
+- [Native HM catch windows](native-hm-catch-windows.md)
 - [Standard Rod fishing](../prds/standard-rod-fishing.md)

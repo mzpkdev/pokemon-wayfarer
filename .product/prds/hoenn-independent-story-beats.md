@@ -1,7 +1,6 @@
 # Hoenn independent story beats
 
-Status: Agreed product design, revised 2026-11-06 with the owner's decisions on
-the five questions the draft left open. Implemented.
+Implemented: Yes
 Specification: [Hoenn independent story beats](../specs/hoenn-independent-story-beats.md)
 
 ## Intent
@@ -56,12 +55,12 @@ access to the museum, city, harbor, and transport must remain available.
 Completing a later harbor event must not delete an outstanding Parts delivery or
 its reward. The submarine investigation never requires the delivery. Once the
 harbor scene has played, Archie has already stolen the submarine, so the museum
-confrontation is no longer told: Stern takes the Parts with a short line and no
+confrontation is not told: Stern takes the Parts with a short line and no
 fight. Before the harbor scene, the delivery keeps the full confrontation.
 
 ### Connected villain adventures
 
-The proposed dependency structure is:
+The dependency structure is:
 
 ```text
 Meteor Falls -> Mt. Chimney
@@ -95,7 +94,7 @@ Hoenn between their steps. Neither branch requires completing the other.
 | --- | --- | --- |
 | Mt. Pyre -> Magma Hideout | The existing Emblem connects the theft to the hideout and Groudon's awakening. | Start the theft only after Mt. Chimney. Before that, Mt. Pyre is open and Team Aqua is not on the summit. Add no other requirement. |
 | Slateport theft -> Aqua Hideout | The stolen submarine leads to the hideout and its escape. | Keep the theft after Magma Hideout. Make the hideout fully playable after the theft without Mossdeep's Gym or Space Center completion. |
-| Mossdeep / Space Center -> Steven's Dive | Maxie's rocket-fuel plan follows his failed control of Groudon; Steven helps defeat it and provides Dive. | Keep Magma Hideout as the story prerequisite. Remove any dependency on completing the Aqua branch. Keep the local Mossdeep invasion sequence and field-use rules. The invasion starts once Groudon is awake, without the Mind Badge (owner decision, revised 2026-11-14). |
+| Mossdeep / Space Center -> Steven's Dive | Maxie's rocket-fuel plan follows his failed control of Groudon; Steven helps defeat it and provides Dive. | Keep Magma Hideout as the story prerequisite. Remove any dependency on completing the Aqua branch. Keep the local Mossdeep invasion sequence and field-use rules. The invasion starts once Groudon is awake, without the Mind Badge. |
 | Seafloor -> Sootopolis -> Sky Pillar | Following the submarine leads to Kyogre's awakening, the weather crisis, and seeking Rayquaza's help. | Require both completed branches before starting Seafloor's story. Preserve the existing Cave of Origin, Wallace, Sky Pillar, and return-to-Sootopolis sequence. |
 
 Space Center should not be independently available before Magma Hideout. Its
@@ -109,7 +108,7 @@ successor scenes prematurely. Keep geographic access and story eligibility disti
 Do not add a requirement to catch any legendary Pokémon to resolve the crisis.
 Juan retains his existing connection to the crisis resolution.
 
-### Earlier villain encounters after later chapters
+### Villain encounters played after later chapters
 
 The museum and the Weather Institute remain available even when the player
 first follows the central villain story. Their dialogue and local outcomes must
@@ -155,10 +154,8 @@ consume the encounter or award capture-related completion.
 The three captures share one threshold, `WAYFARER_LEGENDARY_TR` (120 under the
 v0 trainers, 55 otherwise), the one Johto's legendaries use. Each needs the
 resolved crisis and that threshold, and nothing else. Terra Cave and
-Marine Cave no longer need a Hall of Fame entry, which today a Kanto or Johto
-win satisfies and Hoenn's own may not. Other Hoenn legendary families and event
-encounters require their own inventory and decision before this policy is
-extended to them.
+Marine Cave do not need a Hall of Fame entry. Other Hoenn legendary families and event
+encounters are outside this policy.
 
 ### Brendan, May, Wally, and the player's origin
 
@@ -192,7 +189,7 @@ not establish new family history or a new Hoenn opening.
 - General Kanto and Johto redesigns remain in their own PRDs. Shared player identity
   follows the regional-origin work.
 - Implementation details, exact dialogue variants, and state ownership belong in
-  a subsequent specification. No gameplay change is claimed by this document.
+  the specification.
 
 ## Interactions
 
@@ -209,11 +206,10 @@ Save/reload, losses, regional travel, and full-party or full-Bag reward failures
 must preserve a recoverable next step. The Parts, Letter, Castform, Scope, Goggles,
 and other one-time rewards remain claimable once without advancing unrelated plots.
 
-This design revises the retained campaign ordering in the
-[Hoenn content specification](../specs/wayfarer-hoenn-content-port.md) and the
+This design sets the campaign ordering the
+[Hoenn content specification](../specs/wayfarer-hoenn-content-port.md) builds on and the
 Norman/Wattson conditions in the [League circuit design](wayfarer-interregional-league-circuit.md).
-Those documents describe the existing behavior until implementation adopts this
-design. Keep the [open-world traversal contract](emerald-open-world-region-traversal.md):
+It keeps the [open-world traversal contract](emerald-open-world-region-traversal.md):
 passing through a region does not complete its adventures.
 
 ## Playtesting
@@ -261,10 +257,9 @@ Players unfamiliar with Emerald should understand the local problem and next ste
 Players familiar with it should recognize the same adventure without needing a
 replacement cast or plot to explain the supported order.
 
-## Settled questions
+## Scene-level rules
 
-The draft left five questions open. The owner settled them on 2026-11-06, and
-the [specification](../specs/hoenn-independent-story-beats.md) carries the
+The [specification](../specs/hoenn-independent-story-beats.md) carries the
 detail.
 
 1. **The Rustboro theft and Stern.** The existing street scene outside Devon
@@ -284,8 +279,6 @@ detail.
 ## References
 
 - [Hoenn independent story beats specification](../specs/hoenn-independent-story-beats.md)
-- [Hoenn story beat gates](../research/hoenn-story-beat-gates.md)
-- [Regional story independence audit](../research/regional-story-beat-independence.md)
 - [Johto independent story beats and late-game reward exception](johto-independent-story-beats.md)
 - [Emerald open-world regional traversal](emerald-open-world-region-traversal.md)
 - [Wayfarer Hoenn integration](wayfarer-hoenn-integration.md)

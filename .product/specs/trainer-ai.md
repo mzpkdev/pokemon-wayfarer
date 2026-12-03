@@ -1,16 +1,12 @@
 # Trainer AI
 
 PRD: [Trainer AI](../prds/trainer-ai.md)
-Implemented: Yes (Wayfarer, [PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)). Notable trainers battle with the resolved play style,
-AI skill tier, ace protection, and boss flag; other trainers keep the AI line
-authored in their party data. The tier thresholds stay placeholders. The
+Implemented: Yes
+Notable trainers battle with the resolved play style, AI skill tier, ace
+protection, and boss flag; other trainers keep the AI line authored in their
+party data. The model fits the engine's existing AI flags. The
 [balance explorer](../../devtools/ui/README.md#trainer-balance-explorer)
-resolves the flags below as placeholder tooling.
-Design status: v0 contract, fitted to the engine's existing AI flags. The
-model (base bundle, one play style per trainer, the AI skill scaler, ace
-protection, the boss flag) and the play style assignments are approved; the
-AI skill tier thresholds and tier names are placeholders tuned by
-playtesting. Terms follow the
+resolves the flags below. Terms follow the
 [glossary](../prds/player-trainer-rating.md#glossary).
 
 ## Scope and ownership
@@ -35,7 +31,7 @@ their validation. Consumers link here rather than restating it.
 Regular trainers, Gym members, wild Pokémon, facilities, partners, and
 link or recorded battles keep their current AI flags; the one exception is a
 notable trainer partnering the player at the
-[Sevii Masters](sevii-masters.md#partner), who resolves here like any
+[Sevii Masters](../roadmap/specs/sevii-masters.md#partner), who resolves here like any
 notable trainer. Standalone builds are unchanged.
 
 ## Engine model
@@ -156,10 +152,7 @@ automatic double-battle flag and the two auto-includes); the resolver
 reproduces them because it writes after that setup. Resolution is a pure
 function of play style, trainer TR, aces, the boss flag, the battle type, and
 trainer-species randomization: no save seed, RNG, player party, or call history.
-One override sits on top (not built yet: it belongs to notable haunts, which are
-not implemented): a
-[Handicap](notable-haunts.md#handicap) quest battle uses tier 3
-(Predictive) plus Omniscient and Ace Pokemon, whatever the trainer's TR.
+Not built yet: the Handicap quest-battle override, see [roadmap](../roadmap/prds/notable-haunts.md).
 
 Examples (placeholder growth; badges → world progress 0 / 40 / 80 / 120 / 160):
 
@@ -217,7 +210,7 @@ encounter's authored AI line along with its party
   Liza share one play style (Field marshal), one TR, and one resolved flag
   set, written for both opponent battlers.
 - **Tag matches** at the Sevii Masters
-  ([Sevii Masters](sevii-masters.md#tag-matches)) put three notable
+  ([Sevii Masters](../roadmap/specs/sevii-masters.md#tag-matches)) put three notable
   trainers in one battle: two opponents and the player's partner. Each
   resolves their own flags from their own snapshot (their TR, and the aces
   among the three they bring), and the override writes all three: opponent
@@ -254,10 +247,7 @@ None in v0.
 
 ## Later
 
-- Regular trainers reading player TR for their AI skill.
-- AI-driven item use in tiers (trainer inventories that scale with TR).
-- More play styles as new trainers need them.
-- A three-ace engine tier (protecting the last three party members).
+Not built yet: see [roadmap](../roadmap/specs/trainer-ai.md).
 
 ## References
 

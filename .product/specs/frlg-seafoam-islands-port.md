@@ -3,11 +3,9 @@
 PRD: [FRLG Cinnabar and Seafoam Islands port](../prds/frlg-cinnabar-seafoam-port.md)
 Implemented: Yes
 
-Implemented in [PR #112](https://github.com/mzpkdev/pokemon-wayfarer/pull/112).
-
 ## Scope
 
-Select and adapt Seafoam Islands 1F, B1F, B2F, B3F, and B4F for Wayfarer,
+Wayfarer includes Seafoam Islands 1F, B1F, B2F, B3F, and B4F for Wayfarer,
 including the boulder/current puzzle, Articuno, items, encounters, and two
 Route 20 entrances. The [route specification](frlg-kanto-coastal-routes-port.md)
 owns the selected FRLG Route 20 exterior; coastal integration owns its
@@ -26,11 +24,10 @@ side. Every internal floor warp has a reciprocal destination; falls retain
 their authored landing points. A player can enter from either coast and leave
 through either coast after completing the necessary local traversal.
 
-The selected Wayfarer catalog excludes the HNS Seafoam 1F, B1F, Gym, and
+The Wayfarer catalog excludes the HNS Seafoam 1F, B1F, Gym, and
 Secret Cave maps. The HNS ice-step and cracked-floor scripts, Seafoam Blaine
-and Gym Guy, and Secret Cave Groudon are not active in Wayfarer. Do not leave
-an orphaned Route 20 warp or a hidden route into the old maps. Standalone HNS
-continues to select its own content.
+and Gym Guy, and Secret Cave Groudon are not in Wayfarer, and no Route 20 warp or hidden route leads into them. Standalone HNS
+selects its own content.
 
 ### Strength boulders and currents
 
@@ -54,7 +51,7 @@ badge-count, or campaign-clear requirement.
 ### Articuno, items, and encounters
 
 Articuno appears on B4F only. Reuse one Wayfarer Articuno ownership state so
-the removed HNS B1F encounter cannot become a second capture. Its battle is
+the HNS B1F encounter cannot become a second capture. Its battle is
 level 50 before any separately approved scaling rule. Apply the Kanto
 legendary-readiness rule to starting the battle, not to entering or exploring
 Seafoam. An ineligible interaction explains that Articuno cannot yet be
@@ -66,15 +63,10 @@ Articuno state without changing these outcomes.
 
 Preserve FRLG floor items and hidden items, including Ice Heal, Water Stone,
 Revive, Big Pearl, Ultra Ball, Nugget, and the B4F Water Stone. Each uses
-collision-safe placement and a one-time Wayfarer flag. Reuse HNS Seafoam 1F
-and B1F land encounters as donors under the selected FRLG map identities.
-Adapt FireRed/LeafGreen tables for B2F, B3F, and B4F through Wayfarer's
-day/night and Trainer Rating (TR) pipeline. A floor without an authored night
-source may use its day table at night. Keep standalone HNS bindings available;
-the selected Wayfarer catalog covers every active Seafoam floor.
+collision-safe placement and a one-time Wayfarer flag. Seafoam encounters for all five floors are in the Wayfarer encounter tables (`MAP_SEAFOAM_ISLANDS_1F` through `B4F`; see [Wild encounters v2](../prds/wild-encounters-v2.md)). A floor without an authored night
+source uses its day table at night. Standalone HNS bindings are unchanged.
 
-Groudon is absent from Seafoam. Do not replace the old Secret Cave with a new
-room, alternate entrance, or second Groudon. Hoenn's Terra Cave remains the
+Groudon is absent from Seafoam, with no Secret Cave room, alternate entrance, or second Groudon. Hoenn's Terra Cave remains the
 capture destination under its owning story rules.
 
 ### Acceptance

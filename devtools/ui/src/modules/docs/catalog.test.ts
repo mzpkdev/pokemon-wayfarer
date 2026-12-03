@@ -13,7 +13,7 @@ describe("product document catalog", () => {
     const documents = buildDocumentCatalog({
       "../../../../../.product/prds/__PRD_TEMPLATE__.md": "# [Feature name]",
       "../../../../../.product/specs/fallback-title.md": "No heading here.",
-      "../../../../../.product/research/audit.md": "# **Traversal audit**\n\nBody.",
+      "../../../../../.product/roadmap/specs/audit.md": "# **Traversal audit**\n\nBody.",
       "../../../../../README.md": "# Ignore me",
     })
 
@@ -25,8 +25,8 @@ describe("product document catalog", () => {
         title: "Fallback title",
       },
       {
-        group: "research",
-        path: "research/audit.md",
+        group: "roadmap/specs",
+        path: "roadmap/specs/audit.md",
         source: "# **Traversal audit**\n\nBody.",
         title: "Traversal audit",
       },
@@ -36,7 +36,8 @@ describe("product document catalog", () => {
   it("groups the standard product folders in a stable order", () => {
     const groups = groupDocuments(
       buildDocumentCatalog({
-        "/repo/.product/research/notes.md": "# Notes",
+        "/repo/.product/roadmap/specs/notes.md": "# Notes",
+        "/repo/.product/roadmap/prds/plan.md": "# Plan",
         "/repo/.product/specs/behavior.md": "# Behavior",
         "/repo/.product/prds/need.md": "# Need",
       }),
@@ -45,7 +46,8 @@ describe("product document catalog", () => {
     expect(groups.map(({ id, label }) => ({ id, label }))).toEqual([
       { id: "prds", label: "Product requirements" },
       { id: "specs", label: "Specifications" },
-      { id: "research", label: "Research" },
+      { id: "roadmap/prds", label: "Roadmap: product requirements" },
+      { id: "roadmap/specs", label: "Roadmap: specifications" },
     ])
   })
 })

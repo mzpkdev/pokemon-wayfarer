@@ -44,8 +44,8 @@ def input_files():
         GAME / "include/constants/species.h",
         REPO / ".product/specs/prowlers.md",
         REPO / ".product/specs/reach-assignments.md",
-        REPO / ".product/research/native-hm-windows/revisions/nearby-access/scenarios.json",
-        REPO / ".product/research/native-hm-windows/revisions/wild-encounters-v2/scenarios_regions.json",
+        GAME / "tools/wild_encounters/v2/hm_data/nearby-access/scenarios.json",
+        GAME / "tools/wild_encounters/v2/hm_data/wild-encounters-v2/scenarios_regions.json",
         GAME / "src/data/pokemon/level_up_learnsets/gen_7.h",
     ]
     files += sorted((GAME / "src/data/wild_encounters_v2").glob("*.json"))

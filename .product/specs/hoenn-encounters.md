@@ -1,12 +1,12 @@
 # Hoenn encounters
 
 PRD: [Wild encounters v2](../prds/wild-encounters-v2.md)
-Implemented: Yes (Wayfarer)
+Implemented: Yes
 
-Design status: v0 approved. It sets the rules and targets for Hoenn's encounter
+It sets the rules and targets for Hoenn's encounter
 tables. The tables themselves are in the
-[Hoenn table spec](hoenn-encounter-tables.md). Every share and count below is a
-placeholder for playtesting.
+[Hoenn table spec](hoenn-encounter-tables.md). Shares and counts below are tuned by
+playtesting.
 
 ## Scope
 
@@ -38,9 +38,6 @@ Hoenn uses the same format as [Kanto and Johto](kanto-johto-encounters.md):
 - Each method has a day table and a night table.
 - Each slot holds a species line, written as its stage cap, and a rarity
   weight. Slots hold no levels.
-
-The tables are designed fresh. The old tables are only a reference for what
-lived where.
 
 ### Natives and the west-to-east gradient
 
@@ -195,7 +192,7 @@ species, so it stays out of sea caves such as the Seafloor Cavern.
   Feebas stays a rare secret of Route 119 and never leads a table.
 - **Native HM crossings:** fishing entries 1–3 include a local Surf carrier by
   day and by night on Route 118 and at Lilycove, Mossdeep and Pacifidlog. The
-  catch-window audit still decides whether each carrier knows the move at its
+  native HM audit still decides whether each carrier knows the move at its
   level.
 - **Surfing:** no family holds a surfing table's first slot on more than twelve
   maps, since Hoenn's sea is large and its water species are fewer. Sea maps
@@ -228,11 +225,11 @@ Before v2, Hoenn's tables had no night versions, so every night table is new.
 
 ### Native HM sources
 
-Hoenn's old Surf carriers Tentacool and Kingler are Generation I species and
-left its tables. The [catch-window audit's v2 revision](../research/native-hm-windows/revisions/wild-encounters-v2/README.md) replaces them:
-Luvdisc, Carvanha–Sharpedo and Frillish–Jellicent carry Surf at sea, and
-Marill–Azumarill, Lotad–Lombre and Wingull–Pelipper on land. Luvdisc, Frillish
-and Jellicent gain Surf in that revision, and Carvanha gains Dive.
+Tentacool and Kingler, the Surf carriers of the original Hoenn, are Generation I
+species and not Hoenn natives. Luvdisc, Carvanha–Sharpedo and
+Frillish–Jellicent carry Surf at sea, and Marill–Azumarill, Lotad–Lombre and
+Wingull–Pelipper on land. Luvdisc, Frillish and Jellicent learn Surf, and
+Carvanha learns Dive, as the native HM audit (`make wild-encounters-v2-hm-audit`) requires.
 
 The audit also covers the places a player can only leave with a field move or
 reaches by boat: Dewford Town, Sootopolis City, which is left only by Dive, and

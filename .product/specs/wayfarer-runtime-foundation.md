@@ -189,35 +189,28 @@ the applicable league and region. A whiteout in Johto cannot relocate a Hoenn
 NPC. The Masters Gallery cannot run a regional Hall of Fame path, and entering
 the Hoenn Hall of Fame cannot reset Indigo or Masters rooms.
 
-Status (2026-11-27): the shipped Wayfarer build runs the v0 [Leagues](leagues.md) events ([PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139), [PR #172](https://github.com/mzpkdev/pokemon-wayfarer/pull/172)): Hoenn calls by invitation and fields saved event lineups. The fixed Tier 3 admission and saved-TR league scaling called "Today" below are the pre-v0 fallback that compiles only when `WAYFARER_LEAGUE_EVENTS` is off.
-
-Today's circuit uses fixed Indigo, Sevii Masters, then Hoenn order. Its
-first-league-win result advances only after completion commits. Only Indigo
-projects its win into both Kanto and Johto Champion recognition.
-
-The v0 [Leagues design](leagues.md) keeps today's first league wins
-with their regional recognition, cleanup, and unlocks, and replaces today's
-admission and fixed order with league invitations and league-score lineups
+The circuit's leagues are the [Leagues](leagues.md): first league wins carry
+their regional recognition, cleanup, and unlocks, and Indigo, Sevii Masters,
+and Hoenn call by invitation with league-score lineups
 ([invitations](leagues.md#invitations),
 [selection](leagues.md#selection-and-order)), grown from world progress under
 [Notable trainers](notable-trainers.md), without reading player party, XP, or
-the day. Notable trainers in Gyms use the same model at
-battle setup.
+the day. Notable trainers in Gyms use the same model at battle setup. Only
+Indigo projects its win into both Kanto and Johto Champion recognition, and a
+first-league-win result advances only after completion commits.
 
 An accepted event waits for the player, who has one attempt. Winning makes the
 player the reigning champion, commits any first league win, and releases the
 event; a repeat win gives prize money and the title only (plus the [Gallery
-win](sevii-masters.md#masters-gallery) at the Masters). In v0 a win adds no
-player TR ([Player Trainer Rating](player-trainer-rating.md)); Today's +8 per
-first league win stays until adoption. Losing or leaving ends the event with
-no league win or reward and crowns the lineup's strongest, as does declining.
-Save calls, answers, wins, and ceremony phases atomically, with stale
-callbacks rejected.
+win](sevii-masters.md#masters-gallery) at the Masters). A win adds no
+player TR ([Player Trainer Rating](player-trainer-rating.md)). Losing or leaving
+ends the event with no league win or reward and crowns the lineup's strongest, as
+does declining. Save calls, answers, wins, and ceremony phases atomically, with
+stale callbacks rejected.
 
-This spec does not implement that direction or approve catalog content. Shared
-Indigo recognition and regional isolation remain mandatory. Unsupported schema
-states follow invalid-save handling under prerelease policy; do not synthesize
-compatibility or replacement fields.
+Shared Indigo recognition and regional isolation are mandatory. Unsupported schema
+states follow invalid-save handling; no compatibility or replacement fields are
+synthesized.
 
 ### ROM budget
 
@@ -231,15 +224,14 @@ Every release build produces a size report containing at least:
 - the final `__rom_end` address;
 - code, scripts, maps and layouts, graphics, audio, Trainer data, and encounter
   data totals; and
-- change in each category from the previous accepted Wayfarer baseline.
+- change in each category from the previous Wayfarer baseline.
 
 During Hoenn development, the release build fails when `__rom_end` is greater
 than `0x09F80000`. This preserves at least 512 KiB below the 32 MiB end address
 at `0x0A000000`. A 1 MiB reserve is preferred until the required Hoenn campaign
 is complete, but the enforceable minimum is 512 KiB.
 
-Space recovery follows this order unless a separate product decision approves
-a content cut:
+Space recovery follows this order unless a content cut is decided separately:
 
 1. Remove empty generated data and release-only debugging data.
 2. Alias exact duplicate assets.

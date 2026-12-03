@@ -1,24 +1,22 @@
 # Notable ambience
 
-Implemented: Yes ([PR #151](https://github.com/mzpkdev/pokemon-wayfarer/pull/151)). Fame and friendship reactions are not built.
+Implemented: Yes
 
 Specification: [Notable ambience specification](../specs/notable-ambience.md)
 
-Design status: the expressive layer on top of the walkers that
+The expressive layer on top of the walkers that
 [notable spots](notable-spots.md) and the
 [world simulation](notable-world-simulation.md) put on screen. Terms follow
 the [glossary](player-trainer-rating.md#glossary). Timings, cadences, and the
-first pool of beats are placeholders for playtesting.
+pool of beats are placeholders for playtesting.
+
+Not built yet: see [roadmap](../roadmap/prds/notable-ambience.md).
 
 ## Intent
 
-Notable trainers now walk the regions and spend time at spots, but on screen
-they still read as robots on an errand. They march at the player's walking
-speed, take exact shortest paths, and stand at a spot doing one fixed loop.
-Every trainer at a water's edge does the same thing, so Misty and Giovanni look
-identical there.
-
-Ambience is what makes a walker feel like a person out for the day. They stroll.
+Notable trainers walk the regions and spend time at spots. Ambience is what
+keeps them from reading as robots on an errand, and makes Misty and Giovanni
+look different at the same water's edge. It makes a walker feel like a person out for the day. They stroll.
 They stop to look around. They notice the player passing by and greet a friend
 they bump into. Misty watches the water and Lt. Surge does push-ups in the
 grass. Now and then a trainer's ace comes out of its Poké Ball to play. None of
@@ -113,9 +111,6 @@ room.
 - **No dialogue.** Talking to walkers is not part of ambience: it follows the
   [spots talk flow](../specs/notable-spots.md#talk-flow).
 - **The off-screen simulation is untouched.**
-- **Fame and friendship reactions are left for later.** A trainer who has heard
-  of the player, or is their friend, should react to them. This needs fame and
-  friendship to exist at runtime first.
 - **No new sprites.** Everything uses the existing overworld sprites, emote
   icons, and field effects.
 

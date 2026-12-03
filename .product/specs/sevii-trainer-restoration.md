@@ -3,11 +3,13 @@
 PRD: [Sevii exploration port](../prds/sevii-exploration-port.md)
 Related PRD: [Sevii independent story beats](../prds/sevii-independent-story-beats.md)
 
-Implemented: Yes — delivered in [PR #105](https://github.com/mzpkdev/pokemon-wayfarer/pull/105) on the [content-overlay foundation](https://github.com/mzpkdev/pokemon-wayfarer/pull/101).
+Implemented: Yes
+
+Built on the [content overlay](sevii-content-overlay.md).
 
 ## Scope and authority
 
-Restore every ordinary FRLG Trainer on the 135-map Wayfarer Sevii exploration
+Every ordinary FRLG Trainer on the 135-map Wayfarer Sevii exploration
 catalog, including their source placement, approach behavior, dialogue, party,
 defeat persistence, and rematches. This specification owns regular trainer
 selection and behavior. The [Sevii content overlay](sevii-content-overlay.md)
@@ -91,8 +93,8 @@ IVs, and authored levels. Never link all 624 FRLG Trainer records or use a raw
 `TRAINER_*` FRLG constant at runtime.
 
 Set `TRAINERS_COUNT_WAYFARER` to one past the highest populated generated ID.
-Every populated ID receives exactly one scaling classification. Allocate a
-dedicated Sevii defeat bitset and route its exact ID range before the existing
+Every populated ID receives exactly one scaling classification. A
+dedicated Sevii defeat bitset routes its exact ID range before the existing
 appended-HNS remap. Base defeat flags persist across maps, ferry travel,
 blackout, saving, and reload. Rematch availability is separate from base defeat
 state.
@@ -100,10 +102,10 @@ state.
 ## Scaling
 
 Classify every selected ordinary base and rematch party `ORDINARY` in the
-existing Trainer scaling inventory. Extend its generator to read only the
+existing Trainer scaling inventory. Its generator reads only the
 selected FRLG party records with the same product defines used for Wayfarer.
-Apply the current regular trainer policy at battle construction; do not
-pre-scale or rewrite the checked-in source parties.
+The current regular trainer policy applies at battle construction; the
+checked-in source parties are never pre-scaled or rewritten.
 
 The generated audit tests representative low, equal, and high Trainer Rating
 (TR) values against every selected party and proves legal levels, moves,
@@ -117,7 +119,7 @@ post-battle dialogue. A loss or draw follows normal Wayfarer blackout and money
 rules, leaves the Trainer undefeated, and never executes victory text or a
 story continuation. Returning to the map resumes the same encounter.
 
-Add a Sevii rematch registry for the 70 rematch-capable objects. It maps each
+A Sevii rematch registry covers the 70 rematch-capable objects. It maps each
 generated base ID to its complete selected FRLG rematch chain and participates
 in the existing Wayfarer Vs. Seeker flow. Preserve source rematch party order
 and dialogue, but remove any Champion, National Pokédex, Sevii pass, or campaign
@@ -158,10 +160,10 @@ exercise representative routes rather than every entry below:
 Run the overlay and scaling audits, focused mechanics, serial supported-product
 builds, and a production-equivalent Wayfarer release. Standalone FRLG retains
 its original roster and scripts; HNS and Emerald contain no generated Sevii
-Trainer IDs, parties, defeat bits, or rematch registry. Recorded builds kept the
-ROM-category boundaries unchanged; applicable standalone behavior is validated
-separately. LTO reordered same-address interworking thunks, so whole-ROM byte
-identity is not claimed. The merged validation snapshot is recorded once in the
+Trainer IDs, parties, defeat bits, or rematch registry. The
+ROM-category boundaries of the other builds are unchanged; applicable standalone
+behavior is validated separately. LTO can reorder same-address interworking
+thunks, so whole-ROM byte identity is not claimed. See the
 [content overlay](sevii-content-overlay.md).
 
 ## References

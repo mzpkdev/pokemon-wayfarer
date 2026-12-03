@@ -1,11 +1,11 @@
 # Trainer-only wild encounters
 
-Implemented: Yes. The core mechanic is built ([spec](../specs/trainer-only-encounters.md)); no production scenario enables it, and the
-story-encounter spec is not built by design.
+Implemented: Yes
+Specification: [Trainer-only encounters](../specs/trainer-only-encounters.md)
 
-Status: Supported core mechanic. This PRD defines only the explicit, author-owned
-wild-encounter mode; it does not define a global no-party, NPC, story, or recovery
-policy.
+No production scenario enables the mechanic yet. This PRD defines only the
+explicit, author-owned wild-encounter mode; it does not define a global
+no-party, NPC, story, or recovery policy.
 
 ## Intent
 
@@ -171,8 +171,7 @@ spends a turn, including attempts after the closest-distance message or factor
 saturation. Trainer-only passive anger continues on those turns. Do not apply
 the approach benefit twice to Safari Balls.
 
-The following are selected initial playtest defaults. They are tuning values, not
-claims that balance has been validated. Let `C` be the level
+The following are initial tuning values. Let `C` be the level
 cap and `L` the wild Pokémon's level, both fixed for the encounter at entry.
 
 | Mechanic | Initial default |
@@ -280,7 +279,7 @@ or intercepted by this feature.
 
 ## Open questions
 
-- Validation and adjustment of the selected initial numeric tuning, including
+- Adjustment of the initial numeric tuning, including
   warning timing and the three-turn food duration's turn-order behavior.
 - Exact anger and retaliation animations and final encounter messages.
 - Playtest supported, human-authored scenarios and confirm authors clear the flag
@@ -289,4 +288,3 @@ or intercepted by this feature.
 ## References
 
 - [Trainer-only wild encounters specification](../specs/trainer-only-encounters.md)
-- [Flag-only footprint research](../research/pr96-flag-only-footprint.md)

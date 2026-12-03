@@ -37,7 +37,7 @@ enum NotableTrainerPlayStyle
     NOTABLE_STYLE_BOMBER,
 };
 
-// The voice bits the talk flow speaks (notable-haunts.md#talk-flow), as message text with line breaks.
+// The voice bits the talk flow speaks (notable-spots.md#talk-flow), as message text with line breaks.
 // {PLAYER} is the player's name; {STR_VAR_1} is the buddy slot's species, set by the talk code.
 struct NotableVoice
 {

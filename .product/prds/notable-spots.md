@@ -1,22 +1,19 @@
 # Notable spots
 
-Implemented: Partial. Spots, named spots, capacity, favourites, behaviour templates, the talk at a spot and the "just leaving" Gym visit are built ([PR #147](https://github.com/mzpkdev/pokemon-wayfarer/pull/147)). The Egg sitting and Courier follow-ups are not, because haunts are not built.
+Implemented: Yes
 
 Specification: [Notable spots specification](../specs/notable-spots.md)
 
-Design status: the everyday layer of the **routine and travel**
-design. Spots switched on together with the
-[world simulation](notable-world-simulation.md)'s routines and travel; v0
-haunt placement is not built yet, and would work exactly as the
-[haunts PRD](notable-haunts.md) describes. Terms follow the
-[glossary](player-trainer-rating.md#glossary).
+The everyday layer of the **routine and travel** design. Spots work together
+with the [world simulation](notable-world-simulation.md)'s routines and
+travel. Terms follow the [glossary](player-trainer-rating.md#glossary).
+
+Not built yet: see [roadmap](../roadmap/prds/notable-spots.md).
 
 ## Intent
 
-Haunts are the highlights: a handful of authored places, each with a quest.
-But a trainer who only ever stands at a highlight still feels placed rather
-than alive. Once trainers walk their own routines, they need somewhere to be
-the rest of the time. **Spots** are those everyday places: the Pokémon Center
+Trainers walk their own routines, so they need somewhere to be. **Spots**
+are those everyday places: the Pokémon Center
 counter, a Mart shelf, a slot machine, a patch of tall grass, the edge of a
 pond. Running into Lt. Surge buying Potions, or Misty waiting for a bite at
 the water's edge, should make the world feel lived in, at almost no authoring
@@ -24,10 +21,10 @@ cost.
 
 ## Design
 
-### Spots and haunts
+### Spots
 
 A **spot** is an everyday place where a notable trainer can be found doing
-something ordinary. Spots differ from haunts in three ways:
+something ordinary:
 
 - **Found, not authored.** Spots are found automatically from map data:
   doors, tile types, and the people already standing on each map. Nobody
@@ -37,10 +34,7 @@ something ordinary. Spots differ from haunts in three ways:
 - **One pool for every region.** Kanto, Johto, Hoenn, and Sevii all have
   spots from the start, wherever the maps have Centers, Marts, grass, and
   water.
-- **No quests.** A spot is somewhere to say hello. Quests stay at haunts.
-
-Trainers spend most of their time at spots; haunts are where the memorable
-meetings happen.
+- **No quests.** A spot is somewhere to say hello.
 
 ### Spot kinds
 
@@ -86,13 +80,13 @@ The activity picks a spot kind, and the kind picks a spot:
 | care | Pokémon Center |
 | shop | Poké Mart, department store |
 | gamble | Game Corner |
-| train | tall grass (or a training haunt) |
-| relax | town squares and benches, water's edge (or a waterside haunt) |
+| train | tall grass |
+| relax | town squares and benches, water's edge |
 | fish | water's edge |
 | visit | other Gyms, chatting with an NPC |
 
-The activities are the ones haunts already use, plus two new ones: **fish**
-and **visit**. Every activity can also use the named spots that list it, so
+The activities are train, care, study, home, relax, shop, gamble, sightsee
+and lie low, plus **fish** and **visit**. Every activity can also use the named spots that list it, so
 study, sightseeing, and lying low have everyday places too. A trainer
 picks a spot near their home base, or anywhere further afield if they are
 a traveller. A Gym Leader's home base is their
@@ -104,27 +98,25 @@ same choice; nothing is random.
 
 Places have room for only a few notables at a time. An indoor map, such as
 a Center or a Mart, holds one. An outdoor map holds two or three in all,
-counting both spots and haunts. A trainer never goes to a full place; they
+counting every spot. A trainer never goes to a full place; they
 pick the next one instead.
 
 **Favourites.** A trainer has up to three favourite spots for a signature
 habit: Lt. Surge at the Celadon Game Corner, or Erika on the Celadon
 department store's gift floor. A favourite wins whenever it has room;
-otherwise the trainer picks as usual. Favourites are authored with the
-routines in [notable trainer routines](../research/notable-trainer-routines.md).
+otherwise the trainer picks as usual.
 
 ### Meeting a trainer at a spot
 
 Talking to a trainer at a spot is short:
 
-1. **A greeting**, by friendship, exactly as at a haunt
-   ([haunts](notable-haunts.md#meeting-a-trainer)). Talking adds no
-   friendship: a trainer stays a stranger until you beat them or help them.
+1. **A greeting**, by friendship: a stranger introduces themselves, or
+   says they have heard of the player; someone met before greets them
+   again; a friend and a close friend are warmer. Talking adds no
+   friendship: a trainer stays a stranger until you beat them or share a
+   story beat with them.
 2. **What they are doing**, one line shared by every trainer at that kind
    of spot, such as "Just stocking up on supplies." or "Taking a breather."
-   If a follow-up from an earlier quest is waiting, it plays here instead:
-   handing over a Courier parcel, a check-in about an Egg sitting egg, or a
-   Courier sender's news of where the recipient was last seen.
 3. **A goodbye.**
 
 There are no quests, battles, or menus at spots.
@@ -133,16 +125,16 @@ There are no quests, battles, or menus at spots.
 
 In: the spot kinds, how each is found from map data, the named spots, the
 per-map room for notables, how an activity picks a spot, the activity line
-per spot kind, follow-ups at spots, and the "just leaving" Gym visit.
+per spot kind, and the "just leaving" Gym visit.
 
-Unchanged: v0 haunt placement, haunt quests, and the haunt talk flow; Gym
-battles and badges; every battle with a notable trainer
+Unchanged: Gym battles and badges; every battle with a notable trainer
 ([Notable trainers](notable-trainers.md)).
 
 Out of scope: the routines themselves (when a trainer does which activity)
 and travel between maps, which the
-[world simulation](notable-world-simulation.md) owns. Quests, battles, rewards, and gifts at spots. Spots are the
-destinations of the [world simulation](notable-world-simulation.md).
+[world simulation](notable-world-simulation.md) owns, and quests, battles,
+rewards, and gifts at spots. Spots are the destinations of the world
+simulation.
 
 ## Presentation
 
@@ -154,27 +146,17 @@ beside a seat. Talking to them runs straight through with no menu.
 
 ## Interactions
 
-- **Haunts.** Spots and haunts share the same room on a map. A trainer at a
-  haunt is placed there; a trainer at a spot is on their routine. Haunt
-  quests are unaffected.
-- **Egg sitting and Courier.** A trainer with an egg out asks after it at a
-  spot as they would at a haunt, and a Courier recipient takes the parcel
-  wherever the player finds them
-  ([talk flow](../specs/notable-haunts.md#talk-flow)). Both follow-ups
-  wait for haunts. The recipient can be out at a spot, and the sender
-  names the town or route they were last seen in, such as "CERULEAN CITY".
 - **Gyms.** A visitor walks out as the player walks in, and never blocks
   the Gym battle or its trainers.
 - **Following Pokémon.** The Pokémon that walks behind the player competes
-  with notables for the same limited overworld slots
-  ([open risk](../specs/notable-haunts.md#open-risk-overworld-followers)).
+  with notables for the same limited overworld slots; the walkers' follower
+  rule hides it when slots run short.
 
 ## Constraints
 
 - Spots add no saved data beyond what routines and travel save: which spot a trainer is at is worked out, not stored.
 - Few notables per map, because the overworld has room for only 16 people
-  at once and each walker costs processing time
-  ([travel proof of concept](../research/notable-trainer-travel-poc.md)).
+  at once and each walker costs processing time.
 
 ## Playtesting
 
@@ -190,19 +172,6 @@ beside a seat. Talking to them runs straight through with no menu.
   their detection sources, capacity, spot choice, the talk flow, engine
   notes, and saved state.
 
-## Later
-
-- More found kinds, such as libraries, if the named-spot list grows too
-  long to write by hand.
-- Per-trainer activity lines, if the shared ones get stale.
-- Trainers whose pace at a spot follows their play style or momentum, such
-  as a rising trainer moving faster.
-
 ## References
 
-- [Notable haunts](notable-haunts.md)
 - [Notable trainers](notable-trainers.md)
-- [Notable trainer travel proof of concept](../research/notable-trainer-travel-poc.md)
-- [Travel and on-map walking](../specs/notable-haunts.md#travel-and-on-map-walking)
-- [Notable spots inventory (draft)](../research/notable-spots-inventory.md)
-- [Notable named spots (starting list)](../research/notable-named-spots.md)

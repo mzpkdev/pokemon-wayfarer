@@ -1,7 +1,6 @@
 """Simulated trainers: home base, cycle, favourites, candidates, search bound.
 
-Reads routines.json (cycles and favourites, from the routines research
-file) and the notable-trainer catalog (traveller and aloof traits, catalog
+Reads routines.json (cycles and favourites) and the notable-trainer catalog (traveller and aloof traits, catalog
 order and home region), and validates each routine against the generated
 graph and spot table.
 """

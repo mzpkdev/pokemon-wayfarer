@@ -1,22 +1,12 @@
 # HNS open-world regional traversal
 
-For Wayfarer, the approved [Native HM catch windows](native-hm-catch-windows.md)
-revision supersedes named native-utility carriers and permanent-retention
-assumptions in this document. Its core implementation is complete, while full
-route acceptance remains pending. Regional routes, field-use authorization,
-scaling and unrelated mechanics remain unchanged; standalone builds retain
-their existing contract.
 
 PRD: [HNS open-world regional traversal](../prds/hns-open-world-region-traversal.md)
 Implemented: Yes
 
-The implemented [FRLG Cinnabar and Seafoam Islands port](../prds/frlg-cinnabar-seafoam-port.md)
-supersedes this feature's former Cinnabar, Seafoam, and Route 19 through Route
-21 selection. The existing HNS coast behavior remains historical evidence.
-Wayfarer keeps the native-Surf access contract while selecting FRLG Cinnabar,
-all five FRLG Seafoam floors, FRLG Route 19, FRLG Route 20, and FRLG Route 21
-North and South. It does not retain HNS Route 19, 20, or 21 content as active
-Wayfarer content; standalone HNS remains unchanged.
+In Wayfarer, native Surf and other utility moves come from [Native HM catch windows](native-hm-catch-windows.md). Standalone builds keep their own contract.
+
+Wayfarer selects Cinnabar, all five Seafoam floors, Route 19, Route 20, and Route 21 North and South from the [FRLG Cinnabar and Seafoam Islands port](../prds/frlg-cinnabar-seafoam-port.md) and keeps the native-Surf access contract. It does not use HNS Route 19, 20, or 21 content. Standalone HNS keeps its own coast.
 
 ## Scope
 
@@ -102,8 +92,7 @@ script to `EventScript_ResetAllMapFlagsHnS`:
 - `FLAG_HIDE_ROUTE25_EUSINE`
 - `FLAG_HIDE_ROUTE25_SUICUNE`
 - `FLAG_HIDE_CELADON_EUSINE`
-- `FLAG_HIDE_SEAFOAM_GYMGUY` (historical HNS Seafoam state; the Cinnabar and
-  Seafoam port retires its selected map and actor)
+- `FLAG_HIDE_SEAFOAM_GYMGUY` (HNS Seafoam state; Wayfarer's FRLG Seafoam does not use this map or actor)
 - `FLAG_HIDE_VIRIDIAN_BLUE`
 - `FLAG_HIDE_ROUTE14_EUSINE`
 - `FLAG_HIDE_ROUTE14_SUICUNE`
@@ -226,12 +215,9 @@ script.
 
 #### Existing open routes
 
-This historical implementation did not edit the Route 6 to Saffron or HNS
-Route 21 to Cinnabar map geometry. The Route 6 gate officer already stands
+The Route 6 to Saffron map geometry is unedited. The Route 6 gate officer already stands
 beside the lane, and the engineer guards only the redundant Underground Path
-entrance. HNS Route 21's water connection is already continuous. Acceptance,
-rather than a map change, proves each route works with its unrelated campaign
-state unset.
+entrance. The Pallet to Cinnabar water connection is continuous. Each route works with its unrelated campaign state unset without a map change.
 
 #### Cycling Road loan
 
@@ -341,7 +327,7 @@ the Route 13 Alola boat, Meara, New Sinjoh, Snowswept Cavern, the League corrido
 Vermilion Snorlax, or either Underground Path. The returned-part consumers
 described above keep their authored state changes. Source assertions should
 pin the late Johto, Alola, and Sinjoh gates that are most vulnerable to broad
-state cleanup. The Mahogany RageCandyBar merchant no longer blocks Route 44
+state cleanup. The Mahogany RageCandyBar merchant does not block Route 44
 (see the Johto independent story beats specification); he keeps his shop.
 
 ### Native Surf crossings
@@ -354,32 +340,22 @@ but the player must prepare a Pokemon that already knows Surf.
   Wooper, Olivine fishing supplies Chinchou, and Cianwood daytime fishing
   supplies a return-side Chinchou. HNS Krabby does not receive native Surf and
   is not part of the recovery contract.
-- The historical HNS Route 21 connects Pallet to Cinnabar. The full coastal
-  port supersedes it with FRLG Route 21 North and South, whose selected FRLG
-  Cinnabar fishing table provides the approved native-Surf directional
-  coverage with the Kanto network.
+- FRLG Route 21 North and South connect Pallet to Cinnabar. The selected FRLG
+  Cinnabar fishing table provides the native-Surf directional coverage with
+  the Kanto network.
 
 This specification does not change encounters, Standard Rod probabilities,
 rod distribution, capture supplies, party storage, terrain, or learnsets.
-Acceptance covers a prepared player crossing each route in both directions. A
-separate traversal-recovery feature owns full-party, no-Ball, no-Rod, blackout,
-and lost-last-user recovery.
+Acceptance covers a prepared player crossing each route in both directions. There is no
+full-party, no-Ball, no-Rod, blackout, or lost-last-user recovery.
 
 ## Validation
 
-Extend the existing HNS `GameSession` E2E suite and map catalog. Catalog-only
-map additions do not require an ABI revision. Add a focused save-and-reload
-helper that keeps the test ROM and save isolation so state-4 and state-5 voyage
-rewards and an active Cycling Road loan can be verified across reload. Add a
-synthetic full-pocket fixture or a narrow unit test for the atomic Lost Item to
-Pass helper because the existing eight-entry Bag arrangement cannot fill the
-60-slot Key Items pocket.
+The HNS `GameSession` E2E journeys (`e2e/src/journeys/hns-*-traversal.e2e.ts`) drive the traversal routes, with a save-and-reload helper that keeps the test ROM and save isolation so state-4 and state-5 voyage rewards and an active Cycling Road loan are verified across reload. The atomic Lost Item to Pass helper has a narrow unit test because the eight-entry Bag arrangement cannot fill the 60-slot Key Items pocket.
 
-Use one focused runtime path for the restored Rocket sequence. Cover exhaustive
-state guards, full-pocket retry branches, and returned-part consumers with
-narrow unit or source assertions instead of separate full-story E2E journeys.
+The restored Rocket sequence has one focused runtime path. Exhaustive state guards, full-pocket retry branches, and returned-part consumers are covered by narrow unit or source assertions instead of separate full-story E2E journeys.
 
-The acceptance suite must cover:
+The suite covers:
 
 - New Bark in states 2 and 4; all three Cherrygrove rows; Route 30 in both
   directions before Mom; all three Route 32 lanes in states 1, 2, and 4;
@@ -434,8 +410,8 @@ The acceptance suite must cover:
   Copycat's quest, Route 5 and Route 6 Underground Path access, and both Magnet
   Train stations. Both S.S. Aqua desks must remain independent of the flag.
 - Vermilion through Route 6 to Saffron and onward through Routes 5, 7, and 8
-  with Machine Part unset; historically, Pallet through HNS Route 21 to the
-  selected FRLG Cinnabar and back with a prepared native Surf user; and Olivine through
+  with Machine Part unset; Pallet through FRLG Route 21 to
+  Cinnabar and back with a prepared native Surf user; and Olivine through
   Routes 40 and 41 to Cianwood and back with a prepared native Surf user.
 - Regression checks that Route 44, Ice Path, Blackthorn, Route 13 Alola access,
   Snowswept Cavern, New Sinjoh, the League corridor, and Mt. Silver retain
@@ -445,10 +421,7 @@ The acceptance suite must cover:
 
 ## References
 
-- [Johto story traversal blockers](../research/johto-story-traversal-blockers.md)
-- [HNS Kanto story traversal blockers](../research/hns-kanto-story-traversal-blockers.md)
-- [Cross-build story-blocking traversal audit](../research/story-blocking-traversal-audit.md)
 - [Wayfarer interregional League circuit](wayfarer-interregional-league-circuit.md)
 - [HM field-use specification](hm-field-use.md)
-- [Native HM utility learnsets](native-hm-learnsets.md)
+- [Native HM catch windows](native-hm-catch-windows.md)
 - [Standard Rod fishing](../prds/standard-rod-fishing.md)

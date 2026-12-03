@@ -1,5 +1,4 @@
-"""Spot detection: the spots spec's revised rules, ported from the research
-inventory (.product/research/notable-spots-inventory/inventory.py) onto the
+"""Spot detection: the spots spec's rules on the
 walker graph's floods, so reachability is the walker's own.
 
 Kinds and per-kind data follow include/wayfarer_world_data.h.

@@ -2,7 +2,9 @@
 
 Specification: [Wayfarer regional start choice](../specs/wayfarer-regional-start-choice.md)
 
-Implemented: Yes ([PR #75](https://github.com/mzpkdev/pokemon-wayfarer/pull/75); the Kanto start came with [PR #135](https://github.com/mzpkdev/pokemon-wayfarer/pull/135)). The starter gifts it describes are being revised by [Regional starter gifts](regional-starter-gifts.md), not yet built.
+Implemented: Yes
+
+Not built yet: see [roadmap](../roadmap/prds/regional-starter-gifts.md), which revises the starter gifts.
 
 ## Intent
 
@@ -108,21 +110,9 @@ starter slot still determines the region's rival branch.
 
 ### Visiting another starting region
 
-A Johto or Kanto starter visiting Hoenn rescues Birch with their current party.
-He thanks them and rates their Pokédex, with no Hoenn starter and no gift, as
-Elm treats a visitor to Johto. Do not run the truck or household setup.
+A Johto or Kanto starter visiting Hoenn skips the truck, household setup, and Route 101 rescue. Birch thanks them in his lab, with no Hoenn starter and no gift.
 
-The revised [Johto story design](johto-independent-story-beats.md#who-plays-which-story)
-supersedes the next paragraph once it is implemented. Visitors then receive no
-Elm errand, no Johto starter choice or gift, and no Silver story. Until then,
-the shipped behavior below stands.
-
-A Hoenn starter visiting Johto can meet Elm and begin the local errand and
-Silver story with their existing party. Elm offers a Johto starter choice
-for that story and an optional Pokémon gift. The player may postpone the
-choice; only story scenes that need it wait. Once chosen, the choice stays
-fixed even if the gift is declined. An unclaimed gift remains available later.
-Visiting New Bark's house never resets Elm's quest or turns its resident into
+A Hoenn or Kanto starter visiting Johto meets an ordinary Elm: no errand, no Johto starter choice or gift, and no Silver story (see the [Johto story design](johto-independent-story-beats.md#who-plays-which-story)). Visiting New Bark's house never resets Elm's quest or turns its resident into
 the Hoenn player's mother.
 
 Visiting Pallet does not run the Kanto-origin bedroom, Mom, Oak interception,
@@ -132,13 +122,13 @@ Kanto behavior remains available. The dedicated
 later specifications own any optional local starter or campaign entry offered
 to visitors.
 
-Choosing a second regional starter does not replace the first partner or
-change the other rival's team. The player's name, party, Bag, money, Pokédex
+A visit never replaces the first partner or changes
+the other rival's team. The player's name, party, Bag, money, Pokédex
 records, and completed quests survive every regional visit.
 
 ### Access to the wider world
 
-Keep the directional S.S. Aqua circuit:
+The S.S. Aqua circuit is directional:
 
 `Olivine → Vermilion → Slateport → Olivine`
 
@@ -212,7 +202,6 @@ script, and engine tooling to register and implement another origin.
 
 ## References
 
-- [Custom origin paper exercise](../research/custom-origin-framework-exercise.md): three hypothetical flows and the remaining authoring-contract gaps.
 - [Kanto origin opening](wayfarer-kanto-origin-opening.md)
 - [Hoenn integration](wayfarer-hoenn-integration.md)
 - [Interregional League circuit](wayfarer-interregional-league-circuit.md)

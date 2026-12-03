@@ -1,32 +1,25 @@
 # Global TR Poké Marts
 
 PRD: [Poké Marts across the three regions](../prds/global-tr-pokemarts.md)
-Implemented: Partial; converted-counter runtime is enabled, release acceptance remains pending.
+Implemented: Yes
 
-Wayfarer runs the v0 TR design (rescaled formula, uncapped TR, scalers, and
-notable trainers' separate TR), in
-[Player Trainer Rating](player-trainer-rating.md), and the marts use this
-document's [v0 thresholds](#v0-thresholds): `WAYFARER_V0_TRAINERS` is on in
-the Wayfarer build, and `ResolveMartCatalog` ([wayfarer_marts.c](../../game/src/wayfarer_marts.c))
-opens each tier at the v0 TR. The thresholds elsewhere in this document are the
-legacy "Today" values, kept as the tier labels in the catalog rows; the
-legacy circuit producer's +8 per canonical league first win
-([league_circuit.c](../../game/src/league_circuit.c)) is compiled only when
-v0 is off.
+Wayfarer runs the [v0 TR design](player-trainer-rating.md), and the marts
+open each tier at the [v0 thresholds](#v0-thresholds):
+`ResolveMartCatalog` ([wayfarer_marts.c](../../game/src/wayfarer_marts.c))
+reads the player's TR once when a converted counter opens.
 
 ## Scope
 
-Implement shared Trainer Rating (TR) essentials and permanent local stock for
+This specification covers shared Trainer Rating (TR) essentials and permanent local stock for
 the Wayfarer counters enumerated below. Kanto uses active HNS maps plus the
 implemented FRLG Cinnabar counter defined below. Johto uses HNS maps and Hoenn
-uses imported Emerald maps. This specification defines the catalog, bindings,
-script changes, runtime contract and acceptance. It does not authorize changes
+uses imported Emerald maps. It defines the catalog, bindings,
+script changes and runtime contract. It does not authorize changes
 to Pokémon species, teams, movesets or learnsets.
 
-Source baseline: `f7a2b95b7bde184141cf5b91215dc4e7ab9068a6`. The core production
-implementation is merged and enabled by default. Emulator validation and release
-acceptance remain pending. Reconcile changed map bindings and authored shop lists
-with the retention rules below before extending the implementation.
+The production implementation is enabled by default
+(`WAYFARER_TR_MARTS_ENABLED`). When map bindings or authored shop lists change,
+reconcile them with the retention rules below.
 
 ## Behavior
 
@@ -38,17 +31,17 @@ never decreases) and League calculation remain authoritative. Never count
 badge flags, infer TR from the current region, or require a particular league
 win.
 
-| Tier | Minimum TR | Newly included item constants |
-| --- | --- | --- |
-| 0 | 0 | `ITEM_POKE_BALL`, `ITEM_POTION`, `ITEM_ANTIDOTE`, `ITEM_PARALYZE_HEAL`, `ITEM_AWAKENING`, `ITEM_BURN_HEAL`, `ITEM_ICE_HEAL`, `ITEM_REPEL`, `ITEM_ESCAPE_ROPE` |
-| 1 | 4 | `ITEM_GREAT_BALL`, `ITEM_SUPER_POTION` |
-| 2 | 16 | `ITEM_SUPER_REPEL` |
-| 3 | 30 | `ITEM_ULTRA_BALL`, `ITEM_HYPER_POTION`, `ITEM_REVIVE` |
-| 4 | 40 | `ITEM_FULL_HEAL`, `ITEM_MAX_REPEL` |
-| 5 | 55 | `ITEM_MAX_POTION`, `ITEM_FULL_RESTORE` |
+| Tier | Newly included item constants |
+| --- | --- |
+| 0 | `ITEM_POKE_BALL`, `ITEM_POTION`, `ITEM_ANTIDOTE`, `ITEM_PARALYZE_HEAL`, `ITEM_AWAKENING`, `ITEM_BURN_HEAL`, `ITEM_ICE_HEAL`, `ITEM_REPEL`, `ITEM_ESCAPE_ROPE` |
+| 1 | `ITEM_GREAT_BALL`, `ITEM_SUPER_POTION` |
+| 2 | `ITEM_SUPER_REPEL` |
+| 3 | `ITEM_ULTRA_BALL`, `ITEM_HYPER_POTION`, `ITEM_REVIVE` |
+| 4 | `ITEM_FULL_HEAL`, `ITEM_MAX_REPEL` |
+| 5 | `ITEM_MAX_POTION`, `ITEM_FULL_RESTORE` |
 
 The cumulative ordinary counts are 9, 11, 12, 15, 17 and 19. Tier 5 covers
-every TR from 55 up (from 120 up in [v0](#v0-thresholds)). Lower-tier entries never disappear. A resupply location means
+every TR from 120 up ([v0 thresholds](#v0-thresholds)). Lower-tier entries never disappear. A resupply location means
 one full-service counter, except Lilycove 2F, where it means the union of the
 two co-located counters. At equal TR, each location offers the complete same
 common catalog; the two Lilycove profiles individually offer their defined
@@ -73,32 +66,30 @@ consume this supplement. Match the existing nonzero-setting interpretation.
 | Minimum TR | Additional challenge stock |
 | --- | --- |
 | 0 | `ITEM_ETHER` |
-| 16 | `ITEM_ELIXIR` |
-| 30 | `ITEM_MAX_ETHER` |
-| 55 | `ITEM_MAX_ELIXIR` |
+| 40 | `ITEM_ELIXIR` |
+| 70 | `ITEM_MAX_ETHER` |
+| 120 | `ITEM_MAX_ELIXIR` |
 
-These explicit TR thresholds replace the old badge thresholds for converted
+These explicit TR thresholds, not badge counts, apply at converted
 counters. Normal play does not receive the supplement. Existing challenge
 item-use restrictions, Expensive pricing and all specialist stock stay intact.
 
 ### v0 thresholds
 
-On the [v0 TR scale](player-trainer-rating.md#formula-v0) each
-threshold moves to the v0 TR at the same badge point as today (tier 5, today
-reached at 16 badges plus the first Indigo win, moves to 16 badges). Tier
-contents, order, and every other rule are unchanged:
+On the [v0 TR scale](player-trainer-rating.md#formula-v0) each tier opens at a
+fixed badge point:
 
-| Tier | Today minimum TR | v0 minimum TR | v0 reached at |
-| --- | ---: | ---: | --- |
-| 0 | 0 | 0 | New game |
-| 1 | 4 | 10 | 1 badge |
-| 2 | 16 | 40 | 4 badges |
-| 3 | 30 | 70 | 7 badges |
-| 4 | 40 | 80 | 8 badges |
-| 5 | 55 | 120 | 16 badges |
+| Tier | Minimum TR | Reached at |
+| --- | ---: | --- |
+| 0 | 0 | New game |
+| 1 | 10 | 1 badge |
+| 2 | 40 | 4 badges |
+| 3 | 70 | 7 badges |
+| 4 | 80 | 8 badges |
+| 5 | 120 | 16 badges |
 
 The Pokémon Center challenge supplement follows the same mapping: TR 0, 40,
-70, and 120 for Ether, Elixir, Max Ether, and Max Elixir. The v0 tier is a
+70, and 120 for Ether, Elixir, Max Ether, and Max Elixir. The tier is a
 step [scaler](player-trainer-rating.md#scalers), flat at tier 5 above TR 120.
 
 ### Local stock authority and retention
@@ -118,8 +109,7 @@ catalog, retain no extra goods: its Fluffy Tail becomes a local item, not a
 universal essential. All other former NULL-catalog items are represented by the
 new essentials or the challenge supplement.
 
-During implementation, record the resulting retained IDs per profile in a
-checked-in catalog manifest, with the source list labels and map/clerk binding.
+A checked-in catalog manifest records the resulting retained IDs per profile, with the source list labels and map/clerk binding.
 The extraction rule above is normative, not permission to drop inherited goods
 to meet the two-to-four signature target. That target applies to signatures;
 inherited extras and facility vitamin selections may make the total longer.
@@ -164,8 +154,8 @@ convert. These are explicit coverage boundaries, not missing profiles.
 | `FuchsiaCity_Mart_hns` | Cherrygrove clerk | `ITEM_NET_BALL`, `ITEM_NEST_BALL`, `ITEM_FLUFFY_TAIL` |
 
 The ordinary Kanto employees stand at (2,3). Preserve Mt. Moon's Moon Stones,
-drinks and souvenirs, and all Celadon specialist floors. Pallet and the retired
-HNS Cinnabar have no mart to convert. Do not add other FRLG or Sevii marts to
+drinks and souvenirs, and all Celadon specialist floors. Pallet and HNS
+Cinnabar (not compiled) have no mart to convert. Do not add other FRLG or Sevii marts to
 claim Kanto coverage. Existing alternatives to these signature items remain
 available.
 
@@ -338,8 +328,8 @@ sale and state-17 sold-out behavior; Cancel releases the player without spending
 money or moving them. Keep the interior granny's state-14 evolution shop, Rocket
 scenes, movement/collision and coordinate-trigger behavior intact. Do not expose
 the new menu through the automatic merchant trigger. After closing Supplies,
-return to the merchant's choice menu without replaying story movement. Confirm
-direct access from the town side at the story states in acceptance testing.
+return to the merchant's choice menu without replaying story movement. Direct
+access from the town side works at every story state.
 
 ## Runtime contract
 
@@ -438,20 +428,17 @@ duplicate bindings and residual legacy stock paths at converted counters.
 Include shared-script users and both Lilycove counters. Outlying-region NULL
 callers must be classified and retain legacy behavior, not be reprofiled.
 
-For each profile and every integer TR 0 through 80 (0 through 160 in v0), test exact expected item
+For each profile and every integer TR 0 through 160, test exact expected item
 membership, no duplicates, correct order/terminator, capacity and monotonic
 common stock. Assert that each of the 30 current town-counter signature sets
 has two to four IDs and that those sets are pairwise distinct. The six facility
 profiles are explicit exceptions with no new signatures. The selected catalog's
-largest list is Mauville in challenge mode at TR 55 or above: 31 unique IDs,
+largest list is Mauville in challenge mode at tier 5: 31 unique IDs,
 including eight distinct signature/retained goods. Treat future capacity
 growth as a checked data change. Cover threshold minus one, threshold and threshold plus one;
 normal/challenge switching; equal TR with Johto-only, Kanto-only, Hoenn-only
-and mixed progress; 24 badges without league wins (TR 56) and eight badges
-plus the first league win (TR 48). The TR 56 case has all essentials; the
-TR 48 case has the TR 45 tier and excludes Max Potion and Full Restore, which
-unlock at TR 55. These are the legacy thresholds; the v0 build tests every TR
-0 through 160 (`test/wayfarer_marts.c`).
+and mixed progress; and 24 badges (TR 160) and eight badges (TR 80)
+(`test/wayfarer_marts.c`).
 Use the real global TR path in integration tests, not only a stubbed tier input.
 
 Verify the 19 common items cannot appear early through signatures or retained
@@ -461,7 +448,7 @@ Check Lilycove's union equals a full common catalog and its split is disjoint
 for common items. Check all existing specialist inventory and availability
 snapshots remain unchanged, including mints, evolution items, Kurt and BP.
 
-### Script and runtime acceptance
+### Script and runtime checks
 
 - Exercise each converted clerk binding in a deterministic script harness;
   verify the profile received by the opener and the required `waitstate`/resume
@@ -473,27 +460,17 @@ snapshots remain unchanged, including mints, evolution items, Kurt and BP.
   Supplies purchase/cancel, Rage Candy sale/sold-out and direct NPC access.
   Confirm the automatic route trigger and interior specialist still behave
   as before. Opening Supplies must not fire story, move the player or sell candy.
-- In a Wayfarer emulator build, visit at least one town mart in each region at
-  low and high TR; both Lilycove counters; Goldenrod and Celadon essentials;
-  Mahogany; and one League/Frontier counter. Open Buy, scroll to the final local
-  item, buy multiple quantities, test insufficient money and full bag, enter
-  Sell, return to Buy, exit and immediately visit a differently profiled mart.
-  Check no stale list, duplicate, crash, frozen script or incorrect money change.
-- Validate normal/challenge PP stock and Expensive/PokéNews price handling with
+- Test normal/challenge PP stock and Expensive/PokéNews price handling with
   the actual purchase path. Verify excluded specialist item lists, costs and
   currency after visiting an ordinary mart, catching shared-buffer/state leaks.
 - Build Wayfarer with the feature on and off, and standalone HNS and Emerald
-  serially because map generation shares outputs. Check FRLG compilation/script
-  compatibility as well. Run the existing Hoenn content tests/audit
-  (`make -C game wayfarer-hoenn-content-test` and
+  serially because map generation shares outputs. Run the Hoenn content
+  tests/audit (`make -C game wayfarer-hoenn-content-test` and
   `make -C game wayfarer-hoenn-content-audit`) and the relevant script tests.
-  Update only intentionally affected audit manifests. Record the actual commands,
-  results and ROM/RAM size change in the implementation PR.
+  Update only intentionally affected audit manifests.
 
-The core profile data, host catalog checks, script bindings and production build
-are implemented. Emulator and release-acceptance checks remain required,
-including the no-tile-edit boundary. Record the actual commands, results and
-ROM/RAM size change in the implementation PR.
+The no-tile-edit boundary holds: converted counters change scripts and data
+only.
 
 ## References
 

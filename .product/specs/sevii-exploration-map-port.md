@@ -3,22 +3,17 @@
 PRD: [Sevii exploration port](../prds/sevii-exploration-port.md)
 Implemented: Yes
 
-Superseded in part by [S.S. ferries](ss-ferries.md) "Ferry and recovery": the Vermilion selector's fixed rows, the `WayfarerCanSailToBirthIsland` predicate (now the Aurora Ticket alone) and the audit order.
-
-The implemented [S.S. Anne adventure port](frlg-kanto-ss-anne-adventure.md)
-extended the top-level Vermilion selector defined below, and S.S. ferries then replaced it. It supersedes only
-the selector's current three-result shape and Anne departure assumptions;
-Sevii ordering, dispatch, eligibility, destinations, and isolation remain
-binding.
+Vermilion's ferry menu is owned by [S.S. ferries](ss-ferries.md); this spec owns
+the Sevii destinations behind its "Sevii Islands" row.
 
 ## Scope
 
 This specification defines how the FRLG Sevii map catalog becomes selectable
 in Wayfarer without changing the standalone FRLG maps. It covers map and layout
 selection, event sanitization, ferry integration, retained services,
-environmental scripts, completeness validation, and the implementation order.
+environmental scripts, and completeness validation.
 
-The separate [Sevii wild encounter specification](sevii-wild-encounters.md)
+The separate [Sevii encounters specification](sevii-encounters.md)
 owns encounter source selection and time-of-day binding. Story, Trainers,
 static encounters, rewards, and the Masters Challenge remain outside this
 map-port baseline and are layered through the Sevii content overlay and
@@ -26,7 +21,7 @@ interregional circuit specifications.
 
 Birth Island and Navel Rock are preexisting Wayfarer content. This port changes
 only Birth Island's ferry connection and preserves everything inside both
-features. Navel Rock is retired in Wayfarer and unreachable.
+features. Navel Rock is unreachable.
 
 ## Behavior
 
@@ -35,7 +30,7 @@ features. Navel Rock is retired in Wayfarer and unreachable.
 The port adds 135 registered FRLG maps backed by 102 unique layouts. The
 current source layout and border files total 134,612 bytes before alignment,
 code, tables, tilesets, compression, and linker garbage collection. That number
-is planning evidence, not a promised ROM increase.
+is a size figure, not the ROM increase.
 
 The source catalog is selected by this exact rule:
 
@@ -71,13 +66,13 @@ when applicable. The manifest has a schema version and deterministic ordering.
 | Mt. Ember | 13 | Exterior, summit, summit paths, Ruby Path and stair maps |
 | Trainer Tower interior | 11 | Lobby, elevator, floors 1 through 8, and roof |
 
-The manifest generator fails when the resolved source set is no longer exactly
+The manifest generator fails when the resolved source set is not exactly
 135 maps and 102 layouts, when a source map or layout disappears, or when an
 unreviewed source map begins matching the rule.
 
 ### Map catalog adapter
 
-Extend `game/tools/mapjson/mapjson.cpp` and `game/map_data_rules.mk` with an
+`game/tools/mapjson/mapjson.cpp` and `game/map_data_rules.mk` take an
 explicit Wayfarer Sevii manifest input. In `wayfarer` mode only, the adapter:
 
 - treats the manifest's selected FRLG maps and layouts as available alongside
@@ -93,7 +88,7 @@ explicit Wayfarer Sevii manifest input. In `wayfarer` mode only, the adapter:
 
 Do not copy or edit the 102 `map.bin` files. Any tile, elevation, or collision
 change must be made in Porymap under the repository's FRLG layout-version
-guidance. The delivered port made no such layout change.
+guidance. The port makes no such layout change.
 
 The source adapter is allowlist based. It must not change the general meaning
 of `game_version: "frlg"` or make all FRLG maps selectable in Wayfarer.
@@ -107,8 +102,8 @@ used as substitutes.
 
 ### Asset selection
 
-Add a focused `HAS_SEVII_CONTENT` capability for the Wayfarer build rather
-than changing `HAS_FRLG_CONTENT`. Use it to select only the primary and
+A focused `HAS_SEVII_CONTENT` capability serves the Wayfarer build rather
+than changing `HAS_FRLG_CONTENT`. It selects only the primary and
 secondary tilesets, door animations, object graphics, music, map sections,
 and other data reachable from the 135 imported maps. Audit and update the
 selective guards in:
@@ -141,7 +136,7 @@ Apply these output rules:
 | Warps and outdoor connections | Retain, except for an explicit destination repair needed to return to Wayfarer's HNS Vermilion port. |
 | Sight and talk Trainers | Omit from the baseline; add only through the regular trainer layer. |
 | Story actors and cutscenes | Omit from the baseline; add only through the story layer. |
-| Passive flavor NPCs | Omit unless selected by a delivered content layer. |
+| Passive flavor NPCs | Omit unless selected by a content layer. |
 | Signs and fixed labels | Retain only when the script has no story read, story write, item delivery, battle, or movement scene. |
 | Pokemon Center and PC service | Retain the ordinary service path; content layers may add their owned actors without replacing the service path. |
 | Mart service | Retain the ordinary clerk and stock dispatch. |
@@ -175,8 +170,8 @@ scripts and common ferry, healing, Mart, Day Care, sign, and environmental
 helpers named by the manifest. It contains no copied or filtered source script
 bodies.
 
-Add the manifest, the script generator, and every named Wayfarer script file
-as Make dependencies of the generated include and `event_scripts.o`. A clean
+The manifest, the script generator, and every named Wayfarer script file
+are Make dependencies of the generated include and `event_scripts.o`. A clean
 build must regenerate the include when any of them changes and must reject a
 stale checked-in artifact.
 
@@ -191,17 +186,17 @@ artifact. Standalone event script inclusion remains byte-equivalent.
 
 Keep the source geometry and make these story-independent adaptations:
 
-- Open Mt. Ember and Ruby Path without story flags: the cave entrance is
+- Mt. Ember and Ruby Path open without story flags: the cave entrance is
   always open. The Rocket guards that the story overlay adds stand beside the
   entrance tile, never on it. Retain ordinary Rock Smash and Strength terrain.
-- Open the Three Island route to Bond Bridge and Berry Forest without the
+- The Three Island route to Bond Bridge and Berry Forest is open without the
   biker scene. The gang is hidden until Lostelle's father starts the search.
 - Keep Icefall Cave's cracked-ice, falling-hole, and Waterfall behavior without
   Lorelei or the Rocket confrontation.
-- Open Rocket Warehouse without passwords. Retain its floor arrows and allow
-  the player to leave, but remove all people, battles, items, and story state.
+- Rocket Warehouse opens without passwords. It keeps its floor arrows and lets
+  the player leave, with no people, battles, items, or story state.
 - Keep Lost Cave's direction puzzle and provide a valid exit from every room.
-- Make Dotted Hole enterable whenever the player can perform its retained Cut
+- Dotted Hole is enterable whenever the player can perform its retained Cut
   interaction. Keep its floor route and empty Sapphire room without the gem,
   scientist, or theft state.
 - Keep Tanoby Key's Strength puzzle and use one Wayfarer-local completion flag
@@ -209,8 +204,8 @@ Keep the source geometry and make these story-independent adaptations:
   and starts no story.
 - Use Altering Cave's default FRLG state. Do not expose Mystery Gift rotations
   or alter `VAR_ALTERING_CAVE_WILD_SET` from island scripts.
-- Make every Trainer Tower floor, roof, stair, and elevator destination
-  reachable without starting a timed challenge. Retain no opponents or prizes.
+- Every Trainer Tower floor, roof, stair, and elevator destination is
+  reachable without starting a timed challenge, with no opponents or prizes.
 
 Every environmental script must be retryable after interruption. Save and
 reload preserves completed local puzzle state where FRLG normally persists it,
@@ -218,122 +213,87 @@ without consuming or advancing unrelated campaign state.
 
 ### Ferry and recovery
 
-The shipped baseline adds a Wayfarer-only top-level selector to
-`VermilionCity_PortInside_hns` with results `0 = SEVII ISLANDS`,
-`1 = OTHER DESTINATIONS`, and `2 = CANCEL`. The
-[Anne specification](frlg-kanto-ss-anne-adventure.md#boarding-and-return)
-supersedes only that three-result shape: it keeps results 0 and 1, assigns Anne
-to result 2, and moves Cancel to result 3. All Sevii behavior below remains
-binding. `MULTI_B_PRESSED` has the same effect as `CANCEL`: close the message,
-release the player, and leave the player on the walkable side of the sailor.
+Vermilion's gangway sailor (`VermilionCity_PortInside_hns`) opens the menu
+described in [S.S. ferries](ss-ferries.md#at-a-dock-port). Its "Sevii Islands" row
+opens a Wayfarer-owned dynamic Vermilion Sevii selector. Its first entry is
+always `ONE ISLAND`, followed by Birth Island when eligible, then `CANCEL`. A
+destination enum is stored beside each displayed entry so a hidden special entry
+cannot shift hard-coded result indices. `ONE ISLAND` starts the ordinary Sevii
+service and warps to One Island harbor. This branch is available whenever the
+player can stand at the dock and never calls `WayfarerPrepareHoennEntry`.
+`MULTI_B_PRESSED` has the same effect as `CANCEL`: close the message, release
+the player, and leave the player on the walkable side of the sailor.
 
-Result 0 enters a Wayfarer-owned dynamic Vermilion Sevii selector. Its first
-entry is always `ONE ISLAND`, followed by each eligible special island, then
-`CANCEL`. Store a destination enum beside each displayed entry so hidden
-special entries cannot shift hard-coded result indices. `ONE ISLAND` starts
-the ordinary Sevii service and warps to One Island harbor. This branch is
-available whenever the player can stand at the dock, is evaluated before
-`WayfarerCanUseRegularAqua`, and never calls `WayfarerPrepareHoennEntry`.
+The Wayfarer Seagallop destination data has the HNS Vermilion port as its
+Vermilion destination, rather than the absent FRLG Vermilion map:
+`MAP_VERMILION_CITY_PORT_INSIDE_HNS` at `(8, 9)`, the safe arrival tile of the
+HNS S.S. Aqua return paths. Each numbered-island sailor opens the complete menu
+for One through Seven Island, Vermilion, and Cancel from the first visit. The
+current island is omitted using the existing menu behavior.
 
-Result 1 preserves the existing `VermilionCity_PortInside_hns` service. It
-calls `WayfarerCanUseRegularAqua` before opening the unchanged
-`MULTI_VERMILION_HARBOR` list. Preserve that list's current Wayfarer mapping
-exactly: `0 = Slateport`, `1 = Southern Island`, `2 = Birth Island`,
-`3 = Faraway Island`, `4 = Battle Frontier`, and `5 = Cancel`. Preserve all
-credential checks, boarding scripts, destination maps, and
-`WayfarerPrepareHoennEntry` behavior in this branch. This prevents the Sevii
-work from replacing or reindexing any existing non-Sevii Vermilion route.
+Birth Island is an FRLG-style special route, not part of the always-available
+numbered-island pages. The read-only helper `WayfarerCanSailToBirthIsland` is
+true only when the Bag contains `ITEM_AURORA_TICKET`. The selector includes
+Birth Island only when it is true. The helper performs no writes: no
+`FLAG_ENABLE_SHIP_*`, `FLAG_SHOWN_*_TICKET`, `FLAG_RECEIVED_*_TICKET`, ticket
+item, League, origin, Aqua, or story state changes.
 
-Update the Seagallop destination data only under `IS_WAYFARER` so its
-Vermilion destination is the HNS Vermilion port rather than the absent FRLG
-Vermilion map. Use `MAP_VERMILION_CITY_PORT_INSIDE_HNS` at `(8, 9)`, the
-existing safe arrival tile used by the HNS S.S. Aqua return paths. Each
-numbered-island sailor opens the complete menu for One through Seven Island,
-Vermilion, and Cancel from the first visit. The current island is omitted using
-the existing menu behavior.
+Navel Rock is not offered. The Mystic Ticket only comes from Mystery Gift, and
+the Seagallop does not read it. `FLAG_ENABLE_SHIP_NAVEL_ROCK` is the constant
+zero in the selected HNS flag catalog and is never read, allocated, set, or
+cleared.
 
-Keep Birth Island as an FRLG-style special route rather than adding it to the
-always-available numbered-island pages. Navel Rock is retired in Wayfarer: the
-selector never offers it, and its maps stay in the build, unreachable. Add a
-read-only helper with this authoritative Wayfarer predicate:
-
-- `WayfarerCanSailToBirthIsland` is true only when
-  `WayfarerCanUseRegularAqua()` is true and the Bag contains
-  `ITEM_AURORA_TICKET`. This preserves the effective parent gate and ticket
-  check of the current HNS Vermilion route.
-
-There is no Navel Rock predicate. The Mystic Ticket only comes from Mystery
-Gift, and the Seagallop does not read it. Do not read, allocate, set, or clear
-`FLAG_ENABLE_SHIP_NAVEL_ROCK`: it is the constant zero in the selected HNS flag
-catalog and cannot represent persistent Wayfarer state.
-
-The dynamic selector includes Birth Island only when its helper returns true.
-The helper performs no writes. In particular, this feature must
-not write any `FLAG_ENABLE_SHIP_*`, `FLAG_SHOWN_*_TICKET`,
-`FLAG_RECEIVED_*_TICKET`, ticket item, League, origin, Aqua, or story state.
-Keep the current Lilycove and existing Vermilion routes unchanged.
-
-Predicate tests cover the complete truth table. Birth is hidden for
-`Aqua = false, Ticket = false`, `false, true`, and `true, false`, and visible
-only for `true, true`. Navel Rock is hidden in every case, including with the
-Mystic Ticket and a league win. Each case snapshots the relevant persistent
+Predicate tests cover the truth table: Birth Island is hidden without the Aurora
+Ticket and visible with it; Navel Rock is hidden in every case, including with
+the Mystic Ticket and a league win. Each case snapshots the relevant persistent
 flags and Bag state before opening and canceling the selector and proves that
 none changed.
 
-The Wayfarer Seagallop destination table maps those special routes to the
-existing canonical target: `MAP_BIRTH_ISLAND_HARBOR_HNS` at its existing
-Seagallop landing coordinate `(8, 5)`. Its harbor sailor returns only to
+The Wayfarer Seagallop destination table maps the special route to the
+canonical target: `MAP_BIRTH_ISLAND_HARBOR_HNS` at its Seagallop landing
+coordinate `(8, 5)`. Its harbor sailor returns only to
 `MAP_VERMILION_CITY_PORT_INSIDE_HNS` at `(8, 9)`, matching the FRLG
 event-island topology. It does not open the numbered island destination pages.
-Keep every other event-island script, object, encounter, battle, puzzle, item,
-reward, and state transition exactly as it was before this port. Standalone
-HNS and Emerald keep their current Lilycove return behavior.
-
-Update the assertions in
-`game/tools/wayfarer_hoenn_entry/generate.py` and its tests. The audit must
-accept the new ungated Sevii branch before the Aqua gate while still proving
-that the regular Hoenn route calls `WayfarerCanUseRegularAqua` and
-`WayfarerPrepareHoennEntry` in its original order.
+Every other event-island script, object, encounter, battle, puzzle, item,
+reward, and state transition is untouched. Standalone HNS and Emerald keep
+their Lilycove return behavior.
 
 No pass, item, badge, league win, Pokedex milestone, or story flag authorizes
-the numbered-island menu. This rule does not relax the existing event-ticket
-requirement for Birth Island. Cancel leaves the player on the
-walkable side of the sailor. A departure cannot change S.S. Aqua, S.S. Anne,
-Hoenn entry, or regional campaign state.
+the numbered-island menu. Birth Island keeps its event-ticket requirement.
+Cancel leaves the player on the walkable side of the sailor. A departure cannot
+change S.S. ferry, Hoenn entry, or regional campaign state.
 
 Blackout from an island uses its Pokemon Center heal location after that hub is
 visited. Before a heal location is registered, blackout returns to the last
-valid existing heal location. No failure path may resolve to a null FRLG map
+valid existing heal location. No failure path resolves to a null FRLG map
 header.
 
 ### Region map and shared systems
 
-Enable the numbered-island Sevii map pages in Wayfarer when the player first
-selects the destination. Do not give a Town Map, pass, or event ticket.
+The numbered-island Sevii map pages are enabled in Wayfarer when the player first
+selects the destination. No Town Map, pass, or event ticket is given.
 Visiting a numbered island sets only its map visibility and heal-location
 state. This milestone is ferry-only and does not allocate numbered-island Fly
 flags or add Fly destinations. Existing Birth Island map and
 Fly behavior remains unchanged.
 
 The seven numbered-island heal records in
-`game/src/data/heal_locations.json` are currently emitted only when general
-FRLG content is enabled. Extend the heal-location generator and
-`game/src/data/heal_locations.json.txt` so those exact seven records are also
-emitted for `IS_WAYFARER && HAS_SEVII_CONTENT`. Their respawn maps and healer
+`game/src/data/heal_locations.json` are emitted when general FRLG content is
+enabled and also for `IS_WAYFARER && HAS_SEVII_CONTENT`. Their respawn maps and healer
 object IDs must resolve to the sanitized Pokemon Center 1F maps. No other FRLG
 heal record may become live in Wayfarer.
 
-Add Wayfarer-specific Sevii rows and classifications to `sMapHealLocations`
-and the relevant region-map functions in `game/src/region_map.c`. Do not leave
-them behind the current `#if !IS_HNS` guards. Numbered-island map sections must
-resolve to the imported generic FRLG map IDs. Do not add, remove, or replace a
+Wayfarer-specific Sevii rows and classifications are in `sMapHealLocations`
+and the relevant region-map functions in `game/src/region_map.c`, outside the
+`#if !IS_HNS` guards. Numbered-island map sections must
+resolve to the imported generic FRLG map IDs. No
 Birth Island or Navel Rock heal or region-map record.
 
-Audit every map-ID and layout-ID consumer that currently special-cases FRLG,
+Every map-ID and layout-ID consumer that special-cases FRLG is covered,
 including Seagallop travel, region-map sections, map previews, heal locations,
 Pokedex area data, DexNav, Nuzlocke areas, Escape Rope, Dig, Fly, field moves,
 door animations, tileset animation callbacks, and Altering Cave selection.
-Make the smallest Wayfarer-only correction where a compile-time `IS_FRLG`
+A Wayfarer-only correction exists where a compile-time `IS_FRLG`
 guard would otherwise suppress behavior needed by an included map.
 
 The map adapter must also use the combined selected-map predicate for heal
@@ -342,7 +302,7 @@ Wayfarer even though general FRLG content remains disabled.
 
 ### Generated audit
 
-Add `game/tools/wayfarer_sevii_port/` with a deterministic audit and unit tests.
+`game/tools/wayfarer_sevii_port/` holds a deterministic audit and unit tests.
 Its report includes:
 
 - the 135 selected FRLG maps, 102 layouts, source paths, and categories;
@@ -361,23 +321,22 @@ Its report includes:
 - the encounter methods owned by each selected map; and
 - intentional exclusions with reasons.
 
-Before the first implementation edit, commit
-`game/tools/wayfarer_sevii_port/event_island_baseline.json`. It records the
+`game/tools/wayfarer_sevii_port/event_island_baseline.json` records the
 SHA-256 and normalized map/event structure for every selected HNS Birth Island
 and Emerald Navel Rock `map.json`, `scripts.inc`, encounter input, shared event
 script, and referenced object or Trainer data file. Files with no approved
-ferry edit must retain their exact hash. For each approved script hook, retain
-protected-block hashes for every label outside the permitted block.
+ferry edit retain their exact hash. For each approved script hook, the
+protected-block hashes cover every label outside the permitted block.
 
 The only permitted event-island integration diffs are:
 
-- the Wayfarer-only Vermilion selector and its read-only eligibility helpers;
+- the Wayfarer-only Vermilion Sevii selector and its read-only eligibility helper;
 - the Wayfarer destination rows in `game/src/seagallop.c`;
 - a Wayfarer-only return target inside
   `BirthIsland_Harbor_hns_EventScript_Sailor`.
 
 The allowlist names files, labels, preprocessor scope, and permitted command
-changes. A whole-file exception is forbidden. The audit compares the working
+changes. There is no whole-file exception. The audit compares the working
 tree to the frozen baseline and fails if any protected hash or normalized
 structure changes.
 
@@ -388,35 +347,9 @@ catalog change. It also fails if the port changes any Birth Island or Navel
 Rock map, event, encounter, object, battle, puzzle, item, reward, or state
 outside the two reviewed ferry connections.
 
-### Delivery plan
-
-Implement the port in bounded milestones. Commit and measure each milestone
-before starting the next.
-
-1. Add the frozen manifest, source-catalog adapter, mapjson tests, and a
-   generated audit with no map enabled in the release link.
-2. Enable the seven hubs, harbors, Pokemon Centers, Marts, houses, Day Care,
-   and the Vermilion ferry integration. Connect the existing ticket-gated
-   Birth Island route without changing its content. Navel Rock gets no route.
-   Prove numbered-island entry, return, healing, and blackout behavior.
-3. Enable outdoor routes and their direct connections, with story and Trainer
-   events removed.
-4. Enable Mt. Ember, Berry Forest, Icefall Cave, Pattern Bush, Altering Cave,
-   Lost Cave, Dotted Hole, Tanoby Key and chambers, Rocket Warehouse, and the
-   empty Trainer Tower. Add focused environmental tests.
-5. Add the encounter profiles from the companion specification and validate
-   day/night identity.
-6. Run complete static, mechanics, release-size, and emulator acceptance. Fix
-   only port-owned issues before marking either specification implemented.
-
-After every content milestone, build a production-equivalent Wayfarer release
-and compare its size report to the pre-port baseline. The final build must fit
-32 MiB and retain the configured reserve. If it fails, stop before dropping
-content and land a separately reviewed storage optimization first.
-
 ### Validation
 
-Required automated validation:
+Automated validation:
 
 - mapjson unit tests for selected and rejected FRLG maps, layouts, event
   overlays, missing targets, source drift, disabled Pokemon Center 2F
@@ -434,7 +367,7 @@ Required automated validation:
   and back, plus a ticket-authorized round trip to the existing Birth Island
   destination, and proof the Seagallop never offers Navel Rock.
 
-The E2E journey must cover all 135 imported maps, enter and exit every
+The E2E journey covers all 135 imported maps, enter and exit every
 registered interior, traverse every outdoor connection, exercise each retained
 environmental mechanic, save and reload on each numbered island, black out once
 per heal hub, and prove that no imported Trainer or story scene starts. The
@@ -444,17 +377,15 @@ harbor arrival, the cancel path, and its `(8, 9)` HNS Vermilion return. They
 also exercise every existing Birth Island story, Trainer, wild encounter, static battle, puzzle,
 item, reward, save, heal, blackout, region-map, and Fly behavior reachable in
 the baseline fixtures. The baseline audit, rather than a representative smoke
-test alone, proves that unrelated content was not sanitized. Add a
-Wayfarer-capable fixture to `e2e/` if the current suite cannot boot the required
-build and state.
+test alone, proves that unrelated content is not sanitized.
 
 Do not run different map-version builds concurrently because their generated
 map files share the source tree.
 
 ## References
 
-- [Sevii wild encounters](sevii-wild-encounters.md)
 - [FRLG traversal specification](frlg-open-world-region-traversal.md)
+- [S.S. ferries](ss-ferries.md)
 - [Wayfarer Hoenn content port](wayfarer-hoenn-content-port.md)
 - [Map groups](../../game/data/maps/map_groups.json)
 - [Layouts](../../game/data/layouts/layouts.json)

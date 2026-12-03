@@ -2,17 +2,14 @@
 
 Specification: [Johto independent story beats](../specs/johto-independent-story-beats.md)
 
-Status: Agreed product design, revised 2026-11-02 against current main and the
-Kanto story rules settled since the first draft. Implemented. The
-specification settles the scene-level choices: the Rocket scout starts the
-Radio Tower takeover, Zuki introduces the ceremony, and Archer's ending becomes
-neutral unless the other operations are resolved.
+Implemented: Yes
 
-HNS Johto is already Wayfarer's live map and story base, so unlike Kanto
+HNS Johto is Wayfarer's live map and story base, so unlike Kanto
 there is no separate map-adaptation PRD. This document owns Johto's story
-contract, and one specification covers every adventure. The
-[gate audit](../research/johto-story-beat-gates.md) records what the scripts
-do today.
+contract, and one specification covers every adventure. At the scene level,
+the Rocket scout starts the Radio Tower takeover, Zuki introduces the
+ceremony, and Archer's ending is neutral unless the other operations are
+resolved.
 
 ## Intent
 
@@ -109,11 +106,9 @@ Other content that reads the Johto starter choice must not lock visitors out.
 Jessica's Tauros trade on Melemele picks its Tauros from the player's starter;
 for visitors it uses their own origin's starter choice instead.
 
-This supersedes the start-choice PRD's
-[visiting-Johto rule](wayfarer-regional-start-choice.md#visiting-another-starting-region)
-and its specification's visitor Elm flow, which #75 implemented. Removing that
-flow is part of this feature, not a migration: prerelease saves need no
-compatibility.
+This is the rule for visiting Johto; see also the start-choice PRD's
+[visiting-another-region rule](wayfarer-regional-start-choice.md#visiting-another-starting-region).
+Visitors have no separate Elm flow.
 
 Visitors are the reason the "no starter choice, no Silver" clause appears
 throughout this document. A Johto adventure must play the same for a player
@@ -124,7 +119,7 @@ who never meets Silver.
 | Adventure | Preserved story | Required change and retained order |
 | --- | --- | --- |
 | Slowpoke Well | Kurt investigates the harmed Slowpoke; the player confronts the Rockets and resolves the rescue. | Keep the local introduction, rescue, and reward. Bugsy, Silver, Ilex Forest, and the GS Ball story must not rewind or skip the Well, whichever happens first. |
-| Burned Tower | Eusine introduces the ruins; exploration leads to the beasts' release. | The release no longer waits on Silver's Burned Tower scene. It plays for visitors and for Johto-origin players whose Burned Tower chapter has been retired. Morty's gym-door sage keeps its local tie to the release. |
+| Burned Tower | Eusine introduces the ruins; exploration leads to the beasts' release. | The release does not wait on Silver's Burned Tower scene. It plays for visitors and for Johto-origin players whose Burned Tower chapter is skipped. Morty's gym-door sage keeps its local tie to the release. |
 | Dance Theater Rocket | The player helps a performer during the Rocket disturbance and receives HM Surf. | Keep it independently available. The ceremony and Elm's calls must not hide the Surf giver or rewind the theater. |
 | Lighthouse medicine | Jasmine needs medicine for Ampharos; the player obtains it in Cianwood and returns. | Keep the two-town errand and its tie to Jasmine's Gym. Medicine-first visits get a short local introduction instead of Jasmine acting as if she sent the player. |
 | Lake of Rage and Mahogany hideout | The disturbed lake leads to Lance, the shop investigation, the hideout, and shutting down the operation. | Keep the internal sequence. Pryce's Gym, the Radio Tower, and the merchant's road must not rewind or skip it, whichever happens first. |
@@ -164,7 +159,7 @@ which left Route 44, Ice Path, and Blackthorn outside its pass. Opening the
 road changes no other Mahogany, Lake of Rage, or hideout story.
 
 Pryce's Gym, the Lake of Rage, the hideout, and the takeover share Mahogany's
-progress today. Finishing any of them must not rewind another or bring the
+progress in stock HNS. Finishing any of them must not rewind another or bring the
 merchant's block back.
 
 ### Team Rocket
@@ -200,7 +195,7 @@ their rewards, or erase their participants.
 Keep the branch selection, characters, five-dancer challenge, Bell reward,
 ceremony, and legendary encounter. Baoba's Route 39 choice selects Lugia or
 Ho-Oh as the main legendary; the other remains available through Pewter's Wing
-giver. Navel Rock's copies of both birds are retired in Wayfarer, so Johto is
+giver. Wayfarer has no Navel Rock copies of either bird, so Johto is
 the only place to meet them: Lugia at Whirl Islands and Ho-Oh at Tin Tower,
 plus Pewter's postgame level-70 rematch.
 
@@ -252,7 +247,7 @@ ceremony is not a League prerequisite and does not become one.
 
 Silver's rivalry belongs to Johto-origin players and follows the forward
 progression of
-[Blue's Kanto rivalry](frlg-kanto-story-on-hns-maps.md#blues-origin-specific-role-and-forward-progression).
+[Blue's Kanto rivalry](frlg-kanto-story-on-hns-maps.md#blues-role).
 
 Keep his scenes at their existing locations. This is his chapter order; it
 follows the original story and does not depend on map discovery order:
@@ -296,7 +291,7 @@ owns.
 
 Restore his Victory Road battle. It is his last main-story fight and the turn
 in his arc: he loses, admits Lance was right, and sets up his calmer Mt. Moon
-and Indigo scenes. Today it never fires, because the League circuit skips the
+and Indigo scenes. In stock HNS it never fires, because the League circuit skips the
 Reception Gate step it waits for. Like his Mt. Moon battle, it is an offer
 beside the lane, not a forced fight: Victory Road never requires accepting or
 winning it. It is available to a Johto-origin player whether or not they
@@ -326,7 +321,7 @@ independent of its own local adventure.
 
 Remove the named unrelated badge requirements. Do not replace them with a
 global badge total, TR threshold, league win, or another unrelated story check.
-The Route 32 guard's Miracle Seed no longer depends on Silver, the Togepi Egg,
+The Route 32 guard's Miracle Seed does not depend on Silver, the Togepi Egg,
 or the Violet Gym.
 
 ## Boundaries
@@ -334,9 +329,9 @@ or the Violet Gym.
 - Apply this design to Wayfarer's Johto stories. Standalone HNS behavior is
   outside scope.
 - Preserve existing NPCs, maps, encounter identities, battles, puzzles, and
-  normal rewards. Reward delivery may change where its old activation depended
-  on an unrelated story, but duplication or silent loss is not acceptable. The
-  one deliberate loss is that visitors no longer receive Elm's errand rewards.
+  normal rewards. Reward delivery does not depend
+  on an unrelated story, and duplication or silent loss is not acceptable. Visitors do
+  not receive Elm's errand rewards.
 - No broad rewrite of Rocket, Silver, the Kimono Girls, or Johto's mythology.
 - No new quest journal, map redesign, regional opening, transportation system,
   battle scaling, or encounter balancing.
@@ -355,7 +350,7 @@ or the Violet Gym.
 ### State, rewards, and shared characters
 
 Completing one adventure must not move another backward, suppress its start,
-replay its completed scenes, or duplicate its rewards. Today several adventures
+replay its completed scenes, or duplicate its rewards. In stock HNS several adventures
 share one progress value per town, and many scenes overwrite it. The audit
 records concrete cases:
 
@@ -369,7 +364,7 @@ Each of these must work in every supported order.
 
 Each town's first-visit setup runs however the player first arrives: by any
 road, by ship, by train, or by Fly. It runs once and never overwrites progress
-made since. Today Violet, Azalea, Goldenrod, Ecruteak, Olivine, Mahogany, and
+made since. In stock HNS Violet, Azalea, Goldenrod, Ecruteak, Olivine, Mahogany, and
 Blackthorn run their setup only from one approach road, and running it late
 resets the Togepi Egg, Baoba's choice, the theater, the beasts, and Suicune's
 chase. A player who enters Ecruteak from
@@ -472,9 +467,6 @@ should recognize the same adventure without a new cast or replacement plot.
 
 ## References
 
-- [Johto story beat gates](../research/johto-story-beat-gates.md)
-- [Johto legendary ceremony gates](../research/johto-legendary-ceremony-gates.md)
-- [Regional story independence audit](../research/regional-story-beat-independence.md)
 - [FRLG Kanto independent story beats](frlg-kanto-independent-story-beats.md)
 - [FRLG Kanto story on HNS maps](frlg-kanto-story-on-hns-maps.md)
 - [HNS open-world regional traversal](hns-open-world-region-traversal.md)

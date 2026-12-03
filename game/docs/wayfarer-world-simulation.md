@@ -448,7 +448,7 @@ direction held), not just standing there facing it.
 
 `gWayfarerWalkersDebug` exports counters, the worst slice in scanlines and each
 actor's state for `tools/wayfarer_walkers/verify.py`, the SkyEmu verifier
-(results in `.product/research/overworld-walkers/`, `summary.json`). The
+(results in `game/build/wayfarer-walkers-verify/`, `summary.json`; git ignores it). The
 verifier refuses a ROM built from other tables (content hash). `perf`,
 `seam`, `recross` and `longtrip` fail past 200 scanlines in a frame; `perf`
 also past 44 frames per warp, and `recross` past 1,000 scanlines finished
@@ -494,7 +494,7 @@ Not covered on screen: an already-out companion put away because a map
 object scrolled into view (free slots below 3; `companionslots` covers only
 the room check before it comes out), and a real story scene (the RAM
 stand-in exercises the same check). The companion
-scenarios (results in `.product/research/ambience/`): `companion` (Blue at
+scenarios (results in the same folder): `companion` (Blue at
 Viridian's pond runs `ace_play`; Umbreon stands beside him facing him, not on
 or ahead of the player, and is gone at the beat's end; the player's follower
 stays out), `companionslots` (the crowded Safari Zone Gate leaves exactly 3

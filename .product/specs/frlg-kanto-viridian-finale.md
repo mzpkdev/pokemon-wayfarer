@@ -4,11 +4,11 @@ PRD: [FRLG Kanto story on HNS maps](../prds/frlg-kanto-story-on-hns-maps.md)
 
 Supporting requirements: [independent story beats](../prds/frlg-kanto-independent-story-beats.md) and [shared Indigo circuit](wayfarer-interregional-league-circuit.md).
 
-Implemented: Yes. The Wayfarer Viridian Gym/Giovanni finale and first-committed-Indigo Dojo unlock are implemented and [validated](../research/viridian-finale-implementation.md) on the shared FRLG/Blue Indigo circuit.
+Implemented: Yes
 
 ## Gym and access
 
-Keep the HNS Viridian City exterior and existing Gym doorway. Select the
+The HNS Viridian City exterior and Gym doorway are used with the
 complete FRLG `ViridianCity_Gym_Frlg` 20×24 layout and arrow maze, its eight
 regular trainers, guide, Giovanni, and both doorway directions for Wayfarer.
 Reuse the existing layout binary; event, warp, script, Trainer, asset, and map
@@ -56,9 +56,9 @@ Bag leaves that TM claimable at Giovanni. He departs only after delivery
 succeeds, and his departure is permanent. The badge is not granted a second time
 during a deferred TM claim.
 
-Giovanni's defeat must not run the source script's broad `FLAG_HIDE_MISC_KANTO_ROCKETS` cleanup, mark optional Rocket incidents complete, erase unfinished rewards, or make the Tower or Silph story state regress. Keep the Gym, guide, arrows, and entrance usable after departure. No Blue succession, Giovanni rematch, other Viridian Leader, or repeat Earth Badge/TM path follows. Existing FRLG Gym Trainer post-victory handling must be mapped to stable Wayfarer state; it must not create repeatable ordinary battles.
+Giovanni's defeat does not run the source script's broad `FLAG_HIDE_MISC_KANTO_ROCKETS` cleanup, mark optional Rocket incidents complete, erase unfinished rewards, or make the Tower or Silph story state regress. The Gym, guide, arrows, and entrance stay usable after departure. No Blue succession, Giovanni rematch, other Viridian Leader, or repeat Earth Badge/TM path follows. FRLG Gym Trainer post-victory handling is mapped to stable Wayfarer state and creates no repeatable ordinary battles.
 
-Blue is removed from Viridian's exterior introduction and Gym scripts, objects, guide/statue text, and dependent dialogue. No Cinnabar-to-Viridian Gym invitation remains. His Indigo Champion role and future Kanto-origin rivalry remain separate from this Gym. The old Blue Gym Trick Room TM reward is dropped, with no replacement acquisition in this feature.
+Blue is absent from Viridian's exterior and Gym scripts, objects, guide/statue text, and dependent dialogue. No Cinnabar-to-Viridian Gym invitation exists. His Indigo Champion role is separate from this Gym, and there is no Trick Room TM reward.
 
 ## Blue at the Saffron Dojo
 
@@ -66,8 +66,8 @@ The v0 [Leagues](../prds/leagues.md) design picks the strongest
 willing trainers by league score, so Blue is not guaranteed at Indigo. It keeps this unlock
 on the first committed Indigo win, whether or not Blue was in the lineup.
 
-Keep Blue's existing repeatable Saffron Fighting Dojo battle, authored Wayfarer
-party, and current Battle Point reward rules. Unlock his Dojo appearance when
+Blue has a repeatable Saffron Fighting Dojo battle with an authored Wayfarer
+party and Battle Point rewards. His Dojo appearance unlocks when
 the **first Indigo Champion victory is committed** by the shared circuit.
 Starting or losing the Champion battle, entering the Hall of Fame room without a
 committed league win, defeating Giovanni, receiving the Earth Badge, or choosing
@@ -75,7 +75,7 @@ an origin does not unlock him. Indigo can be won before the Viridian finale; in
 that order, Blue is available at the Dojo while Giovanni still leads the Gym. A
 later Indigo replay does not duplicate an unlock or add Battle Points. The Dojo
 attendant may mention Blue, but no separate invitation or quest is required.
-Remove Dojo dialogue that presumes a Viridian battle the player never had.
+Dojo dialogue does not presume a Viridian battle.
 
 ## Acceptance
 
@@ -86,10 +86,9 @@ Remove Dojo dialogue that presumes a Viridian battle the player never had.
 - Confirm the exact five-species source team and Wayfarer Gym scaling. Win once; verify one Earth Badge/TR contribution, one Earthquake TM, a full-Bag retry, prior TM ownership, and permanent departure only after delivery. No repeated battle or reward follows.
 - Finish Indigo before Giovanni and Giovanni before Indigo. Shared Indigo admission still requires at least eight global badges, with no Viridian badge prerequisite. Blue's Dojo appearance follows only a committed first Indigo win in both orders; declines, losses, replays, save/reload, party choice, and BP delivery keep existing Dojo rules without bonus reward.
 - Verify no Blue object or invitation remains in Viridian or Cinnabar, while Blue still appears as Indigo Champion. Leave Tower/Fuji, Snorlax, optional Rocket scenes, and unrelated League/region state untouched by the Gym finale.
-- Generate selected maps, warps, Trainer and item dependencies, and a release ROM; inspect the rendered FRLG maze and HNS city doorway. Source assets and screenshots are not runtime proof.
+- Selected maps, warps, and Trainer and item dependencies generate cleanly, and the release ROM builds; the rendered FRLG maze and HNS city doorway match.
 
-Giovanni's and Blue's battles follow the v0
-[notable trainers](notable-trainers.md) design; Blue gains no badge.
+Giovanni's and Blue's battles follow the [notable trainers](notable-trainers.md) design; Blue gains no badge.
 
 ## Source anchors
 

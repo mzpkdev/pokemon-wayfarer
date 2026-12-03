@@ -1,13 +1,13 @@
 # Notable ambience
 
 PRD: [Notable ambience](../prds/notable-ambience.md)
-Implemented: Yes ([PR #151](https://github.com/mzpkdev/pokemon-wayfarer/pull/151)). Fame and friendship reactions stay under Later.
+Implemented: Yes
 
-Design status: builds on the on-screen walkers implemented by
+Builds on the on-screen walkers implemented by
 [notable world simulation](notable-world-simulation.md) and the
 [behaviour templates](notable-spots.md#behaviour-templates) of notable
 spots. Every timing, cadence, and threshold below is a placeholder for
-playtesting, and the beat pool and tags are a first draft.
+playtesting. Not built yet: see [roadmap](../roadmap/specs/notable-ambience.md).
 
 ## Scope
 
@@ -27,7 +27,7 @@ It doesn't cover:
   in [notable spots](notable-spots.md) and the
   [world simulation](notable-world-simulation.md).
 - **Talking to walkers.** That is the [spots talk flow](notable-spots.md#talk-flow).
-- **Fame and friendship reactions.** They are listed under [Later](#later).
+- **Fame and friendship reactions.** They are not built; see the [roadmap](../roadmap/specs/notable-ambience.md).
 
 ## Behavior
 
@@ -371,15 +371,6 @@ tables, as it does for `routines.json`.
 
 - Cadences (the quiet gap, idle odds, and the walking interval of 10 steps)
   stay placeholders until playtesting.
-
-## Later
-
-- **Fame:** a trainer who has [heard of the player](notable-trainers.md) shows
-  "!" when the player arrives on the map, using a `player_heard` condition.
-- **Friendship:** a close friend waves (`emote happy`, then `heart`), using
-  `player_friend: stage`.
-- **Time of day and weather** conditions.
-- **More beats and tags** after playtesting.
 
 ## References
 

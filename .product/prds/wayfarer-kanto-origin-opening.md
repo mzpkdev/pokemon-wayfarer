@@ -1,7 +1,6 @@
 # Pallet Town Kanto origin opening
 
-Implemented: Yes ([PR #135](https://github.com/mzpkdev/pokemon-wayfarer/pull/135)). The opening is
-built as designed; Daisy's Town Map and later Blue chapters stay unbuilt, as the scope says.
+Implemented: Yes
 Specification: [Wayfarer Kanto origin opening](../specs/wayfarer-kanto-origin-opening.md)
 
 ## Intent
@@ -190,5 +189,3 @@ completed rewards after an interruption.
 
 - [Wayfarer regional start choice](wayfarer-regional-start-choice.md)
 - [FRLG Kanto story on HNS maps](frlg-kanto-story-on-hns-maps.md)
-- [HNS Kanto conflict inventory](../research/frlg-hns-kanto-story-conflicts.md)
-- [Custom origin framework exercise](../research/custom-origin-framework-exercise.md)

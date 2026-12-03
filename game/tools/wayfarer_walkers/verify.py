@@ -44,7 +44,7 @@ generated tables.h: node and spot ids would not match.
 
 Usage:
   python3 game/tools/wayfarer_walkers/verify.py --rom ROM --symbols SYM \\
-      --output .product/research/overworld-walkers [--scenario all]
+      --output game/build/wayfarer-walkers-verify [--scenario all]
 """
 
 from __future__ import annotations
@@ -3450,7 +3450,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--rom", type=Path, required=True)
     parser.add_argument("--symbols", type=Path, required=True)
-    parser.add_argument("--output", type=Path, default=ROOT / ".product/research/overworld-walkers")
+    parser.add_argument("--output", type=Path, default=ROOT / "game/build/wayfarer-walkers-verify")
     parser.add_argument("--skyemu", type=Path, default=DEFAULT_SKYEMU)
     parser.add_argument("--scenario", choices=sorted(SCENARIOS) + ["all"], default="all")
     args = parser.parse_args(argv)

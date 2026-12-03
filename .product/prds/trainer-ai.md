@@ -1,14 +1,9 @@
 # Trainer AI
 
-Implemented: Yes (Wayfarer, [PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)).
+Implemented: Yes
 Notable trainers battle with their play style, AI skill, ace protection and
-boss flag; every other trainer keeps the AI set in its party data. The Handicap
-quest battle's extra-smart override is not built: it waits on
-[notable haunts](notable-haunts.md).
-Design status: v0 accepted. Each trainer's play style is approved and open
-to review; how quickly trainers get smarter is placeholder, tuned by
-playtesting. Terms follow the
-[glossary](player-trainer-rating.md#glossary).
+boss flag; every other trainer keeps the AI set in its party data. Terms
+follow the [glossary](player-trainer-rating.md#glossary).
 
 ## Intent
 
@@ -78,10 +73,7 @@ tuned by playtesting.
 
 ## Later
 
-- Regular trainers growing smarter with your rating.
-- Trainers using items more cleverly as they grow.
-- More play styles for new trainers.
-- Holding back a third ace.
+Not built yet: see [roadmap](../roadmap/prds/trainer-ai.md).
 
 ## Specifications
 

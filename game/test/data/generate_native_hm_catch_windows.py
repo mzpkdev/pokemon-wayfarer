@@ -7,14 +7,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-REVISION = ROOT / '.product/research/native-hm-windows/revisions/wild-encounters-v2'
+HM_DATA = ROOT / 'game/tools/wild_encounters/v2/hm_data'
+REVISION = HM_DATA / 'wild-encounters-v2'
 roster_path = REVISION / 'roster_v2.json'
 roster = json.loads(roster_path.read_text())['roster']
 helper_path = ROOT / 'game/tools/learnset_helpers/test_native_hm_windows.py'
 spec = importlib.util.spec_from_file_location('native_hm_learnset_validation', helper_path)
 helper = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(helper)
-baseline = json.loads((REVISION.parents[1] / 'baseline.json').read_text())['species']
+baseline = json.loads((HM_DATA / 'baseline.json').read_text())['species']
 delta_path = helper_path.with_name('native_hm_upstream_delta.json')
 lines = [f'// Approved roster SHA256: {hashlib.sha256(roster_path.read_bytes()).hexdigest()}',
          f'// Pinned upstream move delta SHA256: {hashlib.sha256(delta_path.read_bytes()).hexdigest()}',

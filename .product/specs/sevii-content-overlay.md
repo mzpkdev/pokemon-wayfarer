@@ -5,24 +5,17 @@ Related PRDs: [Sevii independent story beats](../prds/sevii-independent-story-be
 [Sevii Trainer Tower](../prds/sevii-trainer-tower.md), and
 [Interregional League circuit](../prds/wayfarer-interregional-league-circuit.md)
 
-Implemented: Yes — foundation in
-[PR #101](https://github.com/mzpkdev/pokemon-wayfarer/pull/101), with the
-regular trainers, story, and Trainer Tower delivered in
-[PR #105](https://github.com/mzpkdev/pokemon-wayfarer/pull/105),
-[PR #104](https://github.com/mzpkdev/pokemon-wayfarer/pull/104), and
-[PR #102](https://github.com/mzpkdev/pokemon-wayfarer/pull/102). The `masters`
-domain shipped with the interregional circuit and the Leagues runtime
-([PR #136](https://github.com/mzpkdev/pokemon-wayfarer/pull/136),
-[PR #139](https://github.com/mzpkdev/pokemon-wayfarer/pull/139)): the Seven
-Island battle house is the Masters lobby. The rest of the Masters format is
-not built yet and belongs to [Sevii Masters](sevii-masters.md).
+Implemented: Yes
+
+The `masters` domain is the Seven Island battle house as the Masters lobby. The
+rest of the Masters format is described by [Sevii Masters](sevii-masters.md).
 
 ## Scope and authority
 
 This specification defines how Wayfarer restores selected FRLG Sevii actors,
-Trainers, scripts, rewards, and static encounters on the merged 135-map
+Trainers, scripts, rewards, and static encounters on the 135-map
 exploration port. It owns content selection, source provenance, script linkage,
-state isolation, generated audits, and delivery order. The story, ordinary
+state isolation, and generated audits. The story, ordinary
 Trainer, Trainer Tower, and interregional circuit specifications own their
 gameplay behavior.
 
@@ -36,11 +29,11 @@ below without changing these access rules:
 - The existing maps, layouts, connections, wild encounters, healing, PCs,
   Marts, Day Care, and environmental puzzles remain unchanged unless another
   specification names an exact extension.
-- Birth Island remains a separate existing Wayfarer feature; Navel Rock is retired and unreachable.
+- Birth Island remains a separate existing Wayfarer feature; Navel Rock is unreachable.
 
-Do not restore the older Seagallop shakedown, temporary PC shutdown, Ruby travel
-gate, National Pokédex gate, or Cinnabar forced trip. Do not include the complete
-FRLG event-script graph or make arbitrary FRLG maps available in Wayfarer.
+The older Seagallop shakedown, temporary PC shutdown, Ruby travel
+gate, National Pokédex gate, and Cinnabar forced trip are not restored. The complete
+FRLG event-script graph is not included and arbitrary FRLG maps are not available in Wayfarer.
 
 ## Map manifest and content domains
 
@@ -87,7 +80,7 @@ event-island content, and e-Reader-only Trainer Tower data.
 
 ## Composition rules
 
-Extend the existing map adapter to compose enabled content domains with the
+The existing map adapter composes enabled content domains with the
 sanitized events it already produces.
 
 1. The exploration manifest emits the existing baseline.
@@ -109,10 +102,10 @@ Allow only these Wayfarer overrides in the first content port:
   item `underfoot: false` and `elevation: 0`, which [daily world slots](daily-world-slots.md)
   use so a prize can be picked up (Cape Brink's PP Max).
 
-The later `masters` domain adds one narrow map-level override: Room 1 may
+The `masters` domain adds one narrow map-level override: Room 1 may
 select between its existing closed-box and open-box source layouts from the
 circuit eligibility predicate. The manifest records both source layout IDs and
-the displaced baseline selection. It does not edit layout bytes or authorize a
+the baseline selection. It does not edit layout bytes or authorize a
 general layout override for another domain.
 
 Do not override coordinates, graphics, movement, sight radius, item, quantity,
@@ -159,14 +152,13 @@ emulator tests rather than a second script interpreter.
 
 ## State and transaction rules
 
-Allocate saved flags and variables in a Wayfarer Sevii namespace. Do not reuse a
-same-numbered HNS, Emerald, or standalone-FRLG symbol merely because the source
-script used it. The manifest publishes each domain's state table and rejects a
+Saved flags and variables live in a Wayfarer Sevii namespace. A
+same-numbered HNS, Emerald, or standalone-FRLG symbol is never reused merely
+because the source script used it. The manifest publishes each domain's state table and rejects a
 write outside that table.
 
 Use a compact dedicated Wayfarer Sevii state bank, including a dedicated
-regular trainer defeat bitset. The delivered state is initialized as a whole;
-prerelease save migration is not required. Publish each cell's owner and use
+regular trainer defeat bitset. The state is initialized as a whole. Publish each cell's owner and use
 normal flag/variable APIs rather than raw FRLG state. Keep `SaveBlock3` within
 its 1,624-byte bound with compile-time assertions.
 
@@ -248,12 +240,12 @@ Standalone HNS, FireRed, LeafGreen, and Emerald generation ignores the content
 manifest. Their supported behavior and ROM-category boundaries remain unchanged;
 whole-ROM byte identity is not claimed because LTO can reorder same-address
 interworking thunks. A domain can be disabled for development, but the production
-Wayfarer build enables all delivered domains together. The `masters` domain
+Wayfarer build enables all domains together. The `masters` domain
 adapts only `SevenIsland_House_Room1_Frlg` and
 `SevenIsland_House_Room2_Frlg`; it does not change the frozen 135-map catalog
 or add `SevenIsland_UnusedHouse`.
 
-## Structural audit and delivered validation
+## Structural audit and validation
 
 `wayfarer-sevii-content-audit` is a deterministic structural gate. It checks the
 manifest schema, selected source identity, ownership conflicts, script and asset
@@ -262,16 +254,8 @@ the active ROM reserve. It does not reimplement story control flow, reward
 delivery, or C-data parsing; focused mechanics and emulator tests cover those
 runtime paths.
 
-The delivered integration was merged as `f5d74b7ef5`, with the validated tree
-matching Tower integration commit `11bd87be8b`. Its one combined evidence
-snapshot is: 8 Tower, 13 shared Sevii, and 2 rematch mechanics tests; 50 content
-checks; and 17/17 emulator tests across four journey files. The production ROM
-is 32,916,176 bytes, with 638,256 bytes unused—113,968 bytes above the required
-512 KiB reserve—and
-`SaveBlock3` is 1,112 of 1,624 bytes. See the [integration coordination
-record](../../docs/sevii-tower-implementation/coordination.md) for results and
-scope. Keep `__rom_end <= 0x09F80000`; no future documentation-only edit needs
-to repeat this historical integration build.
+The production ROM keeps `__rom_end <= 0x09F80000` and the required 512 KiB
+reserve, and `SaveBlock3` stays within its 1,624-byte bound.
 
 ## Validation
 
@@ -294,7 +278,6 @@ battle outcome, or every facility format/floor combination has been exercised.
 ## References
 
 - [Sevii exploration map port](sevii-exploration-map-port.md)
-- [Sevii wild encounters](sevii-wild-encounters.md)
 - [Sevii independent story](sevii-independent-story-beats.md)
 - [Sevii Trainer restoration](sevii-trainer-restoration.md)
 - [Sevii Trainer Tower](sevii-trainer-tower.md)

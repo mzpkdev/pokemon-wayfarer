@@ -1,14 +1,9 @@
 # Emerald open-world regional traversal
 
 Specification: [Emerald open-world regional traversal](../specs/emerald-open-world-region-traversal.md)
-Implemented: Yes. Hoenn's settlement network is built and checked in `make check`; the native HM catch windows revision's full route acceptance is still pending.
+Implemented: Yes
 
-For Wayfarer, the approved [Native HM catch windows](native-hm-catch-windows.md)
-revision supersedes named native-utility carriers and permanent-retention
-assumptions in this document. Its core implementation is complete, while full
-route acceptance remains pending. Regional routes,
-field-use authorization, scaling and unrelated mechanics remain unchanged;
-standalone builds retain their existing contract.
+In Wayfarer, native Surf and other utility moves come from [Native HM catch windows](native-hm-catch-windows.md). Standalone builds keep their own contract.
 
 ## Player outcome
 
@@ -102,9 +97,8 @@ A separate traversal-recovery PRD owns those softlock-prevention and emergency-r
 
 ## References
 
-- [Story-blocking traversal audit](../research/story-blocking-traversal-audit.md)
 - [Wayfarer interregional League circuit](wayfarer-interregional-league-circuit.md)
 - [Badge-free HM field use](hm-field-use.md)
-- [Native HM utility learnsets](native-hm-learnsets.md)
+- [Native HM catch windows](native-hm-catch-windows.md)
 - [Standard Rod fishing](standard-rod-fishing.md)
 - [Emerald open-world regional traversal specification](../specs/emerald-open-world-region-traversal.md)
