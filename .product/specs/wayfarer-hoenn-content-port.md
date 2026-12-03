@@ -231,7 +231,11 @@ Route 104 and in Rustboro City leave the player in control, and the rival is
 absent from Route 103, Rustboro City and Lilycove City. Route 110, Route 119 and
 Lavaridge Town give a visitor the Itemfinder, HM Fly and the Go-Goggles in short
 scenes with no battle. The Mauville Game Corner girl does not offer a visitor
-her starter Doll. See the
+her starter Doll. A Hoenn-origin player gets the rival's number from their
+scenes: Brendan or May is then on the Pokégear, their calls follow Hoenn's
+story, and they ring once, 250 steps after the Space Center battle, outdoors,
+to tell the player about Rayquaza. A visitor never gets the number, so never
+gets the calls. See the
 [Hoenn story beats specification](hoenn-independent-story-beats.md#brendan-and-may).
 
 Wayfarer does not run Emerald's moving-truck arrival, bedroom setup, clock
@@ -395,6 +399,14 @@ The content manifest reports each optional system as one of:
 
 An optional system cannot corrupt shared or regional state even when it is
 excluded from acceptance.
+
+Current status:
+
+- **Battle Frontier**, the Battle Tents and Trainer Hill are included. They
+  share one facility state with HNS, so a challenge or reward counts once.
+- **Match Call** is included for Hoenn's phone trainers, Scott, and Brendan or
+  May. Wally's and Roxanne's Emerald calls stay off: Roxanne's number comes
+  from notable friendship instead. Wattson's Emerald rematch row never lists.
 
 ### Validation
 
