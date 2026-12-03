@@ -1,43 +1,164 @@
 <script lang="ts">
   import { onMount, tick } from "svelte"
 
-  import { docsHash, groupDocuments, parseDocsHash } from "./catalog.js"
+  import RoomBand from "../../shell/RoomBand.svelte"
+  import Window from "../../ui/Window.svelte"
+  import {
+    docsHash,
+    documentStatus,
+    filterDocuments,
+    groupDocuments,
+    groupTabLabel,
+    parseDocsHash,
+    selectDocument,
+    shelfSections,
+    type ImplementedStatus,
+  } from "./catalog.js"
   import { renderDocument } from "./content.js"
   import { productDocuments } from "./documents.js"
 
+  type OutlineEntry = { id: string; level: number; text: string }
+
+  /* Sticky navbar (48px) and room band (52px), plus breathing room. */
+  const stickyOffset = 124
+
   const groups = groupDocuments(productDocuments)
   const documentPaths = new Set(productDocuments.map((document) => document.path))
-  const firstDocument = productDocuments[0]
 
+  let shellRoot: HTMLElement | undefined = $state()
   let docsRoot: HTMLElement | undefined = $state()
   let route = $state(parseDocsHash(""))
-  let selectedDocument = $derived(
-    productDocuments.find((document) => document.path === route.path) ?? firstDocument,
+  let query = $state("")
+  let outline = $state<OutlineEntry[]>([])
+  let currentSection = $state<string | null>(null)
+  let jumpTarget: string | null = null
+
+  let selectedDocument = $derived(selectDocument(route.path, groups))
+  let activeGroup = $derived(
+    groups.find((group) => group.id === selectedDocument?.group) ?? groups[0],
   )
+  let tabs = $derived(
+    groups.map((group) => ({
+      label: groupTabLabel(group.id),
+      href: docsHash(group.id),
+      current: group.id === activeGroup?.id,
+    })),
+  )
+  let shelfDocuments = $derived(filterDocuments(activeGroup?.documents ?? [], query))
+  let sections = $derived(shelfSections(shelfDocuments))
+  let status = $derived(selectedDocument ? documentStatus(selectedDocument.source) : null)
   let renderedDocument = $derived(
     selectedDocument
       ? renderDocument(selectedDocument.source, selectedDocument.path, documentPaths)
       : "",
   )
 
+  const implementedLabel: Record<ImplementedStatus, string> = {
+    yes: "Implemented: yes",
+    partial: "Implemented: partial",
+    no: "Implemented: no",
+  }
+
+  const implementedColor: Record<ImplementedStatus, string> = {
+    yes: "bg-emerald",
+    partial: "bg-gold",
+    no: "bg-surface",
+  }
+
+  /* Agreed designs are emerald, drafts gold, parked ones empty. */
+  const designColor = (design: string): string => {
+    if (/approved|accepted|agreed|contract/.test(design)) return "bg-emerald"
+    if (design.includes("draft")) return "bg-gold"
+    return "bg-surface"
+  }
+
+  /* Keep the open document's row in view on the shelf. */
+  $effect(() => {
+    const path = selectedDocument?.path
+    if (!path) return
+    void tick().then(() => {
+      const shelf = shellRoot?.querySelector<HTMLElement>(".shelf-list")
+      const row = shelf?.querySelector<HTMLElement>('[aria-current="page"]')
+      if (!shelf || !row) return
+      const shelfBox = shelf.getBoundingClientRect()
+      const rowBox = row.getBoundingClientRect()
+      if (rowBox.top < shelfBox.top || rowBox.bottom > shelfBox.bottom) {
+        shelf.scrollTop += rowBox.top - shelfBox.top - shelf.clientHeight / 3
+      }
+    })
+  })
+
   const scrollToSection = async (section: string | null): Promise<void> => {
     if (!section) return
     await tick()
+    /* Web fonts re-wrap the text (and long tables) when they arrive; scroll after. */
+    await document.fonts?.ready
     const heading = [...(docsRoot?.querySelectorAll<HTMLElement>("[id]") ?? [])].find(
       (element) => element.id === section,
     )
     heading?.scrollIntoView({ block: "start" })
     heading?.focus({ preventScroll: true })
+    if (heading) currentSection = jumpTarget = heading.id
   }
 
+  /* The section being read: the last h2/h3 that has scrolled under the band. */
+  const updateCurrentSection = (): void => {
+    if (!docsRoot || outline.length === 0) return
+    /* A section jumped to near the end can't reach the top; it stays current while in view. */
+    if (jumpTarget) {
+      const top = docsRoot
+        .querySelector<HTMLElement>(`#${CSS.escape(jumpTarget)}`)
+        ?.getBoundingClientRect().top
+      if (top !== undefined && top >= 0 && top <= window.innerHeight / 2) {
+        currentSection = jumpTarget
+        return
+      }
+      jumpTarget = null
+    }
+    let current = outline[0]?.id ?? null
+    for (const entry of outline) {
+      const heading = docsRoot.querySelector<HTMLElement>(`#${CSS.escape(entry.id)}`)
+      if (!heading) continue
+      if (heading.getBoundingClientRect().top <= stickyOffset + 8) current = entry.id
+      else break
+    }
+    currentSection = current
+  }
+
+  let scrollFrame = 0
+  const handleScroll = (): void => {
+    if (scrollFrame) return
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0
+      updateCurrentSection()
+    })
+  }
+
+  $effect(() => {
+    void renderedDocument
+    void tick().then(() => {
+      outline = [...(docsRoot?.querySelectorAll<HTMLElement>("h2[id], h3[id]") ?? [])].map(
+        (heading) => ({
+          id: heading.id,
+          level: Number(heading.tagName.slice(1)),
+          text: heading.textContent?.trim() ?? heading.id,
+        }),
+      )
+      if (route.section) currentSection = route.section
+      else updateCurrentSection()
+    })
+  })
+
   const updateRoute = (): void => {
+    const previousPath = selectDocument(route.path, groups)?.path
     route = parseDocsHash(window.location.hash)
-    void scrollToSection(route.section)
+    if (route.section) void scrollToSection(route.section)
+    else if (selectDocument(route.path, groups)?.path !== previousPath) window.scrollTo(0, 0)
   }
 
   const handleContentClick = (event: MouseEvent): void => {
     const target = event.target
-    if (!(target instanceof Element) || !docsRoot?.contains(target)) return
+    if (!(target instanceof Element) || !shellRoot?.contains(target)) return
     const link = target.closest<HTMLAnchorElement>("a")
     const href = link?.getAttribute("href")
     if (!href?.startsWith("#docs/")) return
@@ -58,165 +179,241 @@
     return () => {
       window.removeEventListener("hashchange", updateRoute)
       document.removeEventListener("click", handleContentClick)
+      cancelAnimationFrame(scrollFrame)
     }
   })
 </script>
 
-<div class="docs-shell">
-  <aside class="docs-sidebar cartographer-scrollbar" aria-label="Product documents">
-    <div class="docs-sidebar-intro">
-      <p class="docs-eyebrow">Product docs</p>
-      <p>Markdown from <code>.product/</code>, bundled from the current checkout.</p>
-    </div>
+<svelte:window onscroll={handleScroll} />
 
-    {#each groups as group (group.id)}
-      <section class="docs-nav-group">
-        <h2>{group.label}</h2>
-        <ul>
-          {#each group.documents as document (document.path)}
+<RoomBand room="library" {tabs} />
+
+<div
+  bind:this={shellRoot}
+  class="library mx-auto grid max-w-[1500px] gap-7 px-6 pt-7 pb-20"
+  data-testid="library"
+>
+  <Window
+    as="aside"
+    aria-label="Product documents"
+    class="shelf flex flex-col self-start px-2.5 py-3.5"
+  >
+    <label
+      class="mx-1 mb-2 flex h-[38px] flex-none items-center gap-2 border-2 border-ink bg-paper px-2.5 text-sm text-ink-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-sapphire"
+    >
+      <svg
+        class="size-3.5 flex-none"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="square"
+        aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg
+      >
+      <span class="sr-only">Filter documents</span>
+      <input
+        class="min-w-0 flex-1 border-0 bg-transparent text-ink outline-none placeholder:text-ink-3"
+        type="search"
+        placeholder={`Filter ${activeGroup?.documents.length ?? 0} ${activeGroup ? groupTabLabel(activeGroup.id) : "documents"}`}
+        bind:value={query}
+      />
+    </label>
+
+    <div class="shelf-list min-h-0 flex-1 overflow-y-auto">
+      {#if activeGroup}
+        <h2 class="text-label mx-2 mt-4 mb-1.5">{activeGroup.label}</h2>
+      {/if}
+      {#each sections as section (section.id)}
+        {#if section.label}
+          <h3 class="mx-2 mt-4 mb-1.5 text-xs font-semibold text-ink-3">{section.label}</h3>
+        {/if}
+        <ul class="m-0 list-none p-0">
+          {#each section.documents as document (document.path)}
+            {@const current = selectedDocument?.path === document.path}
             <li>
               <a
+                class={[
+                  "flex min-h-8 items-start gap-2 px-2 py-1.5 text-sm leading-snug no-underline hover:bg-room-soft hover:text-ink",
+                  current ? "bg-room-soft font-semibold text-ink" : "text-ink-2",
+                ]}
                 href={docsHash(document.path)}
-                aria-current={selectedDocument?.path === document.path ? "page" : undefined}
+                aria-current={current ? "page" : undefined}
               >
+                <span
+                  class={[
+                    "mt-[0.45em] size-1.5 flex-none",
+                    current && "bg-room outline-1 outline-ink outline-solid",
+                  ]}
+                  aria-hidden="true"
+                ></span>
                 {document.title}
               </a>
             </li>
           {/each}
         </ul>
-      </section>
-    {/each}
-  </aside>
+      {:else}
+        <p class="mx-2 my-3 text-sm text-ink-3">No documents match “{query}”.</p>
+      {/each}
+    </div>
+  </Window>
 
-  <section class="docs-reader">
+  <Window as="div" class="min-w-0 px-[clamp(24px,5vw,72px)] pt-11 pb-16">
     {#if selectedDocument}
-      <p class="docs-path">.product/{selectedDocument.path}</p>
-      <article bind:this={docsRoot} class="docs-content" aria-label={selectedDocument.title}>
-        {@html renderedDocument}
-      </article>
+      <div class="mx-auto max-w-[66ch]">
+        <p class="mt-0 mb-3.5 text-[13px] text-ink-3">
+          <a class="text-ink-2" href={docsHash(selectedDocument.group)}
+            >{groupTabLabel(selectedDocument.group)}</a
+          >
+          / <span class="font-mono text-xs break-all">.product/{selectedDocument.path}</span>
+        </p>
+        <article
+          bind:this={docsRoot}
+          class="docs-content flex flex-col"
+          aria-label={selectedDocument.title}
+        >
+          {@html renderedDocument}
+          {#if status?.implemented || status?.design}
+            <div class="docs-status flex flex-wrap gap-2">
+              {#if status.implemented}
+                <span class="status-chip"
+                  ><i class={implementedColor[status.implemented]}></i>{implementedLabel[
+                    status.implemented
+                  ]}</span
+                >
+              {/if}
+              {#if status.design}
+                <span class="status-chip"
+                  ><i class={designColor(status.design)}></i>Design: {status.design}</span
+                >
+              {/if}
+            </div>
+          {/if}
+        </article>
+      </div>
     {:else}
-      <div class="docs-empty">
-        <h1>No product documents found</h1>
-        <p>Add a Markdown file below <code>.product/</code> and restart the development server.</p>
+      <div class="mx-auto max-w-[66ch]">
+        <h2 class="mt-0 font-display text-4xl">No product documents found</h2>
+        <p class="text-lg">
+          Add a Markdown file below <code class="font-mono">.product/</code> and restart the development
+          server.
+        </p>
       </div>
     {/if}
-  </section>
+  </Window>
+
+  <div class="margin self-start">
+    {#if outline.length > 0}
+      <Window as="nav" aria-label="On this page" class="overflow-y-auto p-3.5">
+        <h2 class="text-label m-0">On this page</h2>
+        <ul class="mt-2 mb-0 list-none p-0">
+          {#each outline as entry (entry.id)}
+            {@const current = currentSection === entry.id}
+            <li>
+              <a
+                class={[
+                  "block py-[5px] pr-2 text-[13px] leading-snug no-underline",
+                  entry.level === 3 ? "pl-5" : "pl-2",
+                  current
+                    ? "bg-room font-semibold text-room-ink"
+                    : "text-ink-2 hover:bg-room-soft hover:text-ink",
+                ]}
+                href={selectedDocument ? docsHash(selectedDocument.path, entry.id) : undefined}
+                aria-current={current ? "location" : undefined}>{entry.text}</a
+              >
+            </li>
+          {/each}
+        </ul>
+      </Window>
+    {/if}
+  </div>
 </div>
 
 <style>
-  .docs-shell {
-    display: grid;
-    grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
-    min-height: calc(100vh - 3.1rem);
+  .library {
+    grid-template-columns: 270px minmax(0, 1fr) 260px;
   }
 
-  .docs-sidebar {
-    background: color-mix(in srgb, var(--color-cartographer-field) 94%, transparent);
-    border-right: 1px solid var(--color-cartographer-border);
-    max-height: calc(100vh - 3.1rem);
-    overflow-y: auto;
-    padding: 1.5rem clamp(1rem, 2.5vw, 2rem) 3rem;
+  /* Both side columns stay in view under the navbar and the room band. */
+  .library :global(.shelf),
+  .margin {
+    max-height: calc(100vh - 150px);
     position: sticky;
-    top: 0;
+    top: 128px;
   }
 
-  .docs-sidebar-intro {
-    border-bottom: 1px solid var(--color-cartographer-border);
-    color: var(--color-cartographer-muted);
-    font-size: 0.85rem;
-    line-height: 1.55;
-    margin-bottom: 1.5rem;
-    padding-bottom: 1.25rem;
-  }
-
-  .docs-sidebar-intro p {
-    margin: 0;
-  }
-
-  .docs-sidebar-intro code,
-  .docs-empty code {
-    color: var(--color-cartographer-signal-soft);
-    font-family: var(--font-cartographer-mono);
-  }
-
-  .docs-eyebrow {
-    color: var(--color-cartographer-ink);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    margin-bottom: 0.35rem !important;
-    text-transform: uppercase;
-  }
-
-  .docs-nav-group + .docs-nav-group {
-    margin-top: 1.5rem;
-  }
-
-  .docs-nav-group h2 {
-    color: var(--color-cartographer-muted-soft);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.11em;
-    margin: 0 0 0.45rem;
-    text-transform: uppercase;
-  }
-
-  .docs-nav-group ul {
+  .margin {
     display: grid;
-    gap: 0.15rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
   }
 
-  .docs-nav-group a {
-    border-left: 2px solid transparent;
-    color: var(--color-cartographer-muted);
+  .margin :global(nav) {
+    max-height: inherit;
+  }
+
+  @media (max-width: 1100px) {
+    .library {
+      grid-template-columns: 240px minmax(0, 1fr);
+    }
+
+    .margin {
+      display: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .library {
+      grid-template-columns: minmax(0, 1fr);
+      padding-inline: 16px;
+    }
+
+    .library :global(.shelf) {
+      max-height: 18rem;
+      position: static;
+    }
+  }
+
+  .status-chip {
+    align-items: center;
+    background: var(--color-paper);
+    border: 1.5px solid var(--color-ink);
+    display: inline-flex;
+    font-family: var(--font-pixel);
+    font-size: 11px;
+    gap: 7px;
+    padding: 4px 9px;
+    text-transform: uppercase;
+  }
+
+  .status-chip i {
+    border: 1px solid var(--color-ink);
     display: block;
-    font-size: 0.86rem;
-    line-height: 1.35;
-    padding: 0.5rem 0.65rem;
-    text-decoration: none;
+    height: 8px;
+    width: 8px;
   }
 
-  .docs-nav-group a:hover {
-    background: var(--color-cartographer-panel-raised);
-    color: var(--color-cartographer-ink);
+  /* ── Rendered Markdown ─────────────────────────────────────────────
+     The article is a flex column so the status chips can sit between the
+     document's own title and its body without touching the rendered HTML. */
+
+  .docs-content {
+    color: var(--color-ink);
+    font-family: var(--font-ui);
+    font-size: 18px;
+    line-height: 1.65;
   }
 
-  .docs-nav-group a[aria-current="page"] {
-    background: var(--color-cartographer-panel);
-    border-left-color: var(--color-cartographer-signal);
-    color: var(--color-cartographer-signal-soft);
+  /* Low specificity on purpose: the element rules below set the real margins. */
+  :global(.docs-content > *) {
+    margin-bottom: 0;
+    margin-top: 0;
   }
 
-  .docs-nav-group a:focus-visible,
-  :global(.docs-content a:focus-visible) {
-    outline: 2px solid var(--color-cartographer-signal);
-    outline-offset: 2px;
+  :global(.docs-content > h1:first-child) {
+    order: -2;
   }
 
-  .docs-reader {
-    min-width: 0;
-    padding: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 6vw, 6rem) 6rem;
-  }
-
-  .docs-path {
-    color: var(--color-cartographer-muted-soft);
-    font-family: var(--font-cartographer-mono);
-    font-size: 0.72rem;
-    margin: 0 auto 1.25rem;
-    max-width: 72rem;
-    overflow-wrap: anywhere;
-  }
-
-  .docs-content,
-  .docs-empty {
-    color: var(--color-cartographer-slate-100);
-    font-size: clamp(0.96rem, 1.2vw, 1.06rem);
-    line-height: 1.72;
-    margin: 0 auto;
-    max-width: 72rem;
+  .docs-status {
+    margin-bottom: 32px;
+    order: -1;
   }
 
   :global(.docs-content h1),
@@ -225,34 +422,57 @@
   :global(.docs-content h4),
   :global(.docs-content h5),
   :global(.docs-content h6) {
-    color: var(--color-cartographer-ink);
+    color: var(--color-ink);
+    font-weight: 600;
     line-height: 1.2;
-    scroll-margin-top: 1.5rem;
+    scroll-margin-top: 124px;
   }
 
-  :global(.docs-content h1) {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    letter-spacing: -0.035em;
-    margin: 0 0 1.75rem;
+  :global(.docs-content > h1) {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 4vw, 3.5rem);
+    letter-spacing: 0;
+    line-height: 1;
+    margin-bottom: 18px;
   }
 
-  :global(.docs-content h2) {
-    border-top: 1px solid var(--color-cartographer-border);
-    font-size: clamp(1.4rem, 3vw, 2rem);
-    margin: 3rem 0 1rem;
-    padding-top: 1.5rem;
+  :global(.docs-content > h2),
+  :global(.docs-content > h3) {
+    align-items: center;
+    display: flex;
+    gap: 12px;
   }
 
-  :global(.docs-content h3) {
-    font-size: 1.25rem;
-    margin: 2.25rem 0 0.75rem;
+  :global(.docs-content > h2::before),
+  :global(.docs-content > h3::before) {
+    background: var(--room);
+    border: 2px solid var(--color-ink);
+    content: "";
+    flex: none;
+    height: 12px;
+    width: 12px;
   }
 
-  :global(.docs-content h4),
-  :global(.docs-content h5),
-  :global(.docs-content h6) {
-    font-size: 1.05rem;
-    margin: 1.75rem 0 0.65rem;
+  :global(.docs-content > h2) {
+    font-size: 28px;
+    margin: 40px 0 12px;
+  }
+
+  :global(.docs-content > h3) {
+    font-size: 22px;
+    margin: 30px 0 10px;
+  }
+
+  :global(.docs-content > h3::before) {
+    height: 9px;
+    width: 9px;
+  }
+
+  :global(.docs-content > h4),
+  :global(.docs-content > h5),
+  :global(.docs-content > h6) {
+    font-size: 18px;
+    margin: 24px 0 8px;
   }
 
   :global(.docs-heading-link) {
@@ -261,130 +481,132 @@
   }
 
   :global(.docs-heading-link:hover)::after {
-    color: var(--color-cartographer-muted-soft);
+    color: var(--color-ink-3);
     content: " #";
     font-weight: 400;
   }
 
-  :global(.docs-content p),
-  :global(.docs-content ul),
-  :global(.docs-content ol),
-  :global(.docs-content blockquote) {
-    margin: 0.85rem 0;
+  :global(.docs-content > p),
+  :global(.docs-content > ul),
+  :global(.docs-content > ol),
+  :global(.docs-content > blockquote),
+  :global(.docs-content > pre),
+  :global(.docs-content > table) {
+    margin-bottom: 18px;
+  }
+
+  :global(.docs-content strong) {
+    font-weight: 600;
   }
 
   :global(.docs-content ul),
   :global(.docs-content ol) {
-    padding-left: 1.6rem;
+    padding-left: 1.5em;
   }
 
-  :global(.docs-content li + li) {
-    margin-top: 0.35rem;
+  :global(.docs-content ul) {
+    list-style: square;
+  }
+
+  :global(.docs-content li::marker) {
+    color: var(--room-text);
+  }
+
+  :global(.docs-content li + li),
+  :global(.docs-content li > ul),
+  :global(.docs-content li > ol) {
+    margin-top: 6px;
   }
 
   :global(.docs-content a) {
-    color: var(--color-cartographer-signal-soft);
-    text-decoration-color: color-mix(in srgb, var(--color-cartographer-signal) 60%, transparent);
-    text-underline-offset: 0.18em;
+    color: var(--room-text);
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
 
   :global(.docs-content a:hover) {
-    color: var(--color-cartographer-ink);
+    color: var(--color-ink);
   }
 
   :global(.docs-content code) {
-    background: var(--color-cartographer-panel-raised);
-    border: 1px solid var(--color-cartographer-border);
-    border-radius: 0.25rem;
-    color: var(--color-cartographer-signal-soft);
-    font-family: var(--font-cartographer-mono);
-    font-size: 0.87em;
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.82em;
     overflow-wrap: anywhere;
-    padding: 0.1em 0.3em;
+    padding: 0.05em 0.3em;
   }
 
   :global(.docs-content pre) {
-    background: var(--color-cartographer-slate-900);
-    border: 1px solid var(--color-cartographer-border);
-    border-radius: 0.35rem;
-    margin: 1.25rem 0;
+    background: var(--color-paper);
+    border: 2px solid var(--color-ink);
+    font-size: 15px;
+    line-height: 1.5;
     overflow-x: auto;
-    padding: 1rem;
+    padding: 14px 16px;
   }
 
   :global(.docs-content pre code) {
     background: transparent;
     border: 0;
+    font-size: inherit;
     overflow-wrap: normal;
     padding: 0;
   }
 
   :global(.docs-content blockquote) {
-    border-left: 3px solid var(--color-cartographer-signal);
-    color: var(--color-cartographer-muted);
-    padding-left: 1rem;
+    background: var(--room-soft);
+    border-left: 4px solid var(--room);
+    color: var(--color-ink-2);
+    margin-left: 0;
+    margin-right: 0;
+    padding: 10px 16px;
+  }
+
+  :global(.docs-content blockquote > :last-child) {
+    margin-bottom: 0;
   }
 
   :global(.docs-content hr) {
     border: 0;
-    border-top: 1px solid var(--color-cartographer-border);
-    margin: 2.5rem 0;
+    border-top: 2px dashed var(--color-line);
+    margin: 32px 0;
   }
 
   :global(.docs-content table) {
+    border: 2px solid var(--color-ink);
     border-collapse: collapse;
     display: block;
-    font-size: 0.82rem;
-    margin: 1.5rem 0;
+    font-size: 14px;
+    line-height: 1.45;
     max-width: 100%;
     overflow-x: auto;
-    scrollbar-color: var(--color-cartographer-border-strong) var(--color-cartographer-field);
-    white-space: normal;
     width: max-content;
   }
 
   :global(.docs-content th),
   :global(.docs-content td) {
-    border: 1px solid var(--color-cartographer-border);
-    min-width: 10rem;
-    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--color-line);
+    min-width: 8rem;
+    padding: 7px 10px;
     text-align: left;
     vertical-align: top;
   }
 
   :global(.docs-content th) {
-    background: var(--color-cartographer-panel-raised);
-    color: var(--color-cartographer-ink);
-    font-weight: 650;
+    background: var(--color-paper);
+    border-bottom: 2px solid var(--color-ink);
+    font-weight: 600;
   }
 
   :global(.docs-content tbody tr:nth-child(even)) {
-    background: color-mix(in srgb, var(--color-cartographer-panel) 50%, transparent);
+    background: color-mix(in srgb, var(--color-paper) 55%, transparent);
   }
 
   :global(.docs-content img) {
     height: auto;
     max-width: 100%;
-  }
-
-  .docs-empty h1 {
-    margin-top: 0;
-  }
-
-  @media (max-width: 760px) {
-    .docs-shell {
-      display: block;
-    }
-
-    .docs-sidebar {
-      border-bottom: 1px solid var(--color-cartographer-border);
-      border-right: 0;
-      max-height: 18rem;
-      position: static;
-    }
-
-    .docs-reader {
-      padding-top: 2rem;
-    }
   }
 </style>

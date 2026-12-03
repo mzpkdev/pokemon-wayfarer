@@ -3,9 +3,14 @@ import { describe, expect, it } from "vitest"
 import {
   buildDocumentCatalog,
   docsHash,
+  documentStatus,
+  filterDocuments,
   groupDocuments,
+  groupTabLabel,
   parseDocsHash,
   resolveMarkdownHref,
+  selectDocument,
+  shelfSections,
 } from "./catalog.js"
 
 describe("product document catalog", () => {
@@ -75,5 +80,86 @@ describe("Docs URLs", () => {
     expect(resolveMarkdownHref("research/audit.md", "https://example.com", paths)).toBe(
       "https://example.com",
     )
+  })
+})
+
+describe("Library shelf", () => {
+  const documents = buildDocumentCatalog({
+    "/repo/.product/research/audit.md": "# Traversal audit",
+    "/repo/.product/research/native-hm-windows/revisions/nearby-access/route.md": "# Route",
+    "/repo/.product/research/native-hm-windows/summary.md": "# Summary",
+    "/repo/.product/specs/leagues.md": "# Leagues",
+    "/repo/.product/prds/leagues.md": "# Leagues PRD",
+  })
+  const groups = groupDocuments(documents)
+  const research = groups.find((group) => group.id === "research")!.documents
+
+  it("names the band tabs after the folders", () => {
+    expect(groups.map((group) => groupTabLabel(group.id))).toEqual(["PRDs", "Specs", "Research"])
+  })
+
+  it("splits a folder by sub-folder, its own documents first", () => {
+    expect(
+      shelfSections(research).map(({ label, documents }) => ({
+        label,
+        paths: documents.map((document) => document.path),
+      })),
+    ).toEqual([
+      { label: null, paths: ["research/audit.md"] },
+      { label: "Native hm windows", paths: ["research/native-hm-windows/summary.md"] },
+      {
+        label: "Native hm windows / Revisions / Nearby access",
+        paths: ["research/native-hm-windows/revisions/nearby-access/route.md"],
+      },
+    ])
+  })
+
+  it("filters by every word of the query, over titles and paths", () => {
+    expect(filterDocuments(research, "").length).toBe(3)
+    expect(filterDocuments(research, "AUDIT").map((document) => document.title)).toEqual([
+      "Traversal audit",
+    ])
+    expect(filterDocuments(research, "nearby route").map((document) => document.title)).toEqual([
+      "Route",
+    ])
+    expect(filterDocuments(research, "audit route")).toEqual([])
+  })
+
+  it("opens a document, a folder's first document, or the first PRD", () => {
+    expect(selectDocument("specs/leagues.md", groups)?.title).toBe("Leagues")
+    expect(selectDocument("research", groups)?.title).toBe("Route")
+    expect(selectDocument("research/", groups)?.title).toBe("Route")
+    expect(selectDocument(null, groups)?.path).toBe("prds/leagues.md")
+    expect(selectDocument("prds/missing.md", groups)?.path).toBe("prds/leagues.md")
+  })
+})
+
+describe("document status", () => {
+  it("reads the implemented and design status lines before the first section", () => {
+    expect(
+      documentStatus(
+        "# Leagues\n\nImplemented: Partial. Teams are playable.\nDesign status: v0 approved: once the player qualifies.\n\n## Intent\n",
+      ),
+    ).toEqual({ implemented: "partial", design: "v0 approved" })
+    expect(documentStatus("# Spec\n\nImplemented: Yes (Wayfarer)\n")).toEqual({
+      implemented: "yes",
+      design: null,
+    })
+    expect(documentStatus("# Spec\n\nImplemented in [PR #112](https://example.com).\n")).toEqual({
+      implemented: "yes",
+      design: null,
+    })
+    expect(documentStatus("# Spec\n\nDesign status: Parked until later.\n")).toEqual({
+      implemented: null,
+      design: "parked",
+    })
+  })
+
+  it("ignores status words later in the document and free-form design notes", () => {
+    expect(
+      documentStatus(
+        "# Audit\n\nDesign status: the everyday layer of the roster.\n\n## Notes\n\nImplemented: No\n",
+      ),
+    ).toEqual({ implemented: null, design: null })
   })
 })
