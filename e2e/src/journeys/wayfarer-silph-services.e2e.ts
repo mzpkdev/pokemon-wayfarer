@@ -16,21 +16,6 @@ const enterTutorChooser = async (game: GameSession): Promise<void> => {
   throw new Error(`Thunder Wave tutor chooser did not open: ${JSON.stringify(await game.state.read())}`)
 }
 
-const receiveStevenStarter = async (game: GameSession): Promise<void> => {
-  await game.player.interact()
-  await game.dialogue.waitForOpen()
-  // Accept Steven's first choice, then decline the ordinary nickname prompt.
-  for (let attempt = 0; attempt < 360; attempt++) {
-    if ((await game.state.read()).party.some((mon) => mon.species === "treecko")) {
-      await settleSilph(game, true)
-      return
-    }
-    await game.controls.press("a")
-    await game.wait.frames(12)
-  }
-  throw new Error(`Steven did not give Treecko: ${JSON.stringify(await game.state.read())}`)
-}
-
 const visibleSilphObjects = async (game: GameSession) => {
   const symbols = await readSkyEmuSymbols(requireSymbolsPath())
   const client = (game as unknown as { running: RunningSkyEmu }).running.client
@@ -52,22 +37,19 @@ describe.sequential("Wayfarer Silph staff and rewards", () => {
   })
 
   for (const liberated of [false, true]) {
-    it(`keeps Steven's Hoenn starter gift available with Silph liberation=${liberated}`, async () => {
+    // Hoenn's starters are Birch's regional gift now: Steven no longer waits in the lobby.
+    it(`has no Steven or Hoenn starter gift in the lobby with Silph liberation=${liberated}`, async () => {
       await arrangeSilph(game, {
         player: { position: { map: "silph-lobby", x: 17, y: 15 }, facing: "up" },
         party: [{ species: "pikachu" }],
         story: { flags: { silphLiberated: liberated } },
       })
-      const origin = (await game.state.read()).origin
+      expect(await visibleSilphObjects(game)).not.toContainEqual(expect.objectContaining({ x: 17, y: 14 }))
+      await game.player.interact()
+      await game.wait.frames(60)
+      expect(await game.state.read()).toMatchObject({ dialogueOpen: false, scriptActive: false })
       expect(await game.story.flag("receivedHnsHoennStarter")).toBe(false)
-      await receiveStevenStarter(game)
-      expect(await game.story.flag("receivedHnsHoennStarter")).toBe(true)
-      expect(await game.story.flag("silphLiberated")).toBe(liberated)
-      expect((await game.state.read()).party.map((mon) => mon.species)).toEqual(["pikachu", "treecko"])
-      expect((await game.state.read()).origin).toEqual(origin)
-      await game.saveAndReload()
-      expect(await game.story.flag("receivedHnsHoennStarter")).toBe(true)
-      expect((await game.state.read()).party.map((mon) => mon.species)).toEqual(["pikachu", "treecko"])
+      expect((await game.state.read()).party.map((mon) => mon.species)).toEqual(["pikachu"])
     })
   }
 

@@ -186,6 +186,7 @@ export type MonFixtureWire = {
   moves: number[]
   level: number
   egg: boolean
+  hatched?: boolean
 }
 export type PartyMonFixtureWire = MonFixtureWire & { fainted: boolean }
 export type PcSlotFixtureWire = { box: number; slot: number; mon: MonFixtureWire }
@@ -409,7 +410,7 @@ const encodeMon = (view: DataView, offset: number, mon: MonFixtureWire): void =>
   for (let index = 0; index < maxMoves; index++)
     view.setUint16(offset + 2 + index * 2, mon.moves[index] ?? 0, true)
   view.setUint8(offset + 10, mon.level)
-  view.setUint8(offset + 11, mon.egg ? 1 : 0)
+  view.setUint8(offset + 11, mon.egg ? 1 : mon.hatched ? 2 : 0)
 }
 
 export const encodeCommandRequest = (abi: SessionAbi, request: CommandRequest): Uint8Array => {
