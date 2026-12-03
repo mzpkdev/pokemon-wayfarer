@@ -43,6 +43,48 @@ ENGINE_SHARED_STATE = frozenset({
     "FLAG_HIDE_MEW",
     "FLAG_CAUGHT_MEW",
     "VAR_CONTEST_HALL_STATE",           # contest_util.c reads it after the contest
+    # Battle Frontier, Battle Tent and Trainer Hill facility state (#235). The
+    # facility code (battle_frontier.c, battle_tower.c, battle_dome.c,
+    # battle_setup.c, field_specials.c, trainer_hill.c, tv.c) reads these at
+    # the engine's ids, and HnS's own Frontier maps already write them there.
+    # HOENN's lobbies must too, or Doubles and Multis run as Singles. There is
+    # one Frontier record in the save block, so one set of symbols and modes.
+    # FLAG_LANDMARK_BATTLE_FRONTIER stays out: it is the region map's fly spot,
+    # and sharing it would open HnS's Frontier from a HOENN visit.
+    "VAR_FRONTIER_FACILITY",
+    "VAR_FRONTIER_BATTLE_MODE",
+    "VAR_FRONTIER_GAMBLER_STATE",
+    "VAR_FRONTIER_MANIAC_FACILITY",
+    "VAR_FRONTIER_GAMBLER_AMOUNT_BET",
+    "VAR_TEMP_CHALLENGE_STATUS",        # the C sets it at challenge end; lobby map scripts read it
+    "VAR_TEMP_PLAYING_PYRAMID_MUSIC",
+    "VAR_BRAVO_TRAINER_BATTLE_TOWER_ON",
+    "VAR_TRAINER_HILL_IS_ACTIVE",
+    "FLAG_CANCEL_BATTLE_ROOM_CHALLENGE",
+    "FLAG_CHOSEN_MULTI_BATTLE_NPC_PARTNER",
+    "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_ALT_1",
+    "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_ALT_2",
+    "FLAG_HIDE_BATTLE_TOWER_REPORTER",
+    "FLAG_SYS_TOWER_SILVER",
+    "FLAG_SYS_TOWER_GOLD",
+    "FLAG_SYS_DOME_SILVER",
+    "FLAG_SYS_DOME_GOLD",
+    "FLAG_SYS_PALACE_SILVER",
+    "FLAG_SYS_PALACE_GOLD",
+    "FLAG_SYS_ARENA_SILVER",
+    "FLAG_SYS_ARENA_GOLD",
+    "FLAG_SYS_FACTORY_SILVER",
+    "FLAG_SYS_FACTORY_GOLD",
+    "FLAG_SYS_PIKE_SILVER",
+    "FLAG_SYS_PIKE_GOLD",
+    "FLAG_SYS_PYRAMID_SILVER",
+    "FLAG_SYS_PYRAMID_GOLD",
+    # Scott's House rewards for those symbols; HnS's copy of the house reads the same flags
+    "FLAG_COLLECTED_ALL_SILVER_SYMBOLS",
+    "FLAG_COLLECTED_ALL_GOLD_SYMBOLS",
+    "FLAG_RECEIVED_SILVER_SHIELD",
+    "FLAG_RECEIVED_GOLD_SHIELD",
+    "FLAG_SCOTT_GIVES_BATTLE_POINTS",
 })
 
 MACRO_RE = re.compile(r"^#define\s+([A-Za-z_][A-Za-z0-9_]*)\s+(.+)$")

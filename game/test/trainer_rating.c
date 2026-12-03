@@ -349,4 +349,31 @@ TEST("Hoenn post-game reads Hoenn's own clear, not another region's")
     SetGameClearStateForRegion(REGION_HOENN, FALSE);
 }
 
+// The PC's HALL OF FAME and the post-game easy-chat words follow any League's clear, HOENN's included, and the
+// PC script branches on the same answer as its menu.
+TEST("Any region's clear unlocks the PC's Hall of Fame and the post-game words")
+{
+    SetGameClearStateForRegion(REGION_HOENN, FALSE);
+    SetGameClearStateForRegion(REGION_JOHTO, FALSE);
+    SetGameClearStateForRegion(REGION_KANTO, FALSE);
+    FlagClear(FLAG_SYS_GAME_CLEAR);
+    EXPECT(!HasAnyRegionGameClear());
+    EXPECT_EQ(HasAnyRegionGameClearForScript(), FALSE);
+
+    SetGameClearStateForRegion(REGION_HOENN, TRUE);
+    EXPECT(!FlagGet(FLAG_SYS_GAME_CLEAR));
+    EXPECT(HasAnyRegionGameClear());
+    EXPECT_EQ(HasAnyRegionGameClearForScript(), TRUE);
+    SetGameClearStateForRegion(REGION_HOENN, FALSE);
+
+    SetGameClearStateForRegion(REGION_JOHTO, TRUE);
+    EXPECT(HasAnyRegionGameClear());
+    SetGameClearStateForRegion(REGION_JOHTO, FALSE);
+
+    SetGameClearStateForRegion(REGION_KANTO, TRUE);
+    EXPECT(HasAnyRegionGameClear());
+    SetGameClearStateForRegion(REGION_KANTO, FALSE);
+    FlagClear(FLAG_SYS_GAME_CLEAR);
+}
+
 #endif // IS_WAYFARER

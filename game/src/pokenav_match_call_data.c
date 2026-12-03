@@ -290,22 +290,41 @@ static const struct MatchCallStructNPC sStevenMatchCallHeader =
 
 static const u8 gText_MayBrendanMatchCallDesc[] = _("RAD NEIGHBOR");
 
+// MAY and BRENDAN are HOENN's: the Route 104 and Rustboro scenes that give their number (Hoenn-origin players
+// only) and every story step their calls follow are written by HOENN map scripts, so they are read from HOENN's
+// bank by their Emerald ids, as Emerald's own table does.
+#define RIVAL_FLAG_REGISTERED         HOENN_FLAG_ID(0x0FD) // FLAG_ENABLE_RIVAL_MATCH_CALL
+#define RIVAL_FLAG_DEWFORD_GYM        HOENN_FLAG_ID(0x4F1) // FLAG_DEFEATED_DEWFORD_GYM
+#define RIVAL_FLAG_DEVON_GOODS        HOENN_FLAG_ID(0x095) // FLAG_DELIVERED_DEVON_GOODS
+#define RIVAL_FLAG_RUSTURF_WALLY      HOENN_FLAG_ID(0x324) // FLAG_HIDE_MAUVILLE_CITY_WALLY
+#define RIVAL_FLAG_HM_STRENGTH        HOENN_FLAG_ID(0x06A) // FLAG_RECEIVED_HM_STRENGTH
+#define RIVAL_FLAG_LAVARIDGE_GYM      HOENN_FLAG_ID(0x4F3) // FLAG_DEFEATED_LAVARIDGE_GYM
+#define RIVAL_FLAG_PETALBURG_GYM      HOENN_FLAG_ID(0x4F4) // FLAG_DEFEATED_PETALBURG_GYM
+#define RIVAL_FLAG_CASTFORM           HOENN_FLAG_ID(0x097) // FLAG_RECEIVED_CASTFORM
+#define RIVAL_FLAG_ORB                HOENN_FLAG_ID(0x0D4) // FLAG_RECEIVED_RED_OR_BLUE_ORB
+#define RIVAL_FLAG_GROUDON_AWAKE      HOENN_FLAG_ID(0x06F) // FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT
+#define RIVAL_FLAG_AQUA_HARBOR        HOENN_FLAG_ID(0x061) // FLAG_MET_TEAM_AQUA_HARBOR
+#define RIVAL_FLAG_AQUA_ESCAPED       HOENN_FLAG_ID(0x070) // FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE
+#define RIVAL_FLAG_KYOGRE_ESCAPED     HOENN_FLAG_ID(0x081) // FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN
+#define RIVAL_FLAG_SOOTOPOLIS_GYM     HOENN_FLAG_ID(0x4F7) // FLAG_DEFEATED_SOOTOPOLIS_GYM
+#define RIVAL_FLAG_HOENN_GAME_CLEAR   HOENN_FLAG_ID(0x864) // FLAG_SYS_GAME_CLEAR: HOENN's own League win
+
 static const match_call_text_data_t sMayTextScripts[] = {
-    { MatchCall_Text_May1,  ALWAYS_AVAILABLE,                    NO_FLAG_TO_SET },
-    { MatchCall_Text_May2,  FLAG_DEFEATED_AZALEA_TOWN_GYM,      NO_FLAG_TO_SET },
-    { MatchCall_Text_May3,  FLAG_DELIVERED_DEVON_GOODS,          NO_FLAG_TO_SET },
-    { MatchCall_Text_May4,  ALWAYS_AVAILABLE,                    NO_FLAG_TO_SET }, // TODO: was FLAG_GARBAGEFLAG
-    { MatchCall_Text_May5,  FLAG_RECEIVED_HM_STRENGTH,           NO_FLAG_TO_SET },
-    { MatchCall_Text_May6,  FLAG_DEFEATED_ECRUTEAK_CITY_GYM,     NO_FLAG_TO_SET },
-    { MatchCall_Text_May7,  FLAG_DEFEATED_CIANWOOD_GYM,          NO_FLAG_TO_SET },
-    { MatchCall_Text_May8,  FLAG_RECEIVED_CASTFORM,              NO_FLAG_TO_SET },
-    { MatchCall_Text_May9,  FLAG_RECEIVED_RED_OR_BLUE_ORB,       NO_FLAG_TO_SET },
-    { MatchCall_Text_May10, FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT, NO_FLAG_TO_SET },
-    { MatchCall_Text_May11, FLAG_MET_TEAM_AQUA_HARBOR,           NO_FLAG_TO_SET },
-    { MatchCall_Text_May12, FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE, NO_FLAG_TO_SET },
-    { MatchCall_Text_May13, FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN, NO_FLAG_TO_SET },
-    { MatchCall_Text_May14, FLAG_DEFEATED_BLACKTHORN_GYM,        NO_FLAG_TO_SET },
-    { MatchCall_Text_May15, FLAG_SYS_GAME_CLEAR,                 NO_FLAG_TO_SET },
+    { MatchCall_Text_May1,  ALWAYS_AVAILABLE,              NO_FLAG_TO_SET },
+    { MatchCall_Text_May2,  RIVAL_FLAG_DEWFORD_GYM,        NO_FLAG_TO_SET },
+    { MatchCall_Text_May3,  RIVAL_FLAG_DEVON_GOODS,        NO_FLAG_TO_SET },
+    { MatchCall_Text_May4,  RIVAL_FLAG_RUSTURF_WALLY,      NO_FLAG_TO_SET },
+    { MatchCall_Text_May5,  RIVAL_FLAG_HM_STRENGTH,        NO_FLAG_TO_SET },
+    { MatchCall_Text_May6,  RIVAL_FLAG_LAVARIDGE_GYM,      NO_FLAG_TO_SET },
+    { MatchCall_Text_May7,  RIVAL_FLAG_PETALBURG_GYM,      NO_FLAG_TO_SET },
+    { MatchCall_Text_May8,  RIVAL_FLAG_CASTFORM,           NO_FLAG_TO_SET },
+    { MatchCall_Text_May9,  RIVAL_FLAG_ORB,                NO_FLAG_TO_SET },
+    { MatchCall_Text_May10, RIVAL_FLAG_GROUDON_AWAKE,      NO_FLAG_TO_SET },
+    { MatchCall_Text_May11, RIVAL_FLAG_AQUA_HARBOR,        NO_FLAG_TO_SET },
+    { MatchCall_Text_May12, RIVAL_FLAG_AQUA_ESCAPED,       NO_FLAG_TO_SET },
+    { MatchCall_Text_May13, RIVAL_FLAG_KYOGRE_ESCAPED,     NO_FLAG_TO_SET },
+    { MatchCall_Text_May14, RIVAL_FLAG_SOOTOPOLIS_GYM,     NO_FLAG_TO_SET },
+    { MatchCall_Text_May15, RIVAL_FLAG_HOENN_GAME_CLEAR,   NO_FLAG_TO_SET },
     MATCH_CALL_TEXT_END
 };
 
@@ -313,28 +332,28 @@ static const struct MatchCallRival sMayMatchCallHeader =
 {
     .type = MC_TYPE_RIVAL,
     .playerGender = MALE,
-    .flag = FLAG_ENABLE_RIVAL_MATCH_CALL,
+    .flag = RIVAL_FLAG_REGISTERED,
     .desc = gText_MayBrendanMatchCallDesc,
     .name = gText_ExpandedPlaceholder_May,
     .textData = sMayTextScripts
 };
 
 static const match_call_text_data_t sBrendanTextScripts[] = {
-    { MatchCall_Text_Brendan1,  ALWAYS_AVAILABLE,                    NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan2,  FLAG_DEFEATED_AZALEA_TOWN_GYM,      NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan3,  FLAG_DELIVERED_DEVON_GOODS,          NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan4,  ALWAYS_AVAILABLE,                    NO_FLAG_TO_SET }, // TODO: was FLAG_GARBAGEFLAG
-    { MatchCall_Text_Brendan5,  FLAG_RECEIVED_HM_STRENGTH,           NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan6,  FLAG_DEFEATED_ECRUTEAK_CITY_GYM,     NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan7,  FLAG_DEFEATED_CIANWOOD_GYM,          NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan8,  FLAG_RECEIVED_CASTFORM,              NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan9,  FLAG_RECEIVED_RED_OR_BLUE_ORB,       NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan10, FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT, NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan11, FLAG_MET_TEAM_AQUA_HARBOR,           NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan12, FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE, NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan13, FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN, NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan14, FLAG_DEFEATED_BLACKTHORN_GYM,        NO_FLAG_TO_SET },
-    { MatchCall_Text_Brendan15, FLAG_SYS_GAME_CLEAR,                 NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan1,  ALWAYS_AVAILABLE,              NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan2,  RIVAL_FLAG_DEWFORD_GYM,        NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan3,  RIVAL_FLAG_DEVON_GOODS,        NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan4,  RIVAL_FLAG_RUSTURF_WALLY,      NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan5,  RIVAL_FLAG_HM_STRENGTH,        NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan6,  RIVAL_FLAG_LAVARIDGE_GYM,      NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan7,  RIVAL_FLAG_PETALBURG_GYM,      NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan8,  RIVAL_FLAG_CASTFORM,           NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan9,  RIVAL_FLAG_ORB,                NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan10, RIVAL_FLAG_GROUDON_AWAKE,      NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan11, RIVAL_FLAG_AQUA_HARBOR,        NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan12, RIVAL_FLAG_AQUA_ESCAPED,       NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan13, RIVAL_FLAG_KYOGRE_ESCAPED,     NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan14, RIVAL_FLAG_SOOTOPOLIS_GYM,     NO_FLAG_TO_SET },
+    { MatchCall_Text_Brendan15, RIVAL_FLAG_HOENN_GAME_CLEAR,   NO_FLAG_TO_SET },
     MATCH_CALL_TEXT_END
 };
 
@@ -342,7 +361,7 @@ static const struct MatchCallRival sBrendanMatchCallHeader =
 {
     .type = MC_TYPE_RIVAL,
     .playerGender = FEMALE,
-    .flag = FLAG_ENABLE_RIVAL_MATCH_CALL,
+    .flag = RIVAL_FLAG_REGISTERED,
     .desc = gText_MayBrendanMatchCallDesc,
     .name = gText_ExpandedPlaceholder_Brendan,
     .textData = sBrendanTextScripts

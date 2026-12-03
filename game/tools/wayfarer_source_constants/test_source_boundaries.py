@@ -194,6 +194,9 @@ class SourceBoundaryTests(unittest.TestCase):
                 if isinstance(var, str) and var.startswith("VAR_"):
                     self.assertIn(var, self.hoenn)
                     value = self.hoenn[var]
+                    if var in GENERATOR_MODULE.ENGINE_SHARED_STATE:
+                        self.assertEqual(value, self.engine[var], var)
+                        continue
                     self.assertTrue(0x7000 <= value <= 0x70FF or value >= 0x8000, var)
                     checked += 1
             for event in data.get("bg_events", []):
@@ -303,7 +306,12 @@ class SourceBoundaryTests(unittest.TestCase):
             "FLAG_SYS_TV_START": "bridged",
             "FLAG_SYS_TV_WATCH": "bridged",
             "FLAG_UNLOCKED_TRENDY_SAYINGS": "bridged",
-            # product decision, deliberately left on the raw engine id; Hoenn scripts write their own copy, so these stay unbridged (see #235): Wally/Roxanne/Rival-Rayquaza step calls, Frontier vars, easy-chat and Hall of Fame GAME_CLEAR readers, badge counts for Pokenav/rating, Wattson rematch indicator. Level cap and Hoenn post-game content (contests, Trainer Hill, rematches) now follow Trainer Rating / Hoenn's own clear
+            # off on purpose (#235): Wally's and Roxanne's Emerald step calls stay off (Roxanne's number comes from notable
+            # friendship), and the Wattson rematch indicator belongs to his Emerald leader row, which never lists in
+            # Wayfarer. Badge counts for Pokenav/rating stay on the engine id. Level cap and Hoenn post-game content
+            # (contests, Trainer Hill, rematches) follow Trainer Rating / Hoenn's own clear, and the PC's Hall of Fame and
+            # the post-game easy-chat words follow any region's clear (HasAnyRegionGameClear); the remaining
+            # FLAG_SYS_GAME_CLEAR readers are the engine's own League bookkeeping
             "FLAG_BADGE01_GET": "product",
             "FLAG_BADGE02_GET": "product",
             "FLAG_BADGE03_GET": "product",
@@ -313,7 +321,6 @@ class SourceBoundaryTests(unittest.TestCase):
             "FLAG_BADGE07_GET": "product",
             "FLAG_BADGE08_GET": "product",
             "FLAG_SYS_GAME_CLEAR": "product",
-            "FLAG_DEFEATED_MAGMA_SPACE_CENTER": "product",
             "FLAG_ENABLE_FIRST_WALLY_POKENAV_CALL": "product",
             "FLAG_ENABLE_ROXANNE_FIRST_CALL": "product",
             "FLAG_IS_CHAMPION": "product",
@@ -321,36 +328,10 @@ class SourceBoundaryTests(unittest.TestCase):
             "VAR_NUM_BADGES": "product",
             "VAR_ROXANNE_CALL_STEP_COUNTER": "product",
             "VAR_WALLY_CALL_STEP_COUNTER": "product",
-            # Battle Frontier is a preservation target only; its facility state is not played in Wayfarer (see #235)
-            "FLAG_CANCEL_BATTLE_ROOM_CHALLENGE": "frontier",
-            "FLAG_CHOSEN_MULTI_BATTLE_NPC_PARTNER": "frontier",
-            "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_ALT_1": "frontier",
-            "FLAG_HIDE_BATTLE_TOWER_MULTI_BATTLE_PARTNER_ALT_2": "frontier",
-            "FLAG_HIDE_BATTLE_TOWER_REPORTER": "frontier",
-            "FLAG_LANDMARK_BATTLE_FRONTIER": "frontier",
-            "FLAG_SYS_ARENA_GOLD": "frontier",
-            "FLAG_SYS_ARENA_SILVER": "frontier",
-            "FLAG_SYS_DOME_GOLD": "frontier",
-            "FLAG_SYS_DOME_SILVER": "frontier",
-            "FLAG_SYS_FACTORY_GOLD": "frontier",
-            "FLAG_SYS_FACTORY_SILVER": "frontier",
-            "FLAG_SYS_PALACE_GOLD": "frontier",
-            "FLAG_SYS_PALACE_SILVER": "frontier",
-            "FLAG_SYS_PIKE_GOLD": "frontier",
-            "FLAG_SYS_PIKE_SILVER": "frontier",
-            "FLAG_SYS_PYRAMID_GOLD": "frontier",
-            "FLAG_SYS_PYRAMID_SILVER": "frontier",
-            "FLAG_SYS_TOWER_GOLD": "frontier",
-            "FLAG_SYS_TOWER_SILVER": "frontier",
-            "VAR_BRAVO_TRAINER_BATTLE_TOWER_ON": "frontier",
-            "VAR_FRONTIER_BATTLE_MODE": "frontier",
-            "VAR_FRONTIER_FACILITY": "frontier",
-            "VAR_FRONTIER_GAMBLER_STATE": "frontier",
-            "VAR_FRONTIER_MANIAC_FACILITY": "frontier",
-            "VAR_GOLDENROD_CITY_STATE": "frontier",
-            "VAR_TEMP_CHALLENGE_STATUS": "frontier",
-            "VAR_TEMP_PLAYING_PYRAMID_MUSIC": "frontier",
-            "VAR_TRAINER_HILL_IS_ACTIVE": "frontier",
+            # HnS's New Game setup (new_game.inc) writes it through the common dispatch table; Emerald's id is Route 110's state
+            "VAR_GOLDENROD_CITY_STATE": "other",
+            # Battle Frontier, Battle Tent and Trainer Hill facility state is shared with the engine by rule
+            # (ENGINE_SHARED_STATE), so it needs no entry here
             # Pokenav match-call and rematch tables: the HNS contacts read engine ids, the Scott/Hoenn rows already use HOENN_FLAG_ID
             "FLAG_DEFEATED_DEWFORD_GYM": "matchcall",
             "FLAG_DEFEATED_EVIL_TEAM_MT_CHIMNEY": "matchcall",
@@ -389,6 +370,7 @@ class SourceBoundaryTests(unittest.TestCase):
             "FLAG_RUSTURF_TUNNEL_OPENED": "matchcall",
             "FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE": "matchcall",
             # region map and map-preview visited/landmark state, handled separately from puzzle state
+            "FLAG_LANDMARK_BATTLE_FRONTIER": "map",
             "FLAG_LANDMARK_POKEMON_LEAGUE": "map",
             "FLAG_LANDMARK_SOUTHERN_ISLAND": "map",
             "FLAG_VISITED_DEWFORD_TOWN": "map",

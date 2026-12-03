@@ -28,7 +28,8 @@ EventScript_PCMainMenu::
 	waitmessage
 	special ScriptMenu_CreatePCMultichoice
 	waitstate
-	goto_if_unset FLAG_SYS_GAME_CLEAR, EventScript_AccessPC_BeforeLeague
+	specialvar VAR_0x8006, HasAnyRegionGameClearForScript
+	goto_if_eq VAR_0x8006, FALSE, EventScript_AccessPC_BeforeLeague
 	goto EventScript_AccessPC_AfterLeague
 	end
 
@@ -38,7 +39,8 @@ EventScript_FakePCMainMenu::
 	waitmessage
 	special ScriptMenu_CreatePCMultichoice
 	waitstate
-	goto_if_unset FLAG_SYS_GAME_CLEAR, EventScript_AccessFakePC_BeforeLeague
+	specialvar VAR_0x8006, HasAnyRegionGameClearForScript
+	goto_if_eq VAR_0x8006, FALSE, EventScript_AccessFakePC_BeforeLeague
 	goto EventScript_AccessFakePC_AfterLeague
 	end
 
@@ -164,7 +166,8 @@ EventScript_TurnOffFakePC::
 	end
 
 EventScript_AccessHallOfFame::
-	goto_if_unset FLAG_SYS_GAME_CLEAR, EventScript_TurnOffPC
+	specialvar VAR_0x8006, HasAnyRegionGameClearForScript
+	goto_if_eq VAR_0x8006, FALSE, EventScript_TurnOffPC
 	playse SE_PC_LOGIN
 	special AccessHallOfFamePC
 	waitstate

@@ -935,6 +935,27 @@ bool8 IsHoennGameClear(void)
 #endif
 }
 
+// Any League's clear. The engine's FLAG_SYS_GAME_CLEAR follows Johto and Kanto (and stays a floor for any path
+// that sets it directly), but misses HOENN's own clear, which lives in HOENN's league state.
+bool8 HasAnyRegionGameClear(void)
+{
+#if IS_WAYFARER
+    return FlagGet(FLAG_SYS_GAME_CLEAR)
+        || GetGameClearStateForRegion(REGION_KANTO)
+        || GetGameClearStateForRegion(REGION_JOHTO)
+        || GetGameClearStateForRegion(REGION_HOENN);
+#else
+    return FlagGet(FLAG_SYS_GAME_CLEAR);
+#endif
+}
+
+// The PC's menu (ScriptMenu_CreatePCMultichoice) lists HALL OF FAME on this, so pc.inc must branch on it
+// too: its own FLAG_SYS_GAME_CLEAR resolves to HOENN's clear on HOENN maps and the engine's elsewhere.
+u16 HasAnyRegionGameClearForScript(void)
+{
+    return HasAnyRegionGameClear();
+}
+
 void SetGameClearStateForRegion(enum Region region, bool8 value)
 {
 #if IS_WAYFARER
