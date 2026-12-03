@@ -3047,8 +3047,9 @@ that mode that also picks the move.
   Morty, Jasmine, Pryce, Clair) appears on entering its map once the player
   holds that leader's badge and has visited Vermilion City, the condition
   that also sends Chuck to the Dojo. Jasmine's Steelix trade at Olivine Gym
-  opens with her Dojo seat. Blaine's cameo stands on `CinnabarIsland_hns`,
-  which Wayfarer doesn't ship, so his seat is likely unreachable.
+  opens with her Dojo seat. Blaine has no cameo: it stood on
+  `CinnabarIsland_hns`, which Wayfarer replaces with FRLG Cinnabar, and
+  nothing else opens his Dojo seat, so his Dojo rematch can't be reached.
 - Retiring the cameos moves Jasmine's trade: it needs a new home, since
   haunt [trades](#trade) are generic, never a trainer's authored offer.
 
