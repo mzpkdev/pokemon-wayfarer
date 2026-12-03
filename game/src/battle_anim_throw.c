@@ -2655,3 +2655,25 @@ void AnimTask_SafariGetReaction(u8 taskId)
 
     DestroyAnimVisualTask(taskId);
 }
+
+// TRUE while a caught Pokémon's ball clicks shut, sparkles and fades out.
+// Battle speed runs this at 1x (battle_speed.c). It starts after the last
+// shake, where a failed throw starts its release, so it never shows early
+// that the throw worked.
+bool32 IsBallCaptureSuccessAnimActive(void)
+{
+    u32 i;
+
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        SpriteCallback callback = gSprites[i].callback;
+
+        if (gSprites[i].inUse
+         && (callback == SpriteCB_Ball_Capture
+          || callback == SpriteCB_Ball_Capture_Step
+          || callback == SpriteCB_Ball_FadeOut
+          || callback == SpriteCB_CaptureStar_Flicker))
+            return TRUE;
+    }
+    return FALSE;
+}

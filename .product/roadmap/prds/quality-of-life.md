@@ -1,11 +1,11 @@
 # Quality of life
 
-Specifications: [Fast battles, full-speed music](../specs/battle-speed.md)
+Specifications: [Fast battles, full-speed music](../../specs/battle-speed.md)
 
-Implemented: No
+Implemented: Partial
 
-Fast battles is the first feature. The other conveniences list what the game
-already has; each change to them waits on an [open question](#open-questions).
+Fast battles is built. The other conveniences list what the game already has;
+each change to them waits on an [open question](#open-questions).
 
 ## Intent
 
@@ -18,7 +18,7 @@ conveniences Wayfarer has, which it adds, and which are the owner's call.
 
 | Convenience | State |
 | --- | --- |
-| [Fast battles, full-speed music](#fast-battles-full-speed-music) | Missing. FAST BATTLES only skips pauses |
+| [Fast battles, full-speed music](#fast-battles-full-speed-music) | Built. BATTLE SPEED 1×–3×, default 2× |
 | [Best ball button](#best-ball-button) | Already present |
 | [Natures from the party menu](#natures-from-the-party-menu) | Missing. Mints do the job from the bag |
 | [Party-menu move relearner](#party-menu-move-relearner) | In the engine, switched off |
@@ -28,18 +28,20 @@ conveniences Wayfarer has, which it adds, and which are the owner's call.
 
 ### Fast battles, full-speed music
 
-This is the first feature, specified in
-[Fast battles, full-speed music](../specs/battle-speed.md).
+Built, as specified in
+[Fast battles, full-speed music](../../specs/battle-speed.md).
 
-- A new **BATTLE SPEED** option makes battles run 1×, 2×, 3× or 4× as fast.
-- Animations, text, HP and Exp. bars and pauses all speed up.
+- The **BATTLE SPEED** option makes battles run 1×, 2× or 3× as fast. A new
+  game starts at 2×.
+- Animations, text, and HP and Exp. bars all speed up.
 - Music and sound effects play at normal speed and pitch.
 - Only battles speed up. The overworld always runs at normal speed.
-- Link battles always run at 1×.
+- A battle plays out the same at every speed: same rolls, same result.
+- Link, recorded and catch-tutorial battles always run at 1×.
 
-The existing **FAST BATTLES** option (Heart and Soul) only skips the scripted
-pauses after battle messages. It does not make anything else faster. It stays
-as it is, and the two options combine.
+The Heart and Soul **FAST BATTLES** option, which only skipped the scripted
+pauses after battle messages, is hidden. Pause skipping is always on, including
+for saves that stored Off. BATTLE SPEED takes its place in the menu.
 
 ### Best ball button
 
@@ -97,6 +99,12 @@ rules out setting or skipping time in v0. The only exception is sleeping
 through a ferry voyage. This PRD does not overturn that rule. See the
 [open questions](#open-questions).
 
+## Decisions
+
+- Battle speed: default 2× for a new game; top speed 3× with no ceiling rule;
+  no hold-L-for-1× (owner, 2026-12-03).
+- FAST BATTLES hidden; pause-skip always on (owner, 2026-12-03).
+
 ## Boundaries
 
 - No overworld speed-up. Developers in the request threads warn that it causes
@@ -114,26 +122,24 @@ through a ferry voyage. This PRD does not overturn that rule. See the
 
 ## Playtesting
 
-- Does 2× feel like the speed most players settle on? Is 4× ever too fast to read?
-- Do overlapping sound effects at 3× and 4× sound broken or acceptable?
+- Does 2× feel like the speed most players settle on? Is 3× ever too fast to read?
+- Do overlapping sound effects at 3× sound broken or acceptable?
+- Do players miss the pauses that FAST BATTLES used to keep when Off?
 - Do Kanto and Hoenn players miss mints and the Exp. Share before Johto?
 
 ## Open questions
 
-1. **Battle speed default.** 1× or 2× for a new game?
-   *Recommendation:* 2×, as SoulGold ships it. See the
-   [spec's open questions](../specs/battle-speed.md#open-questions).
-2. **Natures.** Add a party-menu nature changer, or keep mints?
+1. **Natures.** Add a party-menu nature changer, or keep mints?
    *Recommendation:* keep mints. Sell them in one shop per region, after the
    same badge count as Goldenrod's, so every origin can get them. A free
    changer adds a menu for something mints already do.
-3. **Party-menu relearner.** Switch it on?
+2. **Party-menu relearner.** Switch it on?
    *Recommendation:* yes, for level-up moves only and at no cost. It is a
    config change. The NPCs keep their role for players who never open the menu.
-4. **Exp. Share at the start.** Should it start on for every origin?
+3. **Exp. Share at the start.** Should it start on for every origin?
    *Recommendation:* yes. A player's origin should not decide a convenience
    setting. The bag toggle stays.
-5. **Passing time.** Should a player be able to pass time to a chosen time of
+4. **Passing time.** Should a player be able to pass time to a chosen time of
    day? It conflicts with the in-game clock's v0 rule.
    *Recommendation:* not in v0. Playtest the 20-minute morning, evening and
    night first. If evening players still miss daylight, allow sleeping in your

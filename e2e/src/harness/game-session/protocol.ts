@@ -13,7 +13,7 @@ export type TrainerOnlySnapshot = {
   outcome: number
 }
 
-const abiVersion = 27
+const abiVersion = 28
 const expectedRequestSize = 380
 const expectedResultSize = 16
 const expectedStateSize = 1756
@@ -100,6 +100,7 @@ export const commandErrors = [
   "save",
   "circuit",
   "appearance",
+  "battle-speed",
 ] as const
 export const arrangeErrors = commandErrors
 
@@ -217,6 +218,8 @@ export type CommandRequest = {
   applyLeagueCircuit?: boolean
   appearanceId?: number
   decoratedSecretBase?: boolean
+  // 0 is the new game's BATTLE SPEED (2x); 1-3 set 1x-3x.
+  battleSpeed?: number
   trainerRating?: number
 }
 
@@ -467,6 +470,7 @@ export const encodeCommandRequest = (abi: SessionAbi, request: CommandRequest): 
   view.setUint8(368, request.applyLeagueCircuit ? 1 : 0)
   view.setUint8(369, request.appearanceId ?? 0)
   view.setUint8(370, request.decoratedSecretBase ? 1 : 0)
+  view.setUint8(371, request.battleSpeed ?? 0)
   if (request.trainerRating !== undefined) {
     if (
       !Number.isInteger(request.trainerRating) ||

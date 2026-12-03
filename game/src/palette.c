@@ -79,6 +79,12 @@ void TransferPlttBuffer(void)
     }
 }
 
+// TRUE while a palette fade runs or waits for its VBlank transfer.
+bool32 IsPaletteFadeOrTransferPending(void)
+{
+    return gPaletteFade.active || sPlttBufferTransferPending;
+}
+
 u32 UpdatePaletteFade(void)
 {
     u32 result;

@@ -788,7 +788,7 @@ static void Task_NewGameHnsSpeech_FadeOutToChallengeMenu(u8 taskId)
         gSaveBlock3Ptr->challengeSettings.unitSystem         = savedOptions.unitSystem;
         gSaveBlock3Ptr->challengeSettings.disableMatchCall   = savedOptions.disableMatchCall;
         gSaveBlock3Ptr->challengeSettings.fastIntro          = savedOptions.fastIntro;
-        gSaveBlock3Ptr->challengeSettings.fastBattle         = savedOptions.fastBattle;
+        gSaveBlock3Ptr->challengeSettings.battleSpeed        = savedOptions.battleSpeed;
         gSaveBlock3Ptr->challengeSettings.newBackgrounds     = savedOptions.newBackgrounds;
         gSaveBlock3Ptr->challengeSettings.newBattleUI        = savedOptions.newBattleUI;
         gSaveBlock3Ptr->challengeSettings.ballPrompt         = savedOptions.ballPrompt;

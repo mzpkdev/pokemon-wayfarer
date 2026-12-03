@@ -635,14 +635,16 @@ static void Task_ClearBitWhenSpecialAnimDone(u8 taskId)
 
 #undef tBattlerId
 
-// Check if SE has finished or 30 calls, whichever comes first
+// Check if SE has finished or 30 frames, whichever comes first. Counts drawn
+// frames, not battle ticks, so a faster battle never cuts a sound short.
 bool8 IsBattleSEPlaying(enum BattlerId battler)
 {
     u8 zero = 0;
 
     if (IsSEPlaying())
     {
-        gBattleSpritesDataPtr->healthBoxesData[battler].soundTimer++;
+        if (!gMain.battleExtraTick)
+            gBattleSpritesDataPtr->healthBoxesData[battler].soundTimer++;
         if (gBattleSpritesDataPtr->healthBoxesData[battler].soundTimer < 30)
             return TRUE;
 

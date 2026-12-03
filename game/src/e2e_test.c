@@ -1,6 +1,7 @@
 #ifdef E2E_TESTING
 
 #include "global.h"
+#include "battle_speed.h"
 #include "battle.h"
 #include "battle_main.h"
 #include "battle_setup.h"
@@ -59,7 +60,7 @@ EWRAM_DATA volatile struct E2ETestState gE2ETestState;
 
 const struct E2ETestAbi gE2ETestAbi =
 {
-    .version = 27,
+    .version = 28,
     .requestSize = sizeof(struct E2ETestRequest),
     .resultSize = sizeof(struct E2ETestResult),
     .stateSize = sizeof(struct E2ETestState),
@@ -72,6 +73,15 @@ const struct E2ETestAbi gE2ETestAbi =
 // Where the saved in-game clock (SaveBlock3's fake RTC) sits, so a journey can read and set it
 // (e2e/src/harness/game-session/features/clock.ts).
 const u16 gE2EInGameClockOffset = offsetof(struct SaveBlock3, fakeRTC);
+
+// What the battle speed journey reads (e2e/src/journeys/wayfarer-battle-speed.e2e.ts): a battler's
+// HP in gBattleMons, and the saved BATTLE SPEED option through a mask of its bits.
+const u16 gE2EBattleMonHpOffset = offsetof(struct BattlePokemon, hp);
+const u16 gE2EBattleMonSize = sizeof(struct BattlePokemon);
+const u16 gE2EChallengeSettingsOffset = offsetof(struct SaveBlock3, challengeSettings);
+const struct ChallengeSettings gE2EBattleSpeedMask = { .battleSpeed = 3 };
+// The retired FAST BATTLES bit (1 was Off), so a journey can check that old saves skip pauses too.
+const struct ChallengeSettings gE2ERetiredFastBattlesMask = { .unusedFastBattle = 1 };
 
 #if IS_WAYFARER
 // Where the notable friendship scores and number-shown bits sit, so a journey can make a phone contact directly
@@ -86,6 +96,7 @@ STATIC_ASSERT(sizeof(struct E2ETestRequest) == 380, E2ETestRequestSize);
 STATIC_ASSERT(offsetof(struct E2ETestRequest, trainerRating) == 372, E2ETestRequestTrainerRatingOffset);
 STATIC_ASSERT(offsetof(struct E2ETestRequest, appearanceId) == 369, E2ETestRequestAppearanceOffset);
 STATIC_ASSERT(offsetof(struct E2ETestRequest, decoratedSecretBase) == 370, E2ETestRequestSecretBaseOffset);
+STATIC_ASSERT(offsetof(struct E2ETestRequest, battleSpeed) == 371, E2ETestRequestBattleSpeedOffset);
 STATIC_ASSERT(offsetof(struct E2ETestRequest, status) == 87, E2ETestRequestStatusOffset);
 STATIC_ASSERT(sizeof(struct E2ETestResult) == 16, E2ETestResultSize);
 STATIC_ASSERT(offsetof(struct E2ETestResult, status) == 14, E2ETestResultStatusOffset);
@@ -455,6 +466,8 @@ static void ApplyHMsOverwriteFixture(void)
     memset(&gSaveBlock3Ptr->challengeSettings, 0, sizeof(gSaveBlock3Ptr->challengeSettings));
     gSaveBlock3Ptr->challengeSettings.tx_Challenges_OneTypeChallenge = 31; // ONE_TYPE_OFF
     gSaveBlock3Ptr->challengeSettings.tx_Challenges_Nuzlocke = sRequest.hmsOverwrite;
+    // Battles run at the new game's speed unless the request sets one.
+    gSaveBlock3Ptr->challengeSettings.battleSpeed = BATTLE_SPEED_DEFAULT;
 }
 
 static void ApplyLeagueCircuitFixture(void)
@@ -559,7 +572,7 @@ static void CopyRequest(void)
     sRequest.applyLeagueCircuit = gE2ETestRequest.applyLeagueCircuit;
     sRequest.appearanceId = gE2ETestRequest.appearanceId;
     sRequest.decoratedSecretBase = gE2ETestRequest.decoratedSecretBase;
-    sRequest.reserved = gE2ETestRequest.reserved;
+    sRequest.battleSpeed = gE2ETestRequest.battleSpeed;
     sRequest.trainerRating = gE2ETestRequest.trainerRating;
     sRequest.applyTrainerRating = gE2ETestRequest.applyTrainerRating;
     for (i = 0; i < ARRAY_COUNT(sRequest.reserved2); i++)
@@ -831,8 +844,10 @@ static enum E2ETestError ValidateArrangeRequest(void)
     if (sRequest.applyTrainerRating > TRUE || sRequest.reserved2[0] != 0
      || sRequest.reserved2[1] != 0 || sRequest.reserved2[2] != 0)
         return E2E_TEST_ERROR_CIRCUIT;
-    if (sRequest.decoratedSecretBase > TRUE || sRequest.reserved != 0)
+    if (sRequest.decoratedSecretBase > TRUE)
         return E2E_TEST_ERROR_COMMAND;
+    if (sRequest.battleSpeed > BATTLE_SPEED_COUNT)
+        return E2E_TEST_ERROR_BATTLE_SPEED;
     for (i = 0; i < E2E_TEST_LEAGUE_COUNT; i++)
     {
         if (sRequest.regionalBadgeCounts[i] > 8 || sRequest.leagueClears[i] > TRUE)
@@ -946,6 +961,8 @@ static bool32 ApplyOverrides(void)
     memcpy(sObservedBagItems, sRequest.bagItems, sizeof(sObservedBagItems));
     ApplyPcFixtures();
     ApplyHMsOverwriteFixture();
+    if (sRequest.battleSpeed != E2E_TEST_DEFAULT_BATTLE_SPEED)
+        gSaveBlock3Ptr->challengeSettings.battleSpeed = sRequest.battleSpeed - 1;
     if (sRequest.applyLeagueCircuit)
         ApplyLeagueCircuitFixture();
     if (sRequest.applyTrainerRating)

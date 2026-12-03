@@ -23,6 +23,8 @@
 #define E2E_TEST_KEEP_MAP 0xFFFF
 #define E2E_TEST_KEEP_COORDINATE INT16_MIN
 #define E2E_TEST_KEEP_TEXT_SPEED 0xFF
+// battleSpeed on the wire: 0 is the new game's default (2x), 1-3 set 1x-3x.
+#define E2E_TEST_DEFAULT_BATTLE_SPEED 0
 
 #define E2E_TEST_FULL_POCKET_ITEMS     (1 << 0)
 #define E2E_TEST_FULL_POCKET_KEY_ITEMS (1 << 1)
@@ -107,6 +109,7 @@ enum E2ETestError
     E2E_TEST_ERROR_SAVE,
     E2E_TEST_ERROR_CIRCUIT,
     E2E_TEST_ERROR_APPEARANCE,
+    E2E_TEST_ERROR_BATTLE_SPEED,
 };
 
 enum E2ETestGamePhase
@@ -299,7 +302,7 @@ struct E2ETestRequest
     u8 applyLeagueCircuit;
     u8 appearanceId;
     u8 decoratedSecretBase;
-    u8 reserved;
+    u8 battleSpeed;
     u32 trainerRating;
     bool8 applyTrainerRating;
     u8 reserved2[3];

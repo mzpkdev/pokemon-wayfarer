@@ -1,5 +1,6 @@
 #include "global.h"
 #include "option_menu.h"
+#include "battle_speed.h"
 #include "bg.h"
 #include "gpu_regs.h"
 #include "international_string_util.h"
@@ -57,7 +58,7 @@ enum {
 
 enum {
     ITEM_BATTLE_FAST_INTRO,
-    ITEM_BATTLE_FAST_BATTLES,
+    ITEM_BATTLE_SPEED,
     ITEM_BATTLE_NEW_BACKGROUNDS,
     ITEM_BATTLE_NEW_BATTLEUI,
     ITEM_BATTLE_BALL_PROMPT,
@@ -227,6 +228,12 @@ static const u8 *const sChoices_TextSpeed[] = {
     COMPOUND_STRING("FASTER"),
 };
 
+static const u8 *const sChoices_BattleSpeed[] = {
+    [BATTLE_SPEED_1X] = COMPOUND_STRING("1×"),
+    [BATTLE_SPEED_2X] = COMPOUND_STRING("2×"),
+    [BATTLE_SPEED_3X] = COMPOUND_STRING("3×"),
+};
+
 static const u8 *const sChoices_MetricImperial[] = {
     COMPOUND_STRING("METRIC"),
     COMPOUND_STRING("IMPERIAL"),
@@ -322,9 +329,10 @@ static const u8 *const sDesc_FastIntro[] = {
     COMPOUND_STRING("Skip the sliding animation\nand enter battles faster."),
     COMPOUND_STRING("Battles load at the usual speed."),
 };
-static const u8 *const sDesc_FastBattles[] = {
-    COMPOUND_STRING("Skips all delays in battles, which\nmakes them faster."),
-    COMPOUND_STRING("Manual delay skipping. You can\npress A or B to skip delays."),
+static const u8 *const sDesc_BattleSpeed[] = {
+    [BATTLE_SPEED_1X] = COMPOUND_STRING("Battles run at normal speed."),
+    [BATTLE_SPEED_2X] = COMPOUND_STRING("Battles run faster. Music and\nsound keep their normal speed."),
+    [BATTLE_SPEED_3X] = COMPOUND_STRING("Battles run faster. Music and\nsound keep their normal speed."),
 };
 static const u8 *const sDesc_NewBackgrounds[] = {
     COMPOUND_STRING("Original battle terrain backgrounds."),
@@ -457,11 +465,11 @@ static const struct OptionMenuItem sTabItems_Battle[] = {
         .numChoices   = 2,
         .choiceNames  = sChoices_OnOff,
     },
-    [ITEM_BATTLE_FAST_BATTLES] = {
-        .name         = COMPOUND_STRING("FAST BATTLES"),
-        .descriptions = sDesc_FastBattles,
-        .numChoices   = 2,
-        .choiceNames  = sChoices_OnOff,
+    [ITEM_BATTLE_SPEED] = {
+        .name         = COMPOUND_STRING("BATTLE SPEED"),
+        .descriptions = sDesc_BattleSpeed,
+        .numChoices   = BATTLE_SPEED_COUNT,
+        .choiceNames  = sChoices_BattleSpeed,
     },
     [ITEM_BATTLE_NEW_BACKGROUNDS] = {
         .name         = COMPOUND_STRING("BATTLE TERRAIN"),
@@ -1086,7 +1094,7 @@ static void Task_Save(u8 taskId)
     cs->disableMatchCall   = *GetSelectionPtr(TAB_MAIN, ITEM_MAIN_MATCHCALL);
 
     cs->fastIntro          = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_INTRO);
-    cs->fastBattle         = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_BATTLES);
+    cs->battleSpeed        = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_SPEED);
     cs->newBackgrounds     = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_NEW_BACKGROUNDS);
     cs->newBattleUI        = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_NEW_BATTLEUI);
     cs->ballPrompt         = *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_BALL_PROMPT);
@@ -1194,7 +1202,7 @@ void CB2_InitOptionMenu(void)
         *GetSelectionPtr(TAB_MAIN, ITEM_MAIN_MATCHCALL)    = cs->disableMatchCall;
 
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_INTRO)      = cs->fastIntro;
-        *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_FAST_BATTLES)    = cs->fastBattle;
+        *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_SPEED)           = cs->battleSpeed;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_NEW_BACKGROUNDS) = cs->newBackgrounds;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_NEW_BATTLEUI)    = cs->newBattleUI;
         *GetSelectionPtr(TAB_BATTLE, ITEM_BATTLE_BALL_PROMPT)     = cs->ballPrompt;
@@ -1229,3 +1237,20 @@ void CB2_InitOptionMenu(void)
         break;
     }
 }
+
+#if TESTING
+u32 OptionMenu_GetBattleItemCount(void)
+{
+    return ITEM_BATTLE_COUNT;
+}
+
+const u8 *OptionMenu_GetBattleItemName(u32 index)
+{
+    return sTabItems_Battle[index].name;
+}
+
+u32 OptionMenu_GetBattleItemChoiceCount(u32 index)
+{
+    return sTabItems_Battle[index].numChoices;
+}
+#endif

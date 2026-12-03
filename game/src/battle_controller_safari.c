@@ -418,3 +418,18 @@ static void SafariHandleEndLinkBattle(enum BattlerId battler)
     if ((gBattleTypeFlags & BATTLE_TYPE_LINK) && !(gBattleTypeFlags & BATTLE_TYPE_IS_MASTER))
         gBattlerControllerFuncs[battler] = SafariSetBattleEndCallbacks;
 }
+
+// Safari counterpart of IsPlayerControllerChoosing.
+bool32 IsSafariControllerChoosing(enum BattlerId battler)
+{
+    void (*func)(enum BattlerId) = gBattlerControllerFuncs[battler];
+
+    return func == HandleChooseActionAfterDma3
+        || func == HandleInputChooseAction
+        || func == SafariOpenBagAndChooseItem
+        || func == SafariCompleteWhenChoseItem
+        || func == SafariOpenPokeblockCase
+        || func == CompleteWhenChosePokeblock
+        || func == OpenPartyMenuToChooseMon
+        || func == WaitForMonSelection;
+}

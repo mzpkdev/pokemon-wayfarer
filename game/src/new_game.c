@@ -1,5 +1,6 @@
 #include "global.h"
 #include "new_game.h"
+#include "battle_speed.h"
 #include "random.h"
 #include "config/randomizer.h"
 #include "pokemon.h"
@@ -137,7 +138,7 @@ void SetDefaultChallengeSettings(void)
     gSaveblock3.challengeSettings.fishing = 0;
     gSaveblock3.challengeSettings.evenFasterJoy = 1;
     gSaveblock3.challengeSettings.fastIntro = 1;
-    gSaveblock3.challengeSettings.fastBattle = 0;
+    gSaveblock3.challengeSettings.battleSpeed = BATTLE_SPEED_DEFAULT;
     gSaveblock3.challengeSettings.optionStyle = 0;
     gSaveblock3.challengeSettings.genOneRecharge = 0;
     gSaveblock3.challengeSettings.unitSystem = 0;

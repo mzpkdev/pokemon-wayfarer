@@ -50,3 +50,33 @@ describe("appearance arrangement fixtures", () => {
     expect(fixture.requests).toHaveLength(0)
   })
 })
+
+const battleSpeedOffset = 371
+
+describe("battle speed arrangement fixtures", () => {
+  it("sends the chosen speed and 0 (the new game's default) when omitted", async () => {
+    const fixture = captureArrange()
+    for (const speed of [1, 2, 3] as const) {
+      await fixture.arrange({
+        checkpoint: "new-bark-after-intro",
+        determinism: { battleSpeed: speed },
+      })
+      expect(fixture.requests.at(-1)![battleSpeedOffset]).toBe(speed)
+    }
+    await fixture.arrange({ checkpoint: "new-bark-after-intro" })
+    expect(fixture.requests.at(-1)![battleSpeedOffset]).toBe(0)
+  })
+
+  it("rejects speeds outside 1x-3x before submitting a mailbox request", async () => {
+    const fixture = captureArrange()
+    for (const speed of [0, 4, 1.5]) {
+      await expect(
+        fixture.arrange({
+          checkpoint: "new-bark-after-intro",
+          determinism: { battleSpeed: speed },
+        } as ArrangeGame),
+      ).rejects.toThrow("Battle speed must")
+    }
+    expect(fixture.requests).toHaveLength(0)
+  })
+})

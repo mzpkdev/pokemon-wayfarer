@@ -19,6 +19,7 @@
 #include "sound.h"
 #include "battle.h"
 #include "battle_controllers.h"
+#include "battle_main.h"
 #include "text.h"
 #include "intro.h"
 #include "main.h"
@@ -386,7 +387,12 @@ static void VBlankIntr(void)
     m4aSoundMain();
     TryReceiveLinkBattleData();
 
-    if (!gTestRunnerEnabled && (!gMain.inBattle || !(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_RECORDED))))
+    // In battle's main callbacks the RNG advances per tick instead, only while
+    // the player chooses (AdvanceBattleRngAfterTick), so battle speed never
+    // changes a roll.
+    if (!gTestRunnerEnabled
+     && (!gMain.inBattle || !(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_RECORDED)))
+     && !(gMain.inBattle && gMain.callback2 == BattleMainCB2))
         AdvanceRandom();
 
     UpdateWirelessStatusIndicatorSprite();

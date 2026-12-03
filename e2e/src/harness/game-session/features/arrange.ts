@@ -43,6 +43,8 @@ import {
   type ObservedPcSlotFixture,
 } from "./fixtures"
 
+export type BattleSpeed = 1 | 2 | 3
+
 export type PlayerPosition = {
   map?: GameMap
   x: number
@@ -63,6 +65,9 @@ export type ArrangeGame = {
   determinism?: {
     rngSeed?: number
     textSpeed?: TextSpeed
+    // The BATTLE SPEED option (battle ticks per frame). Unset keeps the
+    // new game's default, 2x.
+    battleSpeed?: BattleSpeed
   }
   party?: PartyMonFixture[]
   bag?: {
@@ -103,6 +108,9 @@ export const createArrangeApi = (runtime: SessionRuntime, mailbox: MailboxApi): 
     const appearanceStyle = options.player?.appearanceStyle
     if (appearanceStyle !== undefined && !Object.hasOwn(appearanceIds, appearanceStyle))
       throw new Error("Appearance style must be 1, 2, 3, or 4")
+    const battleSpeed = options.determinism?.battleSpeed
+    if (battleSpeed !== undefined && ![1, 2, 3].includes(battleSpeed))
+      throw new Error("Battle speed must be 1, 2, or 3")
     const appearanceId = appearanceStyle === undefined ? 0 : appearanceIds[appearanceStyle]
     const vars = entries(options.story?.vars).filter(([name]) => name !== "trainerRating")
     const trainerRating = options.story?.vars?.trainerRating
@@ -183,6 +191,7 @@ export const createArrangeApi = (runtime: SessionRuntime, mailbox: MailboxApi): 
           appearanceId,
           facing: directions[options.player?.facing ?? "up"],
           textSpeed: textSpeeds[options.determinism?.textSpeed ?? "instant"],
+          battleSpeed: battleSpeed ?? 0,
           party: party.map(toWirePartyMon),
           bagItems,
           pcSlots: observedPcSlots.map((requested) => ({
