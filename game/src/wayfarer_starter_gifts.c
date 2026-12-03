@@ -1,0 +1,292 @@
+#include "global.h"
+#include "wayfarer_starter_gifts.h"
+#if IS_WAYFARER
+#include "event_data.h"
+#include "notable_friendship.h"
+#include "pokemon.h"
+#include "randomizer.h"
+#include "string_util.h"
+#include "wayfarer_kanto_opening.h"
+#include "wayfarer_origin.h"
+#include "constants/characters.h"
+#include "constants/flags.h"
+#include "constants/notable_trainers.h"
+#include "constants/party_menu.h"
+#include "constants/species.h"
+#include "constants/vars.h"
+
+// Regional starter gifts (.product/specs/regional-starter-gifts.md). Each land's gifter offers one
+// pick of their trio, once per game, for a local deed. The only saved state is one taken bit per
+// gifter: an earned gift is offered at every talk until it is taken, and declining saves nothing.
+
+struct StarterGift
+{
+    u16 trio[STARTER_GIFT_SLOT_COUNT];
+    u16 takenFlag;
+    const u8 *offerLine;    // names the deed; the choice menu follows it
+    const u8 *farewellLine; // after the Pokémon is received
+};
+
+static const u8 sOfferLine_Oak[] = _(
+    "OAK: So, you beat my grandson!\p"
+    "He won't admit it, but a loss like\n"
+    "that will make him stronger.\p"
+    "I'd like you to have one of these\n"
+    "KANTO POKéMON. Which will it be?$");
+static const u8 sFarewellLine_Oak[] = _(
+    "OAK: Raise it well, {PLAYER}!\n"
+    "I'm curious to see how it grows.$");
+
+static const u8 sOfferLine_Elm[] = _(
+    "ELM: It really hatched from an EGG!\n"
+    "Thank you for showing me!\p"
+    "As thanks, take one of these JOHTO\n"
+    "POKéMON. Which one would you like?$");
+static const u8 sFarewellLine_Elm[] = _(
+    "ELM: Take good care of it!\n"
+    "Maybe it'll hatch EGGS of its own!$");
+
+static const u8 sOfferLine_Birch[] = _(
+    "PROF. BIRCH: You beat NORMAN at the\n"
+    "PETALBURG GYM! He's an old friend.\p"
+    "I'd like you to have one of these\n"
+    "HOENN POKéMON. Which one?$");
+static const u8 sFarewellLine_Birch[] = _(
+    "PROF. BIRCH: Take good care of it,\n"
+    "{PLAYER}!$");
+
+static const u8 sOfferLine_Cozmo[] = _(
+    "PROF. COZMO: I correspond with a\n"
+    "researcher in a far-off region,\l"
+    "UNOVA.\p"
+    "These POKéMON came to me from\n"
+    "there as specimens, but they need\l"
+    "a TRAINER more than a study.\p"
+    "You brought my METEORITE back.\n"
+    "Please, take one. Which one?$");
+static const u8 sFarewellLine_Cozmo[] = _(
+    "PROF. COZMO: It came a long way.\n"
+    "Please look after it.$");
+
+static const u8 sOfferLine_Baoba[] = _(
+    "BAOBA: The SAFARI ZONE is thriving,\n"
+    "all thanks to you!\p"
+    "These came to me from KALOS.\n"
+    "Pick one as my thanks!$");
+static const u8 sFarewellLine_Baoba[] = _(
+    "BAOBA: Show it the world, {PLAYER}!$");
+
+static const u8 sOfferLine_SamsonOak[] = _(
+    "SAMSON OAK: You surveyed all of\n"
+    "MELEMELE ISLE! Woo!\p"
+    "As thanks, choose one of these\n"
+    "ALOLA POKéMON. Which one?$");
+static const u8 sFarewellLine_SamsonOak[] = _(
+    "SAMSON OAK: Raise it with lots of\n"
+    "sunshine! Woo!$");
+
+static const u8 sOfferLine_Celio[] = _(
+    "CELIO: The Network Machine works\n"
+    "perfectly. I owe you a lot.\p"
+    "A friend in GALAR sent me these\n"
+    "POKéMON. Please, choose one.$");
+static const u8 sFarewellLine_Celio[] = _(
+    "CELIO: I hope you two get along!$");
+
+static const struct StarterGift sStarterGifts[STARTER_GIFT_COUNT] =
+{
+    [STARTER_GIFT_OAK] =
+    {
+        .trio = {SPECIES_BULBASAUR, SPECIES_CHARMANDER, SPECIES_SQUIRTLE},
+        .takenFlag = FLAG_WAYFARER_STARTER_GIFT_OAK_TAKEN,
+        .offerLine = sOfferLine_Oak,
+        .farewellLine = sFarewellLine_Oak,
+    },
+    [STARTER_GIFT_ELM] =
+    {
+        .trio = {SPECIES_CHIKORITA, SPECIES_CYNDAQUIL, SPECIES_TOTODILE},
+        .takenFlag = FLAG_WAYFARER_STARTER_GIFT_ELM_TAKEN,
+        .offerLine = sOfferLine_Elm,
+        .farewellLine = sFarewellLine_Elm,
+    },
+    [STARTER_GIFT_BIRCH] =
+    {
+        .trio = {SPECIES_TREECKO, SPECIES_TORCHIC, SPECIES_MUDKIP},
+        .takenFlag = FLAG_WAYFARER_STARTER_GIFT_BIRCH_TAKEN,
+        .offerLine = sOfferLine_Birch,
+        .farewellLine = sFarewellLine_Birch,
+    },
+    [STARTER_GIFT_COZMO] =
+    {
+        .trio = {SPECIES_SNIVY, SPECIES_TEPIG, SPECIES_OSHAWOTT},
+        .takenFlag = FLAG_WAYFARER_STARTER_GIFT_COZMO_TAKEN,
+        .offerLine = sOfferLine_Cozmo,
+        .farewellLine = sFarewellLine_Cozmo,
+    },
+    [STARTER_GIFT_BAOBA] =
+    {
+        .trio = {SPECIES_CHESPIN, SPECIES_FENNEKIN, SPECIES_FROAKIE},
+        .takenFlag = FLAG_WAYFARER_STARTER_GIFT_BAOBA_TAKEN,
+        .offerLine = sOfferLine_Baoba,
+        .farewellLine = sFarewellLine_Baoba,
+    },
+    [STARTER_GIFT_SAMSON_OAK] =
+    {
+        .trio = {SPECIES_ROWLET, SPECIES_LITTEN, SPECIES_POPPLIO},
+        .takenFlag = FLAG_WAYFARER_STARTER_GIFT_SAMSON_OAK_TAKEN,
+        .offerLine = sOfferLine_SamsonOak,
+        .farewellLine = sFarewellLine_SamsonOak,
+    },
+    [STARTER_GIFT_CELIO] =
+    {
+        .trio = {SPECIES_GROOKEY, SPECIES_SCORBUNNY, SPECIES_SOBBLE},
+        .takenFlag = FLAG_WAYFARER_SEVII_STARTER_GIFT_TAKEN,
+        .offerLine = sOfferLine_Celio,
+        .farewellLine = sFarewellLine_Celio,
+    },
+};
+
+// The professor who gave the origin's opening starter does not give a second one from that trio.
+static bool8 IsNotOfferedToOrigin(u8 gifter)
+{
+    switch (gifter)
+    {
+    case STARTER_GIFT_OAK:
+        return WayfarerKanto_IsPalletOrigin();
+    case STARTER_GIFT_ELM:
+        return WayfarerIsJohtoOrigin();
+    case STARTER_GIFT_BIRCH:
+        return WayfarerIsHoennOrigin();
+    default:
+        return FALSE;
+    }
+}
+
+static bool8 IsEarned(u8 gifter)
+{
+    switch (gifter)
+    {
+    case STARTER_GIFT_OAK:
+        // Any won battle against Blue, under any of his trainer aliases; a loss never counts.
+        return NotableFriendship_HasFirstWin(NOTABLE_TRAINER_BLUE);
+    case STARTER_GIFT_ELM:
+        // Elm's deed is shown at the talk (IsPartyMonHatched) and never saved.
+        return FALSE;
+    case STARTER_GIFT_BIRCH:
+        // Norman is beaten, and Birch's own opening for this player is over (lab state 5: the
+        // Pokédex handover for a Hoenn-origin player, the lab thanks for a visitor).
+        return FlagGet(HOENN_FLAG_ID(WAYFARER_HOENN_PETALBURG_GYM_DEFEATED_FLAG))
+            && VarGet(WAYFARER_HOENN_BIRCH_LAB_STATE_VAR) >= 5;
+    case STARTER_GIFT_COZMO:
+        return FlagGet(HOENN_FLAG_ID(WAYFARER_HOENN_TM_RETURN_RECEIVED_FLAG));
+    case STARTER_GIFT_BAOBA:
+        return VarGet(VAR_BAOBA_QUEST_STATE) >= 5;
+    case STARTER_GIFT_SAMSON_OAK:
+        return FlagGet(FLAG_CAUGHT_ALL_MELEMELE);
+    case STARTER_GIFT_CELIO:
+        return FlagGet(FLAG_WAYFARER_SEVII_CELIO_REPAIR_COMPLETE);
+    default:
+        return FALSE;
+    }
+}
+
+bool8 StarterGift_IsTaken(u8 gifter)
+{
+    return gifter < STARTER_GIFT_COUNT && FlagGet(sStarterGifts[gifter].takenFlag);
+}
+
+u16 StarterGift_GetStatusOf(u8 gifter)
+{
+    if (gifter >= STARTER_GIFT_COUNT || IsNotOfferedToOrigin(gifter) || StarterGift_IsTaken(gifter))
+        return STARTER_GIFT_STATUS_NONE;
+    return IsEarned(gifter) ? STARTER_GIFT_STATUS_OFFERED : STARTER_GIFT_STATUS_UNEARNED;
+}
+
+u16 StarterGift_GetSpeciesOf(u8 gifter, u8 slot)
+{
+    u16 species;
+
+    if (gifter >= STARTER_GIFT_COUNT || slot >= STARTER_GIFT_SLOT_COUNT)
+        return SPECIES_NONE;
+    species = sStarterGifts[gifter].trio[slot];
+#if RANDOMIZER_AVAILABLE
+    // Seeded by the save's randomizer seed and the species, as the opening starters are, so the
+    // menu, the picture and the gift agree, and a repeat talk shows the same Pokémon.
+    if (RandomizerFeatureEnabled(RANDOMIZE_STARTER_AND_GIFT_MON))
+        species = RandomizeMon(RANDOMIZER_REASON_STARTER_AND_GIFT_MON,
+                               GetRandomizerOption(RANDOMIZER_OPTION_SPECIES_MODE),
+                               GetRandomizerSeed() ^ species, species);
+#endif
+    return species;
+}
+
+u32 StarterGift_GiveOf(u8 gifter, u8 slot)
+{
+    struct Pokemon mon;
+    u16 species = StarterGift_GetSpeciesOf(gifter, slot);
+    u32 result;
+
+    // Elm's gift is open while unearned: his deed is shown in the same talk, just before the offer.
+    if (species == SPECIES_NONE || StarterGift_GetStatusOf(gifter) == STARTER_GIFT_STATUS_NONE)
+        return MON_CANT_GIVE;
+    // The species is resolved above, so it is given as is: ScriptGiveMon would reroll it under the
+    // fixed-encounter option, and the one-type challenge belongs to the opening starter.
+    CreateRandomMon(&mon, species, STARTER_GIFT_LEVEL);
+    result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
+    if (result == MON_CANT_GIVE)
+        return result;
+    FlagSet(sStarterGifts[gifter].takenFlag);
+    StringCopy(gStringVar1, GetSpeciesName(species));
+    return result;
+}
+
+u16 StarterGift_GetStatus(void)
+{
+    return StarterGift_GetStatusOf(gSpecialVar_0x8004);
+}
+
+u16 StarterGift_GetSpecies(void)
+{
+    return StarterGift_GetSpeciesOf(gSpecialVar_0x8004, gSpecialVar_0x8005);
+}
+
+// The trio's names, as the choice menu shows them, in STR_VAR_1 to STR_VAR_3.
+void StarterGift_BufferTrio(void)
+{
+    StringCopy(gStringVar1, GetSpeciesName(StarterGift_GetSpeciesOf(gSpecialVar_0x8004, 0)));
+    StringCopy(gStringVar2, GetSpeciesName(StarterGift_GetSpeciesOf(gSpecialVar_0x8004, 1)));
+    StringCopy(gStringVar3, GetSpeciesName(StarterGift_GetSpeciesOf(gSpecialVar_0x8004, 2)));
+}
+
+// The gifter's STARTER_GIFT_LINE_* line, expanded into gStringVar4.
+void StarterGift_BufferLine(void)
+{
+    const u8 *line = NULL;
+
+    if (gSpecialVar_0x8004 < STARTER_GIFT_COUNT)
+        line = gSpecialVar_0x8005 == STARTER_GIFT_LINE_OFFER ? sStarterGifts[gSpecialVar_0x8004].offerLine
+                                                              : sStarterGifts[gSpecialVar_0x8004].farewellLine;
+    if (line == NULL)
+        gStringVar4[0] = EOS;
+    else
+        StringExpandPlaceholders(gStringVar4, line);
+}
+
+u16 StarterGift_Give(void)
+{
+    return StarterGift_GiveOf(gSpecialVar_0x8004, gSpecialVar_0x8005);
+}
+
+// AddHatchedMonToParty writes met level 0 for every hatch; the summary screen reads it as "hatched".
+u16 IsPartyMonHatched(void)
+{
+    struct Pokemon *mon;
+
+    if (gSpecialVar_0x8004 >= PARTY_SIZE)
+        return FALSE;
+    mon = &gPlayerParty[gSpecialVar_0x8004];
+    return GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE
+        && !GetMonData(mon, MON_DATA_IS_EGG)
+        && GetMonData(mon, MON_DATA_MET_LEVEL) == 0;
+}
+#endif

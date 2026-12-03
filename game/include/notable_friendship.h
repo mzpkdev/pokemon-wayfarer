@@ -51,6 +51,8 @@ bool8 NotableFriendship_CompleteStoryBeat(u8 characterId, u8 beatId);
 bool8 NotableFriendship_IsStoryBeatDone(u8 beatId);
 // The first win over a character counts +10 once; later wins add nothing. Returns TRUE when it counted.
 bool8 NotableFriendship_CountFirstWin(u8 characterId);
+// Whether a battle against the character has ever been won (the first-win bit). Regional starter gifts read it.
+bool8 NotableFriendship_HasFirstWin(u8 characterId);
 // Credits a won trainer battle's opponent by battle trainer id (any alias of the character); ids that
 // belong to no notable are ignored. Tag matches call it once per opponent.
 void NotableFriendship_CountTrainerWin(u16 trainerId);

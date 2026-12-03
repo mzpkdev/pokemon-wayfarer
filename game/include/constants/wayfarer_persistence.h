@@ -96,6 +96,17 @@
 // that no authored Emerald content claims the original flag.
 #define WAYFARER_HOENN_STARTER_RECEIVED_SOURCE_FLAG 0x4FF
 
+// Emerald leaves source flags 0x23 and 0x24 unused. Wayfarer reserves their mapped
+// Hoenn bank bits for Birch's and Cozmo's regional starter gifts (taken), which only
+// src/wayfarer_starter_gifts.c reads and writes. The source-constant audit tests that
+// no authored Emerald content claims the original flags.
+#define WAYFARER_HOENN_BIRCH_STARTER_GIFT_SOURCE_FLAG 0x23
+#define WAYFARER_HOENN_COZMO_STARTER_GIFT_SOURCE_FLAG 0x24
+// The Hoenn deeds that earn those gifts, as Hoenn scripts write them.
+#define WAYFARER_HOENN_PETALBURG_GYM_DEFEATED_FLAG 0x4F4         // FLAG_DEFEATED_PETALBURG_GYM
+#define WAYFARER_HOENN_TM_RETURN_RECEIVED_FLAG     0xE5          // FLAG_RECEIVED_TM_RETURN
+#define WAYFARER_HOENN_BIRCH_LAB_STATE_VAR         HOENN_VAR_ID(0x4084) // VAR_BIRCH_LAB_STATE
+
 #define WAYFARER_HOENN_TRAINERS_COUNT      855
 #define WAYFARER_HOENN_TRAINER_FLAG_BYTES ((WAYFARER_HOENN_TRAINERS_COUNT + 7) / 8)
 
