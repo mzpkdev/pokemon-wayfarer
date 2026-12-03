@@ -4,6 +4,7 @@
   import Milestones from "../parts/Milestones.svelte"
   import TrainerHeading from "../parts/TrainerHeading.svelte"
   import TrainerList from "../parts/TrainerList.svelte"
+  import LabDoors from "../parts/LabDoors.svelte"
   import TeamLevelChart from "../TeamLevelChart.svelte"
 
   /**
@@ -14,8 +15,16 @@
 </script>
 
 <div class="workspace">
-  <TrainerList {lab} />
-  <aside class="trainer-panel" aria-label="Selected trainer">
+  <div class="workspace-side">
+    <TrainerList {lab} />
+    <LabDoors
+      docs={[
+        { path: "specs/notable-trainers.md", title: "Notable trainers" },
+        { path: "specs/player-trainer-rating.md", title: "Player Trainer Rating" },
+      ]}
+    />
+  </div>
+  <aside class="trainer-panel window" aria-label="Selected trainer">
     <TrainerHeading {lab} />
     <CheckpointTable {lab} />
     <Milestones {lab} />

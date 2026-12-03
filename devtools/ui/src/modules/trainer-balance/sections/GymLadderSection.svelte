@@ -2,12 +2,13 @@
   import { NEAR_BAND } from "../engine.js"
   import { signed } from "../format.js"
   import type { BalanceLab } from "../lab.svelte.js"
+  import LabDoors from "../parts/LabDoors.svelte"
 
   /** Gym ladder: the Gym Leader entries by TR, each below, near or above the player TR. */
   let { lab }: { lab: BalanceLab } = $props()
 </script>
 
-<section class="league" aria-label="Gym ladder">
+<section class="league window" aria-label="Gym ladder">
   <div class="panel-title">
     <h2>
       Gym ladder <span
@@ -36,3 +37,9 @@
     {/each}
   </ol>
 </section>
+<LabDoors
+  docs={[
+    { path: "specs/player-trainer-rating.md", title: "Player Trainer Rating" },
+    { path: "specs/notable-trainers.md", title: "Notable trainers" },
+  ]}
+/>

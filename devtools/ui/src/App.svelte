@@ -22,7 +22,7 @@
     field: false,
     workbench: false,
     library: false,
-    lab: true,
+    lab: false,
   }
 
   let activeRoom = $state<RoomId>("field")

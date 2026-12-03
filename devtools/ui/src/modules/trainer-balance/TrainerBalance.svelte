@@ -3,14 +3,14 @@
 
   import { onMount } from "svelte"
 
+  import RoomBand from "../../shell/RoomBand.svelte"
   import { BalanceLab } from "./lab.svelte.js"
-  import LabHeader from "./parts/LabHeader.svelte"
-  import LabNav from "./parts/LabNav.svelte"
+  import LabActions from "./parts/LabActions.svelte"
   import ModelNote from "./parts/ModelNote.svelte"
   import ScalerSettings from "./parts/ScalerSettings.svelte"
   import SummaryStrip from "./parts/SummaryStrip.svelte"
   import WorldPanel from "./parts/WorldPanel.svelte"
-  import { labHash, parseLabHash } from "./routes.js"
+  import { LAB_SECTIONS, labHash, parseLabHash } from "./routes.js"
   import CheckpointsSection from "./sections/CheckpointsSection.svelte"
   import GymLadderSection from "./sections/GymLadderSection.svelte"
   import LeagueSection from "./sections/LeagueSection.svelte"
@@ -45,6 +45,14 @@
     return () => window.removeEventListener("hashchange", followHash)
   })
 
+  let tabs = $derived(
+    LAB_SECTIONS.map((entry) => ({
+      label: entry.label,
+      href: labHash(entry.id, lab.selectedId),
+      current: entry.id === section,
+    })),
+  )
+
   // Selecting a trainer (or importing an experiment) moves the hash along.
   $effect(() => {
     const hash = labHash(section, lab.selectedId)
@@ -52,16 +60,22 @@
   })
 </script>
 
+<RoomBand room="lab" {tabs}>
+  {#snippet actions()}<LabActions {lab} />{/snippet}
+</RoomBand>
+
 <section class="balance-lab" aria-label="Trainer balance explorer">
-  <LabHeader {lab} />
+  <p class="lab-intro">
+    <span class="lab-tag">Experimental · v0</span>Author each notable trainer’s growth (start TR,
+    archetype, peak TR), six-slot roster and move pool, and see their TR, team, the Gym ladder and
+    simulated league invitations with lineups ranked by league score at any world progress.
+  </p>
   <WorldPanel {lab} />
-  <ModelNote />
 
   {#if lab.error}<div role="alert" class="message error">{lab.error}</div>{/if}
   {#if lab.notice}<div role="status" class="message">{lab.notice}</div>{/if}
 
   <SummaryStrip {lab} />
-  <LabNav {section} trainerId={lab.selectedId} />
 
   {#if section === "checkpoints"}
     <CheckpointsSection {lab} />
@@ -73,5 +87,6 @@
     <TrainersSection {lab} />
   {/if}
 
+  <ModelNote />
   <ScalerSettings {lab} />
 </section>

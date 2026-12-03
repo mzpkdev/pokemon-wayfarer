@@ -6,7 +6,7 @@
 </script>
 
 <section class="summary-strip" aria-label="Roster and cap summary">
-  <div>
+  <div class="window">
     <span class="eyebrow">Incomplete rosters</span>
     <strong class="gap-value {lab.gaps.length ? 'risk' : 'even'}" data-testid="roster-gap-count"
       >{lab.gaps.length}</strong
@@ -17,12 +17,12 @@
         : `Every roster lists ${ROSTER_SIZE} Pokémon`}</span
     >
   </div>
-  <div>
+  <div class="window">
     <span class="eyebrow">Above the level cap</span>
     <strong data-testid="above-cap">{lab.aboveCap}</strong>
     <span class="hint">Trainers whose team level exceeds Lv. {lab.cap}</span>
   </div>
-  <div>
+  <div class="window">
     <span class="eyebrow">Indigo finalist</span>
     <strong data-testid="league-finalist"
       >{lab.indigo.lineup.at(-1)?.trainer.name ?? "—"}

@@ -8,14 +8,23 @@
   import TrainerList from "../parts/TrainerList.svelte"
   import TrainerReference from "../parts/TrainerReference.svelte"
   import TrainerSettings from "../parts/TrainerSettings.svelte"
+  import LabDoors from "../parts/LabDoors.svelte"
 
   /** Trainers: the trainer list and the selected trainer's settings, team, roster and pool. */
   let { lab }: { lab: BalanceLab } = $props()
 </script>
 
 <div class="workspace">
-  <TrainerList {lab} />
-  <aside class="trainer-panel" aria-label="Selected trainer">
+  <div class="workspace-side">
+    <TrainerList {lab} />
+    <LabDoors
+      docs={[
+        { path: "specs/notable-trainers.md", title: "Notable trainers" },
+        { path: "specs/trainer-ai.md", title: "Trainer AI" },
+      ]}
+    />
+  </div>
+  <aside class="trainer-panel window" aria-label="Selected trainer">
     <TrainerHeading {lab} />
     {#if lab.selected.trainer.doubleBattle}<p class="hint" data-testid="double-battle-note">
         A double battle: both leaders send Pokémon from the shared roster in order. Leagues are

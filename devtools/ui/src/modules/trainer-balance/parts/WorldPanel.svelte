@@ -8,7 +8,7 @@
   const ticks = [0, 4, 8, 12, 16, 20, 24]
 </script>
 
-<div class="world-panel">
+<section class="world-panel window" aria-label="World progress">
   <div class="badge-count">
     <span class="eyebrow">Player badges</span>
     <div><strong data-testid="badge-count">{lab.badges ?? "–"}</strong><span>/ 24</span></div>
@@ -91,4 +91,4 @@
       >
     </div>
   </div>
-</div>
+</section>

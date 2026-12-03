@@ -62,7 +62,7 @@
   ]
 </script>
 
-<details class="global-settings">
+<details class="global-settings window">
   <summary>Scalers & experiment settings</summary>
   <p>
     Each scaler maps TR to a value through anchors: an interpolated scaler is linear between them,

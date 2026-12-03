@@ -16,12 +16,13 @@
   import type { BalanceLab } from "../lab.svelte.js"
   import InvitationEvent from "../parts/InvitationEvent.svelte"
   import InvitationTable from "../parts/InvitationTable.svelte"
+  import LabDoors from "../parts/LabDoors.svelte"
 
   /** League: the invitation simulator, its rules, the invitations and the selected event. */
   let { lab }: { lab: BalanceLab } = $props()
 </script>
 
-<section class="league" aria-label="Invitation simulator">
+<section class="league window" aria-label="Invitation simulator">
   <div class="panel-title">
     <h2>
       Invitation simulator <span
@@ -125,3 +126,12 @@
     <InvitationEvent event={lab.event} />
   {/if}
 </section>
+<LabDoors
+  docs={[
+    { path: "specs/leagues.md", title: "Leagues" },
+    {
+      path: "specs/wayfarer-interregional-league-circuit.md",
+      title: "Interregional League circuit",
+    },
+  ]}
+/>

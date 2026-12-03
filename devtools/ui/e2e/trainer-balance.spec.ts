@@ -36,7 +36,7 @@ test("grows each trainer with world progress and round-trips an exported experim
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.goto("/#trainer-balance")
-  await expect(page.getByRole("heading", { name: "Trainer balance", exact: true })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Lab", exact: true, level: 1 })).toBeVisible()
   await expect(page.getByTestId("level-cap")).toHaveText("Lv. 15")
   await expect(page.getByTestId("world-progress")).toHaveText("0")
   const order = page.getByTestId("battle-order").locator(":scope > li")

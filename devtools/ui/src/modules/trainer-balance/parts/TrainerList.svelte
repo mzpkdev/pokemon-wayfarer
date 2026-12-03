@@ -6,7 +6,7 @@
   let { lab }: { lab: BalanceLab } = $props()
 </script>
 
-<section class="pool-panel" aria-label="Trainer pool">
+<section class="pool-panel window" aria-label="Trainer pool">
   <div class="panel-title">
     <h2>Notable trainers <span>{catalog.length}</span></h2>
     <span class="hint"
@@ -30,7 +30,7 @@
         >{/each}</select
     >
   </div>
-  <div class="pool-scroll cartographer-scrollbar">
+  <div class="pool-scroll">
     <table class="pool-table">
       <thead
         ><tr
