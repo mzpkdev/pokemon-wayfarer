@@ -79,6 +79,7 @@ const u16 gE2EInGameClockOffset = offsetof(struct SaveBlock3, fakeRTC);
 const u16 gE2ENotableFriendshipScoreOffset = offsetof(struct SaveBlock3, notableFriendship.score);
 const u16 gE2ENotableNumberShownOffset = offsetof(struct SaveBlock3, notableFriendship.numberShown);
 const u16 gE2ENotableIntroducedOffset = offsetof(struct SaveBlock3, notableFriendship.introduced);
+const u16 gE2ENotableFirstWinOffset = offsetof(struct SaveBlock3, notableFriendship.firstWin);
 #endif
 
 STATIC_ASSERT(sizeof(struct E2ETestRequest) == 380, E2ETestRequestSize);
@@ -336,7 +337,13 @@ static void CreateFixtureMon(struct Pokemon *mon, const struct E2ETestMonFixture
     CreateMonWithIVs(mon, fixture->species, fixture->level, personality, OTID_STRUCT_PRESET(0), 0);
     for (move = 0; move < MAX_MON_MOVES; move++)
         SetMonMoveSlot(mon, fixture->moves[move], move);
-    if (fixture->isEgg)
+    if (fixture->isEgg == E2E_TEST_FIXTURE_HATCHED)
+    {
+        u8 metLevel = 0;
+
+        SetMonData(mon, MON_DATA_MET_LEVEL, &metLevel);
+    }
+    else if (fixture->isEgg)
     {
         bool8 isEgg = TRUE;
 
@@ -673,7 +680,7 @@ static enum E2ETestError ValidateMonFixture(const struct E2ETestMonFixture *mon,
         return E2E_TEST_ERROR_SPECIES;
     if (mon->level == 0 || mon->level > MAX_LEVEL)
         return E2E_TEST_ERROR_LEVEL;
-    if (mon->isEgg > TRUE)
+    if (mon->isEgg > E2E_TEST_FIXTURE_HATCHED)
         return E2E_TEST_ERROR_PARTY;
     for (move = 0; move < MAX_MON_MOVES; move++)
     {

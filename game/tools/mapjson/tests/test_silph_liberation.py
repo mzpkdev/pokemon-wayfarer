@@ -246,24 +246,18 @@ class SilphLiberationMapTest(unittest.TestCase):
         self.assertFalse(any(line.startswith("\twarp_def 22, 3,") for line in generated_warps))
         self.assertFalse(any(line.startswith("\twarp_def 31, 2,") for line in generated_warps))
 
-    def test_steven_keeps_the_existing_lobby_gift_independent_of_silph(self):
+    def test_steven_no_longer_gives_a_hoenn_starter_in_the_lobby(self):
+        # Regional starter gifts (.product/specs/regional-starter-gifts.md): Hoenn's starters are
+        # BIRCH's gift for beating NORMAN, so STEVEN and his stone choice are gone from the lobby.
         lobby = json.loads(
             (GAME_ROOT / "data/maps/SaffronCity_SilphCo_hns/map.json").read_text()
         )
-        steven = next(event for event in lobby["object_events"]
-                      if event.get("local_id") == "LOCALID_SILPHCO_STEVEN")
-        self.assertEqual(steven["script"], "SaffronCity_SilphCo_EventScript_Steven")
-        self.assertEqual(steven["flag"], "FLAG_GOT_HOENN_STARTER")
-
+        self.assertFalse(any(event.get("local_id") == "LOCALID_SILPHCO_STEVEN"
+                             for event in lobby["object_events"]))
         scripts = (GAME_ROOT / "data/maps/SaffronCity_SilphCo_hns/scripts.inc").read_text()
-        gift = scripts.split("SaffronCity_SilphCo_EventScript_Steven::", 1)[1].split(
-            "SaffronCity_SilphCo_EventScript_Receptionist::", 1)[0]
-        self.assertNotIn("#if IS_WAYFARER", gift)
-        self.assertNotIn("FLAG_SILPH_LIBERATED_HNS", gift)
-        self.assertIn("MULTI_HOENN_STARTERS", gift)
-        for species in ("TREECKO", "TORCHIC", "MUDKIP"):
-            self.assertIn(f"givemon SPECIES_{species}, 5", gift)
-        self.assertIn("setflag FLAG_GOT_HOENN_STARTER", gift)
+        self.assertNotIn("SaffronCity_SilphCo_EventScript_Steven", scripts)
+        self.assertNotIn("MULTI_HOENN_STARTERS", scripts)
+        self.assertNotIn("FLAG_GOT_HOENN_STARTER", scripts)
 
 
 if __name__ == "__main__":

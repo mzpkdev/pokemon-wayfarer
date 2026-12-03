@@ -20874,6 +20874,12 @@
           "sha256": "7efeb0afc60eb9f595f59d2a41eb061004bf58bb636c55e4677f6eb5f57f60bd"
         },
         {
+          "label": "StarterGift_EventScript_TryOffer",
+          "kind": "script_symbol",
+          "path": "data/scripts/starter_gifts.inc",
+          "sha256": "5271548837cf26de839156d99915e6e17b99b51d9f15eb0965daf2f5d5dafdbb"
+        },
+        {
           "label": "FiveIsland_RocketWarehouse_Text_ManyMonsLockedInPen",
           "kind": "script_symbol",
           "path": "data/maps/FiveIsland_RocketWarehouse_Frlg/scripts.inc",

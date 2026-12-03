@@ -29,6 +29,11 @@ Alola_Melemele_SamsonOakVillaIntro_Trigger::
 Alola_Melemele_SamsonOakVilla_Dialogue::
 	lock
 	faceplayer
+#if IS_WAYFARER
+	@ Regional starter gifts: until it is taken, the Melemele survey's Alola starter is offered first.
+	setvar VAR_0x8004, STARTER_GIFT_SAMSON_OAK
+	call StarterGift_EventScript_TryOffer
+#endif
 	goto_if_set FLAG_BATTLED_TAPU_KOKO, Alola_Melemele_SamsonOakVilla_Dialogue_4
 Alola_Melemele_SamsonOakVilla_Dialogue_2:
 	goto_if_set FLAG_CAUGHT_ALL_AKALA, Alola_Melemele_SamsonOakVilla_Dialogue_16
@@ -301,6 +306,10 @@ Alola_Melemele_SamsonOakVilla_Dialogue_83:
 	playfanfare MUS_HG_OBTAIN_EGG
 	msgbox Alola_Melemele_SamsonOakVilla_Dialogue_Text_18
 	waitfanfare
+#if IS_WAYFARER
+	setvar VAR_0x8004, STARTER_GIFT_SAMSON_OAK
+	call StarterGift_EventScript_TryOffer
+#endif
 	msgbox Alola_Melemele_SamsonOakVilla_Dialogue_Text_21, MSGBOX_AUTOCLOSE
 	release
 	end
@@ -343,6 +352,10 @@ Alola_Melemele_SamsonOakVilla_Dialogue_97:
 	playfanfare MUS_HG_OBTAIN_EGG
 	msgbox Alola_Melemele_SamsonOakVilla_Dialogue_Text_18
 	waitfanfare
+#if IS_WAYFARER
+	setvar VAR_0x8004, STARTER_GIFT_SAMSON_OAK
+	call StarterGift_EventScript_TryOffer
+#endif
 	goto_if_set FLAG_CAUGHT_ALL_AKALA, Alola_Melemele_SamsonOakVilla_Dialogue_121
 Alola_Melemele_SamsonOakVilla_Dialogue_119:
 	msgbox Alola_Melemele_SamsonOakVilla_Dialogue_Text_21, MSGBOX_AUTOCLOSE

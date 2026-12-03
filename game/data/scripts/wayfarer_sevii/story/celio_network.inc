@@ -1,8 +1,11 @@
 @ Wayfarer Sevii story: Celio's gems, the rival scenes, and Moltres.
 @
 @ These scripts intentionally never touch ferry, PC, Pokédex, Champion, or
-@ mainland campaign state.  Trainer defeat persistence is owned by the shared
-@ generated Trainer router; story scripts only reference its generated IDs.
+@ mainland campaign state, with one exception: Celio's regional starter gift
+@ (StarterGift_EventScript_TryOffer) may send the Pokémon to the PC and
+@ registers it in the Pokédex like any received Pokémon.
+@ Trainer defeat persistence is owned by the shared generated Trainer router;
+@ story scripts only reference its generated IDs.
 
 @ -----------------------------------------------------------------------------
 @ Celio's independent two-gem investigation
@@ -24,6 +27,8 @@ WayfarerSevii_Celio_CheckRepair:
 	goto_if_unset FLAG_WAYFARER_SEVII_SAPPHIRE_DELIVERED, WayfarerSevii_Celio_WaitingForBoth
 	setflag FLAG_WAYFARER_SEVII_CELIO_REPAIR_COMPLETE
 	msgbox WayfarerSevii_Text_CelioRepairFinished
+	setvar VAR_0x8004, STARTER_GIFT_CELIO
+	call StarterGift_EventScript_TryOffer
 	release
 	end
 
@@ -65,6 +70,8 @@ WayfarerSevii_Celio_AfterDelivery:
 	goto_if_unset FLAG_WAYFARER_SEVII_SAPPHIRE_DELIVERED, WayfarerSevii_Celio_StillNeedsSapphire
 	setflag FLAG_WAYFARER_SEVII_CELIO_REPAIR_COMPLETE
 	msgbox WayfarerSevii_Text_CelioRepairFinished
+	setvar VAR_0x8004, STARTER_GIFT_CELIO
+	call StarterGift_EventScript_TryOffer
 	release
 	end
 
@@ -86,6 +93,9 @@ WayfarerSevii_Celio_WaitingForBoth:
 	end
 
 WayfarerSevii_Celio_RepairComplete:
+	@ Until it is taken, the repair's Galar starter is offered first.
+	setvar VAR_0x8004, STARTER_GIFT_CELIO
+	call StarterGift_EventScript_TryOffer
 	msgbox WayfarerSevii_Text_CelioRepairComplete
 	release
 	end

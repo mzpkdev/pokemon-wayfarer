@@ -153,6 +153,11 @@ SafariZoneGate_SafariZoneEntrance_EventScript_BaobaCave::
 	closemessage
 	hidemoneybox
 	setvar VAR_BAOBA_QUEST_STATE, 5
+#if IS_WAYFARER
+	@ Regional starter gifts: the finished challenge earns BAOBA's Kalos starter, offered in the same talk.
+	setvar VAR_0x8004, STARTER_GIFT_BAOBA
+	call StarterGift_EventScript_TryOffer
+#endif
 	release
 	end
 
@@ -168,6 +173,11 @@ SafariZoneGate_SafariZoneEntrance_EventScript_BaobaDeclined:
 	end
 
 SafariZoneGate_SafariZoneEntrance_EventScript_BaobaDone::
+#if IS_WAYFARER
+	@ Until it is taken, the Kalos starter is offered before the "thriving" line.
+	setvar VAR_0x8004, STARTER_GIFT_BAOBA
+	call StarterGift_EventScript_TryOffer
+#endif
 	msgbox SafariZoneGate_SafariZoneEntrance_Text_BaobaDone, MSGBOX_DEFAULT
 	closemessage
 	release
