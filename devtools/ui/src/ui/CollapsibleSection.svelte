@@ -18,7 +18,7 @@
     class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:content-none hover:bg-room-soft focus-visible:outline-offset-[-3px]"
   >
     <span class="min-w-0">
-      <span class="block text-label">{title}</span>
+      <span class="block text-sm font-semibold text-ink">{title}</span>
       {#if meta}
         <span class="mt-0.5 block break-all font-mono text-[0.68rem] text-ink-3">{meta}</span>
       {/if}
