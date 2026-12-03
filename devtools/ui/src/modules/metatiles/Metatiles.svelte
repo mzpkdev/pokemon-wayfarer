@@ -13,9 +13,12 @@
   } from "./catalog.js"
   import MetatileCatalogGrid from "./MetatileCatalogGrid.svelte"
   import MetatileContextPicker from "./MetatileContextPicker.svelte"
+  import { loadFieldMapIndex, type FieldMapIndex } from "./fieldDoors.js"
   import MetatileInspector from "./MetatileInspector.svelte"
-  import Button from "../../ui/Button.svelte"
+  import RoomBand from "../../shell/RoomBand.svelte"
   import Checkbox from "../../ui/Checkbox.svelte"
+  import Window from "../../ui/Window.svelte"
+  import { cn } from "../../lib/cn.js"
 
   type LoadState =
     | { kind: "loading" }
@@ -38,6 +41,7 @@
   let selectedSourceId = $state<string | null>(null)
   let contextLoadState = $state<ContextLoadState>({ kind: "idle" })
   let renderedContext = $state<MetatileRenderContext | null>(null)
+  let fieldMaps = $state<FieldMapIndex | "loading" | "unavailable">("loading")
   let contextController: AbortController | null = null
 
   const filterMetatiles = (
@@ -107,6 +111,12 @@
           ) ?? catalog.contexts[0]
         activeContextId = initialContext?.id ?? null
         if (initialContext) requestContext(initialContext)
+        // Field's map list only feeds the inspector's doors, so it loads after the atlas.
+        loadFieldMapIndex(controller.signal)
+          .then((index) => (fieldMaps = index))
+          .catch(() => {
+            if (!controller.signal.aborted) fieldMaps = "unavailable"
+          })
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
@@ -157,6 +167,8 @@
     requestContext(nextContext)
   }
 
+  const tilesetKinds: readonly TilesetKind[] = ["primary", "secondary"]
+
   const selectTileset = (kind: TilesetKind): void => {
     activeTilesetKind = kind
     selectedSourceId = null
@@ -168,169 +180,149 @@
   }
 </script>
 
+{#snippet notice(tone: "info" | "error", eyebrow: string, message: string, details: string[] = [])}
+  <Window class="mx-auto mt-[14vh] max-w-xl">
+    <div
+      class={cn(
+        "border-b-2 border-ink px-4 py-2.5",
+        tone === "error" ? "bg-ruby text-white" : "bg-room text-room-ink",
+      )}
+    >
+      <span class="text-label text-current">{eyebrow}</span>
+    </div>
+    <div class="p-5">
+      <p class="m-0 text-sm text-ink-2" role={tone === "error" ? "alert" : "status"}>{message}</p>
+      {#if details.length > 0}
+        <ul class="mb-0 mt-3 text-sm text-ink-2">
+          {#each details as detail}<li>{detail}</li>{/each}
+        </ul>
+      {/if}
+    </div>
+  </Window>
+{/snippet}
+
+<RoomBand room="workbench">
+  {#snippet actions()}
+    {#if catalog}
+      <span class="font-mono text-xs opacity-90"
+        >{catalog.contexts.length} contexts · {catalog.pixelsPerMetatile} px per metatile</span
+      >
+    {/if}
+  {/snippet}
+</RoomBand>
+
 {#if loadState.kind === "loading"}
-  <section
-    class="mx-auto mt-[18vh] max-w-md border border-cartographer-border bg-cartographer-panel p-6"
-  >
-    <p class="m-0 text-sm font-medium text-cartographer-signal">Loading metatile catalog…</p>
-    <div class="mt-4 h-px w-full overflow-hidden bg-cartographer-border">
-      <div class="h-full w-2/5 bg-cartographer-signal"></div>
-    </div>
-  </section>
+  {@render notice("info", "Loading", "Loading metatile catalog…")}
 {:else if loadState.kind === "error"}
-  <section
-    class="mx-auto mt-[12vh] max-w-2xl border border-cartographer-diagnostic-border bg-cartographer-diagnostic-panel p-7 shadow-cartographer-error"
-  >
-    <p class="m-0 text-sm font-semibold text-cartographer-rose-400">Catalog unavailable</p>
-    <h1 class="mb-3 mt-3 text-2xl font-semibold">Metatiles unavailable</h1>
-    <p class="text-cartographer-muted">{loadState.message}</p>
-    {#if loadState.details.length > 0}
-      <ul>
-        {#each loadState.details as detail}<li>{detail}</li>{/each}
-      </ul>
-    {/if}
-  </section>
+  {@render notice("error", "Catalog unavailable", loadState.message, loadState.details)}
 {:else if !catalog || !activeContextEntry}
-  <section
-    class="mx-auto mt-[12vh] max-w-2xl border border-cartographer-border bg-cartographer-panel p-8"
-  >
-    <p class="m-0 text-sm text-cartographer-muted">
-      The generated catalog has no render contexts to browse.
-    </p>
-  </section>
+  {@render notice(
+    "info",
+    "Empty catalog",
+    "The generated catalog has no render contexts to browse.",
+  )}
 {:else if (contextLoadState.kind === "loading" || contextLoadState.kind === "idle") && !activeContext}
-  <section
-    class="mx-auto mt-[18vh] max-w-md border border-cartographer-border bg-cartographer-panel p-6"
-  >
-    <p class="m-0 text-sm font-medium text-cartographer-signal">Loading render context…</p>
-    <p class="mb-0 mt-2 text-sm text-cartographer-muted">
-      {contextLabel(activeContextEntry)}
-    </p>
-  </section>
+  {@render notice("info", "Loading render context", contextLabel(activeContextEntry))}
 {:else if contextLoadState.kind === "error" && !activeContext}
-  <section
-    class="mx-auto mt-[12vh] max-w-2xl border border-cartographer-diagnostic-border bg-cartographer-diagnostic-panel p-7 shadow-cartographer-error"
-  >
-    <p class="m-0 text-sm font-semibold text-cartographer-rose-400">Context unavailable</p>
-    <h1 class="mb-3 mt-3 text-2xl font-semibold">Metatiles unavailable</h1>
-    <p class="text-cartographer-muted">{contextLoadState.message}</p>
-    {#if contextLoadState.details.length > 0}
-      <ul>
-        {#each contextLoadState.details as detail}<li>{detail}</li>{/each}
-      </ul>
-    {/if}
-  </section>
+  {@render notice(
+    "error",
+    "Context unavailable",
+    contextLoadState.message,
+    contextLoadState.details,
+  )}
 {:else if !activeContext || !activeTileset || !renderedContextEntry}
-  <section
-    class="mx-auto mt-[12vh] max-w-2xl border border-cartographer-border bg-cartographer-panel p-8"
-  >
-    <p class="m-0 text-sm text-cartographer-muted">
-      The selected render context did not provide both source tilesets.
-    </p>
-  </section>
+  {@render notice(
+    "error",
+    "Context incomplete",
+    "The selected render context did not provide both source tilesets.",
+  )}
 {:else}
-  <section class="mx-auto max-w-[1800px] p-[clamp(1rem,2.4vw,2.25rem)]">
-    <header class="mb-5 border-b border-cartographer-border pb-4">
-      <p class="m-0 text-sm font-medium text-cartographer-signal">Source tilesets</p>
-      <h1 class="m-0 mt-1 text-[clamp(1.4rem,2.2vw,2.1rem)] font-semibold tracking-[-0.035em]">
-        Metatiles
-      </h1>
-      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <p class="m-0 max-w-3xl text-sm leading-6 text-cartographer-muted">
-          Rendered in the selected primary and secondary tileset context. Source IDs stay scoped to
-          their tileset; colors are not assumed to be universal.
-        </p>
-        <p
-          class="m-0 shrink-0 font-cartographer-mono text-[0.68rem] leading-5 tracking-[0.04em] text-cartographer-muted sm:text-right"
-        >
-          {catalog.contexts.length} contexts · {catalog.pixelsPerMetatile} px per metatile
-        </p>
-      </div>
-    </header>
-    <div class="grid gap-4 xl:grid-cols-[15.5rem_minmax(0,1fr)_20rem]">
-      <aside class="grid content-start gap-3">
-        <MetatileContextPicker
-          contexts={catalog.contexts}
-          activeContextId={activeContextEntry.id}
-          loadingContextId={contextLoadState.kind === "loading" ? contextLoadState.id : null}
-          onSelectContext={selectContext}
+  <div
+    class="mx-auto grid max-w-[1560px] gap-6 px-6 pt-4 pb-16 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_20rem]"
+  >
+    <p class="m-0 text-sm text-ink-3 lg:col-span-2 xl:col-span-3">
+      Metatiles render in their primary and secondary tileset pair; IDs are scoped to their tileset
+      and colors are not assumed to be universal.
+    </p>
+    <div
+      class="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 lg:row-span-2 xl:row-span-1"
+    >
+      <MetatileContextPicker
+        contexts={catalog.contexts}
+        activeContextId={activeContextEntry.id}
+        loadingContextId={contextLoadState.kind === "loading" ? contextLoadState.id : null}
+        onSelectContext={selectContext}
+      />
+      <Window class="grid gap-2 p-3" aria-label="Metatile search">
+        <h2 class="m-0 text-label">Find a metatile</h2>
+        <label class="text-xs text-ink-2" for="metatile-search">Scoped or local ID</label>
+        <input
+          id="metatile-search"
+          class="h-8 w-full border-2 border-ink bg-surface px-2 text-sm text-ink placeholder:text-ink-3"
+          bind:value={query}
+          placeholder="e.g. 0x012 or 18"
+          type="search"
         />
-        <section
-          class="border border-cartographer-border bg-cartographer-panel p-3 shadow-cartographer-panel"
-          aria-label="Metatile search"
-        >
-          <h2
-            class="mb-3 border-b border-cartographer-border pb-2 text-sm font-semibold text-cartographer-signal"
+        <p class="m-0 font-mono text-[0.7rem] text-ink-3">
+          {filteredMetatiles.length} shown · {usedMetatiles.length} used in this context
+        </p>
+        <div class="mt-1 border-t-2 border-line pt-3">
+          <Checkbox checked={includeUnused} onCheckedChange={setIncludeUnused}
+            >Include unused source metatiles</Checkbox
           >
-            Find a metatile
-          </h2>
-          <label
-            class="mb-2 block text-xs font-medium text-cartographer-muted"
-            for="metatile-search">Scoped or local ID</label
-          >
-          <input
-            id="metatile-search"
-            class="w-full border border-cartographer-border bg-cartographer-field px-2.5 py-2 text-sm text-cartographer-ink placeholder:text-cartographer-muted-soft focus-visible:border-cartographer-signal focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cartographer-signal"
-            bind:value={query}
-            placeholder="e.g. 0x012 or 18"
-            type="search"
-          />
-          <p
-            class="mb-0 mt-2 font-cartographer-mono text-[0.65rem] leading-5 text-cartographer-muted"
-          >
-            {filteredMetatiles.length} shown · {usedMetatiles.length} used in this context
+          <p class="mb-0 mt-1 text-xs leading-5 text-ink-3">
+            Shows declared rows that no map in this render context places.
           </p>
-          <div class="mt-3 border-t border-cartographer-border pt-3">
-            <Checkbox checked={includeUnused} onCheckedChange={setIncludeUnused}
-              >Include unused source metatiles</Checkbox
-            >
-            <p class="mb-0 mt-1 text-xs leading-5 text-cartographer-muted">
-              Shows declared rows that no map in this render context places.
-            </p>
-          </div>
-        </section>
-      </aside>
-      <main class="min-w-0" aria-label="Metatile browser">
-        <div
-          class="mb-3 flex flex-col gap-3 border border-cartographer-border bg-cartographer-panel p-3 sm:flex-row sm:items-center sm:justify-between"
-          aria-busy={contextLoadState.kind === "loading"}
-        >
-          <div class="min-w-0">
-            <p
-              class="m-0 font-cartographer-mono text-[0.65rem] tracking-[0.05em] text-cartographer-muted"
-            >
-              Render context
-            </p>
-            <p class="mb-0 mt-1 break-words text-sm font-medium text-cartographer-ink">
-              {contextLabel(renderedContextEntry)}
-            </p>
-            {#if contextLoadState.kind === "loading"}
-              <span class="sr-only" role="status">Loading {contextLabel(activeContextEntry)}…</span>
-            {/if}
-          </div>
-          <nav class="flex shrink-0 gap-1" aria-label="Tileset layer">
-            <Button
-              variant={activeTilesetKind === "primary" ? "selected" : "outline"}
-              aria-pressed={activeTilesetKind === "primary"}
-              onclick={() => selectTileset("primary")}>Primary</Button
-            >
-            <Button
-              variant={activeTilesetKind === "secondary" ? "selected" : "outline"}
-              aria-pressed={activeTilesetKind === "secondary"}
-              onclick={() => selectTileset("secondary")}>Secondary</Button
-            >
-          </nav>
         </div>
-        <MetatileCatalogGrid
-          {includeUnused}
-          metatiles={filteredMetatiles}
-          selectedId={selectedMetatile?.id ?? null}
-          tileset={activeTileset}
-          usedMetatileCount={usedMetatiles.length}
-          onSelect={(metatile) => (selectedSourceId = metatile.sourceId)}
-        />
-      </main>
-      <MetatileInspector metatile={selectedMetatile} tileset={activeTileset} />
+      </Window>
     </div>
-  </section>
+    <Window class="min-w-0 self-start" aria-label="Metatile browser">
+      <div
+        class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-ink px-3.5 py-2.5"
+        aria-busy={contextLoadState.kind === "loading"}
+      >
+        <div class="min-w-0 flex-1">
+          <p class="m-0 text-sm font-semibold break-words text-ink">
+            {contextLabel(renderedContextEntry)}
+          </p>
+          <p class="m-0 mt-0.5 font-mono text-[0.7rem] text-ink-3">
+            {activeTileset.tilesetId} · {filteredMetatiles.length} shown · {usedMetatiles.length} used
+            · {activeTileset.atlas.columns} columns
+          </p>
+          {#if contextLoadState.kind === "loading"}
+            <span class="sr-only" role="status">Loading {contextLabel(activeContextEntry)}…</span>
+          {/if}
+        </div>
+        <div class="flex shrink-0 border-2 border-ink" role="group" aria-label="Tileset">
+          {#each tilesetKinds as kind (kind)}
+            <button
+              type="button"
+              class={cn(
+                "h-[30px] px-3 font-pixel text-[11px] uppercase [&+&]:border-l-2 [&+&]:border-ink",
+                activeTilesetKind === kind
+                  ? "bg-room text-room-ink"
+                  : "bg-surface text-ink hover:bg-room-soft",
+              )}
+              aria-pressed={activeTilesetKind === kind}
+              onclick={() => selectTileset(kind)}
+              >{kind === "primary" ? "Primary" : "Secondary"}</button
+            >
+          {/each}
+        </div>
+      </div>
+      {#if activeTileset.atlas.unresolvedTileReferences > 0}
+        <p class="m-0 border-b-2 border-line bg-paper px-3.5 py-2 text-xs text-ink-2">
+          {activeTileset.atlas.unresolvedTileReferences} source tile references use a diagnostic checker.
+        </p>
+      {/if}
+      <MetatileCatalogGrid
+        {includeUnused}
+        metatiles={filteredMetatiles}
+        selectedId={selectedMetatile?.id ?? null}
+        tileset={activeTileset}
+        onSelect={(metatile) => (selectedSourceId = metatile.sourceId)}
+      />
+    </Window>
+    <MetatileInspector metatile={selectedMetatile} tileset={activeTileset} {fieldMaps} />
+  </div>
 {/if}

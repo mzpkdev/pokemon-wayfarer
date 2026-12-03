@@ -303,7 +303,7 @@ test("shows the cartographer", async ({ page }) => {
   await expect(page.getByLabel("Overlap details")).toBeVisible()
 
   await page.getByRole("link", { name: "Workbench" }).click()
-  await expect(page.getByRole("heading", { name: "Metatiles", exact: true })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Workbench", exact: true })).toBeVisible()
   await expect(
     page.getByText("colors are not assumed to be universal", { exact: false }),
   ).toBeVisible()
@@ -322,6 +322,10 @@ test("shows the cartographer", async ({ page }) => {
   await expect(metatileInspector.getByText(metatileSourceId, { exact: true })).toBeVisible()
   await expect(metatileInspector.getByText("Source tiles", { exact: true })).toBeVisible()
   await metatileInspector.locator('details[aria-label="Used by maps"] > summary').click()
+  await expect(metatileInspector.getByRole("link", { name: /Field/ }).first()).toHaveAttribute(
+    "href",
+    /[?&]map=[^&#]+.*#cartographer$/,
+  )
   await expect
     .poll(() =>
       metatileInspector.evaluate((inspector) => inspector.scrollWidth <= inspector.clientWidth),

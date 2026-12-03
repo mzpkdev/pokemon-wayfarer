@@ -20,7 +20,7 @@
    */
   const legacy: Record<RoomId, boolean> = {
     field: false,
-    workbench: true,
+    workbench: false,
     library: true,
     lab: true,
   }
