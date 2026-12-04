@@ -19,11 +19,23 @@ PetalburgCity_WallysHouse_OnFrame:
 PetalburgCity_WallysHouse_EventScript_GiveHMSurf::
 	lockall
 	msgbox PetalburgCity_WallysHouse_Text_PleaseExcuseUs, MSGBOX_DEFAULT
+	checkitem ITEM_HM_SURF
+	goto_if_eq VAR_RESULT, TRUE, PetalburgCity_WallysHouse_EventScript_SurfAlreadyOwned
 	giveitem ITEM_HM_SURF
+	goto_if_eq VAR_RESULT, FALSE, PetalburgCity_WallysHouse_EventScript_SurfThanksDone
 	setflag FLAG_RECEIVED_HM_SURF
 	msgbox PetalburgCity_WallysHouse_Text_SurfGoAllSortsOfPlaces, MSGBOX_DEFAULT
+PetalburgCity_WallysHouse_EventScript_SurfThanksDone::
 	setvar VAR_PETALBURG_CITY_STATE, 5
 	releaseall
+	end
+
+@ HM SURF from elsewhere (ECRUTEAK's theater): his thanks is a word, and the scene still ends.
+PetalburgCity_WallysHouse_EventScript_SurfAlreadyOwned::
+	bufferitemname STR_VAR_2, ITEM_HM_SURF
+	msgbox gText_AlreadyHaveThatItem, MSGBOX_DEFAULT
+	setflag FLAG_RECEIVED_HM_SURF
+	goto PetalburgCity_WallysHouse_EventScript_SurfThanksDone
 	end
 
 PetalburgCity_WallysHouse_EventScript_WallysDad::

@@ -5,7 +5,16 @@ IcePath_1F_hns_MapScripts::
 
 IcePath_1F_OnTransition: 
 	callnative SetTimeBasedEncounters
+	call IcePath_1F_EventScript_HideWaterfallIfOwned
 	end
+
+@ A player who already holds HM WATERFALL never finds a second one here. The ball is off the ice, walled
+@ to its west and north, so no slide ends against it and hiding it leaves the puzzle unchanged.
+IcePath_1F_EventScript_HideWaterfallIfOwned::
+	checkitem ITEM_HM_WATERFALL
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	setflag FLAG_ITEM_ICEPATH1_HM_WATERFALL
+	return
 
 IcePath_1F_EventScript_Item_PpUp::
 	finditem ITEM_PP_UP

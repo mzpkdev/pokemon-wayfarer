@@ -665,6 +665,8 @@ WayfarerSevii_Story_Passive_OneIslandKindleRoadEmberSpa_4::
 	faceplayer
 	goto_if_set FLAG_WAYFARER_SEVII_EMBER_SPA_ROCK_SMASH_RECEIVED, WayfarerSevii_Story_EmberSpaRockSmashReceived
 	msgbox OneIsland_KindleRoad_EmberSpa_Text_UsedThisToMakeEmberSpa
+	checkitem ITEM_HM06
+	goto_if_eq VAR_RESULT, TRUE, WayfarerSevii_Story_EmberSpaRockSmashAlreadyOwned
 	giveitem ITEM_HM06
 	goto_if_eq VAR_RESULT, FALSE, WayfarerSevii_Story_EmberSpaRockSmashFull
 	setflag FLAG_WAYFARER_SEVII_EMBER_SPA_ROCK_SMASH_RECEIVED
@@ -673,6 +675,19 @@ WayfarerSevii_Story_EmberSpaRockSmashReceived::
 	msgbox OneIsland_KindleRoad_EmberSpa_Text_ExplainHM06
 	release
 	end
+
+@ HM ROCK SMASH from elsewhere: he stays (the manifest has no Wayfarer-authored map-script handler to
+@ hide him, #257) and says the player needs no second one. The gift counts as settled.
+WayfarerSevii_Story_EmberSpaRockSmashAlreadyOwned::
+	msgbox WayfarerSevii_Story_Text_EmberSpaRockSmashAlreadyOwned
+	setflag FLAG_WAYFARER_SEVII_EMBER_SPA_ROCK_SMASH_RECEIVED
+	release
+	end
+
+WayfarerSevii_Story_Text_EmberSpaRockSmashAlreadyOwned::
+	.string "Oh! You already have that HM?\n"
+	.string "Then you don't need mine.\p"
+	.string "Go on and enjoy the hot spring!$"
 
 WayfarerSevii_Story_EmberSpaRockSmashFull::
 	msgbox WayfarerSevii_Story_Text_EmberSpaRockSmashFull

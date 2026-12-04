@@ -52,10 +52,26 @@ GoldenrodCity_FlowerShop_Mints:
 GoldenrodCity_FlowerShop_EventScript_Owner::
 	lock
 	faceplayer
+	goto_if_set FLAG_RECEIVED_SQUIRTBOTTLE, GoldenrodCity_FlowerShop_EventScript_AfterSquirtBottle
+	@ SUDOWOODO can be gone before the player has the SQUIRTBOTTLE: it stays hers to give, as a keepsake.
+	goto_if_set FLAG_BADGE03_GET, GoldenrodCity_FlowerShop_EventScript_ChooseSquirtBottleGift
 	goto_if_set FLAG_HIDE_SUDOWOODO, GoldenrodCity_FlowerShop_EventScript_Normal
-	goto_if_set FLAG_RECEIVED_SQUIRTBOTTLE, GoldenrodCity_FlowerShop_EventScript_GotSquirtBottle
-	goto_if_set FLAG_BADGE03_GET, GoldenrodCity_FlowerShop_EventScript_GiveSquirtBottle
 	msgbox GoldenrodCity_FlowerShop_Text_Owner1, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+GoldenrodCity_FlowerShop_EventScript_AfterSquirtBottle::
+	goto_if_set FLAG_HIDE_SUDOWOODO, GoldenrodCity_FlowerShop_EventScript_Normal
+	goto GoldenrodCity_FlowerShop_EventScript_GotSquirtBottle
+	end
+
+GoldenrodCity_FlowerShop_EventScript_ChooseSquirtBottleGift::
+	goto_if_unset FLAG_HIDE_SUDOWOODO, GoldenrodCity_FlowerShop_EventScript_GiveSquirtBottle
+	msgbox GoldenrodCity_FlowerShop_Text_OwnerKeepsake, MSGBOX_DEFAULT
+	giveitem ITEM_SQUIRT_BOTTLE
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	setflag FLAG_RECEIVED_SQUIRTBOTTLE
 	closemessage
 	release
 	end
@@ -65,6 +81,7 @@ GoldenrodCity_FlowerShop_EventScript_GiveSquirtBottle::
 	faceplayer
 	msgbox GoldenrodCity_FlowerShop_Text_Owner2, MSGBOX_DEFAULT
 	giveitem ITEM_SQUIRT_BOTTLE
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECEIVED_SQUIRTBOTTLE
 	closemessage
 	release
@@ -142,6 +159,15 @@ GoldenrodCity_FlowerShop_Text_Owner2:
 .string "for a while then.\l"
 .string "...\p"
 .string "Oh, never mind. Keep it!$"
+
+GoldenrodCity_FlowerShop_Text_OwnerKeepsake:
+	.string "Oh, that's a PLAINBADGE from\n"
+	.string "the GOLDENROD GYM!\p"
+	.string "And I hear the odd tree on ROUTE 36\n"
+	.string "turned out to be a POKéMON!\p"
+	.string "I was going to lend you my\n"
+	.string "SQUIRTBOTTLE for it…\p"
+	.string "Well, keep it anyway, as a reminder!$"
 
 GoldenrodCity_FlowerShop_Text_Owner3:
 .string "The odd tree is on ROUTE 36.\n"

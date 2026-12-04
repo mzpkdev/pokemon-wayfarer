@@ -167,6 +167,14 @@
    "hidden": []
   },
   {
+   "map": "CeladonCity_Apartments_RoofHouse_hns",
+   "ids": [
+    2
+   ],
+   "reason": "rooftop Eevee Poke Ball (Pokemon gift, ported from FRLG)",
+   "hidden": []
+  },
+  {
    "map": "AquaHideout_B1F",
    "ids": [
     6,

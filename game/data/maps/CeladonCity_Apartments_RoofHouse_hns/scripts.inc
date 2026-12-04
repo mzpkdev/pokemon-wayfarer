@@ -27,6 +27,21 @@ CeladonCity_Apartments_RoofHouse_EventScript_BlackBeltAfter::
 	release
 	end
 
+@ The FRLG rooftop EEVEE, on the table, for every origin.
+CeladonCity_Apartments_RoofHouse_EventScript_EeveeBall::
+	lock
+	faceplayer
+	@HnS gift pokemon setup
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_EEVEE
+	bufferspeciesname STR_VAR_1, SPECIES_EEVEE
+	givemon SPECIES_EEVEE, 25
+	goto_if_eq VAR_RESULT, MON_CANT_GIVE, Common_EventScript_NoMoreRoomForPokemon
+	removeobject LOCALID_CELADON_ROOF_EEVEE_BALL
+	setflag FLAG_GOT_CELADON_ROOF_EEVEE
+	call Common_EventScript_GiftMon
+	release
+	end
+
 CeladonMansionRoofHouse_Text_PharmacistIntro:
 	.string "Let me recount a terrifying tale…$"
 

@@ -512,8 +512,7 @@ RocketHideout_B2F_EventScript_ElectrodeDone::
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
 	delay 30
 	msgbox RocketHideout_B2F_Text_LanceElectrodeDone, MSGBOX_DEFAULT
-	giveitem ITEM_HM_WHIRLPOOL
-	msgbox RocketHideout_B2F_Text_LanceWhirlpool, MSGBOX_DEFAULT
+	call RocketHideout_B2F_EventScript_LanceTryGiveWhirlpool
 	notable_beat NOTABLE_STORY_BEAT_LANCE_MAHOGANY_HIDEOUT
 	closemessage
 	turnobject LOCALID_ROCKETHIDEOUT2_LANCE, DIR_SOUTH
@@ -679,6 +678,26 @@ RocketHideout_B2F_Text_LanceElectrodeDone:
     .string "Oh, yes. You should take this.\n"
     .string "I found it here, but I don't\l"
     .string "have any need for it.$"
+
+@ HM WHIRLPOOL from elsewhere: LANCE says so, and the hideout's ending plays on.
+RocketHideout_B2F_EventScript_LanceTryGiveWhirlpool::
+	checkitem ITEM_HM_WHIRLPOOL
+	goto_if_eq VAR_RESULT, TRUE, RocketHideout_B2F_EventScript_LanceWhirlpoolAlreadyOwned
+	giveitem ITEM_HM_WHIRLPOOL
+	goto_if_ne VAR_RESULT, FALSE, RocketHideout_B2F_EventScript_LanceWhirlpoolGiven
+	return
+
+RocketHideout_B2F_EventScript_LanceWhirlpoolGiven::
+	msgbox RocketHideout_B2F_Text_LanceWhirlpool, MSGBOX_DEFAULT
+	return
+
+RocketHideout_B2F_EventScript_LanceWhirlpoolAlreadyOwned::
+	msgbox RocketHideout_B2F_Text_LanceAlreadyHaveWhirlpool, MSGBOX_DEFAULT
+	return
+
+RocketHideout_B2F_Text_LanceAlreadyHaveWhirlpool:
+    .string "I meant to give you HM WHIRLPOOL,\n"
+    .string "but I see you already have it.$"
 
 RocketHideout_B2F_Text_LanceWhirlpool:
     .string "That's WHIRLPOOL. Keep its HM\n"

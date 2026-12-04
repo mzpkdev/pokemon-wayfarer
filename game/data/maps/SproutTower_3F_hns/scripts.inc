@@ -128,9 +128,21 @@ SproutTower_3F_EventScript_SageLi::
 	closemessage
 	trainerbattle_no_intro TRAINER_LI_HNS, SproutTower_Text_SageLi_Beaten
 	msgbox SproutTower_Text_SageLi_TakeFlash, MSGBOX_DEFAULT
+	checkitem ITEM_HM_FLASH
+	goto_if_eq VAR_RESULT, TRUE, SproutTower_3F_EventScript_SageLi_FlashAlreadyOwned
 	giveitem ITEM_HM_FLASH
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECEIVED_HM_FLASH
 	msgbox SproutTower_Text_SageLi_FlashExplain, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+@ HM FLASH from elsewhere (GRANITE CAVE's HIKER): the battle still counts as his test passed.
+SproutTower_3F_EventScript_SageLi_FlashAlreadyOwned::
+	bufferitemname STR_VAR_2, ITEM_HM_FLASH
+	msgbox gText_AlreadyHaveThatItem, MSGBOX_DEFAULT
+	setflag FLAG_RECEIVED_HM_FLASH
 	closemessage
 	release
 	end

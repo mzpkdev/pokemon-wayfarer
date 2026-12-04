@@ -11,6 +11,10 @@ gText_PutItemInPocket::
 gText_PlayerFoundOneItem::
 	.string "{PLAYER} found one {STR_VAR_2}!$"
 
+gText_AlreadyHaveThatItem::
+	.string "Oh! You already have {STR_VAR_2}.\n"
+	.string "Then you don't need another one.$"
+
 gText_TooBadBagIsFull::
 	.string "Too bad!\n"
 	.string "The BAG is full…$"

@@ -36,6 +36,9 @@ static void NONNULL BagPocket_CompactItems(struct BagPocket *pocket);
 
 EWRAM_DATA struct BagPocket gBagPockets[POCKETS_COUNT] = {0};
 
+// HM gives in cutscenes rely on this: the TM/HM pocket holds every machine at once, so it is never full.
+STATIC_ASSERT(BAG_TMHM_COUNT >= NUM_ALL_MACHINES, TmHmPocketHoldsEveryMachine);
+
 #include "data/pokemon/item_effects.h"
 #include "data/items.h"
 

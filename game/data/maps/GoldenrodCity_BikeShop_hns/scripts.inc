@@ -1,5 +1,18 @@
 GoldenrodCity_BikeShop_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, GoldenrodCity_BikeShop_OnTransition
 	.byte 0
+
+GoldenrodCity_BikeShop_OnTransition:
+	call GoldenrodCity_BikeShop_EventScript_HideClerkIfBicycleOwned
+	end
+
+@ The owner is only here to loan a BICYCLE: a player who got one elsewhere never meets him.
+GoldenrodCity_BikeShop_EventScript_HideClerkIfBicycleOwned::
+	goto_if_set FLAG_RECEIVED_BIKE, Common_EventScript_NopReturn
+	checkitem ITEM_BICYCLE
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	setflag FLAG_TEMP_1
+	return
 
 GoldenrodCity_BikeShop_EventScript_Clerk::
 	lock
@@ -15,6 +28,7 @@ GoldenrodCity_BikeShop_EventScript_Clerk::
 GoldenrodCity_BikeShop_EventScript_Clerk_BikeAgreed::
 	msgbox GoldenrodCity_BikeShop_Text_ClerkAgreed, MSGBOX_DEFAULT
 	giveitem ITEM_BICYCLE
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECEIVED_BIKE
 	closemessage
 	release

@@ -4,7 +4,16 @@ OlivineCity_Cafe_hns_MapScripts::
 
 OlivineCity_Cafe_hns_OnTransition:
 	call OlivineCity_Cafe_EventScript_ShowJasmineCameo
+	call OlivineCity_Cafe_EventScript_HideStrengthSailorIfOwned
 	end
+
+@ The sailor is only here to hand out HM STRENGTH: a player who got it elsewhere never meets him.
+OlivineCity_Cafe_EventScript_HideStrengthSailorIfOwned::
+	goto_if_set FLAG_RECEIVED_HM_STRENGTH, Common_EventScript_NopReturn
+	checkitem ITEM_HM_STRENGTH
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	setflag FLAG_TEMP_1
+	return
 
 @ Jasmine tours Kanto after the player has Jasmine's badge and has reached Vermilion City,
 @ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
@@ -45,6 +54,7 @@ OlivineCity_EventScript_SailorA::
 	goto_if_set FLAG_RECEIVED_HM_STRENGTH, OlivineCity_EventScript_SailorA2
 	msgbox OlivineCity_Text_CafeSailorStrength, MSGBOX_DEFAULT
 	giveitem ITEM_HM_STRENGTH
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECEIVED_HM_STRENGTH
 OlivineCity_EventScript_SailorA2::
 	msgbox OlivineCity_Text_CafeSailorGotStrength, MSGBOX_DEFAULT

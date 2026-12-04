@@ -1,5 +1,18 @@
 MauvilleCity_House2_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, MauvilleCity_House2_OnTransition
 	.byte 0
+
+MauvilleCity_House2_OnTransition:
+	call MauvilleCity_House2_EventScript_HideWomanIfCoinCaseOwned
+	end
+
+@ She is only here to trade a COIN CASE: a player who got one elsewhere never meets her.
+MauvilleCity_House2_EventScript_HideWomanIfCoinCaseOwned::
+	goto_if_set FLAG_RECEIVED_COIN_CASE, Common_EventScript_NopReturn
+	checkitem ITEM_COIN_CASE
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	setflag FLAG_TEMP_1
+	return
 
 MauvilleCity_House2_EventScript_Woman::
 	lock

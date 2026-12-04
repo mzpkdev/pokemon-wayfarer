@@ -223,14 +223,25 @@ RustboroCity_DevonCorp_3F_EventScript_GiveLetter::
 
 RustboroCity_DevonCorp_3F_EventScript_GiveExpShare::
 	msgbox RustboroCity_DevonCorp_3F_Text_ThankYouForDeliveringLetter, MSGBOX_DEFAULT
+	checkitem ITEM_EXP_SHARE
+	goto_if_eq VAR_RESULT, TRUE, RustboroCity_DevonCorp_3F_EventScript_AlreadyHaveExpShare
 	giveitem ITEM_EXP_SHARE
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECEIVED_EXP_SHARE
 	msgbox RustboroCity_DevonCorp_3F_Text_ExplainExpShare, MSGBOX_DEFAULT
+RustboroCity_DevonCorp_3F_EventScript_ThankedForLetter::
 	closemessage
 	applymovement VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	release
+	end
+
+@ Every player starts with an EXP. SHARE, so his thanks is a word, and the favor is done all the same.
+RustboroCity_DevonCorp_3F_EventScript_AlreadyHaveExpShare::
+	bufferitemname STR_VAR_2, ITEM_EXP_SHARE
+	msgbox gText_AlreadyHaveThatItem, MSGBOX_DEFAULT
+	setflag FLAG_RECEIVED_EXP_SHARE
+	goto RustboroCity_DevonCorp_3F_EventScript_ThankedForLetter
 	end
 
 RustboroCity_DevonCorp_3F_EventScript_MrStoneAfterFavor::

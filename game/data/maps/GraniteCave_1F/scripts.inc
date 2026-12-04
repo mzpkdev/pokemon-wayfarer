@@ -1,5 +1,18 @@
 GraniteCave_1F_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, GraniteCave_1F_OnTransition
 	.byte 0
+
+GraniteCave_1F_OnTransition:
+	call GraniteCave_1F_EventScript_HideHikerIfFlashOwned
+	end
+
+@ The HIKER is only here to pass on HM FLASH: a player who got it elsewhere never meets him.
+GraniteCave_1F_EventScript_HideHikerIfFlashOwned::
+	goto_if_set FLAG_RECEIVED_HM_FLASH, Common_EventScript_NopReturn
+	checkitem ITEM_HM_FLASH
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	setflag FLAG_TEMP_1
+	return
 
 GraniteCave_1F_EventScript_Hiker::
 	lock
@@ -7,6 +20,7 @@ GraniteCave_1F_EventScript_Hiker::
 	goto_if_set FLAG_RECEIVED_HM_FLASH, GraniteCave_1F_EventScript_ReceivedFlash
 	msgbox GraniteCave_1F_Text_GetsDarkAheadHereYouGo, MSGBOX_DEFAULT
 	giveitem ITEM_HM_FLASH
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECEIVED_HM_FLASH
 	msgbox GraniteCave_1F_Text_ExplainFlash, MSGBOX_DEFAULT
 	release
