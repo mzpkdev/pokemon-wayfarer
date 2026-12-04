@@ -1291,17 +1291,35 @@ SootopolisCity_EventScript_Wallace::
 
 SootopolisCity_EventScript_GiveWaterfall::
 	msgbox SootopolisCity_Text_ThankYouForHelpAcceptThis, MSGBOX_DEFAULT
+	checkitem ITEM_HM_WATERFALL
+	goto_if_eq VAR_RESULT, TRUE, SootopolisCity_EventScript_WaterfallAlreadyOwned
 	giveitem ITEM_HM_WATERFALL
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECEIVED_HM_WATERFALL
-	@ WALLACE's thanks once the crisis is over: the end of his Sootopolis story beat
-	notable_beat NOTABLE_STORY_BEAT_WALLACE_SOOTOPOLIS
+	call SootopolisCity_EventScript_WallaceThanksBeat
 	msgbox SootopolisCity_Text_ExplainWaterfallGoToGym, MSGBOX_DEFAULT
+SootopolisCity_EventScript_WallaceThanksDone::
 	closemessage
 	call_if_eq VAR_FACING, DIR_NORTH, SootopolisCity_EventScript_WallaceMoveFromGym
 	call_if_eq VAR_FACING, DIR_EAST, SootopolisCity_EventScript_WallaceMoveFromGym
 	call_if_eq VAR_FACING, DIR_WEST, SootopolisCity_EventScript_WallaceMoveFromGymWest
 	release
 	end
+
+@ HM WATERFALL from elsewhere (ICE PATH, FOUR ISLAND): his thanks is a word, and his story beat still ends.
+SootopolisCity_EventScript_WaterfallAlreadyOwned::
+	bufferitemname STR_VAR_2, ITEM_HM_WATERFALL
+	msgbox gText_AlreadyHaveThatItem, MSGBOX_DEFAULT
+	setflag FLAG_RECEIVED_HM_WATERFALL
+	call SootopolisCity_EventScript_WallaceThanksBeat
+	msgbox SootopolisCity_Text_GymLeaderAwaits, MSGBOX_DEFAULT
+	goto SootopolisCity_EventScript_WallaceThanksDone
+	end
+
+@ WALLACE's thanks once the crisis is over: the end of his Sootopolis story beat
+SootopolisCity_EventScript_WallaceThanksBeat::
+	notable_beat NOTABLE_STORY_BEAT_WALLACE_SOOTOPOLIS
+	return
 
 SootopolisCity_EventScript_WallaceMoveFromGym::
 	applymovement LOCALID_SOOTOPOLIS_WALLACE, SootopolisCity_Movement_WallaceMoveFromGym
@@ -1698,6 +1716,12 @@ SootopolisCity_Text_ExplainWaterfallGoToGym:
 	.string "Keep this HM in your BAG, and a\n"
 	.string "compatible POKéMON can force\l"
 	.string "its way up waterfalls.\p"
+	.string "The SOOTOPOLIS GYM LEADER still\n"
+	.string "awaits your challenge.\p"
+	.string "When you're all set to go, step through\n"
+	.string "that door.$"
+
+SootopolisCity_Text_GymLeaderAwaits:
 	.string "The SOOTOPOLIS GYM LEADER still\n"
 	.string "awaits your challenge.\p"
 	.string "When you're all set to go, step through\n"

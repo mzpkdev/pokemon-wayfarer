@@ -204,6 +204,11 @@ export const maps = {
   "slateport-city": { mapGroup: 31, mapNum: 1 },
   "dewford-town": { mapGroup: 31, mapNum: 11 },
   "rustboro-city": { mapGroup: 31, mapNum: 3 },
+  "rustboro-devon-corp-3f": { mapGroup: 42, mapNum: 2 },
+  "rustboro-cutters-house": { mapGroup: 42, mapNum: 11 },
+  "goldenrod-bike-shop": { mapGroup: 5, mapNum: 12 },
+  "celadon-apartments-roof-house": { mapGroup: 17, mapNum: 8 },
+  "route-4-pokemon-center": { mapGroup: 23, mapNum: 26 },
   "slateport-sterns-shipyard-1f": { mapGroup: 40, mapNum: 0 },
   "slateport-oceanic-museum-1f": { mapGroup: 40, mapNum: 7 },
   "slateport-oceanic-museum-2f": { mapGroup: 40, mapNum: 8 },
@@ -624,6 +629,8 @@ export const storyVars = {
   hoennBirchState: 0x7049,
   hoennBirchLabState: 0x7084,
   hoennStevensHouseState: 0x70c6,
+  // VAR_DEVON_CORP_3F_STATE: 0 plays the meeting with Mr. Stone on entry.
+  hoennDevonCorp3fState: 0x708f,
   hoennDexUpgradeState: 0x70d3,
   hoennVictoryRoad1fState: 0x70c3,
   hoennScottState: 0x70d1,
@@ -861,6 +868,13 @@ export const storyFlags = {
   // Emerald's FLAG_ENABLE_PROF_BIRCH_MATCH_CALL in the Hoenn bank.
   hoennBirchRegistered: 0x6119,
   hoennReceivedCastform: 0x6097,
+  hoennReceivedHmCut: 0x6089,
+  hoennReceivedExpShare: 0x6110,
+  // FLAG_RECEIVED_BIKE in the HnS bank: the Goldenrod Bike Shop's Bicycle.
+  receivedBicycle: 0x1f2,
+  // FLAG_GOT_CELADON_ROOF_EEVEE and FLAG_BOUGHT_ROUTE4_MAGIKARP (HnS extended flags).
+  gotCeladonRoofEevee: 0x3ba,
+  boughtRoute4Magikarp: 0x3bb,
   hoennDefeatedKyogre: 0x61be,
   hoennDefeatedGroudon: 0x61bf,
   hoennDefeatedRayquaza: 0x61c0,
@@ -1194,6 +1208,7 @@ export const items = {
   bigNugget: 136,
   leftovers: 472,
   potion: 28,
+  expShare: 461,
   hyperPotion: 30,
   maxPotion: 31,
   revive: 33,

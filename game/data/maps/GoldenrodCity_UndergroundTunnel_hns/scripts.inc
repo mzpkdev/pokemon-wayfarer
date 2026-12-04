@@ -1,6 +1,18 @@
 GoldenrodCity_UndergroundTunnel_hns_MapScripts::
 	map_script MAP_SCRIPT_ON_LOAD, GoldenrodCity_UndergroundTunnel_OnLoad
+	map_script MAP_SCRIPT_ON_TRANSITION, GoldenrodCity_UndergroundTunnel_OnTransition
 	.byte 0
+
+GoldenrodCity_UndergroundTunnel_OnTransition:
+	call GoldenrodCity_UndergroundTunnel_EventScript_HideCoinCaseIfOwned
+	end
+
+@ A player who already holds a COIN CASE never finds a second one lying here (a key item is never lost).
+GoldenrodCity_UndergroundTunnel_EventScript_HideCoinCaseIfOwned::
+	checkitem ITEM_COIN_CASE
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	setflag FLAG_ITEM_GOLDENROD_UNDERGROUND_COIN_CASE
+	return
 
 GoldenrodCity_UndergroundTunnel_OnLoad::
 	goto GoldenrodCity_UndergroundTunnel_MapScript_TryOpenDoor

@@ -70,7 +70,7 @@
 #define FLAG_MET_HOENN_RIVAL_AS_VISITOR 0x22
 #define FLAG_UNUSED_0x023    0x23 // Unused Flag
 #define FLAG_UNUSED_0x024    0x24 // Unused Flag
-#define FLAG_UNUSED_0x025    0x25 // Unused Flag
+#define FLAG_ROUTE110_RIVAL_OWES_DOWSING_MACHINE 0x25 // Wayfarer: a full Bag refused the Route 110 rival's gift after the battle
 #define FLAG_UNUSED_0x026    0x26 // Unused Flag
 #define FLAG_UNUSED_0x027    0x27 // Unused Flag
 #define FLAG_UNUSED_0x028    0x28 // Unused Flag

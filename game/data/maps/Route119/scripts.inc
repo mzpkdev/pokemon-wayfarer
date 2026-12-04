@@ -1,3 +1,6 @@
+@ Route119_EventScript_GiveFlyHM's result when the player already holds HM FLY.
+.set ROUTE119_FLY_ALREADY_OWNED, 2
+
 Route119_MapScripts::
 	map_script MAP_SCRIPT_ON_RESUME, Route119_OnResume
 	map_script MAP_SCRIPT_ON_TRANSITION, Route119_OnTransition
@@ -119,6 +122,7 @@ Route119_EventScript_BattleMayMudkip::
 Route119_EventScript_DefeatedMay::
 	msgbox Route119_Text_MayPresentForYou, MSGBOX_DEFAULT
 	call Route119_EventScript_GiveFlyHM
+	goto_if_eq VAR_RESULT, ROUTE119_FLY_ALREADY_OWNED, Route119_EventScript_RivalExitScottArrive
 	msgbox Route119_Text_MayExplainFly, MSGBOX_DEFAULT
 	goto Route119_EventScript_RivalExitScottArrive
 	end
@@ -149,6 +153,7 @@ Route119_EventScript_BattleBrendanMudkip::
 Route119_EventScript_DefeatedBrendan::
 	msgbox Route119_Text_BrendanIllGiveYouThis, MSGBOX_DEFAULT
 	call Route119_EventScript_GiveFlyHM
+	goto_if_eq VAR_RESULT, ROUTE119_FLY_ALREADY_OWNED, Route119_EventScript_RivalExitScottArrive
 	msgbox Route119_Text_BrendanExplainFly, MSGBOX_DEFAULT
 	goto Route119_EventScript_RivalExitScottArrive
 	end
@@ -159,6 +164,7 @@ Route119_EventScript_VisitorScene::
 	goto_if_eq VAR_RESULT, FEMALE, Route119_EventScript_BrendanHelpsVisitor
 	msgbox Route119_Text_MayHelpVisitor, MSGBOX_DEFAULT
 	call Route119_EventScript_GiveFlyHM
+	goto_if_eq VAR_RESULT, ROUTE119_FLY_ALREADY_OWNED, Route119_EventScript_RivalExitScottArrive
 	msgbox Route119_Text_MayExplainFlyToVisitor, MSGBOX_DEFAULT
 	goto Route119_EventScript_RivalExitScottArrive
 	end
@@ -166,13 +172,30 @@ Route119_EventScript_VisitorScene::
 Route119_EventScript_BrendanHelpsVisitor::
 	msgbox Route119_Text_BrendanHelpVisitor, MSGBOX_DEFAULT
 	call Route119_EventScript_GiveFlyHM
+	goto_if_eq VAR_RESULT, ROUTE119_FLY_ALREADY_OWNED, Route119_EventScript_RivalExitScottArrive
 	msgbox Route119_Text_BrendanExplainFly, MSGBOX_DEFAULT
 	goto Route119_EventScript_RivalExitScottArrive
 	end
 
+@ A visitor meets the rival only without HM FLY, but a HOENN-origin player may already hold it (CIANWOOD):
+@ then the rival says so instead (VAR_RESULT is ROUTE119_FLY_ALREADY_OWNED) and the scene ends.
+@ An HM always fits the TM/HM pocket, so the flag is set only when the give succeeds as a safeguard.
 Route119_EventScript_GiveFlyHM::
+	checkitem ITEM_HM_FLY
+	goto_if_eq VAR_RESULT, TRUE, Route119_EventScript_FlyAlreadyOwned
 	giveitem ITEM_HM_FLY
+	goto_if_ne VAR_RESULT, FALSE, Route119_EventScript_FlyGiven
+	return
+
+Route119_EventScript_FlyGiven::
 	setflag FLAG_RECEIVED_HM_FLY
+	return
+
+Route119_EventScript_FlyAlreadyOwned::
+	bufferitemname STR_VAR_2, ITEM_HM_FLY
+	msgbox gText_AlreadyHaveThatItem, MSGBOX_DEFAULT
+	setflag FLAG_RECEIVED_HM_FLY
+	setvar VAR_RESULT, ROUTE119_FLY_ALREADY_OWNED
 	return
 
 Route119_EventScript_RivalExitScottArrive::

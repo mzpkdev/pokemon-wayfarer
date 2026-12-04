@@ -1,3 +1,8 @@
+@ Route110_EventScript_GiveItemfinder's results.
+.set ROUTE110_GIFT_BAG_FULL, FALSE
+.set ROUTE110_GIFT_GIVEN, TRUE
+.set ROUTE110_GIFT_ALREADY_OWNED, 2
+
 Route110_MapScripts::
 	map_script MAP_SCRIPT_ON_RESUME, Route110_OnResume
 	map_script MAP_SCRIPT_ON_TRANSITION, Route110_OnTransition
@@ -16,10 +21,13 @@ Route110_OnTransition:
 	end
 
 @ The rival stands on the road until their scene has played. A visitor meets them only for the gift, so
-@ not while they already hold one or have no room for it.
+@ not while they already hold one or have no room for it. So does a player whose full Bag refused the gift
+@ (FLAG_ROUTE110_RIVAL_OWES_DOWSING_MACHINE): the rival waits with it, never to battle again.
 Route110_EventScript_ShowOrHideRival::
+	goto_if_set FLAG_ROUTE110_RIVAL_OWES_DOWSING_MACHINE, Route110_EventScript_ShowOrHideRivalForGift
 	specialvar VAR_RESULT, WayfarerIsHoennOrigin
 	goto_if_eq VAR_RESULT, TRUE, Route110_EventScript_ShowRival
+Route110_EventScript_ShowOrHideRivalForGift::
 	checkitem ITEM_DOWSING_MACHINE
 	goto_if_eq VAR_RESULT, TRUE, Route110_EventScript_HideRival
 	checkitemspace ITEM_DOWSING_MACHINE
@@ -402,6 +410,7 @@ Route110_EventScript_RivalScene::
 	call_if_eq VAR_0x8008, 1, Route110_EventScript_RivalApproachPlayer1
 	call_if_eq VAR_0x8008, 2, Route110_EventScript_RivalApproachPlayer2
 	call_if_eq VAR_0x8008, 3, Route110_EventScript_RivalApproachPlayer3
+	goto_if_set FLAG_ROUTE110_RIVAL_OWES_DOWSING_MACHINE, Route110_EventScript_OwedItemfinderScene
 	specialvar VAR_RESULT, WayfarerIsHoennOrigin
 	goto_if_eq VAR_RESULT, FALSE, Route110_EventScript_VisitorScene
 	checkplayergender
@@ -444,6 +453,7 @@ Route110_EventScript_MayBattleMudkip::
 Route110_EventScript_MayDefeated::
 	msgbox Route110_Text_MayTakeThis, MSGBOX_DEFAULT
 	call Route110_EventScript_GiveItemfinder
+	goto_if_ne VAR_RESULT, ROUTE110_GIFT_GIVEN, Route110_EventScript_RivalExitAfterGift
 	msgbox Route110_Text_MayExplainItemfinder, MSGBOX_DEFAULT
 	goto Route110_EventScript_RivalExit
 	end
@@ -474,6 +484,7 @@ Route110_EventScript_BrendanBattleMudkip::
 Route110_EventScript_BrendanDefeated::
 	msgbox Route110_Text_BrendanTakeThis, MSGBOX_DEFAULT
 	call Route110_EventScript_GiveItemfinder
+	goto_if_ne VAR_RESULT, ROUTE110_GIFT_GIVEN, Route110_EventScript_RivalExitAfterGift
 	msgbox Route110_Text_BrendanExplainItemfinder, MSGBOX_DEFAULT
 	goto Route110_EventScript_RivalExit
 	end
@@ -484,6 +495,7 @@ Route110_EventScript_VisitorScene::
 	goto_if_eq VAR_RESULT, FEMALE, Route110_EventScript_BrendanHelpsVisitor
 	msgbox Route110_Text_MayHelpVisitor, MSGBOX_DEFAULT
 	call Route110_EventScript_GiveItemfinder
+	goto_if_ne VAR_RESULT, ROUTE110_GIFT_GIVEN, Route110_EventScript_RivalExitAfterGift
 	msgbox Route110_Text_MayExplainItemfinderToVisitor, MSGBOX_DEFAULT
 	goto Route110_EventScript_RivalExit
 	end
@@ -491,13 +503,78 @@ Route110_EventScript_VisitorScene::
 Route110_EventScript_BrendanHelpsVisitor::
 	msgbox Route110_Text_BrendanHelpVisitor, MSGBOX_DEFAULT
 	call Route110_EventScript_GiveItemfinder
+	goto_if_ne VAR_RESULT, ROUTE110_GIFT_GIVEN, Route110_EventScript_RivalExitAfterGift
 	msgbox Route110_Text_BrendanExplainItemfinder, MSGBOX_DEFAULT
 	goto Route110_EventScript_RivalExit
 	end
 
+@ VAR_RESULT: ROUTE110_GIFT_GIVEN, ROUTE110_GIFT_ALREADY_OWNED (the rival says so), or ROUTE110_GIFT_BAG_FULL (the rival keeps it,
+@ and FLAG_ROUTE110_RIVAL_OWES_DOWSING_MACHINE brings them back to this road with it).
 Route110_EventScript_GiveItemfinder::
+	checkitem ITEM_DOWSING_MACHINE
+	goto_if_eq VAR_RESULT, TRUE, Route110_EventScript_ItemfinderAlreadyOwned
 	giveitem ITEM_DOWSING_MACHINE
+	goto_if_eq VAR_RESULT, FALSE, Route110_EventScript_RivalKeepsItemfinder
+	clearflag FLAG_ROUTE110_RIVAL_OWES_DOWSING_MACHINE
+	setvar VAR_RESULT, ROUTE110_GIFT_GIVEN
 	return
+
+Route110_EventScript_ItemfinderAlreadyOwned::
+	bufferitemname STR_VAR_2, ITEM_DOWSING_MACHINE
+	msgbox gText_AlreadyHaveThatItem, MSGBOX_DEFAULT
+	clearflag FLAG_ROUTE110_RIVAL_OWES_DOWSING_MACHINE
+	setvar VAR_RESULT, ROUTE110_GIFT_ALREADY_OWNED
+	return
+
+Route110_EventScript_RivalKeepsItemfinder::
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, Route110_EventScript_MayKeepsItemfinder
+	call_if_eq VAR_RESULT, FEMALE, Route110_EventScript_BrendanKeepsItemfinder
+	setflag FLAG_ROUTE110_RIVAL_OWES_DOWSING_MACHINE
+	setvar VAR_RESULT, ROUTE110_GIFT_BAG_FULL
+	return
+
+Route110_EventScript_MayKeepsItemfinder::
+	msgbox Route110_Text_MayKeepsItemfinder, MSGBOX_DEFAULT
+	return
+
+Route110_EventScript_BrendanKeepsItemfinder::
+	msgbox Route110_Text_BrendanKeepsItemfinder, MSGBOX_DEFAULT
+	return
+
+@ The rival still holds the DOWSING MACHINE a full Bag refused: a short meeting with no battle and no
+@ introduction, whatever the player's origin. VAR_ROUTE110_STATE stays 0 until it is handed over.
+Route110_EventScript_OwedItemfinderScene::
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, Route110_EventScript_MayBringsItemfinder
+	call_if_eq VAR_RESULT, FEMALE, Route110_EventScript_BrendanBringsItemfinder
+	call Route110_EventScript_GiveItemfinder
+	goto_if_ne VAR_RESULT, ROUTE110_GIFT_GIVEN, Route110_EventScript_RivalExitAfterGift
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, Route110_EventScript_MayExplainsOwedItemfinder
+	call_if_eq VAR_RESULT, FEMALE, Route110_EventScript_BrendanExplainsOwedItemfinder
+	goto Route110_EventScript_RivalExit
+	end
+
+Route110_EventScript_MayBringsItemfinder::
+	msgbox Route110_Text_MayBringsItemfinder, MSGBOX_DEFAULT
+	return
+
+Route110_EventScript_BrendanBringsItemfinder::
+	msgbox Route110_Text_BrendanBringsItemfinder, MSGBOX_DEFAULT
+	return
+
+Route110_EventScript_MayExplainsOwedItemfinder::
+	msgbox Route110_Text_MayExplainItemfinderToVisitor, MSGBOX_DEFAULT
+	return
+
+Route110_EventScript_BrendanExplainsOwedItemfinder::
+	msgbox Route110_Text_BrendanExplainItemfinder, MSGBOX_DEFAULT
+	return
+
+Route110_EventScript_RivalExitAfterGift::
+	goto Route110_EventScript_RivalExit
+	end
 
 Route110_EventScript_RivalExit::
 	closemessage
@@ -513,11 +590,15 @@ Route110_EventScript_RivalExit::
 	call_if_eq VAR_0x8008, 2, Route110_EventScript_RivalExit2
 	call_if_eq VAR_0x8008, 3, Route110_EventScript_RivalExit3
 	removeobject LOCALID_ROUTE110_RIVAL_ON_BIKE
-	setvar VAR_ROUTE110_STATE, 1
+	call_if_unset FLAG_ROUTE110_RIVAL_OWES_DOWSING_MACHINE, Route110_EventScript_RivalSceneDone
 	savebgm MUS_DUMMY
 	fadedefaultbgm
 	releaseall
 	end
+
+Route110_EventScript_RivalSceneDone::
+	setvar VAR_ROUTE110_STATE, 1
+	return
 
 Route110_EventScript_RivalApproachPlayer1::
 	applymovement LOCALID_ROUTE110_RIVAL, Route110_Movement_RivalApproachPlayer1
@@ -847,6 +928,26 @@ Route110_Text_BrendanExplainItemfinder:
 Route110_Text_MayHelpVisitor:
 	.string "MAY: You're out seeing HOENN, right?\n"
 	.string "Then this will come in handy!$"
+
+Route110_Text_MayKeepsItemfinder:
+	.string "MAY: Oh, your BAG is full?\n"
+	.string "Then I'll hang on to it for now.\p"
+	.string "Make some room, and I'll wait for you\n"
+	.string "right here on this road!$"
+
+Route110_Text_BrendanKeepsItemfinder:
+	.string "BRENDAN: Huh, your BAG is full?\n"
+	.string "I'll hang on to it, then.\p"
+	.string "Make some room. I'll wait for you\n"
+	.string "right here on this road.$"
+
+Route110_Text_MayBringsItemfinder:
+	.string "MAY: {PLAYER}! There you are!\n"
+	.string "I kept this for you, remember?$"
+
+Route110_Text_BrendanBringsItemfinder:
+	.string "BRENDAN: {PLAYER}, there you are.\n"
+	.string "I kept this for you.$"
 
 Route110_Text_MayExplainItemfinderToVisitor:
 	.string "MAY: That's an ITEMFINDER.\p"

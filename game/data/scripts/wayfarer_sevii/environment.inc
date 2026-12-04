@@ -10,9 +10,17 @@ WayfarerSevii_IcefallCave1F_OnResume::
 	setstepcallback STEP_CB_ICEFALL_CAVE
 	end
 
+@ It also clears HM WATERFALL's ball before the objects spawn when the player already holds the HM
+@ (#257: a give-only ball hides once its item is owned). The ball sits on plain cave floor, off the thin ice.
 WayfarerSevii_IcefallCave1F_OnLoad::
 	setvar VAR_WAYFARER_SEVII_ICEFALL_FALL, 0
 	special SetIcefallCaveCrackedIceMetatiles
+	checkitem ITEM_HM07
+	goto_if_eq VAR_RESULT, TRUE, WayfarerSevii_IcefallCave1F_HideOwnedWaterfall
+	end
+
+WayfarerSevii_IcefallCave1F_HideOwnedWaterfall::
+	setflag FLAG_WAYFARER_SEVII_ITEM_FOUR_ISLAND_ICEFALL_CAVE_1F_HM07
 	end
 
 WayfarerSevii_IcefallCave1F_OnFrame::

@@ -41,12 +41,28 @@ CianwoodCity_EventScript_Flytrigger::
 	applymovement LOCALID_CIANWOOD_CHUCKSWIFE, CianwoodCity_Movement_ChucksWife
 	waitmovement 0
 	msgbox CianwoodCity_Text_ChucksWifeGiveHM, MSGBOX_DEFAULT
-	giveitem ITEM_HM_FLY
-	msgbox CianwoodCity_Text_ChucksWifeFlySpeech, MSGBOX_DEFAULT
+	call CianwoodCity_EventScript_TryGiveFly
 	closemessage
 	setvar VAR_GETFLY, 2
 	release
 	end
+
+@ Both of her gives: HM FLY, or, when the player already holds it (HOENN's ROUTE 119), a word instead.
+CianwoodCity_EventScript_TryGiveFly::
+	checkitem ITEM_HM_FLY
+	goto_if_eq VAR_RESULT, TRUE, CianwoodCity_EventScript_FlyAlreadyOwned
+	giveitem ITEM_HM_FLY
+	goto_if_ne VAR_RESULT, FALSE, CianwoodCity_EventScript_FlyGiven
+	return
+
+CianwoodCity_EventScript_FlyGiven::
+	msgbox CianwoodCity_Text_ChucksWifeFlySpeech, MSGBOX_DEFAULT
+	return
+
+CianwoodCity_EventScript_FlyAlreadyOwned::
+	bufferitemname STR_VAR_2, ITEM_HM_FLY
+	msgbox gText_AlreadyHaveThatItem, MSGBOX_DEFAULT
+	return
 
 CianwoodCity_Movement_ChucksWife:
 	walk_left
@@ -77,8 +93,7 @@ CianwoodCity_EventScript_ChucksWife::
 
 CianwoodCity_EventScript_ChucksWifeGiveFly::
 	msgbox CianwoodCity_Text_ChucksWifeGiveHM, MSGBOX_DEFAULT
-	giveitem ITEM_HM_FLY
-	msgbox CianwoodCity_Text_ChucksWifeFlySpeech, MSGBOX_DEFAULT
+	call CianwoodCity_EventScript_TryGiveFly
 	closemessage
 	release
 	end

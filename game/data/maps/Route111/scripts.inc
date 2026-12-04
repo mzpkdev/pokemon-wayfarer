@@ -45,8 +45,29 @@ Route111_OnTransition:
 	call_if_eq VAR_MIRAGE_TOWER_STATE, 2, Route111_EventScript_SetMirageTowerGone
 	call Route111_EventScript_CheckSetSandstorm
 	call GabbyAndTy_EventScript_UpdateLocation
+	call Route111_EventScript_HideRockSmashTipGuyIfOwned
+	call Route111_EventScript_TakeSecretPowerFromElsewhere
 	goto_if_not_defeated TRAINER_VICKY, Route111_EventScript_SetWinstratesNotDefeated
 	end
+
+@ The tip points at MAUVILLE's ROCK SMASH DUDE, who stays out of sight once the player holds the HM.
+Route111_EventScript_HideRockSmashTipGuyIfOwned::
+	checkitem ITEM_HM_ROCK_SMASH
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	setflag FLAG_HIDE_ROUTE_111_ROCK_SMASH_TIP_GUY
+	return
+
+@ The SECRET POWER man is only here to give his TM: a player who already holds it never meets him.
+@ FLAG_RECEIVED_SECRET_POWER means "has SECRET POWER" (founding a base sets it too), so holding the TM
+@ also opens what his gift opens, SLATEPORT's decoration clerk and TM salesman, whichever map comes first.
+Route111_EventScript_TakeSecretPowerFromElsewhere::
+	checkitem ITEM_TM_SECRET_POWER
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	setflag FLAG_HIDE_ROUTE_111_SECRET_POWER_MAN
+	goto_if_set FLAG_RECEIVED_SECRET_POWER, Common_EventScript_NopReturn
+	setflag FLAG_RECEIVED_SECRET_POWER
+	clearflag FLAG_HIDE_SLATEPORT_CITY_TM_SALESMAN
+	return
 
 Route111_EventScript_SetFallingPlayerGfx::
 	checkplayergender

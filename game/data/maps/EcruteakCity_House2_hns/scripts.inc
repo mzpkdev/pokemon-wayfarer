@@ -1,5 +1,18 @@
 EcruteakCity_House2_hns_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, EcruteakCity_House2_OnTransition
 	.byte 0
+
+EcruteakCity_House2_OnTransition:
+	call EcruteakCity_House2_EventScript_HideItemFinderManIfOwned
+	end
+
+@ The treasure hunter is only here to give a DOWSING MACHINE: a player who got one elsewhere never meets him.
+EcruteakCity_House2_EventScript_HideItemFinderManIfOwned::
+	goto_if_set FLAG_RECEIVED_DOWSING_MACHINE_ECRUTEAK, Common_EventScript_NopReturn
+	checkitem ITEM_DOWSING_MACHINE
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	setflag FLAG_TEMP_1
+	return
 
 Ecruteak_Text_ItemfinderAdventure:
 	.string "Ah. You're on an adventure with\n"
@@ -41,6 +54,8 @@ EcruteakCity_House2_EventScript_ItemFinderMan::
 EcruteakCity_House2_EventScript_GiveItemFinder::
 	msgbox Ecruteak_Text_ItemfinderTrueSpirit, MSGBOX_DEFAULT
 	giveitem ITEM_DOWSING_MACHINE
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	setflag FLAG_RECEIVED_DOWSING_MACHINE_ECRUTEAK
 EcruteakCity_House2_EventScript_AlreadyGotItemfinder::
 	msgbox Ecruteak_Text_ItemfinderExplanation, MSGBOX_DEFAULT
 	closemessage

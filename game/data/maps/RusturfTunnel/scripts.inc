@@ -56,9 +56,13 @@ RusturfTunnel_EventScript_ClearTunnelScene::
 	msgbox RusturfTunnel_Text_YouShatteredBoulderTakeHM, MSGBOX_DEFAULT
 	call_if_eq VAR_TEMP_1, 2, RusturfTunnel_EventScript_WandasBoyfriendApproachPlayer
 	call_if_eq VAR_TEMP_1, 3, RusturfTunnel_EventScript_WandasBoyfriendApproachPlayer
+	checkitem ITEM_HM_STRENGTH
+	goto_if_eq VAR_RESULT, TRUE, RusturfTunnel_EventScript_StrengthAlreadyOwned
 	giveitem ITEM_HM_STRENGTH
+	goto_if_eq VAR_RESULT, FALSE, RusturfTunnel_EventScript_StrengthThanksDone
 	setflag FLAG_RECEIVED_HM_STRENGTH
 	msgbox RusturfTunnel_Text_ExplainStrength, MSGBOX_DEFAULT
+RusturfTunnel_EventScript_StrengthThanksDone::
 	closemessage
 	call_if_eq VAR_TEMP_1, 1, RusturfTunnel_EventScript_BoyfriendApproachWanda1
 	call_if_eq VAR_TEMP_1, 2, RusturfTunnel_EventScript_BoyfriendApproachWanda2
@@ -70,6 +74,14 @@ RusturfTunnel_EventScript_ClearTunnelScene::
 	call_if_eq VAR_TEMP_1, 3, RusturfTunnel_EventScript_WandaAndBoyfriendExit
 	call RusturfTunnel_EventScript_SetRusturfTunnelOpen
 	releaseall
+	end
+
+@ HM STRENGTH from elsewhere (OLIVINE's café): his thanks is a word, and the reunion goes on.
+RusturfTunnel_EventScript_StrengthAlreadyOwned::
+	bufferitemname STR_VAR_2, ITEM_HM_STRENGTH
+	msgbox gText_AlreadyHaveThatItem, MSGBOX_DEFAULT
+	setflag FLAG_RECEIVED_HM_STRENGTH
+	goto RusturfTunnel_EventScript_StrengthThanksDone
 	end
 
 RusturfTunnel_EventScript_BoyfriendApproachWanda1::

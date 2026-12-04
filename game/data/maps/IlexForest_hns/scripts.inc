@@ -189,9 +189,12 @@ IlexForest_EventScript_Trigger::
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_NORTH
 	msgbox IlexForest_Text_CharcoalMasterIntro, MSGBOX_DEFAULT
 	closemessage
+	checkitem ITEM_HM_CUT
+	goto_if_eq VAR_RESULT, TRUE, IlexForest_EventScript_CutAlreadyOwned
 	giveitem ITEM_HM_CUT
 	goto_if_eq VAR_RESULT, FALSE, IlexForest_EventScript_CutBagFull
 	msgbox IlexForest_Text_CharcoalMasterOutro, MSGBOX_DEFAULT
+IlexForest_EventScript_CutThanksDone::
 	setflag FLAG_RECEIVED_HM_CUT
 	setflag FLAG_HIDE_ILEX_FOREST_MASTER
 	setflag FLAG_HIDE_ILEX_FOREST_APPRENTICE
@@ -206,6 +209,13 @@ IlexForest_EventScript_Trigger::
 
 @ A full Bag leaves the HM owed: the errand stays at step 2, so stepping onto
 @ the trigger tiles again offers it again.
+@ HM CUT from elsewhere (RUSTBORO's CUTTER): the master thanks the player in words and the story goes on.
+IlexForest_EventScript_CutAlreadyOwned::
+	bufferitemname STR_VAR_2, ITEM_HM_CUT
+	msgbox gText_AlreadyHaveThatItem, MSGBOX_DEFAULT
+	goto IlexForest_EventScript_CutThanksDone
+	end
+
 IlexForest_EventScript_CutBagFull::
 	call Common_EventScript_BagIsFull
 	closemessage

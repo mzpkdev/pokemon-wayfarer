@@ -5,7 +5,17 @@ Route36_hns_MapScripts::
 
 Route36_OnTransition: 
 	callnative SetTimeBasedEncounters
+	call Route36_EventScript_HideRockSmashGuyIfOwned
 	end
+
+@ The ROCK SMASH guy is only here to hand out HM ROCK SMASH: a player who got it elsewhere never meets
+@ him. The Sudowoodo scene animates him only while the player lacks the HM, so it never moves him hidden.
+Route36_EventScript_HideRockSmashGuyIfOwned::
+	goto_if_set FLAG_RECEIVED_HM_ROCK_SMASH, Common_EventScript_NopReturn
+	checkitem ITEM_HM_ROCK_SMASH
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	setflag FLAG_TEMP_1
+	return
 
 Route36_EventScript_RockSmashGuy::
 	lock
@@ -19,6 +29,7 @@ Route36_EventScript_RockSmashGuy2::
 	goto_if_set FLAG_RECEIVED_HM_ROCK_SMASH, Route36_EventScript_RockSmashGuy3
 	msgbox Route36_Text_RockSmashGuy2, MSGBOX_DEFAULT
 	giveitem ITEM_HM_ROCK_SMASH
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECEIVED_HM_ROCK_SMASH
 Route36_EventScript_RockSmashGuy3::
 	msgbox Route36_Text_RockSmashGuy3

@@ -327,14 +327,34 @@ EcruteakCity_Theater_EventScript_SurfGuyAfter::
 
 EcruteakCity_Theater_EventScript_SurfGuy_GiveSurf::
 	msgbox EcruteakCity_Theater_Text_SurfGuyGiveSurf, MSGBOX_DEFAULT
-	giveitem ITEM_HM_SURF
+	call EcruteakCity_Theater_EventScript_TryGiveSurf
 	goto_if_eq VAR_RESULT, FALSE, EcruteakCity_Theater_EventScript_SurfGuyBagFull
-	setflag FLAG_RECEIVED_HM_SURF
-	msgbox EcruteakCity_Theater_Text_SurfGuyGaveSurf
 	closemessage
 	call EcruteakCity_Theater_EventScript_SurfGivenAfterRocket
 	release
 	end
+
+@ Gives HM SURF, or, when the player already holds it (WALLY's father in PETALBURG), says so: either way
+@ his thanks is done. VAR_RESULT is FALSE only when a full Bag refused it.
+EcruteakCity_Theater_EventScript_TryGiveSurf::
+	checkitem ITEM_HM_SURF
+	goto_if_eq VAR_RESULT, TRUE, EcruteakCity_Theater_EventScript_SurfAlreadyOwned
+	giveitem ITEM_HM_SURF
+	goto_if_ne VAR_RESULT, FALSE, EcruteakCity_Theater_EventScript_SurfGiven
+	return
+
+EcruteakCity_Theater_EventScript_SurfGiven::
+	setflag FLAG_RECEIVED_HM_SURF
+	msgbox EcruteakCity_Theater_Text_SurfGuyGaveSurf
+	setvar VAR_RESULT, TRUE
+	return
+
+EcruteakCity_Theater_EventScript_SurfAlreadyOwned::
+	bufferitemname STR_VAR_2, ITEM_HM_SURF
+	msgbox gText_AlreadyHaveThatItem, MSGBOX_DEFAULT
+	setflag FLAG_RECEIVED_HM_SURF
+	setvar VAR_RESULT, TRUE
+	return
 
 @ HM Surf is the Theater Rocket's last step: the Surf state moves 2 -> 3 and
 @ nothing else, so a talk that finds the Rocket in any other state, or the
@@ -372,10 +392,8 @@ EcruteakCity_Theater_EventScript_TriggerSurfGuy::
 	waitmovement 0
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_NORTH
 	msgbox EcruteakCity_Theater_Text_SurfGuyGiveSurf, MSGBOX_DEFAULT
-	giveitem ITEM_HM_SURF
+	call EcruteakCity_Theater_EventScript_TryGiveSurf
 	goto_if_eq VAR_RESULT, FALSE, EcruteakCity_Theater_EventScript_TriggerSurfGuyBagFull
-	setflag FLAG_RECEIVED_HM_SURF
-	msgbox EcruteakCity_Theater_Text_SurfGuyGaveSurf
 	closemessage
 	call EcruteakCity_Theater_EventScript_SurfGivenAfterRocket
 	applymovement LOCALID_SURF_GUY, EcruteakCity_Theater_Movement_SurfGuy2

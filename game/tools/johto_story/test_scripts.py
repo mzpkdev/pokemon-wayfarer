@@ -175,12 +175,16 @@ class Interp:
     def __init__(self, *maps, vars=None, flags=(), johto=True, answers=1, bag_full=False, introduced=None, pallet=False):
         self.lines = []
         self.labels = {}
+        self.symbols = {}       # script-local `.set` / `.equ` constants
         for name in maps:
             for line in source(name).splitlines():
                 self.lines.append(line)
                 stripped = line.split('@')[0].strip()
                 if re.fullmatch(r'\w+:+', stripped):
                     self.labels.setdefault(stripped.rstrip(':'), len(self.lines))
+                symbol = re.fullmatch(r'\.(?:set|equ)\s+(\w+)\s*,\s*(\w+)', stripped)
+                if symbol:
+                    self.symbols[symbol.group(1)] = symbol.group(2)
         self.vars = dict(vars or {})
         self.flags = set(flags)
         self.johto = johto
@@ -207,6 +211,10 @@ class Interp:
         self.beats_paid = []
         self.character = None   # the name last put in VAR_0x8004
         self.pallet = pallet    # the player is from PALLET TOWN
+        self.gender = 'MALE'    # what checkplayergender reports
+        self.money = None       # None: checkmoney always passes; otherwise the player's money
+        self.mon_room = True    # givemon finds room in the party or a BOX
+        self.mons = []          # species given by givemon
         self.party = set()      # hatched species in the party (an Egg is not its species)
         self.specials = {}      # specialvar results to force, by special name
         self.called = []        # plain `special` calls, in order
@@ -214,6 +222,8 @@ class Interp:
     def get(self, name):
         if name in self.vars:
             return self.vars[name]
+        if name in self.symbols:
+            return self.get(self.symbols[name])
         if name in _origin.CONSTANTS:
             return _origin.CONSTANTS[name]
         try:
@@ -316,6 +326,8 @@ class Interp:
                 self.locked = False
             elif command == 'pokenavcall':
                 self.pokenav.append(args[0])
+            elif command == 'checkplayergender':
+                self.vars['VAR_RESULT'] = self.get(self.gender)
             elif command == 'checkspecies':
                 self.vars['VAR_RESULT'] = int(args[0] in self.party)
             elif command.startswith('trainerbattle'):
@@ -335,9 +347,15 @@ class Interp:
             elif command == 'checkitem':
                 self.vars['VAR_RESULT'] = 1 if self.items is None else int(args[0] in self.items)
             elif command == 'checkmoney':
-                self.vars['VAR_RESULT'] = 1
+                self.vars['VAR_RESULT'] = int(self.money is None or self.money >= self.get(args[0]))
             elif command == 'removemoney':
                 self.set_var('VAR_MONEY_SPENT', self.get('VAR_MONEY_SPENT') + self.get(args[0]))
+                if self.money is not None:
+                    self.money -= self.get(args[0])
+            elif command == 'givemon':
+                self.vars['VAR_RESULT'] = self.get('MON_GIVEN_TO_PARTY' if self.mon_room else 'MON_CANT_GIVE')
+                if self.mon_room:
+                    self.mons.append(args[0])
             elif command == 'goto':
                 if args[0] not in self.labels:
                     return
@@ -628,12 +646,14 @@ class AzaleaAndSlowpokeWell(unittest.TestCase):
     def test_hm_cut_survives_a_full_bag_and_stays_retryable(self):
         for label in ('IlexForest_EventScript_Trigger', 'IlexForest_EventScript_TriggerBot'):
             full = Interp(*self.MAPS, vars={'VAR_ILEX_FOREST_FARFETCHD': 2}, bag_full=True)
+            full.items = set()
             full.run(label)
             self.assertEqual(full.vars['VAR_ILEX_FOREST_FARFETCHD'], 2, label)  # the trigger tiles fire again
             self.assertNotIn('FLAG_RECEIVED_HM_CUT', full.flags)
             self.assertNotIn(AZ, full.vars)
             self.assertIn('IlexForest_EventScript_CutBagFull', raw_text('IlexForest_hns'))
             retry = Interp(*self.MAPS, vars=dict(full.vars))
+            retry.items = set()
             retry.run(label)
             self.assertEqual(retry.vars['VAR_ILEX_FOREST_FARFETCHD'], 3, label)
             self.assertIn('FLAG_RECEIVED_HM_CUT', retry.flags)
@@ -971,10 +991,12 @@ class EcruteakAndMorty(unittest.TestCase):
         for label in ('EcruteakCity_Theater_EventScript_SurfGuy',
                       'EcruteakCity_Theater_EventScript_TriggerSurfGuy'):
             full = Interp(*maps, vars={THEATER: 2}, bag_full=True)
+            full.items = set()
             full.run(label)
             self.assertNotIn('FLAG_RECEIVED_HM_SURF', full.flags, label)
             self.assertEqual(full.vars[THEATER], 2, label)
             retry = Interp(*maps, vars={THEATER: 2})
+            retry.items = set()
             retry.run('EcruteakCity_Theater_EventScript_SurfGuy')
             self.assertIn('FLAG_RECEIVED_HM_SURF', retry.flags)
             again = Interp(*maps, vars=dict(retry.vars), flags=retry.flags)
@@ -1045,7 +1067,9 @@ class BagFullEndings(unittest.TestCase):
     """The interpreter treats a goto to an unknown label as the script ending, so check
     textually that every bag-full path ends the script and releases the player."""
     MAPS = ('AzaleaTown_hns', 'AzaleaTown_KurtsHouse_hns', 'AzaleaTown_House1_hns', 'IlexForest_hns',
-            'Mahoganytown_hns', 'EcruteakCity_Theater_hns')
+            'Mahoganytown_hns', 'EcruteakCity_Theater_hns', 'EcruteakCity_House2_hns', 'OlivineCity_Cafe_hns',
+            'GoldenrodCity_BikeShop_hns', 'GoldenrodCity_FlowerShop_hns', 'SproutTower_3F_hns',
+            'CianwoodCity_hns', 'RocketHideout_B2F_hns')
 
     def test_bag_full_branches_jump_to_an_ending_label(self):
         checked = 0
@@ -1550,12 +1574,14 @@ class BaobaTalk(unittest.TestCase):
 class FullBagHandoffs(unittest.TestCase):
     def test_hm_whirlpool_waits_for_room_and_leaves_the_finale_pending(self):
         interp = Interp('RocketHideout_B2F_hns', vars={MAH: 13, 'VAR_ELECTRODES_FAINTED': 3}, bag_full=True)
+        interp.items = set()
         interp.run('RocketHideout_B2F_Trigger_Electrode')
         self.assertEqual(interp.given, [])
         self.assertEqual(interp.vars[MAH], 13)
         self.assertEqual(interp.beats_paid, [])
         self.assertFalse(interp.locked)
         ok = Interp('RocketHideout_B2F_hns', vars={MAH: 13, 'VAR_ELECTRODES_FAINTED': 3})
+        ok.items = set()
         ok.run('RocketHideout_B2F_Trigger_Electrode')
         self.assertEqual(ok.given, ['ITEM_HM_WHIRLPOOL'])
         self.assertEqual(ok.vars[MAH], 14)
@@ -2728,6 +2754,148 @@ class SuicuneAndEusine(unittest.TestCase):
                 self.assertEqual(interp.vars[ECR], 2)
         self.assertIn('BurnedTower_1FEusineMetText', cianwood_first.messages)
         self.assertEqual(tower_first.messages.count('BurnedTower_1FEusineIntroText'), 1)
+
+
+ALREADY = 'gText_AlreadyHaveThatItem'
+
+
+def _object_flag(map_name, script):
+    events = json.loads((MAPS / map_name / 'map.json').read_text())['object_events']
+    flags = [event['flag'] for event in events if event.get('script') == script]
+    assert len(flags) == 1, (map_name, script, flags)
+    return flags[0]
+
+
+class ItemGiverParity(unittest.TestCase):
+    """#257: givers whose only role is the item hide once it is owned, story givers say so instead
+    of giving a second one, and no give sets its flag before the item is in the Bag."""
+
+    # map, transition label, item, the giver's own received flag (None: hides whenever owned),
+    # the hide flag set, and the giver's script whose object that flag hides (None: an item ball)
+    HIDES = (
+        ('EcruteakCity_House2_hns', 'EcruteakCity_House2_OnTransition', 'ITEM_DOWSING_MACHINE',
+         'FLAG_RECEIVED_DOWSING_MACHINE_ECRUTEAK', 'FLAG_TEMP_1', 'EcruteakCity_House2_EventScript_ItemFinderMan'),
+        ('OlivineCity_Cafe_hns', 'OlivineCity_Cafe_hns_OnTransition', 'ITEM_HM_STRENGTH',
+         'FLAG_RECEIVED_HM_STRENGTH', 'FLAG_TEMP_1', 'OlivineCity_EventScript_SailorA'),
+        ('GoldenrodCity_BikeShop_hns', 'GoldenrodCity_BikeShop_OnTransition', 'ITEM_BICYCLE',
+         'FLAG_RECEIVED_BIKE', 'FLAG_TEMP_1', 'GoldenrodCity_BikeShop_EventScript_Clerk'),
+        ('Route36_hns', 'Route36_OnTransition', 'ITEM_HM_ROCK_SMASH',
+         'FLAG_RECEIVED_HM_ROCK_SMASH', 'FLAG_TEMP_1', 'Route36_EventScript_RockSmashGuy'),
+        ('GoldenrodCity_UndergroundTunnel_hns', 'GoldenrodCity_UndergroundTunnel_OnTransition', 'ITEM_COIN_CASE',
+         None, 'FLAG_ITEM_GOLDENROD_UNDERGROUND_COIN_CASE', None),
+        ('IcePath_1F_hns', 'IcePath_1F_OnTransition', 'ITEM_HM_WATERFALL',
+         None, 'FLAG_ITEM_ICEPATH1_HM_WATERFALL', None),
+    )
+
+    def transition(self, map_name, label, items, flags=()):
+        interp = Interp(map_name, flags=set(flags))
+        interp.items = set(items)
+        interp.run(label)
+        return interp
+
+    def test_give_only_givers_hide_once_the_item_is_owned_elsewhere(self):
+        for map_name, label, item, received, hide, script in self.HIDES:
+            with self.subTest(map=map_name):
+                self.assertIn(hide, self.transition(map_name, label, {item}).flags)
+                self.assertNotIn(hide, self.transition(map_name, label, set()).flags)
+                if received:
+                    # The giver who handed it over stays, with his after-lines.
+                    self.assertNotIn(hide, self.transition(map_name, label, {item}, {received}).flags)
+                if script:
+                    self.assertEqual(_object_flag(map_name, script), hide)
+                    self.assertNotIn(hide, raw_text(map_name).split(label + ':', 1)[0])
+
+    def test_give_only_givers_keep_their_flag_clear_with_a_full_bag(self):
+        cases = (
+            ('EcruteakCity_House2_hns', 'EcruteakCity_House2_EventScript_ItemFinderMan', (),
+             'FLAG_RECEIVED_DOWSING_MACHINE_ECRUTEAK'),
+            ('OlivineCity_Cafe_hns', 'OlivineCity_EventScript_SailorA', (), 'FLAG_RECEIVED_HM_STRENGTH'),
+            ('GoldenrodCity_BikeShop_hns', 'GoldenrodCity_BikeShop_EventScript_Clerk', (), 'FLAG_RECEIVED_BIKE'),
+            ('Route36_hns', 'Route36_EventScript_RockSmashGuy', ('FLAG_HIDE_SUDOWOODO',),
+             'FLAG_RECEIVED_HM_ROCK_SMASH'),
+        )
+        for map_name, label, flags, received in cases:
+            with self.subTest(map=map_name):
+                full = Interp(map_name, flags=set(flags), bag_full=True)
+                full.items = set()
+                full.run(label)
+                self.assertEqual(full.given, [])
+                self.assertNotIn(received, full.flags)
+                # Common_EventScript_ShowBagIsFull says so and releases (BagFullEndings).
+                self.assertIn('goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull', raw_text(map_name))
+                ok = Interp(map_name, flags=set(flags))
+                ok.items = set()
+                ok.run(label)
+                self.assertEqual(len(ok.given), 1)
+                self.assertIn(received, ok.flags)
+
+    def test_story_givers_say_the_item_is_owned_and_the_story_goes_on(self):
+        ilex = Interp('IlexForest_hns', vars={'VAR_ILEX_FOREST_FARFETCHD': 2})
+        ilex.items = {'ITEM_HM_CUT'}
+        ilex.run('IlexForest_EventScript_Trigger')
+        self.assertEqual(ilex.given, [])
+        self.assertIn(ALREADY, ilex.messages)
+        self.assertNotIn('IlexForest_Text_CharcoalMasterOutro', ilex.messages)
+        self.assertEqual(ilex.vars['VAR_ILEX_FOREST_FARFETCHD'], 3)
+        self.assertEqual(ilex.vars[AZ], 7)
+        self.assertIn('FLAG_RECEIVED_HM_CUT', ilex.flags)
+
+        for label in ('EcruteakCity_Theater_EventScript_SurfGuy', 'EcruteakCity_Theater_EventScript_TriggerSurfGuy'):
+            theater = Interp('EcruteakCity_Theater_hns', vars={THEATER: 2})
+            theater.items = {'ITEM_HM_SURF'}
+            theater.run(label)
+            self.assertEqual(theater.given, [], label)
+            self.assertIn(ALREADY, theater.messages, label)
+            self.assertIn('FLAG_RECEIVED_HM_SURF', theater.flags, label)
+            self.assertEqual(theater.vars[THEATER], 3, label)
+
+        for label, vars, flags in (('CianwoodCity_EventScript_Flytrigger', {'VAR_GETFLY': 1}, set()),
+                                   ('CianwoodCity_EventScript_ChucksWifeGiveFly', {}, {'FLAG_BADGE05_GET'})):
+            cianwood = Interp('CianwoodCity_hns', vars=vars, flags=flags)
+            cianwood.items = {'ITEM_HM_FLY'}
+            cianwood.run(label)
+            self.assertEqual(cianwood.given, [], label)
+            self.assertIn(ALREADY, cianwood.messages, label)
+            self.assertNotIn('CianwoodCity_Text_ChucksWifeFlySpeech', cianwood.messages, label)
+        trigger = Interp('CianwoodCity_hns', vars={'VAR_GETFLY': 1})
+        trigger.items = {'ITEM_HM_FLY'}
+        trigger.run('CianwoodCity_EventScript_Flytrigger')
+        self.assertEqual(trigger.vars['VAR_GETFLY'], 2)
+
+        sage = Interp('SproutTower_3F_hns')
+        sage.items = {'ITEM_HM_FLASH'}
+        sage.run('SproutTower_3F_EventScript_SageLi')
+        self.assertEqual(sage.given, [])
+        self.assertIn(ALREADY, sage.messages)
+        self.assertIn('FLAG_RECEIVED_HM_FLASH', sage.flags)
+        self.assertFalse(sage.locked)
+
+        lance = Interp('RocketHideout_B2F_hns', vars={MAH: 13, 'VAR_ELECTRODES_FAINTED': 3})
+        lance.items = {'ITEM_HM_WHIRLPOOL'}
+        lance.run('RocketHideout_B2F_Trigger_Electrode')
+        self.assertEqual(lance.given, [])
+        self.assertIn('RocketHideout_B2F_Text_LanceAlreadyHaveWhirlpool', lance.messages)
+        self.assertNotIn('RocketHideout_B2F_Text_LanceWhirlpool', lance.messages)
+        self.assertEqual(lance.vars[MAH], 14)
+        self.assertEqual(lance.beats_paid, ['NOTABLE_STORY_BEAT_LANCE_MAHOGANY_HIDEOUT'])
+
+    def test_the_squirtbottle_stays_hers_to_give_after_sudowoodo(self):
+        for flags, text in ((set(), 'GoldenrodCity_FlowerShop_Text_Owner2'),
+                            ({'FLAG_HIDE_SUDOWOODO'}, 'GoldenrodCity_FlowerShop_Text_OwnerKeepsake')):
+            flags = flags | {'FLAG_BADGE03_GET'}
+            full = Interp('GoldenrodCity_FlowerShop_hns', flags=flags, bag_full=True)
+            full.run('GoldenrodCity_FlowerShop_EventScript_Owner')
+            self.assertNotIn('FLAG_RECEIVED_SQUIRTBOTTLE', full.flags)
+            ok = Interp('GoldenrodCity_FlowerShop_hns', flags=flags)
+            ok.run('GoldenrodCity_FlowerShop_EventScript_Owner')
+            self.assertEqual(ok.given, ['ITEM_SQUIRT_BOTTLE'])
+            self.assertIn(text, ok.messages)
+            again = Interp('GoldenrodCity_FlowerShop_hns', flags=ok.flags)
+            again.run('GoldenrodCity_FlowerShop_EventScript_Owner')
+            self.assertEqual(again.given, [])
+        before_badge = Interp('GoldenrodCity_FlowerShop_hns', flags={'FLAG_HIDE_SUDOWOODO'})
+        before_badge.run('GoldenrodCity_FlowerShop_EventScript_Owner')
+        self.assertEqual(before_badge.given, [])
 
 
 if __name__ == '__main__':

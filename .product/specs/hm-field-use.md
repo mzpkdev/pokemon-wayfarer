@@ -83,6 +83,8 @@ Each build has one early HM tutorial at or near its first HM acquisition. The tu
 
 The intended tutorial locations are the Rustboro Cutter's House for Emerald, the S.S. Anne captain's HM Cut handoff for FireRed/LeafGreen, and the Ilex Forest HM Cut reward for HNS. Other NPCs may give move-specific hints, but they must not repeat the complete system tutorial.
 
+In the Wayfarer build, the Rustboro Cutter is hidden once the player holds HM Cut from elsewhere ([Item givers](item-givers.md)). So Hoenn's tutorial shows only when Cut comes from him. A player who brings Cut from Ilex Forest has already seen the HNS tutorial.
+
 Gym leaders and badge explainers must not claim that a badge authorizes an HM or that the field move must be learned. Their badge rewards, HM rewards, and other accurate badge effects may remain. If defeating a Gym Leader is still the condition for receiving an HM, dialogue may describe the HM as a reward for that victory without presenting the badge as permission to use it.
 
 The affected Gym dialogue includes:
