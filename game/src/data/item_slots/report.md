@@ -8,15 +8,15 @@ world slots specs.
 
 | Region | Balls | Hidden | Prizes (Find / Treasure / Legend) | Dynamic | Fixed (excluded) | Spec prizes |
 | --- | ---: | ---: | --- | ---: | ---: | ---: |
-| Kanto | 105 | 75 | 54 (33 / 19 / 2) | 126 | 14 | 54 |
+| Kanto | 105 | 75 | 54 (33 / 19 / 2) | 126 | 16 | 54 |
 | Sevii | 38 | 58 | 32 (13 / 17 / 2) | 64 | 1 | 32 |
 | Johto | 187 | 71 | 62 (40 / 19 / 3) | 196 | 7 | 62 |
 | Alola | 11 | 5 | 10 (5 / 5 / 0) | 6 | 1 | 10 |
 | Sinjoh | 10 | 11 | 8 (3 / 2 / 3) | 13 | 1 | 8 |
 | Hoenn | 160 | 107 | 44 (22 / 19 / 3) | 223 | 16 | 44 |
-| total | 511 | 327 | 210 | 628 | 40 | 210 |
+| total | 511 | 327 | 210 | 628 | 42 | 210 |
 
-838 kept spots (the save's slot indices), 40 fixed rows (story items and unreachable spots), 120 other excluded rows (Battle Pyramid, contest halls and empty hidden rows).
+838 kept spots (the save's slot indices), 42 fixed rows (story items and unreachable spots), 120 other excluded rows (Battle Pyramid, contest halls and empty hidden rows).
 
 ## Reach tiers
 
@@ -340,6 +340,8 @@ Every item spot by region. Status is prize (kept flag, gives its prize once), dy
 | - | PalletTown_Lab_hns local id 7 (16,12) | - | fixed | - | starter Poke Balls (Pokemon gift) |
 | - | PalletTown_Lab_hns local id 8 (17,12) | - | fixed | - | starter Poke Balls (Pokemon gift) |
 | - | CeladonCity_Apartments_RoofHouse_hns local id 2 (6,4) | - | fixed | - | rooftop Eevee Poke Ball (Pokemon gift, ported from FRLG) |
+| - | SaffronCity_FightingDojo_hns local id 11 (13,5) | - | fixed | - | Karate Master's Hitmonlee and Hitmonchan Poke Balls (Pokemon gift, ported from FRLG) |
+| - | SaffronCity_FightingDojo_hns local id 12 (15,5) | - | fixed | - | Karate Master's Hitmonlee and Hitmonchan Poke Balls (Pokemon gift, ported from FRLG) |
 | - | ViridianForest_hns hidden 76,29 | ITEM_DIRE_HIT | fixed | - | outside the 74-wide layout: nothing can reach it |
 | - | FuchsiaCity_SafariZoneBeach_hns local id 9 (39,23) | ITEM_GOLD_TEETH | fixed | - | Gold Teeth (fixed story item) |
 | - | RocketHideout_B4F_Frlg local id 2 (20,5) | ITEM_SILPH_SCOPE | fixed | - | Silph Scope and Lift Key (fixed story items) |

@@ -49,8 +49,10 @@ TEST("Wayfarer Trainer IDs keep HNS stable and map Hoenn after it")
     EXPECT_EQ(TRAINER_WAYFARER_KANTO_BLUE_BULBASAUR, 1809);
     EXPECT_EQ(TRAINER_WAYFARER_KANTO_BLUE_CHARMANDER, 1810);
     EXPECT_EQ(TRAINER_WAYFARER_KANTO_BLUE_SQUIRTLE, 1811);
-    EXPECT_EQ(TRAINER_WAYFARER_KANTO_LAST, 1811);
-    EXPECT_EQ(TRAINERS_COUNT_WAYFARER, 1812);
+    EXPECT_EQ(TRAINER_WAYFARER_KANTO_BLUE_LAST, 1811);
+    EXPECT_EQ(TRAINER_SAFFRON_DOJO_KOICHI_HNS, 1812);
+    EXPECT_EQ(TRAINER_WAYFARER_KANTO_LAST, 1812);
+    EXPECT_EQ(TRAINERS_COUNT_WAYFARER, 1813);
     EXPECT_EQ(TRAINER_CELADON_HIDEOUT_FIRST, 1723);
     EXPECT_EQ(TRAINER_CELADON_HIDEOUT_LAST, 1735);
     EXPECT_EQ(TRAINER_SILPH_GRUNT_23_HNS, 1737);
@@ -290,7 +292,7 @@ TEST("Indigo League defeats use reserved Trainer flags and leave system flags un
     Free(before);
 }
 
-TEST("Pallet-origin Blue defeats use reserved Trainer flags and leave system flags untouched")
+TEST("Kanto story defeats (Blue and the Karate Master) use reserved Trainer flags and leave system flags untouched")
 {
     u32 id;
     u8 *before = Alloc(NUM_FLAG_BYTES);
@@ -312,9 +314,13 @@ TEST("Pallet-origin Blue defeats use reserved Trainer flags and leave system fla
         EXPECT_EQ(memcmp(before, gSaveBlock1Ptr->flags, TRAINER_FLAGS_START / 8), 0);
     }
 
-    // Each Blue counter keeps its own record.
+    // Each Blue counter and the Karate Master keep their own records.
     ClearTrainerFlag(TRAINER_WAYFARER_KANTO_BLUE_BULBASAUR);
     EXPECT(!HasTrainerBeenFought(TRAINER_WAYFARER_KANTO_BLUE_BULBASAUR));
+    EXPECT(HasTrainerBeenFought(TRAINER_WAYFARER_KANTO_BLUE_SQUIRTLE));
+    EXPECT(HasTrainerBeenFought(TRAINER_SAFFRON_DOJO_KOICHI_HNS));
+    ClearTrainerFlag(TRAINER_SAFFRON_DOJO_KOICHI_HNS);
+    EXPECT(!HasTrainerBeenFought(TRAINER_SAFFRON_DOJO_KOICHI_HNS));
     EXPECT(HasTrainerBeenFought(TRAINER_WAYFARER_KANTO_BLUE_SQUIRTLE));
     for (id = TRAINER_WAYFARER_KANTO_FIRST; id <= TRAINER_WAYFARER_KANTO_LAST; id++)
         ClearTrainerFlag(id);

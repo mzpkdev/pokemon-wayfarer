@@ -209,6 +209,8 @@ export const maps = {
   "goldenrod-bike-shop": { mapGroup: 5, mapNum: 12 },
   "celadon-apartments-roof-house": { mapGroup: 17, mapNum: 8 },
   "route-4-pokemon-center": { mapGroup: 23, mapNum: 26 },
+  "cerulean-bike-shop": { mapGroup: 14, mapNum: 4 },
+  "saffron-fighting-dojo": { mapGroup: 18, mapNum: 3 },
   "slateport-sterns-shipyard-1f": { mapGroup: 40, mapNum: 0 },
   "slateport-oceanic-museum-1f": { mapGroup: 40, mapNum: 7 },
   "slateport-oceanic-museum-2f": { mapGroup: 40, mapNum: 8 },
@@ -877,6 +879,13 @@ export const storyFlags = {
   // FLAG_GOT_CELADON_ROOF_EEVEE and FLAG_BOUGHT_ROUTE4_MAGIKARP (HnS extended flags).
   gotCeladonRoofEevee: 0x3ba,
   boughtRoute4Magikarp: 0x3bb,
+  // FLAG_RECEIVED_BIKE_VOUCHER, FLAG_GOT_CERULEAN_BICYCLE (HnS extended flags 82 and 83).
+  receivedBikeVoucher: 0x3bc,
+  gotCeruleanBicycle: 0x3bd,
+  // FLAG_GOT_SAFFRON_DOJO_HITMON and the two ball hide flags (HnS extended flags 85 to 87).
+  gotSaffronDojoHitmon: 0x3bf,
+  hideSaffronDojoHitmonleeBall: 0x3c0,
+  hideSaffronDojoHitmonchanBall: 0x3c1,
   hoennDefeatedKyogre: 0x61be,
   hoennDefeatedGroudon: 0x61bf,
   hoennDefeatedRayquaza: 0x61c0,
@@ -1092,6 +1101,7 @@ export const species = {
   tentacruel: 73,
   dewgong: 87,
   onix: 95,
+  hitmonlee: 106,
   hitmonchan: 107,
   krabby: 98,
   goldeen: 118,
@@ -1213,6 +1223,7 @@ export const items = {
   leftovers: 472,
   potion: 28,
   expShare: 461,
+  bikeVoucher: 748,
   hyperPotion: 30,
   maxPotion: 31,
   revive: 33,

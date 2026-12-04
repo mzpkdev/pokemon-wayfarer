@@ -43,6 +43,13 @@
   ],
   "not_daily_slots": [
     {
+      "map": "SaffronCity_FightingDojo_hns",
+      "ids": [
+        10
+      ],
+      "reason": "the Karate Master guards the Hitmonlee/Hitmonchan gift: he is always in his dojo"
+    },
+    {
       "map": "Route26_hns",
       "ids": [
         2,

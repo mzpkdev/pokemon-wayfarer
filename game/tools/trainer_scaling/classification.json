@@ -23499,6 +23499,17 @@
         }
       ],
       "reason": "Viridian finale uses the dedicated five-slot Gym Leader scaling path"
+    },
+    {
+      "id": "TRAINER_SAFFRON_DOJO_KOICHI_HNS",
+      "policy": "ORDINARY",
+      "region": "Kanto",
+      "evidence": [
+        {
+          "path": "src/data/trainers_wayfarer_local.party",
+          "symbol": "TRAINER_SAFFRON_DOJO_KOICHI_HNS"
+        }
+      ]
     }
   ],
   "move_exceptions": []

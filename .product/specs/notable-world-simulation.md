@@ -238,7 +238,8 @@ spot, and no warp is dropped.
   tile a walker can't stand on (collision, or a New Game object) fires only
   as `TryDoorWarp` opens it: an animated door, approached from the south.
   Dormant entrances on solid rock (Terra Cave's), fall landings, hidden or
-  locked doors, non-animated doors with collision (Cerulean's Bike Shop),
+  locked doors, non-animated doors with collision (Cerulean's Bike Shop
+  shutters, which only a Kanto-origin player's map load opens),
   warp tiles under trainers and a Center's decorative side tiles are no
   edges. A spot needs an edge into its component; a named spot without one
   fails the build. The check looks one edge back only: a spot in a part of

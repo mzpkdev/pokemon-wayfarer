@@ -237,6 +237,11 @@ static const struct TrainerMapPlace sTrainerMapPlaces[] =
         { .reach = WILD_REACH_ROAD, .intent = WILD_DUNGEON_MILD, .flat = 0, .region = WILD_PLACE_REGION_OTHER,
           .floor = 0, .floorCount = 0 },
     },
+    { // MAP_SAFFRON_CITY_FIGHTING_DOJO_HNS: interior, opens onto SaffronCity_hns
+        MAP_GROUP(MAP_SAFFRON_CITY_FIGHTING_DOJO_HNS), MAP_NUM(MAP_SAFFRON_CITY_FIGHTING_DOJO_HNS),
+        { .reach = WILD_REACH_ROAD, .intent = WILD_DUNGEON_MILD, .flat = 0, .region = WILD_PLACE_REGION_OTHER,
+          .floor = 0, .floorCount = 0 },
+    },
     { // MAP_SPROUT_TOWER_1F_HNS: join, Sprout Tower step 1 of 3
         MAP_GROUP(MAP_SPROUT_TOWER_1F_HNS), MAP_NUM(MAP_SPROUT_TOWER_1F_HNS),
         { .reach = WILD_REACH_DUNGEON, .intent = WILD_DUNGEON_MILD, .flat = 0, .region = WILD_PLACE_REGION_OTHER,

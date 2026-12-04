@@ -965,12 +965,12 @@
 #define FLAG_RECEIVED_DOWSING_MACHINE_ECRUTEAK      (HNS_EXTENDED_CONTENT_START + 79) // the Ecruteak treasure hunter gave his DOWSING MACHINE
 #define FLAG_GOT_CELADON_ROOF_EEVEE                 (HNS_EXTENDED_CONTENT_START + 80) // took the Eevee from the Celadon roof house (also hides its ball)
 #define FLAG_BOUGHT_ROUTE4_MAGIKARP                 (HNS_EXTENDED_CONTENT_START + 81) // bought the Magikarp in the Route 4 Pokémon Center
-#define FLAG_UNUSED_EXTENDED_82                    (HNS_EXTENDED_CONTENT_START + 82)
-#define FLAG_UNUSED_EXTENDED_83                     (HNS_EXTENDED_CONTENT_START + 83)
-#define FLAG_UNUSED_EXTENDED_84                     (HNS_EXTENDED_CONTENT_START + 84)
-#define FLAG_UNUSED_EXTENDED_85                     (HNS_EXTENDED_CONTENT_START + 85)
-#define FLAG_UNUSED_EXTENDED_86                     (HNS_EXTENDED_CONTENT_START + 86)
-#define FLAG_UNUSED_EXTENDED_87                     (HNS_EXTENDED_CONTENT_START + 87)
+#define FLAG_RECEIVED_BIKE_VOUCHER                  (HNS_EXTENDED_CONTENT_START + 82) // the Vermilion Fan Club chairman gave his BIKE VOUCHER (Kanto origin)
+#define FLAG_GOT_CERULEAN_BICYCLE                   (HNS_EXTENDED_CONTENT_START + 83) // the Cerulean Bike Shop clerk traded the BIKE VOUCHER for a BICYCLE
+#define FLAG_GOT_ROUTE10_EVERSTONE                  (HNS_EXTENDED_CONTENT_START + 84) // Oak's aide in the Route 10 Pokémon Center gave his EVERSTONE (Kanto origin)
+#define FLAG_GOT_SAFFRON_DOJO_HITMON                (HNS_EXTENDED_CONTENT_START + 85) // took Hitmonlee or Hitmonchan from the Saffron Fighting Dojo
+#define FLAG_HIDE_SAFFRON_DOJO_HITMONLEE_BALL       (HNS_EXTENDED_CONTENT_START + 86) // the Saffron Dojo Hitmonlee ball was taken
+#define FLAG_HIDE_SAFFRON_DOJO_HITMONCHAN_BALL      (HNS_EXTENDED_CONTENT_START + 87) // the Saffron Dojo Hitmonchan ball was taken
 #define FLAG_UNUSED_EXTENDED_88                     (HNS_EXTENDED_CONTENT_START + 88)
 #define FLAG_UNUSED_EXTENDED_89                     (HNS_EXTENDED_CONTENT_START + 89)
 #define FLAG_UNUSED_EXTENDED_90                     (HNS_EXTENDED_CONTENT_START + 90)
