@@ -150,6 +150,17 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GoSeeRival::
 
 LittlerootTown_ProfessorBirchsLab_EventScript_AgreeToSeeRival::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou, MSGBOX_DEFAULT
+#if IS_WAYFARER
+	@ Birch is a Hoenn-origin player's home professor on the phone. The special writes the HnS
+	@ contact flag the phone reads, not this script's Hoenn-bank copy.
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_RegisterHomeBirch, MSGBOX_DEFAULT
+	closemessage
+	playfanfare MUS_REGISTER_MATCH_CALL
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_RegisteredHomeBirch, MSGBOX_DEFAULT
+	waitfanfare
+	closemessage
+	special WayfarerRegisterHomeProfessor
+#endif
 	clearflag FLAG_HIDE_ROUTE_101_BOY
 	setvar VAR_BIRCH_LAB_STATE, 3
 	releaseall
@@ -759,4 +770,16 @@ LittlerootTown_ProfessorBirchsLab_Text_VisitorUpgradePokedex:
 #if IS_WAYFARER
 LittlerootTown_ProfessorBirchsLab_EventScript_AuthoredStarter::
     end
+#endif
+
+#if IS_WAYFARER
+LittlerootTown_ProfessorBirchsLab_Text_RegisterHomeBirch:
+	.string "PROF. BIRCH: Oh, and your POKéGEAR\n"
+	.string "has a phone, doesn't it?\p"
+	.string "I'll register my number. Call me,\n"
+	.string "and I'll rate your POKéDEX!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_RegisteredHomeBirch:
+	.string "{PLAYER} registered PROF. BIRCH\n"
+	.string "in the POKéGEAR.$"
 #endif

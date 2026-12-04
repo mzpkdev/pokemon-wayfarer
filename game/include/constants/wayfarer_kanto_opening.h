@@ -26,5 +26,9 @@
 #define PALLET_RECEIPT_POKE_BALLS         (1 << 6)
 #define PALLET_RECEIPT_PRESENTATION_DONE  (1 << 7)
 #define PALLET_RECEIPT_COMPLETE           (1 << 8)
+// Mom's Pokégear and Running Shoes. Not part of the opening's completion: the home scene grants it
+// on the first trip downstairs, and saves from before the scene existed get it on their next
+// visit home or to Pallet.
+#define PALLET_RECEIPT_HOME_EQUIPMENT     (1 << 9)
 
 #endif

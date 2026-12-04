@@ -369,4 +369,19 @@ u16 WayfarerKanto_CompleteOpening(void)
     opening->phase = PALLET_OPENING_COMPLETE;
     return TRUE;
 }
+
+u16 WayfarerKanto_NeedsHomeEquipment(void)
+{
+    return WayfarerKanto_IsPalletOrigin() && !(GetOpening()->receipts & PALLET_RECEIPT_HOME_EQUIPMENT);
+}
+
+// Mom's handoff in Red's house: the same Pokégear and Running Shoes the Johto and Hoenn Moms give.
+void WayfarerKanto_GrantHomeEquipment(void)
+{
+    if (!WayfarerKanto_IsPalletOrigin())
+        return;
+    WayfarerGrantSharedEquipment();
+    WayfarerGrantRunningShoes();
+    GetOpening()->receipts |= PALLET_RECEIPT_HOME_EQUIPMENT;
+}
 #endif

@@ -394,7 +394,12 @@ PlayersHouse_1F_EventScript_MomHealsParty::
 
 PlayersHouse_1F_EventScript_MomHealsParty_PokecenterChallenge::
 	msgbox PlayersHouse_1F_Text_YouShouldRestABit_PokecenterChallenge, MSGBOX_DEFAULT
+#if IS_WAYFARER
+	call MomSavings_EventScript_Menu
+	release
+#else
 	closemessage
+#endif
 	end
 
 PlayersHouse_1F_Text_YouShouldRestABit_PokecenterChallenge:
@@ -411,6 +416,10 @@ PlayersHouse_1F_EventScript_HealParty::
 	call Common_EventScript_OutOfCenterPartyHeal
 	incrementgamestat GAME_STAT_RESTED_AT_HOME
 	msgbox PlayersHouse_1F_Text_TakeCareHoney, MSGBOX_DEFAULT
+#if IS_WAYFARER
+	@ The Hoenn origin's own Mom keeps the shared savings bank (visitors get PlayersHouse_1F_EventScript_Visitor).
+	call MomSavings_EventScript_Menu
+#endif
 	release
 	end
 

@@ -93,9 +93,11 @@ corridor passable and his offer available.
 Every opening (Johto, Hoenn and Kanto) initializes zero badges, no league wins,
 no regional Champion/game-clear result, and TR 0.
 
-The [S.S. ferries](ss-ferries.md) are the route between regions. The S.S. Aqua
-maiden voyage awards the Ticket during its reunion flow and reaches state 8 on
-arrival at Vermilion.
+The [S.S. ferries](ss-ferries.md) are the route between regions. Each start
+gets the S.S. Ticket its own way. For a Johto start, the S.S. Aqua maiden voyage
+awards the Ticket during its reunion flow and reaches state 8 on arrival at
+Vermilion. A Kanto start gets it from Bill on Route 25, and a Hoenn start at the
+Slateport gangway. Neither has a maiden voyage.
 
 Numbered Sevii-island service is available from Vermilion independently of
 badges, league wins, the Rainbow Pass, Bill, Celio, the National Pokédex,

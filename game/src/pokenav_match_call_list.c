@@ -16,6 +16,7 @@
 #include "string_util.h"
 #include "strings.h"
 #include "wayfarer_daily_slots.h"
+#include "wayfarer_origin.h"
 #include "wayfarer_phone.h"
 #include "constants/notable_trainers.h"
 #include "constants/region_map_sections.h"
@@ -377,8 +378,15 @@ bool32 GetMatchCallContactPlaceName(int index, u8 *dest)
         if (!NotablePhone_GetHome(EntryNotable(&state->matchCallEntries[index]), &mapGroup, &mapNum))
             return FALSE;
     }
-    else if (state->matchCallEntries[index].isSpecialTrainer
-     || !DailyContacts_GetHome(state->matchCallEntries[index].headerId, &mapGroup, &mapNum))
+    else if (state->matchCallEntries[index].isSpecialTrainer)
+    {
+        // Mom and the home professor live in the player's own home town.
+        if ((state->matchCallEntries[index].headerId != MC_HEADER_MOM
+          && state->matchCallEntries[index].headerId != MC_HEADER_PROF_BIRCH)
+         || !WayfarerGetHomeTownMap(&mapGroup, &mapNum))
+            return FALSE;
+    }
+    else if (!DailyContacts_GetHome(state->matchCallEntries[index].headerId, &mapGroup, &mapNum))
     {
         return FALSE;
     }

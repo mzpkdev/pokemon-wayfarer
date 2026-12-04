@@ -50,6 +50,10 @@ void WayfarerGrantSharedPokedex(void);
 bool8 WayfarerEnsureRecoveryDestination(void);
 bool8 WayfarerReplaceRecoveryDestination(u8 healLocationId);
 u8 WayfarerGetInitialRecoveryDestination(void);
+bool8 WayfarerGetHomeTownMap(u8 *mapGroup, u8 *mapNum);
+const u8 *WayfarerGetHomeProfessorName(void);
+void WayfarerRegisterHomeProfessor(void);
+u16 WayfarerHasDefeatedOriginFirstGym(void);
 #if TESTING
 bool8 Test_WayfarerRegisterOriginProfile(const struct WayfarerOriginProfile *profile);
 #endif

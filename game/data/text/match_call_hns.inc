@@ -1322,3 +1322,12 @@ MatchCall_HNS_Charles_Battle::
 	.string "The highway stars want\n"
 	.string "revenge! Come to\l"
 	.string "{STR_VAR_2}!$"
+
+@ Wayfarer: a Kanto-origin player's Mom in Pallet Town.
+MatchCall_Text_MomKanto::
+	.string "MOM: Oh, {PLAYER}! It's so quiet\n"
+	.string "in PALLET TOWN without you.\p"
+	.string "PROF. OAK drops by now and then\n"
+	.string "to tell me how you're doing.\p"
+	.string "Take care of yourself and your\n"
+	.string "POKéMON, all right?$"

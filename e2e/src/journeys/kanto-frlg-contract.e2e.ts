@@ -84,6 +84,16 @@ const palletNorthTriggers = [
 const palletSignLadyTrigger = { x: 13, y: 2 }
 const labExitTriggers = labExitLanes.map((x) => ({ x, y: 16 }))
 
+// Wayfarer: Mom stops the player on the first trip downstairs with the Pokégear and the Running
+// Shoes. The scene plays on arrival, before the player can move.
+const receiveHomeEquipment = async (game: GameSession, script: FieldTranscript): Promise<void> => {
+  await script.say(text.home.wayfarerHandoff, "Mom's Pokégear and Running Shoes")
+  const after = await script.idle("Mom's handoff")
+  expect(after.origin.runningShoes).toBe(true)
+  expect(after.origin.pallet.receipts & 0x200).toBe(0x200)
+  expect(after.map.name).toBe("reds-house-1f")
+}
+
 const playBedroomAndHome = async (
   game: GameSession,
   script: FieldTranscript,
@@ -110,6 +120,7 @@ const playBedroomAndHome = async (
   await script.idle("bedroom PC closed")
 
   await walkThrough(game, { x: 9, y: 2 }, "up", "reds-house-1f", "bedroom stairs")
+  await receiveHomeEquipment(game, script)
   await walkTo(game, { x: 7, y: 5, facing: "up" }, "approach Mom")
   await script.interact([girl ? text.home.momGirl : text.home.momBoy], "Mom before Oak")
   await walkTo(game, { x: 4, y: 2, facing: "up" }, "approach TV")
@@ -321,7 +332,21 @@ const leaveLabAndHeal = async (game: GameSession, script: FieldTranscript, varia
   }
   await walkThrough(game, { x: 6, y: 7 }, "up", "reds-house-1f", "home door", palletNorthTriggers)
   await walkTo(game, { x: 7, y: 5, facing: "up" }, "approach Mom")
-  await script.interact(text.home.heal, "Mom's heal")
+  await script.idle("Mom's heal (before)")
+  await game.player.interact()
+  await script.say(text.home.heal, "Mom's heal")
+  // Wayfarer's savings bank follows the heal; B leaves it.
+  await script.expect(text.home.wayfarerBankMenu, "Mom's savings menu")
+  for (let press = 0; press < 20; press++) {
+    const state = await game.state.read()
+    if (state.choice.kind === "multichoice") break
+    if (state.dialogueOpen || state.dialogue.awaitingButton) await game.controls.press("a")
+    await game.wait.frames(10)
+  }
+  await game.wait.until((state) => state.choice.kind === "multichoice", "savings menu", 600)
+  await game.controls.press("b")
+  await script.say([text.home.wayfarerBankGoodbye], "Mom's savings goodbye")
+  await script.idle("Mom's heal")
   await walkThrough(game, { x: 9, y: 8 }, "down", "pallet-town", "home door")
   await script.idle("left home")
 }
@@ -520,6 +545,7 @@ describe.sequential("FRLG Pallet opening, verbatim on HNS maps", () => {
       await playThroughNewGameIntro(game, "kanto", 2)
       await script.sync()
       await walkThrough(game, { x: 9, y: 2 }, "up", "reds-house-1f", "bedroom stairs")
+      await receiveHomeEquipment(game, script)
       await walkThrough(game, { x: 9, y: 8 }, "down", "pallet-town", "home door")
       await walkThrough(game, { x: 16, y: 13 }, "up", "oak-lab", "lab door", palletNorthTriggers)
       await script.talkTo(

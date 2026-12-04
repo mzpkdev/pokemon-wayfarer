@@ -246,7 +246,8 @@ it better along three lines.
 
 **A Pokégear app.** Every origin carries the same Pokégear: Emerald's PokéNav,
 dressed and named as Heart & Soul's Pokégear (`WayfarerGrantSharedEquipment`
-in `src/wayfarer_origin.c`). The DexNav is a new app in it, as it was on the
+in `src/wayfarer_origin.c`). The Johto and Kanto Moms hand it over on the first
+trip downstairs, and Birch hands it to a Hoenn-origin player with the starter. The DexNav is a new app in it, as it was on the
 PokéNav Plus in Omega Ruby and Alpha Sapphire, and keeps the name DexNav. It
 appears in the Pokégear's menu once unlocked, next to the map and the phone.
 In the field, the R button searches for the species registered in the DexNav,

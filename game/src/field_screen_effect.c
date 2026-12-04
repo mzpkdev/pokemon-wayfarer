@@ -43,6 +43,7 @@
 #include "trainer_hill.h"
 #include "fldeff.h"
 #include "battle.h"
+#include "wayfarer_origin.h"
 #include "wayfarer_persistence.h"
 
 static void Task_ExitNonAnimDoor(u8);
@@ -1473,10 +1474,14 @@ static void Task_RushInjuredPokemonToCenter(u8 taskId)
             DestroyTask(taskId);
             if (gTasks[taskId].tIsPlayerHouse)
             {
+#if IS_WAYFARER
+                StringCopy(gStringVar1, WayfarerGetHomeProfessorName());
+#else
                 if (IS_FRLG)
                     StringCopy(gStringVar1, COMPOUND_STRING("PROF. OAK"));
                 else
                     StringCopy(gStringVar1, COMPOUND_STRING("PROF. BIRCH"));
+#endif
                 ScriptContext_SetupScript(EventScript_AfterWhiteOutMomHeal);
             }
             else if (IS_FRLG)
@@ -1484,15 +1489,16 @@ static void Task_RushInjuredPokemonToCenter(u8 taskId)
                 ScriptContext_SetupScript(EventScript_AfterWhiteOutHeal_Frlg);
             }
 #if IS_WAYFARER
-            else if (WayfarerGetCurrentMapRegion() == REGION_HOENN)
+            else
             {
-                ScriptContext_SetupScript(EventScript_AfterWhiteOutHeal_Hoenn);
+                ScriptContext_SetupScript(EventScript_AfterWhiteOutHeal_Wayfarer);
             }
-#endif
+#else
             else
             {
                 ScriptContext_SetupScript(EventScript_AfterWhiteOutHeal);
             }
+#endif
         }
         break;
     }

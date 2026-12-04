@@ -281,6 +281,7 @@ PalletTown_Lab_EventScript_KantoPresentation:
 	call_if_ne VAR_FACING, DIR_NORTH, PalletTown_Lab_EventScript_KantoDexSceneRivalExit
 	removeobject LOCALID_PALLET_KANTO_BLUE
 	fadedefaultbgm
+	call PalletTown_Lab_EventScript_KantoRegisterOak
 	special WayfarerKanto_CommitPresentationDone
 
 PalletTown_Lab_EventScript_KantoFinish:
@@ -292,6 +293,7 @@ PalletTown_Lab_EventScript_KantoFinish:
 @ After the opening a native joins the shared badge check, so Oak can open
 @ MT.SILVER for a Pallet-origin player like any other origin.
 PalletTown_Lab_EventScript_KantoComplete::
+	call_if_unset FLAG_ENABLE_PROF_BIRCH_MATCH_CALL, PalletTown_Lab_EventScript_KantoRegisterOak
 	specialvar VAR_RESULT, WayfarerGetKantoBadgeCountForScript
 	goto_if_ge VAR_RESULT, 8, PalletTown_Lab_EventScript_KantoNativeEightBadges
 	goto_if_ge VAR_RESULT, 1, PalletTown_Lab_EventScript_Oak9Badges
@@ -1576,3 +1578,28 @@ PalletTown_Lab_Text_OaksLabPC:
 	.string "getting quite a reputation.\p"
 	.string "I'm delighted to hear that.\p"
 	.string "ELM in NEW BARK TOWN 8-)$"
+
+#if IS_WAYFARER
+@ Oak is a Kanto-origin player's home professor on the phone, as Elm and Birch are for theirs.
+@ A save that finished the opening before this joins him the next time it talks to Oak.
+PalletTown_Lab_EventScript_KantoRegisterOak::
+	msgbox PalletTown_Lab_Text_KantoOakRegisterNumber, MSGBOX_DEFAULT
+	closemessage
+	playfanfare MUS_REGISTER_MATCH_CALL
+	msgbox PalletTown_Lab_Text_KantoRegisteredOak, MSGBOX_DEFAULT
+	waitfanfare
+	closemessage
+	special WayfarerRegisterHomeProfessor
+	return
+
+PalletTown_Lab_Text_KantoOakRegisterNumber:
+	.string "OAK: {PLAYER}, that POKéGEAR of\n"
+	.string "yours has a phone, doesn't it?\p"
+	.string "Let me register my number.\n"
+	.string "Call me any time, and I'll tell\l"
+	.string "you how your POKéDEX is coming!$"
+
+PalletTown_Lab_Text_KantoRegisteredOak:
+	.string "{PLAYER} registered PROF. OAK\n"
+	.string "in the POKéGEAR.$"
+#endif

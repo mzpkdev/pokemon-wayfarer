@@ -1981,6 +1981,7 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 	.include "data/scripts/wayfarer_fuchsia_safari.inc"
 	.include "data/scripts/wayfarer_silph.inc"
 	.include "data/scripts/silphco_doors.inc"
+	.include "data/scripts/wayfarer_home.inc"
 #endif
 	.include "data/scripts/profile_man.inc"
 	.include "data/scripts/day_care.inc"

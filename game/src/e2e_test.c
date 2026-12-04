@@ -90,6 +90,9 @@ const u16 gE2ENotableFriendshipScoreOffset = offsetof(struct SaveBlock3, notable
 const u16 gE2ENotableNumberShownOffset = offsetof(struct SaveBlock3, notableFriendship.numberShown);
 const u16 gE2ENotableIntroducedOffset = offsetof(struct SaveBlock3, notableFriendship.introduced);
 const u16 gE2ENotableFirstWinOffset = offsetof(struct SaveBlock3, notableFriendship.firstWin);
+// Where the Kanto opening's receipts sit, so a journey can stand in for a save from before Mom's
+// Pokégear and Running Shoes handoff: e2e/src/journeys/wayfarer-origin-home-parity.e2e.ts.
+const u16 gE2EPalletOpeningReceiptsOffset = offsetof(struct SaveBlock3, wayfarerPalletOpening.receipts);
 #endif
 
 STATIC_ASSERT(sizeof(struct E2ETestRequest) == 380, E2ETestRequestSize);

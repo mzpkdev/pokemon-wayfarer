@@ -334,12 +334,19 @@ Pokédex receipt is idempotent and never clears, replaces, or downgrades records
 
 ### Shared equipment and local recovery
 
-Birch's native starter acknowledgement gives a Hoenn-origin player the shared
-Pokégear availability that New Bark's Mom also grants. Use one shared
-equipment helper for the menu/Match Call system flags, callable from both
-native handoffs. Region-specific contacts register through their own story
-events; Birch must not fabricate an introduction to Silver. Keep the existing
-Hoenn running-shoes handoff. Elm's visitor flow does not repeat either gift.
+Every origin gets the Pokégear and the Running Shoes at the start of its own
+opening, through the shared helpers `WayfarerGrantSharedEquipment` (the
+menu and Match Call system flags) and `WayfarerGrantRunningShoes`:
+
+| Origin | Pokégear | Running Shoes |
+| --- | --- | --- |
+| Johto | Mom, on the first trip downstairs | Mom, in the same scene |
+| Kanto | Mom, on the first trip downstairs ([Kanto opening](wayfarer-kanto-origin-opening.md#home-and-pallet-entry)) | Mom, in the same scene |
+| Hoenn | Birch's native starter acknowledgement | Mom, at the trigger row at Littleroot's exit |
+
+Region-specific contacts register through their own story events; Birch must
+not fabricate an introduction to Silver. Elm's visitor flow does not repeat
+either gift.
 
 Audit Hoenn's native Pokédex and running-shoes scripts against the shared HNS
 system flags after source aliasing. Their handoffs must enable the actual
@@ -347,6 +354,51 @@ Wayfarer UI/actions, not just Hoenn-local receipt flags. Conversely, do not
 grant Hoenn-local campaign rewards merely because a shared feature is already
 available. National/regional catalog behavior remains owned by the Pokédex
 specifications.
+
+### Home phone contacts
+
+The Pokégear's Mom and professor entries follow the player's own home:
+
+- **Mom** is always listed. Her area is the home town (Pallet, New Bark or
+  Littleroot). Her lines follow the home: the Johto line for New Bark, a Pallet
+  line for Kanto, and Emerald's lines for Hoenn (Norman's Gym line after the
+  Petalburg Gym). Every home ends on the Running Shoes line after the game is
+  cleared.
+- **The home professor** is one entry (`MC_HEADER_PROF_BIRCH`, listed by the
+  HnS `FLAG_ENABLE_PROF_BIRCH_MATCH_CALL`). It is named PROF. OAK, PROF. ELM or
+  PROF. BIRCH by origin, shows the home town as its area, and opens its Pokédex
+  rating call with that professor's greeting. Elm registers in his lab during
+  the Johto errand. Oak registers at the end of the Kanto lab presentation, or
+  the next time a Kanto-origin player talks to him if the opening is already
+  over. Birch registers at the end of his native starter acknowledgement, through
+  `WayfarerRegisterHomeProfessor`, because a Hoenn script's `setflag` would
+  write the Hoenn bank's copy. Elm's Mr. Pokémon and robbery lines play only
+  for the Johto origin.
+
+### Mom's savings bank
+
+The player's own Mom, in every home, offers the same savings bank after she
+heals the party. During the Pokémon Center challenge she offers it without
+healing. The menu is one shared script, `MomSavings_EventScript_Menu` in
+`data/scripts/mom_savings.inc`, and the bank is one save struct
+(`src/mom_savings.c`). Balance, gift ladder and auto-deposit therefore work the
+same for every origin. With saving on, Mom keeps 25% of trainer battle winnings.
+Her gift purchases go to the PC, and her gift call rings only once the player has
+the phone (`FLAG_HAS_MATCH_CALL`). Visitors' Moms only heal.
+
+### Home recovery
+
+A whiteout that returns the player home counts as home for every origin:
+`IsLastHealLocationPlayerHouse` lists the Pallet, New Bark and Littleroot homes.
+The Johto and Kanto homes have no healer on their recovery points, so the
+player wakes healed in place: the New Bark bedroom, or the Pallet first floor.
+The Hoenn homes keep Emerald's scene, where Mom heals the party. Her line names
+the origin's own professor. At a Pokémon Center, the nurse's Potions advice
+lasts until the player beats their own region's first Gym: Falkner, Brock or
+Roxanne (`WayfarerHasDefeatedOriginFirstGym`).
+
+Pallet, New Bark and Littleroot each set their visited flag on map entry, so a
+visitor can fly to New Bark once they have been there.
 
 Initialize home recovery before the first map scripts, even though the truck
 later sets its own gender-specific home warp. Verify the home healer and
@@ -426,7 +478,7 @@ that a mixed-region script writes the intended bank.
 | Intro | All three choices, confirmation cancellation, callback round trips, fresh setup after abandoning a previous choice, fast intro, and Continue without a prompt. Oak and his Pokémon are visible during the exchange; each town confirmation fits the window; the travel remark precedes one uninterrupted send-off; no input carries from list selection into confirmation. |
 | New-game state | All three origins, all four appearance/gender mappings, preserved challenge settings, zero TR/badges/clears, correct visited bits, correct home, and correct initialized marker. |
 | Native starters | All three local choices in each region, exact-once delivery, native first-battle loss continuation versus visitor rescue retry, correct local rival branch, and no writes to the other starter choice. |
-| Shared services | Each origin's owned running-shoes, Pokégear, Pokédex, later-professor, and pre-Center recovery behavior works through the actual Wayfarer UI and scripts. Kanto grants its Pokédex and five Poké Balls during Parcel delivery but not Daisy's deferred Town Map. |
+| Shared services | Each origin's owned running-shoes, Pokégear, Pokédex, later-professor, and pre-Center recovery behavior works through the actual Wayfarer UI and scripts. A Kanto start can run and place a call right after Mom's handoff. Every origin's own Mom offers the savings bank, and a visitor can fly to New Bark after visiting it. Kanto grants its Pokédex and five Poké Balls during Parcel delivery but not Daisy's deferred Town Map. |
 | Visitor stories | A Johto- or Kanto-origin visitor to Hoenn never plays the Route 101 rescue; Birch thanks them in his lab with no gift. A visitor to Johto meets an ordinary Elm and Mr. Pokémon, with no errand, starter, gift, or Silver scene. |
 | Persistence | Save/reload at permitted opening checkpoints, after starter choice, after local rewards, in another region, and after completing the full circuit; no opening replay or origin change. |
 | Travel | Fresh Hoenn reaches Slateport, obtains Ticket, visits Olivine and Vermilion, and returns to progressed Hoenn with zero badges/clears; Johto still completes its maiden voyage and all three regular legs. |

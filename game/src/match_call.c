@@ -32,6 +32,7 @@
 #include "wayfarer_coast_trainers.h"
 #include "wayfarer_daily_slots.h"
 #include "wayfarer_persistence.h"
+#include "wayfarer_origin.h"
 #include "wayfarer_phone.h"
 #include "wayfarer_sevii_rematches.h"
 #include "field_name_box.h"
@@ -1266,6 +1267,24 @@ extern const u8 gElmDexRatingText_GoFindMrPokemon[];
 extern const u8 gElmDexRatingText_Robbery[];
 extern const u8 gBirchDexRatingText_SoYouveSeenAndCaught[];
 extern const u8 gBirchDexRatingText_OnANationwideBasis[];
+#if IS_WAYFARER
+extern const u8 gBirchDexRatingText_AreYouCuriousNational[];
+extern const u8 gOakDexRatingText_AreYouCurious[];
+extern const u8 gOakDexRatingText_AreYouCuriousNational[];
+
+// The home professor's opening line on the rating call: Oak, Elm or Birch.
+static const u8 *GetHomeProfessorRatingGreeting(bool8 national)
+{
+    switch (WayfarerGetStartingOriginId())
+    {
+    case ORIGIN_PALLET:
+        return national ? gOakDexRatingText_AreYouCuriousNational : gOakDexRatingText_AreYouCurious;
+    case ORIGIN_LITTLEROOT:
+        return national ? gBirchDexRatingText_AreYouCuriousNational : gBirchDexRatingText_AreYouCurious;
+    }
+    return national ? gElmDexRatingText_AreYouCuriousNational : gElmDexRatingText_AreYouCurious;
+}
+#endif
 
 void InitMatchCallCounters(void)
 {
@@ -2568,12 +2587,21 @@ void BufferPokedexRatingForMatchCall(u8 *destStr)
 #endif
 
 #if IS_HNS
+#if IS_WAYFARER
+    // Elm's errand lines belong to the Johto opening; Oak and Birch never send the player there.
+    if (WayfarerIsJohtoOrigin() && VarGet(VAR_NEWBARKTOWN_LABSTATE) == 3)
+#else
     if (VarGet(VAR_NEWBARKTOWN_LABSTATE) == 3)
+#endif
     {
         StringExpandPlaceholders(destStr, gElmDexRatingText_GoFindMrPokemon);
         return;
     }
+#if IS_WAYFARER
+    if (WayfarerIsJohtoOrigin() && VarGet(VAR_NEWBARKTOWN_LABSTATE) == 4)
+#else
     if (VarGet(VAR_NEWBARKTOWN_LABSTATE) == 4)
+#endif
     {
         StringExpandPlaceholders(destStr, gElmDexRatingText_Robbery);
         return;
@@ -2599,7 +2627,10 @@ void BufferPokedexRatingForMatchCall(u8 *destStr)
         numCaught = GetRegionalPokedexCount(FLAG_GET_CAUGHT);
         ConvertIntToDecimalStringN(gStringVar1, numSeen, STR_CONV_MODE_LEFT_ALIGN, 3);
         ConvertIntToDecimalStringN(gStringVar2, numCaught, STR_CONV_MODE_LEFT_ALIGN, 3);
-#if IS_HNS
+#if IS_WAYFARER
+        str = StringCopy(buffer, GetHomeProfessorRatingGreeting(FALSE));
+        *(str++) = CHAR_PROMPT_CLEAR;
+#elif IS_HNS
         str = StringCopy(buffer, gElmDexRatingText_AreYouCurious);
         *(str++) = CHAR_PROMPT_CLEAR;
 #else
@@ -2616,7 +2647,11 @@ void BufferPokedexRatingForMatchCall(u8 *destStr)
             FlagSet(FLAG_SYS_ACK_COMPLETE_JOHTO_DEX);
     }
     else
+#if IS_WAYFARER
+        str = StringExpandPlaceholders(destStr, GetHomeProfessorRatingGreeting(TRUE));
+#else
         str = StringExpandPlaceholders(destStr, gElmDexRatingText_AreYouCuriousNational);
+#endif
 #endif
 
     if (IsNationalPokedexEnabled())

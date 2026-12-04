@@ -316,6 +316,66 @@ void WayfarerGrantRunningShoes(void)
     FlagSet(FLAG_SYS_B_DASH);
     FlagSet(FLAG_RECEIVED_RUNNING_SHOES);
 }
+// The player's own home town and professor (Pallet/Oak, New Bark/Elm, Littleroot/Birch). Mom's and
+// the professor's phone entries, the whiteout-at-home line and the professor's rating call read these.
+bool8 WayfarerGetHomeTownMap(u8 *mapGroup, u8 *mapNum)
+{
+    switch (WayfarerGetStartingOriginId())
+    {
+    case ORIGIN_NEW_BARK:
+        *mapGroup = MAP_GROUP(MAP_NEW_BARK_TOWN_HNS);
+        *mapNum = MAP_NUM(MAP_NEW_BARK_TOWN_HNS);
+        return TRUE;
+    case ORIGIN_LITTLEROOT:
+        *mapGroup = MAP_GROUP(MAP_LITTLEROOT_TOWN);
+        *mapNum = MAP_NUM(MAP_LITTLEROOT_TOWN);
+        return TRUE;
+    case ORIGIN_PALLET:
+        *mapGroup = MAP_GROUP(MAP_PALLET_TOWN_HNS);
+        *mapNum = MAP_NUM(MAP_PALLET_TOWN_HNS);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static const u8 sHomeProfessorName_Oak[] = _("PROF. OAK");
+static const u8 sHomeProfessorName_Elm[] = _("PROF. ELM");
+static const u8 sHomeProfessorName_Birch[] = _("PROF. BIRCH");
+
+const u8 *WayfarerGetHomeProfessorName(void)
+{
+    switch (WayfarerGetStartingOriginId())
+    {
+    case ORIGIN_LITTLEROOT:
+        return sHomeProfessorName_Birch;
+    case ORIGIN_PALLET:
+        return sHomeProfessorName_Oak;
+    }
+    return sHomeProfessorName_Elm;
+}
+
+// Special: the home professor's phone entry. One HnS flag holds it for every origin; Hoenn's
+// scripts call this rather than setflag, which would write the Hoenn bank's copy.
+void WayfarerRegisterHomeProfessor(void)
+{
+    FlagSet(FLAG_ENABLE_PROF_BIRCH_MATCH_CALL);
+}
+
+// Special: whether the player has beaten their own region's first Gym (Falkner, Brock or Roxanne).
+// The Pokemon Center whiteout line stops suggesting Potions after it.
+u16 WayfarerHasDefeatedOriginFirstGym(void)
+{
+    switch (WayfarerGetStartingOriginId())
+    {
+    case ORIGIN_NEW_BARK:
+        return FlagGet(FLAG_DEFEATED_VIOLET_GYM);
+    case ORIGIN_LITTLEROOT:
+        return FlagGet(WAYFARER_HOENN_RUSTBORO_GYM_FLAG);
+    case ORIGIN_PALLET:
+        return FlagGet(FLAG_DEFEATED_PEWTER_GYM);
+    }
+    return FALSE;
+}
 u16 WayfarerHasSharedPokedex(void) { return FlagGet(FLAG_SYS_POKEDEX_GET); }
 void WayfarerGrantSharedPokedex(void) { FlagSet(FLAG_SYS_POKEDEX_GET); }
 u8 WayfarerGetInitialRecoveryDestination(void)

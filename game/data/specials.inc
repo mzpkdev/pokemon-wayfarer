@@ -805,6 +805,10 @@ gSpecials::
     def_special WayfarerJohtoPewterWingMissing
     def_special WayfarerGrantSharedEquipment
     def_special WayfarerGrantRunningShoes
+    def_special WayfarerRegisterHomeProfessor
+    def_special WayfarerHasDefeatedOriginFirstGym
+    def_special WayfarerKanto_NeedsHomeEquipment
+    def_special WayfarerKanto_GrantHomeEquipment
     def_special WayfarerHasSharedPokedex
     def_special WayfarerGrantSharedPokedex
     def_special WayfarerKanto_IsPalletOrigin
