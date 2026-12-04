@@ -20,9 +20,3 @@ The open choice is whether that is the final shape:
   Hoenn's Lavaridge Wynaut Egg is shared.
 - **A counterpart per origin.** Kanto and Hoenn would each get an egg beat
   from their own game. FRLG has no such beat to port.
-
-### FRLG Fighting Dojo trainers
-
-The Saffron dojo has its Karate Master and his Hitmonlee/Hitmonchan choice.
-FRLG's four Black Belts on the mat (Hitoshi, Hideki, Aaron and Mike) are not
-ported. The HGSS dojo uses that floor for its EV-training Pokémon.
