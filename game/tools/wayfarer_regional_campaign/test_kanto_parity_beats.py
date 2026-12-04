@@ -173,6 +173,28 @@ class CeruleanBikeShop(unittest.TestCase):
         self.assertIn('CeruleanCity_BikeShop_Text_WowYourBikeIsCool', after.messages)
 
 
+class CeruleanDoor(unittest.TestCase):
+    def test_only_kanto_origin_opens_the_middle_shutter(self):
+        self.assertIn('map_script MAP_SCRIPT_ON_LOAD, CeruleanCity_OnLoad', script_text('CeruleanCity_hns'))
+        kanto = play('CeruleanCity_hns', label='CeruleanCity_OnLoad', kanto=True)
+        self.assertEqual(kanto.metatiles, [(14, 40, 'METATILE_CeruleanCity_Door_Hns', 'FALSE')])
+        other = play('CeruleanCity_hns', label='CeruleanCity_OnLoad')
+        self.assertEqual(other.metatiles, [])
+
+    def test_the_shop_door_and_its_return_warp_meet_at_the_middle_tile(self):
+        city = map_json('CeruleanCity_hns')['warp_events']
+        shop = map_json('CeruleanCity_BikeShop_hns')['warp_events']
+        self.assertEqual(len(shop), 1)
+        back = city[int(shop[0]['dest_warp_id'])]
+        self.assertEqual((back['x'], back['y'], back['dest_map']), (14, 40, 'MAP_CERULEAN_CITY_BIKE_SHOP_HNS'))
+
+    def test_the_sign_matches_the_shop(self):
+        open_sign = play('CeruleanCity_hns', label='CeruleanCity_EventScript_BikeShopSign', kanto=True)
+        self.assertEqual(open_sign.messages, ['CeruleanCity_Text_BikeShopSignOpen'])
+        moved = play('CeruleanCity_hns', label='CeruleanCity_EventScript_BikeShopSign')
+        self.assertEqual(moved.messages, ['CeruleanCity_Text_BikeShopSign'])
+
+
 class KarateMaster(unittest.TestCase):
     DOJO = 'SaffronCity_FightingDojo_hns'
     BALLS = (('SaffronCity_FightingDojo_EventScript_HitmonleeBall', 'SPECIES_HITMONLEE'),

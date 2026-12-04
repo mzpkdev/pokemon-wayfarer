@@ -1,6 +1,18 @@
 CeruleanCity_hns_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, CeruleanCity_EventScript_CityEnter
+	map_script MAP_SCRIPT_ON_LOAD, CeruleanCity_OnLoad
 	.byte 0
+
+@ Kanto origin plays FRLG's Cerulean: the BIKE SHOP is open. The middle shutter becomes
+@ the city's animated door, at run time only (the layout keeps HGSS's closed shop).
+CeruleanCity_OnLoad::
+#if IS_WAYFARER
+	specialvar VAR_RESULT, WayfarerKanto_IsPalletOrigin
+	goto_if_eq VAR_RESULT, FALSE, CeruleanCity_OnLoadDone
+	setmetatile 14, 40, METATILE_CeruleanCity_Door_Hns, FALSE
+CeruleanCity_OnLoadDone:
+#endif
+	end
 
 CeruleanCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_CERULEAN_CITY
@@ -130,7 +142,15 @@ CeruleanCity_EventScript_GymSign::
 	end
 
 CeruleanCity_EventScript_BikeShopSign::
+#if IS_WAYFARER
+	specialvar VAR_RESULT, WayfarerKanto_IsPalletOrigin
+	goto_if_eq VAR_RESULT, TRUE, CeruleanCity_EventScript_BikeShopSignOpen
+#endif
 	msgbox CeruleanCity_Text_BikeShopSign, MSGBOX_SIGN
+	end
+
+CeruleanCity_EventScript_BikeShopSignOpen::
+	msgbox CeruleanCity_Text_BikeShopSignOpen, MSGBOX_SIGN
 	end
 
 CeruleanCity_EventScript_PoliceSign::
@@ -150,6 +170,10 @@ CeruleanCity_Text_GymSign:
 	.string "POKéMON GYM\n"
 	.string "LEADER: MISTY\p"
 	.string "The Tomboyish Mermaid$"
+
+CeruleanCity_Text_BikeShopSignOpen:
+	.string "Grass and caves handled easily!\n"
+	.string "BIKE SHOP$"
 
 CeruleanCity_Text_BikeShopSign:
 	.string "There's a notice here…\p"

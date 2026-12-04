@@ -72,7 +72,16 @@ Other origins keep the HGSS chairman, who gives a RARE CANDY.
 
 ### The Cerulean Bike Shop
 
-The shop's door is not open yet in any origin (see the [roadmap](../roadmap/specs/origin-parity.md)).
+The layout keeps HGSS's closed shop: three shutter tiles at (13..15, 40), each
+with a warp into the shop. For a Kanto-origin player, Cerulean's ON_LOAD script
+sets the middle tile (14,40) to `METATILE_CeruleanCity_Door_Hns`, Cerulean's
+animated house door, with no collision. The player enters and leaves through
+that door. The shop's exit warp returns to (14,40). The outer shutters stay
+solid. For other origins all three stay shut.
+
+The sign beside the shop follows the shop. Kanto origin reads FRLG's "Grass and
+caves handled easily! BIKE SHOP". Other origins read the HGSS notice that the
+shop has moved to Goldenrod.
 
 Inside, FRLG's clerk stands behind the counter, with a youngster and a woman:
 

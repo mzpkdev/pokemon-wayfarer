@@ -5,12 +5,6 @@ Implemented: No
 
 Live doc: [Origin parity](../../specs/origin-parity.md).
 
-## Cerulean Bike Shop door
-
-For a Kanto-origin player, Cerulean's map load opens the shop's middle shutter at (14,40) as
-the city's animated door, and the sign beside it reads FRLG's "Grass and caves handled easily!
-BIKE SHOP". The door's look waits on a product decision.
-
 ## Open items
 
 These home beats still wait on a product decision under the parity rule.

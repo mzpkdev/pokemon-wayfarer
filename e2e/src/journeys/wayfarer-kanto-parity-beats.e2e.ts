@@ -1,11 +1,13 @@
 import { beforeAll, describe, expect, it } from "webanvil/test"
 
 import { GameSession, type GameMap, type GameState } from "../harness/game-session"
+import { playThroughNewGameIntro } from "../playbooks/new-game-intro"
 
 // #257: the FRLG bike flow (Vermilion Fan Club voucher, Cerulean Bike Shop door) is Kanto-origin only,
 // other origins get the HGSS Rare Candy and a closed shutter; the Saffron Fighting Dojo's Karate Master
 // pays out one of Hitmonlee or Hitmonchan for every origin.
 
+const clerkPosition = { x: 9, y: 5 } as const
 const dojoMaster = { x: 14, y: 7 } as const
 const dojoObjects = { master: 10, hitmonlee: 11, hitmonchan: 12 } as const
 const bikeShopDoor = { x: 14, y: 40 } as const
@@ -70,6 +72,50 @@ const waitBattle = async (game: GameSession, description: string): Promise<void>
 }
 
 describe.sequential("Wayfarer Kanto parity beats: the FRLG bike flow", () => {
+  it("a Kanto origin earns the voucher, walks through the Cerulean door and trades it for a Bicycle", async () => {
+    const game = await GameSession.launch()
+    try {
+      await playThroughNewGameIntro(game, "kanto", 1)
+      expect((await game.state.read()).origin.id).toBe(3)
+      await expect(game.inventory.count("bikeVoucher")).resolves.toBe(0)
+
+      const story = await talkToChairman(game)
+      expect(story).toContain("BIKE VOUCHER")
+      await expect(game.inventory.count("bikeVoucher")).resolves.toBe(1)
+      await expect(game.inventory.count("rareCandy")).resolves.toBe(0)
+      await expect(game.story.flag("receivedBikeVoucher")).resolves.toBe(true)
+
+      // The middle shutter is the shop's door now: stepping up into it opens it and warps inside.
+      const inside = await walkUpIntoDoor(game, 4)
+      expect(inside.map.name).toBe("cerulean-bike-shop")
+
+      await game.player.warp("cerulean-bike-shop", clerkPosition.x, clerkPosition.y, "up")
+      await game.wait.forReady()
+      const trade = await talk(game, "the Bike Shop clerk")
+      expect(trade).toContain("BICYCLE")
+      await expect(game.inventory.count("bicycle")).resolves.toBe(1)
+      await expect(game.inventory.count("bikeVoucher")).resolves.toBe(0)
+      await expect(game.story.flag("gotCeruleanBicycle")).resolves.toBe(true)
+      await expect(game.story.flag("receivedBicycle")).resolves.toBe(true)
+
+      // The shop's one exit comes out of the middle door, not the left one.
+      await game.player.warp("cerulean-bike-shop", 5, 7, "down")
+      await game.wait.forReady()
+      for (let step = 0; step < 4; step++) {
+        await game.player.move("down")
+        await game.wait.frames(30)
+        if ((await game.state.read()).map.name === "cerulean-city") break
+      }
+      await game.wait.forMap("cerulean-city")
+      await game.wait.forReady()
+      const outside = await game.state.read()
+      expect(outside.player.x).toBe(bikeShopDoor.x)
+      expect([bikeShopDoor.y, bikeShopDoor.y + 1]).toContain(outside.player.y)
+    } finally {
+      await game.close()
+    }
+  }, 900_000)
+
   for (const [origin, checkpoint] of [
     ["johto", "new-bark-after-intro"],
     ["hoenn", "hoenn-before-rescue"],
