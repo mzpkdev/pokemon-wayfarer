@@ -1,5 +1,56 @@
 PalletTown_RedsHouse_1F_hns_MapScripts::
+#if IS_WAYFARER
+	map_script MAP_SCRIPT_ON_TRANSITION, PalletTown_RedsHouse_1F_OnTransition
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, PalletTown_RedsHouse_1F_OnFrame
+#endif
 	.byte 0
+
+#if IS_WAYFARER
+@ VAR_TEMP_1 is 1 while a Kanto-origin player still has to get Mom's Pokégear and Running Shoes.
+PalletTown_RedsHouse_1F_OnTransition:
+	specialvar VAR_TEMP_1, WayfarerKanto_NeedsHomeEquipment
+	end
+
+PalletTown_RedsHouse_1F_OnFrame:
+	map_script_2 VAR_TEMP_1, 1, PalletTown_RedsHouse_1F_EventScript_KantoMomHandoff
+	.2byte 0
+
+@ The first trip downstairs, as in New Bark: Mom stops the player and hands over the Pokégear and
+@ the Running Shoes. It runs on arrival, so the player can't walk past it.
+PalletTown_RedsHouse_1F_EventScript_KantoMomHandoff::
+	lockall
+	playse SE_PIN
+	applymovement LOCALID_REDS_HOUSE_1F_MOM, Common_Movement_ExclamationMark
+	waitmovement 0
+	applymovement LOCALID_REDS_HOUSE_1F_MOM, PalletTown_RedsHouse_1F_Movement_MomFacePlayer
+	waitmovement 0
+	msgbox PalletTown_RedsHouse_1F_Text_KantoMomBeforeYouGo, MSGBOX_DEFAULT
+	call PalletTown_RedsHouse_1F_EventScript_GiveHomeEquipment
+	applymovement LOCALID_REDS_HOUSE_1F_MOM, Common_Movement_FaceOriginalDirection
+	waitmovement 0
+	setvar VAR_TEMP_1, 0
+	releaseall
+	end
+
+@ Shared with Pallet Town, which catches a save from before this scene the next time it arrives.
+PalletTown_RedsHouse_1F_EventScript_GiveHomeEquipment::
+	playfanfare MUS_REGISTER_MATCH_CALL
+	message PalletTown_RedsHouse_1F_Text_ObtainedPokegear
+	waitfanfare
+	special WayfarerKanto_GrantHomeEquipment
+	msgbox PalletTown_RedsHouse_1F_Text_ExplainPokegear, MSGBOX_DEFAULT
+	closemessage
+	playfanfare MUS_OBTAIN_ITEM
+	message PalletTown_RedsHouse_1F_Text_SwitchShoesWithRunningShoes
+	waitfanfare
+	msgbox PalletTown_RedsHouse_1F_Text_ExplainRunningShoes, MSGBOX_DEFAULT
+	closemessage
+	return
+
+PalletTown_RedsHouse_1F_Movement_MomFacePlayer:
+	face_player
+	step_end
+#endif
 
 PalletTown_RedsHouse_1F_EventScript_Mom::
 	lock
@@ -40,10 +91,20 @@ PalletTown_RedsHouse_1F_EventScript_KantoMomOakLookingForYouFemale:
 	return
 
 PalletTown_RedsHouse_1F_EventScript_KantoMomHeal:
+	specialvar VAR_RESULT, IsPokecenterChallengeActivated
+	goto_if_eq VAR_RESULT, TRUE, PalletTown_RedsHouse_1F_EventScript_KantoMomSavingsOnly
 	msgbox PalletTown_RedsHouse_1F_Text_YouShouldTakeQuickRest
 	closemessage
 	call Common_EventScript_OutOfCenterPartyHeal
+	incrementgamestat GAME_STAT_RESTED_AT_HOME
 	msgbox PalletTown_RedsHouse_1F_Text_LookingGreatTakeCare
+	call MomSavings_EventScript_Menu
+	release
+	end
+
+PalletTown_RedsHouse_1F_EventScript_KantoMomSavingsOnly:
+	msgbox PalletTown_RedsHouse_1F_Text_KantoMomPokecenterChallenge
+	call MomSavings_EventScript_Menu
 	release
 	end
 
@@ -84,6 +145,34 @@ PalletTown_RedsHouse_1F_Text_AllGirlsLeaveOakLookingForYou:
 	.string "It said so on TV.\p"
 	.string "Oh, yes. PROF. OAK, next door, was\n"
 	.string "looking for you.$"
+
+PalletTown_RedsHouse_1F_Text_KantoMomBeforeYouGo:
+	.string "MOM: Oh, {PLAYER}, you're up!\n"
+	.string "Before you go anywhere…\p"
+	.string "Your POKéGEAR is back from the\n"
+	.string "repair shop. Here you go!$"
+
+PalletTown_RedsHouse_1F_Text_ObtainedPokegear:
+	.string "{PLAYER} obtained the POKéGEAR.$"
+
+PalletTown_RedsHouse_1F_Text_ExplainPokegear:
+	.string "MOM: It has a phone, so you can\n"
+	.string "call me any time.\p"
+	.string "I've already registered my number.\p"
+	.string "And take these RUNNING SHOES.\n"
+	.string "You'll want them on the road!$"
+
+PalletTown_RedsHouse_1F_Text_SwitchShoesWithRunningShoes:
+	.string "{PLAYER} switched shoes with the\n"
+	.string "RUNNING SHOES.$"
+
+PalletTown_RedsHouse_1F_Text_ExplainRunningShoes:
+	.string "MOM: Press the B Button while\n"
+	.string "wearing them to run fast!$"
+
+PalletTown_RedsHouse_1F_Text_KantoMomPokecenterChallenge:
+	.string "MOM: Sorry, honey, you're playing\n"
+	.string "with the POKéCENTER challenge!$"
 
 PalletTown_RedsHouse_1F_Text_YouShouldTakeQuickRest:
 	.string "MOM: {PLAYER}!\n"

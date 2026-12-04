@@ -29,6 +29,24 @@ export const advanceKantoScene = async (
   throw new Error(`${description}: ${JSON.stringify(await game.state.read())}`)
 }
 
+// The first trip downstairs: Mom stops the player on arrival and hands over the Pokégear and the
+// Running Shoes before the player can move. Returns each distinct line she says.
+export const receivePalletHomeEquipment = async (game: GameSession): Promise<string[]> => {
+  const seen: string[] = []
+  for (let attempt = 0; attempt < 160; attempt++) {
+    const state = await game.state.read()
+    if (state.dialogue.fullText && seen.at(-1) !== state.dialogue.fullText)
+      seen.push(state.dialogue.fullText)
+    if (state.map.name === "reds-house-1f" && state.origin.runningShoes && sceneFinished(state))
+      return seen
+    if (state.battle.active) throw new Error("Pallet Mom handoff: unexpected battle")
+    if (state.dialogueOpen || state.dialogue.awaitingButton || state.scriptActive)
+      await game.controls.press("a")
+    await game.wait.frames(30)
+  }
+  throw new Error(`Pallet Mom handoff: ${JSON.stringify(await game.state.read())}`)
+}
+
 export const beginPalletOpening = async (
   game: GameSession,
   style: AppearanceStyle,
@@ -46,7 +64,7 @@ export const beginPalletOpening = async (
   // Use the real stairs and door. These staging positions skip bedroom furniture.
   await game.player.warp("reds-house-2f", 9, 3, "up")
   await game.player.move("up")
-  await game.wait.forMap("reds-house-1f")
+  await receivePalletHomeEquipment(game)
   await game.player.warp("reds-house-1f", 7, 5, "up")
   await game.player.interact()
   await advanceKantoScene(game, sceneFinished, "Pallet Mom conversation")

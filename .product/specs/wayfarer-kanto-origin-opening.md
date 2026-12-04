@@ -148,11 +148,25 @@ appearance, gender, challenge, clock, or new-game setup.
 
 Origin-gate the [first-floor household](../../game/data/maps/PalletTown_RedsHouse_1F_hns/scripts.inc):
 
+- the first time a Kanto-origin player comes downstairs, Mom stops them in a
+  scene that can't be skipped and hands over the Pokégear and the Running
+  Shoes (`WayfarerKanto_GrantHomeEquipment`, which calls the shared
+  `WayfarerGrantSharedEquipment` and `WayfarerGrantRunningShoes`). This is the
+  same equipment the Johto Mom gives on the first trip downstairs and the
+  Hoenn Mom gives at Littleroot's exit. It turns on `FLAG_HAS_MATCH_CALL`, so
+  calls, rematch offers and League calls work from the start. The receipt
+  `PALLET_RECEIPT_HOME_EQUIPMENT` records it. That bit is separate from the
+  opening's phases, and the save check ignores it when it validates the opening
+  receipts. A Kanto-origin save without the receipt gets the same handoff on
+  its next arrival in Red's house, or in Pallet Town, where Mom catches up with
+  the player;
 - before the starter sequence, Mom gives a Kanto-origin home/first-journey
   response consistent with the FRLG opening and never describes Red as an
   absent third person;
 - after starter receipt, her interaction remains coherent and does not alter
-  the committed choice, grant another partner, or advance later Kanto story;
+  the committed choice, grant another partner, or advance later Kanto story.
+  She heals the party and then offers the shared savings bank (see
+  [Regional start choice](wayfarer-regional-start-choice.md#moms-savings-bank));
 - visitors from other origins retain the existing absent-Red dialogue and
   behavior.
 
@@ -388,7 +402,7 @@ Targeted mechanics/state tests and emulator coverage include:
 | --- | --- |
 | Origin | ID 3 resolves only to `ORIGIN_PALLET`; entry region, bedroom spawn, initial Kanto catalog, visited state, and Red's-house recovery are correct. Invalid IDs remain rejected. |
 | Appearance | Gold, Kris, Brendan, and May choices retain their selected field/battle graphics and matching gender state through the full opening. No FRLG player sprite is required or selected. |
-| Household | Pallet-origin Mom dialogue treats the player as her child; visitor dialogue still describes absent Red. Home interaction and early recovery do not replay setup. Daisy's visitor Blue introduction cannot run or mutate its state for the Pallet origin. |
+| Household | Pallet-origin Mom dialogue treats the player as her child; visitor dialogue still describes absent Red. Mom's Pokégear and Running Shoes handoff plays once on the first trip downstairs, and a save without it gets it on its next arrival home or in Pallet Town. Home interaction and early recovery do not replay setup. Daisy's visitor Blue introduction cannot run or mutate its state for the Pallet origin. |
 | Interception | Every northbound HNS Pallet exit path is covered before starter receipt; the southern coast cannot bypass the opening before Parcel delivery completes; manual lab entry, save/reload, and interrupted staging cannot bypass or repeat the escort. Other origins retain the coast connection, and Kanto receives it after the complete handoff. |
 | Starters | All three local slots commit once, deliver once, and produce the correct Blue counter. Cancel, reload, failed delivery, and repeat interaction preserve exact-once behavior. |
 | Challenges | Each supported starter-substituting setting preserves the selected local slot and correct Blue branch while delivering the configured species. Existing non-starter challenge behavior remains unchanged. |

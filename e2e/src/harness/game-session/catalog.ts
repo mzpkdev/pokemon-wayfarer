@@ -653,6 +653,8 @@ export const storyFlags = {
   hasMatchCall: 0x1f3,
   // FLAG_ADDED_MATCH_CALL_TO_POKENAV: the Pokégear's main menu offers MATCH CALL.
   pokegearMatchCall: 0x246,
+  // FLAG_ENABLE_PROF_BIRCH_MATCH_CALL: the home professor (Oak, Elm or Birch) is in the Pokégear.
+  homeProfessorMatchCall: 0x248,
   wadeHasItem: 0x2ea,
   wadeDefeated: 0x5a8, // TRAINER_FLAGS_START + TRAINER_WADE_HNS (168)
   phoneRoseRegistered: 0x8be, // the first appended rematch row, contact 90
@@ -901,6 +903,8 @@ export const storyFlags = {
   hoennHideAquaHideoutGrunts: 0x639c,
   metScottOnSsTidal: 0x61d0,
   runningShoes: 0x895,
+  // FLAG_RECEIVED_RUNNING_SHOES: the shoes were handed over (FLAG_SYS_B_DASH, above, lets B run).
+  receivedRunningShoes: 0x1fd,
   noWildRunning: 0x96a,
   hoennWhiteoutToLavaridge: 0x606c,
   sharedPokegear: 0x892,

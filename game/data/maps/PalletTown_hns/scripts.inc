@@ -1,7 +1,31 @@
 PalletTown_hns_MapScripts::
 	map_script MAP_SCRIPT_ON_LOAD, PalletTown_KantoOnLoad
 	map_script MAP_SCRIPT_ON_TRANSITION, PalletTown_EventScript_CityEnter
+#if IS_WAYFARER
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, PalletTown_OnFrame
+#endif
 	.byte 0
+
+#if IS_WAYFARER
+PalletTown_OnFrame:
+	map_script_2 VAR_TEMP_4, 1, PalletTown_EventScript_KantoMomCatchesUp
+	.2byte 0
+
+@ A Kanto-origin save from before Mom's handoff scene gets the Pokégear and Running Shoes the next
+@ time it reaches Pallet Town (Red's house plays the full scene on the way down).
+PalletTown_EventScript_KantoMomCatchesUp::
+	lockall
+	msgbox PalletTown_Text_KantoMomCatchesUp, MSGBOX_DEFAULT
+	call PalletTown_RedsHouse_1F_EventScript_GiveHomeEquipment
+	setvar VAR_TEMP_4, 0
+	releaseall
+	end
+
+PalletTown_Text_KantoMomCatchesUp:
+	.string "MOM: {PLAYER}! There you are!\p"
+	.string "You left without your POKéGEAR.\n"
+	.string "It's back from the repair shop.$"
+#endif
 
 PalletTown_KantoOnLoad:
 	setflag FLAG_TEMP_1
@@ -19,6 +43,7 @@ PalletTown_KantoOnLoadDone:
 PalletTown_EventScript_CityEnter::
 	setflag FLAG_VISITED_PALLET_TOWN
 #if IS_WAYFARER
+	specialvar VAR_TEMP_4, WayfarerKanto_NeedsHomeEquipment
 	call PalletTown_EventScript_KantoSignLadyTransition
 #endif
 	end

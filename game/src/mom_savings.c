@@ -273,6 +273,10 @@ bool8 Mom_TryTriggerGiftCall(void)
     if (!FlagGet(FLAG_MOM_HAS_GIFT))
         return FALSE;
 
+    // The gift waits in the PC until the player has a phone to hear about it.
+    if (!FlagGet(FLAG_HAS_MATCH_CALL))
+        return FALSE;
+
     // Mom uses the phone, so respect the Match Call option being turned off.
     if (gSaveBlock3Ptr->challengeSettings.disableMatchCall)
         return FALSE;

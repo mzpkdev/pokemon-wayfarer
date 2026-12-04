@@ -17,6 +17,7 @@
 #include "constants/flags_hns.h"
 #endif
 #include "constants/wayfarer_persistence.h"
+#include "wayfarer_persistence.h"
 
 
 // NPC below means non-trainer character (no rematch or check page)
@@ -239,6 +240,23 @@ static const match_call_text_data_t sMomTextScripts[] = {
     { MatchCall_Text_Mom3, FLAG_SYS_GAME_CLEAR,         NO_FLAG_TO_SET },
     MATCH_CALL_TEXT_END
 };
+
+#if IS_WAYFARER
+// Mom's lines follow the player's own home. Johto keeps the HnS line above; Mom gives the Running
+// Shoes in every home, so its closing line fits all three.
+static const match_call_text_data_t sMomTextScripts_Kanto[] = {
+    { MatchCall_Text_MomKanto, ALWAYS_AVAILABLE,     NO_FLAG_TO_SET },
+    { MatchCall_Text_Mom3,     FLAG_SYS_GAME_CLEAR,  NO_FLAG_TO_SET },
+    MATCH_CALL_TEXT_END
+};
+
+static const match_call_text_data_t sMomTextScripts_Hoenn[] = {
+    { MatchCall_Text_Mom1, ALWAYS_AVAILABLE,                  NO_FLAG_TO_SET },
+    { MatchCall_Text_Mom2, WAYFARER_HOENN_PETALBURG_GYM_FLAG, NO_FLAG_TO_SET },
+    { MatchCall_Text_Mom3, FLAG_SYS_GAME_CLEAR,               NO_FLAG_TO_SET },
+    MATCH_CALL_TEXT_END
+};
+#endif
 
 static const struct MatchCallStructNPC sMomMatchCallHeader =
 {
@@ -1545,6 +1563,20 @@ void MatchCall_GetMessage(u32 idx, u8 *dest)
 
 static void MatchCall_GetMessage_NPC(match_call_t matchCall, u8 *dest)
 {
+#if IS_WAYFARER && IS_HNS
+    if (matchCall.npc == &sMomMatchCallHeader)
+    {
+        switch (WayfarerGetStartingOriginId())
+        {
+        case ORIGIN_PALLET:
+            MatchCall_BufferCallMessageText(sMomTextScripts_Kanto, dest);
+            return;
+        case ORIGIN_LITTLEROOT:
+            MatchCall_BufferCallMessageText(sMomTextScripts_Hoenn, dest);
+            return;
+        }
+    }
+#endif
     MatchCall_BufferCallMessageText(matchCall.npc->textData, dest);
 }
 
@@ -1712,7 +1744,12 @@ static void MatchCall_GetNameAndDesc_Rival(match_call_t matchCall, const u8 **de
 static void MatchCall_GetNameAndDesc_Birch(match_call_t matchCall, const u8 **desc, const u8 **name)
 {
     *desc = matchCall.birch->desc;
+#if IS_WAYFARER
+    // The slot is the player's own home professor: Oak, Elm or Birch.
+    *name = WayfarerGetHomeProfessorName();
+#else
     *name = matchCall.birch->name;
+#endif
 }
 
 static void MatchCall_GetNameAndDescByRematchIdx(u32 idx, const u8 **desc, const u8 **name)

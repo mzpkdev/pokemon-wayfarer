@@ -28,6 +28,8 @@ u16 WayfarerKanto_TryGrantPokedex(void);
 u16 WayfarerKanto_TryGrantPokeBalls(void);
 u16 WayfarerKanto_CommitPresentationDone(void);
 u16 WayfarerKanto_CompleteOpening(void);
+u16 WayfarerKanto_NeedsHomeEquipment(void);
+void WayfarerKanto_GrantHomeEquipment(void);
 #endif
 
 #endif

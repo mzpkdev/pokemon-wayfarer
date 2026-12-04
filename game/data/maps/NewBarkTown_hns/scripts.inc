@@ -35,6 +35,8 @@ NewBarkTown_Text_ElmName:
 	.string "PROF.ELM$"
 
 NewBarkTown_OnTransition::
+	@ Every origin can fly back once it has been here, as in Pallet and Littleroot.
+	setflag FLAG_VISITED_NEWBARK_TOWN
 	@ The static Silver (chapter 1) exists only for the Johto origin, and only while no later
 	@ Silver battle has started.
 	setvar VAR_0x8004, SILVER_CHAPTER_NEW_BARK

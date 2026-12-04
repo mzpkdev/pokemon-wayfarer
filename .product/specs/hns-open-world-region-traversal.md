@@ -12,8 +12,8 @@ Wayfarer selects Cinnabar, all five Seafoam floors, Route 19, Route 20, and Rout
 
 This specification defines the ordinary settlement network that opens after
 the HNS introduction gives the player a starter. It covers the nine Johto
-settlements through Mahogany, the S.S. Aqua maiden voyage that unlocks Kanto,
-the ten named Kanto settlements, permanent Olivine and Vermilion ferry travel,
+settlements through Mahogany, the S.S. Aqua maiden voyage that unlocks Kanto
+for a Johto start, the ten named Kanto settlements, permanent Olivine and Vermilion ferry travel,
 the Magnet Train restoration, and the approved native Surf crossings to
 Cianwood and Cinnabar.
 
@@ -33,8 +33,13 @@ victory, or campaign flag may close a core connection through Mahogany. Only
 the Routes 40 and 41 crossing to Cianwood may require a Pokemon that already
 knows Surf.
 
-Kanto unlocks through the maiden voyage described below. After that voyage,
-the S.S. Ticket alone keeps the Olivine and Vermilion ferry connection open.
+For a Johto start, Kanto unlocks through the maiden voyage described below.
+After that voyage, the S.S. Ticket alone keeps the Olivine and Vermilion ferry
+connection open. Only the Johto start has a maiden voyage
+(`WayfarerCanUseAquaMaidenVoyage`). A Kanto start begins in Kanto, gets its
+Ticket from Bill on Route 25 and boards the Aqua with it. A Hoenn start gets
+its Ticket at the Slateport gangway (see [S.S. ferries](ss-ferries.md)). For
+those starts the Ticket alone opens the ferry.
 No Kanto badge, Power Plant, radio, Snorlax, or Magnet Train state may close
 that ferry or the named Kanto settlement network. Only Route 21 to Cinnabar may
 require a Pokemon that already knows Surf.

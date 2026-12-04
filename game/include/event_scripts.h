@@ -643,6 +643,7 @@ extern const u8 EventScript_AfterWhiteOutMomHeal[];
 extern const u8 EventScript_AfterWhiteOutHeal[];
 #if IS_WAYFARER
 extern const u8 EventScript_AfterWhiteOutHeal_Hoenn[];
+extern const u8 EventScript_AfterWhiteOutHeal_Wayfarer[];
 #endif
 extern const u8 EventScript_AfterWhiteOutHeal_Frlg[];
 extern const u8 EventScript_AfterWhiteOutHealMsgPreFirstBoss[];

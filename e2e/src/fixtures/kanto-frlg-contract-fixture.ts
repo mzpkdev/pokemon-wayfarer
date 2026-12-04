@@ -39,6 +39,25 @@ const frlgPalletTemplate = {
       "MOM: {PLAYER}!\nYou should take a quick rest.",
       "MOM: Oh, good! You and your\nPOKéMON are looking great.\nTake care now!",
     ],
+    // Wayfarer, not FRLG: Mom hands over the Pokégear and the Running Shoes on the first trip
+    // downstairs, as the Johto Mom does (#257).
+    wayfarerHandoff: [
+      pages(
+        "MOM: Oh, {PLAYER}, you’re up!\nBefore you go anywhere…",
+        "Your POKéGEAR is back from the\nrepair shop. Here you go!",
+      ),
+      "{PLAYER} obtained the POKéGEAR.",
+      pages(
+        "MOM: It has a phone, so you can\ncall me any time.",
+        "I’ve already registered my number.",
+        "And take these RUNNING SHOES.\nYou’ll want them on the road!",
+      ),
+      "{PLAYER} switched shoes with the\nRUNNING SHOES.",
+      "MOM: Press the B Button while\nwearing them to run fast!",
+    ],
+    // Wayfarer, not FRLG: after healing, Mom offers the shared savings bank.
+    wayfarerBankMenu: "Is there anything else I can\nhelp you with, sweetie?",
+    wayfarerBankGoodbye: "Take care, sweetie!",
   },
   town: {
     oakWait: "OAK: Hey! Wait!\nDon’t go out!",
@@ -307,6 +326,12 @@ const frlgPalletTemplate = {
       "I’ll tell her not to lend you one,\n{PLAYER}! Hahaha!",
       "Don’t bother coming around to\nmy place after this!",
     ),
+    // Wayfarer, not FRLG: Oak joins the Pokégear as the home professor (#257).
+    pages(
+      "OAK: {PLAYER}, that POKéGEAR of\nyours has a phone, doesn’t it?",
+      "Let me register my number.\nCall me any time, and I’ll tell\nyou how your POKéDEX is coming!",
+    ),
+    "{PLAYER} registered PROF. OAK\nin the POKéGEAR.",
   ],
   daisy: {
     beforeBattle: pages("DAISY: Hi, {PLAYER}!", "My brother, {RIVAL}, is out at\nGrandpa’s LAB."),

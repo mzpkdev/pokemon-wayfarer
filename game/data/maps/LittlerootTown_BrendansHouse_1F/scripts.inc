@@ -350,6 +350,19 @@ PlayersHouse_1F_Text_DontPushYourselfTooHard:
 	.string "You can always come home.\p"
 	.string "Go for it, honey!$"
 
+#if IS_WAYFARER
+@ Wayfarer's phone is the POKéGEAR, which PROF. BIRCH hands a Hoenn-origin player.
+PlayersHouse_1F_Text_IsThatAPokenav:
+	.string "MOM: What is that, honey? A POKéGEAR?\n"
+	.string "PROF. BIRCH gave it to you?\p"
+	.string "Well, honey, how about registering\n"
+	.string "your mom?\p"
+	.string "… … …$"
+
+PlayersHouse_1F_Text_RegisteredMom:
+	.string "Registered MOM\n"
+	.string "in the POKéGEAR.$"
+#else
 PlayersHouse_1F_Text_IsThatAPokenav:
 	.string "MOM: What is that, honey? A POKéNAV?\n"
 	.string "Someone from DEVON gave it to you?\p"
@@ -360,6 +373,7 @@ PlayersHouse_1F_Text_IsThatAPokenav:
 PlayersHouse_1F_Text_RegisteredMom:
 	.string "Registered MOM\n"
 	.string "in the POKéNAV.$"
+#endif
 
 PlayersHouse_1F_Text_Vigoroth1:
 	.string "Fugiiiiih!$"

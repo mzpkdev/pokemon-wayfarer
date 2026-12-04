@@ -26,6 +26,8 @@ void WayfarerSetSavedCurrentRegion(enum Region region);
 // Emerald's own ids for what Hoenn's scripts write: the engine build has no such names.
 #define WAYFARER_HOENN_MT_CHIMNEY_DONE_FLAG    HOENN_FLAG_ID(0x08B) // FLAG_DEFEATED_EVIL_TEAM_MT_CHIMNEY
 #define WAYFARER_HOENN_MT_PYRE_ORB_FLAG        HOENN_FLAG_ID(0x0D4) // FLAG_RECEIVED_RED_OR_BLUE_ORB
+#define WAYFARER_HOENN_RUSTBORO_GYM_FLAG       HOENN_FLAG_ID(0x4F0) // FLAG_DEFEATED_RUSTBORO_GYM
+#define WAYFARER_HOENN_PETALBURG_GYM_FLAG      HOENN_FLAG_ID(0x4F4) // FLAG_DEFEATED_PETALBURG_GYM
 #define WAYFARER_HOENN_SKY_PILLAR_STATE_VAR    HOENN_VAR_ID(0x40CA) // VAR_SKY_PILLAR_STATE
 // Side dungeons: Emerald ids (SYSTEM_FLAGS is 0x860 there), read by the Hoenn map scripts.
 #define WAYFARER_HOENN_SHOAL_TIDE_FLAG         HOENN_FLAG_ID(0x860 + 0x3A) // FLAG_SYS_SHOAL_TIDE

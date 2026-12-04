@@ -326,12 +326,13 @@ void WayfarerSeviiRematchClearAllPending(void)
 static bool8 IsPalletOpeningStateValid(void)
 {
     const struct WayfarerPalletOpeningState *state = &gSaveBlock3Ptr->wayfarerPalletOpening;
-    const u16 receipts = state->receipts;
+    // Mom's equipment handoff is independent of the opening's phases: any phase may hold it.
+    const u16 receipts = state->receipts & ~PALLET_RECEIPT_HOME_EQUIPMENT;
     u16 expected = 0;
 
     if (WayfarerGetStartingOriginId() != ORIGIN_PALLET)
         return state->phase == PALLET_OPENING_HOME
-            && state->starterSlot == KANTO_STARTER_SLOT_NONE && receipts == 0;
+            && state->starterSlot == KANTO_STARTER_SLOT_NONE && state->receipts == 0;
     if (state->phase > PALLET_OPENING_COMPLETE || state->starterSlot > KANTO_STARTER_SLOT_NONE)
         return FALSE;
     if (state->phase < PALLET_OPENING_LAB_STARTER_CHOICE)

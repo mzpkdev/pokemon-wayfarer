@@ -255,6 +255,22 @@ gElmDexRatingText_AreYouCurious::
 	.string "Are you curious about how your\n"
 	.string "POKéDEX is coming along?$"
 
+@ Wayfarer: the rating call's opening for a Kanto- or Hoenn-origin player's home professor.
+gOakDexRatingText_AreYouCurious::
+	.string "PROF. OAK: Ah, {PLAYER}!\p"
+	.string "How is your POKéDEX coming along?\n"
+	.string "Let me take a look.$"
+
+gOakDexRatingText_AreYouCuriousNational::
+	.string "PROF. OAK: Ah, {PLAYER}!\p"
+	.string "How is your National POKéDEX\n"
+	.string "coming along? Let me take a look.$"
+
+gBirchDexRatingText_AreYouCuriousNational::
+	.string "PROF. BIRCH: Ah, {PLAYER}{KUN}!\p"
+	.string "Are you curious about how your\n"
+	.string "National POKéDEX is coming along?$"
+
 gElmDexRatingText_AreYouCuriousNational::
 	.string "PROF. ELM: Ah, {PLAYER}{KUN}!\p"
 	.string "Are you curious about how your\n"
