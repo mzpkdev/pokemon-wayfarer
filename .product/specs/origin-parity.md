@@ -122,7 +122,10 @@ ON_TRANSITION hides him with `FLAG_TEMP_1`. He runs FRLG's request:
 ### Saffron Karate Master
 
 FRLG's Karate Master KOICHI is back in `SaffronCity_FightingDojo_hns` for every
-origin. The dojo's existing EV-training Pokémon, staff and VIP lounge stay. The
+origin. The dojo's existing EV-training Pokémon, staff and VIP lounge stay. FRLG's
+four Black Belts on the mat (Hitoshi, Hideki, Aaron and Mike) are not ported: the
+HGSS dojo uses that floor for its EV-training Pokémon, and the Karate Master is
+reached directly. The
 Mt. Mortar Karate King's Tyrogue is a separate beat and is unchanged.
 
 - **The Karate Master** stands at the head of the mat (14,7), facing the
