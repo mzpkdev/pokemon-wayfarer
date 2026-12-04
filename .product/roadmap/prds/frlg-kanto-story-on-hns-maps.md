@@ -6,7 +6,7 @@ Built behavior is in [FRLG Kanto story on HNS maps](../../prds/frlg-kanto-story-
 
 ## Cerulean burglary
 
-Not built. The HNS city gets a suitable house/back-exit arrangement for the theft, Rocket confrontation, and recovered TM. Local doorway or event changes are allowed. See also the [independent story beats roadmap](frlg-kanto-independent-story-beats.md).
+Not built. The HNS city gets a suitable house/back-exit arrangement for the theft, Rocket confrontation, and recovered TM. Local doorway or event changes are allowed. See also the [independent story beats roadmap](frlg-kanto-independent-story-beats.md). The other missing FRLG Cerulean beats and their open questions are in [FRLG Cerulean beats](frlg-cerulean-beats.md).
 
 ## Daisy's Town Map
 
