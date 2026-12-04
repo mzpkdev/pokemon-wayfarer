@@ -416,6 +416,8 @@ void HandleInputShowEntireFieldTargets(enum BattlerId battler);
 void HandleInputShowTargets(enum BattlerId battler);
 void HandleMoveSwitching(enum BattlerId battler);
 void HandleChooseMoveAfterDma3(enum BattlerId battler);
+bool32 IsPlayerControllerChoosing(enum BattlerId battler);
+bool32 IsSafariControllerChoosing(enum BattlerId battler);
 
 // recorded player controller
 void SetControllerToRecordedPlayer(enum BattlerId battler);

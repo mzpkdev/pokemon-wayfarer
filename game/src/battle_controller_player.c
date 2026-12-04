@@ -2556,3 +2556,24 @@ static void MoveSelectionDisplayMoveEffectiveness(u32 foeEffectiveness, enum Bat
 
     BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_PP);
 }
+
+// TRUE while this battler's controller waits for the player to choose an
+// action, move, target or Pokémon. Battle speed runs these at 1x.
+bool32 IsPlayerControllerChoosing(enum BattlerId battler)
+{
+    void (*func)(enum BattlerId) = gBattlerControllerFuncs[battler];
+
+    return func == HandleChooseActionAfterDma3
+        || func == HandleInputChooseAction
+        || func == HandleChooseMoveAfterDma3
+        || func == HandleInputChooseMove
+        || func == HandleInputChooseTarget
+        || func == HandleInputShowTargets
+        || func == HandleInputShowEntireFieldTargets
+        || func == HandleMoveSwitching
+        || func == PlayerHandleYesNoInput
+        || func == OpenBagAndChooseItem
+        || func == CompleteWhenChoseItem
+        || func == OpenPartyMenuToChooseMon
+        || func == WaitForMonSelection;
+}

@@ -886,10 +886,11 @@ static void Cmd_end(void)
         return;
     }
 
-    // Finish the sound effects.
+    // Finish the sound effects. The wait counts drawn frames, not battle
+    // ticks, so a faster battle never cuts a sound effect short.
     if (IsSEPlaying())
     {
-        if (++sSoundAnimFramesToWait <= 90) // Wait 90 frames, then halt the sound effect.
+        if (gMain.battleExtraTick || ++sSoundAnimFramesToWait <= 90) // Wait 90 frames, then halt the sound effect.
         {
             sAnimFramesToWait = 1;
             return;
@@ -2074,7 +2075,8 @@ static void Cmd_waitsound(void)
     }
     else if (IsSEPlaying())
     {
-        if (++sSoundAnimFramesToWait > 90)
+        // Counts drawn frames, not battle ticks (see Cmd_end).
+        if (!gMain.battleExtraTick && ++sSoundAnimFramesToWait > 90)
         {
             m4aMPlayStop(&gMPlayInfo_SE1);
             m4aMPlayStop(&gMPlayInfo_SE2);

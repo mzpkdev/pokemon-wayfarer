@@ -829,6 +829,7 @@ struct BattleTestRunnerState
 {
     u8 battlersCount;
     bool8 forceMoveAnim;
+    u8 battleSpeedTicks; // 0: the TESTING build's 1x; else ticks per frame
     u16 parametersCount; // Valid only in BattleTest_Setup.
     u16 parameters;
     u16 runParameter;
@@ -1224,6 +1225,7 @@ void SendOut(u32 sourceLine, struct BattlePokemon *, u32 partyIndex);
 #define NOT NONE_OF
 
 #define FORCE_MOVE_ANIM(set) gBattleTestRunnerState->forceMoveAnim = (set)
+#define BATTLE_SPEED_TICKS(ticks) gBattleTestRunnerState->battleSpeedTicks = (ticks)
 
 #define ABILITY_POPUP(battler, ...) QueueAbility(__LINE__, battler, (struct AbilityEventContext) { __VA_ARGS__ })
 #define ANIMATION(type, id, ...) QueueAnimation(__LINE__, type, id, (struct AnimationEventContext) { __VA_ARGS__ })

@@ -125,7 +125,7 @@ WayfarerSevii_EventScript_RubyGuard1::
 	faceplayer
 	goto_if_unset FLAG_WAYFARER_SEVII_CELIO_GEMS_STARTED, WayfarerSevii_RubyLead_NotStarted
 	call WayfarerSevii_RubyLead_EnsurePassword
-	trainerbattle_single TRAINER_WAYFARER_SEVII_TEAM_ROCKET_GRUNT_43, WayfarerSevii_Text_RubyGuard1Intro, WayfarerSevii_Text_RubyGuard1Defeat
+	trainerbattle_single TRAINER_WAYFARER_SEVII_TEAM_ROCKET_GRUNT_43, WayfarerSevii_Text_RubyGuard1Intro, WayfarerSevii_Text_RubyGuard1Defeat, WayfarerSevii_RubyLead_GuardDefeated
 	msgbox WayfarerSevii_Text_RubyGuard1PostBattle
 	call WayfarerSevii_RubyLead_DismissGuards
 	release
@@ -136,7 +136,7 @@ WayfarerSevii_EventScript_RubyGuard2::
 	faceplayer
 	goto_if_unset FLAG_WAYFARER_SEVII_CELIO_GEMS_STARTED, WayfarerSevii_RubyLead_NotStarted
 	call WayfarerSevii_RubyLead_EnsurePassword
-	trainerbattle_single TRAINER_WAYFARER_SEVII_TEAM_ROCKET_GRUNT_44, WayfarerSevii_Text_RubyGuard2Intro, WayfarerSevii_Text_RubyGuard2Defeat
+	trainerbattle_single TRAINER_WAYFARER_SEVII_TEAM_ROCKET_GRUNT_44, WayfarerSevii_Text_RubyGuard2Intro, WayfarerSevii_Text_RubyGuard2Defeat, WayfarerSevii_RubyLead_GuardDefeated
 	msgbox WayfarerSevii_Text_RubyGuard2PostBattle
 	call WayfarerSevii_RubyLead_DismissGuards
 	release
@@ -149,6 +149,14 @@ WayfarerSevii_RubyLead_EnsurePassword:
 	call WayfarerSevii_Story_UpdateWarehouseReadiness
 WayfarerSevii_RubyLead_EndEnsurePassword:
 	return
+
+@ Right after each guard's battle: the second win dismisses both, as in FRLG.
+@ Talking to a beaten guard still left at its post runs the lines after its
+@ trainerbattle.
+WayfarerSevii_RubyLead_GuardDefeated:
+	call WayfarerSevii_RubyLead_DismissGuards
+	release
+	end
 
 @ Once both guards are beaten they leave their post, as in FRLG, and stay gone
 @ on reload through the shared hide flag.

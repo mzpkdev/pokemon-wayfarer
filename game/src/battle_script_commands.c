@@ -2178,8 +2178,9 @@ static void Cmd_waitmessage(void)
         else
         {
             u16 toWait = cmd->time;
-            if (gTestRunnerHeadless || !gSaveBlock3Ptr->challengeSettings.fastBattle)
-                gPauseCounterBattle = toWait;
+            // The pause after a message is always skipped (FAST BATTLES is
+            // hidden and always on).
+            gPauseCounterBattle = toWait;
             if (++gPauseCounterBattle >= toWait)
             {
                 gPauseCounterBattle = 0;
@@ -4966,8 +4967,9 @@ static void Cmd_pause(void)
     if (gBattleControllerExecFlags == 0)
     {
         u16 value = cmd->frames;
-        if (gTestRunnerHeadless || !gSaveBlock3Ptr->challengeSettings.fastBattle)
-            gPauseCounterBattle = value;
+        // Scripted pauses are always skipped (FAST BATTLES is hidden and
+        // always on).
+        gPauseCounterBattle = value;
         if (++gPauseCounterBattle >= value)
         {
             gPauseCounterBattle = 0;

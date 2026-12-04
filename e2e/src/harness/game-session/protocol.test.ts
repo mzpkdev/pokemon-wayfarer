@@ -31,7 +31,7 @@ const abi: SessionAbi = {
   varsOffset: 0x1340,
 }
 
-const abiBytes = (version = 27): Uint8Array => {
+const abiBytes = (version = 28): Uint8Array => {
   const bytes = new Uint8Array(16)
   const view = new DataView(bytes.buffer)
   for (const [index, value] of [
@@ -150,6 +150,12 @@ describe("game-session v26 protocol", () => {
   it("encodes the decorated Secret Base fixture in the reserved request tail", () => {
     expect(encodeCommandRequest(abi, request())[370]).toBe(0)
     expect(encodeCommandRequest(abi, { ...request(), decoratedSecretBase: true })[370]).toBe(1)
+  })
+
+  it("encodes the battle speed fixture, 0 for the new game's default", () => {
+    expect(encodeCommandRequest(abi, request())[371]).toBe(0)
+    for (const speed of [1, 2, 3])
+      expect(encodeCommandRequest(abi, { ...request(), battleSpeed: speed })[371]).toBe(speed)
   })
 
   it("accepts only the exact versioned ABI layout", () => {

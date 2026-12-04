@@ -38,6 +38,7 @@ struct Main
     /*0x439*/ u8 oamLoadDisabled:1;
     /*0x439*/ u8 inBattle:1;
     /*0x439*/ u8 anyLinkBattlerHasFrontierPass:1;
+    /*0x439*/ u8 battleExtraTick:1; // battle speed: a tick after the frame's first
 };
 
 #define GAME_CODE_LENGTH 4

@@ -263,7 +263,7 @@ struct ChallengeSettings
     u8 evenFasterJoy:1;
     u8 unitSystem:1;
     u8 fastIntro:1;
-    u8 fastBattle:1;
+    u8 unusedFastBattle:1; // was FAST BATTLES; battle pauses are always skipped now
     u8 optionStyle:1;
     u8 lrToRun:1;
     u8 ballPrompt:1;
@@ -275,6 +275,7 @@ struct ChallengeSettings
     u8 disableMatchCall:1;
     u8 bikeMusic:1;
     u8 surfMusic:1;
+    u8 battleSpeed:2; // enum BattleSpeedOption: 1x-3x battle ticks per frame
     bool8 autoRun;
     // Randomizer
     u8 tx_Random_Chaos:1;

@@ -15,6 +15,7 @@
 #include "battle_pyramid.h"
 #include "battle_scripts.h"
 #include "battle_setup.h"
+#include "battle_speed.h"
 #include "battle_tower.h"
 #include "battle_z_move.h"
 #include "battle_gimmick.h"
@@ -1898,13 +1899,71 @@ static void CB2_HandleStartMultiBattle(void)
     }
 }
 
-void BattleMainCB2(void)
+// The per-frame half of a battle tick; BattleMainCB1 is the other half.
+static void RunBattleTickCB2Work(bool32 buildOam)
 {
     AnimateSprites();
-    BuildOamBuffer();
+    if (buildOam)
+        BuildOamBuffer();
     RunTextPrinters();
     UpdatePaletteFade();
     RunTasks();
+    AdvanceBattleRngAfterTick();
+}
+
+// BATTLE SPEED: after the frame's first tick, run up to N-1 more, each a full
+// pass of BattleMainCB1 and BattleMainCB2's work. Only VBlank uploads to the
+// hardware, so the screen shows the last tick. Extra ticks see no new key
+// presses, and stop as soon as the battle leaves its main callbacks or
+// something on screen must run at 1x (CanRunExtraBattleTick). Returns FALSE
+// when a new main callback took over the frame.
+static bool32 RunExtraBattleTicks(u32 ticks)
+{
+    u32 tick;
+    bool32 stillBattleFrame = TRUE;
+    u16 newKeys, newKeysRaw, newAndRepeatedKeys;
+
+    newKeys = gMain.newKeys;
+    newKeysRaw = gMain.newKeysRaw;
+    newAndRepeatedKeys = gMain.newAndRepeatedKeys;
+    gMain.newKeys = 0;
+    gMain.newKeysRaw = 0;
+    gMain.newAndRepeatedKeys = 0;
+    gMain.battleExtraTick = TRUE;
+
+    for (tick = 1; tick < ticks; tick++)
+    {
+        if (gMain.callback1 != BattleMainCB1 || gMain.callback2 != BattleMainCB2 || !CanRunExtraBattleTick())
+            break;
+
+        BattleMainCB1();
+        if (gMain.callback2 != BattleMainCB2)
+        {
+            // As in CallCallbacks: the new main callback runs this frame.
+            gMain.battleExtraTick = FALSE;
+            stillBattleFrame = FALSE;
+            if (gMain.callback2 != NULL)
+                gMain.callback2();
+            break;
+        }
+        RunBattleTickCB2Work(FALSE);
+    }
+
+    gMain.battleExtraTick = FALSE;
+    gMain.newKeys = newKeys;
+    gMain.newKeysRaw = newKeysRaw;
+    gMain.newAndRepeatedKeys = newAndRepeatedKeys;
+    return stillBattleFrame;
+}
+
+void BattleMainCB2(void)
+{
+    u32 ticks = GetBattleSpeedTicks();
+
+    // At 1x the OAM is built right after the sprites move, as always. Faster,
+    // it is built once after the frame's last tick: building it every tick
+    // costs enough to drop frames at 3x.
+    RunBattleTickCB2Work(ticks <= 1);
 
     if (JOY_HELD(B_BUTTON) && gBattleTypeFlags & BATTLE_TYPE_RECORDED && RecordedBattle_CanStopPlayback())
     {
@@ -1914,6 +1973,9 @@ void BattleMainCB2(void)
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
         SetMainCallback2(CB2_QuitRecordedBattle);
     }
+
+    if (ticks > 1 && RunExtraBattleTicks(ticks))
+        BuildOamBuffer();
 }
 
 static void FreeRestoreBattleData(void)
@@ -3033,8 +3095,12 @@ void CreateTrainerPartyForPlayer(void)
 
 void VBlankCB_Battle(void)
 {
-    // Change gRngSeed every vblank unless the battle could be recorded.
-    if (!(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_RECORDED)))
+    // Change gRngSeed every vblank unless the battle could be recorded. While
+    // the battle's main callbacks run, AdvanceBattleRngAfterTick advances it
+    // instead, only on ticks where the player chooses, so battle speed never
+    // changes a roll.
+    if (!(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_RECORDED))
+     && gMain.callback2 != BattleMainCB2)
         AdvanceRandom();
 
     SetGpuReg(REG_OFFSET_BG0HOFS, gBattle_BG0_X);
