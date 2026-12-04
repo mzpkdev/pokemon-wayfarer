@@ -1,6 +1,121 @@
 SaffronCity_FightingDojo_hns_MapScripts::
 	.byte 0
 
+@ The FRLG KARATE MASTER, for every origin. Beat him, then take one of his two
+@ prized FIGHTING POKéMON. As in FRLG, the ball taken is gone and the other stays:
+@ "Better not get greedy…".
+SaffronCity_FightingDojo_EventScript_KarateMaster::
+	trainerbattle_single TRAINER_SAFFRON_DOJO_KOICHI_HNS, SaffronCity_FightingDojo_Text_MasterKoichiIntro, SaffronCity_FightingDojo_Text_MasterKoichiDefeat
+	goto_if_set FLAG_GOT_SAFFRON_DOJO_HITMON, SaffronCity_FightingDojo_EventScript_MasterKoichiAlreadyGotHitmon
+	msgbox SaffronCity_FightingDojo_Text_ChoosePrizedFightingMon, MSGBOX_AUTOCLOSE
+	end
+
+SaffronCity_FightingDojo_EventScript_MasterKoichiAlreadyGotHitmon::
+	msgbox SaffronCity_FightingDojo_Text_StayAndTrainWithUs, MSGBOX_AUTOCLOSE
+	end
+
+SaffronCity_FightingDojo_EventScript_HitmonleeBall::
+	lock
+	faceplayer
+	goto_if_not_defeated TRAINER_SAFFRON_DOJO_KOICHI_HNS, SaffronCity_FightingDojo_EventScript_BallBeforeMaster
+	goto_if_set FLAG_GOT_SAFFRON_DOJO_HITMON, SaffronCity_FightingDojo_EventScript_AlreadyGotHitmon
+	showmonpic SPECIES_HITMONLEE, 10, 3
+	applymovement LOCALID_SAFFRON_DOJO_KARATE_MASTER, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
+	msgbox SaffronCity_FightingDojo_Text_YouWantHitmonlee, MSGBOX_YESNO
+	hidemonpic
+	goto_if_eq VAR_RESULT, NO, SaffronCity_FightingDojo_EventScript_DeclineHitmon
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_HITMONLEE
+	bufferspeciesname STR_VAR_1, SPECIES_HITMONLEE
+	givemon SPECIES_HITMONLEE, 25
+	goto_if_eq VAR_RESULT, MON_CANT_GIVE, Common_EventScript_NoMoreRoomForPokemon
+	removeobject LOCALID_SAFFRON_DOJO_HITMONLEE_BALL
+	setflag FLAG_HIDE_SAFFRON_DOJO_HITMONLEE_BALL
+	goto SaffronCity_FightingDojo_EventScript_ReceivedHitmon
+	end
+
+SaffronCity_FightingDojo_EventScript_HitmonchanBall::
+	lock
+	faceplayer
+	goto_if_not_defeated TRAINER_SAFFRON_DOJO_KOICHI_HNS, SaffronCity_FightingDojo_EventScript_BallBeforeMaster
+	goto_if_set FLAG_GOT_SAFFRON_DOJO_HITMON, SaffronCity_FightingDojo_EventScript_AlreadyGotHitmon
+	showmonpic SPECIES_HITMONCHAN, 10, 3
+	applymovement LOCALID_SAFFRON_DOJO_KARATE_MASTER, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
+	msgbox SaffronCity_FightingDojo_Text_YouWantHitmonchan, MSGBOX_YESNO
+	hidemonpic
+	goto_if_eq VAR_RESULT, NO, SaffronCity_FightingDojo_EventScript_DeclineHitmon
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_HITMONCHAN
+	bufferspeciesname STR_VAR_1, SPECIES_HITMONCHAN
+	givemon SPECIES_HITMONCHAN, 25
+	goto_if_eq VAR_RESULT, MON_CANT_GIVE, Common_EventScript_NoMoreRoomForPokemon
+	removeobject LOCALID_SAFFRON_DOJO_HITMONCHAN_BALL
+	setflag FLAG_HIDE_SAFFRON_DOJO_HITMONCHAN_BALL
+	goto SaffronCity_FightingDojo_EventScript_ReceivedHitmon
+	end
+
+@ The gift is in the party or a BOX before the choice is recorded.
+SaffronCity_FightingDojo_EventScript_ReceivedHitmon::
+	setflag FLAG_GOT_SAFFRON_DOJO_HITMON
+	call Common_EventScript_GiftMon
+	release
+	end
+
+SaffronCity_FightingDojo_EventScript_DeclineHitmon::
+	release
+	end
+
+SaffronCity_FightingDojo_EventScript_AlreadyGotHitmon::
+	msgbox SaffronCity_FightingDojo_Text_BetterNotGetGreedy, MSGBOX_DEFAULT
+	release
+	end
+
+SaffronCity_FightingDojo_EventScript_BallBeforeMaster::
+	msgbox SaffronCity_FightingDojo_Text_MasterGuardsBalls, MSGBOX_DEFAULT
+	release
+	end
+
+SaffronCity_FightingDojo_Text_MasterKoichiIntro:
+	.string "Grunt!\p"
+	.string "I am the KARATE MASTER!\n"
+	.string "I am the LEADER here!\p"
+	.string "You wish to challenge us?\n"
+	.string "Expect no mercy!\p"
+	.string "Fwaaa!$"
+
+SaffronCity_FightingDojo_Text_MasterKoichiDefeat:
+	.string "Hwa!\n"
+	.string "Arrgh! Beaten!$"
+
+SaffronCity_FightingDojo_Text_ChoosePrizedFightingMon:
+	.string "Indeed, I have lost!\p"
+	.string "But, I beseech you, do not take\n"
+	.string "our emblem as your trophy!\p"
+	.string "In return, I will give you a prized\n"
+	.string "FIGHTING POKéMON!\p"
+	.string "Choose whichever one you like!$"
+
+SaffronCity_FightingDojo_Text_StayAndTrainWithUs:
+	.string "Grunt!\n"
+	.string "Stay and train at karate with us!$"
+
+SaffronCity_FightingDojo_Text_YouWantHitmonlee:
+	.string "You want the hard-kicking\n"
+	.string "HITMONLEE?$"
+
+SaffronCity_FightingDojo_Text_YouWantHitmonchan:
+	.string "You want the piston-punching\n"
+	.string "HITMONCHAN?$"
+
+SaffronCity_FightingDojo_Text_BetterNotGetGreedy:
+	.string "Better not get greedy…$"
+
+SaffronCity_FightingDojo_Text_MasterGuardsBalls:
+	.string "Those are the KARATE MASTER's\n"
+	.string "prized FIGHTING POKéMON.\p"
+	.string "Only one who defeats him\n"
+	.string "may choose one!$"
+
 SaffronCity_FightingDojo_EventScript_StatueLeft::
 	msgbox SaffronCity_FightingDojo_Text_Sign1, MSGBOX_SIGN
 	end

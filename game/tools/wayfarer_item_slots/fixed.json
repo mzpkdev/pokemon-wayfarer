@@ -167,6 +167,15 @@
    "hidden": []
   },
   {
+   "map": "SaffronCity_FightingDojo_hns",
+   "ids": [
+    11,
+    12
+   ],
+   "reason": "Karate Master's Hitmonlee and Hitmonchan Poke Balls (Pokemon gift, ported from FRLG)",
+   "hidden": []
+  },
+  {
    "map": "CeladonCity_Apartments_RoofHouse_hns",
    "ids": [
     2

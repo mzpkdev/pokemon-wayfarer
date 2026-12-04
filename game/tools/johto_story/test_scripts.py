@@ -218,6 +218,9 @@ class Interp:
         self.party = set()      # hatched species in the party (an Egg is not its species)
         self.specials = {}      # specialvar results to force, by special name
         self.called = []        # plain `special` calls, in order
+        self.defeated = set()   # trainers goto_if_defeated / goto_if_not_defeated see as beaten
+        self.removed = []       # items taken by removeitem
+        self.metatiles = []     # (x, y, metatile, impassable) set by setmetatile
 
     def get(self, name):
         if name in self.vars:
@@ -243,8 +246,8 @@ class Interp:
     def cond(self, kind, args):
         if kind in ('set', 'unset'):
             return (args[0] in self.flags) == (kind == 'set')
-        if kind == 'defeated':
-            return False
+        if kind in ('defeated', 'not_defeated'):
+            return (args[0] in self.defeated) == (kind == 'defeated')
         a, b = self.get(args[0]), self.get(args[1])
         return {'eq': a == b, 'ne': a != b, 'ge': a >= b, 'gt': a > b, 'lt': a < b, 'le': a <= b}[kind]
 
@@ -342,6 +345,20 @@ class Interp:
                     self.given.append(args[0])
                     if self.items is not None:
                         self.items.add(args[0])
+            elif command == 'additem':
+                self.vars['VAR_RESULT'] = 0 if self.bag_full else 1
+                if not self.bag_full:
+                    self.given.append(args[0])
+                    if self.items is not None:
+                        self.items.add(args[0])
+            elif command == 'removeitem':
+                self.removed.append(args[0])
+                if self.items is not None:
+                    self.items.discard(args[0])
+            elif command == 'msgreceiveditem':
+                self.messages.append(args[0])
+            elif command == 'setmetatile':
+                self.metatiles.append((self.get(args[0]), self.get(args[1]), args[2], args[3]))
             elif command == 'checkitemspace':
                 self.vars['VAR_RESULT'] = 0 if self.bag_full else 1
             elif command == 'checkitem':

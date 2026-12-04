@@ -11,10 +11,10 @@ in the order listed, then the reach or dungeon floor its battles use.
 | joins an existing place | 9 |
 | story-site dungeon | 38 |
 | ferry (Road) | 10 |
-| interior (map it opens onto) | 12 |
-| total | 216 |
+| interior (map it opens onto) | 13 |
+| total | 217 |
 
-1422 ORDINARY Trainer IDs: 1355 placements on 216 maps, 1351 IDs placed, 71 unplaced.
+1423 ORDINARY Trainer IDs: 1356 placements on 217 maps, 1352 IDs placed, 71 unplaced.
 
 ## Maps
 
@@ -67,6 +67,7 @@ in the order listed, then the reach or dungeon floor its battles use.
 | `MAP_ECRUTEAK_CITY_THEATER_HNS` | interior | opens onto EcruteakCity_hns | Road | 1 |
 | `MAP_OLIVINE_CITY_LIGHTHOUSE_HNS` | new-dungeon | Olivine Lighthouse step 1 of 1 | mild dungeon, single floor | 12 |
 | `MAP_CELADON_CITY_GAME_CORNER_HNS` | interior | opens onto CeladonCity_hns | Road | 1 |
+| `MAP_SAFFRON_CITY_FIGHTING_DOJO_HNS` | interior | opens onto SaffronCity_hns | Road | 1 |
 | `MAP_SPROUT_TOWER_1F_HNS` | join | Sprout Tower step 1 of 3 | mild dungeon, floor 1 of 3 | 1 |
 | `MAP_SPROUT_TOWER_2F_HNS` | join (listed map re-stepped) | Sprout Tower step 2 of 3 | mild dungeon, floor 2 of 3 | 2 |
 | `MAP_SPROUT_TOWER_3F_HNS` | join (listed map re-stepped) | Sprout Tower step 3 of 3 | mild dungeon, floor 3 of 3 | 4 |

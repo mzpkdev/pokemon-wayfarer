@@ -3236,3 +3236,55 @@
             },
         },
     },
+#line 1197
+    [TRAINER_SAFFRON_DOJO_KOICHI_HNS] =
+    {
+#line 1198
+        .trainerName = _("KOICHI"),
+#line 1199
+        .trainerClass = TRAINER_CLASS_BLACK_BELT_FRLG,
+#line 1200
+        .trainerPic = TRAINER_PIC_FRONT_BLACK_BELT_FRLG,
+#line 1201
+        .gender = TRAINER_GENDER_MALE,
+#line 1202
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_INTENSE,
+#line 1203
+        .battleType = TRAINER_BATTLE_TYPE_SINGLES,
+#line 1204
+        .aiFlags = AI_FLAG_CHECK_BAD_MOVE,
+#line 0
+        .trainerBackPic = TRAINER_PIC_FRONT_BLACK_BELT_FRLG,
+        .partySize = 2,
+        .party = (const struct TrainerMon[])
+        {
+            {
+#line 1206
+            .species = SPECIES_HITMONLEE,
+            .gender = TRAINER_MON_RANDOM_GENDER,
+#line 1206
+            .heldItem = ITEM_BLACK_BELT,
+#line 1208
+            .iv = TRAINER_PARTY_IVS(12, 12, 12, 12, 12, 12),
+#line 1207
+            .lvl = 37,
+            .ball = POKEBALL_COUNT,
+            .nature = NATURE_HARDY,
+            .dynamaxLevel = MAX_DYNAMAX_LEVEL,
+            },
+            {
+#line 1210
+            .species = SPECIES_HITMONCHAN,
+            .gender = TRAINER_MON_RANDOM_GENDER,
+#line 1210
+            .heldItem = ITEM_BLACK_BELT,
+#line 1212
+            .iv = TRAINER_PARTY_IVS(12, 12, 12, 12, 12, 12),
+#line 1211
+            .lvl = 37,
+            .ball = POKEBALL_COUNT,
+            .nature = NATURE_HARDY,
+            .dynamaxLevel = MAX_DYNAMAX_LEVEL,
+            },
+        },
+    },

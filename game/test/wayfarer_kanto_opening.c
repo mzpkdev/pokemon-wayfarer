@@ -311,7 +311,7 @@ TEST("Kanto Blue defeats use reserved Trainer flags apart from opening progress"
 {
     u16 trainerId;
 
-    for (trainerId = TRAINER_WAYFARER_KANTO_FIRST; trainerId <= TRAINER_WAYFARER_KANTO_LAST; trainerId++)
+    for (trainerId = TRAINER_WAYFARER_KANTO_FIRST; trainerId <= TRAINER_WAYFARER_KANTO_BLUE_LAST; trainerId++)
     {
         u8 flagsBefore[NUM_FLAG_BYTES];
 

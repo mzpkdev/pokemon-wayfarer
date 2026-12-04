@@ -12,12 +12,12 @@ trainers the scaling classification keeps out of the daily slots (Gym members, b
 
 | Region | Class range | Place range | Home range | Not daily (ORDINARY) | Other trainers |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Kanto | 88 | 8 | 11 | 70 | 30 |
+| Kanto | 88 | 8 | 11 | 71 | 30 |
 | Sevii | 60 | 1 | 20 | 4 | 6 |
 | Johto | 126 | 6 | 33 | 45 | 30 |
 | Alola | 10 | 1 | 8 | 0 | 0 |
 | Hoenn | 278 | 10 | 45 | 78 | 53 |
-| total | 562 | 26 | 117 | 197 | 119 |
+| total | 562 | 26 | 117 | 198 | 119 |
 
 705 daily slots. Absence chances (default 25%): 25%: 698, 0%: 7. 7 slot(s) at 0% (someone is always there).
 
@@ -43,6 +43,7 @@ trainers the scaling classification keeps out of the daily slots (Gym members, b
 | Jake and Joyce are authored on both Route 26 and its north half: one trainer, one place, so both stay at home | 4 |
 | buried trainer: it reveals itself out of the ground | 2 |
 | talk-only: no sight line, so nothing for a slot to rotate | 1 |
+| the Karate Master guards the Hitmonlee/Hitmonchan gift: he is always in his dojo | 1 |
 
 ## Trainer groups
 
@@ -1197,6 +1198,7 @@ Every trainer slot with an `ORDINARY` trainer: daily slots by index, then the on
 | - | GoldenrodCity_RadioTower_4F_hns local id 2 | TRAINER_GRUNT_9_HNS | TEAM_ROCKET | - | - | not daily: hidden by a flag (FLAG_HIDE_GOLDENROD_ROCKETS): a story or time-of-day trainer |
 | - | GoldenrodCity_RadioTower_4F_hns local id 5 | TRAINER_GRUNT_28_HNS | TEAM_ROCKET | - | - | not daily: hidden by a flag (FLAG_HIDE_GOLDENROD_ROCKETS): a story or time-of-day trainer |
 | - | CeladonCity_GameCorner_hns local id 12 | TRAINER_CELADON_HIDEOUT_GRUNT_7_HNS | TEAM_ROCKET | - | - | not daily: script does more than battle: specialvar GetBattleOutcome, specialvar WayfarerCanStartOrdinaryBattleForScript |
+| - | SaffronCity_FightingDojo_hns local id 10 | TRAINER_SAFFRON_DOJO_KOICHI_HNS | BLACK_BELT | - | - | not daily: the Karate Master guards the Hitmonlee/Hitmonchan gift: he is always in his dojo |
 | - | SlowpokeWell_B1F_hns local id 10 | TRAINER_GRUNT_21_HNS | TEAM_ROCKET | - | - | not daily: hidden by a flag (FLAG_HIDE_AZALEA_TOWN_ROCKETS): a story or time-of-day trainer |
 | - | SlowpokeWell_B1F_hns local id 11 | TRAINER_GRUNT_22_HNS | TEAM_ROCKET | - | - | not daily: hidden by a flag (FLAG_HIDE_AZALEA_TOWN_ROCKETS): a story or time-of-day trainer |
 | - | SlowpokeWell_B1F_hns local id 13 | TRAINER_ETO_HNS | TEAM_ROCKET | - | - | not daily: hidden by a flag (FLAG_HIDE_AZALEA_TOWN_ROCKETS): a story or time-of-day trainer |

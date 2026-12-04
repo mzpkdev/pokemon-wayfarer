@@ -12,8 +12,10 @@ two FRLG Kanto gifts ported to the HnS Kanto maps, and the FRLG extras that are
 not in the build.
 
 Out of scope: Moms, Running Shoes, the Pokégear and phone, fly and whiteout
-(origin home parity); the Cerulean bike shop; the Hitmonlee/Hitmonchan reward;
-and the Johto-only gifts.
+(origin home parity); the Johto-only gifts. The Kanto-origin BIKE VOUCHER and
+Cerulean Bike Shop, PROF. OAK's Route 10 aide and the Saffron Karate Master's
+Hitmonlee/Hitmonchan are in [Origin parity](origin-parity.md). They follow the
+rules below.
 
 ## Behavior
 
@@ -50,6 +52,10 @@ flag set, which is permanent because key items and HMs can't be lost.
 | Johto | Goldenrod Underground ball | Coin Case |
 | Johto | Ice Path 1F ball | HM Waterfall |
 | Sevii | Icefall Cave 1F ball | HM07 (Waterfall) |
+
+The Goldenrod clerk hides only for a BICYCLE with `FLAG_RECEIVED_BIKE` clear.
+Every bike giver sets that flag, including the Cerulean Bike Shop's voucher
+trade, so a bike from any shop leaves him in place with his after-line.
 
 Holding TM Secret Power also sets `FLAG_RECEIVED_SECRET_POWER` if it is clear, on
 Route 111 and in Slateport. That flag gates the Slateport TM clerk, so a player

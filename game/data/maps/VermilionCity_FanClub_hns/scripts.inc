@@ -4,6 +4,10 @@ VermilionCity_FanClub_hns_MapScripts::
 VermilionCity_FanClub_EventScript_Chairman::
 	lock
 	faceplayer
+#if IS_WAYFARER
+	specialvar VAR_RESULT, WayfarerKanto_IsPalletOrigin
+	goto_if_eq VAR_RESULT, TRUE, VermilionCity_FanClub_EventScript_KantoChairman
+#endif
 	goto_if_eq VAR_FAN_CLUB_GUY, 1, VermilionCity_FanClub_EventScript_ChairmanAfter
 	msgbox PokemonFanClub_Text_Chairman_Intro, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, VermilionCity_FanClub_EventScript_ChairmanRefused
@@ -14,6 +18,55 @@ VermilionCity_FanClub_EventScript_Chairman::
 	setvar VAR_FAN_CLUB_GUY, 1
 	msgbox PokemonFanClub_Text_Chairman_Candy, MSGBOX_DEFAULT
 	closemessage
+	release
+	end
+
+@ Kanto origin: the FRLG chairman, whose story earns a BIKE VOUCHER for the
+@ CERULEAN BIKE SHOP. A player who already owns a BICYCLE gets the HGSS RARE
+@ CANDY instead, so the beat still pays and no second bike can come of it.
+VermilionCity_FanClub_EventScript_KantoChairman::
+	goto_if_set FLAG_RECEIVED_BIKE_VOUCHER, VermilionCity_FanClub_EventScript_KantoAlreadyHeardStory
+	goto_if_eq VAR_FAN_CLUB_GUY, 1, VermilionCity_FanClub_EventScript_KantoAlreadyHeardStory
+	msgbox VermilionCity_FanClub_Text_DidYouComeToHearAboutMyMons, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, VermilionCity_FanClub_EventScript_KantoRefused
+	msgbox VermilionCity_FanClub_Text_ChairmansStory, MSGBOX_DEFAULT
+	goto_if_set FLAG_RECEIVED_BIKE, VermilionCity_FanClub_EventScript_KantoBicycleOwned
+	checkitem ITEM_BICYCLE
+	goto_if_eq VAR_RESULT, TRUE, VermilionCity_FanClub_EventScript_KantoBicycleOwned
+	checkitemspace ITEM_BIKE_VOUCHER
+	goto_if_eq VAR_RESULT, FALSE, VermilionCity_FanClub_EventScript_KantoNoRoomForVoucher
+	additem ITEM_BIKE_VOUCHER
+	goto_if_eq VAR_RESULT, FALSE, VermilionCity_FanClub_EventScript_KantoNoRoomForVoucher
+	msgreceiveditem VermilionCity_FanClub_Text_ReceivedBikeVoucherFromChairman, ITEM_BIKE_VOUCHER, 1, MUS_RG_OBTAIN_KEY_ITEM
+	setflag FLAG_RECEIVED_BIKE_VOUCHER
+	msgbox VermilionCity_FanClub_Text_ExplainBikeVoucher, MSGBOX_DEFAULT
+	release
+	end
+
+VermilionCity_FanClub_EventScript_KantoBicycleOwned::
+	bufferitemname STR_VAR_2, ITEM_BICYCLE
+	msgbox gText_AlreadyHaveThatItem, MSGBOX_DEFAULT
+	msgbox VermilionCity_FanClub_Text_HaveThisInstead, MSGBOX_DEFAULT
+	giveitem ITEM_RARE_CANDY
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	setvar VAR_FAN_CLUB_GUY, 1
+	msgbox PokemonFanClub_Text_Chairman_Candy, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+VermilionCity_FanClub_EventScript_KantoNoRoomForVoucher::
+	msgbox VermilionCity_FanClub_Text_MakeRoomForThis, MSGBOX_DEFAULT
+	release
+	end
+
+VermilionCity_FanClub_EventScript_KantoRefused::
+	msgbox VermilionCity_FanClub_Text_ComeBackToHearStory, MSGBOX_DEFAULT
+	release
+	end
+
+VermilionCity_FanClub_EventScript_KantoAlreadyHeardStory::
+	msgbox VermilionCity_FanClub_Text_DidntComeToSeeAboutMonsAgain, MSGBOX_DEFAULT
 	release
 	end
 
@@ -185,3 +238,62 @@ PokemonFanClub_Text_Listen:
 PokemonFanClub_Text_Bragging:
 	.string "If someone brags, brag right\n"
 	.string "back!$"
+
+@=Kanto=chairman=(FRLG)=======================================================================================================
+VermilionCity_FanClub_Text_DidYouComeToHearAboutMyMons:
+	.string "I chair the POKéMON Fan Club!\p"
+	.string "I raise more than a hundred\n"
+	.string "POKéMON!\p"
+	.string "I'm very fussy when it comes to\n"
+	.string "POKéMON! I surely am!\p"
+	.string "So…\p"
+	.string "Did you come visit to hear about\n"
+	.string "my POKéMON?$"
+
+VermilionCity_FanClub_Text_ChairmansStory:
+	.string "Good!\n"
+	.string "Then listen up!\p"
+	.string "My favorite RAPIDASH…\p"
+	.string "It's…cute…lovely…smart… \n"
+	.string "plus…amazing…you think so?…\l"
+	.string "oh yes…it's…stunning…\l"
+	.string "kindly…love it!\p"
+	.string "Hug it…when…sleeping…warm\n"
+	.string "and cuddly…spectacular…\l"
+	.string "ravishing…\l"
+	.string "…Oops! Look at the time!\l"
+	.string "I kept you too long!\p"
+	.string "Thanks for hearing me out!\n"
+	.string "I want you to have this!$"
+
+VermilionCity_FanClub_Text_ReceivedBikeVoucherFromChairman:
+	.string "{PLAYER} received a BIKE VOUCHER\n"
+	.string "from the CHAIRMAN.$"
+
+VermilionCity_FanClub_Text_ExplainBikeVoucher:
+	.string "Take that BIKE VOUCHER to the\n"
+	.string "BIKE SHOP in CERULEAN CITY.\p"
+	.string "Exchange that for a BICYCLE\n"
+	.string "free of charge!\p"
+	.string "Don't worry, my favorite FEAROW\n"
+	.string "will FLY me anywhere I need to go.\p"
+	.string "So, I have no need for a BICYCLE.\p"
+	.string "I hope you like cycling!$"
+
+VermilionCity_FanClub_Text_HaveThisInstead:
+	.string "Then I want you to have this\n"
+	.string "instead!$"
+
+VermilionCity_FanClub_Text_ComeBackToHearStory:
+	.string "Oh. Come back when you want to\n"
+	.string "hear my story!$"
+
+VermilionCity_FanClub_Text_DidntComeToSeeAboutMonsAgain:
+	.string "Hello, {PLAYER}!\p"
+	.string "Did you come see me about my\n"
+	.string "POKéMON again?\p"
+	.string "No?\n"
+	.string "Too bad!$"
+
+VermilionCity_FanClub_Text_MakeRoomForThis:
+	.string "Make room for this!$"
