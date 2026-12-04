@@ -161,23 +161,24 @@ TEST("The whiteout Potions advice ends at the origin's own first Gym")
     EXPECT(WayfarerHasDefeatedOriginFirstGym());
 }
 
-TEST("Every origin's home counts as home on whiteout, and New Bark respawns beside Mom")
+TEST("Every origin's home counts as home on whiteout, and the Johto and Kanto homes recover in place")
 {
     struct WarpData warp;
 
+    // Johto and Kanto recover silently where the heal location is, with no healer cutscene.
     StartOrigin(ORIGIN_NEW_BARK);
     SetLastHealLocationWarp(HEAL_LOCATION_NEW_BARK_TOWN_PLAYERS_HOUSE_2F_HNS);
     EXPECT(IsLastHealLocationPlayerHouse());
     SetWhiteoutRespawnWarpAndHealerNPC(&warp);
-    EXPECT_EQ(warp.mapGroup, MAP_GROUP(MAP_NEW_BARK_TOWN_PLAYERS_HOUSE_1F_HNS));
-    EXPECT_EQ(warp.mapNum, MAP_NUM(MAP_NEW_BARK_TOWN_PLAYERS_HOUSE_1F_HNS));
-    EXPECT_EQ(warp.x, 2);
-    EXPECT_EQ(warp.y, 3);
-    EXPECT_EQ(gSpecialVar_LastTalked, 1);
+    EXPECT_EQ(warp.mapGroup, MAP_GROUP(MAP_NEW_BARK_TOWN_PLAYERS_HOUSE_2F_HNS));
+    EXPECT_EQ(warp.mapNum, MAP_NUM(MAP_NEW_BARK_TOWN_PLAYERS_HOUSE_2F_HNS));
 
     StartOrigin(ORIGIN_PALLET);
     SetLastHealLocationWarp(HEAL_LOCATION_PALLET_HOME_WAYFARER);
     EXPECT(IsLastHealLocationPlayerHouse());
+    SetWhiteoutRespawnWarpAndHealerNPC(&warp);
+    EXPECT_EQ(warp.mapGroup, MAP_GROUP(MAP_PALLET_TOWN_REDS_HOUSE_1F_HNS));
+    EXPECT_EQ(warp.mapNum, MAP_NUM(MAP_PALLET_TOWN_REDS_HOUSE_1F_HNS));
 
     StartOrigin(ORIGIN_LITTLEROOT);
     EXPECT(IsLastHealLocationPlayerHouse());

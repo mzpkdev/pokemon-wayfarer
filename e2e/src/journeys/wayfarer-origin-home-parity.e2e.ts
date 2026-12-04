@@ -304,7 +304,7 @@ describe.sequential("Wayfarer origin home parity", () => {
     }
   }, 900_000)
 
-  it("the Johto Mom's bank works and a whiteout home lands beside her", async () => {
+  it("the Johto Mom heals and opens the savings bank", async () => {
     const game = await GameSession.launch()
     try {
       await game.arrange({
@@ -319,26 +319,6 @@ describe.sequential("Wayfarer origin home parity", () => {
       expect(home.origin.recovery.map).toBe("players-bedroom")
       await talkToMom(game)
       await useMomBank(game, "Johto Mom")
-
-      // A whiteout before the first Center: the 2F recovery point respawns beside Mom, who heals.
-      await game.player.warp("new-bark-town", 10, 12, "down")
-      await game.battle.startWild({ species: "rattata", level: 2, moves: ["tackle"] })
-      await game.battle.lose()
-      for (let press = 0; press < 200 && (await game.state.read()).battle.active; press++) {
-        await game.controls.press("a")
-        await game.wait.frames(20)
-      }
-      const lines = (
-        await advanceUntil(
-          game,
-          (state) => state.map.name === "players-house-1f" && sceneFinished(state),
-          "Johto home whiteout",
-        )
-      ).join("\n")
-      expect(lines).toContain("PROF. ELM")
-      const respawned = await game.state.read()
-      expect(respawned.player).toMatchObject({ x: 2, y: 3 })
-      expect(respawned.partyVitals.every((mon) => mon.hp > 0)).toBe(true)
     } finally {
       await game.close()
     }

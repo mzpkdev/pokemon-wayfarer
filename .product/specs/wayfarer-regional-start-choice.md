@@ -388,13 +388,14 @@ the phone (`FLAG_HAS_MATCH_CALL`). Visitors' Moms only heal.
 
 ### Home recovery
 
-A whiteout that returns the player home counts as home for every origin.
+A whiteout that returns the player home counts as home for every origin:
 `IsLastHealLocationPlayerHouse` lists the Pallet, New Bark and Littleroot homes.
-New Bark's 2F recovery point respawns the player on 1F next to Mom, as
-Littleroot's does. Mom's whiteout line names the origin's own professor. At a
-Pokémon Center, the nurse's Potions advice lasts until the player beats their
-own region's first Gym: Falkner, Brock or Roxanne
-(`WayfarerHasDefeatedOriginFirstGym`).
+The Johto and Kanto homes have no healer on their recovery points, so the
+player wakes healed in place: the New Bark bedroom, or the Pallet first floor.
+The Hoenn homes keep Emerald's scene, where Mom heals the party. Her line names
+the origin's own professor. At a Pokémon Center, the nurse's Potions advice
+lasts until the player beats their own region's first Gym: Falkner, Brock or
+Roxanne (`WayfarerHasDefeatedOriginFirstGym`).
 
 Pallet, New Bark and Littleroot each set their visited flag on map entry, so a
 visitor can fly to New Bark once they have been there.
