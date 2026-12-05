@@ -60,7 +60,7 @@ Wayfarer is a free fan game. It aims to keep the freedom of an open world withou
 
 ## About
 
-Wayfarer is built on [Pokémon Heart & Soul](https://github.com/PokemonHnS-Development/pokehns-expansion), which runs on RHH's [pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion) and pret's [pokeemerald](https://github.com/pret/pokeemerald) decompilation. Their work is the foundation of everything here. See [the credits](game/CREDITS.md) for everyone else whose work went in.
+Wayfarer is built on [Pokémon Heart & Soul](https://github.com/PokemonHnS-Development/pokehns-expansion), which runs on RHH's [pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion) and pret's [pokeemerald](https://github.com/pret/pokeemerald) decompilation, with Alola coming to Heart & Soul from Pokémon Ultra Violet. Their work is the foundation of everything here. See [the credits](game/CREDITS.md) for everyone else whose work went in.
 
 ## AI disclosure
 
