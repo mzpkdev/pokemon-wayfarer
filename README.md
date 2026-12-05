@@ -55,7 +55,7 @@ Pick a hometown: Pallet, New Bark or Littleroot. From there, every road is open.
 ## The world
 
 <p align="center">
-  <img src=".github/assets/readme/world-map.png" alt="Wayfarer's world map" width="640">
+  <img src=".github/assets/readme/world-map.svg" alt="Wayfarer's world map, with the S.S. Aqua, Anne and Tidal sailing their loops, the Magnet Train running between Goldenrod and Saffron, and the 24 Gym badges on their towns" width="100%">
 </p>
 
 ## About
