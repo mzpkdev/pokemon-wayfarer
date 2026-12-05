@@ -1,46 +1,26 @@
-# pokemon-wayfarer
+# Pokémon Wayfarer
 
-## TypeScript E2E workspace
+An open-world Pokémon adventure for the GBA. Kanto, Johto, Hoenn and more on
+one save, in any order you like.
 
-The repository uses pnpm and Turborepo for the TypeScript E2E workspace. The
-E2E suite stays in `e2e/`; the `skyemu-static` dependency provides its pinned
-SkyEmu binary.
+Wayfarer is a free fan game built on Pokémon Heart & Soul and
+pokeemerald-expansion. It aims to keep the freedom of an open world without
+giving up the stories of the original games.
 
-```sh
-pnpm install
-pnpm run check
-```
+- **Go anywhere.** Every region is open from the start, with no badge standing
+  in the way. A road can still be blocked, but there's always another way
+  around.
+- **Every story, in your order.** The original stories are split into
+  standalone beats that make sense whenever you reach them.
+- **Field moves from the wild.** Catch a Pokémon that knows Surf and the sea is
+  open. No HM or badge needed.
+- **A world that keeps pace.** Badges from any region raise your level cap, and
+  wild Pokémon, trainers and Gym Leaders scale with it.
+- **A world that keeps moving.** Ships sail real routes, Gym Leaders keep their
+  own routines, and trainers and items change from day to day.
 
-See [e2e/README.md](e2e/README.md) for the ROM-backed test command.
+Wayfarer releases on 20 January 2027 as a `.ups` patch for your own Pokémon
+Emerald (U) ROM.
 
-## Devtools
-
-The source-driven Cartographer and Metatiles tools live in their own
-[devtools workspace](devtools/README.md). Its commands read the `game/`
-source tree and keep generated catalogs in the repository-level `build/`
-directory. The same browser app includes a formatted, deep-linkable viewer for
-the Markdown files in `.product/`:
-
-```sh
-pnpm install
-pnpm --dir devtools run check
-```
-
-## Pull request previews
-
-The current `main` branch is always published at
-`https://mzpkdev.github.io/pokemon-wayfarer/preview/main/`. Same-repository,
-non-draft pull requests labeled `preview` publish their generated devtools site at
-`https://mzpkdev.github.io/pokemon-wayfarer/preview/pr-<number>/`. Product docs
-are part of the same site at `#docs`. The workflow comment links to both entry
-points. Adding the label to a PR that is ready for review publishes the preview,
-and new commits refresh it. Marking a labeled draft as ready publishes it.
-Converting it back to a draft, removing the label, or closing the pull request
-removes its preview on the next deployment. The workflow rebuilds `main` and
-every eligible pull request into one GitHub Pages artifact whenever `main` or a
-preview changes. Fork pull requests are deliberately excluded because their
-workflow tokens cannot safely publish Pages content.
-
-Before the first deployment, set the repository's Pages source to **GitHub
-Actions**. The preview workflow keeps the published artifact under 950 MiB and
-fails before GitHub Pages' 1 GiB site limit.
+Pokémon is © Nintendo, Creatures Inc. and GAME FREAK inc. This project is not
+affiliated with them.
