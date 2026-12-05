@@ -397,6 +397,47 @@ const growLand = (world, grid, owner, { isWater, tileColor }) => {
       y = (i - x) / W
     if (toLand[i] < 3.5 + 1.5 * fractal(x - 700, y + 900, 1 / 10)) land[i] = 1
   }
+  // That can leave a speck: a cell or few of fill land out in the water, touching no
+  // other land (a bush off Five Isle Meadow). It goes back to the water beside it.
+  {
+    const SPECK = 4
+    let specks = 0
+    const seen = new Uint8Array(N)
+    const around = (i) => {
+      const x = i % W
+      const out = []
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const j = i + dy * W + dx
+          if ((dx || dy) && x + dx >= 0 && x + dx < W && j >= 0 && j < N) out.push(j)
+        }
+      return out
+    }
+    for (let s = 0; s < N; s++) {
+      if (!land[s] || owner[s] >= 0 || seen[s]) continue
+      const clump = [s]
+      seen[s] = 1
+      let ashore = false
+      for (let head = 0; head < clump.length; head++)
+        for (const j of around(clump[head])) {
+          if (owner[j] >= 0) ashore ||= !isWater(grid[j])
+          else if (land[j] && !seen[j]) {
+            seen[j] = 1
+            clump.push(j)
+          }
+        }
+      if (ashore || clump.length > SPECK) continue
+      specks += clump.length
+      for (const i of clump) {
+        land[i] = 0
+        spill[i] =
+          around(i)
+            .map((j) => spill[j])
+            .find((from) => from >= 0) ?? -1
+      }
+    }
+    console.log("specks of land sunk", specks, "cells")
+  }
   for (let i = 0; i < N; i++) if (land[i]) spill[i] = -1
   return { land, toLand, spill }
 }
