@@ -59,11 +59,3 @@ giving up the stories of the original games.
 <p align="center">
   <img src=".github/assets/readme/world-map.png" alt="Wayfarer's world map" width="640">
 </p>
-
-## Release
-
-Wayfarer releases on **20 January 2027** as a `.ups` patch for your own
-Pokémon Emerald (U) ROM.
-
-<sub>Pokémon is © Nintendo, Creatures Inc. and GAME FREAK inc. This project is
-not affiliated with them.</sub>
