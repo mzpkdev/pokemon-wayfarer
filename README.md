@@ -11,15 +11,7 @@
   <img src=".github/assets/readme/badges.png" alt="The 24 Gym badges" width="720">
 </p>
 
-<table align="center">
-  <tr>
-    <td align="center"><img src=".github/assets/readme/stat-pokemon.gif" height="96" alt=""><h3>794+</h3>Pokémon, Gens I–VIII</td>
-    <td align="center"><img src=".github/assets/readme/stat-towns.gif" height="96" alt=""><h3>45</h3>towns and cities</td>
-    <td align="center"><img src=".github/assets/readme/stat-routes.gif" height="96" alt=""><h3>84</h3>routes</td>
-    <td align="center"><img src=".github/assets/readme/stat-gyms.gif" height="96" alt=""><h3>24</h3>Gyms</td>
-    <td align="center"><img src=".github/assets/readme/stat-ports.gif" height="96" alt=""><h3>7</h3>ports</td>
-  </tr>
-</table>
+<p align="center"><img src=".github/assets/readme/stat-pokemon.png" width="120" height="120" alt="794+ Pokémon, Gens I–VIII"><img src=".github/assets/readme/stat-towns.png" width="120" height="120" alt="45 Towns & Cities"><img src=".github/assets/readme/stat-routes.png" width="120" height="120" alt="156 Routes & Dungeons"><img src=".github/assets/readme/stat-gyms.png" width="120" height="120" alt="24 Gyms"><img src=".github/assets/readme/stat-ports.png" width="120" height="120" alt="7 Ports"></p>
 
 Wayfarer is a free fan game built on Pokémon Heart & Soul and
 pokeemerald-expansion. It aims to keep the freedom of an open world without
