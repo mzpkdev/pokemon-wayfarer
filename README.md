@@ -13,7 +13,7 @@
 
 <p align="center"><img src=".github/assets/readme/stat-pokemon.png" width="20%" alt="794+ Pokémon, Gens I–VIII"><img src=".github/assets/readme/stat-towns.png" width="20%" alt="45 Towns & Cities"><img src=".github/assets/readme/stat-routes.png" width="20%" alt="156 Routes & Dungeons"><img src=".github/assets/readme/stat-gyms.png" width="20%" alt="24 Gyms"><img src=".github/assets/readme/stat-ports.png" width="20%" alt="7 Ports"></p>
 
-Wayfarer is a free fan game. It aims to keep the freedom of an open world without giving up the stories of the original games.
+Pick a hometown: Pallet, New Bark or Littleroot. From there, every road is open. Catch a Pokémon that knows Surf and the sea opens too. Ride a ferry to a region you haven't seen, cross paths with a Gym Leader far from home, and find the stories you remember waiting wherever you land.
 
 ## What's inside
 
