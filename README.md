@@ -13,9 +13,7 @@
 
 <p align="center"><img src=".github/assets/readme/stat-pokemon.png" width="20%" alt="794+ Pokémon, Gens I–VIII"><img src=".github/assets/readme/stat-towns.png" width="20%" alt="45 Towns & Cities"><img src=".github/assets/readme/stat-routes.png" width="20%" alt="156 Routes & Dungeons"><img src=".github/assets/readme/stat-gyms.png" width="20%" alt="24 Gyms"><img src=".github/assets/readme/stat-ports.png" width="20%" alt="7 Ports"></p>
 
-Wayfarer is a free fan game built on Pokémon Heart & Soul and
-pokeemerald-expansion. It aims to keep the freedom of an open world without
-giving up the stories of the original games.
+Wayfarer is a free fan game. It aims to keep the freedom of an open world without giving up the stories of the original games.
 
 ## What's inside
 
@@ -59,3 +57,11 @@ giving up the stories of the original games.
 <p align="center">
   <img src=".github/assets/readme/world-map.png" alt="Wayfarer's world map" width="640">
 </p>
+
+## About
+
+Wayfarer is built on [Pokémon Heart & Soul](https://github.com/PokemonHnS-Development/pokehns-expansion), which runs on RHH's [pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion) and pret's [pokeemerald](https://github.com/pret/pokeemerald) decompilation. Their work is the foundation of everything here. See [the credits](game/CREDITS.md) for everyone else whose work went in.
+
+## AI disclosure
+
+We use AI a lot for code. We don't use it for art: none of the art in Wayfarer is AI-generated.
