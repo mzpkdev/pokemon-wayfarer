@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/readme/banner.png" alt="Pokémon Wayfarer title screen" width="720">
+  <img src=".github/assets/readme/logo.png" alt="Pokémon Wayfarer" width="456">
 </p>
 
 <p align="center">
