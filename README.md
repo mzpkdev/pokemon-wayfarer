@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src=".github/assets/readme/badges.png" alt="The 24 Gym badges" width="576">
+  <img src=".github/assets/readme/badges.png" alt="The 24 Gym badges" width="720">
 </p>
 
 <table align="center">
