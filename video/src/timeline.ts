@@ -23,7 +23,8 @@ export type Target =
   /** `dx` and `dy` move the camera off them, in tiles, to keep a seam of the map out of the frame. */
   | { kind: "notable"; slug: string; zoom: number; dx?: number; dy?: number }
   /** A ship (`aqua`, `anne` or `tidal`), wherever the scene's clock has her: at her pier or out on her lane. */
-  | { kind: "ship"; id: string; zoom: number }
+  /** `dx` and `dy` move the camera off her, in tiles, to keep her pier in the frame. */
+  | { kind: "ship"; id: string; zoom: number; dx?: number; dy?: number }
 
 /**
  * A moment of a scene: a fraction of the way through it (0 to 1), or a phrase
@@ -145,9 +146,19 @@ const BROCK: Target = { kind: "notable", slug: "brock", zoom: 64 }
 /** The Sevii Islands, Galar's land, all of the chain in view. */
 const SEVII: Target = { kind: "regions", names: ["SEVII ISLANDS"], room: 0.9 }
 
-/** Melemele's beach, where the Anne lands in Alola: the sand, its palms and the water she comes in by. */
+/**
+ * Melemele's south beach, where the Anne lands in Alola as the game's ferry does: the sand,
+ * its palm, and the water below it she comes in by and lies in (her berth is 26,36).
+ */
 const MELEMELE = "MelemeleIsle_hns"
-const MELEMELE_BEACH: Target = { kind: "map", name: MELEMELE, x: 37.5, y: 9.5, zoom: 64 }
+const MELEMELE_BEACH: Target = { kind: "map", name: MELEMELE, x: 25, y: 35, zoom: 64 }
+/** Where you stand on the beach once she has gone, over where she lay. */
+const SHORE = { x: 26, y: 33 }
+/** The palm that turns to look at you, at the beach's west end. */
+const PALM = { x: 22, y: 32 }
+
+/** Where the camera lets the Anne sail on without it: Vermilion's bay, short of the Cycling Road. */
+const ANNE_GONE = { kind: "point", x: 1323, y: 1120.5, zoom: 63.6 } as const
 
 /** Kanto's Safari Zone, the beach side: the gate's path, and the tall grass east of it. */
 const SAFARI_BEACH = "FuchsiaCity_SafariZoneBeach_hns"
@@ -157,12 +168,12 @@ const SAFARI: Target = { kind: "map", name: SAFARI_BEACH, x: 27.5, y: 32, zoom: 
 const FISH: Moment = { on: "I bet", plus: -0.6 }
 const BITE: Moment = { on: "something", plus: 0.2 }
 const RIDE: Moment = { on: BITE, plus: 2.1 }
-/** Off the beach and away east, clear of the palm on the next islet, stopping short of the reef's rocks. */
+/** Off the beach into the water, then away east under the cliffs, stopping short of the rock off their end. */
 const RIDE_MARKS = [
-  { at: RIDE, x: 40, y: 10 },
-  { at: { on: RIDE, plus: 0.5 }, x: 40, y: 10 },
-  { at: { on: RIDE, plus: 1 }, x: 42, y: 9 },
-  { at: 1, x: 51, y: 9 },
+  { at: RIDE, x: 26, y: 34 },
+  { at: { on: RIDE, plus: 0.5 }, x: 26, y: 34 },
+  { at: { on: RIDE, plus: 1 }, x: 27, y: 37 },
+  { at: 1, x: 39, y: 37 },
 ]
 
 /** The League rings half a second before the box asks who it is, so he answers what you see. */
@@ -278,12 +289,19 @@ export const DIRECTIONS: Record<string, Direction> = {
     fade: { in: CUT, out: CUT },
   },
   // The Anne at Vermilion's pier in the evening; she casts off at half past eight and
-  // the camera rides out of the bay with her, drawing back only a little.
+  // the camera rides out of the bay with her, close in as the game's own camera is.
   anne: {
+    // She lies under the pier's shed: the camera keeps the shed in the frame above her until
+    // she casts off (a quarter of the way in), then settles onto her as she gets under way.
     shots: [
-      { at: 0, to: { kind: "ship", id: "anne", zoom: 24 } },
-      { at: 0.3, to: { kind: "ship", id: "anne", zoom: 24 } },
-      { at: 1, to: { kind: "ship", id: "anne", zoom: 16 }, ease: "in" },
+      { at: 0, to: { kind: "ship", id: "anne", zoom: 60, dy: -1.5 } },
+      { at: 0.25, to: { kind: "ship", id: "anne", zoom: 60, dy: -1.5 } },
+      { at: 0.55, to: { kind: "ship", id: "anne", zoom: 62 } },
+      { at: 0.7, to: { kind: "ship", id: "anne", zoom: 62.6 } },
+      // The camera lets her go short of the Cycling Road's bridge, whose far side has the
+      // map's seams, and she sails on toward it.
+      { at: 0.9, to: ANNE_GONE, ease: "out" },
+      { at: 1, to: { ...ANNE_GONE, zoom: 64 } },
     ],
     clock: { from: h(20, 18), to: h(21, 5) },
     fade: { in: CUT, out: CUT },
@@ -307,7 +325,7 @@ export const DIRECTIONS: Record<string, Direction> = {
       {
         sprite: "exeggutor-alola",
         map: MELEMELE,
-        marks: [{ at: 0, x: 34, y: 10 }],
+        marks: [{ at: 0, ...PALM }],
         face: [
           { at: 0, to: "south" },
           { at: { on: "watch her go", plus: 0.5 }, to: "east" },
@@ -317,10 +335,11 @@ export const DIRECTIONS: Record<string, Direction> = {
         sprite: "red",
         map: MELEMELE,
         from: "And this time",
+        // Off her deck and up onto the sand, then west along the water's edge.
         marks: [
-          { at: "And this time", x: 39, y: 10 },
-          { at: { on: "And this time", plus: 0.3 }, x: 39, y: 11 },
-          { at: { on: "watch her go", plus: 0.4 }, x: 36, y: 11 },
+          { at: "And this time", x: SHORE.x, y: SHORE.y + 1 },
+          { at: { on: "And this time", plus: 0.3 }, ...SHORE },
+          { at: { on: "watch her go", plus: 0.4 }, x: PALM.x + 2, y: SHORE.y },
         ],
         face: [{ at: { on: "watch her go", plus: 0.4 }, to: "west" }],
         hops: [{ on: "watch her go", plus: 0.7 }],
@@ -336,18 +355,18 @@ export const DIRECTIONS: Record<string, Direction> = {
       { at: 0, to: MELEMELE_BEACH },
       { at: 1, to: MELEMELE_BEACH },
     ],
-    // She casts off at half past nine, a second into the scene, and is out of sight in three.
+    // She casts off at half past nine, a second into the scene, and stands out to sea.
     clock: { from: h(33, 28), to: h(33, 39) },
     cast: [
-      { sprite: "exeggutor-alola", map: MELEMELE, marks: [{ at: 0, x: 34, y: 10 }], face: "east" },
+      { sprite: "exeggutor-alola", map: MELEMELE, marks: [{ at: 0, ...PALM }], face: "east" },
       {
         sprite: "red",
         map: MELEMELE,
         to: { on: NOTICED, plus: 0.4 },
-        marks: [{ at: 0, x: 36, y: 11 }],
+        marks: [{ at: 0, x: PALM.x + 2, y: SHORE.y }],
         face: [
           { at: 0, to: "west" },
-          { at: NOTICED, to: "east" },
+          { at: NOTICED, to: "south" },
         ],
         emotes: [{ at: NOTICED, kind: "exclamation", seconds: 0.4 }],
       },
@@ -356,11 +375,10 @@ export const DIRECTIONS: Record<string, Direction> = {
         map: MELEMELE,
         from: { on: NOTICED, plus: 0.4 },
         marks: [
-          { at: { on: NOTICED, plus: 0.4 }, x: 36, y: 11 },
-          { at: { on: NOTICED, plus: 0.8 }, x: 39, y: 11 },
-          { at: { on: NOTICED, plus: 0.95 }, x: 39, y: 10 },
+          { at: { on: NOTICED, plus: 0.4 }, x: PALM.x + 2, y: SHORE.y },
+          { at: { on: NOTICED, plus: 0.8 }, ...SHORE },
         ],
-        face: [{ at: { on: NOTICED, plus: 0.95 }, to: "north" }],
+        face: [{ at: { on: NOTICED, plus: 0.9 }, to: "south" }],
       },
     ],
   },
@@ -375,8 +393,8 @@ export const DIRECTIONS: Record<string, Direction> = {
     ],
     clock: { from: h(33, 39), to: h(34, 30) },
     cast: [
-      { sprite: "exeggutor-alola", map: MELEMELE, marks: [{ at: 0, x: 34, y: 10 }], face: "east" },
-      { sprite: "red", map: MELEMELE, marks: [{ at: 0, x: 39, y: 10 }], face: "north" },
+      { sprite: "exeggutor-alola", map: MELEMELE, marks: [{ at: 0, ...PALM }], face: "east" },
+      { sprite: "red", map: MELEMELE, marks: [{ at: 0, ...SHORE }], face: "south" },
     ],
     wild: { from: "the whole world" },
   },
@@ -462,22 +480,22 @@ export const DIRECTIONS: Record<string, Direction> = {
     fade: { in: CUT, out: CUT },
   },
   // Back on Melemele's beach, where the Anne left you: you have been standing there all this
-  // while. You turn to the water, cast, and what bites carries you off east, the palm tree
-  // seeing you go. It is a Luvdisc: of what a rod brings up off Melemele by day, the one
+  // while. You turn to the water, cast, and what bites carries you off east under the cliffs,
+  // the palm tree seeing you go. It is a Luvdisc: of what a rod brings up off Melemele by day, the one
   // that knows Surf the day it's caught and that the game draws you riding (it has surfing
   // sprites for some Pokémon, and a plain blob for the rest).
   surf: {
     shots: [
       { at: 0, to: MELEMELE_BEACH },
       { at: RIDE, to: MELEMELE_BEACH },
-      { at: 1, to: { kind: "map", name: MELEMELE, x: 43, y: 9.5, zoom: 64 } },
+      { at: 1, to: { kind: "map", name: MELEMELE, x: 33, y: 35, zoom: 64 } },
     ],
     clock: { at: h(36) },
     cast: [
       {
         sprite: "exeggutor-alola",
         map: MELEMELE,
-        marks: [{ at: 0, x: 34, y: 10 }],
+        marks: [{ at: 0, ...PALM }],
         face: "east",
         hops: [{ on: RIDE, plus: 1 }],
       },
@@ -485,11 +503,11 @@ export const DIRECTIONS: Record<string, Direction> = {
         sprite: "red",
         map: MELEMELE,
         to: FISH,
-        marks: [{ at: 0, x: 39, y: 10 }],
+        marks: [{ at: 0, ...SHORE }],
         face: [
-          { at: 0, to: "north" },
-          { at: { on: "Still", plus: 0.7 }, to: "south" },
-          { at: "Nobody", to: "east" },
+          { at: 0, to: "south" },
+          { at: { on: "Still", plus: 0.7 }, to: "north" },
+          { at: "Nobody", to: "south" },
         ],
         emotes: [{ at: { on: "Nobody", plus: 0.2 }, kind: "question", seconds: 1.4 }],
       },
@@ -499,20 +517,21 @@ export const DIRECTIONS: Record<string, Direction> = {
         map: MELEMELE,
         from: FISH,
         to: RIDE,
-        marks: [{ at: 0, x: 39, y: 10 }],
-        face: "east",
+        marks: [{ at: 0, ...SHORE }],
+        // Out over the sea to the south: the sheet's front-facing frames, 8 to 11.
+        face: "south",
         poses: [
-          { at: FISH, frame: 0 },
-          { at: { on: FISH, plus: 0.12 }, frame: 1 },
-          { at: { on: FISH, plus: 0.24 }, frame: 2 },
-          { at: { on: FISH, plus: 0.36 }, frame: 3 },
-          { at: BITE, frame: 2 },
-          { at: { on: BITE, plus: 0.12 }, frame: 3 },
-          { at: { on: BITE, plus: 0.24 }, frame: 2 },
-          { at: { on: BITE, plus: 0.36 }, frame: 3 },
-          { at: { on: BITE, plus: 0.6 }, frame: 2 },
-          { at: { on: BITE, plus: 0.72 }, frame: 1 },
-          { at: { on: BITE, plus: 0.84 }, frame: 0 },
+          { at: FISH, frame: 8 },
+          { at: { on: FISH, plus: 0.12 }, frame: 9 },
+          { at: { on: FISH, plus: 0.24 }, frame: 10 },
+          { at: { on: FISH, plus: 0.36 }, frame: 11 },
+          { at: BITE, frame: 10 },
+          { at: { on: BITE, plus: 0.12 }, frame: 11 },
+          { at: { on: BITE, plus: 0.24 }, frame: 10 },
+          { at: { on: BITE, plus: 0.36 }, frame: 11 },
+          { at: { on: BITE, plus: 0.6 }, frame: 10 },
+          { at: { on: BITE, plus: 0.72 }, frame: 9 },
+          { at: { on: BITE, plus: 0.84 }, frame: 8 },
         ],
         emotes: [{ at: BITE, kind: "exclamation", seconds: 0.6 }],
       },
@@ -521,8 +540,8 @@ export const DIRECTIONS: Record<string, Direction> = {
         map: MELEMELE,
         from: { on: BITE, plus: 0.7 },
         to: { on: BITE, plus: 1.75 },
-        marks: [{ at: 0, x: 41, y: 10 }],
-        face: "west",
+        marks: [{ at: 0, x: SHORE.x, y: SHORE.y + 2 }],
+        face: "north",
         hops: [{ on: BITE, plus: 0.7 }],
       },
       { sprite: "luvdisc-surf", map: MELEMELE, from: RIDE, marks: RIDE_MARKS, face: "east" },
@@ -539,8 +558,8 @@ export const DIRECTIONS: Record<string, Direction> = {
       {
         sprite: "ball",
         map: MELEMELE,
-        from: { x: 39, y: 10 },
-        to: { x: 41, y: 10 },
+        from: SHORE,
+        to: { x: SHORE.x, y: SHORE.y + 2 },
         span: { from: { on: BITE, plus: 1.25 }, to: { on: BITE, plus: 1.75 } },
         height: 1,
       },

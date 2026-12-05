@@ -294,7 +294,7 @@ export const resolve = (
         warn(`No ship named ${target.id}; the camera shows the world instead.`)
         return fit(whole)
       }
-      return { x: ship.x, y: ship.y, zoom: target.zoom }
+      return { x: ship.x + (target.dx ?? 0), y: ship.y + (target.dy ?? 0), zoom: target.zoom }
     }
     case "notable": {
       const who = notableAt(stage.notables, target.slug, minute)
