@@ -11,7 +11,7 @@
   <img src=".github/assets/readme/badges.png" alt="The 24 Gym badges" width="720">
 </p>
 
-<p align="center"><img src=".github/assets/readme/stat-pokemon.png" width="120" height="120" alt="794+ Pokémon, Gens I–VIII"><img src=".github/assets/readme/stat-towns.png" width="120" height="120" alt="45 Towns & Cities"><img src=".github/assets/readme/stat-routes.png" width="120" height="120" alt="156 Routes & Dungeons"><img src=".github/assets/readme/stat-gyms.png" width="120" height="120" alt="24 Gyms"><img src=".github/assets/readme/stat-ports.png" width="120" height="120" alt="7 Ports"></p>
+<p align="center"><img src=".github/assets/readme/stat-pokemon.png" width="20%" alt="794+ Pokémon, Gens I–VIII"><img src=".github/assets/readme/stat-towns.png" width="20%" alt="45 Towns & Cities"><img src=".github/assets/readme/stat-routes.png" width="20%" alt="156 Routes & Dungeons"><img src=".github/assets/readme/stat-gyms.png" width="20%" alt="24 Gyms"><img src=".github/assets/readme/stat-ports.png" width="20%" alt="7 Ports"></p>
 
 Wayfarer is a free fan game built on Pokémon Heart & Soul and
 pokeemerald-expansion. It aims to keep the freedom of an open world without
