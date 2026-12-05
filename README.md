@@ -13,11 +13,11 @@
 
 <table align="center">
   <tr>
-    <td align="center"><h3>794+</h3>Pokémon, Gens I–VIII</td>
-    <td align="center"><h3>62</h3>towns and cities</td>
-    <td align="center"><h3>114</h3>routes</td>
-    <td align="center"><h3>24</h3>Gyms</td>
-    <td align="center"><h3>7</h3>ports</td>
+    <td align="center"><img src=".github/assets/readme/stat-pokemon.gif" height="96" alt=""><h3>794+</h3>Pokémon, Gens I–VIII</td>
+    <td align="center"><img src=".github/assets/readme/stat-towns.gif" height="96" alt=""><h3>62</h3>towns and cities</td>
+    <td align="center"><img src=".github/assets/readme/stat-routes.gif" height="96" alt=""><h3>114</h3>routes</td>
+    <td align="center"><img src=".github/assets/readme/stat-gyms.gif" height="96" alt=""><h3>24</h3>Gyms</td>
+    <td align="center"><img src=".github/assets/readme/stat-ports.gif" height="96" alt=""><h3>7</h3>ports</td>
   </tr>
 </table>
 
