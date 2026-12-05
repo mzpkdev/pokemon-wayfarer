@@ -64,4 +64,4 @@ Wayfarer is built on [Pokémon Heart & Soul](https://github.com/PokemonHnS-Devel
 
 ## AI disclosure
 
-We use AI a lot for code. We don't use it for art: none of the art in Wayfarer is AI-generated.
+Much of Wayfarer's code is written with AI coding tools. None of the art is: every sprite, tile and illustration was made by people.
