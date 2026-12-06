@@ -89,6 +89,27 @@ handler for the spa, so he can't be hidden on load.
   with no battle, once the player has room. Giving the item, or the player
   getting one elsewhere, clears the owed flag.
 
+### Exp. Share
+
+Every new game starts with the EXP. SHARE key item. EXP. SHARE S, the held
+version, is not in the Wayfarer build. The givers who handed out EXP. SHARE S
+give the EXP. SHARE instead, and only to a player who doesn't have one. Every
+player has one today, so they give nothing; if the EXP. SHARE ever stops being a
+starting item, they become its givers.
+
+- **Devon (Mr. Stone)** uses guard and line, as above.
+- **Mr. Pokémon** on Route 30 trades an EXP. SHARE for the Red Scale. He offers
+  the trade only to a player without one. Anyone else keeps the Red Scale and
+  hears his usual line.
+- **Elm's aide** in the Violet City Pokémon Center gives an EXP. SHARE with the
+  Togepi Egg only to a player without one. Anyone else gets only the Egg, with
+  no mention of the item.
+- **The Pokémon Lottery** gives a PP Max for three matching digits, where it gave
+  EXP. SHARE S.
+- **The Goldenrod Department Store basement ball** that held EXP. SHARE S is a
+  daily spot and never gave its authored item. Its authored item is now a Burn
+  Heal.
+
 ### SquirtBottle
 
 The Goldenrod Flower Shop owner gives the SquirtBottle after the third badge,
@@ -125,5 +146,6 @@ uses the HnS maps:
 - `tools/johto_story/test_scripts.py` (`ItemGiverParity`) and
   `tools/wayfarer_regional_campaign/test_item_givers.py` run the givers'
   scripts. They pin hide when owned, guard and line, full Bag, the Route 110
-  owed gift, the SquirtBottle, the Eevee and the Magikarp.
+  owed gift, the SquirtBottle, the Eevee, the Magikarp and the Exp. Share
+  givers.
 - The E2E journeys play representative givers in the built ROM.

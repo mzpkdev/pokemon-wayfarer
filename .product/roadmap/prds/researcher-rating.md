@@ -146,7 +146,8 @@ area around it, and never needs a trip to another town or land.
   Root and Claw Fossils on the Museum counter do not.
 - **Mahogany:** the proof is that the lake story's red Gyarados encounter is
   resolved, whether you caught it or knocked it out. Holding the Red Scale is
-  not required, because Mr. Pokémon trades it away for an Exp. Share.
+  not required, because a player without an Exp. Share can trade it to
+  Mr. Pokémon for one.
 - **Some targets must be listed as themselves.** TR only ever steps a wild
   Pokémon down to an earlier form, never forward and never into a baby. A
   challenge that needs an early stage must have that stage listed in its

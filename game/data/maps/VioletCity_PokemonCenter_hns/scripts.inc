@@ -57,14 +57,20 @@ VioletCity_PokemonCenter_EventScript_Aide_GiveEgg::
 	call_if_eq VAR_RESULT, MON_GIVEN_TO_PC, VioletCity_PokemonCenter_EventScript_Aide_EggSentToPC
 	setflag FLAG_RECEIVED_TOGEPI_EGG
 	call WayfarerJohto_EventScript_OweElmEggCall
-	msgbox VioletCity_PokeCenter_Text_ElmsAideGiveItem, MSGBOX_DEFAULT
-	giveitem ITEM_EXP_SHARE_SMALL
+	checkitem ITEM_EXP_SHARE
+	call_if_eq VAR_RESULT, FALSE, VioletCity_PokemonCenter_EventScript_Aide_GiveExpShare
 	setflag FLAG_HIDE_VIOLET_CITY_AIDE
 	setvar VAR_VIOLET_CITY_KIMONO_GIRL, 1
 	clearflag FLAG_HIDE_VIOLET_CITY_KIMONO_GIRL
 	clearflag FLAG_HIDE_NEWBARKTOWN_LAB_AIDE
 	release
 	end
+
+@ Every player starts with an EXP. SHARE, so the aide offers one only to a player without it.
+VioletCity_PokemonCenter_EventScript_Aide_GiveExpShare::
+	msgbox VioletCity_PokeCenter_Text_ElmsAideGiveItem, MSGBOX_DEFAULT
+	giveitem ITEM_EXP_SHARE
+	return
 
 VioletCity_PokemonCenter_EventScript_Aide_EggSentToPC::
 	msgbox VioletCity_PokeCenter_Text_ElmsAideEggToPC, MSGBOX_DEFAULT

@@ -544,7 +544,7 @@ Every item spot by region. Status is prize (kept flag, gives its prize once), dy
 | 120 | GoldenrodCity_UndergroundStorage_hns local id 3 (14,9) | ITEM_TM_CALM_MIND | dynamic | Outlands | Goldenrod Underground step 3 of 4; deeper floor |
 | 121 | GoldenrodCity_DepartmentStoreBasement_hns local id 4 (16,3) | ITEM_AMULET_COIN | dynamic | Outlands | Goldenrod Underground step 2 of 4; deeper floor |
 | 122 | GoldenrodCity_DepartmentStoreBasement_hns local id 5 (7,3) | ITEM_ULTRA_BALL | dynamic | Outlands | Goldenrod Underground step 2 of 4; deeper floor |
-| 123 | GoldenrodCity_DepartmentStoreBasement_hns local id 6 (17,19) | ITEM_EXP_SHARE_SMALL | dynamic | Outlands | Goldenrod Underground step 2 of 4; deeper floor |
+| 123 | GoldenrodCity_DepartmentStoreBasement_hns local id 6 (17,19) | ITEM_BURN_HEAL | dynamic | Outlands | Goldenrod Underground step 2 of 4; deeper floor |
 | 124 | GoldenrodCity_DepartmentStoreBasement_hns local id 7 (10,20) | ITEM_ETHER | dynamic | Outlands | Goldenrod Underground step 2 of 4; deeper floor |
 | 125 | BellchimeTrail_hns local id 1 (12,55) | ITEM_BIG_MUSHROOM | dynamic | Road | Road by the joining table |
 | 126 | OlivineCity_PortOutside_hns hidden 10,6 | ITEM_PEARL | dynamic | Road | Olivine City (Road) |
