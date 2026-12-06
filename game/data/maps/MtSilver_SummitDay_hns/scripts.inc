@@ -69,7 +69,11 @@ MtSilver_SummitDay_EventScript_RedPostOBC::
 
 MtSilver_SummitDay_EventScript_RedOnDefeat::
 	playse SE_M_BLIZZARD
+#if IS_WAYFARER
+	setrespawn HEAL_LOCATION_MT_SILVER_HNS
+#else
 	setrespawn HEAL_LOCATION_NEW_BARK_TOWN_HNS
+#endif
 	msgbox MtSilver_SummitDay_Text_Red, MSGBOX_DEFAULT
 	special GivePartyMonLandRibbon
 	closemessage

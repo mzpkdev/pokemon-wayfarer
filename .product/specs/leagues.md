@@ -781,8 +781,8 @@ animations for that weather, room, terrain, Tailwind, Sea of Fire, or hazard.
 The player's first-ever win at each league keeps the one-time effects as the
 [interregional circuit](wayfarer-interregional-league-circuit.md) implements
 them: Indigo's shared Kanto/Johto Champion recognition with one Hall of Fame
-registration, Hoenn's own recognition, Hall of Fame, regional cleanup, and full
-completion credits, Red's unlock once all three leagues have a lifetime win, and
+registration, Hoenn's own recognition, Hall of Fame, and regional cleanup (no
+credits: Wayfarer has no ending), Red's unlock once all three leagues have a lifetime win, and
 Blue's Saffron Dojo battle after the first Indigo win; the Masters' wins
 bring only what [Sevii Masters](sevii-masters.md#masters-gallery) lists. A
 repeat win gives the prize money of its battles and the reigning-champion

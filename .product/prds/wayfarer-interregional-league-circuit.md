@@ -13,11 +13,16 @@ page.
 
 ## Intent
 
-Give Wayfarer's open world a clear long-term arc without requiring the player
+Give Wayfarer's open world a long-term career without requiring the player
 to finish one region before exploring another. Badges earned in Kanto, Johto,
 and Hoenn advance the same career. Three league destinations turn that career
 into a journey while the player remains free to choose their regions, available
 Gyms, party, and timing.
+
+Wayfarer is a sandbox and has no ending. No league win, story finale, or
+battle ends the game or rolls credits: each milestone is celebrated and the
+player walks straight back into the world. The circuit gives the career its
+goals, not a finish line.
 
 ## Circuit
 
@@ -71,12 +76,14 @@ Pass, a local quest, or another Sevii completion fact.
 ### Hoenn League and Red
 
 The Hoenn League keeps its Emerald rooms, Hall of Fame, regional Champion
-state, and cleanup. Its first league win completes the circuit and runs the
-full completion credits.
+state, and cleanup. Its first league win is a league win like Indigo's: the
+Hall of Fame returns the player to Ever Grande City, outside the Pokémon League,
+with no credits. The circuit is complete once all three leagues are won, in any order.
 
 Red stays at the Mt. Silver summit. Red becomes available after the player has
-won Indigo, the Masters, and Hoenn. Red is a final mastery encounter, not a
-fourth league.
+won Indigo, the Masters, and Hoenn. Red is the hardest fight in the world, not
+its last one, and not a fourth league. Beating him keeps his Hall of Fame and
+returns the player to Mt. Silver, outside its Pokémon Center, with no credits.
 
 ## State and titles
 
@@ -95,7 +102,7 @@ Repeated completion callbacks cannot duplicate rewards, change another regional
 state, or advance the circuit twice.
 
 A replayed league (a win after the first) grants no Hall of Fame registration,
-Champion Ribbon, credits, or first-league-win effect. Ordinary battle rewards
+Champion Ribbon, or first-league-win effect. Ordinary battle rewards
 are unchanged. Wins add no Trainer Rating; TR follows the badge scale in
 [Player Trainer Rating](player-trainer-rating.md).
 
@@ -123,10 +130,11 @@ harbor and the wider travel network.
 
 ## Presentation
 
-Indigo uses its FRLG Hall of Fame and Champion presentation but does not run
-the full completion credits. The Masters Gallery recognizes the winner without
-calling them a regional Champion. Hoenn's first league win runs the full
-completion credits and leaves the completed circuit on the Trainer Card.
+Wayfarer never runs the completion credits. Indigo uses its FRLG Hall of Fame
+and Champion presentation, and Hoenn its Emerald Hall of Fame; each then
+returns the player to the world at its league with no credits. The Masters Gallery
+recognizes the winner without calling them a regional Champion. The completed
+circuit shows on the Trainer Card.
 
 Challenge names shown to the player are `Indigo League`, `Sevii Masters`, and
 `Hoenn League`. The Seven Island building may be called `Masters House`; its
@@ -146,14 +154,18 @@ underground space is the `Masters Hall`.
 ## Playtesting
 
 - Beat Indigo for the first time: one Hall of Fame registration, shared
-  Kanto/Johto Champion recognition, wider-world return, and no full credits.
+  Kanto/Johto Champion recognition, wider-world return, and no credits.
 - Reach Seven Island before the player is a Master and verify that the island,
   battle house, harbor, local stories, and Trainer Tower remain available while
   the basement stays closed.
 - As a Master, traverse the battle house into every HNS room, beat the lineup,
   and verify the Masters Gallery, the dedicated league win, and absence of
   Champion/Hall of Fame side effects.
-- Win Hoenn, verify full credits, and reach Red at Mt. Silver.
+- Win Hoenn: the Hall of Fame returns the player to Ever Grande City, outside
+  the Pokémon League, with no credits, before or after the other two leagues.
+- With all three leagues won, beat Red: his Hall of Fame returns the player to
+  Mt. Silver, outside its Pokémon Center, with no credits, and blacking out
+  afterwards recovers at Mt. Silver, as after a visit to its Pokémon Center.
 - Exercise save/load in every room, losses at every opponent, voluntary exits,
   invalid run recovery, repeated ceremony callbacks, and replays of all three
   leagues.

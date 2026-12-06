@@ -245,7 +245,7 @@ int GameClear(void)
 
 #if IS_WAYFARER && WAYFARER_LEAGUE_CIRCUIT_ENABLED
     if (nonCircuitClear)
-        SetContinueGameWarpToHealLocation(HEAL_LOCATION_NEW_BARK_TOWN_HNS);
+        SetContinueGameWarpToHealLocation(HEAL_LOCATION_MT_SILVER_HNS);
     else if (currentRegion == REGION_HOENN)
         SetContinueGameWarpToHealLocation(HEAL_LOCATION_EVER_GRANDE_CITY_POKEMON_LEAGUE);
     else
