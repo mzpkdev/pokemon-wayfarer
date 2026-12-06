@@ -150,7 +150,7 @@ The first league win atomically:
 2. establishes Champion and game-clear recognition for both Kanto and Johto;
 3. performs one FRLG Hall of Fame registration and Champion Ribbon flow;
 4. resets Indigo room/run state; and
-5. returns the player to the travel network without full completion credits.
+5. returns the player to the travel network without credits.
 
 Kanto and Johto recognition is projected into both regional helpers, but
 neither flag is an independent league win or reward input. Clearing or resetting
@@ -159,7 +159,7 @@ regional Hall of Fame path.
 
 A replay uses the same rooms. It runs the ordinary victory presentation needed
 to leave the chain, but registers no circuit Hall of Fame record, awards no
-Champion Ribbon, runs no full credits, and changes no first-league-win fact.
+Champion Ribbon, runs no credits, and changes no first-league-win fact.
 
 ## Sevii Masters
 
@@ -241,14 +241,27 @@ reviewed Wayfarer map-layout predicate; that is a selection, not a layout edit.
 ## Hoenn League and Red
 
 Hoenn keeps its Emerald room chain, regional Hall of Fame, Champion and
-game-clear state, and cleanup. Its first league win records circuit completion
-and runs the full completion credits. A replay grants no additional circuit
-reward or credits.
+game-clear state, and cleanup. Its first league win records the canonical
+Hoenn win; the circuit is complete when all three wins exist, in any order. A
+replay grants no additional circuit reward.
 
 Red's Mt. Silver encounter requires `indigoCleared && mastersCleared &&
 hoennCleared`. No duplicate Kanto or Johto League result exists. Red's authored
 encounter, party, loss/retry, and one-time or repeat behavior are unchanged, and
-the circuit adds no Red reward.
+the circuit adds no Red reward. In Wayfarer his win sets the respawn and the
+continue warp to `HEAL_LOCATION_MT_SILVER_HNS` rather than HNS's New Bark home.
+
+### No credits
+
+Wayfarer has no ending. The Emerald Hall of Fame (`hall_of_fame.c`), which
+Hoenn's first win and Red use, does not start `CB2_StartCreditsSequence` or
+soft-reset in Wayfarer: on exit it warps to `continueGameWarp`, the heal
+location `GameClear` set (`HEAL_LOCATION_EVER_GRANDE_CITY_POKEMON_LEAGUE`
+for Hoenn, `HEAL_LOCATION_MT_SILVER_HNS` for Red, each the Fly spot outside the
+building), as Indigo's FRLG Hall of Fame already warps to the Indigo Pokémon
+Center. The continue-warp status stays set until the player's next save, so a
+power-off before then resumes at the same spot. Standalone Emerald,
+FRLG, and HNS keep their credits.
 
 ## Persistent circuit state
 
@@ -352,8 +365,9 @@ Blue hidden.
    standalone FRLG keeps its source behavior.
 5. FRLG Indigo and Emerald Hoenn run equivalent run-lifecycle cases, with one
    Hall of Fame registration where required and none at the Masters.
-6. Indigo and the Masters never run full completion credits; Hoenn's first
-   clear does, and a Hoenn replay does not.
+6. No league win or Red runs credits: Indigo's and Hoenn's first clears and
+   Red's win return the player to the world at the league or Mt. Silver after
+   the Hall of Fame, and the Masters returns to the Masters House.
 7. After all three clears, Red can be reached and battled at Mt. Silver; before
    each missing clear the encounter stays unavailable without changing the rest
    of Mt. Silver.

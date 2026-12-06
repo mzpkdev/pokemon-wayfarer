@@ -235,7 +235,7 @@ implements them; repeat wins give prize money and the title only.
 - The Sevii Masters gives no regional recognition; its Gallery and title are
   in [Sevii Masters](sevii-masters.md#design).
 - Hoenn keeps its own Champion recognition, Hall of Fame, and regional
-  cleanup, and its first league win runs the full completion credits.
+  cleanup. No league win runs credits: Wayfarer has no ending.
 - Red unlocks after all three leagues have been won. Blue's Saffron Dojo battle
   unlocks after the first Indigo win.
 - Whoever fights last is presented as the final opponent without inventing

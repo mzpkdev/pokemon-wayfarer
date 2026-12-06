@@ -735,7 +735,7 @@ describe.sequential("Wayfarer League Circuit", () => {
     })
   })
 
-  it("keeps Red's authored completion live after all three circuit clears", async () => {
+  it("returns to Mt. Silver outside its Pokémon Center with no credits after Red", async () => {
     await game.arrange({
       checkpoint: "new-bark-after-intro",
       player: { facing: "up", position: { map: "mt-silver-summit", x: 10, y: 7 } },
@@ -756,7 +756,14 @@ describe.sequential("Wayfarer League Circuit", () => {
     await game.battle.win()
     for (let attempt = 0; attempt < 600; attempt++) {
       const state = await game.state.read()
-      if ((await game.story.flag("defeatedRed")) && state.phase === "boot") break
+      // "boot" covers the Hall of Fame screen, which waits for A; credits would
+      // soft-reset to the title screen and never return to Mt. Silver.
+      if (
+        (await game.story.flag("defeatedRed")) &&
+        state.map.name === "mt-silver-outside" &&
+        state.ready
+      )
+        break
       if (state.battle.ui === "action-menu") {
         if (state.battle.cursor === 1 || state.battle.cursor === 3)
           await game.controls.press("left")
@@ -766,7 +773,8 @@ describe.sequential("Wayfarer League Circuit", () => {
         state.dialogueOpen ||
         state.scriptActive ||
         state.battle.ui === "text" ||
-        state.battle.ui === "other"
+        state.battle.ui === "other" ||
+        ((await game.story.flag("defeatedRed")) && state.phase === "boot")
       )
         await game.controls.press("a")
       else await game.wait.frames(20)
@@ -775,8 +783,15 @@ describe.sequential("Wayfarer League Circuit", () => {
       throw new Error(
         `Red completion did not set its authored flag: ${JSON.stringify(await game.state.read())}`,
       )
+    if ((await game.state.read()).map.name !== "mt-silver-outside")
+      throw new Error(
+        `Red's Hall of Fame did not return to Mt. Silver: ${JSON.stringify(await game.state.read())}`,
+      )
     await expect(game.state.read()).resolves.toMatchObject({
-      phase: "boot",
+      phase: "overworld",
+      map: { name: "mt-silver-outside" },
+      player: { x: 25, y: 15 },
+      ready: true,
       circuit: {
         clears: { indigo: true, masters: true, hoenn: true },
         trainerRating: 160,

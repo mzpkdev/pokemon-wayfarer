@@ -374,8 +374,8 @@ Completing it must:
 2. set Hoenn Champion state;
 3. run only the Hoenn League and story cleanup;
 4. preserve Kanto, Johto, Indigo, and Masters Challenge state;
-5. show the intended Hall of Fame and credits presentation; and
-6. return the player to a valid Hoenn location without creating an implicit
+5. show the Hall of Fame presentation, with no credits; and
+6. return the player to Ever Grande City outside the Pokémon League, a valid Hoenn location without creating an implicit
    route to Johto or Kanto.
 
 Completing Indigo or the Masters Challenge before Hoenn cannot reveal Hoenn

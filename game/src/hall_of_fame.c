@@ -34,6 +34,9 @@
 #include "data.h"
 #include "confetti_util.h"
 #include "constants/rgb.h"
+#if IS_WAYFARER
+#include "field_screen_effect.h"
+#endif
 
 #define HALL_OF_FAME_MAX_TEAMS 30
 #define TAG_CONFETTI 1001
@@ -57,7 +60,11 @@ static void ClearVramOamPltt_LoadHofPal(void);
 static void LoadHofGfx(void);
 static void InitHofBgs(void);
 static bool8 CreateHofConfettiSprite(void);
+#if IS_WAYFARER
+static void ReturnToWorld(void);
+#else
 static void StartCredits(void);
+#endif
 static bool8 LoadHofBgs(void);
 static void Task_Hof_InitMonData(u8 taskId);
 static void Task_Hof_InitTeamSaveData(u8 taskId);
@@ -778,14 +785,31 @@ static void Task_Hof_HandleExit(u8 taskId)
         ResetBgsAndClearDma3BusyFlags(0);
         DestroyTask(taskId);
         FreeAllHoFMem();
+#if IS_WAYFARER
+        ReturnToWorld();
+#else
         StartCredits();
+#endif
     }
 }
 
+#if IS_WAYFARER
+// Wayfarer has no ending: after the Hall of Fame the player walks back into
+// the world at the location GameClear chose, with no credits or reset.
+static void ReturnToWorld(void)
+{
+    const struct WarpData *warp = &gSaveBlock1Ptr->continueGameWarp;
+
+    SetWarpDestination(warp->mapGroup, warp->mapNum, warp->warpId, warp->x, warp->y);
+    DoWarp();
+    ResetInitialPlayerAvatarState();
+}
+#else
 static void StartCredits(void)
 {
     SetMainCallback2(CB2_StartCreditsSequence);
 }
+#endif
 
 #undef tDontSaveData
 #undef tDisplayedPoke
