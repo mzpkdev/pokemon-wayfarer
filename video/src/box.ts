@@ -66,8 +66,11 @@ export const paginate = (text: string, measure: (line: string) => number): strin
   // A line break in the script always turns the page.
   const paragraphs = text.split(/\s*\n\s*/)
   if (paragraphs.length > 1) return paragraphs.flatMap((paragraph) => paginate(paragraph, measure))
-  // A sentence ends at . ? or ! before a space, but not after a lone capital, as in S.S.
-  const sentences = text.split(/(?<=(?<!\b[A-Z])[.?!]+)\s+/)
+  // A sentence ends at . ? or ! before a space, but not after a lone capital, as in S.S.,
+  // nor after a title, as in Lt. Surge (in capitals too, once the box has printed them so).
+  const sentences = text.split(
+    /(?<=(?<!\b(?:[A-Z]|LT|Lt|MRS|Mrs|MR|Mr|MS|Ms|DR|Dr|PROF|Prof))[.?!]+)\s+/,
+  )
   const pages: string[][] = []
   let open = ""
   for (const sentence of sentences.filter(Boolean)) {

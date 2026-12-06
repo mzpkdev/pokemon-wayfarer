@@ -52,8 +52,7 @@ Use the saved voice for every line: running the prompt again designs a different
 
 ## Lines
 
-Recorded on 2026-11-05 and brought in with `pnpm takes`; the unticked lines were rewritten
-since and still want takes. Each entry is the text
+Recorded on 2026-11-05 and brought in with `pnpm takes`. Each entry is the text
 suggested for the take, then what the take says where it differs; the length is the trimmed clip.
 
 - [ ] ★ `pallet.mp3`

@@ -104,7 +104,7 @@ pnpm render            # needs ffmpeg
 one `CHROME` names), takes over the page's clocks and turns them by hand: for
 every frame it seeks the video, lets one frame's time pass, waits for any map
 chunks still drawing, and screenshots. The result is the same on any machine,
-however fast it draws. The whole video takes a few minutes; `--scene gyms`
+however fast it draws. The whole video takes a few minutes; `--scene kalos`
 renders one scene and `--from 12 --to 20` a range, to check a change.
 
 `pnpm render` places each scene's voice clip at its cue, mixes in the first
@@ -159,7 +159,7 @@ replace hand-made takes unless told to with `--force`.
   read them (pausing between sentences and at each beat) for a scene with no
   clip yet.
 - `src/timeline.ts` is the storyboard's pictures, keyed by scene. Its moments
-  are fractions of the scene or phrases of the narration (`at: "Seven lands"`),
+  are fractions of the scene or phrases of the narration (`at: "Six of"`),
   which fall wherever the voice says them, so the picture keeps to the words
   however long a take runs. Camera
   keyframes (`world`, `regions`, a `map` point, a grid `point` from the

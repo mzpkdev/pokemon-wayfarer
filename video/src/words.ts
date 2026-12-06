@@ -53,9 +53,12 @@ export const voiceText = ({ text, beats }: Words) => {
   return out
 }
 
-/** A sentence's last letter: . ? or ! before a space, but not after a lone capital, as in S.S. */
 /** Titles before a name, whose stop doesn't end a sentence: "Lt. Surge". */
 const TITLES = /\b(?:Lt|Mr|Mrs|Ms|Dr|Prof)$/
+/**
+ * A sentence's last letter: . ? or ! before a space, but not after a lone capital, as in
+ * S.S., nor after a title.
+ */
 const endsSentence = (text: string, i: number) =>
   /[.?!]/.test(text[i]!) &&
   /\s/.test(text[i + 1] ?? " ") &&

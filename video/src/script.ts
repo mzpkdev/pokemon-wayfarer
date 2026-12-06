@@ -40,6 +40,7 @@ export const BOX_CAPS = [
   "Pokémon",
   "Pallet Town",
   "New Bark Town",
+  "New Bark",
   "Littleroot",
   "Kanto",
   "Johto",
@@ -66,6 +67,7 @@ export const BOX_CAPS = [
   "Day-Care",
   "Golem",
   "Gyms",
+  "Gym",
 ]
 
 export const SCENES: Scene[] = [

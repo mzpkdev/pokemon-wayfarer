@@ -151,7 +151,7 @@ const SEVII: Target = { kind: "regions", names: ["SEVII ISLANDS"], room: 0.9 }
 
 /**
  * Melemele's south beach, where the Anne lands in Alola as the game's ferry does: the sand,
- * its palm, and the water below it she comes in by and lies in (her berth is 26,36).
+ * its palm, and the water below it she comes in by and lies in (her berth is 26,35.5).
  */
 const MELEMELE = "MelemeleIsle_hns"
 const MELEMELE_BEACH: Target = { kind: "map", name: MELEMELE, x: 25, y: 35, zoom: 64 }
@@ -291,8 +291,8 @@ export const DIRECTIONS: Record<string, Direction> = {
       { at: ANNE_SAILS, to: { kind: "ship", id: "anne", zoom: 62, dy: -1.5 } },
       { at: 1, to: { kind: "ship", id: "anne", zoom: 63, dy: -0.5 } },
     ],
-    // She casts off at half past eight, the clock running at the pace it has through the
-    // words (about four game minutes a second), so she gets under way as slowly as she should.
+    // She casts off at half past eight: the clock runs about two and a half game minutes a
+    // second up to then and four after, so she gets under way as slowly as she should.
     clock: {
       keys: [
         [0, h(20, 24)],
