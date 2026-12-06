@@ -19,7 +19,7 @@ and Hoenn advance the same career. Three league destinations turn that career
 into a journey while the player remains free to choose their regions, available
 Gyms, party, and timing.
 
-Wayfarer is a sandbox and has no ending. No league win, story finale, or
+Wayfarer is a [sandbox and a forever save](wayfarer.md) and has no ending. No league win, story finale, or
 battle ends the game or rolls credits: each milestone is celebrated and the
 player walks straight back into the world. The circuit gives the career its
 goals, not a finish line.
