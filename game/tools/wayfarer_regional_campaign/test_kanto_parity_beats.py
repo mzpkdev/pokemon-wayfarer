@@ -28,10 +28,13 @@ KOICHI = 'TRAINER_SAFFRON_DOJO_KOICHI_HNS'
 GOT_HITMON = 'FLAG_GOT_SAFFRON_DOJO_HITMON'
 HIDE_BALLS = {'FLAG_HIDE_SAFFRON_DOJO_HITMONLEE_BALL', 'FLAG_HIDE_SAFFRON_DOJO_HITMONCHAN_BALL'}
 GOT_EVERSTONE = 'FLAG_GOT_ROUTE10_EVERSTONE'
+GOT_EXP_SHARE = 'FLAG_GOT_ROUTE15_EXP_SHARE'
+EXP_SHARE = 'ITEM_EXP_SHARE'
 
 CHAIRMAN = ('VermilionCity_FanClub_hns', 'VermilionCity_FanClub_EventScript_Chairman')
 CLERK = ('CeruleanCity_BikeShop_hns', 'CeruleanCity_BikeShop_EventScript_Clerk')
 AIDE = ('Route9_PokemonCenter_hns', 'Route9_PokemonCenter_EventScript_Aide')
+ROUTE15_AIDE = ('FuchsiaCity_Route15_Gate_hns', 'Route15_Gate_EventScript_Aide')
 
 
 def play(*maps, label, items=(), flags=(), vars=None, bag_full=False, kanto=False, answer=1, mon_room=True,
@@ -302,6 +305,54 @@ class Route10Aide(unittest.TestCase):
         self.assertEqual(held.given, [])
         self.assertIn(ALREADY, held.messages)
         self.assertIn(GOT_EVERSTONE, held.flags)
+
+
+class Route15Aide(unittest.TestCase):
+    GATE = ROUTE15_AIDE[0]
+    HIDE = 'Route15_Gate_EventScript_HideAide'
+
+    def test_he_waits_only_for_a_kanto_player_without_an_exp_share(self):
+        self.assertEqual(object_for(self.GATE, ROUTE15_AIDE[1])['flag'], 'FLAG_TEMP_1')
+        self.assertIn('call ' + self.HIDE, block(self.GATE, 'Route15_Gate_OnTransition'))
+        self.assertIn('FLAG_TEMP_1', play(self.GATE, label=self.HIDE).flags)
+        self.assertIn('FLAG_TEMP_1', play(self.GATE, label=self.HIDE, kanto=True, items={EXP_SHARE}).flags)
+        self.assertNotIn('FLAG_TEMP_1', play(self.GATE, label=self.HIDE, kanto=True).flags)
+        # The aide who gave it stays, with his explanation.
+        self.assertNotIn('FLAG_TEMP_1', play(self.GATE, label=self.HIDE, kanto=True, items={EXP_SHARE},
+                                             flags={GOT_EXP_SHARE}).flags)
+
+    def test_fifty_kinds_caught_earn_the_exp_share(self):
+        few = play(self.GATE, label=ROUTE15_AIDE[1], kanto=True, vars={'VAR_0x8006': 49})
+        self.assertEqual(few.given, [])
+        self.assertIn('Route15_Gate_Text_AideHaventCaughtEnough', few.messages)
+        self.assertNotIn(GOT_EXP_SHARE, few.flags)
+        enough = play(self.GATE, label=ROUTE15_AIDE[1], kanto=True, vars={'VAR_0x8006': 50})
+        self.assertEqual(enough.given, [EXP_SHARE])
+        self.assertIn(GOT_EXP_SHARE, enough.flags)
+        again = play(self.GATE, label=ROUTE15_AIDE[1], kanto=True, flags={GOT_EXP_SHARE})
+        self.assertEqual(again.given, [])
+        self.assertEqual(again.messages, ['Route15_Gate_Text_ExplainExpShare'])
+
+    def test_the_count_is_the_frlg_kanto_pokedex(self):
+        text = block(self.GATE, ROUTE15_AIDE[1])
+        self.assertLess(text.index('setvar VAR_0x8004, 0'), text.index('specialvar VAR_RESULT, GetFrlgPokedexCount'))
+        self.assertIn('goto_if_lt VAR_0x8006, ROUTE15_AIDE_REQUIRED_OWNED_MONS', text)
+        self.assertIn('.equ ROUTE15_AIDE_REQUIRED_OWNED_MONS, 50', script_text(self.GATE))
+
+    def test_declining_or_a_full_bag_costs_nothing(self):
+        declined = play(self.GATE, label=ROUTE15_AIDE[1], kanto=True, answer=0, vars={'VAR_0x8006': 60})
+        self.assertEqual(declined.given, [])
+        self.assertNotIn(GOT_EXP_SHARE, declined.flags)
+        full = play(self.GATE, label=ROUTE15_AIDE[1], kanto=True, bag_full=True, vars={'VAR_0x8006': 60})
+        self.assertEqual(full.given, [])
+        self.assertNotIn(GOT_EXP_SHARE, full.flags)
+        self.assertIn('Route15_Gate_Text_AideNoRoomForExpShare', full.messages)
+
+    def test_an_exp_share_in_the_bag_ends_his_errand_with_a_line(self):
+        held = play(self.GATE, label=ROUTE15_AIDE[1], kanto=True, items={EXP_SHARE}, vars={'VAR_0x8006': 60})
+        self.assertEqual(held.given, [])
+        self.assertIn(ALREADY, held.messages)
+        self.assertIn(GOT_EXP_SHARE, held.flags)
 
 
 if __name__ == '__main__':

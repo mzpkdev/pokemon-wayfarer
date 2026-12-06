@@ -45,6 +45,7 @@ flag set, which is permanent because key items and HMs can't be lost.
 | Hoenn | Rustboro Cutter | HM Cut |
 | Hoenn | Route 111 Rock Smash tip man | (points at the Mauville giver; hidden with HM Rock Smash) |
 | Hoenn | Route 111 Secret Power man | TM Secret Power |
+| Kanto | Route 15 gate, Oak's aide (Kanto origin only) | Exp. Share |
 | Johto | Ecruteak House 2 | Dowsing Machine |
 | Johto | Olivine Café sailor | HM Strength |
 | Johto | Goldenrod Bike Shop clerk | Bicycle |
@@ -98,6 +99,9 @@ player has one today, so they give nothing; if the EXP. SHARE ever stops being a
 starting item, they become its givers.
 
 - **Devon (Mr. Stone)** uses guard and line, as above.
+- **Oak's aide** in the Route 15 gate is hidden when owned, as above, and is
+  for Kanto-origin players
+  ([Origin parity](origin-parity.md#route-15-aide)).
 - **Mr. Pokémon** on Route 30 trades an EXP. SHARE for the Red Scale. He offers
   the trade only to a player without one. Anyone else keeps the Red Scale and
   hears his usual line.
@@ -139,7 +143,9 @@ uses the HnS maps:
 - VS Seeker
 - the Net Ball gift
 - the Celadon Dept. Store rooftop TMs
-- Oak's aides' Itemfinder, Exp. Share and Amulet Coin
+- Oak's aides' Itemfinder and Amulet Coin (the Route 10 aide's Everstone and
+  the Route 15 aide's Exp. Share are ported:
+  [Origin parity](origin-parity.md))
 
 ## Validation
 
