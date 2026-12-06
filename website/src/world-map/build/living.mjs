@@ -35,13 +35,14 @@ const PORTS = {
   FERRY_PORT_ONE_ISLAND: { name: "One Island", map: "OneIsland_Frlg", at: [0.5, 0.5] },
   FERRY_PORT_SEVEN_ISLAND: { name: "Seven Island", map: "SevenIsland_Frlg", at: [0.5, 0.5] },
   // Off the south beach, where the game's own ship lies (an object at 25,35) and its launch
-  // lands you (23,33): the sand ends on row 33. She stands off due south, between the
-  // boulders either side of her berth (20,37 and 30,39), before she turns for the open sea.
+  // lands you (23,33): her hull lies between the sand, which ends on row 33, and the
+  // boulder on rows 37-38. She stands off due west along the beach, short of the rocks
+  // off its western end (11,35 and 13,37), before she turns for the open sea.
   FERRY_PORT_MELEMELE: {
     name: "Melemele",
     map: "MelemeleIsle_hns",
-    dock: [26, 36],
-    offing: [25.8, 41],
+    dock: [26, 35.5],
+    offing: [18, 35.5],
   },
 }
 const SHIPS = { FERRY_SHIP_AQUA: "aqua", FERRY_SHIP_ANNE: "anne", FERRY_SHIP_TIDAL: "tidal" }
