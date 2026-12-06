@@ -110,7 +110,7 @@ export const SCENES: Scene[] = [
   {
     id: "lands",
     narration: "Kanto was never the whole world. | Six of them, all told.",
-    seconds: 6,
+    seconds: 4,
   },
   {
     id: "galar",
@@ -119,14 +119,14 @@ export const SCENES: Scene[] = [
   },
   {
     id: "kalos",
-    narration: "Never been to Kalos. Too far. | But now? Kalos came to the Safari Zone.",
-    seconds: 6,
+    narration: "Kalos? Too far. | Now? It's in the Safari Zone.",
+    seconds: 4,
   },
   {
     id: "surf",
     narration:
       "Still on that beach? | Nobody hands out Surf anymore.\nI bet something down there knows it.",
-    seconds: 10.5,
+    seconds: 9.5,
   },
   {
     id: "leaders",
@@ -148,12 +148,6 @@ export const SCENES: Scene[] = [
     tail: 0.5,
   },
   {
-    id: "fame",
-    narration:
-      "Word gets around. | Soon your heroes know your name.\n| Who's that? | Oh, it's the League.",
-    seconds: 7,
-  },
-  {
     id: "golem",
     narration:
       "And who's in the Elite Four this year? | Brock. With a Golem.\n| Wonder where he got that.",
@@ -162,6 +156,6 @@ export const SCENES: Scene[] = [
   {
     id: "open",
     narration: "Good to have you back, wayfarer. | See you out there.",
-    seconds: 7,
+    seconds: 6.3,
   },
 ]

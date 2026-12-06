@@ -165,8 +165,8 @@ const PALM = { x: 22, y: 32 }
  * one with the wait, so the Anne, standing off west, keeps on at the same slow pace.
  */
 const ANNE_GONE = h(33, 35)
-/** Where the lands scene leaves the clock, its 6 s at the wait's pace; the scenes after hold the ships there. */
-const SHIPS_HELD = h(33, 42)
+/** Where the lands scene leaves the clock, its 5.4 s at the wait's pace; the scenes after hold the ships there. */
+const SHIPS_HELD = h(33, 41)
 
 /** When the Anne casts off from Vermilion: a second before the cut. */
 const ANNE_SAILS: Moment = { on: 1, plus: -1 }
@@ -187,15 +187,12 @@ const RIDE_MARKS = [
   { at: RIDE, x: 26, y: 34 },
   { at: { on: RIDE, plus: 0.5 }, x: 26, y: 34 },
   { at: TURN, x: 26, y: 37 },
-  { at: 1, x: 39, y: 37 },
+  { at: 1, x: 33, y: 37 },
 ]
 const RIDE_FACE = [
   { at: RIDE, to: "south" as const },
   { at: TURN, to: "east" as const },
 ]
-
-/** The League rings half a second before the box asks who it is, so he answers what you see. */
-const RINGS = { on: "Who's that", plus: -0.5 }
 
 /** When you notice the Anne leaving without you: as the box says she sails when she sails. */
 const NOTICED = { on: "when she sails", plus: 0.2 }
@@ -431,7 +428,7 @@ export const DIRECTIONS: Record<string, Direction> = {
     shots: [
       { at: 0, to: LANDS },
       { at: "Too far", to: LANDS },
-      { at: "But now", to: SAFARI, ease: "in" },
+      { at: "Now?", to: SAFARI, ease: "in" },
       { at: 1, to: SAFARI },
     ],
     clock: { at: SHIPS_HELD },
@@ -443,8 +440,8 @@ export const DIRECTIONS: Record<string, Direction> = {
         map: SAFARI_BEACH,
         marks: [
           { at: 0, x: 33, y: 31 },
-          { at: "came to", x: 33, y: 31 },
-          { at: { on: "came to", plus: 1 }, x: 31, y: 31 },
+          { at: "It's in", x: 33, y: 31 },
+          { at: { on: "It's in", plus: 1 }, x: 31, y: 31 },
         ],
         face: "west",
       },
@@ -454,7 +451,7 @@ export const DIRECTIONS: Record<string, Direction> = {
         marks: [
           // Fluttering by the path's bend, clear of where you stop.
           { at: 0, x: 27, y: 25 },
-          { at: "But now", x: 27, y: 25 },
+          { at: "Now?", x: 27, y: 25 },
           { at: 1, x: 26, y: 27 },
         ],
       },
@@ -462,10 +459,11 @@ export const DIRECTIONS: Record<string, Direction> = {
         sprite: "leaf",
         map: SAFARI_BEACH,
         marks: [
-          // Already a little way up the path, so the rest is a walk, not a run.
-          { at: 0, x: 20, y: 33 },
-          { at: "But now", x: 20, y: 33 },
-          { at: { on: "Safari Zone", plus: -1.1 }, x: 20, y: 28 },
+          // Already a little way up the path, then a walk at the game's pace (a tile in
+          // about 0.27 s): north to the bend, and east to where Kalos stands.
+          { at: 0, x: 20, y: 31 },
+          { at: { on: "Safari Zone", plus: -1.9 }, x: 20, y: 31 },
+          { at: { on: "Safari Zone", plus: -1.08 }, x: 20, y: 28 },
           { at: "Safari Zone", x: 24, y: 28 },
         ],
         face: [{ at: "Safari Zone", to: "east" }],
@@ -484,7 +482,7 @@ export const DIRECTIONS: Record<string, Direction> = {
     shots: [
       { at: 0, to: MELEMELE_BEACH },
       { at: RIDE, to: MELEMELE_BEACH },
-      { at: 1, to: { kind: "map", name: MELEMELE, x: 33, y: 35, zoom: 64 } },
+      { at: 1, to: { kind: "map", name: MELEMELE, x: 31, y: 35, zoom: 64 } },
     ],
     clock: { at: h(36) },
     cast: [
@@ -671,22 +669,6 @@ export const DIRECTIONS: Record<string, Direction> = {
     ],
     fade: { in: CUT, out: CUT },
   },
-  // Eight badges from three regions land one by one over Johto and Kanto while word of you
-  // gets around; the eighth lands as the phone rings, and it's the Indigo League calling.
-  fame: {
-    shots: [
-      { at: 0, to: { kind: "regions", names: ["JOHTO", "KANTO"], room: 0.92 } },
-      { at: 1, to: { kind: "regions", names: ["JOHTO", "KANTO"], room: 0.92 } },
-    ],
-    clock: { at: h(11) },
-    badges: {
-      circuit: 0,
-      // Clair's Rising Badge first: the one GSC players remember as the wall.
-      earn: { from: 0.02, to: RINGS, badges: [7, 8, 2, 9, 1, 11, 3, 10] },
-    },
-    phone: { from: RINGS, to: 1, caller: "INDIGO LEAGUE", named: "the League" },
-    fade: { in: CUT },
-  },
   // The whole circuit, then who you'll face, picked like a slot machine as on the website:
   // four seats stop on Elite Four regulars and the last on Brock. He steps forward, the
   // Golem slides in beside him, and the box wonders where he got it.
@@ -716,6 +698,7 @@ export const DIRECTIONS: Record<string, Direction> = {
       grow: "With a",
       partner: { src: "/actors/golem-front.png", at: "With a" },
     },
+    fade: { in: CUT },
   },
   open: {
     shots: [
@@ -727,7 +710,8 @@ export const DIRECTIONS: Record<string, Direction> = {
     title: {
       from: { on: "out there", plus: 0.9 },
       to: 1,
-      lines: ["Free. Made in the open.", "20.01.2027"],
+      // A teaser: no date, and nothing shown is final.
+      lines: ["Free. Made in the open.", "In development. Subject to change."],
       logo: true,
     },
   },
