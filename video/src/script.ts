@@ -2,7 +2,7 @@
 // game's text box under the map prints as they say it. This file imports nothing, so
 // `scripts/voice.mjs` can read it under Node to make the voice-over.
 //
-// The WAYFARER narrates: a traveler who has walked all seven lands, glad
+// The WAYFARER narrates: a traveler who has walked all six lands, glad
 // to see an old face back. The script unfolds the way a player's hopes do:
 // start anywhere, then the question every FRLG player had (where was the
 // S.S. Anne going?), and its answer opens the whole world. Nobody from the games; a character the project owns. The text box
@@ -51,7 +51,6 @@ export const BOX_CAPS = [
   "Safari Zone",
   "Galar",
   "Wooloo",
-  "Potions",
   "Surf",
   "Alola",
   "S.S. Anne",
@@ -60,9 +59,6 @@ export const BOX_CAPS = [
   "Gym Leaders",
   "Elite Four",
   "Brock",
-  "Bug Catcher",
-  "Route 30",
-  "Clair",
   "Lt. Surge",
   "Game Corner",
   "Wallace",
@@ -75,112 +71,97 @@ export const BOX_CAPS = [
 export const SCENES: Scene[] = [
   {
     id: "pallet",
-    // The opening has one beat, before its punchline, and cuts on it: any slower and the
-    // film starts by waiting.
-    narration: "Well, look who's back. Last time, you set out from Pallet Town. | Everyone did.",
-    seconds: 6,
-    lead: 0.35,
-    tail: 0.35,
+    // The opening is one line, and quick: the film shouldn't start by waiting.
+    narration: "Everyone started in Pallet Town.",
+    seconds: 2.5,
+    lead: 0.3,
+    tail: 0.3,
   },
+  // The other two starts are a quick look each: Pallet is where the film begins.
   {
     id: "newbark",
-    narration: "This time? | Maybe New Bark Town.",
-    seconds: 4,
+    narration: "This time? New Bark.",
+    seconds: 1.6,
+    lead: 0.2,
+    tail: 0.2,
   },
   {
     id: "littleroot",
-    narration: "Or Littleroot. | Never did matter much where you start.",
-    seconds: 5,
+    narration: "Or Littleroot. Start anywhere.",
+    seconds: 2,
+    lead: 0.2,
+    tail: 0.25,
   },
   {
     id: "anne",
-    narration:
-      "Remember the S.S. Anne? She sailed out of Vermilion, and you never saw her again. | Ever wonder where she was going?",
-    seconds: 12,
+    narration: "Ever wonder where the S.S. Anne went?",
+    seconds: 3,
   },
   {
     id: "alola",
-    narration: "Alola. | And this time, you don't have to watch her go.",
-    seconds: 6.5,
+    narration: "Alola. This time, you came along.",
+    seconds: 3.5,
   },
   {
     id: "wait",
-    narration: "Course, she sails when she sails. | Blink, and you're watching her go again.",
-    seconds: 6,
+    narration: "She sails when she sails. | Blink, and she's gone.",
+    seconds: 3.5,
   },
   {
     id: "lands",
-    narration: "No matter. Kanto was never the whole world. | Seven of 'em, all told.",
-    seconds: 8,
+    narration: "Kanto was never the whole world. | Six of them, all told.",
+    seconds: 6,
   },
   {
     id: "galar",
-    narration: "Folk on the Sevii Islands swear they're Galar now. | Ask the Wooloo.",
-    seconds: 7,
+    narration: "The Sevii Islands swear they're Galar now. | Ask the Wooloo.",
+    seconds: 5.5,
   },
   {
     id: "kalos",
-    narration: "Never been to Kalos myself. Too far. | But now? Kalos came to the Safari Zone.",
+    narration: "Never been to Kalos. Too far. | But now? Kalos came to the Safari Zone.",
     seconds: 6,
   },
   {
     id: "surf",
     narration:
-      "Still on that beach? | Nobody's handing out Surf anymore.\nI bet something down there already knows it.",
-    seconds: 12,
+      "Still on that beach? | Nobody hands out Surf anymore.\nI bet something down there knows it.",
+    seconds: 10.5,
   },
   {
     id: "leaders",
     narration:
-      "Gym Leaders? | Hardly ever at the Gym these days.\nBrock's helping out at the Day-Care in Johto. | Always up for a trade, that one.",
-    seconds: 13.5,
+      "Gym Leaders? | Hardly ever at the Gym.\nBrock's helping at the Day-Care. | Always up for a trade.",
+    seconds: 11,
   },
   {
     id: "surge",
-    narration: "Lt. Surge? | Oh... | Game Corner. | Again.",
-    seconds: 3.5,
+    // Surge and Wallace are quick looks: Brock had the scene, these say he's not the only one.
+    narration: "Lt. Surge? Game Corner.",
+    seconds: 1.8,
+    tail: 0.4,
   },
   {
     id: "wallace",
-    narration: "Wallace, still fishing Route 119.\n| Has been for days.",
-    seconds: 5,
-  },
-  {
-    id: "night",
-    narration: "Stray off the road after dark?\n| Pack more Potions than you think.",
-    seconds: 5,
-  },
-  {
-    id: "don",
-    narration: "That Bug Catcher you beat on Route 30...",
-    seconds: 3.5,
-  },
-  {
-    id: "donagain",
-    narration: "He's moved on.\n| He hasn't forgotten you.",
-    seconds: 5,
-  },
-  {
-    id: "clair",
-    narration: "Twenty-four Gyms. Want to challenge Clair first?\nGo on. | It'll be a fair fight.",
-    seconds: 7,
+    narration: "Wallace? Still fishing.",
+    seconds: 1.8,
+    tail: 0.5,
   },
   {
     id: "fame",
     narration:
-      "Word gets around. | And soon, the folks you looked up to will know your name.\n| Who's that? | Oh... it's the League calling.",
-    seconds: 8,
+      "Word gets around. | Soon your heroes know your name.\n| Who's that? | Oh, it's the League.",
+    seconds: 7,
   },
   {
     id: "golem",
     narration:
       "And who's in the Elite Four this year? | Brock. With a Golem.\n| Wonder where he got that.",
-    seconds: 8,
+    seconds: 7,
   },
   {
     id: "open",
     narration: "Good to have you back, wayfarer. | See you out there.",
-    seconds: 9,
-    boxed: false,
+    seconds: 7,
   },
 ]

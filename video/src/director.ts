@@ -456,6 +456,10 @@ export const directionFor = (slot: Slot): Direction<number> => {
     },
     flashes: flashes?.map(at),
     shots: shots.map((shot) => ({ ...shot, at: at(shot.at) })),
+    clock:
+      "keys" in direction.clock
+        ? { keys: direction.clock.keys.map(([moment, minute]) => [at(moment), minute]) }
+        : direction.clock,
     wild:
       typeof wild === "object"
         ? { from: at(wild.from), wave: wild.wave && { ...wild.wave, at: at(wild.wave.at) } }

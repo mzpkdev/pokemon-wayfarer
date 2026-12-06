@@ -2,8 +2,11 @@
 
 The launch video, made from the website's world map: the camera flies over
 the same map the landing page draws, with its ships, Gym Leaders, weather and
-time of day, while a traveler tells of it and the game's text box prints
-their words, page by page.
+time of day, while the game's text box tells of it, page by page.
+
+The film has no voiceover: `audio/vo/` holds no takes, so every scene is paced
+by its own words (`src/words.ts`, a brisk reading pace) and the music plays
+under it undipped. The voice tools below still work, should a narrator come back.
 
 Everything the map needs is the website's own code and data: `~/world-map`
 resolves to `../website/src/world-map`, and `/world-map` and `/game` are served

@@ -7,7 +7,7 @@ import { SCENES, type Scene } from "./script"
 import { paced, type Words, wordsOf } from "./words"
 
 /** Seconds of picture before the voice starts in a scene, and after it ends, unless the scene sets its own. */
-export const LEAD_SECONDS = 0.6
+export const LEAD_SECONDS = 0.3
 export const TAIL_SECONDS = 0.8
 
 /**
