@@ -18,8 +18,11 @@ cap and what it governs.
 TR is a persistent progression value that never decreases: the game never
 lowers a saved TR. A new Wayfarer game starts at 0.
 
-TR maps to a level cap. The cap is soft: a Pokémon at or above it receives
-half the numerical experience it would otherwise earn. The cap also controls
+TR maps to a level cap. The cap is soft, and always will be: a Pokémon at or
+above it receives half the numerical experience it would otherwise earn, so
+training past the cap is slower but never blocked. Wayfarer's own rules never
+add a hard cap; a hard limit exists only as the opt-in Level Cap challenge
+option the player chooses. The cap also controls
 whether a high-level Pokémon obeys its Trainer. Raising TR raises the cap, so a
 Pokémon that disobeyed can become obedient.
 

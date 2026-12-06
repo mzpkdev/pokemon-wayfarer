@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <b>An open-world Pokémon adventure for the GBA.</b><br>
-  Kanto, Johto, Hoenn and more on one save, in any order you like.
+  <b>An open-world, sandbox Pokémon adventure for the GBA.</b><br>
+  Kanto, Johto, Hoenn and more on one forever save, in any order you like.
 </p>
 
 <p align="center">
@@ -14,6 +14,8 @@
 <p align="center"><img src=".github/assets/readme/stat-pokemon.png" width="20%" alt="794+ Pokémon, Gens I–VIII"><img src=".github/assets/readme/stat-towns.png" width="20%" alt="45 Towns & Cities"><img src=".github/assets/readme/stat-routes.png" width="20%" alt="156 Routes & Dungeons"><img src=".github/assets/readme/stat-gyms.png" width="20%" alt="24 Gyms"><img src=".github/assets/readme/stat-ports.png" width="20%" alt="7 Ports"></p>
 
 Pick a hometown: Pallet, New Bark or Littleroot. From there, every road is open. Catch a Pokémon that knows Surf and the sea opens too. Ride a ferry to a region you haven't seen, cross paths with a Gym Leader far from home, and find the stories you remember waiting wherever you land.
+
+There's no ending. Trainers and items change from day to day, the leagues keep calling every season, and beaten trainers ring for rematches, so one save can last as long as you like.
 
 ## What's inside
 
