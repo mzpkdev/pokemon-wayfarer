@@ -16,6 +16,11 @@ export const gbaPx = (width: number) => Math.max(1, Math.round(width / GBA_COLUM
 /** How much of a frame `width` across the text box hides at its foot, in CSS pixels. */
 export const boxCover = (width: number) => (BOX_BOTTOM + BOX_HEIGHT) * gbaPx(width)
 
+/**
+ * The width the words are wrapped to: the box's, less a little, as the page draws its text
+ * a hair wider than the measure has it, and a line wrapped right to the edge breaks again.
+ */
+const WRAP_WIDTH = BOX_TEXT_WIDTH - 4
 /** Lines a page holds, as in the game's own text box. */
 const LINES_PER_PAGE = 2
 
@@ -61,25 +66,28 @@ export const paginate = (text: string, measure: (line: string) => number): strin
   // A line break in the script always turns the page.
   const paragraphs = text.split(/\s*\n\s*/)
   if (paragraphs.length > 1) return paragraphs.flatMap((paragraph) => paginate(paragraph, measure))
-  // A sentence ends at . ? or ! before a space, but not after a lone capital, as in S.S.
-  const sentences = text.split(/(?<=(?<!\b[A-Z])[.?!]+)\s+/)
+  // A sentence ends at . ? or ! before a space, but not after a lone capital, as in S.S.,
+  // nor after a title, as in Lt. Surge (in capitals too, once the box has printed them so).
+  const sentences = text.split(
+    /(?<=(?<!\b(?:[A-Z]|LT|Lt|MRS|Mrs|MR|Mr|MS|Ms|DR|Dr|PROF|Prof))[.?!]+)\s+/,
+  )
   const pages: string[][] = []
   let open = ""
   for (const sentence of sentences.filter(Boolean)) {
     const joined = open ? `${open} ${sentence}` : sentence
-    if (open && wrap(joined, BOX_TEXT_WIDTH, measure).length > LINES_PER_PAGE) {
-      pages.push(wrap(open, BOX_TEXT_WIDTH, measure))
+    if (open && wrap(joined, WRAP_WIDTH, measure).length > LINES_PER_PAGE) {
+      pages.push(wrap(open, WRAP_WIDTH, measure))
       open = sentence
     } else open = joined
     // Full pages of a long sentence go out now; what is left stays open for the next.
-    let lines = wrap(open, BOX_TEXT_WIDTH, measure)
+    let lines = wrap(open, WRAP_WIDTH, measure)
     while (lines.length > LINES_PER_PAGE) {
       pages.push(lines.slice(0, LINES_PER_PAGE))
       lines = lines.slice(LINES_PER_PAGE)
     }
     open = lines.join(" ")
   }
-  if (open) pages.push(wrap(open, BOX_TEXT_WIDTH, measure))
+  if (open) pages.push(wrap(open, WRAP_WIDTH, measure))
   return pages
 }
 

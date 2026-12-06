@@ -294,7 +294,7 @@ export const resolve = (
         warn(`No ship named ${target.id}; the camera shows the world instead.`)
         return fit(whole)
       }
-      return { x: ship.x, y: ship.y, zoom: target.zoom }
+      return { x: ship.x + (target.dx ?? 0), y: ship.y + (target.dy ?? 0), zoom: target.zoom }
     }
     case "notable": {
       const who = notableAt(stage.notables, target.slug, minute)
@@ -456,6 +456,10 @@ export const directionFor = (slot: Slot): Direction<number> => {
     },
     flashes: flashes?.map(at),
     shots: shots.map((shot) => ({ ...shot, at: at(shot.at) })),
+    clock:
+      "keys" in direction.clock
+        ? { keys: direction.clock.keys.map(([moment, minute]) => [at(moment), minute]) }
+        : direction.clock,
     wild:
       typeof wild === "object"
         ? { from: at(wild.from), wave: wild.wave && { ...wild.wave, at: at(wild.wave.at) } }

@@ -337,17 +337,16 @@ export const shipsAt = (living: LivingWorld, minutes: number): Ship[] => {
     const next = ship.ports[(stop + 1) % ship.ports.length]!
     const portName = (id: string) => living.ports[id]!.name
     if (within < portMinutes) {
-      const arrived = living.shapes.get(
-        ship.lanes[(stop + ship.ports.length - 1) % ship.ports.length]!,
-      )!
-      const end = pointAlong(arrived, arrived.length)
+      // She turns as she berths and lies bow out, the way she'll leave, all her stay:
+      // she casts off without a turn.
+      const heading = pointAlong(living.shapes.get(ship.lanes[stop]!)!, 0)
       const dock = living.ports[here]!
       return {
         id: ship.id,
         name: ship.name,
         x: dock.x,
         y: dock.y,
-        flip: end.dx > 0,
+        flip: heading.dx > 0,
         at: "port",
         from: here,
         to: here,

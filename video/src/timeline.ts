@@ -23,7 +23,8 @@ export type Target =
   /** `dx` and `dy` move the camera off them, in tiles, to keep a seam of the map out of the frame. */
   | { kind: "notable"; slug: string; zoom: number; dx?: number; dy?: number }
   /** A ship (`aqua`, `anne` or `tidal`), wherever the scene's clock has her: at her pier or out on her lane. */
-  | { kind: "ship"; id: string; zoom: number }
+  /** `dx` and `dy` move the camera off her, in tiles, to keep her pier in the frame. */
+  | { kind: "ship"; id: string; zoom: number; dx?: number; dy?: number }
 
 /**
  * A moment of a scene: a fraction of the way through it (0 to 1), or a phrase
@@ -52,10 +53,10 @@ export type Direction<M = Moment> = {
   fade?: { in?: number; out?: number }
   /**
    * The game clock, in game minutes: held, run from one time to another across
-   * the scene, or through `keys` of [fraction of the scene, minute], running
-   * straight from each to the next and held before the first and after the last.
+   * the scene, or through `keys` of [moment, minute], running straight from each
+   * to the next and held before the first and after the last.
    */
-  clock: { at: number } | { from: number; to: number } | { keys: [number, number][] }
+  clock: { at: number } | { from: number; to: number } | { keys: [M, number][] }
   /**
    * The ships and the train held at this game minute while the clock is elsewhere:
    * a scene that jumps in time at its cut keeps them where the last scene left them.
@@ -132,10 +133,13 @@ const h = (hours: number, minutes = 0) => hours * 60 + minutes
 
 /** Half a warp between rides, and the fade a scene cuts with, in seconds. */
 const CUT = 0.35
-/** Every land, fitted, which fills the frame better than the whole grid and its sea. */
+/**
+ * Every land you can walk, fitted, which fills the frame better than the whole grid and its sea.
+ * Sinnoh's maps are on the grid but nobody can get there yet, so it isn't counted.
+ */
 const LANDS: Target = {
   kind: "regions",
-  names: ["JOHTO", "KANTO", "HOENN", "SINJOH", "SINNOH", "SEVII ISLANDS", "ALOLA"],
+  names: ["JOHTO", "KANTO", "HOENN", "SINJOH", "SEVII ISLANDS", "ALOLA"],
   room: 0.95,
 }
 
@@ -145,9 +149,27 @@ const BROCK: Target = { kind: "notable", slug: "brock", zoom: 64 }
 /** The Sevii Islands, Galar's land, all of the chain in view. */
 const SEVII: Target = { kind: "regions", names: ["SEVII ISLANDS"], room: 0.9 }
 
-/** Melemele's beach, where the Anne lands in Alola: the sand, its palms and the water she comes in by. */
+/**
+ * Melemele's south beach, where the Anne lands in Alola as the game's ferry does: the sand,
+ * its palm, and the water below it she comes in by and lies in (her berth is 26,35.5).
+ */
 const MELEMELE = "MelemeleIsle_hns"
-const MELEMELE_BEACH: Target = { kind: "map", name: MELEMELE, x: 37.5, y: 9.5, zoom: 64 }
+const MELEMELE_BEACH: Target = { kind: "map", name: MELEMELE, x: 25, y: 35, zoom: 64 }
+/** Where you stand on the beach once she has gone, over where she lay. */
+const SHORE = { x: 26, y: 33 }
+/** The palm that turns to look at you, at the beach's west end. */
+const PALM = { x: 22, y: 32 }
+
+/**
+ * Where the wait scene leaves the clock, and the lands scene picks it up: the lifting shot is
+ * one with the wait, so the Anne, standing off west, keeps on at the same slow pace.
+ */
+const ANNE_GONE = h(33, 35)
+/** Where the lands scene leaves the clock, its 5.4 s at the wait's pace; the scenes after hold the ships there. */
+const SHIPS_HELD = h(33, 41)
+
+/** When the Anne casts off from Vermilion: a second before the cut. */
+const ANNE_SAILS: Moment = { on: 1, plus: -1 }
 
 /** Kanto's Safari Zone, the beach side: the gate's path, and the tall grass east of it. */
 const SAFARI_BEACH = "FuchsiaCity_SafariZoneBeach_hns"
@@ -157,61 +179,38 @@ const SAFARI: Target = { kind: "map", name: SAFARI_BEACH, x: 27.5, y: 32, zoom: 
 const FISH: Moment = { on: "I bet", plus: -0.6 }
 const BITE: Moment = { on: "something", plus: 0.2 }
 const RIDE: Moment = { on: BITE, plus: 2.1 }
-/** Off the beach and away east, clear of the palm on the next islet, stopping short of the reef's rocks. */
+/** Off the beach into the water, then away east under the cliffs, stopping short of the rock off their end. */
+// Straight lines, as the game moves you a tile at a time: south off the beach, then a turn
+// east, at one pace all the way (about a tile in 0.17 s).
+const TURN: Moment = { on: RIDE, plus: 1.05 }
 const RIDE_MARKS = [
-  { at: RIDE, x: 40, y: 10 },
-  { at: { on: RIDE, plus: 0.5 }, x: 40, y: 10 },
-  { at: { on: RIDE, plus: 1 }, x: 42, y: 9 },
-  { at: 1, x: 51, y: 9 },
+  { at: RIDE, x: 26, y: 34 },
+  { at: { on: RIDE, plus: 0.5 }, x: 26, y: 34 },
+  { at: TURN, x: 26, y: 37 },
+  { at: 1, x: 33, y: 37 },
 ]
-
-/** The League rings half a second before the box asks who it is, so he answers what you see. */
-const RINGS = { on: "Who's that", plus: -0.5 }
+const RIDE_FACE = [
+  { at: RIDE, to: "south" as const },
+  { at: TURN, to: "east" as const },
+]
 
 /** When you notice the Anne leaving without you: as the box says she sails when she sails. */
 const NOTICED = { on: "when she sails", plus: 0.2 }
 
 /** Five Isle Meadow, close, where the Wooloo graze. */
 const MEADOW: Target = { kind: "map", name: "FiveIsland_Meadow_Frlg", x: 12.5, y: 27, zoom: 64 }
-/** The flock: where each stands, the step it takes, and the way it faces first. */
+/** The flock, a few of them: where each stands, the step it takes, and the way it faces first. */
 const WOOLOO: [number, number, number, number, "south" | "west" | "east" | "north"][] = [
-  [11, 23, 1, 0, "east"],
   [14, 22, -1, 0, "west"],
   [12, 26, 0, 0, "south"],
-  [14, 26, -1, 0, "west"],
-  [11, 28, 1, 0, "east"],
-  [13, 29, 0, -1, "north"],
+  [12, 28, -1, 0, "west"],
 ]
-
-/** You, walking up to Clair across the grass by the Dragon's Den. */
-const CLAIR_CAST: Direction["cast"] = [
-  {
-    sprite: "kris",
-    map: "BlackthornCity_hns",
-    marks: [
-      { at: 0, x: 23, y: 16 },
-      { at: "Want to", x: 23, y: 16 },
-      { at: "Go on", x: 29, y: 16 },
-    ],
-  },
-  // Clair, standing by the water until you reach her; then she turns to you.
-  {
-    sprite: "clair",
-    map: "BlackthornCity_hns",
-    marks: [{ at: 0, x: 30, y: 16 }],
-    face: [
-      { at: 0, to: "south" },
-      { at: { on: "Go on", plus: 0.15 }, to: "west" },
-    ],
-    emotes: [{ at: { on: "Go on", plus: 0.15 }, kind: "exclamation", seconds: 1.2 }],
-  },
-]
+/** The one in the middle, which hops as the box names them. */
+const WOOLOO_HOPS = 1
 
 // Who "you" are changes with where the scene is, so nobody is in two lands at once: RED,
 // who sailed from Vermilion, is the one left on the beach in Alola (and still there to
-// fish his way off it); LEAF walks Kanto's Safari Zone; KRIS trades with Brock and walks
-// up to Clair in Johto; and GOLD, whom the film saw ride home to New Bark Town, is out on
-// Route 29 that night, on Route 30 the next morning, and in Ilex Forest two days on.
+// fish his way off it); LEAF walks Kanto's Safari Zone; and KRIS trades with Brock in Johto.
 export const DIRECTIONS: Record<string, Direction> = {
   // Cold open: RED rides in to his front door, the camera coming in with him.
   pallet: {
@@ -224,7 +223,9 @@ export const DIRECTIONS: Record<string, Direction> = {
       {
         start: "kanto",
         from: 0,
-        to: 0.55,
+        to: 0.75,
+        // Six of its fourteen tiles already ridden, so the short scene doesn't rush the rest.
+        skip: 6,
         track: { zoom: 64, within: { left: -9, top: 0.5, right: 23, bottom: 19.5 } },
       },
     ],
@@ -238,7 +239,7 @@ export const DIRECTIONS: Record<string, Direction> = {
         marks: [{ at: 0, x: 16, y: 14 }],
         face: [
           { at: 0, to: "south" },
-          { at: 0.57, to: "west" },
+          { at: 0.77, to: "west" },
         ],
       },
     ],
@@ -255,6 +256,8 @@ export const DIRECTIONS: Record<string, Direction> = {
         start: "johto",
         from: 0,
         to: 0.8,
+        // Over half its 32 tiles already ridden, so the short scene doesn't rush the rest.
+        skip: 17,
         track: { zoom: 64, within: { left: -40, top: 1, right: 33.5, bottom: 38 } },
       },
     ],
@@ -271,60 +274,68 @@ export const DIRECTIONS: Record<string, Direction> = {
         start: "hoenn",
         from: 0,
         to: 0.8,
-        skip: 18,
+        skip: 22,
         track: { zoom: 64, within: { left: -14, top: -5.9, right: 34, bottom: 20 } },
       },
     ],
     fade: { in: CUT, out: CUT },
   },
   // The Anne at Vermilion's pier in the evening; she casts off at half past eight and
-  // the camera rides out of the bay with her, drawing back only a little.
+  // the camera rides out of the bay with her, close in as the game's own camera is.
   anne: {
+    // She lies under the pier's shed through the words, the camera keeping the shed in the
+    // frame above her, and casts off a second before the cut; the camera settles onto her
+    // as she gets under way.
     shots: [
-      { at: 0, to: { kind: "ship", id: "anne", zoom: 24 } },
-      { at: 0.3, to: { kind: "ship", id: "anne", zoom: 24 } },
-      { at: 1, to: { kind: "ship", id: "anne", zoom: 16 }, ease: "in" },
+      { at: 0, to: { kind: "ship", id: "anne", zoom: 60, dy: -1.5 } },
+      { at: ANNE_SAILS, to: { kind: "ship", id: "anne", zoom: 62, dy: -1.5 } },
+      { at: 1, to: { kind: "ship", id: "anne", zoom: 63, dy: -0.5 } },
     ],
-    clock: { from: h(20, 18), to: h(21, 5) },
+    // She casts off at half past eight: the clock runs about two and a half game minutes a
+    // second up to then and four after, so she gets under way as slowly as she should.
+    clock: {
+      keys: [
+        [0, h(20, 24)],
+        [ANNE_SAILS, h(20, 30)],
+        [1, h(20, 34)],
+      ],
+    },
     fade: { in: CUT, out: CUT },
   },
-  // The answer, shown: morning at Melemele, and the Anne steams in to the beach she lands at.
+  // The answer, shown: morning at Melemele, and the Anne in at the beach she lands at.
   // You step off onto the sand, and the palm you walk past turns to look at you.
   alola: {
     shots: [
       { at: 0, to: MELEMELE_BEACH },
       { at: 1, to: MELEMELE_BEACH },
     ],
-    // She is due at nine the morning after she left Vermilion, and is in as the box goes on.
-    clock: {
-      keys: [
-        [0, h(32, 51)],
-        [0.36, h(33)],
-        [1, h(33, 6)],
-      ],
-    },
+    // She came in at nine the morning after she left Vermilion, and lies at her berth bow
+    // out, the way she'll leave.
+    clock: { from: h(33, 1), to: h(33, 7) },
     cast: [
       {
         sprite: "exeggutor-alola",
         map: MELEMELE,
-        marks: [{ at: 0, x: 34, y: 10 }],
+        marks: [{ at: 0, ...PALM }],
         face: [
           { at: 0, to: "south" },
-          { at: { on: "watch her go", plus: 0.5 }, to: "east" },
+          { at: { on: "came along", plus: 0.2 }, to: "east" },
         ],
       },
       {
         sprite: "red",
         map: MELEMELE,
-        from: "And this time",
+        from: "This time",
+        // Off her deck and up onto the sand, then west along the water's edge, at the game's
+        // own walking pace (a tile in about a quarter of a second).
         marks: [
-          { at: "And this time", x: 39, y: 10 },
-          { at: { on: "And this time", plus: 0.3 }, x: 39, y: 11 },
-          { at: { on: "watch her go", plus: 0.4 }, x: 36, y: 11 },
+          { at: "This time", x: SHORE.x, y: SHORE.y + 1 },
+          { at: { on: "This time", plus: 0.27 }, ...SHORE },
+          { at: { on: "This time", plus: 0.8 }, x: PALM.x + 2, y: SHORE.y },
         ],
-        face: [{ at: { on: "watch her go", plus: 0.4 }, to: "west" }],
-        hops: [{ on: "watch her go", plus: 0.7 }],
-        emotes: [{ at: { on: "watch her go", plus: 0.7 }, kind: "exclamation", seconds: 1.2 }],
+        face: [{ at: { on: "This time", plus: 0.8 }, to: "west" }],
+        hops: [{ on: "came along", plus: 0.45 }],
+        emotes: [{ at: { on: "came along", plus: 0.45 }, kind: "exclamation", seconds: 0.9 }],
       },
     ],
     fade: { in: CUT },
@@ -336,18 +347,19 @@ export const DIRECTIONS: Record<string, Direction> = {
       { at: 0, to: MELEMELE_BEACH },
       { at: 1, to: MELEMELE_BEACH },
     ],
-    // She casts off at half past nine, a second into the scene, and is out of sight in three.
-    clock: { from: h(33, 28), to: h(33, 39) },
+    // She casts off at half past nine, just into the scene, and stands off west along the
+    // beach.
+    clock: { from: h(33, 29), to: ANNE_GONE },
     cast: [
-      { sprite: "exeggutor-alola", map: MELEMELE, marks: [{ at: 0, x: 34, y: 10 }], face: "east" },
+      { sprite: "exeggutor-alola", map: MELEMELE, marks: [{ at: 0, ...PALM }], face: "east" },
       {
         sprite: "red",
         map: MELEMELE,
         to: { on: NOTICED, plus: 0.4 },
-        marks: [{ at: 0, x: 36, y: 11 }],
+        marks: [{ at: 0, x: PALM.x + 2, y: SHORE.y }],
         face: [
           { at: 0, to: "west" },
-          { at: NOTICED, to: "east" },
+          { at: NOTICED, to: "south" },
         ],
         emotes: [{ at: NOTICED, kind: "exclamation", seconds: 0.4 }],
       },
@@ -356,11 +368,10 @@ export const DIRECTIONS: Record<string, Direction> = {
         map: MELEMELE,
         from: { on: NOTICED, plus: 0.4 },
         marks: [
-          { at: { on: NOTICED, plus: 0.4 }, x: 36, y: 11 },
-          { at: { on: NOTICED, plus: 0.8 }, x: 39, y: 11 },
-          { at: { on: NOTICED, plus: 0.95 }, x: 39, y: 10 },
+          { at: { on: NOTICED, plus: 0.4 }, x: PALM.x + 2, y: SHORE.y },
+          { at: { on: NOTICED, plus: 0.8 }, ...SHORE },
         ],
-        face: [{ at: { on: NOTICED, plus: 0.95 }, to: "north" }],
+        face: [{ at: { on: NOTICED, plus: 0.9 }, to: "south" }],
       },
     ],
   },
@@ -370,13 +381,13 @@ export const DIRECTIONS: Record<string, Direction> = {
     shots: [
       { at: 0, to: MELEMELE_BEACH },
       { at: 0.04, to: MELEMELE_BEACH },
-      { at: "Seven of", to: LANDS, ease: "both" },
+      { at: "Six of", to: LANDS, ease: "both" },
       { at: 1, to: LANDS },
     ],
-    clock: { from: h(33, 39), to: h(34, 30) },
+    clock: { from: ANNE_GONE, to: SHIPS_HELD },
     cast: [
-      { sprite: "exeggutor-alola", map: MELEMELE, marks: [{ at: 0, x: 34, y: 10 }], face: "east" },
-      { sprite: "red", map: MELEMELE, marks: [{ at: 0, x: 39, y: 10 }], face: "north" },
+      { sprite: "exeggutor-alola", map: MELEMELE, marks: [{ at: 0, ...PALM }], face: "east" },
+      { sprite: "red", map: MELEMELE, marks: [{ at: 0, ...SHORE }], face: "south" },
     ],
     wild: { from: "the whole world" },
   },
@@ -390,7 +401,7 @@ export const DIRECTIONS: Record<string, Direction> = {
       { at: "Ask the", to: MEADOW, ease: "in" },
       { at: 1, to: MEADOW },
     ],
-    clock: { at: h(34, 30) },
+    clock: { at: SHIPS_HELD },
     wild: { from: 0, wave: { home: "sevii", at: "they're Galar" } },
     cast: WOOLOO.map(([x, y, dx, dy, face], i) => ({
       sprite: "wooloo" as const,
@@ -406,7 +417,7 @@ export const DIRECTIONS: Record<string, Direction> = {
         { at: 0, to: face },
         { at: { on: "Wooloo", plus: 0.5 }, to: "south" as const },
       ],
-      hops: i === 2 ? [{ on: "Wooloo", plus: 0.6 }] : undefined,
+      hops: i === WOOLOO_HOPS ? [{ on: "Wooloo", plus: 0.6 }] : undefined,
     })),
     fade: { out: CUT },
   },
@@ -417,10 +428,10 @@ export const DIRECTIONS: Record<string, Direction> = {
     shots: [
       { at: 0, to: LANDS },
       { at: "Too far", to: LANDS },
-      { at: "But now", to: SAFARI, ease: "in" },
+      { at: "Now?", to: SAFARI, ease: "in" },
       { at: 1, to: SAFARI },
     ],
-    clock: { at: h(34, 30) },
+    clock: { at: SHIPS_HELD },
     cast: [
       { sprite: "gogoat", map: SAFARI_BEACH, marks: [{ at: 0, x: 32, y: 34 }], face: "west" },
       { sprite: "pyroar", map: SAFARI_BEACH, marks: [{ at: 0, x: 36, y: 31 }], face: "south" },
@@ -429,8 +440,8 @@ export const DIRECTIONS: Record<string, Direction> = {
         map: SAFARI_BEACH,
         marks: [
           { at: 0, x: 33, y: 31 },
-          { at: "came to", x: 33, y: 31 },
-          { at: { on: "came to", plus: 1 }, x: 31, y: 31 },
+          { at: "It's in", x: 33, y: 31 },
+          { at: { on: "It's in", plus: 1 }, x: 31, y: 31 },
         ],
         face: "west",
       },
@@ -440,7 +451,7 @@ export const DIRECTIONS: Record<string, Direction> = {
         marks: [
           // Fluttering by the path's bend, clear of where you stop.
           { at: 0, x: 27, y: 25 },
-          { at: "But now", x: 27, y: 25 },
+          { at: "Now?", x: 27, y: 25 },
           { at: 1, x: 26, y: 27 },
         ],
       },
@@ -448,10 +459,11 @@ export const DIRECTIONS: Record<string, Direction> = {
         sprite: "leaf",
         map: SAFARI_BEACH,
         marks: [
-          // Already a little way up the path, so the rest is a walk, not a run.
-          { at: 0, x: 20, y: 33 },
-          { at: "But now", x: 20, y: 33 },
-          { at: { on: "Safari Zone", plus: -1.1 }, x: 20, y: 28 },
+          // Already a little way up the path, then a walk at the game's pace (a tile in
+          // about 0.27 s): north to the bend, and east to where Kalos stands.
+          { at: 0, x: 20, y: 31 },
+          { at: { on: "Safari Zone", plus: -1.9 }, x: 20, y: 31 },
+          { at: { on: "Safari Zone", plus: -1.08 }, x: 20, y: 28 },
           { at: "Safari Zone", x: 24, y: 28 },
         ],
         face: [{ at: "Safari Zone", to: "east" }],
@@ -462,22 +474,22 @@ export const DIRECTIONS: Record<string, Direction> = {
     fade: { in: CUT, out: CUT },
   },
   // Back on Melemele's beach, where the Anne left you: you have been standing there all this
-  // while. You turn to the water, cast, and what bites carries you off east, the palm tree
-  // seeing you go. It is a Luvdisc: of what a rod brings up off Melemele by day, the one
+  // while. You turn to the water, cast, and what bites carries you off east under the cliffs,
+  // the palm tree seeing you go. It is a Luvdisc: of what a rod brings up off Melemele by day, the one
   // that knows Surf the day it's caught and that the game draws you riding (it has surfing
   // sprites for some Pokémon, and a plain blob for the rest).
   surf: {
     shots: [
       { at: 0, to: MELEMELE_BEACH },
       { at: RIDE, to: MELEMELE_BEACH },
-      { at: 1, to: { kind: "map", name: MELEMELE, x: 43, y: 9.5, zoom: 64 } },
+      { at: 1, to: { kind: "map", name: MELEMELE, x: 31, y: 35, zoom: 64 } },
     ],
     clock: { at: h(36) },
     cast: [
       {
         sprite: "exeggutor-alola",
         map: MELEMELE,
-        marks: [{ at: 0, x: 34, y: 10 }],
+        marks: [{ at: 0, ...PALM }],
         face: "east",
         hops: [{ on: RIDE, plus: 1 }],
       },
@@ -485,11 +497,11 @@ export const DIRECTIONS: Record<string, Direction> = {
         sprite: "red",
         map: MELEMELE,
         to: FISH,
-        marks: [{ at: 0, x: 39, y: 10 }],
+        marks: [{ at: 0, ...SHORE }],
         face: [
-          { at: 0, to: "north" },
-          { at: { on: "Still", plus: 0.7 }, to: "south" },
-          { at: "Nobody", to: "east" },
+          { at: 0, to: "south" },
+          { at: { on: "Still", plus: 0.7 }, to: "north" },
+          { at: "Nobody", to: "south" },
         ],
         emotes: [{ at: { on: "Nobody", plus: 0.2 }, kind: "question", seconds: 1.4 }],
       },
@@ -499,20 +511,21 @@ export const DIRECTIONS: Record<string, Direction> = {
         map: MELEMELE,
         from: FISH,
         to: RIDE,
-        marks: [{ at: 0, x: 39, y: 10 }],
-        face: "east",
+        marks: [{ at: 0, ...SHORE }],
+        // Out over the sea to the south: the sheet's front-facing frames, 8 to 11.
+        face: "south",
         poses: [
-          { at: FISH, frame: 0 },
-          { at: { on: FISH, plus: 0.12 }, frame: 1 },
-          { at: { on: FISH, plus: 0.24 }, frame: 2 },
-          { at: { on: FISH, plus: 0.36 }, frame: 3 },
-          { at: BITE, frame: 2 },
-          { at: { on: BITE, plus: 0.12 }, frame: 3 },
-          { at: { on: BITE, plus: 0.24 }, frame: 2 },
-          { at: { on: BITE, plus: 0.36 }, frame: 3 },
-          { at: { on: BITE, plus: 0.6 }, frame: 2 },
-          { at: { on: BITE, plus: 0.72 }, frame: 1 },
-          { at: { on: BITE, plus: 0.84 }, frame: 0 },
+          { at: FISH, frame: 8 },
+          { at: { on: FISH, plus: 0.12 }, frame: 9 },
+          { at: { on: FISH, plus: 0.24 }, frame: 10 },
+          { at: { on: FISH, plus: 0.36 }, frame: 11 },
+          { at: BITE, frame: 10 },
+          { at: { on: BITE, plus: 0.12 }, frame: 11 },
+          { at: { on: BITE, plus: 0.24 }, frame: 10 },
+          { at: { on: BITE, plus: 0.36 }, frame: 11 },
+          { at: { on: BITE, plus: 0.6 }, frame: 10 },
+          { at: { on: BITE, plus: 0.72 }, frame: 9 },
+          { at: { on: BITE, plus: 0.84 }, frame: 8 },
         ],
         emotes: [{ at: BITE, kind: "exclamation", seconds: 0.6 }],
       },
@@ -521,17 +534,17 @@ export const DIRECTIONS: Record<string, Direction> = {
         map: MELEMELE,
         from: { on: BITE, plus: 0.7 },
         to: { on: BITE, plus: 1.75 },
-        marks: [{ at: 0, x: 41, y: 10 }],
-        face: "west",
+        marks: [{ at: 0, x: SHORE.x, y: SHORE.y + 2 }],
+        face: "north",
         hops: [{ on: BITE, plus: 0.7 }],
       },
-      { sprite: "luvdisc-surf", map: MELEMELE, from: RIDE, marks: RIDE_MARKS, face: "east" },
+      { sprite: "luvdisc-surf", map: MELEMELE, from: RIDE, marks: RIDE_MARKS, face: RIDE_FACE },
       {
         sprite: "red-surfing",
         map: MELEMELE,
         from: RIDE,
         marks: RIDE_MARKS,
-        face: "east",
+        face: RIDE_FACE,
         lift: 0.35,
       },
     ],
@@ -539,8 +552,8 @@ export const DIRECTIONS: Record<string, Direction> = {
       {
         sprite: "ball",
         map: MELEMELE,
-        from: { x: 39, y: 10 },
-        to: { x: 41, y: 10 },
+        from: SHORE,
+        to: { x: SHORE.x, y: SHORE.y + 2 },
         span: { from: { on: BITE, plus: 1.25 }, to: { on: BITE, plus: 1.75 } },
         height: 1,
       },
@@ -562,7 +575,7 @@ export const DIRECTIONS: Record<string, Direction> = {
     // Two days on from the Anne, cut on as the markers light up, so nobody races to get there;
     // the ships stay where the last scene left them.
     clock: { from: h(82), to: h(82, 15) },
-    shipsAt: h(34, 30),
+    shipsAt: SHIPS_HELD,
     // Brock is one of the cast here, so he can turn to you: the map's own Brock stays out.
     notables: { marker: true, minHeight: 64, except: ["brock"] },
     // You come down the road with a Graveler at your heels; he turns, the Graveler goes
@@ -613,8 +626,8 @@ export const DIRECTIONS: Record<string, Direction> = {
     ],
     fade: { in: CUT, out: CUT },
   },
-  // Two more lives, a warp between each. Lt. Surge in Celadon in the afternoon, coming down
-  // the street, through the gap in the fence and in at the Game Corner's door, on "Again."
+  // Two more lives, a quick look each. Lt. Surge in Celadon in the afternoon, coming down
+  // the street, through the gap in the fence and in at the Game Corner's door.
   surge: {
     shots: [
       { at: 0, to: { kind: "point", x: 1281.5, y: 1003.5, zoom: 60 } },
@@ -626,12 +639,14 @@ export const DIRECTIONS: Record<string, Direction> = {
     cast: [
       {
         sprite: "surge",
-        to: { on: "Again", plus: 0.35 },
+        to: { on: "Corner", plus: 0.65 },
+        // At the game's walking pace, a tile in about a quarter of a second: he's well down
+        // the street when the scene cuts in, and in at the door as the box names it.
         marks: [
-          { at: { on: "Again", plus: -5 }, x: 1293, y: 1006 },
-          { at: { on: "Again", plus: -1 }, x: 1281, y: 1006 },
-          { at: "Again", x: 1281, y: 1003 },
-          { at: { on: "Again", plus: 0.35 }, x: 1281, y: 1002 },
+          { at: { on: "Corner", plus: -3.5 }, x: 1293, y: 1006 },
+          { at: { on: "Corner", plus: -0.5 }, x: 1281, y: 1006 },
+          { at: { on: "Corner", plus: 0.3 }, x: 1281, y: 1003 },
+          { at: { on: "Corner", plus: 0.65 }, x: 1281, y: 1002 },
         ],
       },
     ],
@@ -653,145 +668,6 @@ export const DIRECTIONS: Record<string, Direction> = {
       { sprite: "rod", marks: [{ at: 0, x: 377.5, y: 1626 }] },
     ],
     fade: { in: CUT, out: CUT },
-  },
-  // Route 29 off the road, deep into the night, the wild Pokémon of the night popping in the grass.
-  night: {
-    shots: [
-      { at: 0, to: { kind: "map", name: "Route29_hns", x: 39, y: 14.5, zoom: 60 } },
-      { at: 1, to: { kind: "map", name: "Route29_hns", x: 42, y: 14.5, zoom: 64 } },
-    ],
-    // The game's darkest tint runs from 1:00 to 4:00.
-    clock: { from: h(25), to: h(27, 30) },
-    // The one scene about the time of day: the tint and the lights are on.
-    layers: { tint: true, lights: true, sightings: true },
-    // You come out of the gate and down its path, then leave it for the tall grass as the
-    // box asks, along the open row south of the trees; a Noctowl, Route 29's own by night,
-    // drops in front of you, and the screen flashes into the battle.
-    cast: [
-      {
-        sprite: "gold",
-        map: "Route29_hns",
-        marks: [
-          { at: 0, x: 35, y: 11 },
-          { at: 0.16, x: 35, y: 16 },
-          { at: "Pack more", x: 43, y: 16 },
-        ],
-        emotes: [{ at: { on: "Pack more", plus: 0.35 }, kind: "exclamation", seconds: 1.5 }],
-        hops: [{ on: "Pack more", plus: 0.35 }],
-      },
-      {
-        sprite: "noctowl",
-        map: "Route29_hns",
-        from: { on: "Pack more", plus: 0.2 },
-        marks: [{ at: 0, x: 45, y: 16 }],
-        face: "west",
-        hops: [{ on: "Pack more", plus: 0.2 }],
-      },
-    ],
-    flashes: [
-      { on: "you think", plus: 0.9 },
-      { on: "you think", plus: 1.15 },
-    ],
-    fade: { in: CUT, out: CUT },
-  },
-  // Bug Catcher Don, the first trainer most GSC players fought, on Route 30 on day 10 of the
-  // daily draw; two days on he stands in Ilex Forest (the draw puts him there on day 12).
-  don: {
-    shots: [
-      // Close on him, so the forest fill's seams either side of Route 30 stay out of frame.
-      { at: 0, to: { kind: "point", x: 720.5, y: 1102, zoom: 60 } },
-      { at: 1, to: { kind: "point", x: 720.5, y: 1102, zoom: 64 } },
-    ],
-    clock: { at: h(10) },
-    daily: { day: 10 },
-    // You, walking on up the road past him, the way the road lets you: it has a ledge
-    // below this stretch and another above it, which only drop southward, so you start
-    // above the one and step round the other by the grass beside it, up to the stairs.
-    cast: [
-      {
-        sprite: "gold",
-        map: "Route30_hns",
-        marks: [
-          { at: 0, x: 22, y: 10 },
-          { at: 0.39, x: 22, y: 4 },
-          { at: 0.52, x: 24, y: 4 },
-          { at: 0.65, x: 24, y: 2 },
-          { at: 0.72, x: 23, y: 2 },
-          { at: 0.85, x: 23, y: 0 },
-        ],
-      },
-    ],
-    fade: { in: CUT, out: CUT },
-  },
-  donagain: {
-    shots: [
-      // Close on the two of you and a little south, so you stand above the box and the seam
-      // where the fills of two forests meet, north of the clearing, stays out of frame.
-      { at: 0, to: { kind: "point", x: 583.5, y: 1257, zoom: 60 } },
-      { at: 1, to: { kind: "point", x: 583.5, y: 1257, zoom: 64 } },
-    ],
-    clock: { at: h(10) },
-    // Don is one of the cast here (the day's draw has him in Ilex Forest, tucked beside a
-    // tree at the clearing's end): he stands in the open on the row you walk in along, sees
-    // you, and comes over, the way a trainer does.
-    cast: [
-      {
-        sprite: "bug-catcher",
-        map: "IlexForest_hns",
-        marks: [
-          { at: 0, x: 42, y: 8 },
-          { at: { on: "He hasn't", plus: 0.7 }, x: 42, y: 8 },
-          { at: { on: "He hasn't", plus: 1.7 }, x: 46, y: 8 },
-        ],
-        face: [{ at: 0, to: "east" }],
-        emotes: [{ at: "He hasn't", kind: "exclamation", seconds: 0.7 }],
-      },
-      // You come into the clearing from the east, and stop short when he looks up.
-      {
-        sprite: "gold",
-        map: "IlexForest_hns",
-        marks: [
-          { at: 0, x: 56, y: 8 },
-          { at: { on: "He hasn't", plus: -0.1 }, x: 47, y: 8 },
-        ],
-        hops: [{ on: "He hasn't", plus: 0.1 }],
-      },
-    ],
-    fade: { in: CUT, out: CUT },
-  },
-  // Clair at the Dragon's Den before noon, and you walk straight up to her, no badges on you:
-  // she turns, and the screen flashes the way it does when a battle starts.
-  clair: {
-    shots: [
-      { at: 0, to: { kind: "map", name: "BlackthornCity_hns", x: 27, y: 15, zoom: 60 } },
-      { at: 1, to: { kind: "map", name: "BlackthornCity_hns", x: 27, y: 15, zoom: 64 } },
-    ],
-    clock: { at: h(11) },
-    // She is one of the cast, so she can stand still and turn: the map's own Clair, who
-    // steps on the spot and wears a marker, stays out.
-    layers: { walkers: false },
-    cast: CLAIR_CAST,
-    flashes: [
-      { on: "fair fight", plus: 1.0 },
-      { on: "fair fight", plus: 1.25 },
-    ],
-    fade: { in: CUT, out: CUT },
-  },
-  // Eight badges from three regions land one by one over Johto and Kanto while word of you
-  // gets around; the eighth lands as the phone rings, and it's the Indigo League calling.
-  fame: {
-    shots: [
-      { at: 0, to: { kind: "regions", names: ["JOHTO", "KANTO"], room: 0.92 } },
-      { at: 1, to: { kind: "regions", names: ["JOHTO", "KANTO"], room: 0.92 } },
-    ],
-    clock: { at: h(11) },
-    badges: {
-      circuit: 0,
-      // Clair's Rising Badge first: the one GSC players remember as the wall.
-      earn: { from: 0.02, to: RINGS, badges: [7, 8, 2, 9, 1, 11, 3, 10] },
-    },
-    phone: { from: RINGS, to: 1, caller: "INDIGO LEAGUE", named: "the League" },
-    fade: { in: CUT },
   },
   // The whole circuit, then who you'll face, picked like a slot machine as on the website:
   // four seats stop on Elite Four regulars and the last on Brock. He steps forward, the
@@ -822,6 +698,7 @@ export const DIRECTIONS: Record<string, Direction> = {
       grow: "With a",
       partner: { src: "/actors/golem-front.png", at: "With a" },
     },
+    fade: { in: CUT },
   },
   open: {
     shots: [
@@ -829,10 +706,12 @@ export const DIRECTIONS: Record<string, Direction> = {
       { at: 1, to: LANDS },
     ],
     clock: { at: h(17) },
+    // The box says goodbye over the map; the card comes up once it has.
     title: {
-      from: "wayfarer",
+      from: { on: "out there", plus: 0.9 },
       to: 1,
-      lines: ["Free. Made in the open.", "20.01.2027"],
+      // A teaser: no date, and nothing shown is final.
+      lines: ["Free. Made in the open.", "In development. Subject to change."],
       logo: true,
     },
   },

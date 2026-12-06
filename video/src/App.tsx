@@ -274,7 +274,8 @@ const Player = ({
           </div>
         )}
 
-        {page && (
+        {/* The title card takes the screen from the box: the box goes as the card comes up. */}
+        {page && titleAlpha === 0 && (
           <div
             className="absolute left-1/2 -translate-x-1/2"
             style={{ bottom: `calc(${BOX_BOTTOM} * var(--px))`, width: "calc(240 * var(--px))" }}

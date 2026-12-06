@@ -1,5 +1,8 @@
 # The Wayfarer's voice lines
 
+> The film dropped its voiceover on 2026-12-06 and the takes were removed (they are in git
+> history). The lines below are the last recorded script, not the current one: `src/script.ts` is.
+
 The narrator's takes: ElevenLabs, **Eleven v3** with audio tags, one file per scene, named as
 below, all in this folder. The words are `src/script.ts`'s, which the text box prints; only the
 tags, punctuation and a few spellings (to get the pronunciation right) differ. Where a take said
@@ -49,15 +52,15 @@ Use the saved voice for every line: running the prompt again designs a different
 
 ## Lines
 
-All 20 recorded on 2026-11-05 and brought in with `pnpm takes`. Each entry is the text
+Recorded on 2026-11-05 and brought in with `pnpm takes`. Each entry is the text
 suggested for the take, then what the take says where it differs; the length is the trimmed clip.
 
-- [x] ★ `pallet.mp3` (6.9 s)
-      `Well, look who's back. Last time, you set out from Pallet Town... [wry] Everyone did.`
-- [x] `newbark.mp3` (3.2 s)
-      `This time? ... Maybe New Bark Town.`
-- [x] `littleroot.mp3` (4.0 s)
-      `Or Littleroot... Never did matter much where you start.`
+- [ ] ★ `pallet.mp3`
+      `Look who's back. Last time, Pallet Town... [wry] Everyone did.`
+- [ ] `newbark.mp3`
+      `This time? New Bark.`
+- [ ] `littleroot.mp3`
+      `Or Littleroot. Start anywhere.`
 - [x] `anne.mp3` (7.6 s)
       `[quietly] Remember the S.S. Anne? She sailed out of Vermilion, and you never saw her again... Ever wonder where she was going?`
 - [x] ★ `alola.mp3` (4.4 s)
@@ -85,13 +88,6 @@ suggested for the take, then what the take says where it differs; the length is 
       Says: "Wallace, still fishing Route one-nineteen... Has been for days."
 - [x] `night.mp3` (4.4 s)
       `[low] Stray off the road after dark? ... Pack more Potions than you think.`
-- [x] `don.mp3` (2.5 s)
-      `[fondly] That Bug Catcher you beat on Route thirty...`
-- [x] ★ `donagain.mp3` (3.5 s)
-      `He's moved on... [quietly] He hasn't forgotten you.`
-- [x] ★ `clair.mp3` (6.5 s)
-      `Twenty-four Gyms. You could start with Clair. Go on... [wry] It'll be a fair fight.`
-      Says: "Twenty-four Gyms. Want to challenge Clair first? Go on... It'll be a fair fight."
 - [x] `fame.mp3` (9.1 s)
       `[dry] Word gets around... [warmly] And soon, the folks you looked up to will know your name... Who's that? ... [surprised] Oh... [wry] it's the League calling.`
 - [x] ★ `golem.mp3` (6.6 s)

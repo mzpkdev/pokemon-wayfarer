@@ -15,15 +15,35 @@ import { distanceFrom } from "./land.mjs"
 const here = path.dirname(fileURLToPath(import.meta.url))
 const gameSource = path.resolve(here, "../../../../game")
 
-/** Where each port sits: the map to anchor on and where in it (0 to 1), the dock side. */
+/**
+ * Where each port sits: the map to anchor on and where in it (0 to 1), the dock side; or,
+ * where a ship has a berth of her own, `dock`: the very point in the map's own metatiles.
+ * `offing`, in the same metatiles, is open water she makes for straight off her berth,
+ * and comes in from, where her lane would take her hull over rocks beside it.
+ */
 const PORTS = {
   FERRY_PORT_OLIVINE: { name: "Olivine", map: "OlivineCity_PortOutside_hns", at: [0.55, 1] },
-  FERRY_PORT_VERMILION: { name: "Vermilion", map: "VermilionCity_PortOutside_hns", at: [0.6, 1] },
+  // Berthed under the pier's shed, the hull just clear of its gangway (the shed is
+  // metatiles 13 to 17 across, its gangway on row 15), not out in the open water.
+  FERRY_PORT_VERMILION: {
+    name: "Vermilion",
+    map: "VermilionCity_PortOutside_hns",
+    dock: [15.5, 18],
+  },
   FERRY_PORT_SLATEPORT: { name: "Slateport", map: "SlateportCity", at: [0.5, 1] },
   FERRY_PORT_LILYCOVE: { name: "Lilycove", map: "LilycoveCity", at: [0.5, 1] },
   FERRY_PORT_ONE_ISLAND: { name: "One Island", map: "OneIsland_Frlg", at: [0.5, 0.5] },
   FERRY_PORT_SEVEN_ISLAND: { name: "Seven Island", map: "SevenIsland_Frlg", at: [0.5, 0.5] },
-  FERRY_PORT_MELEMELE: { name: "Melemele", map: "MelemeleIsle_hns", at: [0.5, 0.5] },
+  // Off the south beach, where the game's own ship lies (an object at 25,35) and its launch
+  // lands you (23,33): her hull lies between the sand, which ends on row 33, and the
+  // boulder on rows 37-38. She stands off due west along the beach, short of the rocks
+  // off its western end (11,35 and 13,37), before she turns for the open sea.
+  FERRY_PORT_MELEMELE: {
+    name: "Melemele",
+    map: "MelemeleIsle_hns",
+    dock: [26, 35.5],
+    offing: [18, 35.5],
+  },
 }
 const SHIPS = { FERRY_SHIP_AQUA: "aqua", FERRY_SHIP_ANNE: "anne", FERRY_SHIP_TIDAL: "tidal" }
 
@@ -192,11 +212,24 @@ export const writeLiving = (
   let clearMin = CLEAR
   const sailable = (i, min = clearMin) => open[i] && toLand[i] >= min
 
-  // The port's point: the open water at least CLEAR off land nearest where the map's dock side is.
-  const portPoint = (port) => {
+  /** A port's dock, exactly, on the world grid: its berth when it has one. */
+  const dockOf = (port) => {
     const map = maps.find((m) => m.name === port.map)
-    const cx = Math.round(map.x + map.width * port.at[0])
-    const cy = Math.round(map.y + map.height * port.at[1])
+    return port.dock
+      ? [map.x + port.dock[0], map.y + port.dock[1]]
+      : [map.x + map.width * port.at[0], map.y + map.height * port.at[1]]
+  }
+  /** A port's offing on the world grid, where it has one. */
+  const offingOf = (port) => {
+    const map = maps.find((m) => m.name === port.map)
+    return port.offing && [map.x + port.offing[0], map.y + port.offing[1]]
+  }
+  // The port's point, where its lanes are searched from: the open water at least CLEAR off
+  // land nearest its offing, else nearest where the map's dock side is.
+  const portPoint = (port) => {
+    const [x, y] = offingOf(port) ?? dockOf(port)
+    const cx = Math.round(x)
+    const cy = Math.round(y)
     let best = -1
     let bestDistance = Infinity
     for (let r = 0; r < 120 && best < 0; r++)
@@ -324,6 +357,8 @@ export const writeLiving = (
 
   const portNames = Object.keys(PORTS)
   const points = Object.fromEntries(portNames.map((id) => [id, portPoint(PORTS[id])]))
+  // Where a ship lies in port: her berth exactly where the port has one, else its point.
+  const berth = (id) => (PORTS[id].dock ? dockOf(PORTS[id]) : points[id])
   const lanes = {}
   const laneOf = (a, b) => {
     const key = `${a}>${b}`
@@ -349,6 +384,13 @@ export const writeLiving = (
     console.log(
       `  lane ${key}: ${line.length} points, nearest land ${worst.toFixed(1)}, clearance used ${clearMin}`,
     )
+    // The search runs over whole cells; a lane leaves and reaches the berth itself, by
+    // way of the offing where the port has one.
+    const [offA, offB] = [offingOf(PORTS[a]), offingOf(PORTS[b])]
+    line[0] = offA ?? berth(a)
+    line[line.length - 1] = offB ?? berth(b)
+    if (offA) line.unshift(berth(a))
+    if (offB) line.push(berth(b))
     lanes[key] = line.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10])
     return key
   }
@@ -369,7 +411,7 @@ export const writeLiving = (
   const tints = readTints()
   const living = {
     ports: Object.fromEntries(
-      portNames.map((id) => [id, { name: PORTS[id].name, x: points[id][0], y: points[id][1] }]),
+      portNames.map((id) => [id, { name: PORTS[id].name, x: berth(id)[0], y: berth(id)[1] }]),
     ),
     ferry: { portMinutes: ferries.portMinutes, seaMinutes: ferries.seaMinutes, ships },
     lanes,

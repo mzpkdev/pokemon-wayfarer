@@ -8,9 +8,9 @@
 /** A beat in the script: a held pause before the words that follow, as before a punchline. */
 export const BEAT = "|"
 /** How long a beat holds, in seconds; `||` holds twice as long. */
-export const BEAT_SECONDS = 0.7
-/** Letters a second the words are read at when no voice sets the pace: an easy speaking pace. */
-const READ_LETTERS_PER_SECOND = 15
+export const BEAT_SECONDS = 0.5
+/** Letters a second the words are read at when no voice sets the pace: a brisk reading pace. */
+const READ_LETTERS_PER_SECOND = 18
 /** The pause after a sentence, and at a line break in the script, when no voice sets the pace. */
 const SENTENCE_SECONDS = 0.35
 const BREAK_SECONDS = 0.6
@@ -53,9 +53,17 @@ export const voiceText = ({ text, beats }: Words) => {
   return out
 }
 
-/** A sentence's last letter: . ? or ! before a space, but not after a lone capital, as in S.S. */
+/** Titles before a name, whose stop doesn't end a sentence: "Lt. Surge". */
+const TITLES = /\b(?:Lt|Mr|Mrs|Ms|Dr|Prof)$/
+/**
+ * A sentence's last letter: . ? or ! before a space, but not after a lone capital, as in
+ * S.S., nor after a title.
+ */
 const endsSentence = (text: string, i: number) =>
-  /[.?!]/.test(text[i]!) && /\s/.test(text[i + 1] ?? " ") && !/\b[A-Z]$/.test(text.slice(0, i))
+  /[.?!]/.test(text[i]!) &&
+  /\s/.test(text[i + 1] ?? " ") &&
+  !/\b[A-Z]$/.test(text.slice(0, i)) &&
+  !TITLES.test(text.slice(0, i))
 
 /**
  * The words paced as if read aloud, for a scene with no voice yet: when each
