@@ -55,7 +55,10 @@ Candy and Rare Candy are unchanged.
 ### Exp. Share
 
 Exp. Share stays a key item the player switches on and off, and switching it
-on is a trade-off, not free experience. It never adds experience: it splits
+on is a trade-off, not free experience. Every player starts with it, switched
+off, and it is the only Exp. Share: the held EXP. SHARE S is not in Wayfarer,
+and the NPCs who gave it give the key item to a player without one
+([Item givers](../../specs/item-givers.md#exp-share)). It never adds experience: it splits
 the same award across the party. With it on, the Pokémon that fought share
 **half** of each award, and the benched party members share the **other half**
 evenly. With it off, the Pokémon that fought share the whole award, as today.
