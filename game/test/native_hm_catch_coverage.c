@@ -13,15 +13,15 @@
 // test/extract_native_hm_coverage_fixtures.py) holds the same exact chance the reference model
 // (game/tools/wild_encounters/v2/hm_audit.py) finds, so each number is compared exactly.
 //
-//   - 28 crossing and arrival scenarios: TR 20 to 160, day and night, land and Old Rod sources
+//   - 28 crossing and arrival scenarios: TR 27 to 160, day and night, land and Old Rod sources
 //     only, each reaching the 8% floor at one reachable source.
 //   - Regional coverage: each region's own utilities, TR 0 to 160, with a carrier at every TR.
 
 #if IS_WAYFARER
 
 #define NATIVE_HM_SCENARIO_COUNT 28
-#define NATIVE_HM_SCENARIO_FIRST_TR 20
-#define NATIVE_HM_SCENARIO_TRS 141
+#define NATIVE_HM_SCENARIO_FIRST_TR 27
+#define NATIVE_HM_SCENARIO_TRS 134
 #define NATIVE_HM_REGIONAL_COUNT 31
 #define NATIVE_HM_REGIONAL_TRS 161
 #define COVERAGE_DENOMINATOR 5000
@@ -188,7 +188,7 @@ TEST("Wayfarer native HM regional coverage keeps its exact carrier at every rati
     FreeCoverageMode();
 }
 
-TEST("Wayfarer native HM crossing and arrival scenarios reach the 8 percent floor with the exact chance from Rating 20 to 160")
+TEST("Wayfarer native HM crossing and arrival scenarios reach the 8 percent floor with the exact chance from Rating 27 to 160")
 {
     u32 scenarioId = 0, clock = 0, block = 0;
     u32 parameterScenario, parameterClock, parameterBlock, rating;

@@ -81,13 +81,13 @@ test("previews scaled encounters without remounting the map", async ({ page }) =
   await expect(page).toHaveURL(/rating=30/)
   await expect(viewport).toHaveAttribute("data-scaling-e2e", "mounted")
   await expect(mapRoster).toContainText(/Gyarados/i)
-  // Place level 21 at Rating 30: Gyarados now joins its Magikarp stage.
-  await expect(dayTable).toContainText("Wilds · place level 21 at Trainer Rating 30")
+  // Place level 19 at Rating 30 rolls up to 21: Gyarados now joins its Magikarp stage.
+  await expect(dayTable).toContainText("Wilds · place level 19 at Trainer Rating 30")
   await expect(scalingRow.getByText(/^Gyarados$/i)).toHaveCount(2)
   await expect(scalingRow.getByText(/^Magikarp$/i)).toHaveCount(1)
   await expect(rosterPopup).toBeVisible()
   await expect(rosterPopup).toContainText("Trainer Rating 30")
-  await expect(popupDaySet).toContainText("place level 21 (rolls ±2)")
+  await expect(popupDaySet).toContainText("place level 19 (rolls ±2)")
   await expect(gyaradosSlot.getByText(/^Gyarados$/i)).toBeVisible()
   await expect(gyaradosSlot.getByText(/^Magikarp$/i)).toBeVisible()
   await page.keyboard.press("Escape")

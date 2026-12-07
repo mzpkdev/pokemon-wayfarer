@@ -303,17 +303,17 @@ bool8 SelectWildEncounterProfileSlot(const struct WildEncounterProfileView *view
 
 static const struct TrainerScalerAnchor sWildRoadLevel[] =
 {
-    { 0, 5 }, { 40, 20 }, { 80, 38 }, { 120, 56 }, { 160, 74 },
+    { 0, 5 }, { 40, 18 }, { 80, 27 }, { 120, 37 }, { 160, 56 },
 };
 
 static const struct TrainerScalerAnchor sWildWildsBonus[] =
 {
-    { 0, 4 }, { 80, 6 }, { 160, 11 },
+    { 0, 4 }, { 80, 4 }, { 160, 8 },
 };
 
 static const struct TrainerScalerAnchor sWildOutlandsBonus[] =
 {
-    { 0, 8 }, { 40, 8 }, { 80, 12 }, { 160, 24 },
+    { 0, 7 }, { 40, 7 }, { 80, 8 }, { 160, 18 },
 };
 
 #define WILD_SPREAD 2

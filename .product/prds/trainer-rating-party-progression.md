@@ -26,8 +26,9 @@ option the player chooses. The cap also controls
 whether a high-level Pokémon obeys its Trainer. Raising TR raises the cap, so a
 Pokémon that disobeyed can become obedient.
 
-The cap rises with every badge, from Lv 15 at the start to Lv 100 with all 24
-badges, and league wins do not raise it. The exact curve is in the
+The cap rises with every badge, from Lv 15 at the start to Lv 35 at eight
+badges, Lv 50 at sixteen and Lv 75 with all 24 badges, and league wins do not
+raise it. Levels 75 to 100 are for training past the soft cap. The exact curve is in the
 [party progression specification](../specs/trainer-rating-party-progression.md#level-cap-curve).
 It is separate from the wild level curve, so either can be tuned without
 silently changing the other.

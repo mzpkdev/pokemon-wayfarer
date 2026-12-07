@@ -80,7 +80,7 @@ describe("generated v2 encounter projection", () => {
     })
     expect(day.place.placeLevels).toHaveLength(161)
     expect(day.place.placeLevels[0]).toBe(5)
-    expect(day.place.placeLevels[160]).toBe(74)
+    expect(day.place.placeLevels[160]).toBe(56)
     expect(day.source).toEqual({
       path: "src/data/wild_encounters_v2/kanto.json",
       pointer: "/MAP_ROUTE1_HNS",

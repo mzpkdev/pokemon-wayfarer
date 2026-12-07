@@ -15,11 +15,15 @@
   const margin = { top: 16, right: 12, bottom: 34, left: 34 }
   const plotWidth = width - margin.left - margin.right
   const plotHeight = height - margin.top - margin.bottom
-  const levels = [0, 25, 50, 75, 100]
+  // The y-axis tops out at the highest plotted level, rounded up to the next 25.
+  const top = $derived(
+    Math.max(25, Math.ceil(Math.max(...points.flatMap((p) => [p.teamLevel, p.cap])) / 25) * 25),
+  )
+  const levels = $derived(Array.from({ length: top / 25 + 1 }, (_, index) => index * 25))
 
   const end = $derived(points.at(-1)?.world ?? 0)
   const x = (world: number): number => margin.left + (Math.min(world, end) / (end || 1)) * plotWidth
-  const y = (level: number): number => margin.top + (1 - level / 100) * plotHeight
+  const y = (level: number): number => margin.top + (1 - level / top) * plotHeight
   const path = (value: (point: Point) => number): string =>
     points
       .map((point, index) => `${index ? "L" : "M"}${x(point.world)},${y(value(point))}`)

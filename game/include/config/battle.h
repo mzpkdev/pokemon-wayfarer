@@ -14,11 +14,16 @@
 #define B_EXP_CATCH                 GEN_LATEST     // In Gen6+, Pokémon get experience from catching.
 #define B_TRAINER_EXP_MULTIPLIER    GEN_3     // In Gen7+, trainer battles no longer give a 1.5 multiplier to EXP gain.
 #define B_SPLIT_EXP                 GEN_LATEST // In Gen6+, all participating mon get full experience.
-#define B_SCALED_EXP                GEN_3     // In Gen5 and Gen7+, experience is weighted by level difference.
+#define B_SCALED_EXP                (IS_WAYFARER ? GEN_7 : GEN_3) // In Gen5 and Gen7+, experience is weighted by level difference. Wayfarer uses Gen 7 scaling on the Gen 3 base award.
 #define B_UNEVOLVED_EXP_MULTIPLIER  GEN_3     // In Gen6+, if the Pokémon is at or past the level where it would be able to evolve, but it has not, it gets a ~1.2 multiplier to EXP gain. Only applies to Pokémon with EVO_LEVEL method.
 #define B_LEVEL_UP_NOTIFICATION     GEN_LATEST // In Gen9+, if the Pokémon gets enough experience to level up multiple times, the message is only displayed once.
 
-// EXP ALL tuning (Gen6+ Exp Share).
+// Wayfarer base experience: every battle and catch award is multiplied by NUM/DEN before the other experience rules.
+#define B_WAYFARER_BASE_EXP_NUM        3
+#define B_WAYFARER_BASE_EXP_DEN        4
+
+// EXP ALL tuning (Gen6+ Exp Share), outside Wayfarer. Wayfarer's EXP. SHARE splits one award in half: the
+// participants share one half and the benched party members share the other (Cmd_getexp).
 // Participants get: baseExp * B_EXPALL_PARTICIPANT_NUM / (numParticipants * B_EXPALL_PARTICIPANT_DEN)
 // Non-participants get: baseExp * B_EXPALL_NONPARTICIPANT_NUM / B_EXPALL_NONPARTICIPANT_DEN
 #define B_EXPALL_PARTICIPANT_NUM       2

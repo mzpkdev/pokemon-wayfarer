@@ -4,7 +4,7 @@
 It replays hm_audit.py (game/tools/wild_encounters/v2/) with the reference model, for the v2 tables:
 
   * the 28 crossing and arrival scenarios (nearby-access scenarios.json plus the v2 scenarios_regions.json),
-    TR 20 to 160, day and night, land and Old Rod sources only, ranks as hm_audit reads them;
+    TR 27 to 160, day and night, land and Old Rod sources only, ranks as hm_audit reads them;
   * the regional coverage (each region's own utilities), TR 0 to 160, as the best carrier per TR.
 
 Every chance is a whole number out of 5000: slot weight (out of 100) times outcome weight (out of 50).
@@ -27,7 +27,7 @@ GAME, REPO = common.GAME, common.REPO
 TARGET = TEST_DIR / "data/native_hm_coverage.h"
 REVISIONS = GAME / "tools/wild_encounters/v2/hm_data"
 SCENARIO_FILES = (REVISIONS / "nearby-access/scenarios.json", REVISIONS / "wild-encounters-v2/scenarios_regions.json")
-SCENARIO_TRS = range(20, 161)  # the crossing guarantee starts at two badges
+SCENARIO_TRS = range(27, 161)  # the crossing guarantee starts just before three badges
 REGIONAL_TRS = range(0, 161)
 FULL = ("CUT", "FLASH", "STRENGTH", "ROCK_SMASH", "SURF", "WATERFALL", "WHIRLPOOL", "DIVE")
 REGIONAL_UTILITIES = (  # the utilities each region's maps need

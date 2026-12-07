@@ -10,7 +10,7 @@
 #if WAYFARER_V0_TRAINERS
 static const struct TrainerScalerAnchor sTrainerRatingSoftLevelCapsV0[] =
 {
-    { 0, 15 }, { 40, 28 }, { 80, 50 }, { 120, 75 }, { 160, 100 },
+    { 0, 15 }, { 40, 25 }, { 80, 35 }, { 120, 50 }, { 160, 75 },
 };
 #else
 static const struct

@@ -70,7 +70,7 @@
     past the last anchor. That anchor’s TR is the ceiling TR: a higher TR is never clamped but stops
     adding level or size. Anchors start at TR 0, rise in TR and never decrease in value. Team level
     and team size read each notable trainer’s own TR. Team level has its own low end (Lv 5 at TR 0,
-    Lv 14 at TR 20) and matches the level cap anchors from TR 40 (Lv 100 at TR 160); team size is a
+    Lv 13 at TR 20) and matches the level cap anchors from TR 40 (Lv 75 at TR 160); team size is a
     step scaler with an anchor at each step’s start (0–10 → 1, 11–28 → 2, 29–43 → 3, 44–56 → 4,
     57–70 → 5, 71+ → 6). The wild level curve and regular trainer level curve are world scaling:
     they read the player’s TR and only feed the readout above. The nine archetype growth scalers,

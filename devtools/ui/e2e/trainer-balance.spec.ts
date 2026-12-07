@@ -40,7 +40,7 @@ test("grows each trainer with world progress and round-trips an exported experim
   await expect(page.getByTestId("level-cap")).toHaveText("Lv. 15")
   await expect(page.getByTestId("world-progress")).toHaveText("0")
   const order = page.getByTestId("battle-order").locator(":scope > li")
-  // Brock (start TR 25, a Steady, peak TR 100) at world progress 0: TR 25, team level 18, size 2.
+  // Brock (start TR 25, a Steady, peak TR 100) at world progress 0: TR 25, team level 16, size 2.
   await expect(page.getByTestId("selected-tr")).toHaveText("25")
   await expect(page.getByTestId("growth-brock")).toHaveText("25 → 100")
   await expect(page.getByTestId("archetype-brock")).toHaveText("Steady")
@@ -69,39 +69,39 @@ test("grows each trainer with world progress and round-trips an exported experim
     "comeback",
     "burst",
   ])
-  await expect(page.getByTestId("selected-level")).toHaveText("Lv. 18")
+  await expect(page.getByTestId("selected-level")).toHaveText("Lv. 16")
   await expect(page.getByTestId("team-size")).toHaveText("2")
   await expect(order).toHaveCount(2)
-  // Final stages step down to the stage their level supports: Golem is Geodude at Lv 16,
-  // Steelix is Onix at Lv 18. The filler slot fights first and the ace (roster slot 1) last.
+  // Final stages step down to the stage their level supports: Golem is Geodude at Lv 14,
+  // Steelix is Onix at Lv 16. The filler slot fights first and the ace (roster slot 1) last.
   await expect(order.nth(0)).toContainText("Geodude→ Golem at Lv 38")
-  await expect(order.nth(0)).toContainText("Lv. 16")
+  await expect(order.nth(0)).toContainText("Lv. 14")
   // Stepped down, Golem keeps its roster slot's item; its moves come from the move pool.
   await expect(order.nth(0)).toContainText("Offset -2 · Quick Claw")
   await expect(page.getByTestId("ace-2")).toHaveCount(0)
   await expect(order.nth(1)).toContainText("Onix→ Steelix at Lv 35Ace")
-  await expect(order.nth(1)).toContainText("Lv. 18")
+  await expect(order.nth(1)).toContainText("Lv. 16")
   await openSection(page, "Checkpoints")
   await expect(page.getByTestId("selected-tr")).toHaveText("25")
   // The growth table shows each roster slot's stage and moves at the world progress checkpoints:
-  // TR 25, 44, 63, 81 and 100 (team level 18, 30, 41, 51 and 63; team size 2, 4, 5, 6 and 6).
+  // TR 25, 44, 63, 81 and 100 (team level 16, 26, 31, 35 and 43; team size 2, 4, 5, 6 and 6).
   await expect(page.getByTestId("growth-slot-1")).toHaveText(
-    /^Slot 1\s*Ace\s*Onix\s*Lv 18\s*Bind\s*Curse\s*Rage\s*Stealth Rock\s*Onix\s*Lv 30.*Steelix\s*Lv 41.*Steelix\s*Lv 51.*Steelix\s*Lv 63/s,
+    /^Slot 1\s*Ace\s*Onix\s*Lv 16\s*Bind\s*Curse\s*Rage\s*Stealth Rock\s*Onix\s*Lv 26.*Onix\s*Lv 31.*Steelix\s*Lv 35.*Steelix\s*Lv 43/s,
   )
   await expect(page.getByTestId("growth-slot-2")).toHaveText(
-    /^Slot 2\s*Geodude\s*Lv 16\s*Rollout\s*Magnitude\s*Strength\s*Rock Throw\s*Graveler\s*Lv 28.*Golem\s*Lv 39.*Golem\s*Lv 49.*Golem\s*Lv 61/s,
+    /^Slot 2\s*Geodude\s*Lv 14\s*Rock Polish\s*Rollout\s*Magnitude\s*Strength\s*Geodude\s*Lv 24.*Graveler\s*Lv 29.*Graveler\s*Lv 33.*Golem\s*Lv 41/s,
   )
   // The slot-6 Aerodactyl ace (offset 0) joins only at team size 6 (TR 71), so from world
   // progress 120.
   await expect(page.getByTestId("growth-slot-6")).toHaveText(
-    /^Slot 6\s*Ace\s*—\s*—\s*—\s*Aerodactyl\s*Lv 51.*Aerodactyl\s*Lv 63/s,
+    /^Slot 6\s*Ace\s*—\s*—\s*—\s*Aerodactyl\s*Lv 35.*Aerodactyl\s*Lv 43/s,
   )
   // Each checkpoint also shows the battle order, the dormant pool entry count and the AI tier.
   await expect(page.getByTestId("growth-battle-order")).toHaveText(
-    /^Battle order\s*Geodude\s*Onix\s*Ace\s*Kabuto\s*Golbat\s*Graveler\s*Onix\s*Ace\s*Omanyte/,
+    /^Battle order\s*Geodude\s*Onix\s*Ace\s*Kabuto\s*Golbat\s*Geodude\s*Onix\s*Ace\s*Omanyte/,
   )
   await expect(page.getByTestId("growth-dormant")).toHaveText(
-    /^Dormant entries\s*8\s*7\s*2\s*2\s*2$/,
+    /^Dormant entries\s*8\s*7\s*7\s*6\s*2$/,
   )
   await expect(page.getByTestId("growth-ai-tier")).toHaveText(
     /^AI tier\s*None\s*Aware\s*Aware\s*Smart\s*Smart$/,
@@ -111,7 +111,7 @@ test("grows each trainer with world progress and round-trips an exported experim
   await expect(page.getByTestId("stage-warning-1")).toHaveCount(0)
 
   // Reorder and edit roster slots; the team is always the first N. The filler Crobat (Zubat at
-  // Lv 16) moves up into the team.
+  // Lv 14) moves up into the team.
   await page.getByRole("button", { name: "Move roster slot 3 up", exact: true }).click()
   await expect(order.nth(0)).toContainText("Zubat→ Crobat at Lv 38")
   await expect(order.nth(0)).not.toContainText("Ace")
@@ -120,7 +120,7 @@ test("grows each trainer with world progress and round-trips an exported experim
   await page.getByLabel("Roster slot 2 item", { exact: true }).fill("Hard Stone")
   await page.getByRole("button", { name: "Apply roster", exact: true }).click()
   await expect(order.nth(0)).toContainText("Onix")
-  await expect(order.nth(0)).toContainText("Lv. 12")
+  await expect(order.nth(0)).toContainText("Lv. 10")
   await expect(order.nth(0)).toContainText("Offset -6 · Hard Stone")
   // Roster slots carry no moves.
   await expect(page.getByLabel("Roster slot 2 moves", { exact: true })).toHaveCount(0)
@@ -133,16 +133,16 @@ test("grows each trainer with world progress and round-trips an exported experim
   await page.getByRole("button", { name: "Set 8 badges", exact: true }).click()
   await expect(page.getByTestId("player-tr")).toHaveText("80")
   await expect(page.getByTestId("world-progress")).toHaveText("80")
-  await expect(page.getByTestId("level-cap")).toHaveText("Lv. 50")
-  await expect(page.getByTestId("wild-level")).toHaveText("Lv. 40")
-  await expect(page.getByTestId("wild-gap")).toHaveText("-10 vs cap")
-  await expect(page.getByTestId("regular-trainer-level")).toHaveText("Lv. 44")
-  await expect(page.getByTestId("regular-trainer-gap")).toHaveText("-6 vs cap")
+  await expect(page.getByTestId("level-cap")).toHaveText("Lv. 35")
+  await expect(page.getByTestId("wild-level")).toHaveText("Lv. 28")
+  await expect(page.getByTestId("wild-gap")).toHaveText("-7 vs cap")
+  await expect(page.getByTestId("regular-trainer-level")).toHaveText("Lv. 31")
+  await expect(page.getByTestId("regular-trainer-gap")).toHaveText("-4 vs cap")
   await expect(page.getByTestId("selected-tr")).toHaveText("63")
   await expect(page.getByTestId("tr-brock")).toHaveText("63")
-  await expect(page.getByTestId("selected-level")).toHaveText("Lv. 41")
+  await expect(page.getByTestId("selected-level")).toHaveText("Lv. 31")
   await expect(page.getByTestId("team-size")).toHaveText("5")
-  await expect(page.getByTestId("gap-brock")).toHaveText("-9")
+  await expect(page.getByTestId("gap-brock")).toHaveText("-4")
   await openSection(page, "Checkpoints")
   await expect(page.getByTestId("growth-table").locator("tbody tr").first()).toHaveText(
     /TR\s*25\s*44\s*63\s*81\s*100/,
@@ -150,27 +150,28 @@ test("grows each trainer with world progress and round-trips an exported experim
   await openSection(page, "Trainers")
   await expect(order).toHaveCount(5)
   await expect(order.nth(3)).toContainText("Onix")
-  await expect(order.nth(3)).toContainText("Lv. 35")
+  await expect(order.nth(3)).toContainText("Lv. 25")
   await expect(order.nth(4)).toContainText("Steelix")
-  await expect(order.nth(4)).not.toContainText("→")
-  await expect(order.nth(4)).toContainText("Lv. 41")
+  await expect(order.nth(4)).toContainText("Onix→ Steelix at Lv 35")
+  await expect(order.nth(4)).toContainText("Lv. 31")
 
   // TR is uncapped; the scalers stay flat past their last anchor (TR 160).
   await setGrowth(page, { archetype: "veteran", peak: "200" })
   await expect(page.getByTestId("selected-tr")).toHaveText("200")
   await expect(page.getByTestId("archetype-brock")).toHaveText("Veteran")
-  await expect(page.getByTestId("level-brock")).toHaveText("Lv. 100")
+  await expect(page.getByTestId("level-brock")).toHaveText("Lv. 75")
   await expect(page.getByTestId("size-brock")).toHaveText("6")
   await expect(order).toHaveCount(6)
   await expect(order.last()).toContainText("Steelix")
-  await expect(order.last()).toContainText("Lv. 100")
+  await expect(order.last()).toContainText("Lv. 75")
+  await expect(order.last()).not.toContainText("→")
   // Fillers first (Omastar, Kabutops, Golem, Onix), then aces (Aerodactyl, Steelix).
   await expect(order.first()).toContainText("Omastar")
-  await expect(order.first()).toContainText("Lv. 98")
+  await expect(order.first()).toContainText("Lv. 73")
   await expect(order.nth(2)).toContainText("Golem")
   await expect(order.nth(2)).toContainText("Quick Claw")
   await expect(order.nth(3)).toContainText("Onix")
-  await expect(order.nth(3)).toContainText("Lv. 94")
+  await expect(order.nth(3)).toContainText("Lv. 69")
   await expect(order.nth(4)).toContainText("AerodactylAce")
   await expect(order.nth(4)).toContainText("Hard Stone")
   await setGrowth(page, { archetype: "steady", peak: "100" })
@@ -216,9 +217,9 @@ test("sets the player TR directly, with badges as presets, and reads old badge p
   // Everything that reads world progress follows the typed TR.
   await expect(page.getByTestId("player-tr")).toHaveText("97")
   await expect(page.getByTestId("world-progress")).toHaveText("97")
-  await expect(page.getByTestId("level-cap")).toHaveText("Lv. 61")
-  await expect(page.getByTestId("wild-level")).toHaveText("Lv. 48")
-  await expect(page.getByTestId("regular-trainer-level")).toHaveText("Lv. 52")
+  await expect(page.getByTestId("level-cap")).toHaveText("Lv. 41")
+  await expect(page.getByTestId("wild-level")).toHaveText("Lv. 33")
+  await expect(page.getByTestId("regular-trainer-level")).toHaveText("Lv. 35")
   // Steady Brock (25 → 100) at world progress 97: 60.625% rounds to 61%, and 75 × 61% = 45.75.
   await expect(page.getByTestId("selected-tr")).toHaveText("71")
   await expect(page.getByTestId("tr-brock")).toHaveText("71")
@@ -232,7 +233,7 @@ test("sets the player TR directly, with badges as presets, and reads old badge p
   await expect(page.getByTestId("badge-match")).toHaveText("beyond 24 badges")
   await input.fill("300")
   await expect(page.getByTestId("player-tr")).toHaveText("300")
-  await expect(page.getByTestId("level-cap")).toHaveText("Lv. 100")
+  await expect(page.getByTestId("level-cap")).toHaveText("Lv. 75")
   await openSection(page, "Trainers")
   await expect(page.getByTestId("selected-tr")).toHaveText("100")
   await expect(page.getByTestId("badge-match")).toHaveText("beyond 24 badges")
@@ -266,7 +267,7 @@ test("shows the selected trainer's milestones and a team level chart", async ({ 
   )
   await expect(page.getByTestId("milestone-8")).toHaveText(/8\s*3rd slot \(Zubat\) joins/)
   await expect(page.getByTestId("milestone-40")).toHaveText(/40\s*4th slot \(Kabuto\) joins/)
-  await expect(page.getByTestId("milestone-57")).toHaveText(/57\s*Onix → Steelix/)
+  await expect(page.getByTestId("milestone-112")).toHaveText(/112\s*Onix → Steelix/)
   await expect(page.getByTestId("milestone-67")).toHaveText(/67\s*5th slot \(Omanyte\) joins/)
   await expect(page.getByTestId("milestone-97")).toHaveText(
     /97\s*6th slot \(Aerodactyl\) ace joins/,
@@ -274,20 +275,19 @@ test("shows the selected trainer's milestones and a team level chart", async ({ 
   await expect(timeline.last()).toHaveText(/160\s*peak TR 100/)
   await expect(timeline.first()).toHaveAttribute("aria-current", "step")
   await expect(page.getByTestId("milestone-now")).toHaveCount(0)
-  // At 8 badges (player TR 80) the marker sits between Graveler → Golem, Golbat → Crobat (76)
-  // and Kabuto → Kabutops (84).
+  // At 8 badges (player TR 80) the marker sits between the 5th slot joining (67)
+  // and the 6th (97).
   await page.getByRole("button", { name: "Set 8 badges", exact: true }).click()
   await expect(page.getByTestId("milestone-now")).toHaveText(/80\s*Player TR now/)
-  await expect(page.getByTestId("milestone-76")).toHaveText(
-    /76\s*Graveler → Golem · Golbat → Crobat/,
-  )
-  await expect(page.getByTestId("milestone-76").locator("+ li")).toHaveAttribute(
+  await expect(page.getByTestId("milestone-67")).toHaveText(/67\s*5th slot \(Omanyte\) joins/)
+  await expect(page.getByTestId("milestone-67").locator("+ li")).toHaveAttribute(
     "data-testid",
     "milestone-now",
   )
-  await page.getByLabel("Player TR", { exact: true }).fill("57")
-  await expect(page.getByTestId("milestone-57")).toHaveAttribute("aria-current", "step")
+  await page.getByLabel("Player TR", { exact: true }).fill("50")
+  await expect(page.getByTestId("milestone-50")).toHaveAttribute("aria-current", "step")
   await expect(page.getByTestId("milestone-now")).toHaveCount(0)
+  await page.getByLabel("Player TR", { exact: true }).fill("57")
 
   const chart = page.getByTestId("level-chart")
   await expect(chart).toBeVisible()
@@ -303,11 +303,11 @@ test("shows the selected trainer's milestones and a team level chart", async ({ 
   const reader = chart.getByRole("slider")
   await reader.focus()
   await expect(page.getByTestId("chart-tooltip")).toContainText("Player TR 57")
-  await expect(page.getByTestId("chart-tooltip")).toContainText("Lv 35 team level (TR 52)")
+  await expect(page.getByTestId("chart-tooltip")).toContainText("Lv 28 team level (TR 52)")
   await page.keyboard.press("ArrowRight")
   await expect(reader).toHaveAttribute(
     "aria-valuetext",
-    /^Player TR 58: team level Lv 35, level cap Lv 38$/,
+    /^Player TR 58: team level Lv 28, level cap Lv 30$/,
   )
   await reader.blur()
   await reader.hover()
@@ -316,7 +316,7 @@ test("shows the selected trainer's milestones and a team level chart", async ({ 
   await expect(chart).toContainText("Blue’s team level")
   await expect(timeline.last()).toHaveText(/160\s*peak TR 170/)
   await expect(page.getByTestId("milestone-28")).toHaveText(
-    /28\s*team level Lv 25 passes the level cap Lv 24/,
+    /28\s*team level Lv 23 passes the level cap Lv 22/,
   )
   expect(errors).toEqual([])
 })
@@ -395,7 +395,7 @@ test("ranks every eligible trainer by league score and fields the top five, stro
   // 8 badges (all Kanto by default) qualify the player: Indigo calls first, on day 7, with no
   // earlier event to fatigue anyone.
   await expect(page.getByTestId("event").locator("h3").first()).toContainText(
-    "Invitation 1 (day 7): Indigo world progress 80 · Kanto + Johto · base lineup Lv 61 · fatigued from no earlier event",
+    "Invitation 1 (day 7): Indigo world progress 80 · Kanto + Johto · base lineup Lv 41 · fatigued from no earlier event",
   )
   await expect(page.getByTestId("event-lineup").locator(":scope > li")).toHaveCount(5)
   await expect(page.getByTestId("event-entrants").locator("tbody tr")).toHaveCount(eligible)
@@ -408,20 +408,20 @@ test("ranks every eligible trainer by league score and fields the top five, stro
     .poll(names)
     .toEqual([
       "Match 1 Lt. Surge",
-      "Match 2 Giovanni",
-      "Match 3 Will",
-      "Match 4 Koga",
-      "Match 5 Karen",
+      "Match 2 Will",
+      "Match 3 Koga",
+      "Match 4 Karen",
+      "Match 5 Wallace",
     ])
-  await expect(page.getByTestId("event-match-5")).toContainText("TR 101 · score 101 · Lv. 63")
-  await expect(page.getByTestId("league-finalist")).toHaveText("Karen 101")
+  await expect(page.getByTestId("event-match-5")).toContainText("TR 119 · score 107 · Lv. 50")
+  await expect(page.getByTestId("league-finalist")).toHaveText("Wallace 119")
   // League score = floor(TR × willingness / 100). Norman (Hoenn, not a traveller) is away at
   // Indigo and pays 80; Drake (Hoenn, traveller) pays only 10.
   await expect(entrant("norman")).toHaveText([
-    "27",
+    "28",
     "Norman",
     "95",
-    "59",
+    "41",
     "Hoenn",
     "",
     "away",
@@ -434,10 +434,10 @@ test("ranks every eligible trainer by league score and fields the top five, stro
     "",
   ])
   await expect(entrant("drake")).toHaveText([
-    "12",
+    "13",
     "Drake",
     "93",
-    "58",
+    "40",
     "Hoenn",
     "traveller",
     "away",
@@ -449,23 +449,23 @@ test("ranks every eligible trainer by league score and fields the top five, stro
     "",
     "",
   ])
-  // Aloof: the top five non-aloof are the base lineup (base lineup Lv 61, Koga). Karen (Lv 63)
-  // and Agatha (Lv 59) join; Lance, a Legend at TR 200 (Lv 100), skips and is not ranked.
+  // Aloof: the top five non-aloof are the base lineup (base lineup Lv 41, Koga). Karen (Lv 43)
+  // and Agatha (Lv 41) join; Lance, a Legend at TR 200 (Lv 75), skips and is not ranked.
   await expect(page.getByTestId("event-aloof-karen")).toHaveText(
-    "Karen aloof: team Lv 63 vs base lineup Lv 61 + 10 → joins",
+    "Karen aloof: team Lv 43 vs base lineup Lv 41 + 10 → joins",
   )
   await expect(page.getByTestId("event-aloof-agatha")).toHaveText(
-    "Agatha aloof: team Lv 59 vs base lineup Lv 61 + 10 → joins",
+    "Agatha aloof: team Lv 41 vs base lineup Lv 41 + 10 → joins",
   )
   await expect(page.getByTestId("event-aloof-lance")).toHaveText(
-    "Lance aloof: team Lv 100 vs base lineup Lv 61 + 10 → skips",
+    "Lance aloof: team Lv 75 vs base lineup Lv 41 + 10 → skips",
   )
   await expect(page.getByTestId("event-aloof").locator("li")).toHaveCount(8)
   await expect(entrant("lance")).toHaveText([
     "—",
     "Lance",
     "200",
-    "100",
+    "75",
     "Kanto",
     "traveller",
     "at home",
@@ -490,7 +490,7 @@ test("ranks every eligible trainer by league score and fields the top five, stro
   await expect(page.getByTestId("invitation-2-reason")).toHaveText(
     "only eligible (Indigo 8, Hoenn 0); the Masters needs Indigo and Hoenn wins",
   )
-  await expect(page.getByTestId("invitation-1-champion")).toHaveText("Karen (TR 101)")
+  await expect(page.getByTestId("invitation-1-champion")).toHaveText("Wallace (TR 119)")
   await expect(page.getByTestId("invitation-2-champion")).toHaveText("Jasmine (TR 95)")
   await expect(page.getByTestId("champion-indigo")).toHaveText(
     "Indigo reigning champion after invitation 8: Jasmine (TR 95)",
@@ -498,15 +498,15 @@ test("ranks every eligible trainer by league score and fields the top five, stro
   await expect(page.getByTestId("champion-sevii-masters")).toHaveText(
     "Sevii Masters reigning champion after invitation 8: —",
   )
-  // Fatigue: invitation 2 (Indigo again) reads invitation 1's lineup. Giovanni, who fought there,
+  // Fatigue: invitation 2 (Indigo again) reads invitation 1's lineup. Lt. Surge, who fought there,
   // is at home in Kanto and pays only the 50 fatigue: willingness 50, score floor(95 × 50 / 100) = 47.
   await page.getByRole("button", { name: "Show invitation 2", exact: true }).click()
   await expect(page.getByTestId("event").locator("h3").first()).toContainText(
-    "Invitation 2 (day 14): Indigo world progress 80 · Kanto + Johto · base lineup Lv 59 · fatigued from invitation 1 (Indigo)",
+    "Invitation 2 (day 14): Indigo world progress 80 · Kanto + Johto · base lineup Lv 41 · fatigued from invitation 1 (Indigo)",
   )
-  await expect(entrant("giovanni").nth(8)).toHaveText("50")
-  await expect(entrant("giovanni").nth(9)).toHaveText("50")
-  await expect(entrant("giovanni").nth(10)).toHaveText("47")
+  await expect(entrant("lt-surge").nth(8)).toHaveText("50")
+  await expect(entrant("lt-surge").nth(9)).toHaveText("50")
+  await expect(entrant("lt-surge").nth(10)).toHaveText("47")
   await expect(entrant("will").nth(8)).toHaveText("50")
   await expect(entrant("jasmine").nth(8)).toHaveText("0")
   await expect(entrant("norman").nth(8)).toHaveText("0")
@@ -522,14 +522,14 @@ test("ranks every eligible trainer by league score and fields the top five, stro
   await expect(entrant("norman").nth(5)).toHaveText("traveller")
   await expect(entrant("norman").nth(9)).toHaveText("90")
   await expect(entrant("norman").nth(10)).toHaveText("85")
-  // At home in Johto he scores his full 95, but ties go to catalog order: Lt. Surge, Giovanni,
-  // Agatha and Jasmine (also 95) rank ahead, so he is eighth and stays out of the lineup.
+  // At home in Johto he scores his full 95, but ties go to catalog order: the other 95s
+  // that come earlier in the catalog rank ahead, so he is ninth and stays out of the lineup.
   await openSection(page, "Trainers")
   await page.getByLabel("Home region", { exact: true }).selectOption("Johto")
   await openSection(page, "League")
   await expect(entrant("norman").nth(6)).toHaveText("at home")
   await expect(entrant("norman").nth(10)).toHaveText("95")
-  await expect(entrant("norman").first()).toHaveText("8")
+  await expect(entrant("norman").first()).toHaveText("9")
   await expect(page.getByTestId("event-lineup")).not.toContainText("Norman")
   // The trainer editor carries the aloof trait: Lance is aloof; unticked, he joins Indigo and
   // fights last there.
@@ -601,7 +601,7 @@ test("simulates league invitations: the gate, who calls, answers, fatigue and ch
     "only eligible (Indigo 0, Hoenn 8); the Masters needs Indigo and Hoenn wins",
   )
   await expect(page.getByTestId("invitation-1-result")).toHaveText("declined")
-  await expect(page.getByTestId("invitation-1-champion")).toHaveText("Phoebe (TR 97)")
+  await expect(page.getByTestId("invitation-1-champion")).toHaveText("Wallace (TR 119)")
   // Accept and win the next three: Hoenn every time, the only league that knows the player. Hoenn
   // wins alone never open the Masters, which needs both Indigo and Hoenn.
   await answer(2, "win")
@@ -643,10 +643,10 @@ test("simulates league invitations: the gate, who calls, answers, fatigue and ch
     "Indigo reigning champion after invitation 5: —",
   )
   await expect(page.getByTestId("champion-hoenn")).toHaveText(
-    "Hoenn reigning champion after invitation 5: Phoebe (TR 97)",
+    "Hoenn reigning champion after invitation 5: Wallace (TR 119)",
   )
   await expect(page.getByTestId("reigned")).toHaveText(
-    "Reigned after invitation 5: Indigo —; Hoenn Phoebe",
+    "Reigned after invitation 5: Indigo —; Hoenn Wallace",
   )
   await expect(page.getByTestId("masters")).toHaveText("Notable Masters: none yet")
   await expect(page.getByTestId("masters-gallery")).toHaveText(
@@ -759,7 +759,7 @@ test("simulates league invitations: the gate, who calls, answers, fatigue and ch
     "aloof rule off at the Masters · 0 Master seats",
   )
   await expect(page.getByTestId("event-aloof-lance")).toHaveText(
-    "Lance aloof: team Lv 100, aloof rule off at the Masters → joins",
+    "Lance aloof: team Lv 75, aloof rule off at the Masters → joins",
   )
   await page.getByRole("button", { name: "Show invitation 12", exact: true }).click()
   await expect(page.getByTestId("event").locator("h3").first()).toContainText(
@@ -813,7 +813,7 @@ test("simulates league invitations: the gate, who calls, answers, fatigue and ch
   await expect(page.getByTestId("invitation-1-champion")).toHaveText("Lance (TR 200)")
   await page.getByRole("button", { name: "Show invitation 1", exact: true }).click()
   await expect(page.getByTestId("event-aloof-lance")).toHaveText(
-    "Lance aloof: team Lv 100 vs base lineup Lv 100 + 10 → joins",
+    "Lance aloof: team Lv 75 vs base lineup Lv 75 + 10 → joins",
   )
 })
 
@@ -1262,10 +1262,10 @@ test("resolves each member's moves from the move pool, lists dormant entries and
     /^Stealth Rock\s*pool$/,
   ])
   await expect(moves(2)).toHaveText([
+    /^Rock Polish\s*level-up$/,
     /^Rollout\s*level-up$/,
     /^Magnitude\s*level-up$/,
     /^Strength\s*level-up$/,
-    /^Rock Throw\s*level-up$/,
   ])
   await expect(page.getByTestId("pool-source")).toContainText(
     "user-directed pool draft v1: hazards and sand walls",
@@ -1291,9 +1291,9 @@ test("resolves each member's moves from the move pool, lists dormant entries and
     "Any learner from Lv 20 (level-up: Steelix at Lv 52)",
   )
   await openSection(page, "Checkpoints")
-  await expect(page.getByTestId("milestone-6")).toContainText("Sandstorm wakes (Onix)")
+  await expect(page.getByTestId("milestone-12")).toContainText("Sandstorm wakes (Onix)")
   // Graveler learns Earthquake through its earlier form Geodude (Lv 34).
-  await expect(page.getByTestId("milestone-60")).toContainText("Earthquake wakes (Graveler)")
+  await expect(page.getByTestId("milestone-121")).toContainText("Earthquake wakes (Graveler)")
   await openSection(page, "Trainers")
 
   // A from level lets a TM learner take an entry, and holds an entry back until it.
@@ -1362,23 +1362,23 @@ test("edits the trainer, world and archetype scalers globally", async ({ page })
   await page.getByLabel("Team level anchor 1 value", { exact: true }).fill("30")
   await page.getByRole("button", { name: "Apply scalers", exact: true }).click()
   await expect(page.getByRole("alert")).toContainText("values must not decrease")
-  // Winona is TR 18: from (0, 5) to (20, 14) that is Lv. 13.1; from (0, 10) it is Lv. 13.6.
-  await expect(page.getByTestId("level-winona")).toHaveText("Lv. 13")
+  // Winona is TR 18: from (0, 5) to (20, 13) that is Lv. 12.2; from (0, 10) it is Lv. 12.7.
+  await expect(page.getByTestId("level-winona")).toHaveText("Lv. 12")
   await page.getByLabel("Team level anchor 1 value", { exact: true }).fill("10")
   await page.getByRole("button", { name: "Apply scalers", exact: true }).click()
-  await expect(page.getByTestId("level-winona")).toHaveText("Lv. 14")
+  await expect(page.getByTestId("level-winona")).toHaveText("Lv. 13")
 
   // The wild and regular trainer level curves read the player TR and move only the world scaling readout.
   await page.getByRole("button", { name: "Set 4 badges", exact: true }).click()
   await expect(page.getByTestId("player-tr")).toHaveText("40")
-  await expect(page.getByTestId("level-cap")).toHaveText("Lv. 28")
+  await expect(page.getByTestId("level-cap")).toHaveText("Lv. 25")
   await expect(page.getByTestId("wild-gap")).toHaveText("-4 vs cap")
   await expect(page.getByTestId("regular-trainer-gap")).toHaveText("-1 vs cap")
   await page.getByLabel("Wild level anchor 2 value", { exact: true }).fill("28")
   await page.getByLabel("Regular trainer level anchor 2 value", { exact: true }).fill("30")
   await page.getByRole("button", { name: "Apply scalers", exact: true }).click()
   await expect(page.getByTestId("wild-level")).toHaveText("Lv. 28")
-  await expect(page.getByTestId("regular-trainer-gap")).toHaveText("+2 vs cap")
+  await expect(page.getByTestId("regular-trainer-gap")).toHaveText("+5 vs cap")
 
   // Archetype growth scalers read world progress: the Sleeper Juan (23 → 185) at 8 badges; the
   // Legend Lance stays at TR 200.
@@ -1414,14 +1414,14 @@ test("edits the trainer, world and archetype scalers globally", async ({ page })
 
   await page.getByRole("button", { name: "Set 24 badges", exact: true }).click()
   await expect(page.getByTestId("player-tr")).toHaveText("160")
-  await expect(page.getByTestId("level-cap")).toHaveText("Lv. 100")
+  await expect(page.getByTestId("level-cap")).toHaveText("Lv. 75")
   await page.getByRole("button", { name: "Reset all to catalog defaults", exact: true }).click()
   await expect(page.getByTestId("tr-lance")).toHaveText("200")
   await expect(page.getByTestId("size-lance")).toHaveText("6")
-  await expect(page.getByTestId("wild-level")).toHaveText("Lv. 78")
-  await expect(page.getByTestId("wild-gap")).toHaveText("-22 vs cap")
-  await expect(page.getByTestId("regular-trainer-level")).toHaveText("Lv. 82")
-  await expect(page.getByTestId("regular-trainer-gap")).toHaveText("-18 vs cap")
+  await expect(page.getByTestId("wild-level")).toHaveText("Lv. 59")
+  await expect(page.getByTestId("wild-gap")).toHaveText("-16 vs cap")
+  await expect(page.getByTestId("regular-trainer-level")).toHaveText("Lv. 62")
+  await expect(page.getByTestId("regular-trainer-gap")).toHaveText("-13 vs cap")
 })
 
 test("keeps a stored experiment that fails to restore until Reset", async ({ page }) => {

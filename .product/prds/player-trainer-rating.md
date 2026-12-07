@@ -35,7 +35,7 @@ In v0, TR has no upper limit. All 24 badges take you to the top of the
 current content, but stronger future content can go higher.
 
 Everything TR drives has its own ceiling instead. Your level cap, for example,
-rises with every badge until it reaches level 100 with all 24 badges and then
+rises with every badge until it reaches level 75 with all 24 badges and then
 stays there. Future content can add new things that keep growing past the current
 range, so extra TR still means something.
 

@@ -67,9 +67,9 @@ TEST("Notable snapshots keep stable roster slots separate from battle order")
     EXPECT_EQ(snapshot.trainerTR, 25);
     EXPECT_EQ(snapshot.teamSize, 2);
     EXPECT_EQ(snapshot.members[0].species, SPECIES_ONIX);
-    EXPECT_EQ(snapshot.members[0].lvl, 18);
+    EXPECT_EQ(snapshot.members[0].lvl, 16);
     EXPECT_EQ(snapshot.members[1].species, SPECIES_GEODUDE);
-    EXPECT_EQ(snapshot.members[1].lvl, 16);
+    EXPECT_EQ(snapshot.members[1].lvl, 14);
     EXPECT_EQ(snapshot.battleOrder[0], 1);
     EXPECT_EQ(snapshot.battleOrder[1], 0);
     EXPECT_EQ(snapshot.aceCount, 1);

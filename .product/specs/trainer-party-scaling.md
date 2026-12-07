@@ -183,10 +183,10 @@ How `reach.py` applies this:
 | Badges | v0 TR | Gym member base level | Level cap | Gap to cap |
 | ---: | ---: | ---: | ---: | ---: |
 | 0 | 0 | 9 | 15 | −6 |
-| 4 | 40 | 27 | 28 | −1 |
-| 8 | 80 | 44 | 50 | −6 |
-| 16 | 120 | 62 | 75 | −13 |
-| 24 | 160 | 82 | 100 | −18 |
+| 4 | 40 | 24 | 25 | −1 |
+| 8 | 80 | 31 | 35 | −4 |
+| 16 | 120 | 41 | 50 | −9 |
+| 24 | 160 | 62 | 75 | −13 |
 
 The curve interpolates as a [scaler](player-trainer-rating.md#scalers) and stays
 flat past TR 160. The Gym-member +2 (`TRAINER_GYM_MEMBER_BONUS`) and the

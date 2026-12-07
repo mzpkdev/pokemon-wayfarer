@@ -174,20 +174,22 @@ describe("scalers", () => {
   it("interpolates linearly between anchors with halves rounded up", () => {
     const anchors = LEVEL_CAP_ANCHORS
     expect(scale(anchors, 0)).toBe(15)
-    expect(scale(anchors, 1)).toBe(15) // 15.325
-    expect(scale(anchors, 2)).toBe(16) // 15.65
-    expect(scale(anchors, 100)).toBe(63) // 62.5 rounds up
-    expect(scale(anchors, 90)).toBe(56) // 56.25
-    expect(scale(anchors, 95)).toBe(59) // 59.375
+    expect(scale(anchors, 1)).toBe(15) // 15.25
+    expect(scale(anchors, 2)).toBe(16) // 15.5 rounds up
+    expect(scale(anchors, 100)).toBe(43) // 42.5 rounds up
+    expect(scale(anchors, 90)).toBe(39) // 38.75
+    expect(scale(anchors, 95)).toBe(41) // 40.625
+    expect(scale(anchors, 124)).toBe(53) // 52.5 rounds up
+    expect(scale(anchors, 122)).toBe(51) // 51.25
   })
 
   it.each([
-    ["level cap", LEVEL_CAP_ANCHORS, [15, 22, 28, 39, 50, 63, 75, 88, 100]],
-    ["wild level curve", DEFAULT_WILD_LEVEL, [6, 15, 24, 32, 40, 49, 58, 68, 78]],
+    ["level cap", LEVEL_CAP_ANCHORS, [15, 20, 25, 30, 35, 43, 50, 63, 75]],
+    ["wild level curve", DEFAULT_WILD_LEVEL, [6, 14, 21, 25, 28, 34, 39, 49, 59]],
     [
       "regular trainer level curve",
       DEFAULT_REGULAR_TRAINER_LEVEL,
-      [9, 18, 27, 36, 44, 53, 62, 72, 82],
+      [9, 17, 24, 28, 31, 36, 41, 52, 62],
     ],
   ])("reads the %s at anchors 0/40/80/120/160 and midpoints", (_name, anchors, levels) => {
     expect([0, 20, 40, 60, 80, 100, 120, 140, 160].map((tr) => scale(anchors, tr))).toEqual(levels)
@@ -196,11 +198,11 @@ describe("scalers", () => {
 
   it("stays flat past the last anchor and never clamps TR", () => {
     const experiment = experimentWith([trainer("fixture", 0)])
-    expect(teamLevelFor(experiment, 120)).toBe(75)
-    expect(teamLevelFor(experiment, 160)).toBe(100)
-    expect(teamLevelFor(experiment, 240)).toBe(100)
+    expect(teamLevelFor(experiment, 120)).toBe(50)
+    expect(teamLevelFor(experiment, 160)).toBe(75)
+    expect(teamLevelFor(experiment, 240)).toBe(75)
     expect(teamSizeFor(experiment, 120)).toBe(6)
-    expect(teamLevelFor(experiment, 1_000_000)).toBe(100)
+    expect(teamLevelFor(experiment, 1_000_000)).toBe(75)
     // A scaler with a later ceiling TR keeps rising past TR 160: TR is not capped.
     expect(
       scale(
@@ -217,18 +219,18 @@ describe("scalers", () => {
     const experiment = experimentWith([trainer("fixture", 0)])
     expect(DEFAULT_TEAM_LEVEL).toEqual([
       [0, 5],
-      [20, 14],
-      [40, 28],
-      [80, 50],
-      [120, 75],
-      [160, 100],
+      [20, 13],
+      [40, 25],
+      [80, 35],
+      [120, 50],
+      [160, 75],
     ])
     expect([0, 10, 20, 26, 30].map((tr) => teamLevelFor(experiment, tr))).toEqual([
-      5, 10, 14, 18, 21,
+      5, 9, 13, 17, 19,
     ])
     for (let tr = 40; tr <= 200; tr += 1)
       expect(teamLevelFor(experiment, tr)).toBe(scale(LEVEL_CAP_ANCHORS, tr))
-    // The level cap itself is unchanged.
+    // The level cap keeps its own TR 0 anchor, above the team level low end.
     expect(scale(LEVEL_CAP_ANCHORS, 0)).toBe(15)
   })
 
@@ -338,11 +340,11 @@ describe("teams", () => {
     expect([before.tr, before.size, before.team.map((member) => member.species)]).toEqual([
       70,
       5,
-      ["Steelix", "Golem", "Crobat", "Kabutops", "Omastar"],
+      ["Onix", "Graveler", "Golbat", "Kabuto", "Omanyte"],
     ])
-    // Team level at TR 71 is 28 + 31 × 22/40 = 45.05, so the Aerodactyl ace (offset 0) joins at Lv 45.
-    expect([joined.tr, joined.size, joined.teamLevel]).toEqual([71, 6, 45])
-    expect(joined.team[5]).toMatchObject({ slot: 6, species: "Aerodactyl", level: 45, isAce: true })
+    // Team level at TR 71 is 25 + 31 × 10/40 = 32.75, so the Aerodactyl ace (offset 0) joins at Lv 33.
+    expect([joined.tr, joined.size, joined.teamLevel]).toEqual([71, 6, 33])
+    expect(joined.team[5]).toMatchObject({ slot: 6, species: "Aerodactyl", level: 33, isAce: true })
     expect(at(400).size).toBe(6)
   })
 
@@ -359,7 +361,7 @@ describe("teams", () => {
     ])
   })
 
-  it("resolves a trainer from their own TR: TR 0 is one member, TR 160 is six at Lv 100", () => {
+  it("resolves a trainer from their own TR: TR 0 is one member, TR 160 is six at Lv 75", () => {
     const low = trainer("low", 0)
     const mid = trainer("mid", 20)
     const high = trainer("high", 160)
@@ -375,12 +377,12 @@ describe("teams", () => {
         member.level,
       ]),
     ).toEqual([
-      ["Golem", 12],
-      ["Steelix", 14],
+      ["Golem", 11],
+      ["Steelix", 13],
     ])
     const late = resolveTrainer(high, experiment, 0, NO_EVOLUTION)
-    expect([late.teamLevel, late.size]).toEqual([100, 6])
-    expect(late.battleOrder.at(-1)).toMatchObject({ species: "Steelix", level: 100 })
+    expect([late.teamLevel, late.size]).toEqual([75, 6])
+    expect(late.battleOrder.at(-1)).toMatchObject({ species: "Steelix", level: 75 })
     expect(late.warnings).toEqual([])
   })
 
@@ -929,7 +931,7 @@ describe("move pools", () => {
     // knows; Geodude is below its Earthquake learn level.
     expect(moves(0)).toEqual([
       ["Onix", ["Bind*", "Curse*", "Rage", "Stealth Rock*"]],
-      ["Geodude", ["Rollout", "Magnitude", "Strength", "Rock Throw"]],
+      ["Geodude", ["Rock Polish", "Rollout", "Magnitude", "Strength"]],
     ])
     const early = resolveTrainer(brock, defaults, 0, evolution, learnsets)
     expect(early.pool[0]).toMatchObject({ move: "Bind", slot: 1, species: "Onix" })
@@ -943,11 +945,11 @@ describe("move pools", () => {
     // Only Crobat learns Cross Poison, and it has not joined yet.
     expect(reasons.get("Cross Poison")).toBe("no one can learn it")
     const timeline = milestones(brock, defaults, evolution, learnsets).map(milestoneText)
-    expect(timeline).toContain("6: Sandstorm wakes (Onix)")
+    expect(timeline).toContain("12: Sandstorm wakes (Onix)")
     // Graveler learns Earthquake from its earlier form Geodude (Lv 34).
-    expect(timeline).toContain("60: Earthquake wakes (Graveler)")
+    expect(timeline).toContain("121: Earthquake wakes (Graveler)")
     expect(timeline).toContain(
-      "76: Graveler → Golem, Golbat → Crobat, Heavy Slam wakes (Golem), Cross Poison wakes (Crobat)",
+      "142: Graveler → Golem, Golbat → Crobat, Heavy Slam wakes (Golem), Cross Poison wakes (Crobat)",
     )
     // The pool editor's hint reads every stage on the roster lines.
     const learning = (move: string) => poolLearning(move, brock.roster, evolution, learnsets)
@@ -1007,14 +1009,14 @@ describe("player readout", () => {
     const at = (badges: number) => worldLevels(experiment, badgeTR(badges))
     expect([0, 4, 8, 16, 24].map(at)).toEqual([
       { tr: 0, cap: 15, wild: 6, regularTrainer: 9 },
-      { tr: 40, cap: 28, wild: 24, regularTrainer: 27 },
-      { tr: 80, cap: 50, wild: 40, regularTrainer: 44 },
-      { tr: 120, cap: 75, wild: 58, regularTrainer: 62 },
-      { tr: 160, cap: 100, wild: 78, regularTrainer: 82 },
+      { tr: 40, cap: 25, wild: 21, regularTrainer: 24 },
+      { tr: 80, cap: 35, wild: 28, regularTrainer: 31 },
+      { tr: 120, cap: 50, wild: 39, regularTrainer: 41 },
+      { tr: 160, cap: 75, wild: 59, regularTrainer: 62 },
     ])
     // Early game presses against the cap; late game regular trainers fall well below it.
     expect([at(4).wild - at(4).cap, at(4).regularTrainer - at(4).cap]).toEqual([-4, -1])
-    expect([at(24).wild - at(24).cap, at(24).regularTrainer - at(24).cap]).toEqual([-22, -18])
+    expect([at(24).wild - at(24).cap, at(24).regularTrainer - at(24).cap]).toEqual([-16, -13])
   })
 })
 
@@ -1047,17 +1049,17 @@ describe("player TR and badge presets", () => {
   it("resolves world scaling and notable trainers at off-badge player TR", () => {
     const experiment = createExperiment(catalog)
     // TR 95 (11 badges) and 97 (between 11 and 12): linear between the TR 80 and TR 120 anchors.
-    expect(worldLevels(experiment, 95)).toEqual({ tr: 95, cap: 59, wild: 47, regularTrainer: 51 })
-    expect(worldLevels(experiment, 97)).toEqual({ tr: 97, cap: 61, wild: 48, regularTrainer: 52 })
+    expect(worldLevels(experiment, 95)).toEqual({ tr: 95, cap: 41, wild: 32, regularTrainer: 35 })
+    expect(worldLevels(experiment, 97)).toEqual({ tr: 97, cap: 41, wild: 33, regularTrainer: 35 })
     // Past 24 badges the level cap and world scaling stay flat at their ceiling TR (160).
     expect(worldLevels(experiment, 170)).toEqual({ ...worldLevels(experiment, 160), tr: 170 })
     expect(worldLevels(experiment, 300)).toEqual({
       tr: 300,
-      cap: 100,
-      wild: 78,
-      regularTrainer: 82,
+      cap: 75,
+      wild: 59,
+      regularTrainer: 62,
     })
-    expect([levelCap(95), levelCap(170), levelCap(300)]).toEqual([59, 100, 100])
+    expect([levelCap(95), levelCap(170), levelCap(300)]).toEqual([41, 75, 75])
     const brock = catalog.find((record) => record.id === "brock")!
     const blue = catalog.find((record) => record.id === "blue")!
     const tr = (record: TrainerRecord, world: number) =>
@@ -1088,7 +1090,7 @@ describe("milestones", () => {
     expect(brock[0]).toEqual({
       worldProgress: 0,
       tr: 25,
-      teamLevel: 18,
+      teamLevel: 16,
       cap: 15,
       events: [{ kind: "start", team: ["Onix", "Geodude"], aboveCap: true }],
     })
@@ -1098,19 +1100,19 @@ describe("milestones", () => {
       tr: 29,
       events: [{ kind: "join", slot: 3, species: "Zubat", isAce: false }],
     })
-    // Onix becomes Steelix when the team level reaches 35 (TR 52, world progress 57).
+    // Onix becomes Steelix when the team level reaches 35 (TR 78, world progress 112).
     const steelix = brock.find((m) =>
       m.events.some((e) => e.kind === "evolve" && e.to === "Steelix"),
     )!
-    expect([steelix.worldProgress, steelix.tr, steelix.teamLevel]).toEqual([57, 52, 35])
-    expect(resolveTrainer(record("brock"), defaults, 56, evolution).team[0]?.species).toBe("Onix")
-    // TR 71 (team size 6) at world progress 97 brings in the slot-6 Aerodactyl ace at team level 45.
+    expect([steelix.worldProgress, steelix.tr, steelix.teamLevel]).toEqual([112, 78, 35])
+    expect(resolveTrainer(record("brock"), defaults, 111, evolution).team[0]?.species).toBe("Onix")
+    // TR 71 (team size 6) at world progress 97 brings in the slot-6 Aerodactyl ace at team level 33.
     expect(
       brock.find((m) => m.events.some((e) => e.kind === "join" && e.species === "Aerodactyl")),
     ).toMatchObject({
       worldProgress: 97,
       tr: 71,
-      teamLevel: 45,
+      teamLevel: 33,
       events: [{ kind: "join", slot: 6, species: "Aerodactyl", isAce: true }],
     })
     // At 159 the growth is 99.375%, rounded to 99%: TR 99. Peak TR 100 arrives at 160.
@@ -1123,15 +1125,15 @@ describe("milestones", () => {
     expect(brock.map(milestoneText)).toEqual([
       "0: Onix, Geodude (team level above the level cap)",
       "8: 3rd slot (Zubat) joins",
-      "19: Zubat → Golbat",
-      "27: Geodude → Graveler",
+      "27: Zubat → Golbat",
       "40: 4th slot (Kabuto) joins",
-      "49: team level Lv 32 drops below the level cap Lv 33",
-      "57: Onix → Steelix",
+      "44: Geodude → Graveler",
+      "50: team level Lv 27 drops below the level cap Lv 28",
       "67: 5th slot (Omanyte) joins",
-      "76: Graveler → Golem, Golbat → Crobat",
-      "84: Kabuto → Kabutops, Omanyte → Omastar",
       "97: 6th slot (Aerodactyl) ace joins",
+      "112: Onix → Steelix",
+      "142: Graveler → Golem, Golbat → Crobat",
+      "155: Kabuto → Kabutops, Omanyte → Omastar",
       "160: peak TR 100",
     ])
   })
@@ -1140,13 +1142,15 @@ describe("milestones", () => {
     expect(timeline("blue").map(milestoneText)).toEqual([
       "0: Eevee",
       "9: 2nd slot (Pidgey) joins",
-      "23: Pidgey → Pidgeotto, 3rd slot (Kadabra) ace joins",
-      "28: team level Lv 25 passes the level cap Lv 24",
-      "34: Eevee → Umbreon",
+      "23: 3rd slot (Kadabra) ace joins",
+      "24: Pidgey → Pidgeotto",
+      "28: team level Lv 23 passes the level cap Lv 22",
       "35: 4th slot (Nidorino) joins",
-      "48: Pidgeotto → Pidgeot, Nidorino → Nidoking, 5th slot (Scyther) joins",
-      "55: Kadabra → Alakazam, Scyther → Scizor",
-      "61: 6th slot (Arcanine) ace joins",
+      "48: Eevee → Umbreon, 5th slot (Scyther) joins",
+      "61: 6th slot (Growlithe) ace joins",
+      "68: Growlithe → Arcanine",
+      "76: Pidgeotto → Pidgeot, Nidorino → Nidoking",
+      "88: Kadabra → Alakazam, Scyther → Scizor",
       "160: peak TR 170",
     ])
   })
@@ -1169,10 +1173,11 @@ describe("milestones", () => {
 
   it("ignores ties with the level cap, so rounding cannot flicker a crossing", () => {
     // Erika's team level runs within one level of the cap from world progress 108 to 128 and
-    // ties it from 116 to 122, but it crosses once: she starts above the cap and drops below.
+    // ties it from 116 to 122 (dipping one below at 119), but it crosses once: she starts above
+    // the cap and drops below.
     const crossings = timeline("erika").filter((m) => m.events.some((e) => e.kind === "cap"))
     expect(crossings.map(milestoneText)).toEqual([
-      "123: team level Lv 76 drops below the level cap Lv 77",
+      "119: team level Lv 49 drops below the level cap Lv 50",
     ])
   })
 
@@ -1491,15 +1496,15 @@ describe("placeholder balance targets", () => {
     for (const level of levels) expect(level).toBeGreaterThanOrEqual(12)
     const winona = opening.find((row) => row.trainer.id === "winona")!
     expect([winona.teamLevel, Math.min(...winona.team.map((member) => member.level))]).toEqual([
-      13, 11,
+      12, 10,
     ])
     expect(Math.max(...levels) - Math.min(...levels)).toBeLessThanOrEqual(16)
-    // Brock (steady, start TR 25) opens at Lv 18 with Onix and Geodude.
+    // Brock (steady, start TR 25) opens at Lv 16 with Onix and Geodude.
     const brock = at(0).find((row) => row.trainer.id === "brock")!
-    expect([brock.tr, brock.teamLevel, brock.size]).toEqual([25, 18, 2])
+    expect([brock.tr, brock.teamLevel, brock.size]).toEqual([25, 16, 2])
     expect(brock.team.map((member) => [member.species, member.level])).toEqual([
-      ["Onix", 18],
-      ["Geodude", 16],
+      ["Onix", 16],
+      ["Geodude", 14],
     ])
   })
 
@@ -1510,9 +1515,9 @@ describe("placeholder balance targets", () => {
     expect(pallet.battleOrder.map((member) => [member.species, member.level])).toEqual([
       ["Eevee", 5],
     ])
-    // Cerulean, about world progress 20: TR about 25 (25.5 rounds up), two Pokémon near Lv 18.
+    // Cerulean, about world progress 20: TR about 25 (25.5 rounds up), two Pokémon near Lv 17.
     const cerulean = blue(20)
-    expect([cerulean.tr, cerulean.size, cerulean.teamLevel]).toEqual([26, 2, 18])
+    expect([cerulean.tr, cerulean.size, cerulean.teamLevel]).toEqual([26, 2, 17])
     expect(blue(40).tr).toBe(49)
   })
 
@@ -2285,14 +2290,14 @@ describe("league lineups", () => {
         rankLeague(league, world, leagueCandidates(catalog, defaults, world), new Set())
       const indigo = fresh("Indigo", 80)
       const masters = fresh("Sevii Masters", 120)
-      // Indigo with all 24 badges (base lineup Lv 100), before anyone is fatigued.
+      // Indigo with all 24 badges (base lineup Lv 75), before anyone is fatigued.
       const endgame = fresh("Indigo", 160)
       const lance = (ranking: typeof indigo) =>
         ranking!.entrants.find((entrant) => entrant.trainer.id === "lance")!
-      // A Legend at TR 200 (Lv 100) is far above the Indigo base lineup.
+      // A Legend at TR 200 (Lv 75) is far above the Indigo base lineup.
       expect(lance(indigo)).toMatchObject({
         tr: 200,
-        teamLevel: 100,
+        teamLevel: 75,
         joins: false,
         inLineup: false,
       })

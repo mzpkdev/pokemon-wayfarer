@@ -39,9 +39,9 @@ Wilds and Outlands are bonuses on top of it that grow as your TR grows:
 
 | Scaler | Anchors (TR → value) |
 | --- | --- |
-| Road level | (0, 5) (40, 20) (80, 38) (120, 56) (160, 74) |
-| Wilds bonus | (0, 4) (80, 6) (160, 11) |
-| Outlands bonus | (0, 8) (40, 8) (80, 12) (160, 24) |
+| Road level | (0, 5) (40, 18) (80, 27) (120, 37) (160, 56) |
+| Wilds bonus | (0, 4) (80, 4) (160, 8) |
+| Outlands bonus | (0, 7) (40, 7) (80, 8) (160, 18) |
 
 - **Road** is the Road level.
 - **Wilds** is the Road level plus the Wilds bonus.
@@ -55,21 +55,21 @@ What this means at a glance:
 
 | Badges | TR | Level cap | Road | Wilds | Outlands |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 0 | 15 | 5 | 9 | 13 |
-| 2 | 20 | 22 | 13 | 18 | 21 |
-| 4 | 40 | 28 | 20 | 25 | 28 |
-| 6 | 60 | 39 | 29 | 35 | 39 |
-| 8 | 80 | 50 | 38 | 44 | 50 |
-| 12 | 100 | 63 | 47 | 54 | 62 |
-| 16 | 120 | 75 | 56 | 65 | 74 |
-| 20 | 140 | 88 | 65 | 75 | 86 |
-| 24 | 160 | 100 | 74 | 85 | 98 |
+| 0 | 0 | 15 | 5 | 9 | 12 |
+| 2 | 20 | 20 | 12 | 16 | 19 |
+| 4 | 40 | 25 | 18 | 22 | 25 |
+| 6 | 60 | 30 | 23 | 27 | 31 |
+| 8 | 80 | 35 | 27 | 31 | 35 |
+| 12 | 100 | 43 | 32 | 37 | 43 |
+| 16 | 120 | 50 | 37 | 43 | 50 |
+| 20 | 140 | 63 | 47 | 54 | 63 |
+| 24 | 160 | 75 | 56 | 64 | 74 |
 
 - **Roads fall behind.** A Road starts 10 levels under your level cap and ends
-  26 under it, so travel gets easier the further you go.
+  19 under it, so travel gets easier the further you go.
 - **Wilds stay a step up.** They sit between the Road and the cap all game.
 - **Outlands meet you at the cap.** From about two badges on, an Outlands
-  place sits within 3 levels of your level cap, and its top rolls can reach or
+  place sits within a level of your level cap, and its top rolls can reach or
   pass it.
 - **The danger ladder holds all game.** A place's danger compared with your
   team stays about the same from the first badge to the last; only Roads get

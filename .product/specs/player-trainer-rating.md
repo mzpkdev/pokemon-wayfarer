@@ -100,21 +100,22 @@ badges):
 
 | Scaler | Form | Anchors (TR → Lv) | Owner |
 | --- | --- | --- | --- |
-| Level cap | interpolated | (0,15) (40,28) (80,50) (120,75) (160,100) | [Party progression](trainer-rating-party-progression.md#level-cap-curve) |
-| Road level | interpolated | (0,5) (40,20) (80,38) (120,56) (160,74) | [Wild level scaling](wild-level-scaling.md#reach-levels) |
-| Wilds bonus | interpolated | (0,4) (80,6) (160,11) | [Wild level scaling](wild-level-scaling.md#reach-levels) |
-| Outlands bonus | interpolated | (0,8) (40,8) (80,12) (160,24) | [Wild level scaling](wild-level-scaling.md#reach-levels) |
-| Gym member level curve (regular trainers use reach levels) | interpolated | (0,9) (40,27) (80,44) (120,62) (160,82) | [Trainer party scaling](trainer-party-scaling.md#v0-levels) |
+| Level cap | interpolated | (0,15) (40,25) (80,35) (120,50) (160,75) | [Party progression](trainer-rating-party-progression.md#level-cap-curve) |
+| Road level | interpolated | (0,5) (40,18) (80,27) (120,37) (160,56) | [Wild level scaling](wild-level-scaling.md#reach-levels) |
+| Wilds bonus | interpolated | (0,4) (80,4) (160,8) | [Wild level scaling](wild-level-scaling.md#reach-levels) |
+| Outlands bonus | interpolated | (0,7) (40,7) (80,8) (160,18) | [Wild level scaling](wild-level-scaling.md#reach-levels) |
+| Gym member level curve (regular trainers use reach levels) | interpolated | (0,9) (40,24) (80,31) (120,41) (160,62) | [Trainer party scaling](trainer-party-scaling.md#v0-levels) |
 | Poké Mart essentials tier | step | tiers 0–5 at TR 0, 10, 40, 70, 80, 120 | [Global TR Poké Marts](global-tr-pokemarts.md#v0-thresholds) |
 
 Intent:
 
 - **Early danger.** Around 4 badges the world presses up against the level
-  cap: Outlands meet it, Wilds sit about 3 levels below it, Roads about 8 and
-  regular trainers about 1.
-- **Late comfort.** At 24 badges routes are no threat: Roads sit 26 levels
-  below the level cap and regular trainers about 18 below. Outlands still sit
-  about 2 below, so remote places stay dangerous.
+  cap: Outlands meet it, Wilds sit about 3 levels below it and Roads about 7.
+- **Late comfort.** At 24 badges routes are no threat: Roads sit 19 levels
+  below the level cap. Outlands still sit at or just below it, so remote
+  places stay dangerous.
+- **Moving with the cap.** Each world curve keeps its ratio to the level cap
+  at every badge milestone, so lowering the cap lowered the world with it.
 - **Challenge from notable trainers.** The late challenge comes from Gyms,
   leagues, and every other battle with
   [notable trainers](notable-trainers.md#trainer-scalers), whose team level

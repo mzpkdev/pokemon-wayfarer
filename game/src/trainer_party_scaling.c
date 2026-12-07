@@ -51,7 +51,7 @@ static EWRAM_DATA u32 sRatingSnapshot = 0;
 #if WAYFARER_V0_TRAINERS
 static const struct TrainerScalerAnchor sRegularTrainerLevelsV0[] =
 {
-    { 0, 9 }, { 40, 27 }, { 80, 44 }, { 120, 62 }, { 160, 82 },
+    { 0, 9 }, { 40, 24 }, { 80, 31 }, { 120, 41 }, { 160, 62 },
 };
 #endif
 
