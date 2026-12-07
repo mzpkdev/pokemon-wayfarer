@@ -123,6 +123,10 @@ extern const u8 gReflectionEffectPaletteMap[];
 
 extern const struct SpriteFrameImage *const gBerryTreePicTablePointers[];
 extern const u8 *const gBerryTreePaletteSlotTablePointers[];
+#if IS_WAYFARER
+extern const struct SpriteFrameImage *const gBerryTreeSoilPicTablePointers[];
+extern const u8 *const gBerryTreeSoilPaletteSlotTablePointers[];
+#endif
 
 void ResetObjectEvents(void);
 u8 GetMoveDirectionAnimNum(enum Direction direction);

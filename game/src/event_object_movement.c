@@ -3488,11 +3488,36 @@ void PlayerObjectTurn(struct PlayerAvatar *playerAvatar, enum Direction directio
     ObjectEventTurn(&gObjectEvents[playerAvatar->objectEventId], direction);
 }
 
+#if IS_WAYFARER
+// HnS's berry tree sprites are only fruit, drawn over a fruit-tree map tile. Hoenn's berry spots are
+// soft soil with no tree tile, so a tree standing on soil draws Emerald's whole plant instead.
+static bool8 BerryTreeIsOnSoil(struct ObjectEvent *objectEvent)
+{
+    return MetatileBehavior_IsBerryTreeSoil(MapGridGetMetatileBehaviorAt(objectEvent->currentCoords.x, objectEvent->currentCoords.y));
+}
+#endif
+
 static void SetBerryTreeGraphicsById(struct ObjectEvent *objectEvent, u8 berryId, u8 berryStage)
 {
     const u16 graphicsId = gBerryTreeObjectEventGraphicsIdTable[berryStage];
     const struct ObjectEventGraphicsInfo *graphicsInfo = GetObjectEventGraphicsInfo(graphicsId);
     struct Sprite *sprite = &gSprites[objectEvent->spriteId];
+#if IS_WAYFARER
+    bool8 onSoil = BerryTreeIsOnSoil(objectEvent);
+
+    if (onSoil)
+    {
+        static const u16 sGen3BerryPalTags[] = {
+            OBJ_EVENT_PAL_TAG_NPC_1,
+            OBJ_EVENT_PAL_TAG_NPC_2,
+            OBJ_EVENT_PAL_TAG_NPC_3,
+            OBJ_EVENT_PAL_TAG_NPC_4,
+        };
+        u8 palSlot = gBerryTreeSoilPaletteSlotTablePointers[berryId][berryStage] - 2;
+        UpdateSpritePalette(&sObjectEventSpritePalettes[FindObjectEventPaletteIndexByTag(sGen3BerryPalTags[palSlot])], sprite);
+    }
+    else
+#endif
 #if IS_HNS
     {
         static const u16 sHnsBerryPalTags[] = {
@@ -3509,7 +3534,11 @@ static void SetBerryTreeGraphicsById(struct ObjectEvent *objectEvent, u8 berryId
 #endif
     sprite->oam.shape = graphicsInfo->oam->shape;
     sprite->oam.size = graphicsInfo->oam->size;
+#if IS_WAYFARER
+    sprite->images = onSoil ? gBerryTreeSoilPicTablePointers[berryId] : gBerryTreePicTablePointers[berryId];
+#else
     sprite->images = gBerryTreePicTablePointers[berryId];
+#endif
     sprite->anims = graphicsInfo->anims;
     sprite->subspriteTables = graphicsInfo->subspriteTables;
     objectEvent->inanimate = graphicsInfo->inanimate;
