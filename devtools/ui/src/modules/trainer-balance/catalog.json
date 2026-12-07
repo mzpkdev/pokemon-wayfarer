@@ -8613,9 +8613,9 @@
         }
       ],
       "startTR": 26,
-      "archetype": "star",
-      "peakTR": 170,
-      "trSource": "PLACEHOLDER growth tuned in the explorer to the v0 balance targets: start TR 26 (placeholder start TR in the 18–40 Gym band by archetype), a Star (explodes mid-journey: slow start, explodes, then levels off), peak TR 170.",
+      "archetype": "steady",
+      "peakTR": 160,
+      "trSource": "PLACEHOLDER growth tuned in the explorer to the v0 balance targets: start TR 26 (placeholder start TR in the 18–40 Gym band by archetype), a Steady (keeps a fixed fraction of the player's pace), peak TR 160.",
       "roster": [
         {
           "species": "Solrock",

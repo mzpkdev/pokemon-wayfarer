@@ -3827,8 +3827,8 @@
       "bossOmniscient": false,
       "doubleBattle": true,
       "startTR": 26,
-      "archetype": "star",
-      "peakTR": 170,
+      "archetype": "steady",
+      "peakTR": 160,
       "roster": [
         {
           "species": "Solrock",

@@ -756,10 +756,21 @@ rules (placeholders tuned in the explorer):
   the Rival's.
 - **Gym ladder.** From the first badges on, some Gym Leaders sit near the
   player's TR and some clearly above (challenges), and from 8 badges some
-  also sit below it (accessible). At the start every leader is above the
-  player; at 4 badges none is below yet, but several are at or under the
-  player's TR. The hardest leaders at 24 badges are Sleepers or
+  also sit below it (accessible). At 16 badges the challenges become peers
+  instead: no Gym Leader's team level is more than 7 above the level cap.
+  At the start every leader is above the player; at 4 badges none is below
+  yet, but several are at or under the player's TR. The hardest leaders at 24 badges are Sleepers or
   high-peak Steadies.
+- **Leader shape against the level cap.** Early on, most Gym Leaders sit at or
+  above the player's level cap, so which one to fight next matters. At 8
+  badges most are a few levels under the cap and doable, while a few true
+  talents sit a few levels above it: the player grinds past the soft cap,
+  changes their team, or comes back later. At 16 badges the true talents are
+  the player's peers, within about 7 levels of the cap, never walkthroughs or
+  walls. Which leaders are the walls can change between 8 and 16 badges: a
+  Veteran who has peaked falls away, and a Sleeper grows into a peer. With
+  the v0 placeholders, every high-peak leader (peak TR 160 or more) lands
+  within about 7 levels of the cap at 16 and 24 badges.
 - **Rival.** Blue starts level with the player, pulls about 10 TR ahead (9–11) by 4
   badges, and stays there until his peak TR of 170.
 - **Early fights.** At world progress 0 notable fights are small and near the
