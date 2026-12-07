@@ -875,9 +875,8 @@ TEST("A listed story placement keeps its character's walker away while it shows,
     FlagSet(FLAG_CELADON_ROCKET_HIDEOUT_SILPH_SCOPE_RECEIVED_HNS);
     FlagSet(FLAG_SILPH_LIBERATED_HNS);
     FlagSet(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
-    // Giovanni is the exception: he has a story copy at every stage, so his walker never spawns.
     for (i = 1; i <= NOTABLE_TRAINER_COUNT; i++)
-        EXPECT_EQ(NotableStory_IsAway(i), i == NOTABLE_TRAINER_GIOVANNI);
+        EXPECT(!NotableStory_IsAway(i));
     FlagClear(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
 
     // Steven's Space Center copy: shown from the invasion until the battle.
@@ -902,7 +901,7 @@ TEST("A listed story placement keeps its character's walker away while it shows,
     FlagClear(FLAG_HIDE_CERULEAN_GYM_TRAINERS);
     EXPECT(!NotableStory_IsAway(NOTABLE_TRAINER_MISTY));
 
-    // Giovanni: the hideout, then SILPH CO., then the Viridian Gym, then gone for good.
+    // Giovanni: the hideout, then SILPH CO., then the Viridian Gym; once he has left the Gym, his walker roams.
     FlagClear(FLAG_CELADON_ROCKET_HIDEOUT_SILPH_SCOPE_RECEIVED_HNS);
     FlagClear(FLAG_SILPH_LIBERATED_HNS);
     EXPECT(NotableStory_IsAway(NOTABLE_TRAINER_GIOVANNI));
@@ -911,8 +910,9 @@ TEST("A listed story placement keeps its character's walker away while it shows,
     FlagSet(FLAG_SILPH_LIBERATED_HNS);
     EXPECT(NotableStory_IsAway(NOTABLE_TRAINER_GIOVANNI));
     FlagSet(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
-    EXPECT(NotableStory_IsAway(NOTABLE_TRAINER_GIOVANNI));
+    EXPECT(!NotableStory_IsAway(NOTABLE_TRAINER_GIOVANNI));
     EXPECT(!NotableStory_IsAway(NOTABLE_TRAINER_BLUE));
+    FlagClear(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
 }
 
 #endif // IS_WAYFARER

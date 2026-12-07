@@ -97,19 +97,18 @@ static const struct StoryPlacement sPlacements[] =
     { .characterId = NOTABLE_TRAINER_STEVEN, .flag = HOENN_FLAG_ID(0x35F), // FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_STEVEN
       .var = HOENN_VAR_ID(VAR_MOSSDEEP_SPACE_CENTER_STATE), .varMin = 1, .varMax = 2 },
     // Giovanni is in one place at a time: the hideout until its battle and the SILPH SCOPE claim (B4F copy), SILPH CO. until it is freed
-    // (11F copy), then the Viridian Gym until the finale sends him away.
+    // (11F copy), then the Viridian Gym until the finale sends him away. Once he has left the Gym, the player holds his badge and
+    // his walker roams like any other Leader's.
     { .characterId = NOTABLE_TRAINER_GIOVANNI, .flag = FLAG_CELADON_ROCKET_HIDEOUT_SILPH_SCOPE_RECEIVED_HNS },
     { .characterId = NOTABLE_TRAINER_GIOVANNI, .flag = FLAG_SILPH_LIBERATED_HNS },
     { .characterId = NOTABLE_TRAINER_GIOVANNI, .predicate = IsGiovanniAtViridianGym },
     // Misty is out of her Gym (its note is up and her trainers away) from New Game until her Route 25 date ends.
     { .characterId = NOTABLE_TRAINER_MISTY, .flag = FLAG_HIDE_CERULEAN_GYM_TRAINERS, .options = PLACEMENT_FLAG_SET },
-    // Giovanni leaves Viridian for good: once he has departed, his walker never spawns.
     // Whitney's morning outing to the Goldenrod Radio Tower until the quiz is solved (her Tower copy shows then).
     { .characterId = NOTABLE_TRAINER_WHITNEY, .predicate = IsWhitneyAtTower },
     // Lance through the Mahogany arc: the Lake of Rage copy (state 2-3), the Mahogany shop (4) and the hideout
     // B2F/B3F copies (5-13) follow one another, so his walker stays away until the hideout is shut down (14).
     { .characterId = NOTABLE_TRAINER_LANCE, .var = VAR_MAHOGANY_TOWN_STATE, .varMin = 2, .varMax = 13 },
-    { .characterId = NOTABLE_TRAINER_GIOVANNI, .flag = FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS, .options = PLACEMENT_FLAG_SET },
 };
 
 u32 NotableStory_GetPlacementCount(void)
