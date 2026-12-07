@@ -444,21 +444,22 @@ Moves are resolved from the [move pool](#move-pools) against the
 member's current species, so a stepped-down member needs no special case.
 Brock (a Steady, start TR 25, peak TR 100) shows it: his slot 1 Steelix
 (offset 0) appears as Onix until his team level reaches 35 (world progress
-57, TR 52); his slot 2 Golem (offset −2) is Geodude below Lv 25, Graveler
+112, TR 78); his slot 2 Golem (offset −2) is Geodude below Lv 25, Graveler
 from 25, and Golem from 38; his slot 6 Aerodactyl ace has no earlier stage
 and joins as Aerodactyl at TR 71 (world progress 97). At world progress 0, 40,
-80, 120, and 160 he is at TR 25, 44, 63, 81, and 100 with team level 18, 30,
-41, 51, and 63, fielding Geodude, Onix; then Kabuto, Golbat, Graveler, Onix;
-then Omanyte, Kabuto, Crobat, Golem, Steelix; then Omastar, Kabutops, Crobat,
-Golem, Aerodactyl, Steelix at 120 and 160.
+80, 120, and 160 he is at TR 25, 44, 63, 81, and 100 with team level 16, 26,
+31, 35, and 43, fielding Geodude, Onix; then Kabuto, Golbat, Geodude, Onix;
+then Omanyte, Kabuto, Golbat, Graveler, Onix; then Omanyte, Kabuto, Golbat,
+Graveler, Aerodactyl, Steelix; then Omastar, Kabutops, Crobat, Golem,
+Aerodactyl, Steelix.
 
 Early examples (placeholder content):
 
 | Battle | Trainer TR | Team |
 | --- | ---: | --- |
 | Blue in Pallet Town (world progress 0) | 0 | Eevee Lv 5 |
-| Blue at Cerulean (world progress 20) | 26 | Pidgey Lv 16 (slot 2 Pidgeot, offset −2), Eevee Lv 18 (slot 1 Umbreon, offset 0) |
-| Brock at world progress 0 (start TR 25) | 25 | Onix Lv 18 (slot 1 Steelix, offset 0), Geodude Lv 16 (slot 2 Golem, offset −2) |
+| Blue at Cerulean (world progress 20) | 26 | Pidgey Lv 15 (slot 2 Pidgeot, offset −2), Eevee Lv 17 (slot 1 Umbreon, offset 0) |
+| Brock at world progress 0 (start TR 25) | 25 | Onix Lv 16 (slot 1 Steelix, offset 0), Geodude Lv 14 (slot 2 Golem, offset −2) |
 
 Source FRLG, Emerald,
 and HNS parties are provenance and balance references; their levels never
@@ -553,14 +554,15 @@ Example (Brock's pool, resolved against the game's learnsets): Bind,
 Stealth Rock, Sandstorm (from Lv 20), Curse, Stone Edge, Earthquake, Rock
 Slide, Heavy Slam, Rock Blast, Cross Poison, Explosion. Bind is his one
 frustration category (trapping). At world progress 0 his slot 1 ace, Onix at
-Lv 18, picks first: it takes Bind and Curse, claims Stealth Rock, which it
+Lv 16, picks first: it takes Bind and Curse, claims Stealth Rock, which it
 already knows from its level-up moveset, and keeps Rage; Geodude keeps its
 level-up moves; the other eight entries are dormant. Sandstorm has a from
-level and wakes for Onix at Lv 20 (world progress 6). Entries without a from
+level and wakes for Onix at Lv 20 (world progress 12). Entries without a from
 level wait for a member's natural learn level (an earlier form's level-up
-counts): Rock Blast wakes for Graveler at world progress 46, Earthquake at 60,
-and Explosion at 70; Heavy Slam wakes for Golem and Cross Poison for Crobat
-at 76; Stone Edge wakes for Golem at 92. Rock Slide never wakes: its only
+counts): Rock Blast wakes for Graveler at world progress 86, Earthquake at 121,
+and Explosion at 131; Heavy Slam wakes for Golem and Cross Poison for Crobat
+at 142. Stone Edge never wakes: Golem learns it at Lv 42, and Brock's Golem
+peaks at Lv 41. Rock Slide never wakes either: its only
 level-up learner on the roster, Onix and Steelix, already holds four pool
 moves by the time it could learn it.
 
