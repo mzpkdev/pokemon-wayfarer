@@ -53,7 +53,10 @@ teaches **Earthquake**, selected by move semantics rather than assuming FRLG's
 TM26 number matches Wayfarer's item numbering. Prior ownership does not count as
 this reward's delivery; give one copy on the first successful handoff. A full
 Bag leaves that TM claimable at Giovanni. He departs only after delivery
-succeeds, and his departure is permanent. The badge is not granted a second time
+succeeds, and his departure from the Gym is permanent: he never leads it again, and
+his Gym copy never returns. From then on he is a [notable trainer](notable-trainers.md)
+walker like any Leader whose badge the player holds, roaming his routine (see
+[notable story continuity](notable-story-continuity.md)). The badge is not granted a second time
 during a deferred TM claim.
 
 Giovanni's defeat does not run the source script's broad `FLAG_HIDE_MISC_KANTO_ROCKETS` cleanup, mark optional Rocket incidents complete, erase unfinished rewards, or make the Tower or Silph story state regress. The Gym, guide, arrows, and entrance stay usable after departure. No Blue succession, Giovanni rematch, other Viridian Leader, or repeat Earth Badge/TM path follows. FRLG Gym Trainer post-victory handling is mapped to stable Wayfarer state and creates no repeatable ordinary battles.
