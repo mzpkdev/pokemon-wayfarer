@@ -4,7 +4,7 @@
 #include "test/battle.h"
 #include "trainer_rating.h"
 
-// Wayfarer's experience rules (.product/specs/trainer-rating-party-progression.md): every award is three quarters
+// Wayfarer's experience rules: every award is three quarters
 // of the Gen 3 base award and scaled by the level gap, and the EXP. SHARE splits one award between the Pokémon that
 // fought and the benched party instead of adding experience.
 

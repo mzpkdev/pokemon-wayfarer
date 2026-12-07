@@ -14,7 +14,7 @@
 #define B_EXP_CATCH                 GEN_LATEST     // In Gen6+, Pokémon get experience from catching.
 #define B_TRAINER_EXP_MULTIPLIER    GEN_3     // In Gen7+, trainer battles no longer give a 1.5 multiplier to EXP gain.
 #define B_SPLIT_EXP                 GEN_LATEST // In Gen6+, all participating mon get full experience.
-#define B_SCALED_EXP                (IS_WAYFARER ? GEN_7 : GEN_3) // In Gen5 and Gen7+, experience is weighted by level difference. Wayfarer: .product/specs/trainer-rating-party-progression.md
+#define B_SCALED_EXP                (IS_WAYFARER ? GEN_7 : GEN_3) // In Gen5 and Gen7+, experience is weighted by level difference. Wayfarer uses Gen 7 scaling on the Gen 3 base award.
 #define B_UNEVOLVED_EXP_MULTIPLIER  GEN_3     // In Gen6+, if the Pokémon is at or past the level where it would be able to evolve, but it has not, it gets a ~1.2 multiplier to EXP gain. Only applies to Pokémon with EVO_LEVEL method.
 #define B_LEVEL_UP_NOTIFICATION     GEN_LATEST // In Gen9+, if the Pokémon gets enough experience to level up multiple times, the message is only displayed once.
 

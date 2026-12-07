@@ -4205,7 +4205,7 @@ static void Cmd_getexp(void)
                 gBattleStruct->expGettersOrder[orderId] = PARTY_SIZE;
 
             calculatedExp = gSpeciesInfo[gBattleMons[gBattlerFainted].species].expYield * gBattleMons[gBattlerFainted].level;
-            // Wayfarer scales by the level gap on Gen 3's base award (.product/specs/trainer-rating-party-progression.md).
+            // Wayfarer scales by the level gap on Gen 3's base award.
             if (!IS_WAYFARER && B_SCALED_EXP >= GEN_5 && B_SCALED_EXP != GEN_6)
                 calculatedExp /= 5;
             else
