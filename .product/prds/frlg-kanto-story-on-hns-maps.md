@@ -90,7 +90,7 @@ Retained HNS side quests are not prerequisites for the FRLG investigations and d
 
 - Devon operates Fuchsia Safari. Baoba visits his former home and loses his Gold Teeth while inspecting the Safari. The Teeth/Strength adventure and his Safari research/competition quest both exist, with dialogue reflecting this arrangement rather than a closed Fuchsia Safari.
 - The normal Silph lobby interactions and gifts are available after liberation, including the Up-Grade interaction.
-- The Celebi scenes are an optional adventure: Route 22 after the player's actual Giovanni finale (`FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS`), and Tohjo after that finale and the relevant Goldenrod story. Exact-year references, Giovanni's recognition of the player, and time-travel framing are adapted. These prerequisites gate only this optional adventure, not either regional campaign.
+- The Celebi scenes are an optional adventure: Route 22 after the player's actual Giovanni finale (`FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS`), and Tohjo after that finale and the Radio Tower, playing once. Tohjo's lines carry no year and Giovanni only senses he has met the player ([Team Rocket across regions](team-rocket-across-regions.md)). These prerequisites gate only this optional adventure, not either regional campaign.
 - The shared Kanto/Johto Indigo lineup and the non-League Sevii Masters Challenge follow the [Leagues](leagues.md) design and the circuit specification.
 
 ### Misty's sequence

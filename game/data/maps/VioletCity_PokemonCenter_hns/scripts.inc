@@ -172,11 +172,10 @@ VioletCity_PokeCenter_Text_GameboyKid:
 	.string "POKéMON PC storage system.$"
 
 VioletCity_PokeCenter_Text_Gentleman:
-	.string "It was around three years ago.\p"
-	.string "TEAM ROCKET was up to no good\n"
-	.string "with POKéMON.\p"
-	.string "But justice prevailed--a young\n"
-	.string "kid broke 'em up.$"
+	.string "TEAM ROCKET started out in KANTO,\n"
+	.string "up to no good with POKéMON.\p"
+	.string "Word is, some of them came over\n"
+	.string "to JOHTO, too.$"
 
 VioletCity_PokeCenter_Text_Youngster:
 	.string "POKéMON are smart. They won't\n"

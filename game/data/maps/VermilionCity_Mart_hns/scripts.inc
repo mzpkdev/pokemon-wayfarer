@@ -21,9 +21,10 @@ VermilionMart_Text_SuperNerdRocketAbout:
 	.string "them.$"
 
 VermilionMart_Text_SuperNerd:
-	.string "TEAM ROCKET is no longer in\n"
+	.string "TEAM ROCKET's boss is gone from\n"
 	.string "KANTO.\p"
-	.string "That alone makes me happy.$"
+	.string "The rest of them are just\n"
+	.string "stragglers now.$"
 
 VermilionMart_Text_Beauty:
 	.string "I'm thinking about going shopping\n"

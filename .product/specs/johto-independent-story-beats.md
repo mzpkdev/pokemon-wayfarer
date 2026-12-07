@@ -356,11 +356,11 @@ only, not the road. It does not resolve the Well or the hideout.
 | Ariana, hideout retreat | "The broadcast experiment was a total success… We have much bigger plans." | If the Radio Tower is resolved: "The broadcast experiment was a total success. GOLDENROD was a setback, nothing more." |
 | Ariana, Radio Tower 5F | "Remember me from the hideout in Mahogany Town?" | Without the hideout: a first-meeting line. |
 | Radio Tower 3F grunt, after battle | "You made it past our men in the Underground?" | Only once the Underground step is done; otherwise a neutral after-battle line. |
-| Archer, after battle | "Like Giovanni did before me, I will disband Team Rocket here today." | If the Well and the hideout are both resolved, keep it. Otherwise: "This operation is over. Withdraw, all of you!" followed by "Farewell." |
+| Archer, after battle | "TEAM ROCKET is finished in JOHTO. I disband it here today." | If the Well and the hideout are both resolved, keep it. Otherwise: "This operation is over. Withdraw, all of you!" followed by "Farewell." |
 
-Backstory lines such as "Team Rocket was broken up three years ago" stay. The
-Radio Tower's broadcast motive ("announce our comeback… bring our boss Giovanni
-back") stays, since it holds in every order.
+Rocket's backstory, Giovanni, and Kanto follow
+[Team Rocket across regions](team-rocket-across-regions.md): no line dates
+Rocket's breakup, and Archer's intro reads the Viridian finale.
 
 ### Clair, Dragon's Den, and Elm's Master Ball
 

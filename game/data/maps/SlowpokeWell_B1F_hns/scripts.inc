@@ -130,11 +130,10 @@ SlowpokeWell_B1F_Text_ProtonBeaten:
 	.string "but wait till next time!$"
 
 SlowpokeWell_B1F_Text_ProtonAfter:
-	.string "Yeah, TEAM ROCKET was broken up\n"
-	.string "three years ago.\p"
-	.string "The boss went into hiding.\p"
-	.string "But we continued our activities\n"
-	.string "underground!\p"
+	.string "The boss? Last we heard, he was\n"
+	.string "in KANTO.\p"
+	.string "Till he calls us home, we run\n"
+	.string "JOHTO our own way!\p"
 	.string "A small obstacle like you won't be\n"
 	.string "much of a problem for our mission.\p"
 	.string "I advise you to be very afraid of\n"

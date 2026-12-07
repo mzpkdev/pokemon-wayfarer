@@ -172,13 +172,15 @@ ordered battles do not replay.
 
 Use two administrator-ending text variants:
 
-- when the shared mainland-Giovanni completion predicate is true, retain the
-  recognition that Giovanni has been defeated and Team Rocket disbanded;
+- when the shared mainland-Giovanni completion predicate is true, the
+  administrator knows Giovanni was beaten in Kanto ("So GIOVANNI was beaten in
+  KANTO, and now this…") and abandons the Warehouse;
 - otherwise, state only that the Sevii operation is abandoned after this loss.
 
-The implementation supplies one semantic predicate rather than reading a raw
-FRLG flag. When the corresponding mainland Wayfarer milestone is absent, the
-predicate is false. Neither variant writes mainland story state.
+The predicate (`WayfarerSeviiIsMainlandGiovanniComplete`) is true once the
+Viridian finale has sent Giovanni away (`FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS`);
+a Kanto League clear does not count. Neither variant writes mainland story
+state. See [Team Rocket across regions](team-rocket-across-regions.md).
 
 ### Deliveries and repair
 

@@ -2652,6 +2652,65 @@ class RocketDialogue(unittest.TestCase):
             self.assertRegex(block, r'::\n\s*trainerbattle_single')
 
 
+GIOVANNI_GONE = 'FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS'
+
+
+class RocketAcrossRegions(unittest.TestCase):
+    """Rocket lines hold for every player; a few recognise what the player did in the other land."""
+
+    def test_archer_knows_the_player_only_after_the_viridian_finale(self):
+        for gone in (False, True):
+            for done in ('', 'WH'):
+                vars_, flags = rocket_state(done)
+                vars_[GOLD] = 9
+                interp = Interp(*ROCKET_MAPS, vars=vars_, flags=set(flags) | ({GIOVANNI_GONE} if gone else set()))
+                interp.run('GoldenrodCity_RadioTower_5F_EventScript_Archer')
+                seen = [m for m in interp.messages if 'RocketBossSeen' in m]
+                self.assertEqual(seen, ['GoldenrodCity_RadioTower_5F_Text_RocketBossSeenKnowsPlayer' if gone
+                                        else 'GoldenrodCity_RadioTower_5F_Text_RocketBossSeen'], (gone, done))
+                self.assertNotIn(GIOVANNI_GONE, interp.written())
+
+    def test_giovanni_farewell_looks_to_johto(self):
+        for tower in (False, True):
+            interp = Interp('ViridianCity_Gym_Frlg', flags={RESOLVED} if tower else set())
+            interp.run('ViridianCity_Gym_EventScript_GiveEarthquake')
+            farewell = [m for m in interp.messages if 'GiovanniDeparture' in m]
+            self.assertEqual(farewell, ['ViridianCity_Gym_Text_GiovanniDepartureJohtoDone' if tower
+                                        else 'ViridianCity_Gym_Text_GiovanniDeparture'], tower)
+            self.assertIn(GIOVANNI_GONE, interp.flags)
+            self.assertNotIn(RESOLVED, interp.written())
+
+    def test_tohjo_falls_waits_for_both_stories_and_plays_once(self):
+        state = 'VAR_TOHJO_FALLS_GIOVANNI_STATE'
+        for flags in (set(), {GIOVANNI_GONE}, {RESOLVED}, {GIOVANNI_GONE, RESOLVED}):
+            for celebi in (0, 1):
+                interp = Interp('TohjoFalls_GiovanniRoom_hns', flags=flags)
+                interp.specials['CheckCelebi'] = celebi
+                interp.run('TohjoFalls_GiovanniRoom_OnTransition')
+                ready = celebi and flags == {GIOVANNI_GONE, RESOLVED}
+                self.assertEqual(interp.vars.get(state, 0), 1 if ready else 0, (flags, celebi))
+        played = Interp('TohjoFalls_GiovanniRoom_hns', vars={state: 2}, flags={GIOVANNI_GONE, RESOLVED})
+        played.specials['CheckCelebi'] = 1
+        played.run('TohjoFalls_GiovanniRoom_OnTransition')
+        self.assertEqual(played.vars[state], 2)
+
+    def test_silver_names_his_father_only_after_the_viridian_finale(self):
+        for gone in (False, True):
+            interp = play(10, flags={GIOVANNI_GONE} if gone else set())
+            self.assertEqual('VictoryRoad_Text_RivalFather' in interp.messages, gone)
+
+    def test_no_rocket_line_dates_their_breakup_or_says_giovanni_disbanded(self):
+        files = [MAPS / m / 'scripts.inc' for m in (
+            'SlowpokeWell_B1F_hns', 'RocketHideout_B3F_hns', 'GoldenrodCity_RadioTower_2F_hns',
+            'GoldenrodCity_RadioTower_5F_hns', 'AzaleaTown_KurtsHouse_hns', 'VioletCity_PokemonCenter_hns',
+            'TohjoFalls_GiovanniRoom_hns')]
+        files.append(GAME / 'src/data/text/radio_strings.h')
+        for path in files:
+            text = re.sub(r'"\s*\n\s*\.string\s*"|\\[npl]', ' ', path.read_text())
+            self.assertNotRegex(text, r'(?i)three\s+years', path.name)
+            self.assertNotRegex(text, r'Like GIOVANNI did before me', path.name)
+
+
 class LighthouseMedicine(unittest.TestCase):
     MAPS = ('OlivineCity_Lighthouse_hns', 'CianwoodShop_hns')
     FIRST = 'CianwoodCity_Text_PharmacistGivePotionFirst'

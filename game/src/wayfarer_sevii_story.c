@@ -298,11 +298,9 @@ bool8 WayfarerSeviiHasAnyLeagueClear(void)
 
 bool8 WayfarerSeviiIsMainlandGiovanniComplete(void)
 {
-    // The current Wayfarer mainland import does not publish a dedicated
-    // Giovanni milestone. A Kanto League clear is not a substitute: until its
-    // owner exposes that semantic milestone, the non-recognition variant is
-    // the only truthful dialogue branch.
-    return FALSE;
+    // The player beat GIOVANNI at the VIRIDIAN GYM and he has left it. A Kanto
+    // League clear is not a substitute: Indigo can be won before the finale.
+    return FlagGet(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
 }
 
 bool8 WayfarerSeviiIsMoltresEligible(void)

@@ -38,6 +38,8 @@ VictoryRoadKanto_1F_EventScript_Silver::
 	lock
 	faceplayer
 	call_if_unset FLAG_WAYFARER_JOHTO_INDIGO_ENTERED, VictoryRoadKanto_1F_EventScript_RivalLeagueQuestion
+	@ Once the player has beaten GIOVANNI at VIRIDIAN, his son knows it.
+	call_if_set FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS, VictoryRoadKanto_1F_EventScript_RivalFather
 	msgbox VictoryRoad_Text_RivalBefore, MSGBOX_DEFAULT
 	msgbox VictoryRoad_Text_RivalChallenge, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, VictoryRoadKanto_1F_EventScript_SilverDeclined
@@ -69,6 +71,10 @@ VictoryRoadKanto_1F_EventScript_SilverDeclined::
 	release
 	end
 
+VictoryRoadKanto_1F_EventScript_RivalFather::
+	msgbox VictoryRoad_Text_RivalFather, MSGBOX_DEFAULT
+	return
+
 VictoryRoadKanto_1F_EventScript_RivalLeagueQuestion::
 	msgbox VictoryRoad_Text_RivalLeagueQuestion, MSGBOX_DEFAULT
 	return
@@ -93,6 +99,12 @@ VictoryRoad_Text_RivalLeagueQuestion:
     .string "Hold it.\p"
     .string "…Are you going to take the POKéMON\n"
     .string "LEAGUE challenge?$"
+
+VictoryRoad_Text_RivalFather:
+    .string "…So you're the one who beat my\n"
+    .string "father at VIRIDIAN.\p"
+    .string "Hmph. He was weak.\n"
+    .string "I'm nothing like him.$"
 
 VictoryRoad_Text_RivalBefore:
     .string "…Don't make me laugh.\p"

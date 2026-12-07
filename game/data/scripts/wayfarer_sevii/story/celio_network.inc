@@ -690,8 +690,8 @@ WayfarerSevii_Text_WarehouseAdmin2LocalEnding:
 	.string "This loss ends our Sevii operation.\n"
 	.string "TEAM ROCKET abandons the WAREHOUSE.$"
 WayfarerSevii_Text_WarehouseAdmin2GiovanniEnding:
-	.string "So GIOVANNI was defeated, and TEAM\n"
-	.string "ROCKET truly disbanded…\p"
+	.string "So GIOVANNI was beaten in KANTO,\n"
+	.string "and now this…\p"
 	.string "We abandon this WAREHOUSE.$"
 WayfarerSevii_Text_WarehouseGideonIntro:
 	.string "I almost sold the SAPPHIRE for a\n"
