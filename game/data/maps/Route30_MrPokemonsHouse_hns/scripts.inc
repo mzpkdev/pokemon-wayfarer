@@ -92,12 +92,16 @@ MrPokemonHouse_EventScript_MrPokemon::
 	faceplayer
 	checkitem ITEM_RED_SCALE
 	goto_if_eq VAR_RESULT, TRUE, MrPokemonHouse_EventScript_MrPokemon_RedScale
+MrPokemonHouse_EventScript_MrPokemon_Chat::
 	msgbox MrPokemonHouse_Text_AlwaysNewDiscoveries, MSGBOX_DEFAULT
 	closemessage
 	release
 	end
 
+@ He trades the scale for an EXP. SHARE, so he offers only to a player without one; for anyone else the scale stays a keepsake.
 MrPokemonHouse_EventScript_MrPokemon_RedScale::
+	checkitem ITEM_EXP_SHARE
+	goto_if_eq VAR_RESULT, TRUE, MrPokemonHouse_EventScript_MrPokemon_Chat
 	msgbox MrPokemonHouse_Text_GimmeTheScale, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, TRUE, MrPokemonHouse_EventScript_MrPokemon_RedScale_Accepted
 	msgbox MrPokemonHouse_Text_Disappointed, MSGBOX_DEFAULT
@@ -108,7 +112,7 @@ MrPokemonHouse_EventScript_MrPokemon_RedScale::
 MrPokemonHouse_EventScript_MrPokemon_RedScale_Accepted::
 	@ Swap, never lose the scale: if the gift does not fit once the scale is out, it goes back in.
 	removeitem ITEM_RED_SCALE
-	giveitem ITEM_EXP_SHARE_SMALL
+	giveitem ITEM_EXP_SHARE
 	goto_if_eq VAR_RESULT, FALSE, MrPokemonHouse_EventScript_MrPokemon_RedScale_NoRoom
 	release
 	end

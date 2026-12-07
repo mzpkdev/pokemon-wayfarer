@@ -10,7 +10,7 @@ Not built yet: see [roadmap](../roadmap/specs/origin-parity.md).
 This spec states the rule that keeps the three origins (Kanto, Johto and Hoenn)
 equally fair. It lists each origin's home beats and their counterparts in the
 other origins. It owns the Kanto-origin bike from the Fan Club (the BIKE VOUCHER)
-and the Cerulean Bike Shop, and PROF. OAK's Route 10 aide. It also owns the
+and the Cerulean Bike Shop, and PROF. OAK's Route 10 and Route 15 aides. It also owns the
 Saffron Karate Master, a shared beat restored from FRLG.
 
 Each listed beat's own scenes and recovery stay in the spec that owns it, which
@@ -43,6 +43,7 @@ origins see the HGSS state.
 | Professor on the phone | PROF. OAK | PROF. ELM | PROF. BIRCH ([home phone contacts](wayfarer-regional-start-choice.md#home-phone-contacts)) |
 | Bike | Fan Club BIKE VOUCHER, traded at the Cerulean Bike Shop ([below](#kanto-bike-the-bike-voucher)) | Goldenrod Bike Shop loan (shared) | Rydel's Mach or Acro Bike in Mauville (shared) |
 | Everstone | Oak's aide, Route 10 Pokémon Center, for 20 kinds caught ([below](#route-10-aide)) | Elm, after the Togepi Egg hatches | none in Emerald |
+| Exp. Share | Oak's aide, Route 15 gate, for 50 kinds caught ([below](#route-15-aide)) | Elm's aide in Violet City, with the Togepi Egg | Mr. Stone at Devon, for delivering the Letter (shared) |
 | Egg | none in FRLG | Mr. Pokémon's Mystery Egg (Togepi), Johto origin only | Lavaridge Wynaut Egg (shared) |
 | Master Ball | Silph president, every origin ([Silph Master Ball](silph-president-master-ball.md)) | Elm after Dragon's Den, every origin | Aqua Hideout B1F ball, every origin ([world items](world-items.md)) |
 
@@ -118,6 +119,34 @@ ON_TRANSITION hides him with `FLAG_TEMP_1`. He runs FRLG's request:
 - **An EVERSTONE already in the Bag:** he says "Oh! You already have
   EVERSTONE", sets the flag, and explains the item.
 - **After the gift**, he repeats the explanation.
+
+### Route 15 aide
+
+Another of PROF. OAK's aides waits in the Route 15 gate east of Fuchsia
+(`FuchsiaCity_Route15_Gate_hns`, at 9,6) with FRLG's EXP. SHARE. The HGSS gate
+has no upper floor, so he stands in the hall. Every new game starts with the
+EXP. SHARE ([Item givers](item-givers.md#exp-share)), so he gives nothing today.
+He is there so a Kanto player has a home giver if it ever stops being a
+starting item.
+
+- **Who meets him:** Kanto-origin players without an EXP. SHARE. For other
+  origins, and for a Kanto player who already has one, ON_TRANSITION hides him
+  with `FLAG_TEMP_1`. Once he has given it, he stays.
+- **The count** is FRLG's: kinds caught in the Kanto Pokédex
+  (`GetFrlgPokedexCount` with `VAR_0x8004` = 0). He needs 50.
+- **Too few kinds** gets his "caught only N kinds" line, and he gives nothing.
+  **Saying no** gets his "come back for the EXP. SHARE" line, and he gives
+  nothing.
+- **With 50 or more kinds**, he adds the EXP. SHARE, shows the receipt line,
+  sets `FLAG_GOT_ROUTE15_EXP_SHARE`, and explains how to turn it on and off from
+  the Bag. FRLG's line about a held item is replaced, since Wayfarer's EXP.
+  SHARE is a key item. With a full Bag he says there is no room and sets
+  nothing.
+- **An EXP. SHARE already in the Bag:** he says "Oh! You already have EXP.
+  SHARE", sets the flag, and explains the item.
+- **After the gift**, he repeats the explanation.
+
+FRLG's binoculars on the gate's upper floor are not ported.
 
 ### Saffron Karate Master
 

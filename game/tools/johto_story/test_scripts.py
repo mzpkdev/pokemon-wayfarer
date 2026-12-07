@@ -1650,7 +1650,7 @@ class FullBagHandoffs(unittest.TestCase):
         text = raw_text('Route30_MrPokemonsHouse_hns')
         body = _label_block(text, 'MrPokemonHouse_EventScript_MrPokemon_RedScale_NoRoom')
         self.assertIn('giveitem ITEM_RED_SCALE', body)
-        self.assertIn('ITEM_EXP_SHARE_SMALL', _label_block(text, 'MrPokemonHouse_EventScript_MrPokemon_RedScale_Accepted'))
+        self.assertIn('giveitem ITEM_EXP_SHARE\n', _label_block(text, 'MrPokemonHouse_EventScript_MrPokemon_RedScale_Accepted'))
 
 
 class SilverVisitors(unittest.TestCase):
@@ -2821,6 +2821,24 @@ class ItemGiverParity(unittest.TestCase):
                 if script:
                     self.assertEqual(_object_flag(map_name, script), hide)
                     self.assertNotIn(hide, raw_text(map_name).split(label + ':', 1)[0])
+
+    def test_exp_share_givers_give_the_key_item_only_to_a_player_without_one(self):
+        # EXP. SHARE S is not in Wayfarer: Mr. Pokémon's Red Scale trade and Elm's aide give the EXP. SHARE key
+        # item, and only to a player who lacks it. A player who has one keeps the Red Scale.
+        for owned in (False, True):
+            with self.subTest(giver='Mr. Pokémon', owned=owned):
+                interp = Interp('Route30_MrPokemonsHouse_hns')
+                interp.items = {'ITEM_RED_SCALE'} | ({'ITEM_EXP_SHARE'} if owned else set())
+                interp.run('MrPokemonHouse_EventScript_MrPokemon')
+                self.assertEqual(interp.given, [] if owned else ['ITEM_EXP_SHARE'])
+                self.assertEqual('ITEM_RED_SCALE' in interp.items, owned)
+            with self.subTest(giver='Elm\'s aide', owned=owned):
+                interp = Interp('VioletCity_PokemonCenter_hns', EGG_CALL_SCRIPTS)
+                interp.items = {'ITEM_EXP_SHARE'} if owned else set()
+                interp.run('VioletCity_PokemonCenter_EventScript_Aide_GiveEgg')
+                self.assertEqual([item for item in interp.given if 'EXP_SHARE' in item], [] if owned else ['ITEM_EXP_SHARE'])
+        for map_name in ('Route30_MrPokemonsHouse_hns', 'VioletCity_PokemonCenter_hns', 'GoldenrodCity_DepartmentStoreBasement_hns'):
+            self.assertNotIn('ITEM_EXP_SHARE_SMALL', raw_text(map_name))
 
     def test_give_only_givers_keep_their_flag_clear_with_a_full_bag(self):
         cases = (

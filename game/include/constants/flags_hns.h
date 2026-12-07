@@ -971,7 +971,7 @@
 #define FLAG_GOT_SAFFRON_DOJO_HITMON                (HNS_EXTENDED_CONTENT_START + 85) // took Hitmonlee or Hitmonchan from the Saffron Fighting Dojo
 #define FLAG_HIDE_SAFFRON_DOJO_HITMONLEE_BALL       (HNS_EXTENDED_CONTENT_START + 86) // the Saffron Dojo Hitmonlee ball was taken
 #define FLAG_HIDE_SAFFRON_DOJO_HITMONCHAN_BALL      (HNS_EXTENDED_CONTENT_START + 87) // the Saffron Dojo Hitmonchan ball was taken
-#define FLAG_UNUSED_EXTENDED_88                     (HNS_EXTENDED_CONTENT_START + 88)
+#define FLAG_GOT_ROUTE15_EXP_SHARE                  (HNS_EXTENDED_CONTENT_START + 88) // Oak's aide in the Route 15 gate gave his EXP. SHARE (Kanto origin)
 #define FLAG_UNUSED_EXTENDED_89                     (HNS_EXTENDED_CONTENT_START + 89)
 #define FLAG_UNUSED_EXTENDED_90                     (HNS_EXTENDED_CONTENT_START + 90)
 #define FLAG_UNUSED_EXTENDED_91                     (HNS_EXTENDED_CONTENT_START + 91)

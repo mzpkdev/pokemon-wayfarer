@@ -14,7 +14,11 @@ static EWRAM_DATA u16 sOtIdDigit = 0;
 static const u16 sLotteryPrizes[] =
 {
     ITEM_PP_UP,
+#if IS_WAYFARER
+    ITEM_PP_MAX, // EXP. SHARE S is not in Wayfarer, whose EXP. SHARE is a key item every player starts with
+#else
     ITEM_EXP_SHARE_SMALL,
+#endif
     ITEM_MAX_REVIVE,
     ITEM_MASTER_BALL,
 };
