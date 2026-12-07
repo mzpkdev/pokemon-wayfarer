@@ -1,7 +1,7 @@
 # Berry and Apricorn tree looks
 
 PRD: [Berry and Apricorn tree looks](../prds/regional-tree-looks.md)
-Implemented: No
+Implemented: Yes
 
 ## Scope
 
@@ -151,8 +151,8 @@ the tree's `watered` bits, which `CalcBerryYield` counts, and
 `BerryTree_EventScript_ItemUseWailmerPail` stays an empty script.
 
 The scripts' `.if OW_BERRY_PLANTING` blocks are not assembled in the default
-build, so the change is also built once with `OW_BERRY_PLANTING TRUE` before it
-lands.
+build; with `OW_BERRY_PLANTING TRUE` the ROM builds, and talking to an empty
+Route 104 patch or using a Razz Berry on one plants it.
 
 ### Apricorn trees draw their Apricorn over the map tree
 
@@ -193,43 +193,32 @@ does:
 | `APRICORN_BLACK` | `OBJ_EVENT_PAL_TAG_NPC_1_HNS` (`npc_white_hns`) | indices 13 and 15, dark grey to black |
 
 It also makes the object and its sprite invisible while
-`IsApricornTreePicked(id)`, visible otherwise, every frame, so a new Apricorn
-appears as soon as `DailyResetApricornTrees` runs, on or off the map. A frozen
-object skips its movement callback, so `ObjectEventInteractionPickApricornTree`
-also hides the tree when it picks: the fruit is gone while the "picked"
-messages show. An invisible object still blocks and can be talked to, so a
+`IsApricornTreePicked(id)` (a mask bit, compared with `FALSE` before it goes
+into the one-bit `invisible` fields), visible otherwise. It runs every frame
+before `UpdateObjectEventCurrentMovement`, so also while a script has the
+object frozen: the fruit is gone while the "picked" messages show, and a new
+Apricorn appears as soon as `DailyResetApricornTrees` runs, on or off the map. An invisible object still blocks and can be talked to, so a
 picked tree still says "There are no APRICORNS…".
 
-## Tests and pins
+## Validation
 
-- `e2e/src/journeys/wayfarer-hoenn-berry-trees.e2e.ts`: the Route 1 case
-  expects the Emerald set (`onSoil > 0`, `onTile == 0`). Both symbols it reads
-  stay global.
-- A script test (`tools/johto_story/test_scripts.py`, next to
-  `JohtoApricorns`): no berry tree id is used by more than one object across
-  all `map.json` files.
-- `tools/wayfarer_hoenn_content/classification.json`
-  `expectedMapContentSha256`: repinned for the `data/scripts/berry_tree.inc`
-  edit (the HnS `BerryTreeScript` is hashed as a script the Hoenn berry maps
-  reach). The three `_hns` `map.json` id edits are not part of that hash
-  (it covers Emerald maps only).
-- New e2e checks: a Kanto tree tile holds its ground metatile after a warp, a
-  camera transition and a save reload; the Route 1 and Route 6 spots show
-  ground seen from Viridian City and Saffron City; an Apricorn tree draws its
-  colour, hides once picked, and shows again after the daily reset while the
-  player stays; a save made on an Apricorn route before this change shows the
-  right fruit after Continue; with `OW_BERRY_PLANTING` off, using a berry on an
-  empty Hoenn patch keeps the berry.
-- Screenshots: every kind of Kanto spot after the swap (479, Celadon, Route 3,
-  Route 4) and every kind of Apricorn tree (46, 479, 194, 655).
-
-## Docs on landing
-
-`.product/specs/hoenn-berry-trees.md` (which says other tiles draw HnS fruit)
-and `.product/specs/johto-apricorns.md` (which describes the old Apricorn
-object) are updated, and this PRD and spec move out of the roadmap.
+- `e2e/src/journeys/wayfarer-tree-looks.e2e.ts`: Route 1's spot holds metatile
+  198 on the map, after a save and reload, seen from Viridian City, and after a
+  camera transition into Route 1; Route 30's tree draws its Black Apricorn,
+  hides it once picked and shows it again after the daily reset while the
+  player stays; a Razz Berry used from the BAG on an empty Route 104 patch gets
+  the "time and place" answer and stays in the BAG.
+- `e2e/src/journeys/wayfarer-hoenn-berry-trees.e2e.ts`: Route 104's and Route
+  1's trees both draw the Emerald set.
+- `BerryTreeIds` in `tools/johto_story/test_scripts.py`: no berry tree id is
+  used by more than one object across all `map.json` files.
+- Pins: the Sevii closure pin for `src/event_object_movement.c`
+  (`src/data/wayfarer_sevii_maps.json`), the event-island baseline for
+  `object_event_graphics_info.h` and its digest
+  (`tools/wayfarer_sevii_port/event_island_baseline.json`,
+  `tools/wayfarer_sevii_content/baseline.json`, `wayfarer_sevii_maps.json`), and
+  `expectedMapContentSha256` for the `berry_tree.inc` edit.
 
 ## References
 
-- [Hoenn berry trees](../../specs/hoenn-berry-trees.md)
-- [Johto Apricorns](../../specs/johto-apricorns.md)
+- [Johto Apricorns](johto-apricorns.md)

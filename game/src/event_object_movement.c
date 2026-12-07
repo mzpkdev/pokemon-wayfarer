@@ -5,6 +5,7 @@
 #include "battle_anim.h"
 #include "battle_pyramid.h"
 #include "battle_util.h"
+#include "apricorn_tree.h"
 #include "berry.h"
 #include "data.h"
 #include "debug.h"
@@ -3489,11 +3490,16 @@ void PlayerObjectTurn(struct PlayerAvatar *playerAvatar, enum Direction directio
 }
 
 #if IS_WAYFARER
-// HnS's berry tree sprites are only fruit, drawn over a fruit-tree map tile. Hoenn's berry spots are
-// soft soil with no tree tile, so a tree standing on soil draws Emerald's whole plant instead.
+// Every berry tree draws Emerald's whole plant, in every region. With berry planting on, an empty
+// spot shows a mound of soil, unless the map already shows soil there (Hoenn's patches).
 static bool8 BerryTreeIsOnSoil(struct ObjectEvent *objectEvent)
 {
     return MetatileBehavior_IsBerryTreeSoil(MapGridGetMetatileBehaviorAt(objectEvent->currentCoords.x, objectEvent->currentCoords.y));
+}
+
+static bool8 BerryTreeShowsDirtPile(struct ObjectEvent *objectEvent)
+{
+    return OW_BERRY_PLANTING && !BerryTreeIsOnSoil(objectEvent);
 }
 #endif
 
@@ -3503,9 +3509,6 @@ static void SetBerryTreeGraphicsById(struct ObjectEvent *objectEvent, u8 berryId
     const struct ObjectEventGraphicsInfo *graphicsInfo = GetObjectEventGraphicsInfo(graphicsId);
     struct Sprite *sprite = &gSprites[objectEvent->spriteId];
 #if IS_WAYFARER
-    bool8 onSoil = BerryTreeIsOnSoil(objectEvent);
-
-    if (onSoil)
     {
         static const u16 sGen3BerryPalTags[] = {
             OBJ_EVENT_PAL_TAG_NPC_1,
@@ -3516,9 +3519,7 @@ static void SetBerryTreeGraphicsById(struct ObjectEvent *objectEvent, u8 berryId
         u8 palSlot = gBerryTreeSoilPaletteSlotTablePointers[berryId][berryStage] - 2;
         UpdateSpritePalette(&sObjectEventSpritePalettes[FindObjectEventPaletteIndexByTag(sGen3BerryPalTags[palSlot])], sprite);
     }
-    else
-#endif
-#if IS_HNS
+#elif IS_HNS
     {
         static const u16 sHnsBerryPalTags[] = {
             OBJ_EVENT_PAL_TAG_NPC_1_HNS,
@@ -3535,7 +3536,7 @@ static void SetBerryTreeGraphicsById(struct ObjectEvent *objectEvent, u8 berryId
     sprite->oam.shape = graphicsInfo->oam->shape;
     sprite->oam.size = graphicsInfo->oam->size;
 #if IS_WAYFARER
-    sprite->images = onSoil ? gBerryTreeSoilPicTablePointers[berryId] : gBerryTreePicTablePointers[berryId];
+    sprite->images = gBerryTreeSoilPicTablePointers[berryId];
 #else
     sprite->images = gBerryTreePicTablePointers[berryId];
 #endif
@@ -3572,6 +3573,15 @@ static void SetBerryTreeGraphics(struct ObjectEvent *objectEvent, struct Sprite 
         SetBerryTreeGraphicsById(objectEvent, berryId, berryStage);
         StartSpriteAnim(sprite, berryStage);
     }
+#if IS_WAYFARER
+    else if (BerryTreeShowsDirtPile(objectEvent))
+    {
+        objectEvent->invisible = FALSE;
+        sprite->invisible = FALSE;
+        SetBerryTreeGraphicsById(objectEvent, 0, 0);
+        StartSpriteAnim(sprite, 0);
+    }
+#endif
 }
 
 const struct ObjectEventGraphicsInfo *GetObjectEventGraphicsInfo(u16 graphicsId)
@@ -4283,7 +4293,85 @@ u16 GetObjectPaletteTag(u8 palSlot)
     return OBJ_EVENT_PAL_TAG_NONE;
 }
 
+#if IS_WAYFARER
+// An Apricorn tree is its Apricorn alone, drawn over the fruit tree in the map: the frame and palette
+// of its colour, hidden while picked. This runs every frame, also while the object is frozen by a
+// script, so the Apricorn is gone as soon as it is picked and back as soon as the day resets.
+#define sApricornFrame data[7] // Frame drawn + 1; 0 until the first update
+
+enum
+{
+    APRICORN_TREE_FRAME_RED,
+    APRICORN_TREE_FRAME_BLUE,
+    APRICORN_TREE_FRAME_YELLOW,
+    APRICORN_TREE_FRAME_GREEN,
+    APRICORN_TREE_FRAME_PINK,
+    APRICORN_TREE_FRAME_WHITE,
+    APRICORN_TREE_FRAME_BLACK,
+};
+
+static const u16 sApricornTreePalTags[] =
+{
+    [APRICORN_TREE_FRAME_RED]    = OBJ_EVENT_PAL_TAG_NPC_1_HNS,
+    [APRICORN_TREE_FRAME_BLUE]   = OBJ_EVENT_PAL_TAG_NPC_2_HNS,
+    [APRICORN_TREE_FRAME_YELLOW] = OBJ_EVENT_PAL_TAG_NPC_3_HNS,
+    [APRICORN_TREE_FRAME_GREEN]  = OBJ_EVENT_PAL_TAG_NPC_4_HNS,
+    [APRICORN_TREE_FRAME_PINK]   = OBJ_EVENT_PAL_TAG_NPC_2_HNS,
+    [APRICORN_TREE_FRAME_WHITE]  = OBJ_EVENT_PAL_TAG_NPC_1_HNS,
+    [APRICORN_TREE_FRAME_BLACK]  = OBJ_EVENT_PAL_TAG_NPC_1_HNS,
+};
+
+static u32 GetApricornTreeFrame(enum ApricornType apricorn)
+{
+    switch (apricorn)
+    {
+    case APRICORN_BLUE:   return APRICORN_TREE_FRAME_BLUE;
+    case APRICORN_YELLOW: return APRICORN_TREE_FRAME_YELLOW;
+    case APRICORN_GREEN:  return APRICORN_TREE_FRAME_GREEN;
+    case APRICORN_PINK:   return APRICORN_TREE_FRAME_PINK;
+    case APRICORN_WHITE:  return APRICORN_TREE_FRAME_WHITE;
+    case APRICORN_BLACK:  return APRICORN_TREE_FRAME_BLACK;
+    default:              return APRICORN_TREE_FRAME_RED;
+    }
+}
+
+static void UpdateApricornTreeSprite(struct ObjectEvent *objectEvent, struct Sprite *sprite)
+{
+    u32 id = objectEvent->trainerRange_berryTreeId;
+    u32 frame;
+    bool32 picked;
+
+    if (id >= APRICORN_TREE_COUNT)
+        return;
+    frame = GetApricornTreeFrame(GetApricornTypeByApricornTreeId(id));
+    picked = (IsApricornTreePicked(id) != FALSE); // A mask bit, not 0/1: invisible is one bit wide
+    objectEvent->invisible = picked;
+    sprite->invisible = picked;
+    if (sprite->sApricornFrame != frame + 1)
+    {
+        UpdateSpritePalette(&sObjectEventSpritePalettes[FindObjectEventPaletteIndexByTag(sApricornTreePalTags[frame])], sprite);
+        StartSpriteAnim(sprite, frame);
+        sprite->sApricornFrame = frame + 1;
+    }
+}
+
+static u8 MovementType_None_callback(struct ObjectEvent *, struct Sprite *);
+void MovementType_None(struct Sprite *sprite)
+{
+    struct ObjectEvent *objectEvent = &gObjectEvents[sprite->sObjEventId];
+
+    if (objectEvent->graphicsId == OBJ_EVENT_GFX_APRICORN_TREE)
+        UpdateApricornTreeSprite(objectEvent, sprite);
+    UpdateObjectEventCurrentMovement(objectEvent, sprite, MovementType_None_callback);
+}
+static u8 MovementType_None_callback(struct ObjectEvent *objectEvent, struct Sprite *sprite)
+{
+    return 0;
+}
+#undef sApricornFrame
+#else
 movement_type_empty_callback(MovementType_None)
+#endif
 movement_type_def(MovementType_WanderAround, gMovementTypeFuncs_WanderAround)
 movement_type_def(MovementType_WanderAroundSlower, gMovementTypeFuncs_WanderAroundSlower)
 
@@ -4804,6 +4892,17 @@ bool8 MovementType_BerryTreeGrowth_Normal(struct ObjectEvent *objectEvent, struc
     objectEvent->invisible = TRUE;
     sprite->invisible = TRUE;
     berryStage = GetStageByBerryTreeId(objectEvent->trainerRange_berryTreeId);
+#if IS_WAYFARER
+    if (berryStage == BERRY_STAGE_NO_BERRY && BerryTreeShowsDirtPile(objectEvent))
+    {
+        // Draw the mound once; the stage is polled again every frame.
+        if (sprite->animNum != 0 || sprite->images != gBerryTreeSoilPicTablePointers[0])
+            SetBerryTreeGraphics(objectEvent, sprite);
+        objectEvent->invisible = FALSE;
+        sprite->invisible = FALSE;
+        return FALSE;
+    }
+#endif
     if (berryStage == BERRY_STAGE_NO_BERRY)
     {
         if (!(sprite->sBerryTreeFlags & BERRY_FLAG_JUST_PICKED) && sprite->animNum == BERRY_STAGE_FLOWERING)

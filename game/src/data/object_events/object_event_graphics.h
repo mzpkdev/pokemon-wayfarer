@@ -544,7 +544,18 @@ const u16 gObjectEventPal_StrangeBall[] = INCBIN_U16("graphics/object_events/pic
 const u32 gFieldEffectObjectPic_CaveDust[] = INCBIN_U32("graphics/field_effects/pics/cave_dust.4bpp");
 const u16 gFieldEffectObjectPalette_CaveDust[] = INCBIN_U16("graphics/field_effects/palettes/cave_dust.gbapal");
 
+#if IS_WAYFARER
+// One Apricorn per colour, drawn over the fruit tree in the map (16x32, like HnS berry fruit).
+const u32 gObjectEventPic_ApricornRed[] = INCBIN_U32("graphics/object_events/pics/misc/apricorn_red.4bpp");
+const u32 gObjectEventPic_ApricornBlue[] = INCBIN_U32("graphics/object_events/pics/misc/apricorn_blue.4bpp");
+const u32 gObjectEventPic_ApricornYellow[] = INCBIN_U32("graphics/object_events/pics/misc/apricorn_yellow.4bpp");
+const u32 gObjectEventPic_ApricornGreen[] = INCBIN_U32("graphics/object_events/pics/misc/apricorn_green.4bpp");
+const u32 gObjectEventPic_ApricornPink[] = INCBIN_U32("graphics/object_events/pics/misc/apricorn_pink.4bpp");
+const u32 gObjectEventPic_ApricornWhite[] = INCBIN_U32("graphics/object_events/pics/misc/apricorn_white.4bpp");
+const u32 gObjectEventPic_ApricornBlack[] = INCBIN_U32("graphics/object_events/pics/misc/apricorn_black.4bpp");
+#else
 const u32 gObjectEventPic_ApricornTree[] = INCBIN_U32("graphics/object_events/pics/misc/apricorn_tree.4bpp");
+#endif
 
 #if IS_FRLG || IS_WAYFARER
 

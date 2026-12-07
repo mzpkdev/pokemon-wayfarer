@@ -4449,6 +4449,27 @@ const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_BallLight = {
     .images = gFieldEffectObjectPicTable_BallLight,
 };
 
+#if IS_WAYFARER
+// The Apricorn alone, drawn over the fruit tree in the map; UpdateApricornTreeSprite picks its
+// colour's frame and palette.
+const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_ApricornTree = {
+    .tileTag = TAG_NONE,
+    .paletteTag = OBJ_EVENT_PAL_TAG_NPC_1_HNS,
+    .reflectionPaletteTag = OBJ_EVENT_PAL_TAG_NONE,
+    .size = 256,
+    .width = 16,
+    .height = 32,
+    .paletteSlot = PALSLOT_NPC_1,
+    .shadowSize = SHADOW_SIZE_S,
+    .inanimate = TRUE,
+    .compressed = FALSE,
+    .tracks = TRACKS_NONE,
+    .oam = &gObjectEventBaseOam_16x32,
+    .subspriteTables = sOamTables_16x32,
+    .anims = sAnimTable_ApricornTree,
+    .images = sPicTable_ApricornTree,
+};
+#else
 const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_ApricornTree = {
     .tileTag = TAG_NONE,
     .paletteTag = OBJ_EVENT_PAL_TAG_NPC_3,
@@ -4466,6 +4487,7 @@ const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_ApricornTree = {
     .anims = sAnimTable_Inanimate,
     .images = sPicTable_ApricornTree,
 };
+#endif
 
 #if IS_FRLG || IS_WAYFARER
 

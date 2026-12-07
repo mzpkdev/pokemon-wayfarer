@@ -1,6 +1,6 @@
 # Berry and Apricorn tree looks
 
-Implemented: No
+Implemented: Yes
 
 ## Intent
 
@@ -9,10 +9,9 @@ learns them in one region knows them everywhere. Apricorn trees should look
 like what they are: a tree carrying an Apricorn of its colour, which is gone
 once picked.
 
-Today Hoenn's berry trees are Emerald's whole plants on soft soil, while
-Kanto's are Heart & Soul's fruit drawn over a tree that is part of the map.
-Every Apricorn tree is the same small green tree, whatever its colour and
-whether or not it has been picked.
+Heart & Soul's berry tree pictures are only fruit, drawn over a tree that is
+part of the map. Hoenn's berry spots are soft soil with no such tree, so they
+draw Emerald's whole plants instead, and Kanto now does the same.
 
 ## Design
 
@@ -67,5 +66,4 @@ whether or not it has been picked.
 
 ## References
 
-- [Hoenn berry trees](../../prds/hoenn-berry-trees.md)
-- [Johto Apricorns](../../prds/johto-apricorns.md)
+- [Johto Apricorns](johto-apricorns.md)

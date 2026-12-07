@@ -1363,9 +1363,22 @@ static const struct SpriteFrameImage sPicTable_RubySapphireMay[] = {
     overworld_ascending_frames(gObjectEventPic_RubySapphireMayNormal, 2, 4),
 };
 
+#if IS_WAYFARER
+// Frame order follows APRICORN_TREE_FRAME_* (src/apricorn_tree.c).
+static const struct SpriteFrameImage sPicTable_ApricornTree[] = {
+    overworld_frame(gObjectEventPic_ApricornRed, 2, 4, 0),
+    overworld_frame(gObjectEventPic_ApricornBlue, 2, 4, 0),
+    overworld_frame(gObjectEventPic_ApricornYellow, 2, 4, 0),
+    overworld_frame(gObjectEventPic_ApricornGreen, 2, 4, 0),
+    overworld_frame(gObjectEventPic_ApricornPink, 2, 4, 0),
+    overworld_frame(gObjectEventPic_ApricornWhite, 2, 4, 0),
+    overworld_frame(gObjectEventPic_ApricornBlack, 2, 4, 0),
+};
+#else
 static const struct SpriteFrameImage sPicTable_ApricornTree[] = {
     overworld_frame(gObjectEventPic_ApricornTree, 2, 2, 0),
 };
+#endif
 
 #if IS_FRLG || IS_WAYFARER
 

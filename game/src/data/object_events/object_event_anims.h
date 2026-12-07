@@ -1193,6 +1193,61 @@ static const union AnimCmd sAnim_HoOhStayStill[] =
     ANIMCMD_JUMP(0),
 };
 
+#if IS_WAYFARER
+static const union AnimCmd sAnim_ApricornRed[] =
+{
+    ANIMCMD_FRAME(0, 32),
+    ANIMCMD_JUMP(0),
+};
+
+static const union AnimCmd sAnim_ApricornBlue[] =
+{
+    ANIMCMD_FRAME(1, 32),
+    ANIMCMD_JUMP(0),
+};
+
+static const union AnimCmd sAnim_ApricornYellow[] =
+{
+    ANIMCMD_FRAME(2, 32),
+    ANIMCMD_JUMP(0),
+};
+
+static const union AnimCmd sAnim_ApricornGreen[] =
+{
+    ANIMCMD_FRAME(3, 32),
+    ANIMCMD_JUMP(0),
+};
+
+static const union AnimCmd sAnim_ApricornPink[] =
+{
+    ANIMCMD_FRAME(4, 32),
+    ANIMCMD_JUMP(0),
+};
+
+static const union AnimCmd sAnim_ApricornWhite[] =
+{
+    ANIMCMD_FRAME(5, 32),
+    ANIMCMD_JUMP(0),
+};
+
+static const union AnimCmd sAnim_ApricornBlack[] =
+{
+    ANIMCMD_FRAME(6, 32),
+    ANIMCMD_JUMP(0),
+};
+
+// One anim per colour, indexed like the frames.
+static const union AnimCmd *const sAnimTable_ApricornTree[] = {
+    sAnim_ApricornRed,
+    sAnim_ApricornBlue,
+    sAnim_ApricornYellow,
+    sAnim_ApricornGreen,
+    sAnim_ApricornPink,
+    sAnim_ApricornWhite,
+    sAnim_ApricornBlack,
+};
+#endif
+
 static const union AnimCmd *const sAnimTable_Inanimate[] = {
     [ANIM_STAY_STILL] = sAnim_StayStill,
 };
