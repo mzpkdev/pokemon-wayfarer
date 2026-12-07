@@ -159,7 +159,7 @@ describe.sequential("Wayfarer regional starter gifts", () => {
       clearTranscript()
       expect(await talkUntilOffer(game)).toBe(false)
       expect(await partySpecies(game)).toEqual(["lapras"])
-      expect(heard("Have you met PROF. OAK")).toBe(false)
+      expect(heard("I read every paper")).toBe(false)
 
       await arrangeAt(game, "new-bark-after-intro", birchLab, {
         flags: { hoennRescuedBirch: true, defeatedPetalburgGym: true },
@@ -182,7 +182,7 @@ describe.sequential("Wayfarer regional starter gifts", () => {
       clearTranscript()
       expect(await talkUntilOffer(game)).toBe(false)
       expect(await partySpecies(game)).toEqual(["lapras", "mudkip"])
-      expect(heard("Have you met PROF. OAK")).toBe(true)
+      expect(heard("I read every paper")).toBe(true)
     },
   )
 
@@ -224,7 +224,7 @@ describe.sequential("Wayfarer regional starter gifts", () => {
       expect(await talkUntilOffer(game)).toBe(false)
       expect(await game.story.flag("starterGiftBirchTaken")).toBe(false)
       // His own trio was the opening's, so he points to OAK instead.
-      expect(heard("Have you met PROF. OAK")).toBe(true)
+      expect(heard("I read every paper")).toBe(true)
     },
   )
 
@@ -251,7 +251,7 @@ describe.sequential("Wayfarer regional starter gifts", () => {
       clearTranscript()
       await game.player.interact()
       expect(await settle(game)).toEqual({ partyMenuOpened: false })
-      expect(heard("I studied under")).toBe(true)
+      expect(heard("I learned everything")).toBe(true)
       expect(await partySpecies(game)).toEqual(["togepi", "chikorita"])
     },
   )
@@ -271,10 +271,10 @@ describe.sequential("Wayfarer regional starter gifts", () => {
       expect(await partySpecies(game)).toEqual(["lapras", "charmander"])
       expect(await game.story.flag("starterGiftOakTaken")).toBe(true)
       // The gift's talk ends with his cousin in ALOLA, and so does every later talk.
-      expect(heard("my cousin SAMSON OAK")).toBe(true)
+      expect(heard("My cousin SAMSON moved")).toBe(true)
       clearTranscript()
       expect(await talkUntilOffer(game)).toBe(false)
-      expect(heard("my cousin SAMSON OAK")).toBe(true)
+      expect(heard("My cousin SAMSON moved")).toBe(true)
     },
   )
 
@@ -309,7 +309,7 @@ describe.sequential("Wayfarer regional starter gifts", () => {
       deed: { flags: { caughtAllMelemele: true } },
       taken: "starterGiftSamsonOakTaken",
       species: "litten",
-      mention: "My cousin PROF. OAK",
+      mention: "My cousin is PROF.",
     },
     {
       name: "Celio, for the Network Machine",

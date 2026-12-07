@@ -184,8 +184,10 @@ The speaker names the first colleague whose gift is still open to the player
 (`StarterGift_GetStatusOf` is not none: earned or not, but neither taken nor
 the origin's own trio). When neither is open, there is no mention. Each
 speaker and colleague pair has its own line, naming the colleague, where they
-live, the ship that goes there when one does, and the deed. The lines hold
-true in every state of either quest: no line says whether the deed is done.
+live, what the colleague cares about (their deed, as a matter of character
+rather than a task), and the ship that goes there when one does. No line
+promises a reward. The lines hold true in every state of either quest: no line
+says whether the deed is done.
 
 **When.** `StarterGift_EventScript_TryMention`, with the speaker in
 `VAR_0x8004`, shows the mention or returns at once. It runs:

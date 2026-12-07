@@ -104,8 +104,12 @@ A gifter mentions one colleague:
   it was taken, or their trio was the player's opening starter. A gifter
   whose own gift is still open to the player talks only about that.
 
-The mention says who the colleague is, where they live, how to get there
-when a ship goes that way, and what earns their gift. It names only a gift the
+The mention is gossip between colleagues, not directions. The gifter says how
+they know the colleague, where that colleague lives, and what the colleague
+cares about, which is also what earns their gift: Oak's pride in his grandson
+Blue, Elm's fascination with Eggs, Cozmo's Meteorite. When a ship goes there,
+it comes up in passing. No mention promises a reward; finding one is the
+player's surprise. It names only a gift the
 player can still receive: never one already taken, and never the trio of the
 player's own opening. Each gifter has two colleagues, both in other lands, and
 mentions the first one still open. When neither is, the gifter says nothing

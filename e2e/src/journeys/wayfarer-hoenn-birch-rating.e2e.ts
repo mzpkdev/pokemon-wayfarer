@@ -55,7 +55,7 @@ const expectBirchRatesPokedex = async (
   if (mentionsOak) {
     // A Hoenn-origin player can never get his starter gift, so he first points to a colleague
     // (.product/specs/regional-starter-gifts.md#mentions).
-    expect(first).toContain("PROF. BIRCH: Have you met PROF.")
+    expect(first).toContain("PROF. BIRCH: I read every paper")
     await advanceOpeningUntil(
       game,
       (state) => state.dialogue.text.includes("PROF. BIRCH: Ah,"),
