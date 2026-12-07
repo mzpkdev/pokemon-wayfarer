@@ -361,7 +361,7 @@ Team level and team size are scalers as defined in
 
 | Scaler | Form | Range | Ceiling | Ceiling TR |
 | --- | --- | --- | --- | --- |
-| Team level (notable trainers) | interpolated | Lv 5 → 100 | Lv 100 | TR 160 (placeholder) |
+| Team level (notable trainers) | interpolated | Lv 5 → 75 | Lv 75 | TR 160 (placeholder) |
 | Team size (notable trainers) | step | 1 → 6 | 6 | TR 71 (placeholder) |
 
 **Team level** has its own anchors (placeholder). Below TR 40 it sits below
@@ -369,7 +369,7 @@ the level cap curve, so early notable fights are fair.
 From TR 40 up it equals the
 [v0 level cap curve](trainer-rating-party-progression.md#level-cap-curve),
 so a trainer at TR 80 and a player capped at TR 80 (8 badges) mean the same
-level. The level cap itself is unchanged.
+level.
 
 ```text
 (0,5) (20,13) (40,25) (80,35) (120,50) (160,75)
@@ -737,17 +737,17 @@ rules (placeholders tuned in the explorer):
   invitations (fatigue from the most recent resolved event), so the catalog
   report shows league scores and lineups per league event ([Leagues](leagues.md#balance-report)) instead of asserting a strength
   target; league balance is tuned with playtesting. At 160 the team-level and level-cap
-  scalers both reach their Lv 100 ceiling; challenge beyond that needs a
+  scalers both reach their Lv 75 ceiling; challenge beyond that needs a
   quality scaler, which is not built.
 - **Start TR means how established a trainer is** when the journey begins.
   Blue (who leaves Pallet with the player) starts at TR 0. Gym Leaders are
   established: placeholder starts sit in TR 18–40 (opening team level about
-  Lv 13–28, never below team level 12), spread by archetype rather than
+  Lv 12–25, never below team level 12), spread by archetype rather than
   original Gym order: Sleepers and Stars at TR 18–26, Prodigies at 22–30,
   Steadies and Bursts at 24–34, Veterans and Comebacks at 30–40. No Gym
   Leader is a Legend. The floor is on team level: a filler may open lower
-  (Winona's fillers open at Lv 11 on team level 13). The Elite Four and
-  Champions start above the Gym band, at TR 41 or more (opening team level 29
+  (Winona's fillers open at Lv 10 on team level 12). The Elite Four and
+  Champions start above the Gym band, at TR 41 or more (opening team level 25
   or more), except Blue, the Rival, who starts at 0: Will and Sidney 41,
   Lorelei 42, Phoebe 43, Koga and Glacia 44, Bruno and Drake 45, Karen 47,
   Wallace 48, Steven 50, Agatha 95, and Lance 200. Each region's lowest Elite

@@ -32,12 +32,18 @@ somewhere else.
 
 ## Where it is weak
 
-- **Arriving in a new region.** With the placeholder catalog and the old
-  curve, a Kanto start with eight badges (level cap 50) met most of Johto's
-  Gym Leaders 7–11 levels below the cap (Falkner ~43, Bugsy, Whitney, Morty and Clair ~40), and
-  Hoenn's are similar; only Jasmine, Norman, and Tate & Liza sit above. Leaders
-  who grow slowly by design fall behind whichever region the player visits
-  second ([Notable trainers](../../specs/notable-trainers.md#growth-with-world-progress)).
+- **Gym Leaders the player has outgrown.** A leader's TR follows world
+  progress whichever region they're in, so the order the regions are played
+  in doesn't matter
+  ([Notable trainers](../../specs/notable-trainers.md#growth-with-world-progress)).
+  What matters is the leader's peak TR. With the placeholder catalog and the
+  [new level cap curve](../../prds/experience-and-level-caps.md), every Gym
+  Leader's team level is within about 6 of the cap up to eight badges. After
+  that, the 14 leaders with a peak TR of 110 or less fall behind: 7–18 levels
+  under the cap at sixteen badges and 29–41 under at twenty-four, in whichever
+  region has not been finished yet, the home region included. The 10 leaders
+  with a peak TR of 164 or more stay within about 7 of the cap, except Tate &
+  Liza, whose Star growth puts them 23 above it at sixteen badges.
 - **The mid-game slump.** Pokémon's level-up content is built for a journey
   that ends around Lv 50–60. In Wayfarer's own data (Ultra Sun/Ultra Moon
   learnsets), 97% of level-based evolutions and 87% of level-up moves come by
@@ -64,7 +70,8 @@ somewhere else.
   is played in?
 - Where are the places a player can't reach yet at each stage, and what opens
   them?
-- How does the Gym Leader gap in a second region get closed?
+- What does a Gym Leader the player has outgrown ask of their team, if not
+  levels?
 - Where do new moves, evolutions, and team changes come from after eight
   badges, when levelling no longer brings them?
 
