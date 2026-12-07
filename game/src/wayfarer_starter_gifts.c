@@ -148,8 +148,9 @@ static const struct StarterGift sStarterGifts[STARTER_GIFT_COUNT] =
 
 // Mentions: each gifter points to two colleagues in other lands, in order, and names the first whose
 // gift is still open to the player. Each line is gossip between colleagues: how the speaker knows
-// them, what they care about (which is what earns their gift), and the ship that goes there. None
-// promises a reward, and every line holds in every state of both quests.
+// them and what they care about (which is what earns their gift). A ship comes up only where it is
+// part of someone's life: the S.S. ANNE links Oak's cousin Samson and Celio. None promises a reward,
+// and every line holds in every state of both quests.
 #define STARTER_GIFT_COLLEAGUE_COUNT 2
 
 struct StarterGiftColleague
@@ -164,8 +165,9 @@ static const u8 sMention_OakToSamsonOak[] = _(
     "He writes that the POKéMON there\n"
     "grew different, to suit the\l"
     "islands. He's out surveying them!\p"
-    "The S.S. ANNE calls there now.\n"
-    "He'd be glad of the company.$");
+    "He sailed on the S.S. ANNE. All\n"
+    "those years, and that's where she\l"
+    "was going!$");
 static const u8 sMention_OakToElm[] = _(
     "OAK: My old student ELM has his\n"
     "own lab now, in NEW BARK TOWN,\l"
@@ -189,25 +191,21 @@ static const u8 sMention_ElmToBirch[] = _(
     "be in tall grass than at a desk!\p"
     "His old friend NORMAN runs the\n"
     "PETALBURG GYM, and BIRCH loves a\l"
-    "TRAINER who can beat him.\p"
-    "Ships from OLIVINE sail there.$");
+    "TRAINER who can beat him.$");
 static const u8 sMention_BirchToOak[] = _(
     "PROF. BIRCH: I read every paper\n"
     "PROF. OAK ever wrote! He's in\l"
     "PALLET TOWN, in KANTO.\p"
     "His grandson BLUE is as tough as\n"
     "they come. Beat him, and you'll\l"
-    "have the old man's attention.\p"
-    "The S.S. AQUA calls at VERMILION.$");
+    "have the old man's attention.$");
 static const u8 sMention_BirchToElm[] = _(
     "PROF. BIRCH: My friend ELM, in\n"
     "NEW BARK TOWN, JOHTO, thinks EGGS\l"
     "are POKéMON's greatest mystery.\p"
     "I keep telling him to come do\n"
     "fieldwork! Show him something you\l"
-    "hatched, and he'll be thrilled.\p"
-    "Ships for OLIVINE leave from\n"
-    "SLATEPORT and LILYCOVE.$");
+    "hatched, and he'll be thrilled.$");
 static const u8 sMention_CozmoToCelio[] = _(
     "PROF. COZMO: My letters to UNOVA\n"
     "travel through a NETWORK MACHINE\l"
@@ -228,9 +226,7 @@ static const u8 sMention_BaobaToSamsonOak[] = _(
     "ISLE, even MEOWTH look different!\p"
     "A fellow named SAMSON OAK is out\n"
     "surveying them. “Woo!” he says,\l"
-    "about everything.\p"
-    "The S.S. ANNE sails there from\n"
-    "VERMILION CITY.$");
+    "about everything.$");
 static const u8 sMention_BaobaToCozmo[] = _(
     "BAOBA: PROF. COZMO, in FALLARBOR\n"
     "TOWN, HOENN, keeps UNOVA POKéMON\l"
@@ -242,17 +238,19 @@ static const u8 sMention_SamsonOakToOak[] = _(
     "SAMSON OAK: My cousin is PROF.\n"
     "OAK, in PALLET TOWN, KANTO. Woo!\p"
     "He brags about his grandson BLUE\n"
-    "in every letter.\p"
-    "Beat BLUE, and I bet he'd brag\n"
-    "about you instead! The S.S. ANNE\l"
-    "sails on to VERMILION.$");
+    "in every letter. Beat BLUE, and\l"
+    "I bet he'd brag about you instead!\p"
+    "He's never once visited, though.\n"
+    "Says the S.S. ANNE makes him\l"
+    "seasick!$");
 static const u8 sMention_SamsonOakToCelio[] = _(
-    "SAMSON OAK: The S.S. ANNE stops\n"
-    "at ONE ISLAND, too. A fellow there,\l"
-    "CELIO, links up PCs across the\l"
-    "regions with a giant machine!\p"
+    "SAMSON OAK: I met a fellow named\n"
+    "CELIO on the S.S. ANNE. He lives\l"
+    "on ONE ISLAND.\p"
+    "He links up PCs across the regions\n"
+    "with a giant machine! Woo!\p"
     "Machines like that need looking\n"
-    "after. I bet he'd love a hand. Woo!$");
+    "after. I bet he'd love a hand.$");
 static const u8 sMention_CelioToCozmo[] = _(
     "CELIO: My network reaches HOENN.\n"
     "A PROF. COZMO in FALLARBOR TOWN\l"
@@ -261,12 +259,12 @@ static const u8 sMention_CelioToCozmo[] = _(
     "METEORITE. I've never met anyone\l"
     "so devoted to a rock!$");
 static const u8 sMention_CelioToSamsonOak[] = _(
-    "CELIO: From here, the S.S. ANNE\n"
-    "sails on to MELEMELE ISLE, ALOLA.\p"
-    "SAMSON OAK there sends me notes\n"
-    "on ALOLAN forms by the dozen.\p"
-    "He could use someone to catch\n"
-    "them for him.$");
+    "CELIO: Every S.S. ANNE in from\n"
+    "MELEMELE ISLE brings me notes from\l"
+    "SAMSON OAK in ALOLA.\p"
+    "ALOLAN forms by the dozen! He\n"
+    "could use someone to catch them\l"
+    "for him.$");
 
 static const struct StarterGiftColleague sStarterGiftColleagues[STARTER_GIFT_COUNT][STARTER_GIFT_COLLEAGUE_COUNT] =
 {

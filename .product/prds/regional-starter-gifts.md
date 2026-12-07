@@ -107,9 +107,11 @@ A gifter mentions one colleague:
 The mention is gossip between colleagues, not directions. The gifter says how
 they know the colleague, where that colleague lives, and what the colleague
 cares about, which is also what earns their gift: Oak's pride in his grandson
-Blue, Elm's fascination with Eggs, Cozmo's Meteorite. When a ship goes there,
-it comes up in passing. No mention promises a reward; finding one is the
-player's surprise. It names only a gift the
+Blue, Elm's fascination with Eggs, Cozmo's Meteorite. A ship comes up only
+where it is part of someone's life: Samson Oak sailed to Alola on the S.S.
+Anne, met Celio aboard, and sends him notes with every sailing. Gifters are not
+timetables; how to get somewhere is the ports' business. No mention promises a
+reward; finding one is the player's surprise. It names only a gift the
 player can still receive: never one already taken, and never the trio of the
 player's own opening. Each gifter has two colleagues, both in other lands, and
 mentions the first one still open. When neither is, the gifter says nothing

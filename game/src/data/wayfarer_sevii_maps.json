@@ -20882,7 +20882,7 @@
           "label": "StarterGift_EventScript_TryOffer",
           "kind": "script_symbol",
           "path": "data/scripts/starter_gifts.inc",
-          "sha256": "8dac68f7b3ae6e614e67839d32d4337719ca59271a77064810a0d7162dfd1608"
+          "sha256": "8c79539ab5b0ad4be9bfb1d644dad5304d72a94e117bb3a10f89a4d9ed227dec"
         },
         {
           "label": "FiveIsland_RocketWarehouse_Text_ManyMonsLockedInPen",

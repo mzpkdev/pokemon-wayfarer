@@ -12,8 +12,8 @@ StarterGift_EventScript_TryOffer::
 	return
 
 @ The speaker in VAR_0x8004 names their first colleague in another land whose gift is still open to
-@ the player: who, where, the ship that goes there, and the deed. Nothing is saved; with no one left
-@ to name, it returns at once. VAR_0x8004 is kept.
+@ the player: how they know them, where they live, and what they care about. Nothing is saved; with
+@ no one left to name, it returns at once. VAR_0x8004 is kept.
 StarterGift_EventScript_TryMention::
 	specialvar VAR_RESULT, StarterGift_BufferMention
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn

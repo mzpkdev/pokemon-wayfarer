@@ -185,7 +185,8 @@ The speaker names the first colleague whose gift is still open to the player
 the origin's own trio). When neither is open, there is no mention. Each
 speaker and colleague pair has its own line, naming the colleague, where they
 live, what the colleague cares about (their deed, as a matter of character
-rather than a task), and the ship that goes there when one does. No line
+rather than a task). A ship is named only where it belongs to the story (the
+S.S. Anne for Oak, Samson Oak and Celio), never as directions. No line
 promises a reward. The lines hold true in every state of either quest: no line
 says whether the deed is done.
 
