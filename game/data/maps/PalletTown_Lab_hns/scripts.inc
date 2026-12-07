@@ -294,6 +294,9 @@ PalletTown_Lab_EventScript_KantoFinish:
 @ MT.SILVER for a Pallet-origin player like any other origin.
 PalletTown_Lab_EventScript_KantoComplete::
 	call_if_unset FLAG_ENABLE_PROF_BIRCH_MATCH_CALL, PalletTown_Lab_EventScript_KantoRegisterOak
+	@ OAK's own trio was the opening starter: once the opening is over, he points to a colleague.
+	setvar VAR_0x8004, STARTER_GIFT_OAK
+	call StarterGift_EventScript_TryMention
 	specialvar VAR_RESULT, WayfarerGetKantoBadgeCountForScript
 	goto_if_ge VAR_RESULT, 8, PalletTown_Lab_EventScript_KantoNativeEightBadges
 	goto_if_ge VAR_RESULT, 1, PalletTown_Lab_EventScript_Oak9Badges

@@ -89,6 +89,44 @@ a Unova starter as well. Each player can end with one starter from every trio.
 No requirement depends on another land's story, and none adds a badge,
 league or Hall of Fame condition beyond what its own quest already has.
 
+### Gifters point to each other
+
+The gifters know each other, and each one points the player to a colleague
+in another land. The open world gives the player many reasons to stay where they
+are and few to sail away. A word from someone they just helped makes travel
+feel like part of the journey, not a detour. It is a tip, never an errand:
+nothing is tracked, nothing is owed, and ignoring it costs nothing.
+
+A gifter mentions one colleague:
+
+- right after their own gift, once the Pokémon is received;
+- at later talks, once there is no gift of their own left for this player:
+  it was taken, or their trio was the player's opening starter. A gifter
+  whose own gift is still open to the player talks only about that.
+
+The mention says who the colleague is, where they live, how to get there
+when a ship goes that way, and what earns their gift. It names only a gift the
+player can still receive: never one already taken, and never the trio of the
+player's own opening. Each gifter has two colleagues, both in other lands, and
+mentions the first one still open. When neither is, the gifter says nothing
+more.
+
+| Gifter | Colleagues, in order |
+| --- | --- |
+| Oak | Samson Oak, his cousin in Alola; Elm, his former student in Johto |
+| Elm | Oak, his old teacher in Kanto; Birch, who trades notes with him from Hoenn |
+| Birch | Oak in Kanto; Elm in Johto |
+| Cozmo | Celio, whose Network Machine carries his letters to Unova; Baoba, who keeps Kalos Pokémon as Cozmo keeps Unova's |
+| Baoba | Samson Oak and Alola's exotic forms; Cozmo and his Unova Pokémon |
+| Samson Oak | Oak, his cousin in Kanto; Celio, one stop away on the S.S. Anne |
+| Celio | Cozmo, who writes to Unova through Celio's network; Samson Oak, the S.S. Anne's next stop |
+
+Every gifter is somebody's colleague, so whichever gift a player finds first,
+the others are within a word or two. The three opening professors, Oak for
+a Pallet player, Elm for a New Bark player and Birch for a Littleroot player,
+are the people the player keeps coming home to: once the opening is over, they
+are the first to say the world is there to see.
+
 ### Steven gives no starters
 
 Steven no longer gives a Treecko, Torchic or Mudkip in the Silph Co. lobby, and
@@ -160,8 +198,9 @@ any time.". The thanks line names what you did ("You beat my grandson!",
 
 - Does each gift feel like a reward for the deed it follows, rather than a
   handout?
-- Do players notice the gifters without a hint, or does each land need one line
-  of foreshadowing (an aide, a sign, a phone call)?
+- Do the gifters' mentions of their colleagues make players want to sail, or
+  feel like errands? Do players who never earn a gift notice the gifters
+  without another hint (an aide, a sign, a phone call)?
 - Do players raise a level-5 gift that arrives late, after Blue,
   or leave it in the PC?
 - Does Cozmo's explanation for having Unova Pokémon read naturally?

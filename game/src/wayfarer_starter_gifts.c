@@ -146,6 +146,154 @@ static const struct StarterGift sStarterGifts[STARTER_GIFT_COUNT] =
     },
 };
 
+// Mentions: each gifter points to two colleagues in other lands, in order, and names the first whose
+// gift is still open to the player. Every line holds in every state of both quests: none says
+// whether the deed is done.
+#define STARTER_GIFT_COLLEAGUE_COUNT 2
+
+struct StarterGiftColleague
+{
+    u8 gifter;
+    const u8 *line;
+};
+
+static const u8 sMention_OakToSamsonOak[] = _(
+    "OAK: Oh, and my cousin SAMSON OAK\n"
+    "lives on MELEMELE ISLE in ALOLA.\p"
+    "The S.S. ANNE sails there from\n"
+    "VERMILION CITY, if you can\l"
+    "believe it!\p"
+    "Survey the island's ALOLAN forms\n"
+    "for him, and he'll share his\l"
+    "ALOLA POKéMON with you.$");
+static const u8 sMention_OakToElm[] = _(
+    "OAK: By the way, my old student\n"
+    "PROF. ELM works in NEW BARK TOWN,\l"
+    "over in JOHTO.\p"
+    "He's mad about EGGS. Show him a\n"
+    "POKéMON you hatched, and I bet\l"
+    "he'll share his JOHTO POKéMON.$");
+static const u8 sMention_ElmToOak[] = _(
+    "ELM: You know, I studied under\n"
+    "PROF. OAK in PALLET TOWN, KANTO.\p"
+    "His grandson BLUE is a tough one.\n"
+    "Beat him, and PROF. OAK might\l"
+    "share his KANTO POKéMON!$");
+static const u8 sMention_ElmToBirch[] = _(
+    "ELM: I trade notes with PROF.\n"
+    "BIRCH in LITTLEROOT TOWN, HOENN.\p"
+    "Ships sail there from OLIVINE.\p"
+    "Beat NORMAN at the PETALBURG GYM,\n"
+    "and PROF. BIRCH will want to\l"
+    "share his HOENN POKéMON.$");
+static const u8 sMention_BirchToOak[] = _(
+    "PROF. BIRCH: Have you met PROF. OAK\n"
+    "in PALLET TOWN, KANTO? A legend!\p"
+    "Beat his grandson BLUE, and he\n"
+    "might share his KANTO POKéMON.\p"
+    "The S.S. AQUA will take you to\n"
+    "VERMILION CITY.$");
+static const u8 sMention_BirchToElm[] = _(
+    "PROF. BIRCH: My friend PROF. ELM\n"
+    "in NEW BARK TOWN, JOHTO, studies\l"
+    "EGGS.\p"
+    "Show him a POKéMON you hatched,\n"
+    "and he'll share his JOHTO POKéMON.\p"
+    "Ships sail for OLIVINE from\n"
+    "SLATEPORT and LILYCOVE.$");
+static const u8 sMention_CozmoToCelio[] = _(
+    "PROF. COZMO: My letters to UNOVA\n"
+    "go through CELIO's NETWORK MACHINE\l"
+    "on ONE ISLAND, in the SEVII ISLANDS.\p"
+    "Help him with that machine, and\n"
+    "he'll share POKéMON a friend in\l"
+    "GALAR sent him.$");
+static const u8 sMention_CozmoToBaoba[] = _(
+    "PROF. COZMO: A man named BAOBA, at\n"
+    "the SAFARI ZONE GATE in JOHTO,\l"
+    "keeps POKéMON from KALOS.\p"
+    "Finish his SAFARI challenge, and\n"
+    "he might share one with you.$");
+static const u8 sMention_BaobaToSamsonOak[] = _(
+    "BAOBA: Want to see truly exotic\n"
+    "POKéMON? Go to ALOLA!\p"
+    "SAMSON OAK on MELEMELE ISLE shares\n"
+    "his ALOLA POKéMON with anyone who\l"
+    "surveys the island's ALOLAN forms.\p"
+    "The S.S. ANNE sails there from\n"
+    "VERMILION CITY.$");
+static const u8 sMention_BaobaToCozmo[] = _(
+    "BAOBA: PROF. COZMO in FALLARBOR\n"
+    "TOWN, HOENN, keeps POKéMON from\l"
+    "UNOVA, far across the sea.\p"
+    "Help him with his METEORITE, and\n"
+    "he might share one with you!$");
+static const u8 sMention_SamsonOakToOak[] = _(
+    "SAMSON OAK: My cousin PROF. OAK is\n"
+    "in PALLET TOWN, KANTO. Woo!\p"
+    "Beat his grandson BLUE, and he'll\n"
+    "share his KANTO POKéMON, too.\p"
+    "The S.S. ANNE sails on to\n"
+    "VERMILION CITY.$");
+static const u8 sMention_SamsonOakToCelio[] = _(
+    "SAMSON OAK: The S.S. ANNE stops at\n"
+    "ONE ISLAND, too.\p"
+    "A young man there, CELIO, runs a\n"
+    "big NETWORK MACHINE.\p"
+    "Help him with it, and he'll share\n"
+    "POKéMON from GALAR! Woo!$");
+static const u8 sMention_CelioToCozmo[] = _(
+    "CELIO: My network reaches HOENN.\n"
+    "A PROF. COZMO in FALLARBOR TOWN\l"
+    "writes to UNOVA through it.\p"
+    "Help him with his METEORITE, and\n"
+    "he might share his UNOVA POKéMON.$");
+static const u8 sMention_CelioToSamsonOak[] = _(
+    "CELIO: From here, the S.S. ANNE\n"
+    "sails on to MELEMELE ISLE, ALOLA.\p"
+    "SAMSON OAK there shares his ALOLA\n"
+    "POKéMON with anyone who surveys\l"
+    "the island's ALOLAN forms.$");
+
+static const struct StarterGiftColleague sStarterGiftColleagues[STARTER_GIFT_COUNT][STARTER_GIFT_COLLEAGUE_COUNT] =
+{
+    [STARTER_GIFT_OAK] =
+    {
+        {STARTER_GIFT_SAMSON_OAK, sMention_OakToSamsonOak},
+        {STARTER_GIFT_ELM, sMention_OakToElm},
+    },
+    [STARTER_GIFT_ELM] =
+    {
+        {STARTER_GIFT_OAK, sMention_ElmToOak},
+        {STARTER_GIFT_BIRCH, sMention_ElmToBirch},
+    },
+    [STARTER_GIFT_BIRCH] =
+    {
+        {STARTER_GIFT_OAK, sMention_BirchToOak},
+        {STARTER_GIFT_ELM, sMention_BirchToElm},
+    },
+    [STARTER_GIFT_COZMO] =
+    {
+        {STARTER_GIFT_CELIO, sMention_CozmoToCelio},
+        {STARTER_GIFT_BAOBA, sMention_CozmoToBaoba},
+    },
+    [STARTER_GIFT_BAOBA] =
+    {
+        {STARTER_GIFT_SAMSON_OAK, sMention_BaobaToSamsonOak},
+        {STARTER_GIFT_COZMO, sMention_BaobaToCozmo},
+    },
+    [STARTER_GIFT_SAMSON_OAK] =
+    {
+        {STARTER_GIFT_OAK, sMention_SamsonOakToOak},
+        {STARTER_GIFT_CELIO, sMention_SamsonOakToCelio},
+    },
+    [STARTER_GIFT_CELIO] =
+    {
+        {STARTER_GIFT_COZMO, sMention_CelioToCozmo},
+        {STARTER_GIFT_SAMSON_OAK, sMention_CelioToSamsonOak},
+    },
+};
+
 // The professor who gave the origin's opening starter does not give a second one from that trio.
 static bool8 IsNotOfferedToOrigin(u8 gifter)
 {
@@ -240,6 +388,43 @@ u32 StarterGift_GiveOf(u8 gifter, u8 slot)
     return result;
 }
 
+u8 StarterGift_GetMentionOf(u8 speaker)
+{
+    u32 i;
+
+    if (speaker >= STARTER_GIFT_COUNT)
+        return STARTER_GIFT_COUNT;
+    for (i = 0; i < STARTER_GIFT_COLLEAGUE_COUNT; i++)
+    {
+        u8 colleague = sStarterGiftColleagues[speaker][i].gifter;
+
+        if (StarterGift_GetStatusOf(colleague) != STARTER_GIFT_STATUS_NONE)
+            return colleague;
+    }
+    return STARTER_GIFT_COUNT;
+}
+
+const u8 *StarterGift_GetMentionLineOf(u8 speaker, u8 colleague)
+{
+    u32 i;
+
+    if (speaker >= STARTER_GIFT_COUNT)
+        return NULL;
+    for (i = 0; i < STARTER_GIFT_COLLEAGUE_COUNT; i++)
+    {
+        if (sStarterGiftColleagues[speaker][i].gifter == colleague)
+            return sStarterGiftColleagues[speaker][i].line;
+    }
+    return NULL;
+}
+
+u8 StarterGift_GetColleagueOf(u8 speaker, u8 index)
+{
+    if (speaker >= STARTER_GIFT_COUNT || index >= STARTER_GIFT_COLLEAGUE_COUNT)
+        return STARTER_GIFT_COUNT;
+    return sStarterGiftColleagues[speaker][index].gifter;
+}
+
 u16 StarterGift_GetStatus(void)
 {
     return StarterGift_GetStatusOf(gSpecialVar_0x8004);
@@ -270,6 +455,21 @@ void StarterGift_BufferLine(void)
         gStringVar4[0] = EOS;
     else
         StringExpandPlaceholders(gStringVar4, line);
+}
+
+// The speaker in VAR_0x8004 names their first colleague whose gift is still open: the line goes to
+// gStringVar4. FALSE, with gStringVar4 empty, when there is no one to mention.
+u16 StarterGift_BufferMention(void)
+{
+    const u8 *line = StarterGift_GetMentionLineOf(gSpecialVar_0x8004, StarterGift_GetMentionOf(gSpecialVar_0x8004));
+
+    if (line == NULL)
+    {
+        gStringVar4[0] = EOS;
+        return FALSE;
+    }
+    StringExpandPlaceholders(gStringVar4, line);
+    return TRUE;
 }
 
 u16 StarterGift_Give(void)

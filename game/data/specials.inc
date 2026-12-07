@@ -906,5 +906,6 @@ gSpecials::
     def_special StarterGift_BufferTrio
     def_special StarterGift_BufferLine
     def_special StarterGift_Give
+    def_special StarterGift_BufferMention
     def_special IsPartyMonHatched
 #endif

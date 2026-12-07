@@ -7,7 +7,7 @@ Implemented: Yes
 
 This specification defines the Wayfarer build: the
 seven gifters, what earns each gift, who may receive it, the shared offer and
-give flow, the saved state, and the two removals (Steven's Silph Co. gift and
+give flow, the gifters' mentions of each other, the saved state, and the two removals (Steven's Silph Co. gift and
 Birch's Hoenn-list Johto starter). Birch's visitor flow assumes a visitor never
 plays the Route 101 rescue and is thanked in the lab at their first talk.
 
@@ -42,7 +42,7 @@ The flags in Birch's and Cozmo's rows are the Hoenn bank's copies, read through
 Trainer Rating condition.
 
 A player who is not offered a gift never hears about it: the gifter's other
-talk is unchanged. Each player can take at most one gift per gifter, so a
+talk is unchanged, apart from the mention of a colleague (see Mentions). Each player can take at most one gift per gifter, so a
 Pallet player ends with the opening trio plus six gifts, as does every origin.
 
 ### Earning conditions
@@ -162,6 +162,57 @@ One shared table in `game/src/wayfarer_starter_gifts.c` holds each gifter's trio
 taken flag, offer line and farewell line, with the earned and not-offered
 checks beside it (constants in `game/include/constants/starter_gifts.h`).
 
+### Mentions
+
+A gifter mentions one colleague, another gifter in another land, to point the
+player at a gift they can still earn. It is one message and saves nothing.
+
+**Who.** Each gifter has two colleagues, in order
+(`sStarterGiftColleagues`):
+
+| Speaker | First | Second |
+| --- | --- | --- |
+| Oak | Samson Oak | Elm |
+| Elm | Oak | Birch |
+| Birch | Oak | Elm |
+| Cozmo | Celio | Baoba |
+| Baoba | Samson Oak | Cozmo |
+| Samson Oak | Oak | Celio |
+| Celio | Cozmo | Samson Oak |
+
+The speaker names the first colleague whose gift is still open to the player
+(`StarterGift_GetStatusOf` is not none: earned or not, but neither taken nor
+the origin's own trio). When neither is open, there is no mention. Each
+speaker and colleague pair has its own line, naming the colleague, where they
+live, the ship that goes there when one does, and the deed. The lines hold
+true in every state of either quest: no line says whether the deed is done.
+
+**When.** `StarterGift_EventScript_TryMention`, with the speaker in
+`VAR_0x8004`, shows the mention or returns at once. It runs:
+
+- after the farewell line of every given gift, in `StarterGift_EventScript_Offer`,
+  so a gift's talk ends with a colleague (not after "Not now" or a full PC);
+- in `StarterGift_EventScript_TryOffer` when the speaker's own status is none:
+  their gift is taken, or never theirs to give this player. An unearned gift
+  gets no mention, so a gifter with their own gift still open talks only about
+  that. This covers Birch's rating talk for every origin, Oak's talk with a
+  visitor, Baoba's completed-challenge talk, Samson Oak's villa talk, and
+  Celio's repaired-machine talk;
+- for Elm with a visitor, in `NewBarkTown_Lab_EventScript_TryElmStarterGift` once
+  his gift is taken;
+- for Cozmo, after his "really going to help my research" line once his gift
+  is taken;
+- for a Pallet player's Oak once the Pallet opening is complete
+  (`PalletTown_Lab_EventScript_KantoComplete`, before his badge talk);
+- for a New Bark player's Elm at his settled talks after the errand: the
+  "studying the EGG" line at lab state 5 and above, and the "call me" line
+  after the Togepi is shown.
+
+The special `StarterGift_BufferMention` writes the speaker's line for the
+chosen colleague to `gStringVar4` and returns whether there is one; the
+choice is `StarterGift_GetMentionOf(speaker)`, which returns the colleague
+or `STARTER_GIFT_COUNT` for none.
+
 ### Saved state
 
 One taken bit per gifter, seven in all, and nothing else: showing Elm a hatched
@@ -212,7 +263,9 @@ else. The balls' hide flags are left unused.
   gift is rerolled under the starter-and-gift reason and only once; the taken
   bit is set only after a successful give; `IsPartyMonHatched` is true for met
   level 0 and false for a wild catch and an Egg; `NotableFriendship_HasFirstWin`
-  follows the bit.
+  follows the bit; each speaker mentions their first open colleague, skips a
+  taken gift and the origin's own trio, falls back to the second, never
+  names themself or a colleague in their own land, and has a line for each.
 - **Source boundary:** a test reserves the Hoenn source flags.
 - **E2E** journeys cover the gifters, starting from state set by the harness:
   - Earned: the offer plays, the pick arrives at level 5, and a second talk
@@ -224,6 +277,9 @@ else. The balls' hide flags are left unused.
     Littleroot player at Birch hear no offer.
   - Elm: showing a wild-caught Pokémon earns nothing.
   - Birch: the offer plays at his Route 103 placement.
+  - Mentions: a given gift's talk ends with the first open colleague; a
+    Littleroot player's Birch mentions Oak at his rating talk; a gifter whose
+    gift is still unearned mentions no one.
 - **Removals:** the Silph Co. lobby has no Steven; Birch with a complete Hoenn
   list rates the Pokédex and offers no Johto starter (the Silph Co. check is
   `tools/mapjson/tests/test_silph_liberation.py`); the existing Birch, Pallet,

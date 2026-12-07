@@ -7,6 +7,7 @@
 #include "pokemon_storage_system.h"
 #include "randomizer.h"
 #include "string_util.h"
+#include "text.h"
 #include "wayfarer_persistence.h"
 #include "wayfarer_starter_gifts.h"
 #include "test/test.h"
@@ -327,5 +328,112 @@ TEST("Starter gifts: the shared script buffers the trio and each gifter's lines"
         StarterGift_BufferLine();
         EXPECT(gStringVar4[0] != EOS);
     }
+}
+
+// Mentions (.product/specs/regional-starter-gifts.md#mentions). The land each gifter lives in: no
+// gifter mentions a colleague from their own land.
+enum { LAND_KANTO, LAND_JOHTO, LAND_HOENN, LAND_ALOLA, LAND_SEVII };
+static const u8 sGifterLands[STARTER_GIFT_COUNT] =
+{
+    [STARTER_GIFT_OAK] = LAND_KANTO,
+    [STARTER_GIFT_ELM] = LAND_JOHTO,
+    [STARTER_GIFT_BIRCH] = LAND_HOENN,
+    [STARTER_GIFT_COZMO] = LAND_HOENN,
+    [STARTER_GIFT_BAOBA] = LAND_JOHTO,
+    [STARTER_GIFT_SAMSON_OAK] = LAND_ALOLA,
+    [STARTER_GIFT_CELIO] = LAND_SEVII,
+};
+
+// The standard text box is the 27-tile window, 216 pixels wide.
+#define MENTION_BOX_PIXELS 216
+
+static void ExpectEveryLineFits(const u8 *text)
+{
+    u8 line[64];
+    const u8 *p;
+    u32 length = 0;
+
+    for (p = text; ; p++)
+    {
+        if (*p == EOS || *p == CHAR_NEWLINE || *p == CHAR_PROMPT_SCROLL || *p == CHAR_PROMPT_CLEAR)
+        {
+            line[length] = EOS;
+            EXPECT_LE(GetStringWidth(FONT_NORMAL, line, 0), MENTION_BOX_PIXELS);
+            length = 0;
+            if (*p == EOS)
+                break;
+        }
+        else
+        {
+            EXPECT_LT(length, ARRAY_COUNT(line) - 1);
+            line[length++] = *p;
+        }
+    }
+}
+
+TEST("Starter gift mentions: every speaker has two colleagues in other lands, each with a line that fits")
+{
+    u32 speaker, i, j;
+
+    for (speaker = 0; speaker < STARTER_GIFT_COUNT; speaker++)
+    {
+        for (i = 0; i < 2; i++)
+        {
+            u8 colleague = StarterGift_GetColleagueOf(speaker, i);
+            const u8 *line = StarterGift_GetMentionLineOf(speaker, colleague);
+
+            EXPECT_LT(colleague, STARTER_GIFT_COUNT);
+            EXPECT_NE(sGifterLands[colleague], sGifterLands[speaker]);
+            for (j = 0; j < i; j++)
+                EXPECT_NE(StarterGift_GetColleagueOf(speaker, j), colleague);
+            EXPECT(line != NULL);
+            ExpectEveryLineFits(line);
+        }
+        EXPECT_EQ(StarterGift_GetColleagueOf(speaker, 2), STARTER_GIFT_COUNT);
+    }
+    EXPECT_EQ(StarterGift_GetMentionOf(STARTER_GIFT_COUNT), STARTER_GIFT_COUNT);
+    EXPECT(StarterGift_GetMentionLineOf(STARTER_GIFT_OAK, STARTER_GIFT_BIRCH) == NULL);
+}
+
+TEST("Starter gift mentions: a speaker names the first colleague still open, earned or not")
+{
+    ResetGifts(ORIGIN_LITTLEROOT);
+    EXPECT_EQ(StarterGift_GetMentionOf(STARTER_GIFT_OAK), STARTER_GIFT_SAMSON_OAK);
+    // Unearned still counts: the mention is how the player hears of the deed.
+    FlagClear(FLAG_CAUGHT_ALL_MELEMELE);
+    EXPECT_EQ(StarterGift_GetStatusOf(STARTER_GIFT_SAMSON_OAK), STARTER_GIFT_STATUS_UNEARNED);
+    EXPECT_EQ(StarterGift_GetMentionOf(STARTER_GIFT_OAK), STARTER_GIFT_SAMSON_OAK);
+    // Taken: the second colleague.
+    FlagSet(FLAG_WAYFARER_STARTER_GIFT_SAMSON_OAK_TAKEN);
+    EXPECT_EQ(StarterGift_GetMentionOf(STARTER_GIFT_OAK), STARTER_GIFT_ELM);
+    // Both taken: no mention, and the special buffers nothing.
+    FlagSet(FLAG_WAYFARER_STARTER_GIFT_ELM_TAKEN);
+    EXPECT_EQ(StarterGift_GetMentionOf(STARTER_GIFT_OAK), STARTER_GIFT_COUNT);
+    gSpecialVar_0x8004 = STARTER_GIFT_OAK;
+    EXPECT(!StarterGift_BufferMention());
+    EXPECT_EQ(gStringVar4[0], EOS);
+    gSpecialVar_0x8004 = STARTER_GIFT_BIRCH;
+    EXPECT(StarterGift_BufferMention());
+    EXPECT(gStringVar4[0] != EOS);
+}
+
+TEST("Starter gift mentions: the origin's own trio is never named")
+{
+    // A Pallet player's ELM skips OAK (their opening) and names BIRCH.
+    ResetGifts(ORIGIN_PALLET);
+    EXPECT_EQ(StarterGift_GetMentionOf(STARTER_GIFT_ELM), STARTER_GIFT_BIRCH);
+    EXPECT_EQ(StarterGift_GetMentionOf(STARTER_GIFT_SAMSON_OAK), STARTER_GIFT_CELIO);
+
+    // A New Bark player's BIRCH names OAK; with OAK taken, ELM (their opening) is skipped too.
+    ResetGifts(ORIGIN_NEW_BARK);
+    EXPECT_EQ(StarterGift_GetMentionOf(STARTER_GIFT_BIRCH), STARTER_GIFT_OAK);
+    FlagSet(FLAG_WAYFARER_STARTER_GIFT_OAK_TAKEN);
+    EXPECT_EQ(StarterGift_GetMentionOf(STARTER_GIFT_BIRCH), STARTER_GIFT_COUNT);
+
+    // A Littleroot player's own BIRCH, whose gift is never theirs, still points them to OAK.
+    ResetGifts(ORIGIN_LITTLEROOT);
+    EXPECT_EQ(StarterGift_GetStatusOf(STARTER_GIFT_BIRCH), STARTER_GIFT_STATUS_NONE);
+    EXPECT_EQ(StarterGift_GetMentionOf(STARTER_GIFT_BIRCH), STARTER_GIFT_OAK);
+    EXPECT_EQ(StarterGift_GetMentionOf(STARTER_GIFT_ELM), STARTER_GIFT_OAK);
 }
 #endif

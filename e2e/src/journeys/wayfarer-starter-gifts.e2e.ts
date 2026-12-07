@@ -22,12 +22,24 @@ type Spot = { map: GameMap; x: number; y: number; facing: Direction }
 
 const blueCharacterId = 9 // NOTABLE_TRAINER_BLUE
 
+// Every message shown since the last clearTranscript(), for the mentions of colleagues
+// (.product/specs/regional-starter-gifts.md#mentions).
+let transcript: string[] = []
+const clearTranscript = (): void => {
+  transcript = []
+}
+const record = (text: string): void => {
+  if (text && transcript.at(-1) !== text) transcript.push(text)
+}
+const heard = (phrase: string): boolean => transcript.some((text) => text.includes(phrase))
+
 /** Talks and reads on with A until the gift's four-option menu opens, or the talk ends without it. */
 const talkUntilOffer = async (game: GameSession): Promise<boolean> => {
   await game.player.interact()
   await game.wait.until((state) => state.dialogueOpen || state.scriptActive, "the gifter's talk")
   for (let attempt = 0; attempt < 240; attempt++) {
     const state = await game.state.read()
+    record(state.dialogue.fullText)
     if (state.choice.kind === "multichoice" && state.choice.optionCount === 4) return true
     if (state.ready && !state.scriptActive && !state.dialogueOpen && !state.controlsLocked)
       return false
@@ -43,6 +55,7 @@ const settle = async (game: GameSession): Promise<{ partyMenuOpened: boolean }> 
   let partyMenuOpened = false
   for (let attempt = 0; attempt < 300; attempt++) {
     const state = await game.state.read()
+    record(state.dialogue.fullText)
     if (state.ready && !state.scriptActive && !state.dialogueOpen && !state.controlsLocked)
       return { partyMenuOpened }
     if (state.partyMenu.open) partyMenuOpened = true
@@ -142,9 +155,11 @@ describe.sequential("Wayfarer regional starter gifts", () => {
         vars: { hoennBirchLabState: 5, hoennBirchState: 0 },
       })
 
-      // Not earned: the talk is his rating, with no offer.
+      // Not earned: the talk is his rating, with no offer and no mention of a colleague.
+      clearTranscript()
       expect(await talkUntilOffer(game)).toBe(false)
       expect(await partySpecies(game)).toEqual(["lapras"])
+      expect(heard("Have you met PROF. OAK")).toBe(false)
 
       await arrangeAt(game, "new-bark-after-intro", birchLab, {
         flags: { hoennRescuedBirch: true, defeatedPetalburgGym: true },
@@ -162,10 +177,12 @@ describe.sequential("Wayfarer regional starter gifts", () => {
       expect(await partySpecies(game)).toEqual(["lapras", "mudkip"])
       expect(await game.story.flag("starterGiftBirchTaken")).toBe(true)
 
-      // Once taken, never again, even after a reload.
+      // Once taken, never again, even after a reload: he points to a colleague in another land.
       await game.saveAndReload()
+      clearTranscript()
       expect(await talkUntilOffer(game)).toBe(false)
       expect(await partySpecies(game)).toEqual(["lapras", "mudkip"])
+      expect(heard("Have you met PROF. OAK")).toBe(true)
     },
   )
 
@@ -203,8 +220,11 @@ describe.sequential("Wayfarer regional starter gifts", () => {
         },
         vars: { hoennBirchLabState: 5, hoennBirchState: 0 },
       })
+      clearTranscript()
       expect(await talkUntilOffer(game)).toBe(false)
       expect(await game.story.flag("starterGiftBirchTaken")).toBe(false)
+      // His own trio was the opening's, so he points to OAK instead.
+      expect(heard("Have you met PROF. OAK")).toBe(true)
     },
   )
 
@@ -227,9 +247,11 @@ describe.sequential("Wayfarer regional starter gifts", () => {
       expect(await partySpecies(game)).toEqual(["togepi", "chikorita"])
       expect(await game.story.flag("starterGiftElmTaken")).toBe(true)
 
-      // Taken: Elm no longer asks to see one.
+      // Taken: Elm no longer asks to see one, and points to his old teacher instead.
+      clearTranscript()
       await game.player.interact()
       expect(await settle(game)).toEqual({ partyMenuOpened: false })
+      expect(heard("I studied under")).toBe(true)
       expect(await partySpecies(game)).toEqual(["togepi", "chikorita"])
     },
   )
@@ -244,10 +266,15 @@ describe.sequential("Wayfarer regional starter gifts", () => {
 
       await setBlueFirstWin(game)
       expect(await talkUntilOffer(game)).toBe(true)
+      clearTranscript()
       await acceptSlot(game, 1, "charmander")
       expect(await partySpecies(game)).toEqual(["lapras", "charmander"])
       expect(await game.story.flag("starterGiftOakTaken")).toBe(true)
+      // The gift's talk ends with his cousin in ALOLA, and so does every later talk.
+      expect(heard("my cousin SAMSON OAK")).toBe(true)
+      clearTranscript()
       expect(await talkUntilOffer(game)).toBe(false)
+      expect(heard("my cousin SAMSON OAK")).toBe(true)
     },
   )
 
@@ -257,6 +284,8 @@ describe.sequential("Wayfarer regional starter gifts", () => {
     deed: { flags?: Partial<Record<StoryFlag, boolean>>; vars?: Partial<Record<StoryVar, number>> }
     taken: StoryFlag
     species: Species
+    /** A phrase from the mention of their first colleague, open to a New Bark player. */
+    mention: string
   }[] = [
     {
       name: "Cozmo, for the Meteorite",
@@ -264,6 +293,7 @@ describe.sequential("Wayfarer regional starter gifts", () => {
       deed: { flags: { hoennTmReturnReceived: true } },
       taken: "starterGiftCozmoTaken",
       species: "tepig",
+      mention: "My letters to UNOVA",
     },
     {
       name: "Baoba, for his Safari challenge",
@@ -271,6 +301,7 @@ describe.sequential("Wayfarer regional starter gifts", () => {
       deed: { vars: { baobaResearch: 5 } },
       taken: "starterGiftBaobaTaken",
       species: "fennekin",
+      mention: "truly exotic",
     },
     {
       name: "Samson Oak, for the Melemele survey",
@@ -278,6 +309,7 @@ describe.sequential("Wayfarer regional starter gifts", () => {
       deed: { flags: { caughtAllMelemele: true } },
       taken: "starterGiftSamsonOakTaken",
       species: "litten",
+      mention: "My cousin PROF. OAK",
     },
     {
       name: "Celio, for the Network Machine",
@@ -285,20 +317,29 @@ describe.sequential("Wayfarer regional starter gifts", () => {
       deed: { flags: { seviiCelioRepairComplete: true } },
       taken: "seviiStarterGiftTaken",
       species: "scorbunny",
+      mention: "My network reaches HOENN",
     },
   ]
 
   for (const gifter of lateGifters) {
     it(`${gifter.name}: offered when earned, given once`, { timeout: 300_000 }, async () => {
+      // Not earned: their own gift is still open, so no colleague is mentioned.
       await arrangeAt(game, "new-bark-after-intro", gifter.spot)
+      clearTranscript()
       expect(await talkUntilOffer(game)).toBe(false)
+      expect(heard(gifter.mention)).toBe(false)
 
       await arrangeAt(game, "new-bark-after-intro", gifter.spot, gifter.deed)
       expect(await talkUntilOffer(game)).toBe(true)
+      clearTranscript()
       await acceptSlot(game, 1, gifter.species)
       expect(await partySpecies(game)).toEqual(["lapras", gifter.species])
       expect(await game.story.flag(gifter.taken)).toBe(true)
+      // The gift's talk ends with a colleague in another land, and so do later talks.
+      expect(heard(gifter.mention), JSON.stringify(transcript)).toBe(true)
+      clearTranscript()
       expect(await talkUntilOffer(game)).toBe(false)
+      expect(heard(gifter.mention), JSON.stringify(transcript)).toBe(true)
     })
   }
 })
@@ -321,6 +362,7 @@ const showElmFirstPartyMon = async (game: GameSession): Promise<void> => {
 const talkUntilOfferFromHere = async (game: GameSession): Promise<boolean> => {
   for (let attempt = 0; attempt < 240; attempt++) {
     const state = await game.state.read()
+    record(state.dialogue.fullText)
     if (state.choice.kind === "multichoice" && state.choice.optionCount === 4) return true
     if (state.ready && !state.scriptActive && !state.dialogueOpen && !state.controlsLocked)
       return false
