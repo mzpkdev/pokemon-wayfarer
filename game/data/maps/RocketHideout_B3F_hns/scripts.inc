@@ -646,12 +646,11 @@ RocketHideout_B3F_Text_PetrelBeaten:
     .string "GIOVANNI, please forgive me…$"
 
 RocketHideout_B3F_Text_PetrelAfterBattle:
-    .string "PETREL: Since disbanding Team\n"
-    .string "Rocket three years ago, our\l"
-    .string "GIOVANNI has been missing.\p"
-    .string "But we're certain he's been\n"
-    .string "waiting for the right time for\l"
-    .string "our revival... Wahahaha!\p"
+    .string "PETREL: Our GIOVANNI is far away\n"
+    .string "in KANTO.\p"
+    .string "But once he sees what we've built\n"
+    .string "here, he'll come back to lead us!\l"
+    .string "Wahahaha!\p"
     .string "Losing to you won't change the\n"
     .string "fact that you are unable to get\l"
     .string "in the radio-transmitter room!\p"

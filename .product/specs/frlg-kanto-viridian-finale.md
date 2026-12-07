@@ -52,7 +52,9 @@ reload, repeated interaction, or another Gym owner. He also offers the TM that
 teaches **Earthquake**, selected by move semantics rather than assuming FRLG's
 TM26 number matches Wayfarer's item numbering. Prior ownership does not count as
 this reward's delivery; give one copy on the first successful handoff. A full
-Bag leaves that TM claimable at Giovanni. He departs only after delivery
+Bag leaves that TM claimable at Giovanni. His farewell looks to Johto and
+reads the Radio Tower's resolution
+([Team Rocket across regions](team-rocket-across-regions.md)). He departs only after delivery
 succeeds, and his departure from the Gym is permanent: he never leads it again, and
 his Gym copy never returns. From then on he is a [notable trainer](notable-trainers.md)
 walker like any Leader whose badge the player holds, roaming his routine (see

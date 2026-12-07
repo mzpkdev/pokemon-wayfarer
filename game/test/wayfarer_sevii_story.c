@@ -174,6 +174,17 @@ TEST("Wayfarer Sevii rival eligibility accepts any completed League")
     SetGameClearStateForRegion(REGION_HOENN, FALSE);
 }
 
+TEST("Wayfarer Sevii warehouse admin knows GIOVANNI was beaten only after the Viridian finale")
+{
+    FlagClear(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
+    SetGameClearStateForRegion(REGION_KANTO, TRUE);
+    EXPECT(!WayfarerSeviiIsMainlandGiovanniComplete());
+    FlagSet(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
+    EXPECT(WayfarerSeviiIsMainlandGiovanniComplete());
+    FlagClear(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
+    SetGameClearStateForRegion(REGION_KANTO, FALSE);
+}
+
 TEST("Wayfarer Sevii Heracross record uses saved slot four and new-game default")
 {
     WayfarerSeviiInitPersistentState();

@@ -3,8 +3,16 @@ TohjoFalls_GiovanniRoom_hns_MapScripts::
 	.byte 0
 
 TohjoFalls_GiovanniRoom_OnTransition::
+#if IS_WAYFARER
+	@ CELEBI carries the player to the day of GOLDENROD's broadcast. The scene waits for the
+	@ player's own Radio Tower and GIOVANNI finale, in either order, and plays once.
+	goto_if_eq VAR_TOHJO_FALLS_GIOVANNI_STATE, 2, TohjoFalls_GiovanniRoom_DoNothing
+	goto_if_unset FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS, TohjoFalls_GiovanniRoom_NoScene
+	goto_if_unset FLAG_WAYFARER_JOHTO_RADIO_TOWER_RESOLVED, TohjoFalls_GiovanniRoom_NoScene
+#endif
 	specialvar VAR_RESULT, CheckCelebi
 	goto_if_eq VAR_RESULT, TRUE, TohjoFalls_GiovanniRoom_SetScene
+TohjoFalls_GiovanniRoom_NoScene::
 	setvar VAR_TOHJO_FALLS_GIOVANNI_STATE, 0
 	end
 
@@ -191,8 +199,8 @@ TohjoFalls_Movement_GiovanniLeave:
 TohjoFalls_GiovanniRoom_Text_Radio:
 	.string "RADIO: ... ...\n"
 	.string "Ahem, we are TEAM ROCKET!\l"
-	.string "After three years of preparation,\l"
-	.string "we have risen again from the ashes!\l"
+	.string "Here in GOLDENROD, we have\l"
+	.string "risen again from the ashes!\l"
 	.string "GIOVANNI! Can you hear us?\l"
 	.string "We did it!\l"
 	.string "Where is our boss?\l"
@@ -206,9 +214,8 @@ TohjoFalls_GiovanniRoom_Text_GiovanniIntro:
 	.string "this is not a place for kids like\l"
 	.string "you.\p"
 	.string "You have a certain look.\n"
-	.string "It reminds me of the kid who stood\l"
-	.string "in front of me three years ago...\p"
-	.string "You have the same eyes...\p"
+	.string "As if we have met before...\p"
+	.string "Or as if we will...\p"
 	.string "...\p"
 	.string "I'm on my way to GOLDENROD CITY\n"
 	.string "to answer the call and join my team.\l"
@@ -216,18 +223,15 @@ TohjoFalls_GiovanniRoom_Text_GiovanniIntro:
 
 TohjoFalls_GiovanniRoom_Text_GiovanniBeforeBattle:
 	.string "My old associates need me...\n"
-	.string "We will not repeat the failure of\l"
-	.string "three years ago!$"
+	.string "No child will stand in my way!$"
 
 TohjoFalls_GiovanniRoom_Text_GiovanniDefeat:
 	.string "What in the world are you?$"
 
 TohjoFalls_GiovanniRoom_Text_GiovanniAfter:
-	.string "GIOVANNI: How is this possible...?\n"
-	.string "The past three years have been a\l"
-	.string "waste...?\p"
-	.string "How can a kid like you manage to\n"
-	.string "destroy my dream once again?\p"
+	.string "GIOVANNI: How is this possible...?\p"
+	.string "How can a kid like you stand in\n"
+	.string "my way, even here?\p"
 	.string "The precious dream of TEAM ROCKET\n"
 	.string "has become little more than an\l"
 	.string "illusion...$"

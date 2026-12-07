@@ -180,7 +180,8 @@ recognition line. Examples that need conditional variants:
 - The Radio Tower grunt asking whether the player got past the Underground.
 
 Each resolution must remain true while the other operations are unfinished.
-Backstory lines such as Rocket's disbandment three years ago are order-safe.
+Rocket's backstory and Giovanni follow [Team Rocket across regions](team-rocket-across-regions.md):
+no line dates Rocket's breakup.
 Change claims that Team Rocket is finished, or that a later operation already
 happened, when they would contradict the player's remaining adventures.
 Archer's "I will disband Team Rocket here today" is the main case. Use a short

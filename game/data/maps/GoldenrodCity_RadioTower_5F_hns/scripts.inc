@@ -212,13 +212,23 @@ GoldenrodRaidoTower4_EventScript_ARIANAFirstMeeting::
 GoldenrodCity_RadioTower_5F_EventScript_Archer::
 	lock
 	faceplayer
-	msgbox GoldenrodCity_RadioTower_5F_Text_RocketBossSeen, MSGBOX_DEFAULT
+	@ He knows the player beat GIOVANNI at VIRIDIAN, or still hopes the boss in KANTO will come.
+	call_if_set FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS, GoldenrodCity_RadioTower_5F_EventScript_ArcherKnowsPlayer
+	call_if_unset FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS, GoldenrodCity_RadioTower_5F_EventScript_ArcherSeen
 	trainerbattle_no_intro TRAINER_ARCHER_HNS, GoldenrodCity_RadioTower_5F_Text_RocketBossBeaten
 	@ Disbanding is the ending only if the Well and the hideout are over too.
 	goto_if_lt VAR_WAYFARER_JOHTO_SLOWPOKE_WELL_STATE, 3, GoldenrodCity_RadioTower_5F_EventScript_ArcherWithdraw
 	goto_if_lt VAR_MAHOGANY_TOWN_STATE, 14, GoldenrodCity_RadioTower_5F_EventScript_ArcherWithdraw
 	msgbox GoldenrodCity_RadioTower_5F_Text_RocketBossAfter, MSGBOX_DEFAULT
 	goto GoldenrodCity_RadioTower_5F_EventScript_ArcherLeaves
+
+GoldenrodCity_RadioTower_5F_EventScript_ArcherSeen::
+	msgbox GoldenrodCity_RadioTower_5F_Text_RocketBossSeen, MSGBOX_DEFAULT
+	return
+
+GoldenrodCity_RadioTower_5F_EventScript_ArcherKnowsPlayer::
+	msgbox GoldenrodCity_RadioTower_5F_Text_RocketBossSeenKnowsPlayer, MSGBOX_DEFAULT
+	return
 
 GoldenrodCity_RadioTower_5F_EventScript_ArcherWithdraw::
 	msgbox GoldenrodCity_RadioTower_5F_Text_RocketBossAfterWithdraw, MSGBOX_DEFAULT
@@ -419,12 +429,19 @@ GoldenrodCity_RadioTower_5F_Text_RocketBossSeen:
 	.string "You must be quite the trainer.\p"
 	.string "We intend to take over this RADIO\n"
 	.string "STATION and announce our comeback.\p"
-	.string "That should bring our boss GIOVANNI\n"
-	.string "back from his solitary training.\p"
-	.string "We are going to regain our former\n"
-	.string "glory...\p"
+	.string "When the boss in KANTO hears what\n"
+	.string "JOHTO can do, he'll come to lead\l"
+	.string "us himself!\p"
 	.string "I won't allow you to interfere with\n"
 	.string "our meticulous plans!$"
+
+GoldenrodCity_RadioTower_5F_Text_RocketBossSeenKnowsPlayer:
+	.string "Oh? You managed to get this far?\p"
+	.string "Wait… I know that face.\n"
+	.string "You're the kid from VIRIDIAN!\p"
+	.string "You're the reason GIOVANNI is gone!\p"
+	.string "This broadcast will call him back.\n"
+	.string "I won't let you ruin it, too!$"
 
 GoldenrodCity_RadioTower_5F_Text_RocketBossBeaten:
 	.string "No! Forgive me, GIOVANNI!$"
@@ -433,8 +450,8 @@ GoldenrodCity_RadioTower_5F_Text_RocketBossAfter:
 	.string "How could this be?\p"
 	.string "Our dreams have come to naught.\p"
 	.string "I wasn't up to the task after all.\p"
-	.string "Like GIOVANNI did before me, I will\n"
-	.string "disband TEAM ROCKET here today.\p"
+	.string "TEAM ROCKET is finished in JOHTO.\n"
+	.string "I disband it here today.\p"
 	.string "Farewell.$"
 
 GoldenrodCity_RadioTower_5F_Text_RocketBossAfterWithdraw:

@@ -179,9 +179,10 @@ GoldenrodCity_RadioTower_2F_Text_BlackBelt2:
 	.string "as he was before.$"
 
 GoldenrodCity_RadioTower_2F_Text_GruntM4Seen:
-	.string "Three years ago, TEAM ROCKET was\n"
-	.string "forced to disband.\p"
-	.string "But we're making a comeback here!$"
+	.string "TEAM ROCKET is making a comeback,\n"
+	.string "right here in JOHTO!\p"
+	.string "And the boss will hear all\n"
+	.string "about it!$"
 
 GoldenrodCity_RadioTower_2F_Text_GruntM4Beaten:
 	.string "Gwah! Don't get cute!$"

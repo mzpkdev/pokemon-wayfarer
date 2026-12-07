@@ -85,7 +85,14 @@ ViridianCity_Gym_EventScript_GiveEarthquake::
 	additem ITEM_TM_EARTHQUAKE
 	goto_if_eq VAR_RESULT, FALSE, ViridianCity_Gym_EventScript_NoRoomForEarthquake
 	msgreceiveditem ViridianCity_Gym_Text_ReceivedEarthquake, ITEM_TM_EARTHQUAKE, 1, MUS_OBTAIN_ITEM
+	@ His farewell looks across to JOHTO: a hint while its Rockets still hold out, the news once the player beat them.
+	goto_if_set FLAG_WAYFARER_JOHTO_RADIO_TOWER_RESOLVED, ViridianCity_Gym_EventScript_GiovanniDepartsJohtoDone
 	msgbox ViridianCity_Gym_Text_GiovanniDeparture, MSGBOX_DEFAULT
+	goto ViridianCity_Gym_EventScript_GiovanniDeparts
+
+ViridianCity_Gym_EventScript_GiovanniDepartsJohtoDone::
+	msgbox ViridianCity_Gym_Text_GiovanniDepartureJohtoDone, MSGBOX_DEFAULT
+ViridianCity_Gym_EventScript_GiovanniDeparts::
 	setflag FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS
 	closemessage
 	fadescreen FADE_TO_BLACK
@@ -380,7 +387,18 @@ ViridianCity_Gym_Text_ReceivedEarthquake::
 	.string "EARTHQUAKE from GIOVANNI.$"
 ViridianCity_Gym_Text_GiovanniDeparture::
 	.string "GIOVANNI: My time as this GYM's\n"
-	.string "LEADER is over. Farewell.$"
+	.string "LEADER is over.\p"
+	.string "KANTO is finished with me.\n"
+	.string "JOHTO, perhaps, is not.\p"
+	.string "Farewell.$"
+
+ViridianCity_Gym_Text_GiovanniDepartureJohtoDone::
+	.string "GIOVANNI: My time as this GYM's\n"
+	.string "LEADER is over.\p"
+	.string "I hear a child scattered my men\n"
+	.string "in JOHTO as well.\p"
+	.string "You, of course.\p"
+	.string "Farewell.$"
 ViridianCity_Gym_Text_HideoutMissing::
 	.string "GIOVANNI: Settle our business\n"
 	.string "in CELADON's ROCKET HIDEOUT\l"

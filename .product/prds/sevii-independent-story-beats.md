@@ -143,8 +143,8 @@ Celio's investigation instead of an unrelated rescue. Preserve the scientist's
 role in the theft without asserting that Lorelei sent the player there.
 
 The Warehouse confrontation must work before or after Giovanni's mainland finale.
-If that finale occurred, preserve the administrator's recognition of Giovanni's
-badge and the news of Rocket's disbandment. Otherwise, use a short variant in
+If that finale occurred, the administrator knows Giovanni was beaten in Kanto,
+without claiming Team Rocket has disbanded. Otherwise, use a short variant in
 which the administrator acknowledges defeat and abandons this operation without
 claiming Giovanni has quit.
 
