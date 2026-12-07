@@ -90,8 +90,8 @@ RadioTower1F_Text_Whitney1::
 
 RadioTower1F_Text_Whitney2::
 	.string "WHITNEY: Wow, you did it!\p"
-	.string "I thought the answer to the third\n"
-	.string "question was surely apricorns!\l"
+	.string "I thought KURT made his BALLS\n"
+	.string "out of BERRIES!\l"
 	.string "Oops!\p"
 	.string "It's time to go back to the GYM!$"
 
@@ -136,7 +136,7 @@ RadioTower1F_EventScript_ReceptionQuiz2::
 
 RadioTower1F_EventScript_ReceptionQuiz3::
 	msgbox RadioTower1F_Text_QuizQuestion3, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, FALSE, RadioTower1F_EventScript_ReceptionQuiz4
+	goto_if_eq VAR_RESULT, TRUE, RadioTower1F_EventScript_ReceptionQuiz4
 	msgbox RadioTower1F_Text_WrongAnswer, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -236,7 +236,7 @@ RadioTower1F_Text_QuizQuestion3:
     .string "Bull's-eye!\n"
     .string "Question 3:\p"
     .string "KURT, the POKéBALL creator, uses\n"
-	.string "apricorns as ingredients?$"
+	.string "APRICORNS as ingredients?$"
 
 RadioTower1F_Text_QuizQuestion4:
     .string "So far so good!\n"

@@ -2992,5 +2992,82 @@ class ItemGiverParity(unittest.TestCase):
         self.assertEqual(before_badge.given, [])
 
 
+class JohtoApricorns(unittest.TestCase):
+    """Apricorns grow only in Johto, and Kurt makes his seven balls from them."""
+
+    KURT = {
+        'ITEM_LEVEL_BALL': 'ITEM_RED_APRICORN', 'ITEM_MOON_BALL': 'ITEM_YELLOW_APRICORN',
+        'ITEM_LURE_BALL': 'ITEM_BLUE_APRICORN', 'ITEM_FRIEND_BALL': 'ITEM_GREEN_APRICORN',
+        'ITEM_LOVE_BALL': 'ITEM_PINK_APRICORN', 'ITEM_FAST_BALL': 'ITEM_WHITE_APRICORN',
+        'ITEM_HEAVY_BALL': 'ITEM_BLACK_APRICORN',
+    }
+
+    @staticmethod
+    def trees(region, graphics):
+        found = []
+        for path in sorted(MAPS.glob('*_hns/map.json')):
+            data = json.loads(path.read_text())
+            if data.get('region') != region:
+                continue
+            for obj in data.get('object_events', []):
+                if obj.get('graphics_id') == graphics:
+                    found.append((data['name'], obj))
+        return found
+
+    def test_johto_grows_apricorns_and_kanto_keeps_berries(self):
+        self.assertEqual(self.trees('REGION_JOHTO', 'OBJ_EVENT_GFX_BERRY_TREE'), [])
+        self.assertEqual(len(self.trees('REGION_KANTO', 'OBJ_EVENT_GFX_BERRY_TREE')), 15)
+        self.assertEqual(self.trees('REGION_KANTO', 'OBJ_EVENT_GFX_APRICORN_TREE'), [])
+
+    def test_every_apricorn_tree_has_its_own_id_and_one_apricorn_a_day(self):
+        trees = self.trees('REGION_JOHTO', 'OBJ_EVENT_GFX_APRICORN_TREE')
+        self.assertEqual(len(trees), 20)
+        ids = [obj['trainer_sight_or_berry_tree_id'] for _, obj in trees]
+        self.assertEqual(len(set(ids)), len(ids))
+        self.assertTrue(all(obj['script'] == 'ApricornTreeScript' for _, obj in trees))
+        constants = (GAME / 'include/constants/apricorn_tree.h').read_text()
+        numbers = {name: int(n) for name, n in re.findall(r'#define (APRICORN_TREE_\w+)\s+(\d+)', constants)}
+        self.assertEqual(sorted(numbers[i] for i in ids), list(range(1, 21)))
+        self.assertEqual(numbers['APRICORN_TREE_COUNT'], 21)
+        data = (GAME / 'src/data/apricorns.h').read_text()
+        entries = dict(re.findall(r'\[(APRICORN_TREE_\w+)\] =\s*\{([^}]*)\}', data))
+        colours = []
+        for tree in ids:
+            self.assertIn('.minimum = 1,', entries[tree])
+            self.assertIn('.maximum = 1,', entries[tree])
+            colours.append(re.search(r'\.apricornType = APRICORN_(\w+)', entries[tree]).group(1))
+        # Every colour grows somewhere, so every ball can be made.
+        self.assertEqual(sorted(set(colours)), sorted(k[5:-9] for k in self.KURT.values()))
+
+    def test_kurt_makes_each_ball_from_its_apricorn(self):
+        shop = (GAME / 'src/shop.c').read_text()
+        table = re.search(r'sKurtBallMappings\[\] =\s*\{(.*?)\};', shop, re.S).group(1)
+        pairs = dict((ball, apricorn) for apricorn, ball in re.findall(r'\{(ITEM_\w+),\s*(ITEM_\w+)\}', table))
+        self.assertEqual(pairs, self.KURT)
+
+    def test_bug_contest_third_prize_is_an_apricorn(self):
+        contest = (GAME / 'src/bug_contest.c').read_text()
+        third = re.search(r'sThirdPlaceRewards\[\]\s*=\s*\{(.*?)\};', contest, re.S).group(1)
+        self.assertEqual(sorted(re.findall(r'ITEM_\w+', third)), sorted(self.KURT.values()))
+
+    def test_johto_says_kurt_uses_apricorns(self):
+        kurt = raw_text('AzaleaTown_KurtsHouse_hns')
+        for label in ('KurtsHouse_Text_KurtBallsFromApricorns', 'KurtsHouse_Text_KurtAskYouHaveAnApricorn'):
+            block = _label_block(kurt, label)
+            self.assertIn('APRICORNS', block)
+            self.assertNotIn('BERRIES', block)
+        self.assertIn('WHITE APRICORN', _label_block(raw_text('Route35_hns'), 'Route35_Text_BirdKeeperBryanAfter'))
+
+    def test_radio_quiz_answers_yes_to_kurts_apricorns(self):
+        start = 'RadioTower1F_EventScript_ReceptionOfferQuiz'
+        right = Interp('GoldenrodCity_RadioTower_1F_hns', answers=[1, 1, 1, 1, 1, 0])
+        right.run(start)
+        self.assertIn('RadioTower1F_Text_QuizWin', right.messages)
+        wrong = Interp('GoldenrodCity_RadioTower_1F_hns', answers=[1, 1, 1, 0, 1, 0])
+        wrong.run(start)
+        self.assertNotIn('RadioTower1F_Text_QuizWin', wrong.messages)
+        self.assertEqual(wrong.messages[-1], 'RadioTower1F_Text_WrongAnswer')
+
+
 if __name__ == '__main__':
     unittest.main()

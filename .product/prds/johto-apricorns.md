@@ -1,6 +1,6 @@
 # Johto Apricorns
 
-Implemented: No
+Implemented: Yes
 
 Specification: [Johto Apricorns](../specs/johto-apricorns.md)
 
@@ -9,10 +9,11 @@ Specification: [Johto Apricorns](../specs/johto-apricorns.md)
 Kurt of Azalea makes the seven Johto balls (Level, Lure, Moon, Friend, Love,
 Fast and Heavy), and Johto is where they come from. In the original games he
 made them from Apricorns that grew on trees along Johto's routes. Wayfarer's
-base put berry trees in those places instead, and Kurt takes berries. Berries
-grow in every region, so his balls can be made from anything picked up anywhere.
+base put berry trees in those places instead, and Kurt took berries. Berries
+grow in every region, so his balls could be made from anything picked up
+anywhere.
 
-Apricorn trees return to Johto, and Kurt makes his balls from Apricorns again.
+Apricorn trees grow in Johto again, and Kurt makes his balls from Apricorns.
 Apricorns grow only in Johto, so his balls are a Johto specialty: something a
 player sails to Johto for, and a reason to walk its routes again later in the
 game. Berries stay what they are elsewhere: Kanto's trees, Hoenn's trees, the
@@ -74,12 +75,11 @@ line about getting it wrong is turned around to match.
 
 Twenty trees give up to twenty Apricorns a day, about three of each colour, so a
 full walk around Johto makes a few of each ball a day. Daily item spots and the
-Bug-Catching Contest add a little more. Before this change any of the seven
-common berries, from any region, made a ball.
+Bug-Catching Contest add a little more. Kurt takes no berries.
 
-Johto loses its twenty berry trees, mostly healing berries (Oran, Pecha, Cheri,
-Persim, Chesto, Rawst, Aspear, Sitrus, Leppa, Lum). They still grow in Hoenn
-and turn up in daily item spots.
+Johto has no berry trees. The twenty it had grew mostly healing berries (Oran,
+Pecha, Cheri, Persim, Chesto, Rawst, Aspear, Sitrus, Leppa, Lum), which still
+grow in Kanto and Hoenn and turn up in daily item spots.
 
 ## Playtesting
 
@@ -88,9 +88,9 @@ and turn up in daily item spots.
 
 ## References
 
-- [Daily world slots](../../prds/daily-world-slots.md) and the
-  [world items spec](../../specs/world-items.md), for Johto's Apricorn finds
-- [Global TR Pokémarts](../../prds/global-tr-pokemarts.md), where Kurt keeps
-  his ball exchange
-- [Journey milestones](journey-milestones.md), on what makes each region worth a
-  trip
+- [Daily world slots](daily-world-slots.md) and the
+  [world items spec](../specs/world-items.md), for Johto's Apricorn finds
+- [Global TR Pokémarts](global-tr-pokemarts.md), where Kurt keeps his ball
+  exchange
+- [Journey milestones](../roadmap/prds/journey-milestones.md), on what makes
+  each region worth a trip

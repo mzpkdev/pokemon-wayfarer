@@ -439,9 +439,6 @@ struct SaveBlock3
     u8 dexNavSearchLevels[NUM_SPECIES];
 #endif
     u8 dexNavChain;
-#if APRICORN_TREE_COUNT > 0
-    u8 apricornTrees[NUM_APRICORN_TREE_BYTES];
-#endif
     struct ChallengeSettings challengeSettings;
     u16 registeredItemHold;
 #if IS_WAYFARER
@@ -452,6 +449,10 @@ struct SaveBlock3
     u16 wayfarerTowerTrainerDefeats;
     struct LeagueEventState leagueEvent;
     struct NotableFriendshipState notableFriendship;
+#endif
+    // Last, so adding Johto's trees leaves every earlier field where it was.
+#if APRICORN_TREE_COUNT > 0
+    u8 apricornTrees[NUM_APRICORN_TREE_BYTES];
 #endif
 }; /* max size 1624 bytes */
 

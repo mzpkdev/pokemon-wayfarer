@@ -88,7 +88,7 @@ as the dialogue audit read them. A mark in the last column means a line names a 
 | TRAINER_KIM_HNS | Route35_hns | say | The GYM BADGES are pretty. I collect them. |  |
 | TRAINER_BRYAN_HNS | Route35_hns | intro | What kinds of BALLS do you use? |  |
 | TRAINER_BRYAN_HNS | Route35_hns | defeat | Yikes! Not fast enough! |  |
-| TRAINER_BRYAN_HNS | Route35_hns | say | Some POKéMON flee right away. Try catching them with KURT's FAST BALL. Whenever I find a ASPEAR BERRY, I take it to KURT. He turns it into a custom BALL. |  |
+| TRAINER_BRYAN_HNS | Route35_hns | say | Some POKéMON flee right away. Try catching them with KURT's FAST BALL. Whenever I find a WHITE APRICORN, I take it to KURT. He turns it into a custom BALL. |  |
 | TRAINER_BROOKE_HNS | Route35_hns | intro | My boyfriend's weak, so I can't rely on him. |  |
 | TRAINER_BROOKE_HNS | Route35_hns | defeat | Oh, my! You're so strong! |  |
 | TRAINER_BROOKE_HNS | Route35_hns | say | I can count on my POKéMON more than my boyfriend. |  |

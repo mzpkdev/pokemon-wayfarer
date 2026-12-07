@@ -260,6 +260,7 @@ Every other system reads time through `gLocalTime`, `GetTimeOfDay` or
 | Bug-Catching Contest | weekday | held Tuesday, Thursday and Saturday, each 2 hours of play |
 | PokéNews and Game Corner roulette | raw hours (PokéNews' 20:00 cutoff, roulette's hour checks) | the same hours, at 12× |
 | Berry trees | in-game minutes | grow the same number of in-game days as before |
+| Apricorn trees ([Johto Apricorns](johto-apricorns.md)) | in-game day | bear again when the day changes |
 
 Phone rematch readiness counts steps, not time
 ([phone rematches](phone-rematches.md)).
