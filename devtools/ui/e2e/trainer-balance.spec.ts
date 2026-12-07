@@ -373,7 +373,8 @@ test("ranks the Gym Leaders against the player TR in the Gym ladder", async ({ p
   await page.getByRole("button", { name: "Set 8 badges", exact: true }).click()
   // Stars and Comebacks sit well below at 8 badges; Wattson, Janine and Erika are near.
   await expect(page.getByTestId("ladder-counts")).toHaveText("16 below · 3 near · 5 above")
-  await expect(ladder.last()).toContainText("Tate & Liza")
+  await expect(ladder.last()).toContainText("Norman")
+  await expect(page.getByTestId("ladder-tate-liza")).toContainText("TR 93")
   await expect(page.getByTestId("ladder-brock")).toContainText("below -17")
   await page.getByRole("button", { name: "Set 24 badges", exact: true }).click()
   await expect(page.getByTestId("ladder-counts")).toHaveText("14 below · 5 near · 5 above")

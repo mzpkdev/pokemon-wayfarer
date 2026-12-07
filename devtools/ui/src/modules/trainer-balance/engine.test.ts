@@ -1430,7 +1430,14 @@ describe("placeholder balance targets", () => {
       expect(ladder).toHaveLength(24)
       expect(ladder.map((row) => row.trainer.id)).toContain("tate-liza")
       const count = (mark: string) => ladder.filter((row) => row.mark === mark).length
-      expect(count("above")).toBeGreaterThanOrEqual(3)
+      // At 16 badges the true talents are the player's peers, not walls: none sits more than
+      // 7 levels above the level cap, so fewer leaders may be clearly above in TR.
+      if (world === 120)
+        for (const row of ladder)
+          expect(
+            resolveTrainer(row.trainer, defaults, world, evolution).teamLevel - cap(world),
+          ).toBeLessThanOrEqual(7)
+      else expect(count("above")).toBeGreaterThanOrEqual(3)
       if (world === 0) {
         // Every start TR is in the Gym band (18–40), above NEAR_BAND, so every Gym Leader is
         // above the player at world progress 0. The lowest three are the approachable openers:
@@ -2623,14 +2630,7 @@ describe("catalog", () => {
   it("applies the lore archetype assignments (Growth with world progress) and leaves everyone else Steady", () => {
     const byArchetype = (archetype: Archetype) =>
       catalog.filter((record) => record.archetype === archetype).map((record) => record.name)
-    expect(byArchetype("star")).toEqual([
-      "Misty",
-      "Bugsy",
-      "Whitney",
-      "Flannery",
-      "Tate & Liza",
-      "Wallace",
-    ])
+    expect(byArchetype("star")).toEqual(["Misty", "Bugsy", "Whitney", "Flannery", "Wallace"])
     expect(byArchetype("comeback")).toEqual(["Blaine", "Bruno", "Pryce"])
     expect(byArchetype("burst")).toEqual(["Giovanni", "Chuck", "Brawly", "Steven"])
     expect(byArchetype("legend")).toEqual(["Agatha", "Lance"])
@@ -2646,6 +2646,7 @@ describe("catalog", () => {
       "Karen",
       "Roxanne",
       "Norman",
+      "Tate & Liza",
       "Phoebe",
     ])
     expect(byArchetype("rival")).toEqual(["Blue"])

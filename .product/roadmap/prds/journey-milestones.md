@@ -42,8 +42,9 @@ somewhere else.
   that, the 14 leaders with a peak TR of 110 or less fall behind: 7–18 levels
   under the cap at sixteen badges and 29–41 under at twenty-four, in whichever
   region has not been finished yet, the home region included. The 10 leaders
-  with a peak TR of 164 or more stay within about 7 of the cap, except Tate &
-  Liza, whose Star growth puts them 23 above it at sixteen badges.
+  with a peak TR of 160 or more stay within about 7 of the cap. (Tate & Liza
+  were a Star with peak TR 170, 23 above the cap at sixteen badges; they are
+  now a Steady with peak TR 160.)
 - **The mid-game slump.** Pokémon's level-up content is built for a journey
   that ends around Lv 50–60. In Wayfarer's own data (Ultra Sun/Ultra Moon
   learnsets), 97% of level-based evolutions and 87% of level-up moves come by

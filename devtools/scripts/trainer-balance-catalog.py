@@ -166,7 +166,7 @@ GROWTH = {
     "Roxanne": (24, "steady", 90), "Brawly": (24, "burst", 90),
     "Wattson": (32, "veteran", 75), "Flannery": (23, "star", 100),
     "Norman": (26, "steady", 164), "Winona": (18, "sleeper", 172),
-    "Tate & Liza": (26, "star", 170), "Juan": (23, "sleeper", 185),
+    "Tate & Liza": (26, "steady", 160), "Juan": (23, "sleeper", 185),
     "Sidney": (41, "prodigy", 105), "Phoebe": (43, "steady", 150),
     "Glacia": (44, "veteran", 90), "Drake": (45, "veteran", 93),
     "Wallace": (48, "star", 190), "Steven": (50, "burst", 195),

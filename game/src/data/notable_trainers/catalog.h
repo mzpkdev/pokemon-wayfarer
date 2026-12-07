@@ -1337,8 +1337,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
     {
         .characterId = NOTABLE_TRAINER_TATE_LIZA,
         .startTR = 26,
-        .peakTR = 170,
-        .archetype = NOTABLE_ARCHETYPE_STAR,
+        .peakTR = 160,
+        .archetype = NOTABLE_ARCHETYPE_STEADY,
         .homeRegion = NOTABLE_REGION_HOENN,
         .playStyle = NOTABLE_STYLE_FIELD_MARSHAL,
         .traveller = FALSE,

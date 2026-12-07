@@ -118,7 +118,8 @@ test("the growth table applies the lore archetype assignments and the lore Champ
   const growth = run("{name: list(value) for name, value in module.GROWTH.items()}")
   const named = (archetype) =>
     Object.keys(growth).filter((name) => growth[name][1] === archetype)
-  assert.deepEqual(named("star"), ["Misty", "Bugsy", "Whitney", "Flannery", "Tate & Liza", "Wallace"])
+  assert.deepEqual(named("star"), ["Misty", "Bugsy", "Whitney", "Flannery", "Wallace"])
+  assert.deepEqual(growth["Tate & Liza"], [26, "steady", 160])
   assert.deepEqual(named("comeback"), ["Blaine", "Bruno", "Pryce"])
   assert.deepEqual(named("burst"), ["Giovanni", "Chuck", "Brawly", "Steven"])
   assert.deepEqual(named("legend"), ["Agatha", "Lance"])
