@@ -53,6 +53,7 @@ export const maps = {
   "new-bark-town": { mapGroup: 0, mapNum: 0 },
   "cherrygrove-city": { mapGroup: 0, mapNum: 1 },
   "azalea-town": { mapGroup: 0, mapNum: 3 },
+  "azalea-kurts-house": { mapGroup: 4, mapNum: 2 },
   "mahogany-town": { mapGroup: 0, mapNum: 9 },
   "blackthorn-city": { mapGroup: 0, mapNum: 10 },
   "route-30": { mapGroup: 0, mapNum: 12 },
@@ -581,6 +582,7 @@ export const storyVars = {
   silverChapter: 0xf009,
   newBarkTownState: 0x4075,
   azaleaTownState: 0x4053,
+  slowpokeWellState: 0xf006, // VAR_WAYFARER_JOHTO_SLOWPOKE_WELL_STATE: 4 once Kurt is back and has rewarded
   cherrygroveCityState: 0x405a,
   ceruleanCityState: 0x4059,
   fanClubClefairy: 0x4065,
@@ -663,6 +665,9 @@ export const storyFlags = {
   phoneDaltonRegistered: 0x8d1, // contact 109
   phoneSharonRegistered: 0xc09f, // Sevii bank slot 159, contact 119
   hideMtSilverRed: 0x0a9,
+  // FLAG_HIDE_KURT_1 / _2: Kurt before the Slowpoke Well, and Kurt at his bench after it.
+  hideKurtBeforeWell: 0x064,
+  hideKurtAtBench: 0x065,
   defeatedRed: 0x23b,
   endNuzlocke: 0x964,
   towerMarowakCalmed: 0x8e5,
@@ -1264,6 +1269,10 @@ export const items = {
   quickBall: 12,
   masterBall: 4,
   oranBerry: 520,
+  blackApricorn: 194,
+  pinkApricorn: 192,
+  loveBall: 19,
+  heavyBall: 21,
   miracleSeed: 429,
   metalCoat: 441,
   tmThunder: 606,

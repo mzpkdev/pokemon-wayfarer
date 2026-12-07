@@ -307,13 +307,13 @@ KurtsHouse_Text_KurtHonoredToMakeBalls:
 	.string "but take it.$"
 
 KurtsHouse_Text_KurtBallsFromApricorns:
-	.string "KURT: I make BALLS from BERRIES.\p"
-	.string "Collect them from trees and bring\n"
-	.string "'em to me.\p"
+	.string "KURT: I make BALLS from APRICORNS.\p"
+	.string "They grow on trees along JOHTO's\n"
+	.string "routes. Bring 'em to me.\p"
 	.string "I'll make POKé BALLS out of them.$"
 
 KurtsHouse_Text_KurtAskYouHaveAnApricorn:
-	.string "KURT: You have BERRIES for me?\p"
+	.string "KURT: You have APRICORNS for me?\p"
 	.string "Fine! I'll turn them into POKé BALLS.$"
 
 KurtsHouse_Text_KurtThatsALetdown:

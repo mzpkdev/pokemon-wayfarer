@@ -64,7 +64,7 @@ u8 GetApricornCountByApricornTreeId(u32 id)
 
 bool8 IsApricornTreePicked(u32 id)
 {
-    if (id > APRICORN_TREE_COUNT)
+    if (id >= APRICORN_TREE_COUNT)
         return TRUE;
 
 #if (APRICORN_TREE_COUNT > 0)
@@ -76,7 +76,7 @@ bool8 IsApricornTreePicked(u32 id)
 
 void SetApricornTreePicked(u32 id)
 {
-    if (id > APRICORN_TREE_COUNT)
+    if (id >= APRICORN_TREE_COUNT)
         return;
 
 #if (APRICORN_TREE_COUNT > 0)

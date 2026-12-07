@@ -46,9 +46,9 @@ AzaleaPokecenter_Text_FishingGuru:
 	.string "POKéMON per BOX.$"
 
 AzaleaPokecenter_Text_PokefanF:
-	.string "Do you know about BERRIES?\p"
+	.string "Do you know about APRICORNS?\p"
 	.string "Crack one open, hollow it out and\n"
 	.string "fit it with a special device.\p"
 	.string "Then you can catch POKéMON with it.\p"
 	.string "Before POKé BALLS were invented,\n"
-	.string "everyone used BERRIES.$"
+	.string "everyone used APRICORNS.$"

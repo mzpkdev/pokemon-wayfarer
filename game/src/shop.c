@@ -48,8 +48,8 @@
 
 #define TAG_SCROLL_ARROW   2100
 #define TAG_ITEM_ICON_BASE 9110 // immune to time blending
-#define TAG_BERRY_ICON     9150
-#define TAG_QUANTITY_BERRY 9151
+#define TAG_APRICORN_ICON     9150
+#define TAG_QUANTITY_APRICORN 9151
 
 #define MAX_ITEMS_SHOWN 8
 #define SHOP_MENU_PALETTE_ID (gMapHeader.mapLayout->layoutVersion == LAYOUT_VERSION_HNS ? 6 : gMapHeader.mapLayout->layoutVersion == LAYOUT_VERSION_FRLG ? 11 : 12)
@@ -66,7 +66,7 @@ enum {
     WIN_QUANTITY_IN_BAG,
     WIN_QUANTITY_PRICE,
     WIN_MESSAGE,
-    WIN_BERRIES,
+    WIN_APRICORNS,
 };
 
 enum {
@@ -119,21 +119,22 @@ struct ShopData
     s16 viewportObjects[OBJECT_EVENTS_COUNT][5];
 };
 
+// Kurt makes each Johto ball from one Apricorn of its colour, as in Gold and Silver.
 struct KurtBallMapping
 {
-    u16 berry;
+    u16 apricorn;
     u16 ball;
 };
 
 static const struct KurtBallMapping sKurtBallMappings[] =
 {
-    {ITEM_PECHA_BERRY,  ITEM_LOVE_BALL},
-    {ITEM_RAWST_BERRY,  ITEM_LURE_BALL},
-    {ITEM_CHERI_BERRY,  ITEM_FRIEND_BALL},
-    {ITEM_ORAN_BERRY,   ITEM_HEAVY_BALL},
-    {ITEM_CHESTO_BERRY, ITEM_MOON_BALL},
-    {ITEM_ASPEAR_BERRY, ITEM_FAST_BALL},
-    {ITEM_PERSIM_BERRY, ITEM_LEVEL_BALL},
+    {ITEM_PINK_APRICORN,   ITEM_LOVE_BALL},
+    {ITEM_BLUE_APRICORN,   ITEM_LURE_BALL},
+    {ITEM_GREEN_APRICORN,  ITEM_FRIEND_BALL},
+    {ITEM_BLACK_APRICORN,  ITEM_HEAVY_BALL},
+    {ITEM_YELLOW_APRICORN, ITEM_MOON_BALL},
+    {ITEM_WHITE_APRICORN,  ITEM_FAST_BALL},
+    {ITEM_RED_APRICORN,    ITEM_LEVEL_BALL},
 };
 
 static EWRAM_DATA struct MartInfo sMartInfo = {0};
@@ -141,9 +142,9 @@ static EWRAM_DATA struct ShopData *sShopData = NULL;
 static EWRAM_DATA struct ListMenuItem *sListMenuItems = NULL;
 static EWRAM_DATA u8 (*sItemNames)[ITEM_NAME_LENGTH + 2] = {0};
 static EWRAM_DATA u8 sPurchaseHistoryId = 0;
-static EWRAM_DATA u16 sKurtCurrentBerry = ITEM_NONE;
-static EWRAM_DATA u8 sBerryIconSpriteId = 0;
-static EWRAM_DATA u8 sQuantityBerryIconSpriteId = 0;
+static EWRAM_DATA u16 sKurtCurrentApricorn = ITEM_NONE;
+static EWRAM_DATA u8 sApricornIconSpriteId = 0;
+static EWRAM_DATA u8 sQuantityApricornIconSpriteId = 0;
 static EWRAM_DATA const struct BPShopEntry *sBPShopEntries = NULL;
 EWRAM_DATA struct ItemSlot gMartPurchaseHistory[SMARTSHOPPER_NUM_ITEMS] = {0};
 
@@ -192,18 +193,34 @@ static void Task_HandleShopMenuSell(u8 taskId);
 static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, struct ListMenu *list);
 static void BuyMenuPrintPriceInList(u8 windowId, u32 itemId, u8 y);
 
-static u16 GetBerryFromBall(u16 ballItem)
+static u16 GetApricornFromBall(u16 ballItem)
 {
     u32 i;
     for (i = 0; i < ARRAY_COUNT(sKurtBallMappings); i++)
     {
         if (sKurtBallMappings[i].ball == ballItem)
-            return sKurtBallMappings[i].berry;
+            return sKurtBallMappings[i].apricorn;
     }
     return ITEM_NONE;
 }
 
-static const struct OamData sOamData_QuantityBerryIcon =
+// "RED APRICORN" -> "RED", for the price column and Kurt's confirm line.
+static void CopyKurtApricornColour(u16 apricorn, u8 *dest)
+{
+    u32 i;
+
+    CopyItemName(apricorn, dest);
+    for (i = 0; dest[i] != EOS; i++)
+    {
+        if (dest[i] == CHAR_SPACE)
+        {
+            dest[i] = EOS;
+            break;
+        }
+    }
+}
+
+static const struct OamData sOamData_QuantityApricornIcon =
 {
     .y = 0,
     .affineMode = ST_OAM_AFFINE_DOUBLE,
@@ -220,83 +237,83 @@ static const struct OamData sOamData_QuantityBerryIcon =
     .affineParam = 0
 };
 
-static const union AnimCmd sSpriteAnim_QuantityBerryIcon[] =
+static const union AnimCmd sSpriteAnim_QuantityApricornIcon[] =
 {
     ANIMCMD_FRAME(0, 0),
     ANIMCMD_END
 };
 
-static const union AnimCmd *const sSpriteAnimTable_QuantityBerryIcon[] =
+static const union AnimCmd *const sSpriteAnimTable_QuantityApricornIcon[] =
 {
-    sSpriteAnim_QuantityBerryIcon
+    sSpriteAnim_QuantityApricornIcon
 };
 
-static const struct SpriteTemplate sSpriteTemplate_QuantityBerryIcon =
+static const struct SpriteTemplate sSpriteTemplate_QuantityApricornIcon =
 {
     .tileTag = 0,
     .paletteTag = 0,
-    .oam = &sOamData_QuantityBerryIcon,
-    .anims = sSpriteAnimTable_QuantityBerryIcon,
+    .oam = &sOamData_QuantityApricornIcon,
+    .anims = sSpriteAnimTable_QuantityApricornIcon,
     .images = NULL,
     .affineAnims = gDummySpriteAffineAnimTable,
     .callback = SpriteCallbackDummy,
 };
 
-static void AddBerryIcon(u16 berryItem)
+static void AddApricornIcon(u16 apricornItem)
 {
     u8 spriteId;
 
-    if (sBerryIconSpriteId != SPRITE_NONE)
+    if (sApricornIconSpriteId != SPRITE_NONE)
     {
-        FreeSpriteTilesByTag(TAG_BERRY_ICON);
-        FreeSpritePaletteByTag(TAG_BERRY_ICON);
-        DestroySprite(&gSprites[sBerryIconSpriteId]);
-        sBerryIconSpriteId = SPRITE_NONE;
+        FreeSpriteTilesByTag(TAG_APRICORN_ICON);
+        FreeSpritePaletteByTag(TAG_APRICORN_ICON);
+        DestroySprite(&gSprites[sApricornIconSpriteId]);
+        sApricornIconSpriteId = SPRITE_NONE;
     }
 
-    if (berryItem == ITEM_NONE)
+    if (apricornItem == ITEM_NONE)
         return;
 
-    spriteId = AddItemIconSprite(TAG_BERRY_ICON, TAG_BERRY_ICON, berryItem);
+    spriteId = AddItemIconSprite(TAG_APRICORN_ICON, TAG_APRICORN_ICON, apricornItem);
     if (spriteId != MAX_SPRITES)
     {
-        sBerryIconSpriteId = spriteId;
+        sApricornIconSpriteId = spriteId;
         gSprites[spriteId].x = 22;
         gSprites[spriteId].y = 24;
         gSprites[spriteId].oam.priority = 0;
     }
 }
 
-static void RemoveBerryIcon(void)
+static void RemoveApricornIcon(void)
 {
-    if (sBerryIconSpriteId != SPRITE_NONE)
+    if (sApricornIconSpriteId != SPRITE_NONE)
     {
-        FreeSpriteTilesByTag(TAG_BERRY_ICON);
-        FreeSpritePaletteByTag(TAG_BERRY_ICON);
-        DestroySprite(&gSprites[sBerryIconSpriteId]);
-        sBerryIconSpriteId = SPRITE_NONE;
+        FreeSpriteTilesByTag(TAG_APRICORN_ICON);
+        FreeSpritePaletteByTag(TAG_APRICORN_ICON);
+        DestroySprite(&gSprites[sApricornIconSpriteId]);
+        sApricornIconSpriteId = SPRITE_NONE;
     }
 }
 
-static void AddQuantityBerryIcon(u16 berryItem)
+static void AddQuantityApricornIcon(u16 apricornItem)
 {
     u8 spriteId;
 
-    if (sQuantityBerryIconSpriteId != SPRITE_NONE)
+    if (sQuantityApricornIconSpriteId != SPRITE_NONE)
     {
-        FreeSpriteTilesByTag(TAG_QUANTITY_BERRY);
-        FreeSpritePaletteByTag(TAG_QUANTITY_BERRY);
-        DestroySprite(&gSprites[sQuantityBerryIconSpriteId]);
-        sQuantityBerryIconSpriteId = SPRITE_NONE;
+        FreeSpriteTilesByTag(TAG_QUANTITY_APRICORN);
+        FreeSpritePaletteByTag(TAG_QUANTITY_APRICORN);
+        DestroySprite(&gSprites[sQuantityApricornIconSpriteId]);
+        sQuantityApricornIconSpriteId = SPRITE_NONE;
     }
 
-    if (berryItem == ITEM_NONE)
+    if (apricornItem == ITEM_NONE)
         return;
 
-    spriteId = AddCustomItemIconSprite(&sSpriteTemplate_QuantityBerryIcon, TAG_QUANTITY_BERRY, TAG_QUANTITY_BERRY, berryItem);
+    spriteId = AddCustomItemIconSprite(&sSpriteTemplate_QuantityApricornIcon, TAG_QUANTITY_APRICORN, TAG_QUANTITY_APRICORN, apricornItem);
     if (spriteId != MAX_SPRITES)
     {
-        sQuantityBerryIconSpriteId = spriteId;
+        sQuantityApricornIconSpriteId = spriteId;
         gSprites[spriteId].x = 219;
         gSprites[spriteId].y = 99;
         gSprites[spriteId].oam.priority = 0;
@@ -304,29 +321,29 @@ static void AddQuantityBerryIcon(u16 berryItem)
     }
 }
 
-static void RemoveQuantityBerryIcon(void)
+static void RemoveQuantityApricornIcon(void)
 {
-    if (sQuantityBerryIconSpriteId != SPRITE_NONE)
+    if (sQuantityApricornIconSpriteId != SPRITE_NONE)
     {
-        FreeSpriteTilesByTag(TAG_QUANTITY_BERRY);
-        FreeSpritePaletteByTag(TAG_QUANTITY_BERRY);
-        DestroySprite(&gSprites[sQuantityBerryIconSpriteId]);
-        sQuantityBerryIconSpriteId = SPRITE_NONE;
+        FreeSpriteTilesByTag(TAG_QUANTITY_APRICORN);
+        FreeSpritePaletteByTag(TAG_QUANTITY_APRICORN);
+        DestroySprite(&gSprites[sQuantityApricornIconSpriteId]);
+        sQuantityApricornIconSpriteId = SPRITE_NONE;
     }
 }
 
-static void PrintBerryCount(u8 windowId, u16 berryItem)
+static void PrintApricornCount(u8 windowId, u16 apricornItem)
 {
     FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
 
-    if (berryItem == ITEM_NONE)
+    if (apricornItem == ITEM_NONE)
     {
-        RemoveBerryIcon();
+        RemoveApricornIcon();
         return;
     }
 
-    AddBerryIcon(berryItem);
-    ConvertIntToDecimalStringN(gStringVar1, CountTotalItemQuantityInBag(berryItem), STR_CONV_MODE_LEFT_ALIGN, 3);
+    AddApricornIcon(apricornItem);
+    ConvertIntToDecimalStringN(gStringVar1, CountTotalItemQuantityInBag(apricornItem), STR_CONV_MODE_LEFT_ALIGN, 3);
     StringExpandPlaceholders(gStringVar4, gText_InBagVar1);
     AddTextPrinterParameterized(windowId, FONT_NORMAL, gStringVar4, 23, 5, 0, NULL);
 }
@@ -900,7 +917,7 @@ static const struct WindowTemplate sShopBuyMenuWindowTemplates[] =
         .paletteNum = 15,
         .baseBlock = 0x01A2,
     },
-    [WIN_BERRIES] = {
+    [WIN_APRICORNS] = {
         .bg = 0,
         .tilemapLeft = 1,
         .tilemapTop = 1,
@@ -1142,8 +1159,8 @@ static void CB2_InitBuyMenu(void)
         sShopData->scrollIndicatorsTaskId = TASK_NONE;
         sShopData->itemSpriteIds[0] = SPRITE_NONE;
         sShopData->itemSpriteIds[1] = SPRITE_NONE;
-        sBerryIconSpriteId = SPRITE_NONE;
-        sQuantityBerryIconSpriteId = SPRITE_NONE;
+        sApricornIconSpriteId = SPRITE_NONE;
+        sQuantityApricornIconSpriteId = SPRITE_NONE;
         BuyMenuBuildListMenuTemplate();
         BuyMenuInitBgs();
         FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, 0x20, 0x20);
@@ -1173,8 +1190,8 @@ static void CB2_InitBuyMenu(void)
 
 static void BuyMenuFreeMemory(void)
 {
-    RemoveBerryIcon();
-    RemoveQuantityBerryIcon();
+    RemoveApricornIcon();
+    RemoveQuantityApricornIcon();
     Free(sShopData);
     Free(sListMenuItems);
     Free(sItemNames);
@@ -1241,9 +1258,9 @@ static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, s
         else if (sMartInfo.martType == MART_TYPE_KURT)
         {
             description = GetItemDescription(item);
-            sKurtCurrentBerry = GetBerryFromBall(item);
-            PrintBerryCount(WIN_BERRIES, sKurtCurrentBerry);
-            CopyWindowToVram(WIN_BERRIES, COPYWIN_FULL);
+            sKurtCurrentApricorn = GetApricornFromBall(item);
+            PrintApricornCount(WIN_APRICORNS, sKurtCurrentApricorn);
+            CopyWindowToVram(WIN_APRICORNS, COPYWIN_FULL);
         }
         else
             description = gDecorations[item].description;
@@ -1253,10 +1270,10 @@ static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, s
         description = gText_QuitShopping;
         if (sMartInfo.martType == MART_TYPE_KURT)
         {
-            FillWindowPixelBuffer(WIN_BERRIES, PIXEL_FILL(1));
-            AddBerryIcon(ITEM_LIST_END);
-            AddTextPrinterParameterized(WIN_BERRIES, FONT_NORMAL, gText_ExitMenu, 28, 5, 0, NULL);
-            CopyWindowToVram(WIN_BERRIES, COPYWIN_FULL);
+            FillWindowPixelBuffer(WIN_APRICORNS, PIXEL_FILL(1));
+            AddApricornIcon(ITEM_LIST_END);
+            AddTextPrinterParameterized(WIN_APRICORNS, FONT_NORMAL, gText_ExitMenu, 28, 5, 0, NULL);
+            CopyWindowToVram(WIN_APRICORNS, COPYWIN_FULL);
         }
     }
 
@@ -1282,11 +1299,10 @@ static void BuyMenuPrintPriceInList(u8 windowId, u32 itemId, u8 y)
         }
         else if (sMartInfo.martType == MART_TYPE_KURT)
         {
-            u16 berryId = GetBerryFromBall(itemId);
-            if (berryId != ITEM_NONE)
+            u16 apricornId = GetApricornFromBall(itemId);
+            if (apricornId != ITEM_NONE)
             {
-                CopyItemName(berryId, gStringVar4);
-                gStringVar4[StringLength(gStringVar4) - 6] = EOS;
+                CopyKurtApricornColour(apricornId, gStringVar4);
                 StringAppend(gStringVar4, gText_Space);
                 StringAppend(gStringVar4, gText_xOne);
                 x = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 120);
@@ -1430,7 +1446,7 @@ static void BuyMenuInitWindows(void)
     InitWindows(sShopBuyMenuWindowTemplates);
     DeactivateAllTextPrinters();
 
-    moneyWindowId = (sMartInfo.martType == MART_TYPE_KURT) ? WIN_BERRIES : WIN_MONEY;
+    moneyWindowId = (sMartInfo.martType == MART_TYPE_KURT) ? WIN_APRICORNS : WIN_MONEY;
 
     LoadUserWindowBorderGfx(moneyWindowId, 1, BG_PLTT_ID(13));
     LoadMessageBoxGfx(moneyWindowId, 0xA, BG_PLTT_ID(14));
@@ -1456,12 +1472,12 @@ static void BuyMenuDrawGraphics(void)
     BuyMenuCopyMenuBgToBg1TilemapBuffer();
     if (sMartInfo.martType == MART_TYPE_KURT)
     {
-        DrawStdFrameWithCustomTileAndPalette(WIN_BERRIES, FALSE, 1, 13);
+        DrawStdFrameWithCustomTileAndPalette(WIN_APRICORNS, FALSE, 1, 13);
         if (sMartInfo.itemCount > 0)
         {
             u16 firstBall = sMartInfo.itemList[0];
-            sKurtCurrentBerry = GetBerryFromBall(firstBall);
-            PrintBerryCount(WIN_BERRIES, sKurtCurrentBerry);
+            sKurtCurrentApricorn = GetApricornFromBall(firstBall);
+            PrintApricornCount(WIN_APRICORNS, sKurtCurrentApricorn);
         }
     }
     else if (sMartInfo.martType == MART_TYPE_BP
@@ -1716,12 +1732,12 @@ static void Task_BuyMenu(u8 taskId)
 
             if (sMartInfo.martType == MART_TYPE_KURT)
             {
-                u16 berryItem = GetBerryFromBall(itemId);
-                u16 berryCount = CountTotalItemQuantityInBag(berryItem);
+                u16 apricornItem = GetApricornFromBall(itemId);
+                u16 apricornCount = CountTotalItemQuantityInBag(apricornItem);
 
-                if (berryCount < 1)
+                if (apricornCount < 1)
                 {
-                    CopyItemName(berryItem, gStringVar1);
+                    CopyItemName(apricornItem, gStringVar1);
                     BuyMenuDisplayMessage(taskId, gText_DontHaveEnoughVar1, BuyMenuReturnToItemList);
                 }
                 else
@@ -1837,8 +1853,8 @@ static void Task_BuyHowManyDialogueInit(u8 taskId)
 
     if (sMartInfo.martType == MART_TYPE_KURT)
     {
-        u16 berryItem = GetBerryFromBall(tItemId);
-        maxQuantity = CountTotalItemQuantityInBag(berryItem);
+        u16 apricornItem = GetApricornFromBall(tItemId);
+        maxQuantity = CountTotalItemQuantityInBag(apricornItem);
     }
     else if (sMartInfo.martType == MART_TYPE_BP)
     {
@@ -1876,7 +1892,7 @@ static void Task_BuyHowManyDialogueHandleInput(u8 taskId)
         if (JOY_NEW(A_BUTTON))
         {
             PlaySE(SE_SELECT);
-            RemoveQuantityBerryIcon();
+            RemoveQuantityApricornIcon();
             ClearStdWindowAndFrameToTransparent(WIN_QUANTITY_PRICE, FALSE);
             ClearStdWindowAndFrameToTransparent(WIN_QUANTITY_IN_BAG, FALSE);
             ClearWindowTilemap(WIN_QUANTITY_PRICE);
@@ -1887,9 +1903,8 @@ static void Task_BuyHowManyDialogueHandleInput(u8 taskId)
             ConvertIntToDecimalStringN(gStringVar3, sShopData->totalCost, STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
             if (sMartInfo.martType == MART_TYPE_KURT)
             {
-                u16 berryId = GetBerryFromBall(tItemId);
-                CopyItemName(berryId, gStringVar4);
-                gStringVar4[StringLength(gStringVar4) - 6] = EOS;
+                u16 apricornId = GetApricornFromBall(tItemId);
+                CopyKurtApricornColour(apricornId, gStringVar4);
                 StringAppend(gStringVar3, gText_Space);
                 StringAppend(gStringVar3, gStringVar4);
 
@@ -1906,7 +1921,7 @@ static void Task_BuyHowManyDialogueHandleInput(u8 taskId)
         else if (JOY_NEW(B_BUTTON))
         {
             PlaySE(SE_SELECT);
-            RemoveQuantityBerryIcon();
+            RemoveQuantityApricornIcon();
             ClearStdWindowAndFrameToTransparent(WIN_QUANTITY_PRICE, FALSE);
             ClearStdWindowAndFrameToTransparent(WIN_QUANTITY_IN_BAG, FALSE);
             ClearWindowTilemap(WIN_QUANTITY_PRICE);
@@ -2000,8 +2015,8 @@ static void BuyMenuSubtractMoney(u8 taskId)
     IncrementGameStat(GAME_STAT_SHOPPED);
     if (sMartInfo.martType == MART_TYPE_KURT)
     {
-        u16 berryItem = GetBerryFromBall(tItemId);
-        RemoveBagItem(berryItem, tItemCount);
+        u16 apricornItem = GetApricornFromBall(tItemId);
+        RemoveBagItem(apricornItem, tItemCount);
         PlaySE(SE_BANG);
         gSpecialVar_Result = TRUE;
         gTasks[taskId].func = Task_ExitKurtShopAfterPurchase;
@@ -2109,7 +2124,7 @@ static void BuyMenuPrintItemQuantityAndPrice(u8 taskId)
     FillWindowPixelBuffer(WIN_QUANTITY_PRICE, PIXEL_FILL(1));
     if (sMartInfo.martType == MART_TYPE_KURT)
     {
-        u16 berryItem;
+        u16 apricornItem;
         u8 x;
 
         ConvertIntToDecimalStringN(gStringVar1, tItemCount, STR_CONV_MODE_LEADING_ZEROS, MAX_ITEM_DIGITS);
@@ -2120,8 +2135,8 @@ static void BuyMenuPrintItemQuantityAndPrice(u8 taskId)
         x = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar1, 62);
         BuyMenuPrint(WIN_QUANTITY_PRICE, gStringVar1, x, 1, 0, COLORID_NORMAL);
 
-        berryItem = GetBerryFromBall(tItemId);
-        AddQuantityBerryIcon(berryItem);
+        apricornItem = GetApricornFromBall(tItemId);
+        AddQuantityApricornIcon(apricornItem);
     }
     else if (sMartInfo.martType == MART_TYPE_BP)
     {

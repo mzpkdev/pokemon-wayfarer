@@ -161,8 +161,8 @@ Route35_Text_BirdKeeperBryanAfter:
 	.string "Some POKéMON flee right away.\p"
 	.string "Try catching them with KURT's\n"
 	.string "FAST BALL.\p"
-	.string "Whenever I find a ASPEAR BERRY, I\n"
-	.string "take it to KURT.\p"
+	.string "Whenever I find a WHITE APRICORN,\n"
+	.string "I take it to KURT.\p"
 	.string "He turns it into a custom BALL.$"
 
 Route35_Text_JugglerIrwinSeen:

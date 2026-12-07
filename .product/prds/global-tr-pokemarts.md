@@ -64,7 +64,7 @@ distribution, not removing existing gifts, pickups or other acquisition routes.
 ### Specialist shops and department stores
 
 Goldenrod's flower shop retains mints and Mirror Herb. Mahogany retains its
-evolution-item shop. Kurt keeps his Apricorn exchange. Mt. Moon keeps its
+evolution-item shop. Kurt keeps his ball exchange. Mt. Moon keeps its
 gift-shop stock. Herb shops, TM counters, vitamin sellers, décor sellers,
 vending machines, BP shops and other special currencies retain their authored
 services, prices and availability conditions.

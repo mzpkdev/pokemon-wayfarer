@@ -85,6 +85,28 @@ enum ApricornType
 // Trees
 #define APRICORN_TREE_NONE 0
 
-#define APRICORN_TREE_COUNT 0
+// Wayfarer: Johto's trees, where Heart & Soul put berry trees (one save bit each).
+#define APRICORN_TREE_AZALEA_TOWN      1
+#define APRICORN_TREE_VIOLET_CITY      2
+#define APRICORN_TREE_ROUTE_26         3
+#define APRICORN_TREE_ROUTE_29         4
+#define APRICORN_TREE_ROUTE_30_NORTH   5
+#define APRICORN_TREE_ROUTE_30_SOUTH   6
+#define APRICORN_TREE_ROUTE_31         7
+#define APRICORN_TREE_ROUTE_33         8
+#define APRICORN_TREE_ROUTE_35         9
+#define APRICORN_TREE_ROUTE_36         10
+#define APRICORN_TREE_ROUTE_37         11
+#define APRICORN_TREE_ROUTE_38         12
+#define APRICORN_TREE_ROUTE_39         13
+#define APRICORN_TREE_ROUTE_42         14
+#define APRICORN_TREE_ROUTE_43_SOUTH   15
+#define APRICORN_TREE_ROUTE_43_NORTH   16
+#define APRICORN_TREE_ROUTE_44         17
+#define APRICORN_TREE_ROUTE_45         18
+#define APRICORN_TREE_ROUTE_46         19
+#define APRICORN_TREE_ROUTE_47         20
+
+#define APRICORN_TREE_COUNT 21
 
 #endif //GUARD_CONSTANTS_APRICORN_TREE_H
