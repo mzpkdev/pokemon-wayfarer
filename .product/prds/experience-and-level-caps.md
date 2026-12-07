@@ -118,6 +118,8 @@ with the old curve, against the new curve's first sixteen badges:
   disobeys until the cap reaches its met level. Lv 50 legendaries obey from
   sixteen badges. Lv 70 ones (the second of Lugia and Ho-oh, Kyogre, Groudon,
   Rayquaza, Deoxys) obey once the cap reaches 70, near the end of the badges.
+  The Lv 80 ones (Mewtwo and the four Sinjoh Regis) never obey under a cap
+  that tops out at 75; they are trophies, kept at 80 on purpose.
 - **Unchanged.** TR, the badges that raise it, league qualification, and Poké
   Mart tiers follow TR, not levels.
 - **Evolution in the world.** Stronger forms appear only once they've reached
