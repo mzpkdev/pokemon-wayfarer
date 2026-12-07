@@ -47,9 +47,24 @@ const talkToBirch = async (game: GameSession): Promise<string> => {
 }
 
 /** Asks for the rating, reading on from the question, with the Gym never entered. */
-const expectBirchRatesPokedex = async (game: GameSession): Promise<void> => {
-  // His first words are the rating question, not Emerald's offer to register on the phone.
-  expect(await talkToBirch(game)).toContain("PROF. BIRCH: Ah,")
+const expectBirchRatesPokedex = async (
+  game: GameSession,
+  { mentionsOak = false }: { mentionsOak?: boolean } = {},
+): Promise<void> => {
+  const first = await talkToBirch(game)
+  if (mentionsOak) {
+    // A Hoenn-origin player can never get his starter gift, so he first points to a colleague
+    // (.product/specs/regional-starter-gifts.md#mentions).
+    expect(first).toContain("PROF. BIRCH: I read every paper")
+    await advanceOpeningUntil(
+      game,
+      (state) => state.dialogue.text.includes("PROF. BIRCH: Ah,"),
+      "Birch did not ask to rate the Pokédex after his mention",
+    )
+  } else {
+    // His first words are the rating question, not Emerald's offer to register on the phone.
+    expect(first).toContain("PROF. BIRCH: Ah,")
+  }
   await readRating(game)
   await expect(game.story.flag("hoennBirchRegistered")).resolves.toBe(false)
   await expect(game.story.var("hoennPetalburgGymState")).resolves.toBe(0)
@@ -87,7 +102,7 @@ describe("Wayfarer Hoenn: Birch's Pokédex rating", () => {
       expect((await game.state.read()).map.name).toBe("birch-lab")
       await game.controls.press("up")
       await game.wait.frames(30)
-      await expectBirchRatesPokedex(game)
+      await expectBirchRatesPokedex(game, { mentionsOak: true })
     } finally {
       await game.close()
     }

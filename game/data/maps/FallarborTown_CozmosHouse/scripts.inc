@@ -78,6 +78,11 @@ FallarborTown_CozmosHouse_EventScript_GaveMeteorite::
 	goto_if_eq VAR_RESULT, STARTER_GIFT_STATUS_OFFERED, FallarborTown_CozmosHouse_EventScript_OfferUnovaStarter
 #endif
 	msgbox FallarborTown_CozmosHouse_Text_ReallyGoingToHelpMyResearch, MSGBOX_DEFAULT
+#if IS_WAYFARER
+	@ Once it is taken, he mentions a colleague.
+	setvar VAR_0x8004, STARTER_GIFT_COZMO
+	call StarterGift_EventScript_TryMention
+#endif
 	release
 	end
 

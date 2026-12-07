@@ -146,6 +146,165 @@ static const struct StarterGift sStarterGifts[STARTER_GIFT_COUNT] =
     },
 };
 
+// Mentions: each gifter points to two colleagues in other lands, in order, and names the first whose
+// gift is still open to the player. Each line is gossip between colleagues: how the speaker knows
+// them and what they care about (which is what earns their gift). A ship comes up only where it is
+// part of someone's life: the S.S. ANNE links Oak's cousin Samson and Celio. None promises a reward,
+// and every line holds in every state of both quests.
+#define STARTER_GIFT_COLLEAGUE_COUNT 2
+
+struct StarterGiftColleague
+{
+    u8 gifter;
+    const u8 *line;
+};
+
+static const u8 sMention_OakToSamsonOak[] = _(
+    "OAK: My cousin SAMSON moved to\n"
+    "MELEMELE ISLE in ALOLA years ago.\p"
+    "He writes that the POKéMON there\n"
+    "grew different, to suit the\l"
+    "islands. He's out surveying them!\p"
+    "He sailed on the S.S. ANNE. All\n"
+    "those years, and that's where she\l"
+    "was going!$");
+static const u8 sMention_OakToElm[] = _(
+    "OAK: My old student ELM has his\n"
+    "own lab now, in NEW BARK TOWN,\l"
+    "JOHTO.\p"
+    "He was always asking where EGGS\n"
+    "come from. Never did let it go!\p"
+    "Hatch one, and he'll want to\n"
+    "hear all about it.$");
+static const u8 sMention_ElmToOak[] = _(
+    "ELM: I learned everything in\n"
+    "PROF. OAK's lab, in PALLET TOWN,\l"
+    "KANTO.\p"
+    "He's prouder of his grandson BLUE\n"
+    "than he lets on. They're both so\l"
+    "stubborn!\p"
+    "Whoever beats BLUE will have that\n"
+    "old man's attention, that's sure.$");
+static const u8 sMention_ElmToBirch[] = _(
+    "ELM: I write to PROF. BIRCH in\n"
+    "LITTLEROOT TOWN, HOENN. He'd sooner\l"
+    "be in tall grass than at a desk!\p"
+    "His old friend NORMAN runs the\n"
+    "PETALBURG GYM, and BIRCH loves a\l"
+    "TRAINER who can beat him.$");
+static const u8 sMention_BirchToOak[] = _(
+    "PROF. BIRCH: I read every paper\n"
+    "PROF. OAK ever wrote! He's in\l"
+    "PALLET TOWN, in KANTO.\p"
+    "His grandson BLUE is as tough as\n"
+    "they come. Beat him, and you'll\l"
+    "have the old man's attention.$");
+static const u8 sMention_BirchToElm[] = _(
+    "PROF. BIRCH: My friend ELM, in\n"
+    "NEW BARK TOWN, JOHTO, thinks EGGS\l"
+    "are POKéMON's greatest mystery.\p"
+    "I keep telling him to come do\n"
+    "fieldwork! Show him something you\l"
+    "hatched, and he'll be thrilled.$");
+static const u8 sMention_CozmoToCelio[] = _(
+    "PROF. COZMO: My letters to UNOVA\n"
+    "travel through a NETWORK MACHINE\l"
+    "on ONE ISLAND, in SEVII.\p"
+    "A young man named CELIO built it.\n"
+    "Brilliant, but the thing has a\l"
+    "temper. He could use a hand.$");
+static const u8 sMention_CozmoToBaoba[] = _(
+    "PROF. COZMO: BAOBA, at JOHTO's\n"
+    "SAFARI ZONE GATE, keeps POKéMON\l"
+    "from KALOS, as I keep UNOVA's.\p"
+    "He dreams of a SAFARI ZONE full\n"
+    "of rare POKéMON, and he's always\l"
+    "looking for TRAINERS to help.$");
+static const u8 sMention_BaobaToSamsonOak[] = _(
+    "BAOBA: Want to see truly exotic\n"
+    "POKéMON? Go to ALOLA! On MELEMELE\l"
+    "ISLE, even MEOWTH look different!\p"
+    "A fellow named SAMSON OAK is out\n"
+    "surveying them. “Woo!” he says,\l"
+    "about everything.$");
+static const u8 sMention_BaobaToCozmo[] = _(
+    "BAOBA: PROF. COZMO, in FALLARBOR\n"
+    "TOWN, HOENN, keeps UNOVA POKéMON\l"
+    "his pen pal sent him!\p"
+    "He spends his days chasing a\n"
+    "METEORITE. Ask him about it, and\l"
+    "you'll be there all day!$");
+static const u8 sMention_SamsonOakToOak[] = _(
+    "SAMSON OAK: My cousin is PROF.\n"
+    "OAK, in PALLET TOWN, KANTO. Woo!\p"
+    "He brags about his grandson BLUE\n"
+    "in every letter. Beat BLUE, and\l"
+    "I bet he'd brag about you instead!\p"
+    "He's never once visited, though.\n"
+    "Says the S.S. ANNE makes him\l"
+    "seasick!$");
+static const u8 sMention_SamsonOakToCelio[] = _(
+    "SAMSON OAK: I met a fellow named\n"
+    "CELIO on the S.S. ANNE. He lives\l"
+    "on ONE ISLAND.\p"
+    "He links up PCs across the regions\n"
+    "with a giant machine! Woo!\p"
+    "Machines like that need looking\n"
+    "after. I bet he'd love a hand.$");
+static const u8 sMention_CelioToCozmo[] = _(
+    "CELIO: My network reaches HOENN.\n"
+    "A PROF. COZMO in FALLARBOR TOWN\l"
+    "writes to UNOVA through it.\p"
+    "His letters are all about one\n"
+    "METEORITE. I've never met anyone\l"
+    "so devoted to a rock!$");
+static const u8 sMention_CelioToSamsonOak[] = _(
+    "CELIO: Every S.S. ANNE in from\n"
+    "MELEMELE ISLE brings me notes from\l"
+    "SAMSON OAK in ALOLA.\p"
+    "ALOLAN forms by the dozen! He\n"
+    "could use someone to catch them\l"
+    "for him.$");
+
+static const struct StarterGiftColleague sStarterGiftColleagues[STARTER_GIFT_COUNT][STARTER_GIFT_COLLEAGUE_COUNT] =
+{
+    [STARTER_GIFT_OAK] =
+    {
+        {STARTER_GIFT_SAMSON_OAK, sMention_OakToSamsonOak},
+        {STARTER_GIFT_ELM, sMention_OakToElm},
+    },
+    [STARTER_GIFT_ELM] =
+    {
+        {STARTER_GIFT_OAK, sMention_ElmToOak},
+        {STARTER_GIFT_BIRCH, sMention_ElmToBirch},
+    },
+    [STARTER_GIFT_BIRCH] =
+    {
+        {STARTER_GIFT_OAK, sMention_BirchToOak},
+        {STARTER_GIFT_ELM, sMention_BirchToElm},
+    },
+    [STARTER_GIFT_COZMO] =
+    {
+        {STARTER_GIFT_CELIO, sMention_CozmoToCelio},
+        {STARTER_GIFT_BAOBA, sMention_CozmoToBaoba},
+    },
+    [STARTER_GIFT_BAOBA] =
+    {
+        {STARTER_GIFT_SAMSON_OAK, sMention_BaobaToSamsonOak},
+        {STARTER_GIFT_COZMO, sMention_BaobaToCozmo},
+    },
+    [STARTER_GIFT_SAMSON_OAK] =
+    {
+        {STARTER_GIFT_OAK, sMention_SamsonOakToOak},
+        {STARTER_GIFT_CELIO, sMention_SamsonOakToCelio},
+    },
+    [STARTER_GIFT_CELIO] =
+    {
+        {STARTER_GIFT_COZMO, sMention_CelioToCozmo},
+        {STARTER_GIFT_SAMSON_OAK, sMention_CelioToSamsonOak},
+    },
+};
+
 // The professor who gave the origin's opening starter does not give a second one from that trio.
 static bool8 IsNotOfferedToOrigin(u8 gifter)
 {
@@ -240,6 +399,43 @@ u32 StarterGift_GiveOf(u8 gifter, u8 slot)
     return result;
 }
 
+u8 StarterGift_GetMentionOf(u8 speaker)
+{
+    u32 i;
+
+    if (speaker >= STARTER_GIFT_COUNT)
+        return STARTER_GIFT_COUNT;
+    for (i = 0; i < STARTER_GIFT_COLLEAGUE_COUNT; i++)
+    {
+        u8 colleague = sStarterGiftColleagues[speaker][i].gifter;
+
+        if (StarterGift_GetStatusOf(colleague) != STARTER_GIFT_STATUS_NONE)
+            return colleague;
+    }
+    return STARTER_GIFT_COUNT;
+}
+
+const u8 *StarterGift_GetMentionLineOf(u8 speaker, u8 colleague)
+{
+    u32 i;
+
+    if (speaker >= STARTER_GIFT_COUNT)
+        return NULL;
+    for (i = 0; i < STARTER_GIFT_COLLEAGUE_COUNT; i++)
+    {
+        if (sStarterGiftColleagues[speaker][i].gifter == colleague)
+            return sStarterGiftColleagues[speaker][i].line;
+    }
+    return NULL;
+}
+
+u8 StarterGift_GetColleagueOf(u8 speaker, u8 index)
+{
+    if (speaker >= STARTER_GIFT_COUNT || index >= STARTER_GIFT_COLLEAGUE_COUNT)
+        return STARTER_GIFT_COUNT;
+    return sStarterGiftColleagues[speaker][index].gifter;
+}
+
 u16 StarterGift_GetStatus(void)
 {
     return StarterGift_GetStatusOf(gSpecialVar_0x8004);
@@ -270,6 +466,21 @@ void StarterGift_BufferLine(void)
         gStringVar4[0] = EOS;
     else
         StringExpandPlaceholders(gStringVar4, line);
+}
+
+// The speaker in VAR_0x8004 names their first colleague whose gift is still open: the line goes to
+// gStringVar4. FALSE, with gStringVar4 empty, when there is no one to mention.
+u16 StarterGift_BufferMention(void)
+{
+    const u8 *line = StarterGift_GetMentionLineOf(gSpecialVar_0x8004, StarterGift_GetMentionOf(gSpecialVar_0x8004));
+
+    if (line == NULL)
+    {
+        gStringVar4[0] = EOS;
+        return FALSE;
+    }
+    StringExpandPlaceholders(gStringVar4, line);
+    return TRUE;
 }
 
 u16 StarterGift_Give(void)

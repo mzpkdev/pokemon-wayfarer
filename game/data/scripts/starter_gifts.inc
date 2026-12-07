@@ -2,14 +2,27 @@
 @ its STARTER_GIFT_* id in VAR_0x8004. Each returns to the gifter's talk, which carries on: a gift
 @ offer never blocks or replaces a gifter's quest.
 
-@ The offer, when this gift is earned and not taken; otherwise returns at once.
+@ The offer, when this gift is earned and not taken. With no gift of their own left for this player
+@ (taken, or their trio was the opening's), the gifter mentions a colleague instead. An unearned gift
+@ returns at once: a gifter whose own gift is still open talks only about that.
 StarterGift_EventScript_TryOffer::
 	specialvar VAR_RESULT, StarterGift_GetStatus
 	goto_if_eq VAR_RESULT, STARTER_GIFT_STATUS_OFFERED, StarterGift_EventScript_Offer
+	goto_if_eq VAR_RESULT, STARTER_GIFT_STATUS_NONE, StarterGift_EventScript_TryMention
+	return
+
+@ The speaker in VAR_0x8004 names their first colleague in another land whose gift is still open to
+@ the player: how they know them, where they live, and what they care about. Nothing is saved; with
+@ no one left to name, it returns at once. VAR_0x8004 is kept.
+StarterGift_EventScript_TryMention::
+	specialvar VAR_RESULT, StarterGift_BufferMention
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_NopReturn
+	msgbox gStringVar4, MSGBOX_DEFAULT
 	return
 
 @ The gifter's line, a choice of the trio's names or "Not now", the picked species' picture, cry and
-@ confirmation, then the give and the gifter's farewell. "Not now", B, or NO saves nothing.
+@ confirmation, then the give, the gifter's farewell and their mention of a colleague. "Not now", B,
+@ or NO saves nothing.
 StarterGift_EventScript_Offer::
 	copyvar VAR_0x8009, VAR_0x8004
 	setvar VAR_0x8005, STARTER_GIFT_LINE_OFFER
@@ -38,6 +51,8 @@ StarterGift_EventScript_Offer::
 	setvar VAR_0x8005, STARTER_GIFT_LINE_FAREWELL
 	special StarterGift_BufferLine
 	msgbox gStringVar4, MSGBOX_DEFAULT
+	copyvar VAR_0x8004, VAR_0x8009
+	call StarterGift_EventScript_TryMention
 	copyvar VAR_0x8004, VAR_0x8009
 	return
 

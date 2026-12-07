@@ -113,7 +113,7 @@ NewBarkTown_Lab_EventScript_ElmCampaignErrand:
 	@ holds it hears it, and the errand directions below are never replaced while they are still owed.
 	goto_if_ge VAR_GOLDENROD_CITY_STATE, 1, NewBarkTown_Lab_EventScript_Elm_Check_WhereIsEgg
 NewBarkTown_Lab_EventScript_Elm_ErrandProgress:
-	goto_if_ge VAR_NEWBARKTOWN_LABSTATE, 5, NewBarkTown_Lab_EventScript_ElmState5
+	goto_if_ge VAR_NEWBARKTOWN_LABSTATE, 5, NewBarkTown_Lab_EventScript_ElmSettled
 	goto_if_eq VAR_NEWBARKTOWN_LABSTATE, 2, CopNewBarkTown_Lab_EventScript_ElmState2
 	goto_if_eq VAR_NEWBARKTOWN_LABSTATE, 3, CopNewBarkTown_Lab_EventScript_ElmState2
 	goto_if_set FLAG_JOHTO_STARTER_CHOICE_COMMITTED, NewBarkTown_Lab_EventScript_MrPokemon
@@ -598,9 +598,35 @@ NewBarkTown_Lab_EventScript_Elm_Togepi_Seen::
 
 NewBarkTown_Lab_EventScript_Elm_CallMe::
 	msgbox NewBarkTown_Lab_Text_Elm_CallMe, MSGBOX_DEFAULT
+#if IS_WAYFARER
+	call NewBarkTown_Lab_EventScript_ElmMentionColleague
+#endif
 	closemessage
 	release
 	end
+
+@ A New Bark player's ELM once the errand is over: the "studying the EGG" line, then a colleague.
+NewBarkTown_Lab_EventScript_ElmSettled:
+#if IS_WAYFARER
+	msgbox NewBarkTown_Lab_Text_ElmStudyingEgg, MSGBOX_DEFAULT
+	call NewBarkTown_Lab_EventScript_ElmMentionColleague
+	closemessage
+	applymovement LOCALID_ELM Common_Movement_FaceOriginalDirection
+	release
+	end
+#else
+	goto NewBarkTown_Lab_EventScript_ElmState5
+#endif
+
+#if IS_WAYFARER
+@ ELM points to a colleague (.product/specs/regional-starter-gifts.md#mentions): for a New Bark
+@ player, whose opening starter was his trio, once the errand is over; for a visitor, once his gift
+@ is taken.
+NewBarkTown_Lab_EventScript_ElmMentionColleague:
+	setvar VAR_0x8004, STARTER_GIFT_ELM
+	call StarterGift_EventScript_TryMention
+	return
+#endif
 
 NewBarkTown_Lab_Movement_WalkRight:
 	walk_right
@@ -1131,6 +1157,8 @@ NewBarkTown_Lab_EventScript_VisitorElmEnd:
 NewBarkTown_Lab_EventScript_TryElmStarterGift::
 	setvar VAR_0x8004, STARTER_GIFT_ELM
 	specialvar VAR_RESULT, StarterGift_GetStatus
+	@ Once his gift is taken, he mentions a colleague instead.
+	goto_if_eq VAR_RESULT, STARTER_GIFT_STATUS_NONE, NewBarkTown_Lab_EventScript_ElmMentionColleague
 	goto_if_ne VAR_RESULT, STARTER_GIFT_STATUS_UNEARNED, Common_EventScript_NopReturn
 	msgbox NewBarkTown_Lab_Text_ElmShowHatchedMon, MSGBOX_DEFAULT
 	special ChoosePartyMon

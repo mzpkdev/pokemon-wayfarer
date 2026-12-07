@@ -309,6 +309,22 @@ class VisitorScripts(unittest.TestCase):
         again.run(PREFIX + 'Elm')
         self.assertNotIn('NewBarkTown_Lab_Text_ElmUpgradePokedex', again.messages)
 
+    def test_elm_mentions_a_colleague_once_his_gift_is_taken(self):
+        # .product/specs/regional-starter-gifts.md#mentions: taken (status none), Elm points to a
+        # colleague and the talk carries on; with his gift still open, he only asks for a hatch.
+        taken = Script(LAB, policy=0)
+        taken.hoenn = True
+        taken.flags.add('FLAG_SYS_POKEDEX_GET')
+        taken.run(PREFIX + 'Elm')
+        self.assertIn('StarterGift_EventScript_TryMention', taken.calls)
+        self.assertIn('NewBarkTown_Lab_Text_ElmUpgradePokedex', taken.messages)
+
+        open_gift = Script(LAB, policy=0)
+        open_gift.starter_gift_status = 1
+        open_gift.shown_slot = 'PARTY_NOTHING_CHOSEN'
+        open_gift.run(PREFIX + 'Elm')
+        self.assertNotIn('StarterGift_EventScript_TryMention', open_gift.calls)
+
     def test_elm_asks_for_a_hatched_pokemon_until_his_gift_is_taken(self):
         # .product/specs/regional-starter-gifts.md: a hatched Pokémon shown opens the shared offer;
         # any other answer leaves the gift open, and nothing is saved by the asking.
