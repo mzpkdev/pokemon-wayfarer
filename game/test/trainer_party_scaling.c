@@ -55,10 +55,10 @@ struct OracleAnchor
     u16 value;
 };
 
-static const struct OracleAnchor sOracleGymMember[] = {{0, 9}, {40, 27}, {80, 44}, {120, 62}, {160, 82}};
-static const struct OracleAnchor sOracleRoad[] = {{0, 5}, {40, 20}, {80, 38}, {120, 56}, {160, 74}};
-static const struct OracleAnchor sOracleWildsBonus[] = {{0, 4}, {80, 6}, {160, 11}};
-static const struct OracleAnchor sOracleOutlandsBonus[] = {{0, 8}, {40, 8}, {80, 12}, {160, 24}};
+static const struct OracleAnchor sOracleGymMember[] = {{0, 9}, {40, 24}, {80, 31}, {120, 41}, {160, 62}};
+static const struct OracleAnchor sOracleRoad[] = {{0, 5}, {40, 18}, {80, 27}, {120, 37}, {160, 56}};
+static const struct OracleAnchor sOracleWildsBonus[] = {{0, 4}, {80, 4}, {160, 8}};
+static const struct OracleAnchor sOracleOutlandsBonus[] = {{0, 7}, {40, 7}, {80, 8}, {160, 18}};
 
 // Linear between anchors, exact halves rounding up, flat past the last anchor.
 static u32 OracleScaler(const struct OracleAnchor *anchors, u32 count, u32 tr)
@@ -67,9 +67,15 @@ static u32 OracleScaler(const struct OracleAnchor *anchors, u32 count, u32 tr)
     {
         if (tr <= anchors[i].tr)
         {
-            u32 span = anchors[i].tr - anchors[i - 1].tr;
-            u32 rise = (tr - anchors[i - 1].tr) * (anchors[i].value - anchors[i - 1].value);
-            return anchors[i - 1].value + (2 * rise + span) / (2 * span);
+            s32 span = anchors[i].tr - anchors[i - 1].tr;
+            s32 rise = (s32)(tr - anchors[i - 1].tr) * ((s32)anchors[i].value - (s32)anchors[i - 1].value);
+            s32 num = 2 * rise + span;
+            s32 step = num / (2 * span);
+
+            // Floor division: a falling segment rounds half up like a rising one.
+            if (num < 0 && num % (2 * span) != 0)
+                step--;
+            return anchors[i - 1].value + step;
         }
     }
     return anchors[count - 1].value;
@@ -313,7 +319,7 @@ TEST("Trainer scaling matches an independent oracle for every Rating and authore
 TEST("Trainer place levels follow the reach curves at every Rating on Road Wilds and Outlands maps")
 {
     static const struct { u16 tr; u8 road; u8 wilds; u8 outlands; } anchors[] = {
-        {0, 5, 9, 13}, {40, 20, 25, 28}, {80, 38, 44, 50}, {120, 56, 0, 0}, {160, 74, 85, 98},
+        {0, 5, 9, 12}, {40, 18, 22, 25}, {80, 27, 31, 35}, {120, 37, 0, 0}, {160, 56, 64, 74},
     };
     u32 previousRoad = 0, previousWilds = 0, previousOutlands = 0;
 
@@ -339,9 +345,9 @@ TEST("Trainer place levels follow the reach curves at every Rating on Road Wilds
         EXPECT_GE(outlands, previousOutlands);
         previousRoad = road, previousWilds = wilds, previousOutlands = outlands;
     }
-    EXPECT_EQ(GetTrainerPlaceLevel(MAP_GROUP(TEST_MAP_ROAD), MAP_NUM(TEST_MAP_ROAD), 65535), 74);
-    EXPECT_EQ(GetTrainerPlaceLevel(MAP_GROUP(TEST_MAP_WILDS), MAP_NUM(TEST_MAP_WILDS), 65535), 85);
-    EXPECT_EQ(GetTrainerPlaceLevel(MAP_GROUP(TEST_MAP_OUTLANDS), MAP_NUM(TEST_MAP_OUTLANDS), 65535), 98);
+    EXPECT_EQ(GetTrainerPlaceLevel(MAP_GROUP(TEST_MAP_ROAD), MAP_NUM(TEST_MAP_ROAD), 65535), 56);
+    EXPECT_EQ(GetTrainerPlaceLevel(MAP_GROUP(TEST_MAP_WILDS), MAP_NUM(TEST_MAP_WILDS), 65535), 64);
+    EXPECT_EQ(GetTrainerPlaceLevel(MAP_GROUP(TEST_MAP_OUTLANDS), MAP_NUM(TEST_MAP_OUTLANDS), 65535), 74);
 }
 
 TEST("Trainer place levels use dungeon floors, joined floors, and the places maps without wild encounters resolve to")
@@ -413,19 +419,19 @@ TEST("Trainer scaling gives an ORDINARY slot its battle map's place level plus t
         }
         EXPECT_LE(GetTrainerScalingLevel(65535, 100, TRAINER_SCALING_ORDINARY), 100);
     }
-    // The Road bonus at the anchors: 5 + 3, 20 + 3, 38 + 3.
+    // The Road bonus at the anchors: 5 + 3, 18 + 3, 27 + 3.
     SET_SCALING_TEST_MAP(TEST_MAP_ROAD);
     EXPECT_EQ(GetTrainerScalingLevel(0, 60, TRAINER_SCALING_ORDINARY), 8);
-    EXPECT_EQ(GetTrainerScalingLevel(40, 3, TRAINER_SCALING_ORDINARY), 23);
-    EXPECT_EQ(GetTrainerScalingLevel(80, 99, TRAINER_SCALING_ORDINARY), 41);
-    // Outlands Rating 160 is 98: the level-100 clamp bites at 101.
+    EXPECT_EQ(GetTrainerScalingLevel(40, 3, TRAINER_SCALING_ORDINARY), 21);
+    EXPECT_EQ(GetTrainerScalingLevel(80, 99, TRAINER_SCALING_ORDINARY), 30);
+    // Outlands Rating 160 is 74: with the reach bonus the place level stays well under 100.
     SET_SCALING_TEST_MAP(TEST_MAP_OUTLANDS);
-    EXPECT_EQ(GetTrainerScalingLevel(160, 10, TRAINER_SCALING_ORDINARY), 100);
+    EXPECT_EQ(GetTrainerScalingLevel(160, 10, TRAINER_SCALING_ORDINARY), 77);
 }
 
 TEST("Trainer scaling gives a GYM_MEMBER slot the Gym-member curve plus two and drops the authored level")
 {
-    static const struct { u16 tr; u8 level; } anchors[] = {{0, 11}, {40, 29}, {80, 46}, {120, 64}, {160, 84}};
+    static const struct { u16 tr; u8 level; } anchors[] = {{0, 11}, {40, 26}, {80, 33}, {120, 43}, {160, 64}};
 
     // Gyms are not on the danger map: neither the location nor the authored level moves the result.
     for (u32 m = 0; m < 2; m++)
@@ -447,7 +453,7 @@ TEST("Trainer scaling gives a GYM_MEMBER slot the Gym-member curve plus two and 
             for (u32 authored = 1; authored <= 100; authored += 9)
                 EXPECT_EQ(GetTrainerScalingLevel(tr, authored, TRAINER_SCALING_GYM_MEMBER), expected);
         }
-        EXPECT_EQ(GetTrainerScalingLevel(65535, 50, TRAINER_SCALING_GYM_MEMBER), 84); // flat past Rating 160
+        EXPECT_EQ(GetTrainerScalingLevel(65535, 50, TRAINER_SCALING_GYM_MEMBER), 64); // flat past Rating 160
     }
 }
 #endif
@@ -750,7 +756,7 @@ TEST("Trainer scaling keeps mixed opponents independent and shares the battle Ra
     CreateNPCTrainerPartyForOpponent(gEnemyParty, TRAINER_ROD_HNS, TRUE, flags);
     EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL),
 #if WAYFARER_V0_TRAINERS
-              46);
+              33);
 #else
               94);
 #endif
@@ -864,7 +870,7 @@ TEST("Trainer scaling preserves defeat flags and ignores player party levels")
     CreateNPCTrainerPartyForOpponent(gEnemyParty, TRAINER_JOEY_2_HNS, TRUE, BATTLE_TYPE_TRAINER);
     EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL),
 #if WAYFARER_V0_TRAINERS
-              23);
+              21);
 #else
               42);
 #endif
@@ -873,7 +879,7 @@ TEST("Trainer scaling preserves defeat flags and ignores player party levels")
     CreateNPCTrainerPartyForOpponent(gEnemyParty, TRAINER_JOEY_2_HNS, TRUE, BATTLE_TYPE_TRAINER);
     EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL),
 #if WAYFARER_V0_TRAINERS
-              23);
+              21);
 #else
               42);
 #endif
@@ -891,7 +897,7 @@ TEST("Trainer scaling challenge IV and EV options do not replace Rating levels")
     CreateNPCTrainerPartyForOpponent(gEnemyParty, TRAINER_JOEY_2_HNS, TRUE, BATTLE_TYPE_TRAINER);
     EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL),
 #if WAYFARER_V0_TRAINERS
-              41);
+              30);
 #else
               100);
 #endif

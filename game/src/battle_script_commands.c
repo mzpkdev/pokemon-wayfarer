@@ -4168,6 +4168,9 @@ static void Cmd_getexp(void)
             u32 expShareBits = 0;
             s32 viaSentIn = 0;
             s32 viaExpShare = 0;
+        #if IS_WAYFARER
+            s32 viaBenched = 0; // getting exp through exp share only
+        #endif
 
             for (i = 0; i < PARTY_SIZE; i++)
             {
@@ -4181,6 +4184,10 @@ static void Cmd_getexp(void)
                 {
                     expShareBits |= 1u << i;
                     viaExpShare++;
+                #if IS_WAYFARER
+                    if (!((1u << i) & sentInBits))
+                        viaBenched++;
+                #endif
                 }
             }
             // Get order of mons getting exp: 1. all mons via sent in, 2. all mons via exp share
@@ -4198,13 +4205,18 @@ static void Cmd_getexp(void)
                 gBattleStruct->expGettersOrder[orderId] = PARTY_SIZE;
 
             calculatedExp = gSpeciesInfo[gBattleMons[gBattlerFainted].species].expYield * gBattleMons[gBattlerFainted].level;
-            if (B_SCALED_EXP >= GEN_5 && B_SCALED_EXP != GEN_6)
+            // Wayfarer scales by the level gap on Gen 3's base award (.product/specs/trainer-rating-party-progression.md).
+            if (!IS_WAYFARER && B_SCALED_EXP >= GEN_5 && B_SCALED_EXP != GEN_6)
                 calculatedExp /= 5;
             else
                 calculatedExp /= 7;
 
             if (B_TRAINER_EXP_MULTIPLIER <= GEN_7 && gBattleTypeFlags & BATTLE_TYPE_TRAINER)
                 calculatedExp = (calculatedExp * 150) / 100;
+
+        #if IS_WAYFARER
+            calculatedExp = (calculatedExp * B_WAYFARER_BASE_EXP_NUM) / B_WAYFARER_BASE_EXP_DEN;
+        #endif
 
             if (UseClassicExpSplit())
             {
@@ -4226,6 +4238,27 @@ static void Cmd_getexp(void)
                     gBattleStruct->expShareExpValue = 0;
                 }
             }
+        #if IS_WAYFARER
+            else
+            {
+                // The EXP. SHARE never adds experience: it splits the award, half to the participants and half to
+                // the benched party members. With nobody on the bench the participants share all of it.
+                if (viaBenched == 0)
+                {
+                    *exp = SAFE_DIV(calculatedExp, viaSentIn);
+                    gBattleStruct->expShareExpValue = 0;
+                }
+                else
+                {
+                    *exp = SAFE_DIV(calculatedExp / 2, viaSentIn);
+                    gBattleStruct->expShareExpValue = calculatedExp / 2 / viaBenched;
+                    if (gBattleStruct->expShareExpValue == 0 && calculatedExp != 0)
+                        gBattleStruct->expShareExpValue = 1;
+                }
+                if (*exp == 0)
+                    *exp = 1;
+            }
+        #else
             else
             {
                 if (viaSentIn == 1 && viaExpShare <= 1)
@@ -4246,6 +4279,7 @@ static void Cmd_getexp(void)
                 if (gBattleStruct->expShareExpValue == 0 && calculatedExp != 0)
                     gBattleStruct->expShareExpValue = 1;
             }
+        #endif
 
             gBattleScripting.getexpState++;
             gBattleStruct->expOrderId = 0;

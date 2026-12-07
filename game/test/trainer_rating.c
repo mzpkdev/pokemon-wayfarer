@@ -49,10 +49,10 @@ TEST("V0 Trainer Rating keeps uncapped saved high water and level cap flattens")
     EXPECT_EQ(GetTrainerRating(), 0);
     SetTrainerRating(65536);
     EXPECT_EQ(GetTrainerRating(), 65536);
-    EXPECT_EQ(GetTrainerRatingSoftLevelCap(), 100);
+    EXPECT_EQ(GetTrainerRatingSoftLevelCap(), 75);
     SetTrainerRating(100);
     EXPECT_EQ(GetTrainerRating(), 100);
-    EXPECT_EQ(GetTrainerRatingSoftLevelCap(), 63);
+    EXPECT_EQ(GetTrainerRatingSoftLevelCap(), 43);
     for (index = 0; index < 8; index++)
         SetBadgeStateForRegion(REGION_JOHTO, index, TRUE);
     EXPECT_EQ(GetTrainerRating(), 100);
@@ -63,7 +63,7 @@ TEST("V0 Trainer Rating keeps uncapped saved high water and level cap flattens")
 TEST("V0 Trainer Rating level cap follows reviewed badge milestones")
 {
     static const u16 anchors[][2] = {
-        { 0, 15 }, { 40, 28 }, { 80, 50 }, { 120, 75 }, { 160, 100 },
+        { 0, 15 }, { 40, 25 }, { 80, 35 }, { 120, 50 }, { 160, 75 },
     };
     u32 i;
     for (i = 0; i < ARRAY_COUNT(anchors); i++)
@@ -72,9 +72,9 @@ TEST("V0 Trainer Rating level cap follows reviewed badge milestones")
         EXPECT_EQ(GetTrainerRatingSoftLevelCap(), anchors[i][1]);
     }
     SetTrainerRating(20);
-    EXPECT_EQ(GetTrainerRatingSoftLevelCap(), 22);
+    EXPECT_EQ(GetTrainerRatingSoftLevelCap(), 20);
     SetTrainerRating(65536);
-    EXPECT_EQ(GetTrainerRatingSoftLevelCap(), 100);
+    EXPECT_EQ(GetTrainerRatingSoftLevelCap(), 75);
 }
 
 TEST("V0 Trainer Rating high water survives a production save above u16")

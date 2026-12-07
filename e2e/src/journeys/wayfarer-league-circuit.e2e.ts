@@ -604,7 +604,7 @@ describe.sequential("Wayfarer League Circuit", () => {
     await expect(game.story.flag("hideDojoBlue")).resolves.toBe(false)
     await startTrainerBattle(game, "Blue Dojo after Giovanni then Indigo")
     await expect(game.state.read()).resolves.toMatchObject({
-      battle: { enemy: { species: "scizor" } },
+      battle: { enemy: { species: "scyther" } },
     })
     await finishDojoWin(game)
   }, 600_000)
@@ -925,7 +925,7 @@ describe.sequential("Wayfarer League Circuit", () => {
         await expect(game.story.flag("hideDojoBlue")).resolves.toBe(false)
         await startTrainerBattle(game, "Blue Dojo battle after Indigo")
         await expect(game.state.read()).resolves.toMatchObject({
-          battle: { enemy: { species: "scizor" } },
+          battle: { enemy: { species: "scyther" } },
         })
         await finishDojoWin(game)
         await game.saveAndReload()
@@ -933,7 +933,7 @@ describe.sequential("Wayfarer League Circuit", () => {
         await expect(game.inventory.battlePoints()).resolves.toBe(10)
         await startTrainerBattle(game, "Blue Dojo repeat battle")
         await expect(game.state.read()).resolves.toMatchObject({
-          battle: { enemy: { species: "scizor" } },
+          battle: { enemy: { species: "scyther" } },
         })
         await finishDojoWin(game)
         await expect(game.inventory.battlePoints()).resolves.toBe(20)

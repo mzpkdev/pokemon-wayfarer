@@ -395,9 +395,9 @@ struct RefAnchor
     u16 value;
 };
 
-static const struct RefAnchor sRoadLevel[] = { { 0, 5 }, { 40, 20 }, { 80, 38 }, { 120, 56 }, { 160, 74 } };
-static const struct RefAnchor sWildsBonus[] = { { 0, 4 }, { 80, 6 }, { 160, 11 } };
-static const struct RefAnchor sOutlandsBonus[] = { { 0, 8 }, { 40, 8 }, { 80, 12 }, { 160, 24 } };
+static const struct RefAnchor sRoadLevel[] = { { 0, 5 }, { 40, 18 }, { 80, 27 }, { 120, 37 }, { 160, 56 } };
+static const struct RefAnchor sWildsBonus[] = { { 0, 4 }, { 80, 4 }, { 160, 8 } };
+static const struct RefAnchor sOutlandsBonus[] = { { 0, 7 }, { 40, 7 }, { 80, 8 }, { 160, 18 } };
 
 static u32 RefScaler(const struct RefAnchor *anchors, u32 count, u32 tr)
 {
@@ -407,9 +407,14 @@ static u32 RefScaler(const struct RefAnchor *anchors, u32 count, u32 tr)
     {
         if (tr < anchors[i].tr)
         {
-            u32 d = anchors[i].tr - anchors[i - 1].tr;
+            s32 d = anchors[i].tr - anchors[i - 1].tr;
+            s32 num = 2 * (s32)(tr - anchors[i - 1].tr) * ((s32)anchors[i].value - (s32)anchors[i - 1].value) + d;
+            s32 step = num / (2 * d);
 
-            return anchors[i - 1].value + (2 * (tr - anchors[i - 1].tr) * (anchors[i].value - anchors[i - 1].value) + d) / (2 * d);
+            // Floor division: a falling segment rounds half up like a rising one.
+            if (num < 0 && num % (2 * d) != 0)
+                step--;
+            return anchors[i - 1].value + step;
         }
     }
     return anchors[count - 1].value;
@@ -494,17 +499,17 @@ TEST("Wild level scaling: every scaler hits its anchors, midpoints and adjacent 
     // Spec-derived values at anchors, midpoints and the ratings next to each anchor.
     static const struct RefAnchor roadChecks[] =
     {
-        { 0, 5 }, { 1, 5 }, { 20, 13 }, { 39, 20 }, { 40, 20 }, { 41, 20 }, { 60, 29 }, { 79, 38 }, { 80, 38 }, { 81, 38 },
-        { 100, 47 }, { 119, 56 }, { 120, 56 }, { 121, 56 }, { 140, 65 }, { 159, 74 }, { 160, 74 },
+        { 0, 5 }, { 1, 5 }, { 20, 12 }, { 39, 18 }, { 40, 18 }, { 41, 18 }, { 60, 23 }, { 79, 27 }, { 80, 27 }, { 81, 27 },
+        { 100, 32 }, { 119, 37 }, { 120, 37 }, { 121, 37 }, { 140, 47 }, { 159, 56 }, { 160, 56 },
     };
     static const struct RefAnchor wildsBonusChecks[] =
     {
-        { 0, 4 }, { 1, 4 }, { 40, 5 }, { 79, 6 }, { 80, 6 }, { 81, 6 }, { 120, 9 }, { 159, 11 }, { 160, 11 },
+        { 0, 4 }, { 1, 4 }, { 40, 4 }, { 79, 4 }, { 80, 4 }, { 81, 4 }, { 120, 6 }, { 159, 8 }, { 160, 8 },
     };
     static const struct RefAnchor outlandsBonusChecks[] =
     {
-        { 0, 8 }, { 1, 8 }, { 20, 8 }, { 39, 8 }, { 40, 8 }, { 41, 8 }, { 60, 10 }, { 79, 12 }, { 80, 12 }, { 81, 12 },
-        { 120, 18 }, { 159, 24 }, { 160, 24 },
+        { 0, 7 }, { 1, 7 }, { 20, 7 }, { 39, 7 }, { 40, 7 }, { 41, 7 }, { 60, 8 }, { 79, 8 }, { 80, 8 }, { 81, 8 },
+        { 120, 13 }, { 159, 18 }, { 160, 18 },
     };
     static const u32 sBeyond[] = { 161, 162, 200, 255, 256, 1000, 65535, 65536, 0xFFFFFFFF };
     u32 road = FindPlace(WILD_REACH_ROAD, WILD_PLACE_REGION_OTHER);
@@ -540,9 +545,9 @@ TEST("Wild level scaling: every scaler hits its anchors, midpoints and adjacent 
     // Flat past 160.
     for (i = 0; i < ARRAY_COUNT(sBeyond); i++)
     {
-        EXPECT_EQ(GetWildEncounterPlaceLevel(road, sBeyond[i]), 74);
-        EXPECT_EQ(GetWildEncounterPlaceLevel(wilds, sBeyond[i]), 85);
-        EXPECT_EQ(GetWildEncounterPlaceLevel(outlands, sBeyond[i]), 98);
+        EXPECT_EQ(GetWildEncounterPlaceLevel(road, sBeyond[i]), 56);
+        EXPECT_EQ(GetWildEncounterPlaceLevel(wilds, sBeyond[i]), 64);
+        EXPECT_EQ(GetWildEncounterPlaceLevel(outlands, sBeyond[i]), 74);
     }
     EXPECT_EQ(GetWildEncounterPlaceLevel(HEADER_NONE, 0), 0);
 }
@@ -552,8 +557,8 @@ TEST("Wild level scaling: every reach reproduces the at-a-glance table at its ba
     // Badges 0, 2, 4, 6, 8, 12, 16, 20, 24 are Trainer Ratings 0, 20, ... 160.
     static const u8 sTable[][4] =
     {
-        {   0,  5,  9, 13 }, {  20, 13, 18, 21 }, {  40, 20, 25, 28 }, {  60, 29, 35, 39 }, {  80, 38, 44, 50 },
-        { 100, 47, 54, 62 }, { 120, 56, 65, 74 }, { 140, 65, 75, 86 }, { 160, 74, 85, 98 },
+        {   0,  5,  9, 12 }, {  20, 12, 16, 19 }, {  40, 18, 22, 25 }, {  60, 23, 27, 31 }, {  80, 27, 31, 35 },
+        { 100, 32, 37, 43 }, { 120, 37, 43, 50 }, { 140, 47, 54, 63 }, { 160, 56, 64, 74 },
     };
     u32 header, count = CountHeaders(), i;
     u32 seen[3] = { 0, 0, 0 };
@@ -581,11 +586,11 @@ TEST("Wild level scaling: every dungeon intent reproduces the at-a-glance table 
     static const u16 sRatings[] = { 0, 40, 80, 120, 160 };
     static const u8 sTable[][6][2] =
     {
-        { {  7,  9 }, {  7, 11 }, {  9, 11 }, {  9, 13 }, { 11,  16 }, { 50,  50 } },
-        { { 22, 25 }, { 22, 26 }, { 25, 26 }, { 25, 28 }, { 26,  31 }, { 50,  50 } },
-        { { 41, 44 }, { 41, 47 }, { 44, 47 }, { 44, 50 }, { 47,  53 }, { 50,  56 } },
-        { { 60, 65 }, { 60, 69 }, { 65, 69 }, { 65, 74 }, { 69,  77 }, { 74,  80 } },
-        { { 79, 85 }, { 79, 91 }, { 85, 91 }, { 85, 98 }, { 91, 101 }, { 98, 104 } },
+        { {  7,  9 }, {  7, 10 }, {  9, 10 }, {  9, 12 }, { 10,  15 }, { 50,  50 } },
+        { { 20, 22 }, { 20, 23 }, { 22, 23 }, { 22, 25 }, { 23,  28 }, { 50,  50 } },
+        { { 29, 31 }, { 29, 33 }, { 31, 33 }, { 31, 35 }, { 33,  38 }, { 50,  50 } },
+        { { 40, 43 }, { 40, 46 }, { 43, 46 }, { 43, 50 }, { 46,  53 }, { 50,  56 } },
+        { { 60, 64 }, { 60, 69 }, { 64, 69 }, { 64, 74 }, { 69,  77 }, { 74,  80 } },
     };
     u32 header, count = CountHeaders(), i;
     u32 firstSeen[6] = { 0 }, deepestSeen[6] = { 0 }, flatSeen[6] = { 0 };
@@ -684,11 +689,11 @@ TEST("Wild level scaling: no place ever exceeds level 100")
     for (header = 0; header < count; header++)
         for (tr = 0; tr <= 200; tr += 5)
             EXPECT_LE(GetWildEncounterPlaceLevel(header, tr), MAX_LEVEL);
-    // Hard and Brutal dungeons above 100 become 100 at the end of the scale.
+    // The lowered curves keep every place under 100: the deepest Brutal floor tops out at Outlands 74 plus 6.
     for (header = 0; header < count; header++)
         if (gWildEncounterPlaces[header].reach == WILD_REACH_DUNGEON && gWildEncounterPlaces[header].intent == WILD_DUNGEON_BRUTAL
          && gWildEncounterPlaces[header].floor + 1 == gWildEncounterPlaces[header].floorCount)
-            EXPECT_EQ(GetWildEncounterPlaceLevel(header, 160), MAX_LEVEL);
+            EXPECT_EQ(GetWildEncounterPlaceLevel(header, 160), 80);
 }
 
 TEST("Wild level scaling: Road maps roll 60 percent of the walking and surfing encounter rate, rounded to the nearest value; fishing, Rock Smash and Headbutt keep the full rate")
@@ -771,7 +776,7 @@ TEST("Wild encounter level: every method rolls the place level from minus two to
 {
     struct WildEncounterSlotOutcome outcomes[WILD_ENCOUNTER_MAX_SLOT_OUTCOMES];
     u32 road = FindPlace(WILD_REACH_ROAD, WILD_PLACE_REGION_OTHER);
-    u32 count = SlotOutcomes(SPECIES_TAUROS, road, 80, outcomes); // Road level 38, no evolution, not a prowler
+    u32 count = SlotOutcomes(SPECIES_TAUROS, road, 80, outcomes); // Road level 27, no evolution, not a prowler
     u32 i;
 
     EXPECT_EQ(GetSpeciesLowestEvolutionLevel(SPECIES_TAUROS), 0);
@@ -780,14 +785,14 @@ TEST("Wild encounter level: every method rolls the place level from minus two to
     for (i = 0; i < count; i++)
     {
         EXPECT_EQ(outcomes[i].species, SPECIES_TAUROS);
-        EXPECT_EQ(outcomes[i].level, 36 + i);
+        EXPECT_EQ(outcomes[i].level, 25 + i);
         EXPECT_EQ(outcomes[i].weight, 10);
     }
     // The level is at least 1 and at most 100: the top of the scale clamps.
-    count = SlotOutcomes(SPECIES_TAUROS, FindPlace(WILD_REACH_OUTLANDS, WILD_PLACE_REGION_OTHER), 160, outcomes); // 98
+    count = SlotOutcomes(SPECIES_TAUROS, FindPlace(WILD_REACH_OUTLANDS, WILD_PLACE_REGION_OTHER), 160, outcomes); // 74
     EXPECT_EQ(count, 5);
-    EXPECT_EQ(OutcomeWeight(outcomes, count, SPECIES_TAUROS, 96), 10);
-    EXPECT_EQ(OutcomeWeight(outcomes, count, SPECIES_TAUROS, 100), 10);
+    EXPECT_EQ(OutcomeWeight(outcomes, count, SPECIES_TAUROS, 72), 10);
+    EXPECT_EQ(OutcomeWeight(outcomes, count, SPECIES_TAUROS, 76), 10);
     for (i = 0; i < count; i++)
         EXPECT_LE(outcomes[i].level, MAX_LEVEL);
 }
@@ -803,7 +808,7 @@ TEST("Wild stage mix: a Pidgeotto slot at level 20 is Pidgeotto 30 percent of th
     EXPECT_EQ(GetSpeciesStepDownPredecessor(SPECIES_PIDGEOTTO, &evolutionLevel), SPECIES_PIDGEY);
     EXPECT_EQ(evolutionLevel, 18);
 
-    count = SlotOutcomes(SPECIES_PIDGEOTTO, road, 40, outcomes); // Road level 20: encounter levels 18..22
+    count = SlotOutcomes(SPECIES_PIDGEOTTO, road, 50, outcomes); // Road level 20: encounter levels 18..22
     EXPECT_EQ(count, 10);
     for (level = 18; level <= 22; level++)
     {
@@ -816,8 +821,8 @@ TEST("Wild stage mix: a Pidgeotto slot at level 20 is Pidgeotto 30 percent of th
     EXPECT_EQ(OutcomeWeight(outcomes, count, SPECIES_PIDGEOTTO, 20), 3);
     EXPECT_EQ(OutcomeWeight(outcomes, count, SPECIES_PIDGEY, 20), 7);
 
-    // From level 27 it is always Pidgeotto: Road level 29 gives levels 27..31.
-    count = SlotOutcomes(SPECIES_PIDGEOTTO, road, 60, outcomes);
+    // From level 27 it is always Pidgeotto: Road level 29 (Rating 89) gives levels 27..31.
+    count = SlotOutcomes(SPECIES_PIDGEOTTO, road, 89, outcomes);
     EXPECT_EQ(count, 5);
     EXPECT_EQ(OutcomeSpeciesWeight(outcomes, count, SPECIES_PIDGEOTTO), 50);
 
@@ -841,7 +846,7 @@ TEST("Wild stage mix: the downward rule steps through every stage, and never int
     // A Venusaur slot at Road level 5 is Bulbasaur; at 20 (levels 18..22) Ivysaur (evolves at 16) and Bulbasaur mix.
     count = SlotOutcomes(SPECIES_VENUSAUR, road, 0, outcomes);
     EXPECT_EQ(OutcomeSpeciesWeight(outcomes, count, SPECIES_BULBASAUR), 50);
-    count = SlotOutcomes(SPECIES_VENUSAUR, road, 40, outcomes);
+    count = SlotOutcomes(SPECIES_VENUSAUR, road, 50, outcomes);
     EXPECT_EQ(OutcomeSpeciesWeight(outcomes, count, SPECIES_VENUSAUR), 0);
     EXPECT_GT(OutcomeSpeciesWeight(outcomes, count, SPECIES_IVYSAUR), 0);
     EXPECT_EQ(OutcomeSpeciesWeight(outcomes, count, SPECIES_IVYSAUR) + OutcomeSpeciesWeight(outcomes, count, SPECIES_BULBASAUR), 50);
@@ -858,7 +863,7 @@ TEST("Wild young levels: a slot capped at an early stage stays below its next ev
     u32 count, i;
     u8 evolutionLevel;
 
-    // A Caterpie slot is at most level 6, even where Roads are level 74.
+    // A Caterpie slot is at most level 6, even where Roads are level 56.
     count = SlotOutcomes(SPECIES_CATERPIE, road, 160, outcomes);
     for (i = 0; i < count; i++)
     {
@@ -876,9 +881,9 @@ TEST("Wild young levels: a slot capped at an early stage stays below its next ev
     count = SlotOutcomes(SPECIES_PICHU, road, 160, outcomes);
     for (i = 0; i < count; i++)
         EXPECT_EQ(outcomes[i].level, 10);
-    // A line that never evolves has no limit (Tauros at Road level 74 reaches 76).
+    // A line that never evolves has no limit (Tauros at Road level 56 reaches 58).
     count = SlotOutcomes(SPECIES_TAUROS, road, 160, outcomes);
-    EXPECT_EQ(OutcomeWeight(outcomes, count, SPECIES_TAUROS, 76), 10);
+    EXPECT_EQ(OutcomeWeight(outcomes, count, SPECIES_TAUROS, 58), 10);
 }
 
 TEST("Wild prowlers: a prowler takes the higher of its level and its minimum, which wins over a young limit")
@@ -897,7 +902,7 @@ TEST("Wild prowlers: a prowler takes the higher of its level and its minimum, wh
         EXPECT_EQ(outcomes[i].species, SPECIES_DRATINI);
         EXPECT_EQ(outcomes[i].level, 30);
     }
-    // Beyond the minimum, the place's level and the young limit apply: Outlands level 98 stays at 29... until the minimum wins again.
+    // Beyond the minimum, the place's level and the young limit apply: Outlands level 74 stays at 29... until the minimum wins again.
     count = SlotOutcomes(SPECIES_DRATINI, outlands, 160, outcomes);
     for (i = 0; i < count; i++)
         EXPECT_EQ(outcomes[i].level, 30);
@@ -957,10 +962,10 @@ TEST("Wild encounters: the readers' likeliest species is the species with the mo
     u32 road = FindPlace(WILD_REACH_ROAD, WILD_PLACE_REGION_OTHER);
 
     view.headerId = road;
-    SetTrainerRating(40); // levels 18..22: Pidgeotto 15 of 50, Pidgey 35
+    SetTrainerRating(50); // levels 18..22: Pidgeotto 15 of 50, Pidgey 35
     EXPECT_EQ(GetCurrentWildEncounterSlotOutcomes(&view, 0, outcomes), 10);
     EXPECT_EQ(GetCurrentWildEncounterSlotLikelySpecies(&view, 0), SPECIES_PIDGEY);
-    SetTrainerRating(60); // levels 27..31: always Pidgeotto
+    SetTrainerRating(89); // levels 27..31: always Pidgeotto
     EXPECT_EQ(GetCurrentWildEncounterSlotLikelySpecies(&view, 0), SPECIES_PIDGEOTTO);
     mon.species = SPECIES_NONE;
     EXPECT_EQ(GetCurrentWildEncounterSlotLikelySpecies(&view, 0), SPECIES_NONE);
@@ -981,22 +986,22 @@ TEST("Wild randomizer: randomized encounters keep the place level and spread, an
 
     view.headerId = road;
     gSaveBlock3Ptr->challengeSettings.tx_Random_WildPokemon = TRUE;
-    SetTrainerRating(160); // Road level 74
-    // A Caterpie slot is level 6 at most when not randomized; randomized, it holds 72..76 as the raw slot species.
+    SetTrainerRating(160); // Road level 56
+    // A Caterpie slot is level 6 at most when not randomized; randomized, it holds 54..58 as the raw slot species.
     count = GetCurrentWildEncounterSlotOutcomes(&view, 0, outcomes);
     EXPECT_EQ(count, 5);
     for (i = 0; i < count; i++)
     {
         EXPECT_EQ(outcomes[i].species, SPECIES_CATERPIE);
-        EXPECT_EQ(outcomes[i].level, 72 + i);
+        EXPECT_EQ(outcomes[i].level, 54 + i);
         EXPECT_EQ(outcomes[i].weight, 10);
     }
     for (i = 0; i < 50; i++)
     {
         EXPECT(RollWildEncounterSlot(&view, 0, &rolled));
         EXPECT_EQ(rolled.species, SPECIES_CATERPIE);
-        EXPECT_GE(rolled.level, 72);
-        EXPECT_LE(rolled.level, 76);
+        EXPECT_GE(rolled.level, 54);
+        EXPECT_LE(rolled.level, 58);
     }
     // A prowler keeps no minimum: Dratini at Road level 5.
     mon.species = SPECIES_DRATINI;
@@ -1066,7 +1071,7 @@ TEST("Wild encounter level: Pressure, Hustle and Vital Spirit favour the top of 
     u16 steps = VarGet(VAR_REPEL_STEP_COUNT);
 
     view.headerId = wilds;
-    SetTrainerRating(80); // Wilds level 44: encounter levels 42..46
+    SetTrainerRating(80); // Wilds level 31: encounter levels 29..33
     VarSet(VAR_REPEL_STEP_COUNT, 0);
     SeedRng(1);
 
@@ -1077,9 +1082,9 @@ TEST("Wild encounter level: Pressure, Hustle and Vital Spirit favour the top of 
     {
         EXPECT(RollWildEncounterSlot(&view, 0, &outcome));
         EXPECT_EQ(outcome.species, SPECIES_TAUROS);
-        EXPECT_GE(outcome.level, 42);
-        EXPECT_LE(outcome.level, 46);
-        top += outcome.level == 46;
+        EXPECT_GE(outcome.level, 29);
+        EXPECT_LE(outcome.level, 33);
+        top += outcome.level == 33;
     }
     EXPECT_LT(top, 160);
     EXPECT_GT(top, 40);
@@ -1093,10 +1098,10 @@ TEST("Wild encounter level: Pressure, Hustle and Vital Spirit favour the top of 
         for (i = 0; i < 500; i++)
         {
             EXPECT(RollWildEncounterSlot(&view, 0, &outcome));
-            EXPECT_GE(outcome.level, 42);
-            EXPECT_LE(outcome.level, 46);
-            top += outcome.level == 46;
-            bottom += outcome.level == 42;
+            EXPECT_GE(outcome.level, 29);
+            EXPECT_LE(outcome.level, 33);
+            top += outcome.level == 33;
+            bottom += outcome.level == 29;
         }
         EXPECT_GT(top, 200);
         EXPECT_LT(bottom, 140);
@@ -1110,10 +1115,10 @@ TEST("Wild encounter level: Pressure, Hustle and Vital Spirit favour the top of 
     {
         EXPECT(RollWildEncounterSlot(&view, 0, &outcome));
         EXPECT_EQ(outcome.species, SPECIES_TAUROS);
-        EXPECT_GE(outcome.level, 42);
-        EXPECT_LE(outcome.level, 46);
-        top += outcome.level == 46;
-        bottom += outcome.level == 42;
+        EXPECT_GE(outcome.level, 29);
+        EXPECT_LE(outcome.level, 33);
+        top += outcome.level == 33;
+        bottom += outcome.level == 29;
     }
     EXPECT_LT(top, 160);
     EXPECT_GT(top, 40);
@@ -1124,8 +1129,8 @@ TEST("Wild encounter level: Pressure, Hustle and Vital Spirit favour the top of 
     for (i = 0; i < 500; i++)
     {
         EXPECT(RollWildEncounterSlot(&view, 0, &outcome));
-        EXPECT_LE(outcome.level, 46);
-        top += outcome.level == 46;
+        EXPECT_LE(outcome.level, 33);
+        top += outcome.level == 33;
     }
     EXPECT_GT(top, 200);
     VarSet(VAR_REPEL_STEP_COUNT, steps);
@@ -1187,7 +1192,7 @@ TEST("Wild encounters: a Lure doubles the encounter rate and keeps the place's l
     EXPECT(harness != NULL);
     EnterRoute(harness, MAP_ROUTE1_HNS);
     SetTrainerRating(80);
-    SetLeadMon(SPECIES_PIKACHU, 38);
+    SetLeadMon(SPECIES_PIKACHU, 27);
     for (lure = 0; lure <= 1; lure++)
     {
         VarSet(VAR_REPEL_STEP_COUNT, lure ? (REPEL_LURE_MASK | 200) : 0);
@@ -1206,12 +1211,12 @@ TEST("Wild encounters: a Lure doubles the encounter rate and keeps the place's l
     EXPECT_GT(starts[1] * 10, starts[0] * 16);
     EXPECT_LT(starts[1] * 10, starts[0] * 24);
     // No level appears under a Lure that the ordinary roll cannot give, and the top of
-    // the place's spread (38 + 2 = 40) is no more common than without it.
+    // the place's spread (27 + 2 = 29) is no more common than without it.
     for (level = 1; level <= 100; level++)
         if (levelCounts[1][level] != 0)
             EXPECT_GT(levelCounts[0][level], 0);
-    EXPECT_LT(levelCounts[1][40] * 10, starts[1] * 3);
-    EXPECT_GT(levelCounts[1][40], 0);
+    EXPECT_LT(levelCounts[1][29] * 10, starts[1] * 3);
+    EXPECT_GT(levelCounts[1][29], 0);
     LeaveRoute(harness);
     Free(harness);
 }
@@ -1238,7 +1243,7 @@ TEST("Wild encounters: a Lure mirrors fishing slots 20 percent of the time")
                 blastoise[lure]++;
         }
     }
-    // About 2% without a Lure, 0.8 * 2% + 0.2 * 38% = 9.2% with one.
+    // About 2% without a Lure, 0.8 * 2% + 0.2 * 27% = 9.2% with one.
     EXPECT_LT(blastoise[0], 90);
     EXPECT_GT(blastoise[1], 120);
     LeaveRoute(harness);
@@ -1253,12 +1258,12 @@ TEST("Wild encounters: Repel compares the lead's level with the encounter's fina
     u32 repelFiltered = 0;
 
     EXPECT(harness != NULL);
-    // Route 1 is a Road. At Rating 80 its level is 38, but its Igglybuff slot is a baby (level 10 at most)
-    // and its Eevee slot stays young, so some encounters have a final level far under 38.
+    // Route 1 is a Road. At Rating 80 its level is 27, but its Igglybuff slot is a baby (level 10 at most)
+    // and its Eevee slot stays young, so some encounters have a final level far under 27.
     EnterRoute(harness, MAP_ROUTE1_HNS);
     SetTrainerRating(80);
-    EXPECT_EQ(GetWildEncounterPlaceLevel(GetCurrentMapWildMonHeaderId(), 80), 38);
-    SetLeadMon(SPECIES_PIKACHU, 38);
+    EXPECT_EQ(GetWildEncounterPlaceLevel(GetCurrentMapWildMonHeaderId(), 80), 27);
+    SetLeadMon(SPECIES_PIKACHU, 27);
     SeedRng(7);
     for (repelOn = FALSE; repelOn <= TRUE; repelOn++)
     {
@@ -1271,7 +1276,7 @@ TEST("Wild encounters: Repel compares the lead's level with the encounter's fina
                 u32 level = GetMonData(&gEnemyParty[0], MON_DATA_LEVEL);
 
                 starts++;
-                if (level < 38)
+                if (level < 27)
                     below++;
                 else
                     atOrAbove++;
@@ -1287,7 +1292,7 @@ TEST("Wild encounters: Repel compares the lead's level with the encounter's fina
         }
         else
         {
-            // With Repel on, only final levels of 38 and over start a battle.
+            // With Repel on, only final levels of 27 and over start a battle.
             EXPECT_GT(starts, 10);
             EXPECT_EQ(below, 0);
             EXPECT_GT(atOrAbove, 0);
@@ -1686,8 +1691,8 @@ TEST("Wild outbreaks: a TV outbreak takes the place's level with the ordinary sp
 
     EXPECT(harness != NULL);
     EnterRoute(harness, MAP_ROUTE1_HNS);
-    SetTrainerRating(80); // Route 1 is a Road: level 38
-    EXPECT_EQ(GetWildEncounterPlaceLevel(GetCurrentMapWildMonHeaderId(), 80), 38);
+    SetTrainerRating(80); // Route 1 is a Road: level 27
+    EXPECT_EQ(GetWildEncounterPlaceLevel(GetCurrentMapWildMonHeaderId(), 80), 27);
     SetLeadMon(SPECIES_PIKACHU, 5);
     gSaveBlock1Ptr->outbreakPokemonLevel = 12;
     gSaveBlock1Ptr->outbreakPokemonSpecies = SPECIES_TAUROS;
@@ -1696,8 +1701,8 @@ TEST("Wild outbreaks: a TV outbreak takes the place's level with the ordinary sp
     {
         u32 level = GetMassOutbreakLevel();
 
-        EXPECT(level >= 36 && level <= 40);
-        seen |= 1 << (level - 36);
+        EXPECT(level >= 25 && level <= 29);
+        seen |= 1 << (level - 25);
     }
     EXPECT_EQ(seen, 0x1F);
 
@@ -1727,12 +1732,12 @@ TEST("Wild outbreaks: a TV outbreak takes the place's level with the ordinary sp
     }
     EXPECT_LT(i, 6000);
     VarSet(VAR_REPEL_STEP_COUNT, 200);
-    SetLeadMon(SPECIES_PIKACHU, 38);
-    // The outbreak's level 6 is under the lead's 38, so Repel skips it and only an ordinary encounter at 38 or over starts.
+    SetLeadMon(SPECIES_PIKACHU, 27);
+    // The outbreak's level 6 is under the lead's 27, so Repel skips it and only an ordinary encounter at 27 or over starts.
     for (i = 0; i < 6000; i++)
     {
         if (StandardWildEncounter(MB_TALL_GRASS, MB_TALL_GRASS))
-            EXPECT_GE(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL), 38);
+            EXPECT_GE(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL), 27);
     }
     VarSet(VAR_REPEL_STEP_COUNT, 0);
     gSaveBlock1Ptr->outbreakPokemonProbability = 0;

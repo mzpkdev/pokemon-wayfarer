@@ -82,22 +82,22 @@ export const MAX_POOL_ENTRIES = 64
 /** The level cap curve (24 badges = TR 160). */
 export const LEVEL_CAP_ANCHORS: readonly Anchor[] = [
   [0, 15],
-  [40, 28],
-  [80, 50],
-  [120, 75],
-  [160, 100],
+  [40, 25],
+  [80, 35],
+  [120, 50],
+  [160, 75],
 ]
 /**
  * Notable trainer team level: its own low end below TR 40 (Lv 5 at TR 0), then
- * the level cap anchors from TR 40 up. The level cap itself is unchanged.
+ * the level cap anchors from TR 40 up.
  */
 export const DEFAULT_TEAM_LEVEL: readonly Anchor[] = [
   [0, 5],
-  [20, 14],
-  [40, 28],
-  [80, 50],
-  [120, 75],
-  [160, 100],
+  [20, 13],
+  [40, 25],
+  [80, 35],
+  [120, 50],
+  [160, 75],
 ]
 /**
  * Team size, a step scaler: each anchor's size holds until the next anchor, so 0–10 -> 1,
@@ -116,18 +116,18 @@ export const TEAM_SIZE_KIND: ScalerKind = "step"
 /** The wild level curve by player TR (replaces "cap - 10"). */
 export const DEFAULT_WILD_LEVEL: readonly Anchor[] = [
   [0, 6],
-  [40, 24],
-  [80, 40],
-  [120, 58],
-  [160, 78],
+  [40, 21],
+  [80, 28],
+  [120, 39],
+  [160, 59],
 ]
 /** The regular trainer level curve by player TR, before authored level bonuses and Gym-member adjustments. */
 export const DEFAULT_REGULAR_TRAINER_LEVEL: readonly Anchor[] = [
   [0, 9],
-  [40, 27],
-  [80, 44],
-  [120, 62],
-  [160, 82],
+  [40, 24],
+  [80, 31],
+  [120, 41],
+  [160, 62],
 ]
 
 /** Archetypes, each a growth scaler over world progress, in display order. */

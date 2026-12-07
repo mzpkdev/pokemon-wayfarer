@@ -372,7 +372,7 @@ so a trainer at TR 80 and a player capped at TR 80 (8 badges) mean the same
 level. The level cap itself is unchanged.
 
 ```text
-(0,5) (20,14) (40,28) (80,50) (120,75) (160,100)
+(0,5) (20,13) (40,25) (80,35) (120,50) (160,75)
 ```
 
 **Team size** is a [step](player-trainer-rating.md#scalers) scaler
@@ -382,7 +382,7 @@ level. The level cap itself is unchanged.
 
 | TR | 0 | 10 | 11 | 28 | 29 | 43 | 44 | 56 | 57 | 70 | 71 | 120 | 160 | 300 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| teamLevel | 5 | 10 | 10 | 20 | 20 | 30 | 30 | 37 | 37 | 45 | 45 | 75 | 100 | 100 |
+| teamLevel | 5 | 9 | 9 | 18 | 18 | 26 | 26 | 29 | 29 | 33 | 33 | 50 | 75 | 75 |
 | teamSize | 1 | 1 | 2 | 2 | 3 | 3 | 4 | 4 | 5 | 5 | 6 | 6 | 6 | 6 |
 
 ## Rosters

@@ -1090,6 +1090,7 @@ export const species = {
   cubone: 104,
   marowak: 105,
   pidgey: 16,
+  scyther: 123,
   jynx: 124,
   eevee: 133,
   shedinja: 292,

@@ -3,7 +3,8 @@
 PRD: [Trainer Rating party progression](../prds/trainer-rating-party-progression.md)
 Implemented: Yes
 
-The level cap curve, the half-experience reduction (battle, catch, Exp. Share
+The level cap curve, Wayfarer's experience awards (base, level-gap scaling and
+the Exp. Share split), the half-experience reduction (battle, catch, Exp. Share
 and Day Care awards) and level-cap obedience are live. The TR design (badge
 scale, uncapped TR, scalers, and notable trainers' separate TR) is in
 [Player Trainer Rating](player-trainer-rating.md); this document owns the
@@ -28,20 +29,48 @@ rules. This specification does not replace, disable, or remap that penalty.
 Wayfarer derives one level cap from the current TR. The cap is not saved
 separately. It is an independently authored [scaler](player-trainer-rating.md#scalers)
 on the [v0 TR scale](player-trainer-rating.md#formula-v0), interpolated between
-anchors and flat at Lv 100 from TR 160:
+anchors and flat at Lv 75 from TR 160:
 
 | Badges | v0 TR | Level cap |
 | ---: | ---: | ---: |
 | 0 | 0 | 15 |
-| 4 | 40 | 28 |
-| 8 | 80 | 50 |
-| 16 | 120 | 75 |
-| 24 | 160 | 100 |
+| 4 | 40 | 25 |
+| 8 | 80 | 35 |
+| 16 | 120 | 50 |
+| 24 | 160 | 75 |
+
+The curve spreads Pokémon's level-up evolutions and moves across the regions
+([Experience and level caps](../prds/experience-and-level-caps.md)). Levels 75
+to 100 are reached past the soft cap, at half experience.
 
 League wins do not move the cap. The wild level curve and the level cap curve
 are separate source data: changing one does not change the other. Experience
 reduction, obedience, Exp. Candy, Rare Candy, and the missing-badge catch
 penalty read whatever cap this curve yields.
+
+### Experience awards
+
+Wayfarer computes each battle or catch award from Gen 3's base award (base
+experience yield times the fainted Pokémon's level, divided by 7, times 1.5 in
+a trainer battle), then:
+
+1. **Base:** multiplies it by 3/4 (`B_WAYFARER_BASE_EXP_NUM` /
+   `B_WAYFARER_BASE_EXP_DEN`).
+2. **Exp. Share split:** with the Exp. Share key item off, the Pokémon that
+   battled share the award evenly. With it on, they share half of it and the
+   benched party members share the other half evenly. With nobody on the bench,
+   the Pokémon that battled share all of it. The Exp. Share never adds
+   experience. A held Exp. Share from an old save keeps the classic held rule
+   while the key item is off.
+3. **Per-Pokémon multipliers:** traded, Lucky Egg and Exp. Charm, each ×1.5.
+4. **Level-gap scaling** (`B_SCALED_EXP` Gen 7): each Pokémon's share is
+   multiplied by `((2L + 10) / (L + Lp + 10))^2.5`, where `L` is the fainted
+   Pokémon's level and `Lp` the receiver's, then 1 is added. Beating a Pokémon
+   above your own level pays more and beating one below it pays much less.
+5. **Challenge option:** the opt-in Exp. Multiplier.
+6. **Soft cap:** the reduction below.
+
+Standalone builds keep their own experience rules.
 
 ### Numerical experience
 

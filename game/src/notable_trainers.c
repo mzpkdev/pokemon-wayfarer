@@ -32,7 +32,7 @@ static const struct TrainerScalerAnchor sStar[] = {{0, 0}, {40, 10}, {80, 50}, {
 static const struct TrainerScalerAnchor sComeback[] = {{0, 0}, {40, 45}, {80, 50}, {120, 55}, {160, 100}};
 static const struct TrainerScalerAnchor sBurst[] = {{0, 0}, {40, 25}, {80, 50}, {120, 75}, {160, 100}};
 
-static const struct TrainerScalerAnchor sTeamLevel[] = {{0, 5}, {20, 14}, {40, 28}, {80, 50}, {120, 75}, {160, 100}};
+static const struct TrainerScalerAnchor sTeamLevel[] = {{0, 5}, {20, 13}, {40, 25}, {80, 35}, {120, 50}, {160, 75}};
 static const struct TrainerScalerAnchor sTeamSize[] = {{0, 1}, {11, 2}, {29, 3}, {44, 4}, {57, 5}, {71, 6}};
 
 static u16 GetGrowthPercent(u8 archetype, u32 worldProgress)

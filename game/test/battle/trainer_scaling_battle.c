@@ -59,7 +59,7 @@ SINGLE_BATTLE_TEST("Trainer scaling generated moves execute at early middle and 
         TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, moveSlot: 0); }
     } THEN {
 #if WAYFARER_V0_TRAINERS
-        EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL), rating == 0 ? 8 : rating == 40 ? 23 : 41);
+        EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL), rating == 0 ? 8 : rating == 40 ? 21 : 30);
 #else
         EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL), rating == 0 ? 7 : rating == 40 ? 34 : 92);
 #endif
@@ -71,9 +71,9 @@ AI_SINGLE_BATTLE_TEST("Trainer scaling battle XP uses effective levels and money
 {
     u32 rating = 0, level = 7, playerLevel = 10;
 #if WAYFARER_V0_TRAINERS
-    PARAMETRIZE { rating = 0; level = 8; playerLevel = 10; }
-    PARAMETRIZE { rating = 40; level = 23; playerLevel = 25; }
-    PARAMETRIZE { rating = 80; level = 41; playerLevel = 45; }
+    PARAMETRIZE { rating = 0; level = 8; playerLevel = 8; }
+    PARAMETRIZE { rating = 40; level = 21; playerLevel = 21; }
+    PARAMETRIZE { rating = 80; level = 30; playerLevel = 30; }
 #else
     PARAMETRIZE { rating = 0; level = 7; playerLevel = 10; }
     PARAMETRIZE { rating = 40; level = 34; playerLevel = 40; }
@@ -81,7 +81,9 @@ AI_SINGLE_BATTLE_TEST("Trainer scaling battle XP uses effective levels and money
 #endif
     GIVEN {
         ASSUME(B_TRAINER_PARTY_SCALING);
+#if !IS_WAYFARER
         ASSUME(B_SCALED_EXP == GEN_3);
+#endif
         ASSUME(B_TRAINER_EXP_MULTIPLIER == GEN_3);
         SeedScalingBattle(rating);
         Mom_EnableSaving(FALSE);
@@ -102,7 +104,13 @@ AI_SINGLE_BATTLE_TEST("Trainer scaling battle XP uses effective levels and money
     } WHEN {
         TURN { MOVE(player, MOVE_EXTREME_SPEED); }
     } THEN {
+#if IS_WAYFARER
+        // Wayfarer: the Gen 3 base award, 3/4 of it, scaled by the level gap, which is exactly 1 at equal levels
+        // (the player matches the effective level and stays under the soft cap), plus the 1 the scaled formula adds.
+        u32 expectedExp = (gSpeciesInfo[SPECIES_RATTATA].expYield * level / 7) * 3 / 2 * B_WAYFARER_BASE_EXP_NUM / B_WAYFARER_BASE_EXP_DEN + 1;
+#else
         u32 expectedExp = (gSpeciesInfo[SPECIES_RATTATA].expYield * level / 7) * 3 / 2;
+#endif
         u32 moneyRate = gTrainerClasses[TRAINER_CLASS_YOUNGSTER].money ?: 5;
         EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_EXP) - results[i].initialExp, expectedExp);
         EXPECT_EQ(GetMoney(&gSaveBlock1Ptr->money), 4 * 5 * moneyRate);

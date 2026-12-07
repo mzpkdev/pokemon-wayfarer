@@ -271,7 +271,9 @@ describe.sequential("Wayfarer Viridian Giovanni finale", () => {
   it("walks the full Gym interior from its doorway to Giovanni", async () => {
     // Giovanni is staged when the Gym loads, so the investigations are resolved before entering.
     await arrangeAt(game, 43, 15, "up", { map: city, flags: defeatedOrdinary })
-    for (const flag of Object.keys(resolvedInvestigations) as (keyof typeof resolvedInvestigations)[])
+    for (const flag of Object.keys(
+      resolvedInvestigations,
+    ) as (keyof typeof resolvedInvestigations)[])
       await game.story.setFlag(flag, true)
     await enterFromCity(game)
     const arrival = await game.state.read()
@@ -312,7 +314,7 @@ describe.sequential("Wayfarer Viridian Giovanni finale", () => {
     await game.dialogue.waitForOpen()
     expect((await game.state.read()).dialogue.text).toContain("GIOVANNI")
     await waitBattle(game, "Giovanni after full Gym traversal")
-    expect((await game.state.read()).battle.enemy).toMatchObject({ species: "diglett", level: 15 })
+    expect((await game.state.read()).battle.enemy).toMatchObject({ species: "diglett", level: 13 })
   })
 
   for (const probe of [
@@ -378,7 +380,7 @@ describe.sequential("Wayfarer Viridian Giovanni finale", () => {
       await startGiovanni(game)
       expect((await game.state.read()).battle.enemy).toMatchObject({
         species: "diglett",
-        level: 15,
+        level: 13,
       })
       await game.battle.lose()
       await settleField(game, `Giovanni after ${first} prerequisites`)
@@ -444,7 +446,7 @@ describe.sequential("Wayfarer Viridian Giovanni finale", () => {
     })
     const before = await game.state.read()
     await startGiovanni(game)
-    expect((await game.state.read()).battle.enemy).toMatchObject({ species: "diglett", level: 15 })
+    expect((await game.state.read()).battle.enemy).toMatchObject({ species: "diglett", level: 13 })
     await game.battle.win()
     await settleField(game, "Giovanni victory and TM")
     expect(await game.story.flag("viridianGiovanniDefeated")).toBe(true)

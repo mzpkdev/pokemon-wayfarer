@@ -70,7 +70,7 @@ if mode in ('all', 'scenarios'):
     sc_out = {}
     for sc in S:
         move = sc['move']
-        SC_TRS = range(20, 161)  # the crossing guarantee starts at two badges
+        SC_TRS = range(27, 161)  # the crossing guarantee starts just before three badges
         maxrank = 0 if sc['id'] in ('blackthorn_surf', 'den_whirlpool') else 1
         fails = {'DAY': [], 'NIGHT': []}; lows = {}; detail = {}
         for tm in ('DAY', 'NIGHT'):

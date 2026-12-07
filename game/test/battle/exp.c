@@ -84,8 +84,8 @@ WILD_BATTLE_TEST("Exp is scaled to player and opponent's levels", s32 exp)
     } WHEN {
         TURN { MOVE(player, MOVE_SCRATCH); }
     } SCENE {
-        MESSAGE("Wobbuffet used Scratch!");
-        MESSAGE("The wild Caterpie fainted!");
+        MESSAGE("WOBBUFFET used SCRATCH!");
+        MESSAGE("The wild CATERPIE fainted!");
         EXPERIENCE_BAR(player, captureGainedExp: &results[i].exp);
     } FINALLY {
         EXPECT_GT(results[0].exp, results[1].exp);

@@ -32,21 +32,24 @@ somewhere else.
 
 ## Where it is weak
 
-- **Arriving in a new region.** With the placeholder catalog, a Kanto start
-  with eight badges (level cap 50) meets most of Johto's Gym Leaders 7–11
-  levels below the cap (Falkner ~43, Bugsy, Whitney, Morty and Clair ~40), and
+- **Arriving in a new region.** With the placeholder catalog and the old
+  curve, a Kanto start with eight badges (level cap 50) met most of Johto's
+  Gym Leaders 7–11 levels below the cap (Falkner ~43, Bugsy, Whitney, Morty and Clair ~40), and
   Hoenn's are similar; only Jasmine, Norman, and Tate & Liza sit above. Leaders
   who grow slowly by design fall behind whichever region the player visits
   second ([Notable trainers](../../specs/notable-trainers.md#growth-with-world-progress)).
 - **The mid-game slump.** Pokémon's level-up content is built for a journey
   that ends around Lv 50–60. In Wayfarer's own data (Ultra Sun/Ultra Moon
   learnsets), 97% of level-based evolutions and 87% of level-up moves come by
-  Lv 50. Wayfarer's level cap reaches 50 at eight badges and 100 at
-  twenty-four, so badges 9–24, two-thirds of the journey, fall in the range
-  with 3% of evolutions and 13% of new moves: about 1.6 new moves per species
-  across those 50 levels. Starters and pseudo-legendaries fare better
-  (Charizard learns four moves after Lv 50); many others learn one or none. A
-  team that is fully evolved by then gains little but stats from levelling.
+  Lv 50. The [new level cap curve](../../prds/experience-and-level-caps.md)
+  reaches 50 at sixteen badges instead of eight, which spreads most of that
+  content over the first two regions. With the old curve (50 at eight badges,
+  100 at twenty-four), badges 9–24, two-thirds of the journey, fell in the
+  range with 3% of evolutions and 13% of new moves: about 1.6 new moves per
+  species across those 50 levels. Past sixteen badges the slump remains:
+  starters and pseudo-legendaries fare better (Charizard learns four moves
+  after Lv 50); many others learn one or none. A team that is fully evolved by
+  then gains little but stats from levelling.
 
 ## Boundaries
 
@@ -70,4 +73,4 @@ somewhere else.
 - [Player Trainer Rating](../../prds/player-trainer-rating.md)
 - [Notable trainers](../../specs/notable-trainers.md)
 - [Wild level scaling](../../specs/wild-level-scaling.md)
-- [Experience and level caps](experience-and-level-caps.md)
+- [Experience and level caps](../../prds/experience-and-level-caps.md)
