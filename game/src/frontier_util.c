@@ -3146,7 +3146,7 @@ enum TrainerClassID GetFrontierOpponentClass(u16 trainerId)
     }
     else if (trainerId > TRAINER_PARTNER(PARTNER_NONE))
     {
-        trainerClass = gBattlePartners[trainerId - TRAINER_PARTNER(PARTNER_NONE)].trainerClass;
+        trainerClass = GetTrainerStructFromId(trainerId)->trainerClass;
     }
     else if (trainerId < FRONTIER_TRAINERS_COUNT)
     {
@@ -3232,8 +3232,9 @@ void GetFrontierTrainerName(u8 *dst, u16 trainerId)
     }
     else if (trainerId > TRAINER_PARTNER(PARTNER_NONE))
     {
-        for (i = 0; gBattlePartners[trainerId - TRAINER_PARTNER(PARTNER_NONE)].trainerName[i] != EOS; i++)
-            dst[i] = gBattlePartners[trainerId - TRAINER_PARTNER(PARTNER_NONE)].trainerName[i];
+        const u8 *partnerName = GetTrainerStructFromId(trainerId)->trainerName;
+        for (i = 0; partnerName[i] != EOS; i++)
+            dst[i] = partnerName[i];
     }
     else if (trainerId < FRONTIER_TRAINERS_COUNT)
     {

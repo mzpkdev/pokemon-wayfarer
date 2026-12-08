@@ -79,6 +79,10 @@
 
 #define WAYFARER_HOENN_DAILY_FLAGS_START 0x920
 #define WAYFARER_HOENN_DAILY_FLAGS_END   0x95F
+// Emerald leaves daily flags 0x93A-0x952 unused. Wayfarer reserves their mapped Hoenn bank bits for the notable
+// gift given today, one per world-simulation trainer slot (notable-interactions.md#gift); the daily reset clears
+// them. Only src/notable_interactions.c reads and writes them.
+#define WAYFARER_HOENN_NOTABLE_GIFT_SOURCE_FLAG_START 0x93A
 
 #define WAYFARER_HOENN_BADGE_FLAG_START   0x867
 #define WAYFARER_HOENN_BADGE_COUNT        8

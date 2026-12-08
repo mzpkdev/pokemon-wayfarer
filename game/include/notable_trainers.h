@@ -96,6 +96,8 @@ extern const struct NotableVoice gNotableVoices[NOTABLE_TRAINER_COUNT];
 
 const struct NotableTrainer *GetNotableTrainerById(u32 characterId);
 const struct NotableTrainer *GetNotableTrainerForEncounter(u16 trainerId);
+// The character's first encounter alias (a trainer id whose battle uses their current team), or TRAINER_NONE.
+u16 GetNotableTrainerEncounterForCharacter(u32 characterId);
 u32 GetNotableTrainerRating(const struct NotableTrainer *trainer, u32 worldProgress);
 u8 GetNotableTrainerTeamLevel(u32 trainerTR);
 bool32 ResolveNotableTrainerSnapshot(const struct NotableTrainer *trainer, u32 worldProgress, bool32 skipMovePool, struct NotableTrainerSnapshot *snapshot);

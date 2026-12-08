@@ -4,6 +4,7 @@
 #include "wayfarer_ferry.h"
 #include "notable_friendship.h"
 #include "league_phone.h"
+#include "notable_interactions.h"
 #include "notable_talk.h"
 #include "wayfarer_walkers.h"
 #endif
@@ -48,6 +49,7 @@
 #include "wild_encounter.h"
 #include "constants/event_bg.h"
 #include "constants/event_objects.h"
+#include "constants/battle_partner.h"
 #include "constants/field_poison.h"
 #include "constants/layouts.h"
 #include "constants/metatile_behaviors.h"
@@ -497,7 +499,15 @@ static const u8 *GetInteractedObjectEventScript(struct MapPosition *position, u8
     if (InTrainerHill() == TRUE)
         script = GetTrainerHillTrainerScript();
     else if (PlayerHasFollowerNPC() && objectEventId == GetFollowerNPCObjectId())
-        script = GetFollowerNPCScriptPointer();
+    {
+#if IS_WAYFARER
+        // The saved script pointer may come from an older ROM: a notable partner always talks with this build's.
+        if (GetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER) == PARTNER_NOTABLE)
+            script = NotableInteractions_EventScript_PartnerTalk;
+        else
+#endif
+            script = GetFollowerNPCScriptPointer();
+    }
 #if IS_WAYFARER
     // A walker has no map template; talking to a notable on the road runs the shared talk flow.
     else if (WayfarerWalkers_IsActorObject(&gObjectEvents[objectEventId]))

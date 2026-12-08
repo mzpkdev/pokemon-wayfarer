@@ -2815,6 +2815,8 @@
 #define FLAG_WAYFARER_STARTER_GIFT_SAMSON_OAK_TAKEN WAYFARER_COAST_FLAG_ID(161)
 #define FLAG_WAYFARER_STARTER_GIFT_BIRCH_TAKEN      HOENN_FLAG_ID(WAYFARER_HOENN_BIRCH_STARTER_GIFT_SOURCE_FLAG)
 #define FLAG_WAYFARER_STARTER_GIFT_COZMO_TAKEN      HOENN_FLAG_ID(WAYFARER_HOENN_COZMO_STARTER_GIFT_SOURCE_FLAG)
+// Notable gifts (.product/specs/notable-interactions.md#gift): the first of one daily bit per world-sim slot.
+#define FLAG_WAYFARER_NOTABLE_GIFT_FIRST            HOENN_FLAG_ID(WAYFARER_HOENN_NOTABLE_GIFT_SOURCE_FLAG_START)
 // Background hidden-item fields are 13 bits, so reserve distinct HNS-bank
 // slots below 0x1000 for the seven coast hidden items.
 #define FLAG_WAYFARER_HIDDEN_ITEM_ROUTE20_STARDUST 0x942

@@ -9,7 +9,10 @@
 #define PARTNER_SILVER_TYPHLOSION_HNS 4
 #define PARTNER_SILVER_FERALIGATR_HNS 5
 #define PARTNER_DUMMY 6
-#define PARTNER_COUNT 7
+// A notable trainer walking with the player (notable-interactions.md#walk-with-me): name, pictures and
+// team come from the character at battle time, not from this table entry.
+#define PARTNER_NOTABLE 7
+#define PARTNER_COUNT 8
 //Tests need PARTNER_COUNT to be at least 3 so we add a dummy partner
 
 #endif  // GUARD_CONSTANTS_BATTLE_PARTNERS_H

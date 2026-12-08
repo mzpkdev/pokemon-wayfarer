@@ -10,6 +10,10 @@
 
 #include "constants/abilities.h"
 #include "constants/battle_ai.h"
+#include "constants/battle_partner.h"
+#if IS_WAYFARER
+#include "notable_interactions.h"
+#endif
 
 #include "data/partner_parties.h"
 #if !TESTING
@@ -33,13 +37,20 @@ void FillPartnerParty(u16 trainerId)
 
     if (trainerId > TRAINER_PARTNER(PARTNER_NONE))
     {
+        const struct Trainer *partner;
+#if IS_WAYFARER && !TESTING
+        // A notable trainer walking with the player brings their current team (notable-interactions.md).
+        if (trainerId == TRAINER_PARTNER(PARTNER_NOTABLE))
+            NotableInteractions_FillPartnerParty();
+#endif
+        partner = GetTrainerStructFromId(trainerId);
         for (i = 0; i < 3; i++)
             ZeroMonData(&gPlayerParty[i + 3]);
 
-        for (i = 0; i < 3 && i < gBattlePartners[trainerId - TRAINER_PARTNER(PARTNER_NONE)].partySize; i++)
+        for (i = 0; i < 3 && i < partner->partySize; i++)
         {
-            const struct TrainerMon *partyData = gBattlePartners[trainerId - TRAINER_PARTNER(PARTNER_NONE)].party;
-            const u8 *partnerName = gBattlePartners[trainerId - TRAINER_PARTNER(PARTNER_NONE)].trainerName;
+            const struct TrainerMon *partyData = partner->party;
+            const u8 *partnerName = partner->trainerName;
 
             for (k = 0; partnerName[k] != EOS && k < 3; k++)
             {
@@ -109,10 +120,9 @@ void FillPartnerParty(u16 trainerId)
             }
             CalculateMonStats(&gPlayerParty[i + 3]);
 
-            u16 partnerId = GetPartnerIdFromTrainerId(trainerId);
-            StringCopy(trainerName, gBattlePartners[partnerId].trainerName);
+            StringCopy(trainerName, partner->trainerName);
             SetMonData(&gPlayerParty[i + 3], MON_DATA_OT_NAME, trainerName);
-            j = gBattlePartners[partnerId].gender;
+            j = partner->gender;
             SetMonData(&gPlayerParty[i + 3], MON_DATA_OT_GENDER, &j);
         }
     }

@@ -45,5 +45,6 @@
 #define NOTABLE_TRAINER_STEVEN 38
 
 #include "constants/notable_story_beats.h"
+#include "constants/notable_interactions.h"
 
 #endif // GUARD_CONSTANTS_NOTABLE_TRAINERS_H

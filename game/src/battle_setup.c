@@ -21,6 +21,9 @@
 #include "field_player_avatar.h"
 #include "fieldmap.h"
 #include "follower_npc.h"
+#if IS_WAYFARER
+#include "notable_interactions.h"
+#endif
 #include "random.h"
 #include "roamer.h"
 #include "starter_choose.h"
@@ -902,7 +905,8 @@ static void CB2_EndWildBattle(void)
         return;
     }
 
-    if (IsNPCFollowerWildBattle())
+    // Only a battle the partner fought in reduced the party (roamer, ghost and Pike battles don't).
+    if (IsNPCFollowerWildBattle() && (gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER))
     {
         RestorePartyAfterFollowerNPCBattle();
         if (FNPC_FLAG_HEAL_AFTER_FOLLOWER_BATTLE != 0
@@ -2197,18 +2201,32 @@ void ClearTrainerFlag(u16 trainerId)
     FlagClear(TRAINER_FLAGS_START + trainerId);
 }
 
+// Whether the NPC follower fights beside the player in this trainer battle. A notable trainer walking with the
+// player sits out battles against notable trainers, league battles and spars (notable-interactions.md#battles).
+static bool32 FollowerJoinsTrainerBattle(void)
+{
+    if (!FollowerNPCIsBattlePartner())
+        return FALSE;
+#if IS_WAYFARER
+    if (NotableInteractions_IsSparBattle() || NotableInteractions_PartnerSitsOut(TRAINER_BATTLE_PARAM.opponentA)
+     || (gNoOfApproachingTrainers == 2 && NotableInteractions_PartnerSitsOut(TRAINER_BATTLE_PARAM.opponentB)))
+        return FALSE;
+#endif
+    return TRUE;
+}
+
 void BattleSetup_StartTrainerBattle(void)
 {
     if (gNoOfApproachingTrainers == 2)
     {
-        if (FollowerNPCIsBattlePartner())
+        if (FollowerJoinsTrainerBattle())
             gBattleTypeFlags = (BATTLE_TYPE_MULTI | BATTLE_TYPE_DOUBLE | BATTLE_TYPE_INGAME_PARTNER | BATTLE_TYPE_TWO_OPPONENTS | BATTLE_TYPE_TRAINER);
         else
             gBattleTypeFlags = (BATTLE_TYPE_DOUBLE | BATTLE_TYPE_TWO_OPPONENTS | BATTLE_TYPE_TRAINER);
     }
     else
     {
-        if (FollowerNPCIsBattlePartner())
+        if (FollowerJoinsTrainerBattle())
         {
             gBattleTypeFlags = (BATTLE_TYPE_MULTI | BATTLE_TYPE_INGAME_PARTNER | BATTLE_TYPE_DOUBLE | BATTLE_TYPE_TRAINER);
             TRAINER_BATTLE_PARAM.opponentB = 0xFFFF;
@@ -2362,7 +2380,8 @@ static void CB2_EndTrainerBattle(void)
     HandleBattleVariantEndParty();
 
     gIsDebugBattle = FALSE;
-    if (FollowerNPCIsBattlePartner())
+    // Only a battle the follower fought in reduced the party.
+    if (FollowerNPCIsBattlePartner() && (gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER))
     {
         RestorePartyAfterFollowerNPCBattle();
         if (FNPC_FLAG_HEAL_AFTER_FOLLOWER_BATTLE != 0
@@ -2423,6 +2442,10 @@ static void CB2_EndTrainerBattle(void)
         if (CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE && !InTrainerHillChallenge()
 #if WAYFARER_LEAGUE_EVENTS
          && !wasLeagueEventBattle
+#endif
+#if IS_WAYFARER
+         // A spar is practice: no rematch number, no beaten flag, no friendship (notable-interactions.md#spar).
+         && !NotableInteractions_IsSparBattle()
 #endif
         )
         {
