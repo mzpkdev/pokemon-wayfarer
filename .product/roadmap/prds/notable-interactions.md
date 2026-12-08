@@ -45,7 +45,7 @@ question. The first row that fits wins:
 
 | # | Offer | When |
 | --- | --- | --- |
-| 1 | **Heal** | A Pokémon in the party has fainted or is under half HP, and either the trainer is at a care spot, or they are a Friend or closer. |
+| 1 | **Heal** | The trainer is at a care spot, and a Pokémon in the party has fainted or is under half HP. |
 | 2 | **Walk with me** | The trainer is out walking, not at a spot. They are a Friend or closer, and nobody is walking with the player yet. |
 | 3 | **Gift** | The trainer is at a shop spot, is a Friend or closer, and hasn't given the player a gift today. |
 | 4 | **Spar** | The trainer is at a train spot (tall grass), and the player has met them. |
@@ -64,13 +64,24 @@ phrase every offer, so personality lives in the words, not in the rules.
   are always against two wild Pokémon. The player brings their first three
   Pokémon able to battle; the partner brings three from their own current
   team, which the player doesn't pick. The partner never leaves on their own
-  and there is no limit on time or battles; talking to them ends the walk,
-  and they go back to their routine.
-- **Gift.** "{PLAYER} received an Oran Berry!" with the item jingle: one
-  cheap item that fits the shop, at most once a day for each trainer.
+  and there is no limit on time or battles; talking to them ends the walk.
+  The trainer then picks their next step from wherever they are, like any
+  walker on the player's map, and walks off by the nearest road or door,
+  where the [world simulation](../../prds/notable-world-simulation.md) takes
+  them over. While walking with the player, they are off the simulation.
+- **Gift.** "{PLAYER} received a POTION!" with the item jingle, at most
+  once a day for each trainer. The item comes from a short list by
+  friendship stage, picked by the trainer and the day, never at random:
+
+  | Stage | Items |
+  | --- | --- |
+  | Friend | POTION, POKé BALL, ANTIDOTE, PARLYZ HEAL, ORAN BERRY, ESCAPE ROPE |
+  | Close | SUPER POTION, GREAT BALL, FULL HEAL, REVIVE, SITRUS BERRY, ETHER |
+
+  Poké Marts and department stores give from the same lists.
 - **Spar.** A battle against the trainer's current team. It gives no money,
-  no experience and no friendship, and losing it doesn't send the player to a
-  Pokémon Center.
+  no experience and no friendship. Losing it doesn't send the player to a
+  Pokémon Center, and win or lose, the party stays as the battle left it.
 
 ## Boundaries
 
@@ -87,7 +98,7 @@ Haunt quests, routines and travel are untouched, except that a trainer
 walking with the player is off their routine until the walk ends.
 
 Not used: archetype, play style, and the aloof trait. Tate & Liza never reach
-Friend, so they only ever offer a heal at a care spot or a spar.
+Friend, so they never offer a walk or a gift.
 
 ## Constraints
 
@@ -100,12 +111,8 @@ Friend, so they only ever offer a heal at a care spot or a spar.
 
 ## Open questions
 
-- Whether healing anywhere from Friend makes a walking friend too much of a
-  moving Pokémon Center; if so, heal only at care spots.
-- Whether a lost spar heals the party afterwards or leaves it as the battle
-  did.
-- Where a trainer goes when a walk ends far from their routine.
-- Which items each shop gives, and whether a Close friend gives better ones.
+- Whether the gift lists need more variety, such as one item that fits the
+  trainer's type.
 
 ## References
 
