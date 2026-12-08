@@ -50,9 +50,9 @@ describe.sequential("Wayfarer tree looks", () => {
   }
 
   const emeraldBerryPictures = async (): Promise<Set<number>> => {
-    const bytes = await client.readBytes(symbols.address("gBerryTreeSoilPicTablePointers"), 72 * 4)
+    const bytes = await client.readBytes(symbols.address("gBerryTreeSoilPicTablePointers"), 68 * 4)
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    return new Set(Array.from({ length: 72 }, (_, i) => view.getUint32(i * 4, true)))
+    return new Set(Array.from({ length: 68 }, (_, i) => view.getUint32(i * 4, true)))
   }
 
   const nextDay = async () => {

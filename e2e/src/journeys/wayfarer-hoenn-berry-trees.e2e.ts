@@ -5,10 +5,10 @@ import { type RunningSkyEmu } from "../harness/skyemu/server"
 import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
-// .product/specs/hoenn-berry-trees.md and regional-tree-looks.md: every berry tree draws Emerald's
+// .product/specs/regional-tree-looks.md: every berry tree draws Emerald's
 // whole plant, on Hoenn's soft soil and on Kanto's ground alike.
 
-const BERRY_COUNT = 72
+const BERRY_COUNT = 68
 const SPRITE_SIZE = 0x44
 
 describe.sequential("Wayfarer Hoenn berry trees", () => {

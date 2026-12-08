@@ -176,8 +176,8 @@ before this change need nothing: `MovementType_None` (today an empty callback
 made by `movement_type_empty_callback`) becomes a function that calls
 `UpdateApricornTreeSprite` for an object whose `graphicsId` is
 `OBJ_EVENT_GFX_APRICORN_TREE`, and does nothing for any other object. It reads the tree's colour
-(`gApricornTrees[id].apricornType`, `src/data/apricorns.h`, id from
-`GetObjectEventApricornTreeId`) and, only when the colour differs from the
+(`gApricornTrees[id].apricornType`, `src/data/apricorns.h`, id from the
+object's `trainerRange_berryTreeId`) and, only when the colour differs from the
 sprite's current anim, starts that colour's anim (`StartSpriteAnim`) and loads
 its palette by tag through `UpdateSpritePalette`, as `SetBerryTreeGraphicsById`
 does:
@@ -190,7 +190,7 @@ does:
 | `APRICORN_YELLOW` | `OBJ_EVENT_PAL_TAG_NPC_3_HNS` (`npc_blue_hns`) | indices 5–7, yellow |
 | `APRICORN_GREEN` | `OBJ_EVENT_PAL_TAG_NPC_4_HNS` (`npc_green_hns`) | indices 8–10, green |
 | `APRICORN_WHITE` | `OBJ_EVENT_PAL_TAG_NPC_1_HNS` (`npc_white_hns`) | indices 11–13 and 14, light grey to white |
-| `APRICORN_BLACK` | `OBJ_EVENT_PAL_TAG_NPC_1_HNS` (`npc_white_hns`) | indices 13 and 15, dark grey to black |
+| `APRICORN_BLACK` | `OBJ_EVENT_PAL_TAG_NPC_1_HNS` (`npc_white_hns`) | indices 12–15, dark grey to black |
 
 It also makes the object and its sprite invisible while
 `IsApricornTreePicked(id)` (a mask bit, compared with `FALSE` before it goes
