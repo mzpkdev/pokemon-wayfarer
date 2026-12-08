@@ -905,7 +905,8 @@ static void CB2_EndWildBattle(void)
         return;
     }
 
-    if (IsNPCFollowerWildBattle())
+    // Only a battle the partner fought in reduced the party (roamer, ghost and Pike battles don't).
+    if (IsNPCFollowerWildBattle() && (gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER))
     {
         RestorePartyAfterFollowerNPCBattle();
         if (FNPC_FLAG_HEAL_AFTER_FOLLOWER_BATTLE != 0

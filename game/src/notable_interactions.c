@@ -4,6 +4,7 @@
 #if IS_WAYFARER
 #include "battle.h"
 #include "battle_setup.h"
+#include "challenge_menu.h"
 #include "data.h"
 #include "event_data.h"
 #include "event_object_movement.h"
@@ -12,6 +13,7 @@
 #include "league_event_battle.h"
 #include "notable_friendship.h"
 #include "notable_trainers.h"
+#include "nuzlocke.h"
 #include "pokemon.h"
 #include "trainer_party_scaling.h"
 #include "wayfarer_local_adventures.h"
@@ -245,7 +247,9 @@ u16 NotableInteractions_PickOffer(void)
     inputs.place = PlaceOf(obj, &WayfarerWorld_GetState()->records[slot]);
     inputs.partyHurt = NotableInteractions_IsPartyHurt();
     inputs.giftGivenToday = FlagGet(GIFT_FLAG(slot));
-    inputs.canWalk = !PlayerHasFollowerNPC() && WayfarerCanStartOrdinaryBattleForScript();
+    // A partner's team would break a Nuzlocke or One-Type run's rules, so those runs never get the walk.
+    inputs.canWalk = !PlayerHasFollowerNPC() && WayfarerCanStartOrdinaryBattleForScript()
+                  && !IsNuzlockeActive() && !IsOneTypeChallengeActive();
     offer = NotableInteractions_OfferFor(&inputs);
     // A double-battle duo has no single battle to spar in.
     if (offer == NOTABLE_OFFER_SPAR
@@ -316,15 +320,17 @@ u16 NotableInteractions_EndSpar(void)
 
 u8 NotableInteractions_PartnerSlot(void)
 {
-    const struct WayfarerWorldState *state;
+    u16 graphicsId;
     u8 slot;
 
     if (!PlayerHasFollowerNPC() || GetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER) != PARTNER_NOTABLE)
         return SLOT_NONE;
-    state = WayfarerWorld_GetState();
+    // The follower's own sprite names the partner (every notable has their own, test/notable_interactions.c),
+    // so a stale Away: partner record or a league lineup taking them can't swap who walks with the player.
+    graphicsId = GetFollowerNPCData(FNPC_DATA_GFX_ID);
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
     {
-        if (state->records[slot].state == WORLD_STATE_AWAY_PARTNER)
+        if (gWayfarerWorldTrainers[slot].graphicsId == graphicsId)
             return slot;
     }
     return SLOT_NONE;

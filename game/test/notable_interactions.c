@@ -2,6 +2,7 @@
 #include "notable_friendship.h"
 #include "notable_interactions.h"
 #include "notable_trainers.h"
+#include "wayfarer_world_data.h"
 #include "test/test.h"
 #include "constants/items.h"
 #include "constants/notable_trainers.h"
@@ -72,6 +73,14 @@ TEST("Every notable trainer has an encounter that maps back to them, to spar or 
         EXPECT_NE(encounter, TRAINER_NONE);
         EXPECT_EQ(GetNotableTrainerForEncounter(encounter), trainer);
     }
+}
+
+TEST("Every world trainer has their own sprite, so the walking partner is known by theirs")
+{
+    u32 i, j;
+    for (i = 0; i < WORLD_SIM_TRAINER_COUNT; i++)
+        for (j = i + 1; j < WORLD_SIM_TRAINER_COUNT; j++)
+            EXPECT_NE(gWayfarerWorldTrainers[i].graphicsId, gWayfarerWorldTrainers[j].graphicsId);
 }
 
 #endif // IS_WAYFARER

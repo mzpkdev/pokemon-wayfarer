@@ -55,7 +55,7 @@ offer. The first row that fits wins:
 | # | Offer | When |
 | --- | --- | --- |
 | 1 | **Heal** | The trainer is at a spot, not out walking, and is a Friend or closer. A Pokémon in the party has fainted or is under half HP. |
-| 2 | **Walk with me** | The trainer is out walking, not at a spot. They are a Friend or closer, nobody is walking with the player yet, and the player has a Pokémon able to battle. |
+| 2 | **Walk with me** | The trainer is out walking, not at a spot. They are a Friend or closer, nobody is walking with the player yet, and the player has a Pokémon able to battle. Never in a Nuzlocke or One-Type run, whose rules a partner's team would break. |
 | 3 | **Gift** | The trainer is at a shop spot, is a Friend or closer, and hasn't given the player a gift today. |
 | 4 | **Spar** | The trainer is at a train spot (tall grass), and the player has met them. |
 | — | Nothing | The greeting, the activity line and the goodbye, as before. |

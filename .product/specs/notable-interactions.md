@@ -72,7 +72,7 @@ The ace is removed when the beat ends, before the greeting text.
 | Place | Walking: the walker is not standing at its spot (on the road, or on the way to the spot). At a spot: shop for Poké Mart and department store spots and named spots doing `shop`; train for tall grass spots and named spots doing `train`; any other spot otherwise. |
 | Party hurt | A party Pokémon (not an egg) has HP below half its max HP, fainted included. |
 | Gift given today | The trainer's daily gift bit. |
-| Can walk | No NPC follower, and a party Pokémon able to battle. |
+| Can walk | No NPC follower, a party Pokémon able to battle, and neither a Nuzlocke nor a One-Type run (a partner's team would break their rules). |
 
 The first row that fits wins:
 
@@ -105,11 +105,18 @@ The first row that fits wins:
    Pokémon is then removed (`UpdateFollowingPokemon`), since the engine
    doesn't spawn it while an NPC follower exists.
 
-While the follower exists with `PARTNER_NOTABLE`, the trainer whose record
-is Away: partner is the partner. `WayfarerWorld_BuildContext` marks that
-slot Away: partner (after Away: league), so the heartbeat leaves the record
-alone. If the follower is gone some other way, the next heartbeat returns
-the trainer home, as any return from Away: partner does.
+While the follower exists with `PARTNER_NOTABLE`, the partner is the world
+trainer whose sprite the follower wears (every world trainer has their own;
+a unit test checks it). `WayfarerWorld_BuildContext` marks that slot Away:
+partner (after Away: league), so the heartbeat leaves the record alone. If
+the follower is gone some other way, the next heartbeat returns the trainer
+home, as any return from Away: partner does. If an accepted league event's
+lineup includes the partner, they are Away: league until the event ends and
+still follow the player; they sit out league battles anyway.
+
+Talking to the follower always runs this build's partner talk script, not
+the pointer saved in the follower record, so a save made mid-walk survives a
+ROM update.
 
 **Partner talk.** Talking to the follower: "Want to go our separate ways for
 now?" No: "Let's keep going, then!" Yes: the farewell (`BYE`), the follower
@@ -133,9 +140,9 @@ With the partner following:
 - **The partner sits out** a battle whose opponent (or second opponent) is a
   notable trainer encounter, any league event battle, and a spar. Those keep
   their usual battle type, so notable teams resolve as always.
-- **Wild battles:** always against two wild Pokémon (where wild battles are
-  allowed at all; Nuzlocke, One-Type, Safari and the Bug-Catching Contest
-  keep their own rules).
+- **Wild battles:** always against two wild Pokémon, with the partner. Roamer,
+  ghost and Battle Pike battles stay single and without the partner, and the
+  party is restored after a wild battle only when the partner fought in it.
 - **Teams:** the player brings their first three Pokémon able to battle (the
   rest come back after the battle). The partner brings the members of their
   [battle snapshot](notable-trainers.md#battle-snapshot) at the current world
@@ -210,8 +217,8 @@ Shared by every trainer, placeholders for review:
   to a trainer built from the partner's encounter alias, so the battle code
   reads its name, class and pictures as for any partner. `FillPartnerParty`
   fills it from the snapshot first.
-- The end of a trainer battle restores the player's party only when the
-  battle had the in-game partner.
+- The end of a trainer or wild battle restores the player's party only when
+  the battle had the in-game partner.
 - `src/wayfarer_walkers.c` exports the at-spot test, the removal and the
   resumed spawn of a slot's actor, and the greeting beat's ace.
 
