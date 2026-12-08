@@ -6,7 +6,7 @@
 
 // Kanto's berry trees stood on Heart & Soul fruit trees drawn into the map. Berry trees now draw
 // Emerald's whole plants, so each of those map trees becomes the ground around it when the map's
-// tiles load. Map files are not edited. See .product/specs/regional-tree-looks.md.
+// tiles load. Map files are not edited. See the regional tree looks spec.
 
 #if IS_WAYFARER
 
