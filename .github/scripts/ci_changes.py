@@ -23,6 +23,7 @@ BUILD_INPUT_DOCS = frozenset({
     ".product/specs/johto-independent-story-beats.md",
     ".product/specs/leagues.md",
     ".product/specs/notable-ambience.md",
+    ".product/specs/notable-interactions.md",
     ".product/specs/notable-spots.md",
     ".product/specs/notable-story-continuity.md",
     ".product/specs/notable-trainers.md",
