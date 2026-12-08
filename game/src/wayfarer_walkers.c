@@ -256,6 +256,7 @@ static EWRAM_DATA u8 sTransition = TRANSITION_NONE;
 static EWRAM_DATA u16 sMapNode = 0;  // set on every map change
 static EWRAM_DATA u32 sVisitorsSeen = 0;    // Gym visitors spawned during this entry
 static EWRAM_DATA u32 sYielded = 0;         // handed off for the rest of this visit
+static EWRAM_DATA u32 sTalkBeatShown = 0;   // slots whose greeting beat played this visit
 static EWRAM_DATA bool8 sHideFollower = FALSE;
 static EWRAM_DATA bool8 sFollowerFlagOurs = FALSE;
 static EWRAM_DATA bool8 sFollowerRemoved = FALSE;   // survives map changes: a seam keeps it removed
@@ -3145,7 +3146,9 @@ struct ObjectEvent *WayfarerWalkers_TalkAceOut(const struct ObjectEvent *walker,
     u8 i, id, elevation, dirs[3];
     s16 x = 0, y = 0;
 
-    if (actor == NULL || IsCompanionSpawned() || WayfarerWalkers_TalkAce() != NULL)
+    // Once per trainer per visit: talking again is a plain meeting.
+    if (actor == NULL || (sTalkBeatShown & (1u << actor->slot)) || IsCompanionSpawned()
+     || WayfarerWalkers_TalkAce() != NULL)
         return NULL;
     if (FreeObjectSlots() < SPAWN_FREE_SLOTS + 1 || FreeSpritePalettes() < 1 + COMPANION_SPARE_PALETTES)
         return NULL;
@@ -3186,6 +3189,7 @@ struct ObjectEvent *WayfarerWalkers_TalkAceOut(const struct ObjectEvent *walker,
     if (id >= OBJECT_EVENTS_COUNT)
         return NULL;
     ObjectEventTurn(&gObjectEvents[id], DirectionTowards(x, y, tx, ty));
+    sTalkBeatShown |= 1u << actor->slot;
     return &gObjectEvents[id];
 }
 
@@ -4420,6 +4424,7 @@ static void OnMapChanged(u16 map)
     sMapNode = FirstNodeOfMap(map);
     sVisitorsSeen = 0;
     sYielded = 0;
+    sTalkBeatShown = 0;
     sSpawnTimer = 0;
     sSpawnBackoff = 0;
     // Map loads clear temp flags: the follower flag isn't ours any more.
@@ -4651,6 +4656,7 @@ void WayfarerWalkers_Reset(void)
     sFollowerRemoved = FALSE;
     sVisitorsSeen = 0;
     sYielded = 0;
+    sTalkBeatShown = 0;
 }
 
 void WayfarerWalkers_OnHeapReset(void)

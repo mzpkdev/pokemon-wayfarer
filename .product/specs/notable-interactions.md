@@ -28,7 +28,8 @@ and the gift's saved bits.
 
 Talking to a walker (`NotableTalk_EventScript_WalkerTalk`) runs:
 
-1. **The greeting beat** (below), when there is room for it.
+1. **The greeting beat** (below), the first talk with this trainer on this
+   visit, when there is room for it.
 2. **Greeting**, by friendship stage, as before.
 3. **Activity line**, as before.
 4. **The offer**, if one fits (below), and its outcome.
@@ -49,7 +50,10 @@ the first entry of the trainer's ambience companion list that isn't a big
 - one more free object slot than the walkers' spawn rule keeps free;
 - two free sprite palettes (the ace's and the bubble's).
 
-Without any of these there is no beat, and the talk goes on as usual.
+Without any of these there is no beat, and the talk goes on as usual. Once
+the ace has come out, that trainer's beat doesn't play again until the
+player's map changes (a warp, a seamless edge, or a reload): a per-slot bit
+in EWRAM, not saved, cleared with the walkers' other per-visit state.
 
 | Beat | When | Sequence |
 | --- | --- | --- |

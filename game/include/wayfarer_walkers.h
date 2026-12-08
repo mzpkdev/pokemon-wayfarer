@@ -154,8 +154,9 @@ void WayfarerWalkers_RemoveSlot(u8 slot);
 // A walk with the player ends: the slot's actor appears at (x, y) (object coords, MAP_OFFSET included), facing,
 // and picks the next step of its routine from there. Its record is dwelling on the player's map with no dwell left.
 bool8 WayfarerWalkers_ResumeSlotAt(u8 slot, s16 x, s16 y, u8 facing);
-// The greeting beat: the walker's ace comes out on a free tile beside it, facing (tx, ty). Its object, or NULL
-// when there is no room (no ambience companion may be out). TalkAceIn puts it away.
+// The greeting beat: the walker's ace comes out on a free tile beside it, facing (tx, ty), once per trainer per
+// visit. Its object, or NULL when it already came out this visit or there is no room (no ambience companion may be
+// out). TalkAceIn puts it away.
 struct ObjectEvent *WayfarerWalkers_TalkAceOut(const struct ObjectEvent *walker, s16 tx, s16 ty);
 void WayfarerWalkers_TalkAceIn(void);
 struct ObjectEvent *WayfarerWalkers_TalkAce(void);

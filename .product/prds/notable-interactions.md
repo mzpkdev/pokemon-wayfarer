@@ -32,8 +32,10 @@ random.
 
 ### The greeting beat
 
-When the player talks to the trainer, their ace comes out beside them before
-the greeting, and asks nothing:
+The first time the player talks to the trainer on a visit to their map, their
+ace comes out beside them before the greeting, and asks nothing. Talking to
+them again on the same visit is a plain meeting, so the beat stays a small
+event:
 
 | Beat | When | What happens |
 | --- | --- | --- |
