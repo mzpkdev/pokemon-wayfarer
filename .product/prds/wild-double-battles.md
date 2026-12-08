@@ -48,16 +48,18 @@ quick and single, and doubles grow with how remote or hard a place is.
 
 A double never replaces a battle that has its own rules. These stay single:
 
-- Fishing, roaming Pokémon, mass outbreaks, and scripted, static and gift
-  encounters.
+- Fishing, Headbutt trees, Sweet Scent, roaming Pokémon, mass outbreaks, and
+  scripted, static and gift encounters.
 - Safari Zones and the Bug-Catching Contest.
 - Pokémon Tower's ghosts while the player has no Silph Scope.
 - Trainer-only encounters (no party).
 - Runs with the Nuzlocke or One-Type challenge on, whose catch rules judge one
   Pokémon per encounter.
 
-Repel and Keen Eye still judge the first Pokémon, which decides whether the
-encounter happens at all.
+Repel and Keen Eye judge both Pokémon. If the second doesn't pass, the first is
+fought alone, so a Repel never lets a weaker Pokémon through as the partner.
+
+A shiny among the two counts for the TV's shiny news.
 
 ## References
 

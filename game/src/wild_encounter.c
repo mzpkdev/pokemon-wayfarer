@@ -78,7 +78,7 @@ static bool8 TryGenerateWildMonFromProfile(u32 headerId, enum TimeOfDay timeOfDa
 // second mon from the same table; if none comes, the first is fought alone.
 static void StartEligibleWildBattleOrDouble(u32 headerId, enum TimeOfDay timeOfDay, enum WildPokemonArea area, u8 flags)
 {
-    if (TryDoDoubleWildBattle())
+    if (TryDoDoubleWildBattle(headerId))
     {
         struct Pokemon mon1 = gEnemyParty[0];
 
@@ -1392,7 +1392,7 @@ bool8 StandardWildEncounter(u16 curMetatileBehavior, u16 prevMetatileBehavior)
                 // try a regular wild land encounter
                 if (TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_LAND, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE) == TRUE)
                 {
-                    StartEligibleWildBattleOrDouble(headerId, timeOfDay, WILD_AREA_LAND, WILD_CHECK_KEEN_EYE);
+                    StartEligibleWildBattleOrDouble(headerId, timeOfDay, WILD_AREA_LAND, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE);
                     return TRUE;
                 }
 
@@ -1427,7 +1427,7 @@ bool8 StandardWildEncounter(u16 curMetatileBehavior, u16 prevMetatileBehavior)
                 if (TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_WATER, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE) == TRUE)
                 {
                     gIsSurfingEncounter = TRUE;
-                    StartEligibleWildBattleOrDouble(headerId, timeOfDay, WILD_AREA_WATER, WILD_CHECK_KEEN_EYE);
+                    StartEligibleWildBattleOrDouble(headerId, timeOfDay, WILD_AREA_WATER, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE);
                     return TRUE;
                 }
 
@@ -1439,7 +1439,8 @@ bool8 StandardWildEncounter(u16 curMetatileBehavior, u16 prevMetatileBehavior)
     return FALSE;
 }
 
-void RockSmashWildEncounter(void)
+// Rock Smash and Headbutt share the rock table; only a smashed rock can bring two.
+static void RockOrTreeWildEncounter(bool32 allowDouble)
 {
     u32 headerId = GetCurrentMapWildMonHeaderId();
     enum TimeOfDay timeOfDay;
@@ -1457,7 +1458,10 @@ void RockSmashWildEncounter(void)
         else if (WildEncounterCheck(GetWildEncounterRateForHeader(headerId, WILD_AREA_ROCKS, wildPokemonInfo->encounterRate), TRUE) == TRUE
          && TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_ROCKS, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE) == TRUE)
         {
-            StartEligibleWildBattleOrDouble(headerId, timeOfDay, WILD_AREA_ROCKS, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE);
+            if (allowDouble)
+                StartEligibleWildBattleOrDouble(headerId, timeOfDay, WILD_AREA_ROCKS, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE);
+            else
+                StartEligibleWildBattle();
             gSpecialVar_Result = TRUE;
         }
         else
@@ -1469,6 +1473,16 @@ void RockSmashWildEncounter(void)
     {
         gSpecialVar_Result = FALSE;
     }
+}
+
+void RockSmashWildEncounter(void)
+{
+    RockOrTreeWildEncounter(TRUE);
+}
+
+void HeadbuttWildEncounter(void)
+{
+    RockOrTreeWildEncounter(FALSE);
 }
 
 bool8 SweetScentWildEncounter(void)
@@ -2217,7 +2231,7 @@ u32 GetWildDoubleBattleChance(u32 headerId)
     return sWildDoubleChanceByReach[place->reach];
 }
 
-bool8 TryDoDoubleWildBattle(void)
+bool8 TryDoDoubleWildBattle(u32 headerId)
 {
     u32 chance;
 
@@ -2234,7 +2248,7 @@ bool8 TryDoDoubleWildBattle(void)
         return TRUE;
     else if (B_FLAG_FORCE_DOUBLE_WILD != 0 && FlagGet(B_FLAG_FORCE_DOUBLE_WILD))
         return TRUE;
-    chance = GetWildDoubleBattleChance(GetCurrentMapWildMonHeaderId());
+    chance = GetWildDoubleBattleChance(headerId);
     if (chance != 0 && (Random() % 100) + 1 <= chance)
         return TRUE;
     return FALSE;

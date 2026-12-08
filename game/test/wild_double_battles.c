@@ -22,7 +22,7 @@ static u32 CountDoubles(void)
     for (seed = 0; seed < 1000; seed++)
     {
         SeedRng(seed);
-        doubles += TryDoDoubleWildBattle();
+        doubles += TryDoDoubleWildBattle(GetCurrentMapWildMonHeaderId());
     }
     return doubles;
 }
@@ -92,11 +92,36 @@ TEST("Wild doubles: a dungeon's chance follows its difficulty, Mild 10 to Brutal
     struct WarpData location = gSaveBlock1Ptr->location;
 
     EXPECT_EQ(CHANCE_AT(MAP_UNION_CAVE_1F_HNS), 10);     // Mild
+    EXPECT_EQ(CHANCE_AT(MAP_POKEMON_MANSION_1F), 12);    // Mild to moderate
     EXPECT_EQ(CHANCE_AT(MAP_ICE_PATH_1F_HNS), 15);       // Moderate
     EXPECT_EQ(CHANCE_AT(MAP_TIN_TOWER_5F_HNS), 18);      // Moderate to hard
+    EXPECT_EQ(CHANCE_AT(MAP_SEAFLOOR_CAVERN_ENTRANCE), 20); // Hard
     EXPECT_EQ(CHANCE_AT(MAP_CERULEAN_CAVE_B2F_HNS), 25); // Brutal
 
     gSaveBlock1Ptr->location = location;
+}
+
+TEST("Wild doubles: never in a One-Type or Nuzlocke run")
+{
+    struct WarpData location = gSaveBlock1Ptr->location;
+
+    GiveParty(2);
+    GO_TO(MAP_ROUTE28_HNS);
+    gSaveBlock3Ptr->challengeSettings.tx_Challenges_OneTypeChallenge = TYPE_FIRE;
+    EXPECT_EQ(CountDoubles(), 0);
+    gSaveBlock3Ptr->challengeSettings.tx_Challenges_OneTypeChallenge = ONE_TYPE_OFF;
+
+    FlagSet(FLAG_SYS_POKEMON_GET);
+    FlagSet(FLAG_START_NUZLOCKE);
+    gSaveBlock3Ptr->challengeSettings.tx_Challenges_Nuzlocke = TRUE;
+    EXPECT_EQ(CountDoubles(), 0);
+    gSaveBlock3Ptr->challengeSettings.tx_Challenges_Nuzlocke = FALSE;
+    FlagClear(FLAG_START_NUZLOCKE);
+    FlagClear(FLAG_SYS_POKEMON_GET);
+
+    gSaveBlock1Ptr->location = location;
+    ZeroPlayerPartyMons();
+    CalculatePlayerPartyCount();
 }
 
 TEST("Wild doubles: never in the Bug-Catching Contest or with Pokémon Tower's unseen ghosts")
