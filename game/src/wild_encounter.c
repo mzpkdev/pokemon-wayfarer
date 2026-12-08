@@ -40,6 +40,8 @@
 #include "bug_contest.h"
 #include "constants/maps.h"
 #include "trainer_only_encounter.h"
+#include "challenge_menu.h"
+#include "nuzlocke.h"
 
 #if TESTING
 static bool8 sInterceptWildStartForTesting;
@@ -68,6 +70,35 @@ static void StartEligibleWildBattle(void)
     }
 #endif
     BattleSetup_StartWildBattle();
+}
+
+static bool8 TryGenerateWildMonFromProfile(u32 headerId, enum TimeOfDay timeOfDay, enum WildPokemonArea area, enum WildEncounterFishingRod fishingRod, u8 flags);
+
+// gEnemyParty[0] holds a mon that passed the area's checks. A wild double rolls a
+// second mon from the same table; if none comes, the first is fought alone.
+static void StartEligibleWildBattleOrDouble(u32 headerId, enum TimeOfDay timeOfDay, enum WildPokemonArea area, u8 flags)
+{
+    if (TryDoDoubleWildBattle(headerId))
+    {
+        struct Pokemon mon1 = gEnemyParty[0];
+
+        if (TryGenerateWildMonFromProfile(headerId, timeOfDay, area, WILD_ENCOUNTER_FISHING_ROD_NONE, flags) == TRUE)
+        {
+            gEnemyParty[1] = mon1;
+            SetNuzlockeChecks();
+#if TESTING
+            if (sInterceptWildStartForTesting)
+            {
+                sWildStartsForTesting++;
+                return;
+            }
+#endif
+            BattleSetup_StartDoubleWildBattle();
+            return;
+        }
+        gEnemyParty[0] = mon1;
+    }
+    StartEligibleWildBattle();
 }
 
 extern const u8 EventScript_SprayWoreOff[];
@@ -1361,17 +1392,7 @@ bool8 StandardWildEncounter(u16 curMetatileBehavior, u16 prevMetatileBehavior)
                 // try a regular wild land encounter
                 if (TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_LAND, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE) == TRUE)
                 {
-                    if (TryDoDoubleWildBattle())
-                    {
-                        struct Pokemon mon1 = gEnemyParty[0];
-                        TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_LAND, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_KEEN_EYE);
-                        gEnemyParty[1] = mon1;
-                        BattleSetup_StartDoubleWildBattle();
-                    }
-                    else
-                    {
-                        StartEligibleWildBattle();
-                    }
+                    StartEligibleWildBattleOrDouble(headerId, timeOfDay, WILD_AREA_LAND, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE);
                     return TRUE;
                 }
 
@@ -1406,17 +1427,7 @@ bool8 StandardWildEncounter(u16 curMetatileBehavior, u16 prevMetatileBehavior)
                 if (TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_WATER, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE) == TRUE)
                 {
                     gIsSurfingEncounter = TRUE;
-                    if (TryDoDoubleWildBattle())
-                    {
-                        struct Pokemon mon1 = gEnemyParty[0];
-                        TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_WATER, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_KEEN_EYE);
-                        gEnemyParty[1] = mon1;
-                        BattleSetup_StartDoubleWildBattle();
-                    }
-                    else
-                    {
-                        StartEligibleWildBattle();
-                    }
+                    StartEligibleWildBattleOrDouble(headerId, timeOfDay, WILD_AREA_WATER, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE);
                     return TRUE;
                 }
 
@@ -1428,7 +1439,8 @@ bool8 StandardWildEncounter(u16 curMetatileBehavior, u16 prevMetatileBehavior)
     return FALSE;
 }
 
-void RockSmashWildEncounter(void)
+// Rock Smash and Headbutt share the rock table; only a smashed rock can bring two.
+static void RockOrTreeWildEncounter(bool32 allowDouble)
 {
     u32 headerId = GetCurrentMapWildMonHeaderId();
     enum TimeOfDay timeOfDay;
@@ -1446,18 +1458,11 @@ void RockSmashWildEncounter(void)
         else if (WildEncounterCheck(GetWildEncounterRateForHeader(headerId, WILD_AREA_ROCKS, wildPokemonInfo->encounterRate), TRUE) == TRUE
          && TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_ROCKS, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE) == TRUE)
         {
-            if (TryDoDoubleWildBattle())
-            {
-                struct Pokemon mon1 = gEnemyParty[0];
-                TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_ROCKS, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE);
-                gEnemyParty[1] = mon1;
-                BattleSetup_StartDoubleWildBattle();
-                gSpecialVar_Result = TRUE;
-            }
-            else {
+            if (allowDouble)
+                StartEligibleWildBattleOrDouble(headerId, timeOfDay, WILD_AREA_ROCKS, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE);
+            else
                 StartEligibleWildBattle();
-                gSpecialVar_Result = TRUE;
-            }
+            gSpecialVar_Result = TRUE;
         }
         else
         {
@@ -1468,6 +1473,16 @@ void RockSmashWildEncounter(void)
     {
         gSpecialVar_Result = FALSE;
     }
+}
+
+void RockSmashWildEncounter(void)
+{
+    RockOrTreeWildEncounter(TRUE);
+}
+
+void HeadbuttWildEncounter(void)
+{
+    RockOrTreeWildEncounter(FALSE);
 }
 
 bool8 SweetScentWildEncounter(void)
@@ -2186,10 +2201,46 @@ static void ApplyCleanseTagEncounterRateMod(u32 *encRate)
         *encRate = *encRate * 2 / 3;
 }
 
-bool8 TryDoDoubleWildBattle(void)
+// Wild double chance in percent: by reach, and by difficulty inside a dungeon.
+static const u8 sWildDoubleChanceByReach[] =
 {
+    [WILD_REACH_ROAD]     = 0,
+    [WILD_REACH_WILDS]    = 10,
+    [WILD_REACH_OUTLANDS] = 20,
+};
+
+static const u8 sWildDoubleChanceByDungeonIntent[] =
+{
+    [WILD_DUNGEON_MILD]             = 10,
+    [WILD_DUNGEON_MILD_TO_MODERATE] = 12,
+    [WILD_DUNGEON_MODERATE]         = 15,
+    [WILD_DUNGEON_MODERATE_TO_HARD] = 18,
+    [WILD_DUNGEON_HARD]             = 20,
+    [WILD_DUNGEON_BRUTAL]           = 25,
+};
+
+u32 GetWildDoubleBattleChance(u32 headerId)
+{
+    const struct WildEncounterPlace *place;
+
+    if (headerId >= gWildMonHeaderCount)
+        return B_DOUBLE_WILD_CHANCE;
+    place = &gWildEncounterPlaces[headerId];
+    if (place->reach == WILD_REACH_DUNGEON)
+        return place->intent < ARRAY_COUNT(sWildDoubleChanceByDungeonIntent) ? sWildDoubleChanceByDungeonIntent[place->intent] : B_DOUBLE_WILD_CHANCE;
+    return sWildDoubleChanceByReach[place->reach];
+}
+
+bool8 TryDoDoubleWildBattle(u32 headerId)
+{
+    u32 chance;
+
     if (TrainerOnlyCanEnterWildEncounter()
       || GetSafariZoneFlag()
+      || GetBugContestFlag()
+      || BattleSetup_IsUnidentifiedGhostEncounter()
+      || IsNuzlockeActive()
+      || IsOneTypeChallengeActive()
       || (B_DOUBLE_WILD_REQUIRE_2_MONS == TRUE && GetMonsStateToDoubles() != PLAYER_HAS_TWO_USABLE_MONS))
         return FALSE;
     if (FollowerNPCIsBattlePartner() && FNPC_FLAG_PARTNER_WILD_BATTLES != 0
@@ -2197,7 +2248,8 @@ bool8 TryDoDoubleWildBattle(void)
         return TRUE;
     else if (B_FLAG_FORCE_DOUBLE_WILD != 0 && FlagGet(B_FLAG_FORCE_DOUBLE_WILD))
         return TRUE;
-    else if (B_DOUBLE_WILD_CHANCE != 0 && ((Random() % 100) + 1 <= B_DOUBLE_WILD_CHANCE))
+    chance = GetWildDoubleBattleChance(headerId);
+    if (chance != 0 && (Random() % 100) + 1 <= chance)
         return TRUE;
     return FALSE;
 }

@@ -160,13 +160,18 @@ extern u8 gChainFishingDexNavStreak;
 void DisableWildEncounters(bool8 disabled);
 bool8 StandardWildEncounter(u16 curMetatileBehavior, u16 prevMetatileBehavior);
 void RockSmashWildEncounter(void);
+// The rock table for a Headbutt tree, always a single battle.
+void HeadbuttWildEncounter(void);
 bool8 SweetScentWildEncounter(void);
 bool8 DoesCurrentMapHaveFishingMons(u8 rod);
 void FishingWildEncounter(u8 rod);
 u16 GetLocalWildMon(bool8 *isWaterMon);
 u16 GetLocalWaterMon(void);
 bool8 UpdateRepelCounter(void);
-bool8 TryDoDoubleWildBattle(void);
+bool8 TryDoDoubleWildBattle(u32 headerId);
+// The chance in percent that an ordinary wild encounter here is a double: by the
+// header's reach, or a dungeon's intent; B_DOUBLE_WILD_CHANCE for an unknown header.
+u32 GetWildDoubleBattleChance(u32 headerId);
 bool8 StandardWildEncounter_Debug(void);
 u32 CalculateChainFishingShinyRolls(void);
 void CreateWildMon(u16 species, u8 level);
