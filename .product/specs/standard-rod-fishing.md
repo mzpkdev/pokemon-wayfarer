@@ -103,6 +103,25 @@ and 75 percent for Super Rod. Existing follower, proximity, time, Sticky Hold,
 Suction Cups, and configured fishing modifiers retain their current order and
 100 percent cap.
 
+`include/config/fishing.h` turns on the X/Y extras in `src/fishing.c`:
+
+- `I_FISHING_PROXIMITY`: `CalculateFishingProximityBoost` adds 20 for each of
+  the bobber's three sides away from the player whose tile is not surfable
+  fishable water, has collision, or lies outside the map and its connections
+  (at most 60).
+- `I_FISHING_TIME_OF_DAY_BOOST`: `CalculateFishingTimeOfDayBoost` adds 20 when
+  `GetTimeOfDay()` is `TIME_MORNING` or `TIME_EVENING` (4:00–8:00 and
+  20:00–24:00 on the [in-game clock](in-game-clock.md)).
+- `I_FISHING_CHAIN`: every normal fishing encounter calls
+  `UpdateChainFishingStreak`, which counts `gChainFishingDexNavStreak` up to
+  255. `CalculateChainFishingShinyRolls` adds `2 * min(streak, 20)` shiny rerolls
+  to a fishing encounter only. "Not even a nibble", "It got away", a shiny
+  fishing encounter, and `LoadMapFromWarp` reset the streak to zero. It is in
+  EWRAM, so a save and reload also ends it.
+
+These modifiers never enter species selection, and the traversal and catch-window
+audits keep using the unmodified base chance.
+
 Easier Fishing continues to skip the reactive reeling sequence. Manual fishing
 retains the timing and repeat-round behavior associated with the displayed rod
 quality. Item use continues to derive that quality from the existing Old Rod,
@@ -281,6 +300,8 @@ Automated validation must cover:
   mirroring for both full and filtered profiles.
 - Raw slot handoff to the randomizer, zero-data spots, rod-independent Feebas,
   and the unchanged bite probabilities and modifier cap.
+- Chain fishing's shiny rolls: two per hooked Pokémon, capped at 40, and none
+  outside a fishing encounter (`test/fishing.c`).
 - Pokédex and Cartographer inclusion of species from each former rarity band
   for every quality.
 - All 120 ordered triples of distinct givers from the six, including

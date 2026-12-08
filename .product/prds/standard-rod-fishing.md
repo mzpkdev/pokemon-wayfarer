@@ -85,6 +85,24 @@ The base chance that a fish bites remains tied to rod quality:
 Existing bite modifiers apply after the quality's base chance and keep their
 existing cap.
 
+### Where and when you fish
+
+Two bonuses from X and Y reward picking a spot rather than casting anywhere:
+
+- **Near land.** Each side of the bobber that is not open water (a shore,
+  rock, pier or the map's edge) adds 20 points of bite chance. A cast into a
+  narrow channel or a corner bites far more often than one into open water.
+- **Dawn and dusk.** Fish bite 20 points more often in the morning
+  (4:00–8:00) and the evening (20:00–24:00).
+
+### Chain fishing
+
+Hooking Pokémon one after another, as in X and Y, raises the shiny odds. Each
+Pokémon hooked in a row adds two shiny rolls, up to 40 extra rolls at 20 in a
+row: from about 1 in 8,192 to about 1 in 200. A cast with no bite, a Pokémon
+that gets away, a shiny encounter, or leaving through a warp ends the chain.
+Any species counts, so the chain rewards a good spot, not one target.
+
 All six rod givers in Wayfarer's connected world share one global
 progression. They retain their locations and access conditions:
 
@@ -231,8 +249,10 @@ rod quality. They do not need to display exact slot probabilities.
   for other ordinary encounters.
 - The special Route 119 Feebas check remains separate from normal table
   selection and works with every rod quality.
-- Sticky Hold, Suction Cups, follower friendship, and configured fishing boosts
-  continue to modify bite chance without changing the local species pool.
+- Sticky Hold, Suction Cups, follower friendship, the near-land and
+  dawn-and-dusk bonuses continue to modify bite chance without changing the
+  local species pool. Traversal accessibility counts only the unmodified cast.
+- Chain fishing changes only the shiny odds, never which species bites.
 - An active Lure retains its existing 20% slot-reversal behavior across the
   unified eligible sequence. This intentionally favors the rare end of the
   ten-entry pool and must be balanced alongside the three quality profiles.
