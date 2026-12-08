@@ -127,11 +127,14 @@ behind the player, at the player's bob and in the player's facing: offset
 (0, −5) facing south, (±6, −2) facing west or east (behind the player), and
 (6, 1) facing north, leaning out to the side so the player doesn't cover
 them whole. It hides when the player's sprite or the follower is invisible.
-It's created from the player's mount callback and destroys itself once the
-player stops surfing. Boarding: the partner stands on the shore until the
+It's created and placed from the player's mount callback, after the mount
+bobs the player, and destroys itself (freeing its palette if unused) once
+the player stops surfing. Boarding: the partner stands on the shore until the
 player's next step, then jumps on and is seated at once. Landing: while the
 player is ashore and the follower still waits on water on its surf sprite
-index, it stays hidden; it shows again as it jumps ashore.
+index, it stays hidden (its own mount too, also after a field reload); it
+shows again as it jumps ashore, which switches it to its normal sprite
+index.
 
 **Partner talk.** Talking to the follower: "Want to go our separate ways for
 now?" No: "Let's keep going, then!" Yes: the farewell (`BYE`), the follower

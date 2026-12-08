@@ -1,5 +1,6 @@
 #include "global.h"
 #include "event_object_movement.h"
+#include "field_effect.h"
 #include "field_player_avatar.h"
 #include "follower_npc.h"
 #include "metatile_behavior.h"
@@ -36,9 +37,9 @@ bool8 SurfPassenger_HidesObject(const struct ObjectEvent *objectEvent)
         return FALSE;
     if (PartnerRidesWithPlayer())
         return TRUE;
-    // The player has landed and the partner waits on the water: they come into view once they jump ashore.
+    // The player has landed and the partner is still on the water: they come into view once they jump ashore, which
+    // switches them to their normal sprite index.
     return GetFollowerNPCData(FNPC_DATA_CURRENT_SPRITE) == FOLLOWER_NPC_SPRITE_INDEX_SURF
-        && !(objectEvent->heldMovementActive && !objectEvent->heldMovementFinished)
         && MetatileBehavior_IsSurfableWaterOrUnderwater(objectEvent->currentMetatileBehavior);
 }
 
@@ -59,37 +60,15 @@ static void TrySeatPassenger(void)
     gSprites[spriteId].coordOffsetEnabled = TRUE;
     sPassengerSpriteId = spriteId;
     sPassengerOut = TRUE;
-    SpriteCB_Passenger(&gSprites[spriteId]);
 }
 
-// Hides the partner's own mount, and seats the partner on the player's.
-void SurfPassenger_UpdateMount(struct Sprite *mount)
-{
-    if (!PlayerHasFollowerNPC() || GetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER) != PARTNER_NOTABLE)
-        return;
-    if (mount->sMountObjId == GetFollowerNPCObjectId())
-    {
-        if (PartnerRidesWithPlayer())
-            mount->invisible = TRUE;
-    }
-    else if (mount->sMountObjId == gPlayerAvatar.objectEventId)
-    {
-        TrySeatPassenger();
-    }
-}
-
-static void SpriteCB_Passenger(struct Sprite *passenger)
+// Runs after the player's mount has bobbed the player this frame, so the passenger bobs in step.
+static void SeatPassenger(struct Sprite *passenger)
 {
     struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
     struct Sprite *playerSprite = &gSprites[player->spriteId];
     s16 dx = 0, dy = 0;
 
-    if (!PartnerRidesWithPlayer())
-    {
-        sPassengerOut = FALSE;
-        DestroySprite(passenger);
-        return;
-    }
     // Behind the player on the mount. Facing north the player would cover them whole, so they lean out to the side.
     switch (player->facingDirection)
     {
@@ -117,4 +96,34 @@ static void SpriteCB_Passenger(struct Sprite *passenger)
     passenger->oam.priority = playerSprite->oam.priority;
     passenger->subpriority = playerSprite->subpriority + 1;
     passenger->invisible = playerSprite->invisible || gObjectEvents[GetFollowerNPCObjectId()].invisible;
+}
+
+// Hides the partner's own mount, and seats the partner on the player's.
+void SurfPassenger_UpdateMount(struct Sprite *mount)
+{
+    if (!PlayerHasFollowerNPC() || GetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER) != PARTNER_NOTABLE)
+        return;
+    if (mount->sMountObjId == GetFollowerNPCObjectId())
+    {
+        if (SurfPassenger_HidesObject(&gObjectEvents[GetFollowerNPCObjectId()]))
+            mount->invisible = TRUE;
+    }
+    else if (mount->sMountObjId == gPlayerAvatar.objectEventId)
+    {
+        TrySeatPassenger();
+        if (sPassengerOut)
+            SeatPassenger(&gSprites[sPassengerSpriteId]);
+    }
+}
+
+static void SpriteCB_Passenger(struct Sprite *passenger)
+{
+    if (!PartnerRidesWithPlayer())
+    {
+        u8 paletteNum = passenger->oam.paletteNum;
+
+        sPassengerOut = FALSE;
+        DestroySprite(passenger);
+        FieldEffectFreePaletteIfUnused(paletteNum);  // the walk may have ended while surfing
+    }
 }
