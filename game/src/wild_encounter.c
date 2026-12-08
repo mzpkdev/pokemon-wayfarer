@@ -40,6 +40,8 @@
 #include "bug_contest.h"
 #include "constants/maps.h"
 #include "trainer_only_encounter.h"
+#include "challenge_menu.h"
+#include "nuzlocke.h"
 
 #if TESTING
 static bool8 sInterceptWildStartForTesting;
@@ -68,6 +70,35 @@ static void StartEligibleWildBattle(void)
     }
 #endif
     BattleSetup_StartWildBattle();
+}
+
+static bool8 TryGenerateWildMonFromProfile(u32 headerId, enum TimeOfDay timeOfDay, enum WildPokemonArea area, enum WildEncounterFishingRod fishingRod, u8 flags);
+
+// gEnemyParty[0] holds a mon that passed the area's checks. A wild double rolls a
+// second mon from the same table; if none comes, the first is fought alone.
+static void StartEligibleWildBattleOrDouble(u32 headerId, enum TimeOfDay timeOfDay, enum WildPokemonArea area, u8 flags)
+{
+    if (TryDoDoubleWildBattle())
+    {
+        struct Pokemon mon1 = gEnemyParty[0];
+
+        if (TryGenerateWildMonFromProfile(headerId, timeOfDay, area, WILD_ENCOUNTER_FISHING_ROD_NONE, flags) == TRUE)
+        {
+            gEnemyParty[1] = mon1;
+            SetNuzlockeChecks();
+#if TESTING
+            if (sInterceptWildStartForTesting)
+            {
+                sWildStartsForTesting++;
+                return;
+            }
+#endif
+            BattleSetup_StartDoubleWildBattle();
+            return;
+        }
+        gEnemyParty[0] = mon1;
+    }
+    StartEligibleWildBattle();
 }
 
 extern const u8 EventScript_SprayWoreOff[];
@@ -1361,17 +1392,7 @@ bool8 StandardWildEncounter(u16 curMetatileBehavior, u16 prevMetatileBehavior)
                 // try a regular wild land encounter
                 if (TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_LAND, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE) == TRUE)
                 {
-                    if (TryDoDoubleWildBattle())
-                    {
-                        struct Pokemon mon1 = gEnemyParty[0];
-                        TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_LAND, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_KEEN_EYE);
-                        gEnemyParty[1] = mon1;
-                        BattleSetup_StartDoubleWildBattle();
-                    }
-                    else
-                    {
-                        StartEligibleWildBattle();
-                    }
+                    StartEligibleWildBattleOrDouble(headerId, timeOfDay, WILD_AREA_LAND, WILD_CHECK_KEEN_EYE);
                     return TRUE;
                 }
 
@@ -1406,17 +1427,7 @@ bool8 StandardWildEncounter(u16 curMetatileBehavior, u16 prevMetatileBehavior)
                 if (TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_WATER, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE) == TRUE)
                 {
                     gIsSurfingEncounter = TRUE;
-                    if (TryDoDoubleWildBattle())
-                    {
-                        struct Pokemon mon1 = gEnemyParty[0];
-                        TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_WATER, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_KEEN_EYE);
-                        gEnemyParty[1] = mon1;
-                        BattleSetup_StartDoubleWildBattle();
-                    }
-                    else
-                    {
-                        StartEligibleWildBattle();
-                    }
+                    StartEligibleWildBattleOrDouble(headerId, timeOfDay, WILD_AREA_WATER, WILD_CHECK_KEEN_EYE);
                     return TRUE;
                 }
 
@@ -1446,18 +1457,8 @@ void RockSmashWildEncounter(void)
         else if (WildEncounterCheck(GetWildEncounterRateForHeader(headerId, WILD_AREA_ROCKS, wildPokemonInfo->encounterRate), TRUE) == TRUE
          && TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_ROCKS, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE) == TRUE)
         {
-            if (TryDoDoubleWildBattle())
-            {
-                struct Pokemon mon1 = gEnemyParty[0];
-                TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_ROCKS, WILD_ENCOUNTER_FISHING_ROD_NONE, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE);
-                gEnemyParty[1] = mon1;
-                BattleSetup_StartDoubleWildBattle();
-                gSpecialVar_Result = TRUE;
-            }
-            else {
-                StartEligibleWildBattle();
-                gSpecialVar_Result = TRUE;
-            }
+            StartEligibleWildBattleOrDouble(headerId, timeOfDay, WILD_AREA_ROCKS, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE);
+            gSpecialVar_Result = TRUE;
         }
         else
         {
@@ -2190,6 +2191,10 @@ bool8 TryDoDoubleWildBattle(void)
 {
     if (TrainerOnlyCanEnterWildEncounter()
       || GetSafariZoneFlag()
+      || GetBugContestFlag()
+      || BattleSetup_IsUnidentifiedGhostEncounter()
+      || IsNuzlockeActive()
+      || IsOneTypeChallengeActive()
       || (B_DOUBLE_WILD_REQUIRE_2_MONS == TRUE && GetMonsStateToDoubles() != PLAYER_HAS_TWO_USABLE_MONS))
         return FALSE;
     if (FollowerNPCIsBattlePartner() && FNPC_FLAG_PARTNER_WILD_BATTLES != 0

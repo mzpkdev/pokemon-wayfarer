@@ -12,8 +12,9 @@ Specifications: [Prowlers](../specs/prowlers.md), [Reach assignments](../specs/r
 [Sinjoh encounter tables](../specs/sinjoh-encounter-tables.md), [Wild level scaling](../specs/wild-level-scaling.md)
 
 Terms follow the [glossary](player-trainer-rating.md#glossary) plus the terms
-below. [Standard Rod fishing](standard-rod-fishing.md) and the native HM docs
-apply alongside these tables. Numeric values are tuned by playtesting.
+below. [Standard Rod fishing](standard-rod-fishing.md), [wild double
+battles](wild-double-battles.md) and the native HM docs apply alongside these
+tables. Numeric values are tuned by playtesting.
 
 ## Intent
 
