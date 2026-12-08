@@ -167,6 +167,9 @@ u16 GetLocalWildMon(bool8 *isWaterMon);
 u16 GetLocalWaterMon(void);
 bool8 UpdateRepelCounter(void);
 bool8 TryDoDoubleWildBattle(void);
+// The chance in percent that an ordinary wild encounter here is a double: by the
+// header's reach, or a dungeon's intent; B_DOUBLE_WILD_CHANCE for an unknown header.
+u32 GetWildDoubleBattleChance(u32 headerId);
 bool8 StandardWildEncounter_Debug(void);
 u32 CalculateChainFishingShinyRolls(void);
 void CreateWildMon(u16 species, u8 level);

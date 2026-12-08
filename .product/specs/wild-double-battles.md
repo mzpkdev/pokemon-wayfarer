@@ -7,12 +7,35 @@ Implemented: Yes
 ## Scope
 
 When an ordinary land, Surf or Rock Smash encounter becomes a double battle,
-and which encounters never do.
+how the chance follows the place's reach and dungeon intent
+([reach assignments](reach-assignments.md)), and which encounters never do.
 
 ## Behavior
 
-`include/config/battle.h` sets `B_DOUBLE_WILD_CHANCE` to 10 and
-`B_DOUBLE_WILD_REQUIRE_2_MONS` to `TRUE`.
+`include/config/battle.h` sets `B_DOUBLE_WILD_REQUIRE_2_MONS` to `TRUE`, and
+`B_DOUBLE_WILD_CHANCE` to 10 as the fallback for a map without a wild header.
+
+`GetWildDoubleBattleChance(headerId)` (`src/wild_encounter.c`) returns the
+chance in percent from the header's `gWildEncounterPlaces` record:
+
+| `reach` | Chance |
+| --- | ---: |
+| `WILD_REACH_ROAD` | 0 |
+| `WILD_REACH_WILDS` | 10 |
+| `WILD_REACH_OUTLANDS` | 20 |
+| `WILD_REACH_DUNGEON` | by `intent`, below |
+
+| `intent` | Chance |
+| --- | ---: |
+| `WILD_DUNGEON_MILD` | 10 |
+| `WILD_DUNGEON_MILD_TO_MODERATE` | 12 |
+| `WILD_DUNGEON_MODERATE` | 15 |
+| `WILD_DUNGEON_MODERATE_TO_HARD` | 18 |
+| `WILD_DUNGEON_HARD` | 20 |
+| `WILD_DUNGEON_BRUTAL` | 25 |
+
+A header outside `gWildMonHeaderCount`, or an unknown intent, uses
+`B_DOUBLE_WILD_CHANCE`. The floor within a dungeon does not change the chance.
 
 `TryDoDoubleWildBattle` (`src/wild_encounter.c`) returns `FALSE` when any of
 these hold, before it rolls:
@@ -24,7 +47,9 @@ these hold, before it rolls:
 - `IsNuzlockeActive()` or `IsOneTypeChallengeActive()`.
 - `GetMonsStateToDoubles()` is not `PLAYER_HAS_TWO_USABLE_MONS`.
 
-Otherwise it returns `TRUE` when `(Random() % 100) + 1 <= 10`.
+Otherwise it reads the chance for `GetCurrentMapWildMonHeaderId()` and returns
+`TRUE` when the chance is not zero and `(Random() % 100) + 1 <= chance`. A
+Road never consumes the roll.
 
 `StandardWildEncounter` (land and water) and `RockSmashWildEncounter` start
 every battle through `StartEligibleWildBattleOrDouble`. After the first Pokémon
@@ -45,9 +70,14 @@ are alive (`BALL_THROW_UNABLE_TWO_MONS`).
 
 ## Validation
 
-- `test/wild_double_battles.c`: over 1,000 seeds, a two-Pokémon party gets a
-  double between 6% and 14% of the time on Route 30, a one-Pokémon party never;
-  the Bug-Catching Contest and Pokémon Tower without the Silph Scope never.
+- `test/wild_double_battles.c`:
+  - The chance is 0 on Route 30 (Road), 10 on Route 9 (Wilds) and 20 on
+    Route 28 (Outlands); 10 in Union Cave (Mild), 15 in Ice Path (Moderate),
+    18 in Tin Tower (Moderate to hard) and 25 in Cerulean Cave (Brutal).
+  - Over 1,000 seeds with a two-Pokémon party: no doubles on Route 30, 6–14%
+    on Route 9, 15–25% on Route 28. A one-Pokémon party never gets one.
+  - The Bug-Catching Contest and Pokémon Tower without the Silph Scope never
+    get one.
 - `test/trainer_only_encounter_sources.c` still covers every source with an
   empty party, which never rolls a double.
 

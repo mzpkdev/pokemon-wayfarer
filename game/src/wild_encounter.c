@@ -2187,8 +2187,40 @@ static void ApplyCleanseTagEncounterRateMod(u32 *encRate)
         *encRate = *encRate * 2 / 3;
 }
 
+// Wild double chance in percent: by reach, and by difficulty inside a dungeon.
+static const u8 sWildDoubleChanceByReach[] =
+{
+    [WILD_REACH_ROAD]     = 0,
+    [WILD_REACH_WILDS]    = 10,
+    [WILD_REACH_OUTLANDS] = 20,
+};
+
+static const u8 sWildDoubleChanceByDungeonIntent[] =
+{
+    [WILD_DUNGEON_MILD]             = 10,
+    [WILD_DUNGEON_MILD_TO_MODERATE] = 12,
+    [WILD_DUNGEON_MODERATE]         = 15,
+    [WILD_DUNGEON_MODERATE_TO_HARD] = 18,
+    [WILD_DUNGEON_HARD]             = 20,
+    [WILD_DUNGEON_BRUTAL]           = 25,
+};
+
+u32 GetWildDoubleBattleChance(u32 headerId)
+{
+    const struct WildEncounterPlace *place;
+
+    if (headerId >= gWildMonHeaderCount)
+        return B_DOUBLE_WILD_CHANCE;
+    place = &gWildEncounterPlaces[headerId];
+    if (place->reach == WILD_REACH_DUNGEON)
+        return place->intent < ARRAY_COUNT(sWildDoubleChanceByDungeonIntent) ? sWildDoubleChanceByDungeonIntent[place->intent] : B_DOUBLE_WILD_CHANCE;
+    return sWildDoubleChanceByReach[place->reach];
+}
+
 bool8 TryDoDoubleWildBattle(void)
 {
+    u32 chance;
+
     if (TrainerOnlyCanEnterWildEncounter()
       || GetSafariZoneFlag()
       || GetBugContestFlag()
@@ -2202,7 +2234,8 @@ bool8 TryDoDoubleWildBattle(void)
         return TRUE;
     else if (B_FLAG_FORCE_DOUBLE_WILD != 0 && FlagGet(B_FLAG_FORCE_DOUBLE_WILD))
         return TRUE;
-    else if (B_DOUBLE_WILD_CHANCE != 0 && ((Random() % 100) + 1 <= B_DOUBLE_WILD_CHANCE))
+    chance = GetWildDoubleBattleChance(GetCurrentMapWildMonHeaderId());
+    if (chance != 0 && (Random() % 100) + 1 <= chance)
         return TRUE;
     return FALSE;
 }

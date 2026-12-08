@@ -85,6 +85,8 @@ Each reach also has one distinct mechanic:
   expected outcome.
 
 Running from wild battles follows the game's normal rules in every reach.
+How often two wild Pokémon come out at once also rises with the reach, and
+with a dungeon's difficulty; see [wild double battles](wild-double-battles.md).
 
 Each dungeon instead sets its own difficulty:
 
