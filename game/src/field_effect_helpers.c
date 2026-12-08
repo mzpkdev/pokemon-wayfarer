@@ -10,6 +10,7 @@
 #include "palette.h"
 #include "sound.h"
 #include "sprite.h"
+#include "surf_passenger.h"
 #include "tilesets.h"
 #include "trig.h"
 #include "constants/event_objects.h"
@@ -245,6 +246,10 @@ static void UpdateObjectReflectionSprite(struct Sprite *reflectionSprite)
 
     if (objectEvent->hideReflection == TRUE)
         reflectionSprite->invisible = TRUE;
+#if IS_WAYFARER
+    if (SurfPassenger_HidesObject(objectEvent))
+        reflectionSprite->invisible = TRUE;
+#endif
 
     // Support "virtual" sprites which can't be rotated via affines
     if (reflectionSprite->subspriteTables[0].subsprites)
@@ -1271,6 +1276,9 @@ void UpdateSurfBlobFieldEffect(struct Sprite *sprite)
     SynchroniseSurfPosition(playerObj, sprite);
     UpdateBobbingEffect(playerObj, playerSprite, sprite);
     sprite->oam.priority = playerSprite->oam.priority;
+#if IS_WAYFARER
+    SurfPassenger_UpdateMount(sprite);
+#endif
 }
 
 void SynchroniseSurfAnim(struct ObjectEvent *playerObj, struct Sprite *sprite)

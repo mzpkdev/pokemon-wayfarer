@@ -38,6 +38,7 @@
 #include "script.h"
 #include "sound.h"
 #include "sprite.h"
+#include "surf_passenger.h"
 #include "task.h"
 #include "trainer_see.h"
 #include "trainer_hill.h"
@@ -10244,6 +10245,10 @@ static void UpdateObjectEventSpriteVisibility(struct ObjectEvent *objectEvent, s
     sprite->invisible = FALSE;
     if (objectEvent->invisible || objectEvent->offScreen)
         sprite->invisible = TRUE;
+#if IS_WAYFARER
+    if (SurfPassenger_HidesObject(objectEvent))
+        sprite->invisible = TRUE;
+#endif
 }
 
 static void GetAllGroundEffectFlags_OnSpawn(struct ObjectEvent *objEvent, u32 *flags)
@@ -11792,6 +11797,10 @@ static void DoShadowFieldEffect(struct ObjectEvent *objectEvent)
 static void DoRippleFieldEffect(struct ObjectEvent *objectEvent, struct Sprite *sprite)
 {
     const struct ObjectEventGraphicsInfo *graphicsInfo = GetObjectEventGraphicsInfo(objectEvent->graphicsId);
+#if IS_WAYFARER
+    if (SurfPassenger_HidesObject(objectEvent))
+        return;
+#endif
     gFieldEffectArguments[0] = sprite->x;
     gFieldEffectArguments[1] = sprite->y + (graphicsInfo->height >> 1) - 2;
     gFieldEffectArguments[2] = 151;
