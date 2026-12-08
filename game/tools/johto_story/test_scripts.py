@@ -2993,7 +2993,7 @@ class ItemGiverParity(unittest.TestCase):
 
 
 class BerryTreeIds(unittest.TestCase):
-    """Every berry tree keeps a state of its own (.product/specs/regional-tree-looks.md)."""
+    """Every berry tree keeps a state of its own (spec: regional tree looks)."""
 
     def test_no_berry_tree_id_is_shared(self):
         seen = {}
