@@ -894,3 +894,671 @@ const u8 *const gBerryTreePaletteSlotTablePointers[] = {
     [ITEM_ENIGMA_BERRY_E_READER - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Durin,
 };
 
+#if IS_WAYFARER
+// Emerald's whole trees, drawn for berry spots on soil (see SetBerryTreeGraphics).
+
+static const struct SpriteFrameImage sPicTableSoil_CheriBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_CheriBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_CheriBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_CheriBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_CheriBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_CheriBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_CheriBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_ChestoBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_ChestoBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_ChestoBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_ChestoBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_ChestoBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_ChestoBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_ChestoBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_PechaBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_PechaBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_PechaBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_PechaBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_PechaBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_PechaBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_PechaBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_RawstBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_RawstBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_RawstBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_RawstBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_RawstBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_RawstBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_RawstBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_AspearBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_AspearBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_AspearBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_AspearBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_AspearBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_AspearBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_AspearBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_LeppaBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_LeppaBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_LeppaBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_LeppaBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_LeppaBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_LeppaBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_LeppaBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_OranBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_OranBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_OranBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_OranBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_OranBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_OranBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_OranBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_PersimBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_PersimBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_PersimBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_PersimBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_PersimBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_PersimBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_PersimBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_LumBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_LumBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_LumBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_LumBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_LumBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_LumBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_LumBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_SitrusBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_SitrusBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_SitrusBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_SitrusBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_SitrusBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_SitrusBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_SitrusBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_FigyBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_FigyBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_FigyBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_FigyBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_FigyBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_FigyBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_FigyBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_WikiBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_WikiBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_WikiBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_WikiBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_WikiBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_WikiBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_WikiBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_MagoBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_MagoBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_MagoBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_MagoBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_MagoBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_MagoBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_MagoBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_AguavBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_AguavBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_AguavBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_AguavBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_AguavBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_AguavBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_AguavBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_IapapaBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_IapapaBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_IapapaBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_IapapaBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_IapapaBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_IapapaBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_IapapaBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_RazzBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_RazzBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_RazzBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_RazzBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_RazzBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_RazzBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_RazzBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_WepearBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_WepearBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_WepearBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_WepearBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_WepearBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_WepearBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_WepearBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_PomegBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_PomegBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_PomegBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_PomegBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_PomegBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_PomegBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_PomegBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_KelpsyBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_KelpsyBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_KelpsyBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_KelpsyBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_KelpsyBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_KelpsyBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_KelpsyBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_HondewBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_HondewBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_HondewBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_HondewBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_HondewBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_HondewBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_HondewBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_GrepaBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_GrepaBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_GrepaBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_GrepaBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_GrepaBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_GrepaBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_GrepaBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_TamatoBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_TamatoBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_TamatoBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_TamatoBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_TamatoBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_TamatoBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_TamatoBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_CornnBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_CornnBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_CornnBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_CornnBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_CornnBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_CornnBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_CornnBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_RabutaBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_RabutaBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_RabutaBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_RabutaBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_RabutaBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_RabutaBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_RabutaBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_NomelBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_NomelBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_NomelBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_NomelBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_NomelBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_NomelBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_NomelBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_SpelonBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_SpelonBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_SpelonBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_SpelonBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_SpelonBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_SpelonBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_SpelonBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_PamtreBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_PamtreBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_PamtreBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_PamtreBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_PamtreBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_PamtreBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_PamtreBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_DurinBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_DurinBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_DurinBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_DurinBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_DurinBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_DurinBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_DurinBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_OccaBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_OccaBerryTree, 2, 4, 0),
+    overworld_frame(gObjectEventPic_OccaBerryTree, 2, 4, 1),
+    overworld_frame(gObjectEventPic_OccaBerryTree, 2, 4, 2),
+    overworld_frame(gObjectEventPic_OccaBerryTree, 2, 4, 3),
+    overworld_frame(gObjectEventPic_OccaBerryTree, 2, 4, 4),
+    overworld_frame(gObjectEventPic_OccaBerryTree, 2, 4, 5)
+};
+
+static const struct SpriteFrameImage sPicTableSoil_YacheBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_YacheBerryTree, 2, 4, 0),
+    overworld_frame(gObjectEventPic_YacheBerryTree, 2, 4, 1),
+    overworld_frame(gObjectEventPic_YacheBerryTree, 2, 4, 2),
+    overworld_frame(gObjectEventPic_YacheBerryTree, 2, 4, 3),
+    overworld_frame(gObjectEventPic_YacheBerryTree, 2, 4, 4),
+    overworld_frame(gObjectEventPic_YacheBerryTree, 2, 4, 5)
+};
+
+static const struct SpriteFrameImage sPicTableSoil_ChopleBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_ChopleBerryTree, 2, 4, 0),
+    overworld_frame(gObjectEventPic_ChopleBerryTree, 2, 4, 1),
+    overworld_frame(gObjectEventPic_ChopleBerryTree, 2, 4, 2),
+    overworld_frame(gObjectEventPic_ChopleBerryTree, 2, 4, 3),
+    overworld_frame(gObjectEventPic_ChopleBerryTree, 2, 4, 4),
+    overworld_frame(gObjectEventPic_ChopleBerryTree, 2, 4, 5)
+};
+
+static const struct SpriteFrameImage sPicTableSoil_KebiaBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_KebiaBerryTree, 2, 4, 0),
+    overworld_frame(gObjectEventPic_KebiaBerryTree, 2, 4, 1),
+    overworld_frame(gObjectEventPic_KebiaBerryTree, 2, 4, 2),
+    overworld_frame(gObjectEventPic_KebiaBerryTree, 2, 4, 3),
+    overworld_frame(gObjectEventPic_KebiaBerryTree, 2, 4, 4),
+    overworld_frame(gObjectEventPic_KebiaBerryTree, 2, 4, 5)
+};
+
+static const struct SpriteFrameImage sPicTableSoil_ShucaBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_ShucaBerryTree, 2, 4, 0),
+    overworld_frame(gObjectEventPic_ShucaBerryTree, 2, 4, 1),
+    overworld_frame(gObjectEventPic_ShucaBerryTree, 2, 4, 2),
+    overworld_frame(gObjectEventPic_ShucaBerryTree, 2, 4, 3),
+    overworld_frame(gObjectEventPic_ShucaBerryTree, 2, 4, 4),
+    overworld_frame(gObjectEventPic_ShucaBerryTree, 2, 4, 5)
+};
+
+static const struct SpriteFrameImage sPicTableSoil_PayapaBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_PayapaBerryTree, 2, 4, 0),
+    overworld_frame(gObjectEventPic_PayapaBerryTree, 2, 4, 1),
+    overworld_frame(gObjectEventPic_PayapaBerryTree, 2, 4, 2),
+    overworld_frame(gObjectEventPic_PayapaBerryTree, 2, 4, 3),
+    overworld_frame(gObjectEventPic_PayapaBerryTree, 2, 4, 4),
+    overworld_frame(gObjectEventPic_PayapaBerryTree, 2, 4, 5)
+};
+
+static const struct SpriteFrameImage sPicTableSoil_TangaBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_TangaBerryTree, 2, 4, 0),
+    overworld_frame(gObjectEventPic_TangaBerryTree, 2, 4, 1),
+    overworld_frame(gObjectEventPic_TangaBerryTree, 2, 4, 2),
+    overworld_frame(gObjectEventPic_TangaBerryTree, 2, 4, 3),
+    overworld_frame(gObjectEventPic_TangaBerryTree, 2, 4, 4),
+    overworld_frame(gObjectEventPic_TangaBerryTree, 2, 4, 5)
+};
+
+static const struct SpriteFrameImage sPicTableSoil_KasibBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_KasibBerryTree, 2, 4, 0),
+    overworld_frame(gObjectEventPic_KasibBerryTree, 2, 4, 1),
+    overworld_frame(gObjectEventPic_KasibBerryTree, 2, 4, 2),
+    overworld_frame(gObjectEventPic_KasibBerryTree, 2, 4, 3),
+    overworld_frame(gObjectEventPic_KasibBerryTree, 2, 4, 4),
+    overworld_frame(gObjectEventPic_KasibBerryTree, 2, 4, 5)
+};
+
+static const struct SpriteFrameImage sPicTableSoil_HabanBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_HabanBerryTree, 2, 4, 0),
+    overworld_frame(gObjectEventPic_HabanBerryTree, 2, 4, 1),
+    overworld_frame(gObjectEventPic_HabanBerryTree, 2, 4, 2),
+    overworld_frame(gObjectEventPic_HabanBerryTree, 2, 4, 3),
+    overworld_frame(gObjectEventPic_HabanBerryTree, 2, 4, 4),
+    overworld_frame(gObjectEventPic_HabanBerryTree, 2, 4, 5)
+};
+
+static const struct SpriteFrameImage sPicTableSoil_ColburBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_ColburBerryTree, 2, 4, 0),
+    overworld_frame(gObjectEventPic_ColburBerryTree, 2, 4, 1),
+    overworld_frame(gObjectEventPic_ColburBerryTree, 2, 4, 2),
+    overworld_frame(gObjectEventPic_ColburBerryTree, 2, 4, 3),
+    overworld_frame(gObjectEventPic_ColburBerryTree, 2, 4, 4),
+    overworld_frame(gObjectEventPic_ColburBerryTree, 2, 4, 5)
+};
+
+static const struct SpriteFrameImage sPicTableSoil_RoseliBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_RoseliBerryTree, 2, 4, 0),
+    overworld_frame(gObjectEventPic_RoseliBerryTree, 2, 4, 1),
+    overworld_frame(gObjectEventPic_RoseliBerryTree, 2, 4, 2),
+    overworld_frame(gObjectEventPic_RoseliBerryTree, 2, 4, 3),
+    overworld_frame(gObjectEventPic_RoseliBerryTree, 2, 4, 4),
+    overworld_frame(gObjectEventPic_RoseliBerryTree, 2, 4, 5)
+};
+
+static const struct SpriteFrameImage sPicTableSoil_LiechiBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_LiechiBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_LiechiBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_LiechiBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_LiechiBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_LiechiBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_LiechiBerryTreeSoil, 2, 4, 5),
+};
+
+static const struct SpriteFrameImage sPicTableSoil_LansatBerryTree[] = {
+    overworld_frame(gObjectEventPic_BerryTreeDirtPileSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 0),
+    overworld_frame(gObjectEventPic_BerryTreeSproutSoil, 2, 2, 1),
+    overworld_frame(gObjectEventPic_LansatBerryTreeSoil, 2, 4, 0),
+    overworld_frame(gObjectEventPic_LansatBerryTreeSoil, 2, 4, 1),
+    overworld_frame(gObjectEventPic_LansatBerryTreeSoil, 2, 4, 2),
+    overworld_frame(gObjectEventPic_LansatBerryTreeSoil, 2, 4, 3),
+    overworld_frame(gObjectEventPic_LansatBerryTreeSoil, 2, 4, 4),
+    overworld_frame(gObjectEventPic_LansatBerryTreeSoil, 2, 4, 5),
+};
+
+static const u8 gBerryTreeSoilPaletteSlotTable_Cheri[] = {3, 4, 4, 4, 4, 4, 4};
+static const u8 gBerryTreeSoilPaletteSlotTable_Chesto[] = {3, 4, 2, 2, 2, 2, 2};
+static const u8 gBerryTreeSoilPaletteSlotTable_Pecha[] = {3, 4, 4, 4, 4, 4, 4};
+static const u8 gBerryTreeSoilPaletteSlotTable_Rawst[] = {3, 4, 4, 4, 4, 4, 4};
+static const u8 gBerryTreeSoilPaletteSlotTable_Aspear[] = {3, 4, 3, 3, 3, 3, 3};
+static const u8 gBerryTreeSoilPaletteSlotTable_Leppa[] = {3, 4, 3, 3, 3, 3, 3};
+static const u8 gBerryTreeSoilPaletteSlotTable_Oran[] = {3, 4, 2, 2, 2, 2, 2};
+static const u8 gBerryTreeSoilPaletteSlotTable_Persim[] = {3, 4, 2, 2, 2, 2, 2};
+static const u8 gBerryTreeSoilPaletteSlotTable_Lum[] = {3, 4, 4, 4, 4, 4, 4};
+static const u8 gBerryTreeSoilPaletteSlotTable_Sitrus[] = {3, 4, 4, 4, 4, 4, 4};
+static const u8 gBerryTreeSoilPaletteSlotTable_Figy[] = {3, 4, 3, 3, 3, 3, 3};
+static const u8 gBerryTreeSoilPaletteSlotTable_Wiki[] = {3, 4, 3, 3, 3, 3, 3};
+static const u8 gBerryTreeSoilPaletteSlotTable_Mago[] = {3, 4, 3, 3, 3, 3, 3};
+static const u8 gBerryTreeSoilPaletteSlotTable_Aguav[] = {3, 4, 4, 4, 4, 4, 4};
+static const u8 gBerryTreeSoilPaletteSlotTable_Iapapa[] = {3, 4, 3, 3, 3, 3, 3};
+static const u8 gBerryTreeSoilPaletteSlotTable_Razz[] = {3, 4, 4, 4, 4, 4, 4};
+static const u8 gBerryTreeSoilPaletteSlotTable_Wepear[] = {3, 4, 2, 2, 2, 2, 2};
+static const u8 gBerryTreeSoilPaletteSlotTable_Pomeg[] = {3, 4, 3, 3, 3, 3, 3};
+static const u8 gBerryTreeSoilPaletteSlotTable_Kelpsy[] = {3, 4, 2, 2, 2, 2, 2};
+static const u8 gBerryTreeSoilPaletteSlotTable_Hondew[] = {3, 4, 5, 5, 5, 5, 5};
+static const u8 gBerryTreeSoilPaletteSlotTable_Grepa[] = {3, 4, 3, 3, 3, 3, 3};
+static const u8 gBerryTreeSoilPaletteSlotTable_Tamato[] = {3, 4, 2, 2, 2, 2, 2};
+static const u8 gBerryTreeSoilPaletteSlotTable_Cornn[] = {3, 4, 2, 2, 2, 2, 2};
+static const u8 gBerryTreeSoilPaletteSlotTable_Rabuta[] = {3, 4, 4, 4, 4, 4, 4};
+static const u8 gBerryTreeSoilPaletteSlotTable_Nomel[] = {3, 4, 3, 3, 3, 3, 3};
+static const u8 gBerryTreeSoilPaletteSlotTable_Spelon[] = {3, 4, 3, 3, 3, 3, 3};
+static const u8 gBerryTreeSoilPaletteSlotTable_Pamtre[] = {3, 4, 2, 2, 2, 2, 2};
+static const u8 gBerryTreeSoilPaletteSlotTable_Durin[] = {3, 4, 4, 4, 4, 4, 4};
+static const u8 gBerryTreeSoilPaletteSlotTable_Liechi[] = {3, 4, 4, 4, 4, 4, 4};
+static const u8 gBerryTreeSoilPaletteSlotTable_Lansat[] = {3, 4, 2, 2, 2, 2, 2};
+
+const struct SpriteFrameImage *const gBerryTreeSoilPicTablePointers[] = {
+    [ITEM_CHERI_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_CheriBerryTree,
+    [ITEM_CHESTO_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_ChestoBerryTree,
+    [ITEM_PECHA_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_PechaBerryTree,
+    [ITEM_RAWST_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_RawstBerryTree,
+    [ITEM_ASPEAR_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_AspearBerryTree,
+    [ITEM_LEPPA_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_LeppaBerryTree,
+    [ITEM_ORAN_BERRY - FIRST_BERRY_INDEX]             = sPicTableSoil_OranBerryTree,
+    [ITEM_PERSIM_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_PersimBerryTree,
+    [ITEM_LUM_BERRY - FIRST_BERRY_INDEX]              = sPicTableSoil_LumBerryTree,
+    [ITEM_SITRUS_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_SitrusBerryTree,
+    [ITEM_FIGY_BERRY - FIRST_BERRY_INDEX]             = sPicTableSoil_FigyBerryTree,
+    [ITEM_WIKI_BERRY - FIRST_BERRY_INDEX]             = sPicTableSoil_WikiBerryTree,
+    [ITEM_MAGO_BERRY - FIRST_BERRY_INDEX]             = sPicTableSoil_MagoBerryTree,
+    [ITEM_AGUAV_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_AguavBerryTree,
+    [ITEM_IAPAPA_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_IapapaBerryTree,
+    [ITEM_RAZZ_BERRY - FIRST_BERRY_INDEX]             = sPicTableSoil_RazzBerryTree,
+    [ITEM_BLUK_BERRY - FIRST_BERRY_INDEX]             = sPicTableSoil_RazzBerryTree,
+    [ITEM_NANAB_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_MagoBerryTree,
+    [ITEM_WEPEAR_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_WepearBerryTree,
+    [ITEM_PINAP_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_IapapaBerryTree,
+    [ITEM_POMEG_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_PomegBerryTree,
+    [ITEM_KELPSY_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_KelpsyBerryTree,
+    [ITEM_QUALOT_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_WepearBerryTree,
+    [ITEM_HONDEW_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_HondewBerryTree,
+    [ITEM_GREPA_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_GrepaBerryTree,
+    [ITEM_TAMATO_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_TamatoBerryTree,
+    [ITEM_CORNN_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_CornnBerryTree,
+    [ITEM_MAGOST_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_PomegBerryTree,
+    [ITEM_RABUTA_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_RabutaBerryTree,
+    [ITEM_NOMEL_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_NomelBerryTree,
+    [ITEM_SPELON_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_SpelonBerryTree,
+    [ITEM_PAMTRE_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_PamtreBerryTree,
+    [ITEM_WATMEL_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_RabutaBerryTree,
+    [ITEM_DURIN_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_DurinBerryTree,
+    [ITEM_BELUE_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_HondewBerryTree,
+    [ITEM_CHILAN_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_GrepaBerryTree,
+    [ITEM_OCCA_BERRY - FIRST_BERRY_INDEX]             = sPicTableSoil_OccaBerryTree,
+    [ITEM_PASSHO_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_CornnBerryTree,
+    [ITEM_WACAN_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_RazzBerryTree,
+    [ITEM_RINDO_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_TamatoBerryTree,
+    [ITEM_YACHE_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_YacheBerryTree,
+    [ITEM_CHOPLE_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_ChopleBerryTree,
+    [ITEM_KEBIA_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_KebiaBerryTree,
+    [ITEM_SHUCA_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_ShucaBerryTree,
+    [ITEM_COBA_BERRY - FIRST_BERRY_INDEX]             = sPicTableSoil_RawstBerryTree,
+    [ITEM_PAYAPA_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_PayapaBerryTree,
+    [ITEM_TANGA_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_TangaBerryTree,
+    [ITEM_CHARTI_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_LansatBerryTree,
+    [ITEM_KASIB_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_KasibBerryTree,
+    [ITEM_HABAN_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_HabanBerryTree,
+    [ITEM_COLBUR_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_ColburBerryTree,
+    [ITEM_BABIRI_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_LiechiBerryTree,
+    [ITEM_ROSELI_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_RoseliBerryTree,
+    [ITEM_LIECHI_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_LiechiBerryTree,
+    [ITEM_GANLON_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_HondewBerryTree,
+    [ITEM_SALAC_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_AguavBerryTree,
+    [ITEM_PETAYA_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_PomegBerryTree,
+    [ITEM_APICOT_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_GrepaBerryTree,
+    [ITEM_LANSAT_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_LansatBerryTree,
+    [ITEM_STARF_BERRY - FIRST_BERRY_INDEX]            = sPicTableSoil_CornnBerryTree,
+    [ITEM_ENIGMA_BERRY - FIRST_BERRY_INDEX]           = sPicTableSoil_DurinBerryTree,
+    [ITEM_MICLE_BERRY - FIRST_BERRY_INDEX]            = sPicTable_MicleBerryTree,
+    [ITEM_CUSTAP_BERRY - FIRST_BERRY_INDEX]           = sPicTable_CustapBerryTree,
+    [ITEM_JABOCA_BERRY - FIRST_BERRY_INDEX]           = sPicTable_JabocaBerryTree,
+    [ITEM_ROWAP_BERRY - FIRST_BERRY_INDEX]            = sPicTable_RowapBerryTree,
+    [ITEM_KEE_BERRY - FIRST_BERRY_INDEX]              = sPicTableSoil_PechaBerryTree,
+    [ITEM_MARANGA_BERRY - FIRST_BERRY_INDEX]          = sPicTableSoil_OccaBerryTree,
+    [ITEM_ENIGMA_BERRY_E_READER - FIRST_BERRY_INDEX]  = sPicTableSoil_DurinBerryTree,
+};
+
+const u8 *const gBerryTreeSoilPaletteSlotTablePointers[] = {
+    [ITEM_CHERI_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Cheri,
+    [ITEM_CHESTO_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Chesto,
+    [ITEM_PECHA_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Pecha,
+    [ITEM_RAWST_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Rawst,
+    [ITEM_ASPEAR_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Aspear,
+    [ITEM_LEPPA_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Leppa,
+    [ITEM_ORAN_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Oran,
+    [ITEM_PERSIM_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Persim,
+    [ITEM_LUM_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Lum,
+    [ITEM_SITRUS_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Sitrus,
+    [ITEM_FIGY_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Figy,
+    [ITEM_WIKI_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Wiki,
+    [ITEM_MAGO_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Mago,
+    [ITEM_AGUAV_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Aguav,
+    [ITEM_IAPAPA_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Iapapa,
+    [ITEM_RAZZ_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Razz,
+    [ITEM_BLUK_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Razz,
+    [ITEM_NANAB_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Mago,
+    [ITEM_WEPEAR_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Wepear,
+    [ITEM_PINAP_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Iapapa,
+    [ITEM_POMEG_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Pomeg,
+    [ITEM_KELPSY_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Kelpsy,
+    [ITEM_QUALOT_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Wepear,
+    [ITEM_HONDEW_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Hondew,
+    [ITEM_GREPA_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Grepa,
+    [ITEM_TAMATO_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Tamato,
+    [ITEM_CORNN_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Cornn,
+    [ITEM_MAGOST_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Pomeg,
+    [ITEM_RABUTA_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Rabuta,
+    [ITEM_NOMEL_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Nomel,
+    [ITEM_SPELON_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Spelon,
+    [ITEM_PAMTRE_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Pamtre,
+    [ITEM_WATMEL_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Rabuta,
+    [ITEM_DURIN_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Durin,
+    [ITEM_BELUE_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Hondew,
+    [ITEM_CHILAN_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Grepa,
+    [ITEM_OCCA_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Occa,
+    [ITEM_PASSHO_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Cornn,
+    [ITEM_WACAN_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Razz,
+    [ITEM_RINDO_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Tamato,
+    [ITEM_YACHE_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Yache,
+    [ITEM_CHOPLE_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Chople,
+    [ITEM_KEBIA_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Kebia,
+    [ITEM_SHUCA_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Shuca,
+    [ITEM_COBA_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Rawst,
+    [ITEM_PAYAPA_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Payapa,
+    [ITEM_TANGA_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Tanga,
+    [ITEM_CHARTI_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Lansat,
+    [ITEM_KASIB_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Kasib,
+    [ITEM_HABAN_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Haban,
+    [ITEM_COLBUR_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Colbur,
+    [ITEM_BABIRI_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Liechi,
+    [ITEM_ROSELI_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Roseli,
+    [ITEM_LIECHI_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Liechi,
+    [ITEM_GANLON_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Hondew,
+    [ITEM_SALAC_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Aguav,
+    [ITEM_PETAYA_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Pomeg,
+    [ITEM_APICOT_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Grepa,
+    [ITEM_LANSAT_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Lansat,
+    [ITEM_STARF_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Cornn,
+    [ITEM_ENIGMA_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Durin,
+    [ITEM_MICLE_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Micle,
+    [ITEM_CUSTAP_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Custap,
+    [ITEM_JABOCA_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Jaboca,
+    [ITEM_ROWAP_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Rowap,
+    [ITEM_KEE_BERRY - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Pecha,
+    [ITEM_MARANGA_BERRY - FIRST_BERRY_INDEX] = gBerryTreePaletteSlotTable_Occa,
+    [ITEM_ENIGMA_BERRY_E_READER - FIRST_BERRY_INDEX] = gBerryTreeSoilPaletteSlotTable_Durin,
+};
+#endif // IS_WAYFARER
