@@ -5,10 +5,10 @@ import { type RunningSkyEmu } from "../harness/skyemu/server"
 import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
-// .product/specs/hoenn-berry-trees.md: a berry tree on Hoenn's soft soil draws Emerald's whole
-// plant; a tree on a fruit-tree map tile (Kanto) keeps HnS's fruit drawn over the tile.
+// .product/specs/regional-tree-looks.md: every berry tree draws Emerald's
+// whole plant, on Hoenn's soft soil and on Kanto's ground alike.
 
-const BERRY_COUNT = 72
+const BERRY_COUNT = 68
 const SPRITE_SIZE = 0x44
 
 describe.sequential("Wayfarer Hoenn berry trees", () => {
@@ -57,7 +57,7 @@ describe.sequential("Wayfarer Hoenn berry trees", () => {
     expect(counts.onTile).toBe(0)
   })
 
-  it("Route 1's tree keeps HnS's fruit over its tree tile", async () => {
+  it("Route 1's tree is an Emerald plant too", async () => {
     await game.arrange({
       checkpoint: "new-bark-after-intro",
       player: { facing: "up", position: { map: "route-1", x: 15, y: 4 } },
@@ -65,7 +65,7 @@ describe.sequential("Wayfarer Hoenn berry trees", () => {
     })
     await game.wait.frames(90)
     const counts = await berryTreeSprites()
-    expect(counts.onTile).toBeGreaterThan(0)
-    expect(counts.onSoil).toBe(0)
+    expect(counts.onSoil).toBeGreaterThan(0)
+    expect(counts.onTile).toBe(0)
   })
 })

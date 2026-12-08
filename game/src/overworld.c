@@ -3,6 +3,7 @@
 #include "wayfarer_walkers.h"
 #include "wayfarer_daily_slots.h"
 #include "wayfarer_ferry.h"
+#include "wayfarer_berry_ground.h"
 #include "trainer_only_encounter.h"
 #include "league_circuit.h"
 #include "overworld.h"
@@ -1025,6 +1026,7 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
     ClearTempFieldEventData();
 #if IS_WAYFARER
     Ferry_OnMapLoad();
+    BerryGround_OnMapLoad();
 #endif
     ResetDexNavSearch();
     ResetCyclingRoadChallengeData();
@@ -1132,6 +1134,7 @@ static bool32 LoadMapFromWarp(bool32 a1)
     ClearTempFieldEventData();
 #if IS_WAYFARER
     Ferry_OnMapLoad();
+    BerryGround_OnMapLoad();
 #endif
     ResetDexNavSearch();
     // reset hours override on every warp
@@ -2436,6 +2439,7 @@ void CB2_ContinueSavedGame(void)
     DailyItems_RewriteTemplates();
     DailyTrainers_RewriteTemplates();
     Ferry_OnMapLoad();
+    BerryGround_OnMapLoad();
 #endif
 
     UnfreezeObjectEvents();

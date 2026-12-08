@@ -1269,6 +1269,7 @@ export const items = {
   quickBall: 12,
   masterBall: 4,
   oranBerry: 520,
+  razzBerry: 529,
   blackApricorn: 194,
   pinkApricorn: 192,
   loveBall: 19,

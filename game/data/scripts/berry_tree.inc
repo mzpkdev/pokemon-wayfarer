@@ -4,13 +4,54 @@ BerryTreeScript::
 	special ObjectEventInteractionGetBerryTreeData
 	switch VAR_0x8004
 	case BERRY_STAGE_SPARKLING, BerryTree_EventScript_Hns_NotRipe
-	case BERRY_STAGE_NO_BERRY, BerryTree_EventScript_Hns_NotRipe
+	case BERRY_STAGE_NO_BERRY, BerryTree_EventScript_Hns_Empty
 	case BERRY_STAGE_PLANTED, BerryTree_EventScript_Hns_NotRipe
 	case BERRY_STAGE_SPROUTED, BerryTree_EventScript_Hns_NotRipe
 	case BERRY_STAGE_TALLER, BerryTree_EventScript_Hns_NotRipe
 	case BERRY_STAGE_FLOWERING, BerryTree_EventScript_Hns_NotRipe
 	case BERRY_STAGE_BERRIES, BerryTree_EventScript_Hns_FullyGrown
 	end
+
+@ An empty spot can be planted only with OW_BERRY_PLANTING.
+BerryTree_EventScript_Hns_Empty::
+.if OW_BERRY_PLANTING == TRUE
+	lock
+	faceplayer
+	specialvar VAR_RESULT, PlayerHasBerries
+	goto_if_eq VAR_RESULT, FALSE, BerryTree_EventScript_Hns_SoilNoBerries
+	msgbox BerryTree_Text_Hns_WantToPlant, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, BerryTree_EventScript_Hns_SoilCancel
+	fadescreen FADE_TO_BLACK
+	closemessage
+	special Bag_ChooseBerry
+	waitstate
+	goto_if_eq VAR_ITEM_ID, 0, BerryTree_EventScript_Hns_SoilCancel
+	removeitem VAR_ITEM_ID
+	call BerryTree_EventScript_Hns_PlantChosenBerry
+BerryTree_EventScript_Hns_SoilCancel:
+	release
+	end
+
+BerryTree_EventScript_Hns_SoilNoBerries:
+	message BerryTree_Text_Hns_SoftSoil
+	waitmessage
+	waitbuttonpress
+	release
+	end
+
+@ Plants VAR_ITEM_ID, already taken from the BAG.
+BerryTree_EventScript_Hns_PlantChosenBerry:
+	callnative ObjectEventInteractionPlantChosenBerry
+	incrementgamestat GAME_STAT_PLANTED_BERRIES
+	special IncrementDailyPlantedBerries
+	special ObjectEventInteractionGetBerryName
+	message BerryTree_Text_Hns_PlantedOneBerry
+	waitmessage
+	waitbuttonpress
+	return
+.else
+	goto BerryTree_EventScript_Hns_NotRipe
+.endif
 
 BerryTree_EventScript_Hns_NotRipe::
 	lock
@@ -56,7 +97,15 @@ BerryTree_EventScript_Hns_Sprout::
 	release
 	end
 
+@ Using a berry from the BAG on an empty spot; the berry is already taken. Reached only with
+@ OW_BERRY_PLANTING (IsPlayerFacingEmptyBerryTreePatch).
 BerryTree_EventScript_ItemUsePlantBerry::
+.if OW_BERRY_PLANTING == TRUE
+	lockall
+	special ObjectEventInteractionGetBerryTreeData
+	call BerryTree_EventScript_Hns_PlantChosenBerry
+	releaseall
+.endif
 	end
 
 BerryTree_EventScript_ItemUseWailmerPail::
@@ -72,6 +121,19 @@ BerryTree_Text_Hns_Picked:
 BerryTree_Text_Hns_BagFull:
 	.string "The BAG's BERRIES POCKET is full.\p"
 	.string "The {STR_VAR_1} couldn't be taken.$"
+
+.if OW_BERRY_PLANTING == TRUE
+BerryTree_Text_Hns_SoftSoil:
+	.string "It's soft, loamy soil.$"
+
+BerryTree_Text_Hns_WantToPlant:
+	.string "It's soft, loamy soil.\n"
+	.string "Want to plant a BERRY?$"
+
+BerryTree_Text_Hns_PlantedOneBerry:
+	.string "{PLAYER} planted one {STR_VAR_1}\n"
+	.string "in the soft, loamy soil.$"
+.endif
 
 BerryTree_Text_Hns_Sprouted:
 	.string "The berry tree suddenly sprouted!$"

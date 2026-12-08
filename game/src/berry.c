@@ -1805,6 +1805,11 @@ bool32 ObjectEventInteractionWaterBerryTree(void)
 
 bool8 IsPlayerFacingEmptyBerryTreePatch(void)
 {
+#if IS_WAYFARER
+    // Without berry planting, a berry used on an empty spot keeps its own field use.
+    if (!OW_BERRY_PLANTING)
+        return FALSE;
+#endif
     if (GetObjectEventScriptPointerPlayerFacing() == BerryTreeScript
      && GetStageByBerryTreeId(GetObjectEventBerryTreeId(gSelectedObjectEvent)) == BERRY_STAGE_NO_BERRY)
         return TRUE;
@@ -2352,6 +2357,14 @@ void ObjectEventInteractionClearBerryPests(void)
 bool8 PlayerHasBerries(void)
 {
     return IsBagPocketNonEmpty(POCKET_BERRIES);
+}
+
+// Wayfarer: plants the berry the player chose (gSpecialVar_ItemId), with OW_BERRY_PLANTING. HnS's
+// ObjectEventInteractionPlantBerryTree only replants the berry just picked.
+void ObjectEventInteractionPlantChosenBerry(void)
+{
+    PlantBerryTree(GetObjectEventBerryTreeId(gSelectedObjectEvent), ItemIdToBerryType(gSpecialVar_ItemId), BERRY_STAGE_PLANTED, TRUE);
+    ObjectEventInteractionGetBerryTreeData();
 }
 
 bool8 ObjectEventInteractionBerryHasWeed(void)

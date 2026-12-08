@@ -1,0 +1,6 @@
+#ifndef GUARD_WAYFARER_BERRY_GROUND_H
+#define GUARD_WAYFARER_BERRY_GROUND_H
+
+void BerryGround_OnMapLoad(void);
+
+#endif // GUARD_WAYFARER_BERRY_GROUND_H

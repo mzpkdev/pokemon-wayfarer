@@ -24,8 +24,8 @@ Berry Master and Pokéblocks.
 ### Apricorn trees
 
 Every berry tree in Johto becomes an Apricorn tree, in the same place. There
-are twenty. Each bears one Apricorn of its colour a day, and a picked tree bears
-again after the day changes. The seven colours are spread over Johto, about
+are twenty. Each bears one Apricorn of its colour a day, shown on the tree in
+that colour, and a picked tree bears again after the day changes. The seven colours are spread over Johto, about
 three trees each, so every ball has its own handful of routes.
 
 Kanto's berry trees stay berry trees. Hoenn's are unchanged.

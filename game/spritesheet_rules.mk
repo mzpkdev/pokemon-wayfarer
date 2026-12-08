@@ -1556,6 +1556,9 @@ $(OBJEVENTGFXDIR)/berry_trees/wiki_hns.4bpp: %.4bpp: %.png
 $(OBJEVENTGFXDIR)/misc/apricorn_tree.4bpp: %.4bpp: %.png
 	$(GFX) $< $@ -mwidth 2 -mheight 2
 
+$(OBJEVENTGFXDIR)/misc/apricorn_red.4bpp $(OBJEVENTGFXDIR)/misc/apricorn_blue.4bpp $(OBJEVENTGFXDIR)/misc/apricorn_yellow.4bpp $(OBJEVENTGFXDIR)/misc/apricorn_green.4bpp $(OBJEVENTGFXDIR)/misc/apricorn_pink.4bpp $(OBJEVENTGFXDIR)/misc/apricorn_white.4bpp $(OBJEVENTGFXDIR)/misc/apricorn_black.4bpp: %.4bpp: %.png
+	$(GFX) $< $@ -mwidth 2 -mheight 4
+
 $(OBJEVENTGFXDIR)/misc/breakable_rock.4bpp: %.4bpp: %.png
 	$(GFX) $< $@ -mwidth 2 -mheight 2
 

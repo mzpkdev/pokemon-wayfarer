@@ -16,7 +16,9 @@ and his availability are out of scope.
 
 The engine's Apricorn trees (`src/apricorn_tree.c`, `data/scripts/apricorn_tree.inc`,
 `OBJ_EVENT_GFX_APRICORN_TREE`) replace the berry tree objects on Johto maps
-(`"region": "REGION_JOHTO"`), each on the tile its berry tree had. Each tree has its own
+(`"region": "REGION_JOHTO"`), each on the tile its berry tree had. Each draws
+its Apricorn over the map's fruit tree, hidden while picked; see
+[Berry and Apricorn tree looks](regional-tree-looks.md). Each tree has its own
 id in `include/constants/apricorn_tree.h` and its data in `src/data/apricorns.h`,
 with a yield of exactly one (`minimum` = `maximum` = 1). Picked state lives in
 the last field of `SaveBlock3` (one bit per id, 3 bytes), so the fields before

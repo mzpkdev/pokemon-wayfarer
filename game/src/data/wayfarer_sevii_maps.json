@@ -18214,7 +18214,7 @@
   "baseline": {
     "projection_sha256": "47b97c6d5911ed1d19029ef858c9a26d6f62c170901ca508221234a69d098095",
     "wild_encounters_sha256": "a2264a3346ae5ac0a37cdc22169a1455b2a51a9b7b626f3090504d84eaabb0b7",
-    "event_island_baseline_sha256": "3b60f85c44a96be4bb142a82dca58fcb5fcf905eff264924255469b5cdd801da"
+    "event_island_baseline_sha256": "a6a64532c6281be109ae49fc4dbc314da41f51740112ba91d907441b4751c237"
   },
   "content_domains": {
     "exploration": {
@@ -19274,7 +19274,7 @@
           "label": "UpdateFollowingPokemon",
           "kind": "native",
           "path": "src/event_object_movement.c",
-          "sha256": "5b088c09a7211d3b4010677bf4fa412bc774b14ead1ea7a0ba512eaafcbe1c87"
+          "sha256": "d7148c87a847656e13f9ffc0d054c45ae0da12d063b8fc22e7dd620637153d60"
         },
         {
           "label": "gText_HowMayIServeYou",

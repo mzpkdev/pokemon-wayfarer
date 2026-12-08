@@ -2992,6 +2992,19 @@ class ItemGiverParity(unittest.TestCase):
         self.assertEqual(before_badge.given, [])
 
 
+class BerryTreeIds(unittest.TestCase):
+    """Every berry tree keeps a state of its own (spec: regional tree looks)."""
+
+    def test_no_berry_tree_id_is_shared(self):
+        seen = {}
+        for path in sorted(MAPS.glob('*/map.json')):
+            data = json.loads(path.read_text())
+            for obj in data.get('object_events', []):
+                if obj.get('script') == 'BerryTreeScript':
+                    seen.setdefault(obj['trainer_sight_or_berry_tree_id'], []).append(data['name'])
+        self.assertEqual({tree: maps for tree, maps in seen.items() if len(maps) > 1}, {})
+
+
 class JohtoApricorns(unittest.TestCase):
     """Apricorns grow only in Johto, and Kurt makes his seven balls from them."""
 
