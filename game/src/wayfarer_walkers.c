@@ -3100,6 +3100,112 @@ u8 WayfarerWalkers_ObjectSlot(const struct ObjectEvent *obj)
     return actor != NULL ? actor->slot : SLOT_NONE;
 }
 
+bool8 WayfarerWalkers_IsAtSpot(const struct ObjectEvent *obj)
+{
+    struct WalkerActor *actor = ActorOfObject(obj);
+    return actor != NULL && actor->atSpot && actor->phase == WALKER_PHASE_TEMPLATE;
+}
+
+u16 WayfarerWalkers_PlayerMapNode(void)
+{
+    return sMapNode;
+}
+
+void WayfarerWalkers_RemoveSlot(u8 slot)
+{
+    struct WalkerActor *actor = FindActorForSlot(slot);
+    if (actor != NULL)
+        RemoveActor(actor);
+}
+
+struct ObjectEvent *WayfarerWalkers_TalkAce(void)
+{
+    u8 i;
+    for (i = 0; i < OBJECT_EVENTS_COUNT; i++)
+    {
+        if (gObjectEvents[i].active && gObjectEvents[i].localId == WALKER_TALK_ACE_LOCALID)
+            return &gObjectEvents[i];
+    }
+    return NULL;
+}
+
+void WayfarerWalkers_TalkAceIn(void)
+{
+    struct ObjectEvent *ace = WayfarerWalkers_TalkAce();
+    if (ace != NULL)
+        RemoveObjectEvent(ace);
+}
+
+struct ObjectEvent *WayfarerWalkers_TalkAceOut(const struct ObjectEvent *walker, s16 tx, s16 ty)
+{
+    struct WalkerActor *actor = ActorOfObject(walker);
+    const struct WayfarerAmbienceTrainer *trainer;
+    struct ObjectEvent *player = Player();
+    u16 species = SPECIES_NONE;
+    u8 i, id, elevation, dirs[3];
+    s16 x = 0, y = 0;
+
+    if (actor == NULL || IsCompanionSpawned() || WayfarerWalkers_TalkAce() != NULL)
+        return NULL;
+    if (FreeObjectSlots() < SPAWN_FREE_SLOTS + 1 || FreeSpritePalettes() < 1 + COMPANION_SPARE_PALETTES)
+        return NULL;
+    trainer = &gWayfarerAmbienceTrainers[actor->slot];
+    for (i = 0; i < trainer->companionCount && i < AMBIENCE_COMPANION_MAX; i++)
+    {
+        if (trainer->companions[i] & AMBIENCE_COMPANION_BIG)
+            continue;
+        species = trainer->companions[i] & AMBIENCE_COMPANION_SPECIES_MASK;
+        if (species != SPECIES_NONE)
+            break;
+    }
+    if (species == SPECIES_NONE)
+        return NULL;
+    // Beside the walker (left, right, then behind it), never the player's tile.
+    switch (walker->facingDirection)
+    {
+    case DIR_NORTH: dirs[0] = DIR_WEST;  dirs[1] = DIR_EAST;  dirs[2] = DIR_SOUTH; break;
+    case DIR_SOUTH: dirs[0] = DIR_EAST;  dirs[1] = DIR_WEST;  dirs[2] = DIR_NORTH; break;
+    case DIR_WEST:  dirs[0] = DIR_SOUTH; dirs[1] = DIR_NORTH; dirs[2] = DIR_EAST;  break;
+    default:        dirs[0] = DIR_NORTH; dirs[1] = DIR_SOUTH; dirs[2] = DIR_WEST;  break;
+    }
+    for (i = 0; i < ARRAY_COUNT(dirs); i++)
+    {
+        x = walker->currentCoords.x + sDx[dirs[i]];
+        y = walker->currentCoords.y + sDy[dirs[i]];
+        if ((x != player->currentCoords.x || y != player->currentCoords.y) && IsInObjectView(x, y)
+         && WayfarerWalkers_BeatCanStep((struct ObjectEvent *)walker, dirs[i]))
+            break;
+    }
+    if (i == ARRAY_COUNT(dirs))
+        return NULL;
+    elevation = MapGridGetElevationAt(x, y);
+    if (elevation == 15)
+        elevation = walker->currentElevation;
+    id = SpawnSpecialObjectEventParameterized(species + OBJ_EVENT_MON, MOVEMENT_TYPE_NONE, WALKER_TALK_ACE_LOCALID,
+                                              x, y, elevation);
+    if (id >= OBJECT_EVENTS_COUNT)
+        return NULL;
+    ObjectEventTurn(&gObjectEvents[id], DirectionTowards(x, y, tx, ty));
+    return &gObjectEvents[id];
+}
+
+bool8 WayfarerWalkers_ResumeSlotAt(u8 slot, s16 x, s16 y, u8 facing)
+{
+    struct WalkerActor *actor = FindActorForSlot(slot);
+
+    if (actor == NULL)
+        actor = SpawnActor(slot, x - MAP_OFFSET, y - MAP_OFFSET, facing);
+    if (actor == NULL)
+        return FALSE;
+    // As when a stay ends (LocalDwellTick): the next step's spot choice, then a plan from here.
+    QueueAdvance(slot);
+    actor->atSpot = FALSE;
+    actor->k = actor->t = 0;
+    actor->pauseTicks = 0;
+    Replan(actor, 0);
+    return TRUE;
+}
+
 void WayfarerWalkers_CompanionIn(struct ObjectEvent *obj)
 {
     struct WalkerActor *actor = ActorOfObject(obj);

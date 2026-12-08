@@ -119,7 +119,9 @@ Talking to a trainer at a spot is short:
    of spot, such as "Just stocking up on supplies." or "Taking a breather."
 3. **A goodbye.**
 
-There are no quests, battles, or menus at spots.
+There are no quests or menus at spots. A trainer may make one yes or no
+offer after the activity line, such as a heal or a practice battle
+([Notable interactions](notable-interactions.md)).
 
 ## Boundaries
 

@@ -20,6 +20,8 @@
 #define WALKER_LOCALID_BASE     0xF5
 // A walker's ace companion (notable ambience): one per map, while its beat runs.
 #define WALKER_COMPANION_LOCALID (WALKER_LOCALID_BASE + WALKER_ACTOR_COUNT)
+// The talked-to walker's ace during the greeting beat (notable interactions).
+#define WALKER_TALK_ACE_LOCALID  (WALKER_COMPANION_LOCALID + 1)
 
 enum WalkerMode
 {
@@ -141,6 +143,22 @@ u32 WayfarerWalkers_ScanlinesSince(u32 start);
 void WayfarerWalkers_NoteHeartbeat(u32 scanlines, u32 contextScanlines);
 // Scanlines the last WayfarerWalkers_Update took (the heartbeat's steps share the frame).
 u32 WayfarerWalkers_LastUpdateScanlines(void);
+
+// Notable interactions (notable-interactions.md).
+// Whether this walker object stands at its spot doing the spot's activity (not on its way there or out walking).
+bool8 WayfarerWalkers_IsAtSpot(const struct ObjectEvent *objectEvent);
+// The walker-graph node of the player's map (its first), or WORLD_NODE_NONE.
+u16 WayfarerWalkers_PlayerMapNode(void);
+// A walk with the player starts: the slot's actor leaves the map at once.
+void WayfarerWalkers_RemoveSlot(u8 slot);
+// A walk with the player ends: the slot's actor appears at (x, y) (object coords, MAP_OFFSET included), facing,
+// and picks the next step of its routine from there. Its record is dwelling on the player's map with no dwell left.
+bool8 WayfarerWalkers_ResumeSlotAt(u8 slot, s16 x, s16 y, u8 facing);
+// The greeting beat: the walker's ace comes out on a free tile beside it, facing (tx, ty). Its object, or NULL
+// when there is no room (no ambience companion may be out). TalkAceIn puts it away.
+struct ObjectEvent *WayfarerWalkers_TalkAceOut(const struct ObjectEvent *walker, s16 tx, s16 ty);
+void WayfarerWalkers_TalkAceIn(void);
+struct ObjectEvent *WayfarerWalkers_TalkAce(void);
 
 #endif // IS_WAYFARER
 #endif // GUARD_WAYFARER_WALKERS_H

@@ -4,19 +4,151 @@
 @ the greeting and the farewell around its own line.
 
 @ A walker actor the player talked to: greeting by friendship, the line of the activity it is doing or heading for,
-@ and the farewell. Talking adds no friendship. Attached to walker actors in field_control_avatar.c.
+@ at most one offer (notable-interactions.md#the-offer), and the farewell. Talking adds no friendship. Attached to
+@ walker actors in field_control_avatar.c.
 NotableTalk_EventScript_WalkerTalk::
 	lock
 	faceplayer
 	specialvar VAR_RESULT, NotableTalk_PrepareWalker
 	goto_if_eq VAR_RESULT, FALSE, NotableTalk_EventScript_WalkerTalkEnd
+	call NotableInteractions_EventScript_GreetingBeat
 	call NotableTalk_EventScript_Greeting
 	special NotableTalk_BufferWalkerActivityLine
 	msgbox gStringVar4, MSGBOX_DEFAULT
+	specialvar VAR_RESULT, NotableInteractions_PickOffer
+	switch VAR_RESULT
+	case NOTABLE_OFFER_HEAL, NotableInteractions_EventScript_Heal
+	case NOTABLE_OFFER_WALK, NotableInteractions_EventScript_Walk
+	case NOTABLE_OFFER_GIFT, NotableInteractions_EventScript_Gift
+	case NOTABLE_OFFER_SPAR, NotableInteractions_EventScript_Spar
+NotableTalk_EventScript_WalkerFarewell:
 	call NotableTalk_EventScript_Farewell
 NotableTalk_EventScript_WalkerTalkEnd:
 	release
 	end
+
+@ The greeting beat (notable-interactions.md#the-greeting-beat): the ace comes out beside the trainer, cries and
+@ shows a bubble; with the player's following Pokémon out, the two face each other and both show one.
+NotableInteractions_EventScript_GreetingBeat:
+	specialvar VAR_RESULT, NotableInteractions_AceOut
+	goto_if_eq VAR_RESULT, FALSE, NotableInteractions_EventScript_GreetingBeatEnd
+	delay 16
+	playmoncry VAR_0x8005, CRY_MODE_NORMAL
+	special NotableInteractions_AceEmote
+	waitmoncry
+	delay 48
+	specialvar VAR_RESULT, NotableInteractions_FollowerEmote
+	goto_if_eq VAR_RESULT, FALSE, NotableInteractions_EventScript_AceIn
+	delay 64
+NotableInteractions_EventScript_AceIn:
+	special NotableInteractions_AceIn
+NotableInteractions_EventScript_GreetingBeatEnd:
+	return
+
+@ Heal: a Friend at a spot, with a party Pokémon fainted or under half HP.
+NotableInteractions_EventScript_Heal:
+	msgbox NotableInteractions_Text_OfferHeal, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, NotableTalk_EventScript_WalkerFarewell
+	closemessage
+	playfanfare MUS_HEAL
+	waitfanfare
+	special HealPlayerParty
+	msgbox NotableInteractions_Text_Healed, MSGBOX_DEFAULT
+	goto NotableTalk_EventScript_WalkerFarewell
+
+@ Walk with me: a Friend out walking. The following Pokémon steps back as the trainer joins.
+NotableInteractions_EventScript_Walk:
+	msgbox NotableInteractions_Text_OfferWalk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, NotableTalk_EventScript_WalkerFarewell
+	msgbox NotableInteractions_Text_WalkAccepted, MSGBOX_DEFAULT
+	closemessage
+	hidefollower
+	special NotableInteractions_StartWalk
+	release
+	end
+
+@ Gift: a Friend at a shop spot, once a day. A full Bag keeps the gift for another time.
+NotableInteractions_EventScript_Gift:
+	msgbox NotableInteractions_Text_OfferGift, MSGBOX_DEFAULT
+	special NotableInteractions_BufferGift
+	giveitem VAR_0x8005
+	goto_if_eq VAR_RESULT, FALSE, NotableTalk_EventScript_WalkerFarewell
+	special NotableInteractions_MarkGiftGiven
+	goto NotableTalk_EventScript_WalkerFarewell
+
+@ Spar: met before, at a train spot. No money, no experience, no friendship; a loss doesn't white out.
+NotableInteractions_EventScript_Spar:
+	msgbox NotableInteractions_Text_OfferSpar, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, NotableTalk_EventScript_WalkerFarewell
+	specialvar VAR_RESULT, NotableInteractions_SetUpSpar
+	goto_if_eq VAR_RESULT, FALSE, NotableTalk_EventScript_WalkerFarewell
+	closemessage
+	special PlayTrainerEncounterMusic
+	dotrainerbattle
+	specialvar VAR_RESULT, NotableInteractions_EndSpar
+	goto_if_eq VAR_RESULT, TRUE, NotableInteractions_EventScript_SparWon
+	msgbox NotableInteractions_Text_SparLost, MSGBOX_DEFAULT
+	goto NotableTalk_EventScript_WalkerFarewell
+
+NotableInteractions_EventScript_SparWon:
+	msgbox NotableInteractions_Text_SparWon, MSGBOX_DEFAULT
+	goto NotableTalk_EventScript_WalkerFarewell
+
+@ Talking to the trainer walking with the player: they ask whether to part. Parting, they say goodbye, and the
+@ walker picks up their routine from the follower's tile; the following Pokémon comes back out.
+NotableInteractions_EventScript_PartnerTalk::
+	lock
+	special NotableInteractions_PreparePartnerTalk
+	facefollowernpc
+	msgbox NotableInteractions_Text_OfferPart, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, NotableInteractions_EventScript_PartnerStays
+	call NotableTalk_EventScript_Farewell
+	destroyfollowernpc
+	special NotableInteractions_EndWalk
+	release
+	end
+
+NotableInteractions_EventScript_PartnerStays:
+	msgbox NotableInteractions_Text_KeepWalking, MSGBOX_DEFAULT
+	release
+	end
+
+@ The offers' lines are shared, like the activity lines; personality stays in the voice bits. Placeholders.
+NotableInteractions_Text_OfferHeal:
+	.string "Your team looks worn out.\n"
+	.string "Want me to patch them up?$"
+
+NotableInteractions_Text_Healed:
+	.string "There you go. All better!$"
+
+NotableInteractions_Text_OfferWalk:
+	.string "Heading somewhere? Mind if I\n"
+	.string "tag along for a while?$"
+
+NotableInteractions_Text_WalkAccepted:
+	.string "Great! Lead the way.$"
+
+NotableInteractions_Text_OfferGift:
+	.string "I picked up a little extra.\n"
+	.string "Here, this is for you.$"
+
+NotableInteractions_Text_OfferSpar:
+	.string "Up for a practice battle?\n"
+	.string "No stakes, just for fun.$"
+
+NotableInteractions_Text_SparWon:
+	.string "You've gotten strong!$"
+
+NotableInteractions_Text_SparLost:
+	.string "That was fun. Let's go again\n"
+	.string "sometime.$"
+
+NotableInteractions_Text_OfferPart:
+	.string "Want to go our separate ways\n"
+	.string "for now?$"
+
+NotableInteractions_Text_KeepWalking:
+	.string "Let's keep going, then!$"
 
 @ The stage greeting of the character in VAR_0x8004 (MEET or HEARD for a Stranger, AGAIN, HELLO, CLOSE).
 NotableTalk_EventScript_Greeting::

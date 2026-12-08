@@ -895,6 +895,18 @@ gSpecials::
     def_special NotableTalk_BufferFarewell
     def_special NotableTalk_PrepareWalker
     def_special NotableTalk_BufferWalkerActivityLine
+    def_special NotableInteractions_AceOut
+    def_special NotableInteractions_AceEmote
+    def_special NotableInteractions_FollowerEmote
+    def_special NotableInteractions_AceIn
+    def_special NotableInteractions_PickOffer
+    def_special NotableInteractions_BufferGift
+    def_special NotableInteractions_MarkGiftGiven
+    def_special NotableInteractions_SetUpSpar
+    def_special NotableInteractions_EndSpar
+    def_special NotableInteractions_StartWalk
+    def_special NotableInteractions_PreparePartnerTalk
+    def_special NotableInteractions_EndWalk
     def_special NotableFriendship_BufferTrainerName
     def_special NotableFriendship_MarkNumberShown
     def_special NotableStory_IsIntroduced

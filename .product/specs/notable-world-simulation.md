@@ -58,7 +58,7 @@ row that applies wins:
 | State | Applies when | In the world |
 | --- | --- | --- |
 | Away: league | They are in the accepted event's [event lineup](leagues.md#event-lineup), from acceptance until the event ends (won, lost, or left). | Not shown anywhere. They are at the league. |
-| Away: partner | The player is a [Master](sevii-masters.md#master) and they are the resolved [partner](../roadmap/specs/sevii-masters.md#partner): the partner choice, or Lorelei without one. | Not shown. They travel with the player. |
+| Away: partner | They walk with the player ([notable interactions](notable-interactions.md#walk-with-me)): their record says Away: partner and the engine's NPC follower is a notable partner. Later, also the resolved Masters [partner](../roadmap/specs/sevii-masters.md#partner) of a [Master](sevii-masters.md#master). | Shown only as the player's follower. They travel with the player. |
 | Pinned at a haunt | v0 [haunt placement](../roadmap/specs/notable-haunts.md#placement) has placed them at a haunt. | Shown at the haunt. |
 | Home-locked | A Gym Leader whose badge the player doesn't hold yet. | In their Gym, as the Gym's own leader object. No local actor. |
 | Simulated | Everyone else. | Travelling or dwelling in the world below. |
@@ -66,8 +66,9 @@ row that applies wins:
 The first four are **derived**: recomputed from league state, the partner,
 haunt placement, and badges whenever those change and on load. The record
 saves which one held last, so a change is noticed and handled once. Neither
-the Masters partner nor haunt placement is built, so no trainer is ever
-Away: partner or Pinned at a haunt.
+the Masters partner nor haunt placement is built, so no trainer is
+Pinned at a haunt, and only a trainer walking with the player is Away:
+partner.
 
 A **Simulated** trainer is in one of two **activity states**:
 

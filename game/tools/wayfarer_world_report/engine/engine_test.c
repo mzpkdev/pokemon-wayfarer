@@ -28,6 +28,7 @@ bool32 SelectLeagueLineup(u8 l, u32 w, const u32 r[LEAGUE_LINEUP_SIZE], u64 a, u
 { (void)l; (void)w; (void)r; (void)a; (void)b; (void)o; return FALSE; }
 bool8 GetBadgeStateForRegion(u8 region, u8 badgeIndex) { (void)region; (void)badgeIndex; return TRUE; }
 u32 GetTrainerRating(void) { return 40; }
+u8 NotableInteractions_PartnerSlot(void) { return 0xFF; }
 void *Alloc(u32 size) { return sAllocFails ? NULL : malloc(size); }
 void Free(void *pointer) { free(pointer); }
 static const struct MapLayout sLayout = {40, 40};

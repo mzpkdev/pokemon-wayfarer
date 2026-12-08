@@ -46,6 +46,7 @@
 #include "task.h"
 #include "naming_screen.h"
 #include "battle_setup.h"
+#include "notable_interactions.h"
 #include "overworld.h"
 #include "wild_encounter.h"
 #include "rtc.h"
@@ -11847,6 +11848,21 @@ void BS_RestoreAttacker(void)
 
     gBattleStruct->savedAttackerCount--;
     gBattlerAttacker = gBattleStruct->savedBattlerAttacker[gBattleStruct->savedAttackerCount];
+    gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
+// A spar with a notable trainer pays no money (notable-interactions.md#spar).
+void BS_JumpIfNotableSpar(void)
+{
+    NATIVE_ARGS(const u8 *jumpInstr);
+
+#if IS_WAYFARER && !TESTING
+    if (NotableInteractions_IsSparBattle())
+    {
+        gBattlescriptCurrInstr = cmd->jumpInstr;
+        return;
+    }
+#endif
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 

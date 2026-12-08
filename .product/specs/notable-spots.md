@@ -666,7 +666,10 @@ steps, with no menu:
 2. **Activity line**, the spot kind's (below).
 3. **Farewell:** `BYE`.
 
-There are no quests, battles, or rewards at spots.
+There are no quests at spots. After the activity line the trainer may make
+one offer (a heal, a walk, a gift or a spar), and the talk may open with
+their ace's greeting beat; [notable interactions](notable-interactions.md)
+owns both.
 
 **Fame.** The player's fame reaches a trainer when the player's TR is at
 least `min(80, their TR - 10)`, or the player reigns as champion at any

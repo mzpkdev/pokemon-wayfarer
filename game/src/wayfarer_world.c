@@ -11,6 +11,7 @@
 #include "league_events.h"
 #include "league_selection.h"
 #include "malloc.h"
+#include "notable_interactions.h"
 #include "overworld.h"
 #include "palette.h"
 #include "pokemon_storage_system.h"
@@ -172,12 +173,17 @@ void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
         ctx->derived[slot] = WORLD_DERIVED_NONE;
 
     // First row that applies wins: Away: league, Away: partner, Pinned,
-    // Home-locked. No Masters partner or haunt placement exists yet.
+    // Home-locked. No Masters partner or haunt placement exists yet; the
+    // trainer walking with the player is Away: partner
+    // (notable-interactions.md#walk-with-me).
     for (match = 0; match < LEAGUE_EVENT_LINEUP_SIZE; match++)
     {
         if (GetAcceptedLeagueEventMember(match, &team))
             MarkSlot(ctx, team->characterId, WORLD_STATE_AWAY_LEAGUE);
     }
+    slot = NotableInteractions_PartnerSlot();
+    if (slot < WORLD_SIM_TRAINER_COUNT)
+        MarkSlot(ctx, gWayfarerWorldTrainers[slot].characterId, WORLD_STATE_AWAY_PARTNER);
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
     {
         const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[slot];

@@ -5,6 +5,8 @@
 #include "battle_ai_util.h"
 #include "battle_anim.h"
 #include "battle_controllers.h"
+#include "notable_interactions.h"
+#include "constants/battle_partner.h"
 #include "battle_message.h"
 #include "battle_interface.h"
 #include "battle_setup.h"
@@ -198,12 +200,23 @@ void PlayerPartnerBufferExecCompleted(enum BattlerId battler)
     }
 }
 
+// A notable trainer walking with the player who has no back picture (notable-interactions.md#battles).
+static bool32 PlayerPartnerUsesFrontPic(void)
+{
+#if IS_WAYFARER && !TESTING
+    return (gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER) && gPartnerTrainerId == TRAINER_PARTNER(PARTNER_NOTABLE)
+        && NotableInteractions_PartnerUsesFrontPic();
+#else
+    return FALSE;
+#endif
+}
+
 static enum TrainerPicID PlayerPartnerGetTrainerBackPicId(void)
 {
     enum TrainerPicID trainerPicId;
 
     if (gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER)
-        trainerPicId = gBattlePartners[gPartnerTrainerId - TRAINER_PARTNER(PARTNER_NONE)].trainerBackPic;
+        trainerPicId = GetTrainerStructFromId(gPartnerTrainerId)->trainerBackPic;
     else
         trainerPicId = gSaveBlock2Ptr->playerGender + TRAINER_BACK_PIC_PLAYER_MALE;
 
@@ -225,6 +238,15 @@ static void PlayerPartnerHandleDrawTrainerPic(enum BattlerId battler)
         xPos = 90;
         yPos = (8 - gTrainerBacksprites[trainerPicId].coordinates.size) * 4 + 80;
     }
+#if IS_WAYFARER
+    else if (PlayerPartnerUsesFrontPic())
+    {
+        // A notable partner without a back picture is drawn from the front, as Battle Frontier partners are.
+        trainerPicId = GetTrainerStructFromId(gPartnerTrainerId)->trainerPic;
+        xPos = 32;
+        yPos = 80;
+    }
+#endif
     else if (gPartnerTrainerId > TRAINER_PARTNER(PARTNER_NONE))
     {
         trainerPicId = PlayerPartnerGetTrainerBackPicId();
@@ -245,7 +267,7 @@ static void PlayerPartnerHandleDrawTrainerPic(enum BattlerId battler)
     }
 
     // Use back pic only if the partner Steven or is custom.
-    if (gPartnerTrainerId > TRAINER_PARTNER(PARTNER_NONE))
+    if (gPartnerTrainerId > TRAINER_PARTNER(PARTNER_NONE) && !PlayerPartnerUsesFrontPic())
         isFrontPic = FALSE;
     else
         isFrontPic = TRUE;
@@ -351,8 +373,10 @@ static void PlayerPartnerHandleChoosePokemon(enum BattlerId battler)
 static void PlayerPartnerHandleIntroTrainerBallThrow(enum BattlerId battler)
 {
     const u16 *trainerPal;
-    if (gPartnerTrainerId > TRAINER_PARTNER(PARTNER_NONE))
-        trainerPal = gTrainerBacksprites[gBattlePartners[gPartnerTrainerId - TRAINER_PARTNER(PARTNER_NONE)].trainerBackPic].palette.data;
+    if (PlayerPartnerUsesFrontPic())
+        trainerPal = gTrainerSprites[GetTrainerStructFromId(gPartnerTrainerId)->trainerPic].palette.data;
+    else if (gPartnerTrainerId > TRAINER_PARTNER(PARTNER_NONE))
+        trainerPal = gTrainerBacksprites[GetTrainerStructFromId(gPartnerTrainerId)->trainerBackPic].palette.data;
     else if (IsAiVsAiBattle())
         trainerPal = gTrainerSprites[GetTrainerBackPicFromId(gPartnerTrainerId)].palette.data;
     else

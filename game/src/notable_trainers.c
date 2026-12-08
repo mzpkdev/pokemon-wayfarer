@@ -64,6 +64,17 @@ const struct NotableTrainer *GetNotableTrainerForEncounter(u16 trainerId)
     return GetNotableTrainerById(GetNotableCharacterIdForEncounter(trainerId));
 }
 
+u16 GetNotableTrainerEncounterForCharacter(u32 characterId)
+{
+    u32 i;
+    for (i = 0; i < ARRAY_COUNT(sNotableEncounterAliases); i++)
+    {
+        if (sNotableEncounterAliases[i].characterId == characterId)
+            return sNotableEncounterAliases[i].trainerId;
+    }
+    return TRAINER_NONE;
+}
+
 bool32 IsNotableTrainerCatalogValid(void)
 {
     u32 i, j, aceCount;
@@ -179,6 +190,11 @@ const struct NotableTrainer *GetNotableTrainerById(u32 characterId)
 const struct NotableTrainer *GetNotableTrainerForEncounter(u16 trainerId)
 {
     return NULL;
+}
+
+u16 GetNotableTrainerEncounterForCharacter(u32 characterId)
+{
+    return TRAINER_NONE;
 }
 
 u32 GetNotableTrainerRating(const struct NotableTrainer *trainer, u32 worldProgress)
