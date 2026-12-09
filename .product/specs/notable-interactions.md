@@ -118,6 +118,24 @@ Talking to the follower always runs this build's partner talk script, not
 the pointer saved in the follower record, so a save made mid-walk survives a
 ROM update.
 
+**Surf passenger** (`src/surf_passenger.c`). While the player surfs and the
+follower is the notable partner on its surf sprite index, the follower's
+object keeps following one tile behind but is drawn nowhere: its sprite, its
+own surf mount, its reflection and its ripples are hidden. A separate sprite
+of the partner's normal graphics sits on the player's mount, one subpriority
+behind the player, at the player's bob and in the player's facing: offset
+(0, −5) facing south, (±6, −2) facing west or east (behind the player), and
+(6, 1) facing north, leaning out to the side so the player doesn't cover
+them whole. It hides when the player's sprite or the follower is invisible.
+It's created and placed from the player's mount callback, after the mount
+bobs the player, and destroys itself (freeing its palette if unused) once
+the player stops surfing. Boarding: the partner stands on the shore until the
+player's next step, then jumps on and is seated at once. Landing: while the
+player is ashore and the follower still waits on water on its surf sprite
+index, it stays hidden (its own mount too, also after a field reload); it
+shows again as it jumps ashore, which switches it to its normal sprite
+index.
+
 **Partner talk.** Talking to the follower: "Want to go our separate ways for
 now?" No: "Let's keep going, then!" Yes: the farewell (`BYE`), the follower
 is destroyed (the following Pokémon comes back), and on a map with a

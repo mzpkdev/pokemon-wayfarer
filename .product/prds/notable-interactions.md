@@ -121,6 +121,8 @@ Friend, so they never offer a heal, a walk or a gift.
 
 - The partner walks one step behind the player and keeps up on a bike, on
   water and through warps, Fly and Escape Rope.
+- On water the partner rides on the player's surf Pokémon, just behind the
+  player and facing the same way, instead of surfing on their own.
 - In battle, Lance and Steven show their own back pictures; every other
   partner is drawn from the front, as Battle Frontier partners are.
 
