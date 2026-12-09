@@ -1,10 +1,11 @@
 # Quality of life
 
-Specifications: [Fast battles, full-speed music](../../specs/battle-speed.md)
+Specifications: [Fast battles, full-speed music](../../specs/battle-speed.md),
+[Item descriptions on pickup](../../specs/item-descriptions.md)
 
 Implemented: Partial
 
-Fast battles is built. The other conveniences list what the game already has;
+Fast battles and item descriptions on pickup are built. The other conveniences list what the game already has;
 each change to them waits on an [open question](#open-questions).
 
 ## Intent
@@ -19,6 +20,7 @@ conveniences Wayfarer has, which it adds, and which are the owner's call.
 | Convenience | State |
 | --- | --- |
 | [Fast battles, full-speed music](#fast-battles-full-speed-music) | Built. BATTLE SPEED 1×–3×, default 2× |
+| [Item descriptions on pickup](#item-descriptions-on-pickup) | Built. Every pickup shows the item's icon and description |
 | [Best ball button](#best-ball-button) | Already present |
 | [Natures from the party menu](#natures-from-the-party-menu) | Missing. Mints do the job from the bag |
 | [Party-menu move relearner](#party-menu-move-relearner) | In the engine, switched off |
@@ -42,6 +44,18 @@ Built, as specified in
 The Heart and Soul **FAST BATTLES** option, which only skipped the scripted
 pauses after battle messages, is hidden. Pause skipping is always on, including
 for saves that stored Off. BATTLE SPEED takes its place in the menu.
+
+### Item descriptions on pickup
+
+Built, as specified in
+[Item descriptions on pickup](../../specs/item-descriptions.md).
+
+- When the player finds or is given an item, a box at the top of the screen
+  shows its icon and bag description until the "put away" message closes.
+- It shows on every pickup, not only the first, so the save keeps no record.
+- Item balls, hidden items, `giveitem` gifts, berry trees and Apricorn trees
+  show it. Gifts scripted with `msgreceiveditem`, such as the Silph Co.
+  pickups, don't.
 
 ### Best ball button
 
@@ -104,6 +118,7 @@ through a ferry voyage. This PRD does not overturn that rule. See the
 - Battle speed: default 2× for a new game; top speed 3× with no ceiling rule;
   no hold-L-for-1× (owner, 2026-12-03).
 - FAST BATTLES hidden; pause-skip always on (owner, 2026-12-03).
+- Item descriptions show on every pickup, not only the first (owner, 2026-12-09).
 
 ## Boundaries
 
@@ -117,7 +132,8 @@ through a ferry voyage. This PRD does not overturn that rule. See the
 
 - RAM: the release build's EWRAM is 587 bytes under its ceiling, and the
   mechanics-test build is within 32 bytes of the 256 KB hardware limit. Battle
-  speed adds no EWRAM. Any later item must follow the repository's RAM rules.
+  speed and item descriptions add no EWRAM. Any later item must follow the
+  repository's RAM rules.
 - Save: new options go in the existing option bits.
 
 ## Playtesting
