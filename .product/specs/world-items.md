@@ -127,7 +127,8 @@ Odds never depend on Trainer Rating, badges or the day.
   `ITEM_ICE_STONE`, `ITEM_SHINY_STONE`, `ITEM_DUSK_STONE` and
   `ITEM_DAWN_STONE`, equally likely.
 - **TM:** any TM in the game except those used as a Legend prize anywhere,
-  equally likely. TMs are single-use, so this keeps them renewable but rare.
+  equally likely. TMs are reusable, so a TM the player already owns adds an
+  unseen copy to the Bag.
 
 ### Regional flavour
 

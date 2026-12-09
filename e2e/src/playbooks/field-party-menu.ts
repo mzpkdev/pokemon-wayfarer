@@ -5,7 +5,7 @@ export const openFieldPartyMenuActions = async (game: GameSession): Promise<void
   await game.controls.press("start")
   await game.wait.until((state) => state.ui.mode === "pause-menu", "open pause menu")
   await game.wait.frames(60)
-  await game.controls.press("a")
+  await game.startMenu.select("pokemon")
   await game.wait.until((state) => state.partyMenu.open, "open party menu")
   await game.wait.frames(60)
   await game.controls.press("a")

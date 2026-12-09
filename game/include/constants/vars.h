@@ -72,11 +72,13 @@
 #define VAR_WAYFARER_COAST_REMATCH_STAGES_HIGH            WAYFARER_COAST_VAR_ID(4)
 #define VAR_WAYFARER_PALLET_TOWN_STATE                    WAYFARER_COAST_VAR_ID(5)
 // Johto story adventures own their progress here instead of sharing the town
-// variables. Vars 10-15 are reserved for later Johto story state.
+// variables. Vars 10-11 hold DexNav state and 12-15 are reserved for later Johto story state.
 #define VAR_WAYFARER_JOHTO_SLOWPOKE_WELL_STATE            WAYFARER_COAST_VAR_ID(6) // 2 Kurt left, 3 Well cleared, 4 rewarded
 #define VAR_WAYFARER_JOHTO_WHITNEY_STATE                  WAYFARER_COAST_VAR_ID(7) // 3 crying, 4 Bridget, 5 badge
 #define VAR_WAYFARER_JOHTO_KIMONO_CEREMONY_STATE          WAYFARER_COAST_VAR_ID(8) // KIMONO_CEREMONY_* in constants/wayfarer_johto_story.h
 #define VAR_WAYFARER_JOHTO_SILVER_CHAPTER                 WAYFARER_COAST_VAR_ID(9) // highest Silver battle chapter started
+#define VAR_WAYFARER_DEXNAV_SPECIES                       WAYFARER_COAST_VAR_ID(10) // registered DexNav species and environment
+#define VAR_WAYFARER_DEXNAV_STEP_COUNTER                  WAYFARER_COAST_VAR_ID(11) // steps toward a hidden Pokémon
 #else
 #define VAR_HOENN_STARTER_CHOICE                         VAR_STARTER_MON
 #endif

@@ -671,14 +671,26 @@ TEST("Daily slots: a stale pending hidden pickup marks nothing")
     RestoreSnapshot(snapshot);
 }
 
+// With the ORAS Dowsing Machine on (I_ORAS_DOWSING_FLAG), the Itemfinder keeps its result in the player's
+// field-effect sprite instead of a task, so the check reads whichever one the build uses.
+static s16 *ItemfinderData(u8 taskId)
+{
+    if (I_ORAS_DOWSING_FLAG == 0)
+        return gTasks[taskId].data;
+    gObjectEvents[gPlayerAvatar.objectEventId].fieldEffectSpriteId = MAX_SPRITES - 1;
+    return gSprites[MAX_SPRITES - 1].data;
+}
+
 static bool32 ItemfinderFindsItemUnderfoot(const struct MapEvents *events, u8 taskId)
 {
-    gTasks[taskId].data[0] = 0;
-    gTasks[taskId].data[1] = 0;
-    gTasks[taskId].data[2] = FALSE;
+    s16 *data = ItemfinderData(taskId);
+
+    data[0] = 0;
+    data[1] = 0;
+    data[2] = FALSE;
     return ItemfinderCheckForHiddenItems(events, taskId)
-        && gTasks[taskId].data[0] == 0
-        && gTasks[taskId].data[1] == 0;
+        && data[0] == 0
+        && data[1] == 0;
 }
 
 TEST("Daily slots: the Itemfinder sees only the resolved hidden items")

@@ -74,8 +74,7 @@ const giveFixtureLeftovers = async (game: GameSession): Promise<void> => {
   await game.controls.press("start")
   await game.wait.until((state) => state.ui.mode === "pause-menu", "open pause menu")
   await game.wait.frames(60)
-  await game.controls.press("down")
-  await game.controls.press("a")
+  await game.startMenu.select("bag")
   await game.wait.frames(90)
   // The Bag opens on its first pocket, which is Items in the HNS 2.0.6 pocket order.
   await game.controls.press("a")

@@ -551,6 +551,10 @@ EventScript_ChooseMoveTutorMon::
 	return
 
 EventScript_CanOnlyBeLearnedOnce::
+.if I_REUSABLE_TMS == TRUE
+	setvar VAR_RESULT, YES
+	return
+.endif
 	textcolor NPC_TEXT_COLOR_NEUTRAL
 	special DisableMsgBoxWalkaway
 	signmsg

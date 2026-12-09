@@ -324,7 +324,7 @@ struct ChallengeSettings
     u8 tx_Nuzlocke_RareCandy:1;
     u8 nuzlockeEncounterFlags[16];
     // Mode / Features
-    u8 tx_Mode_InfiniteTMs:1;
+    u8 unusedInfiniteTMs:1; // was REUSABLE TMS; TMs are always reusable now
     u8 tx_Mode_PoisonSurvive:1;
     u8 tx_Mode_AlternateSpawns:1;
     u8 tx_Mode_Synchronize:1;

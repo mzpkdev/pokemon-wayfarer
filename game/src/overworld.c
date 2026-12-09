@@ -2191,6 +2191,7 @@ void CB2_WhiteOut(void)
             DoSoftReset();
         }
         ResetSafariZoneFlag_();
+        EndORASDowsing(); // the dowsing sprite doesn't survive the battle, so don't leave its flag behind
         DoWhiteOut();
         ResetInitialPlayerAvatarState();
         ScriptContext_Init();

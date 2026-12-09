@@ -241,8 +241,10 @@ Four needed attention:
 ### The DexNav
 
 The DexNav comes from Omega Ruby and Alpha Sapphire. Wayfarer's engine ships a
-port of it (`src/dexnav.c`, `include/config/dexnav.h`), which is off today
-(`DEXNAV_ENABLED FALSE`). RR gives it to the player early, and every seal makes
+port of it (`src/dexnav.c`, `include/config/dexnav.h`), which is on today:
+the DexNav is a Start menu entry every new game has from the start, whatever
+the origin. The Pokégear app and unlock tiers below would replace that entry
+later. RR gives it to the player early, and every seal makes
 it better along three lines.
 
 **A Pokégear app.** Every origin carries the same Pokégear: Emerald's PokéNav,

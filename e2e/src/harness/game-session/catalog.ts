@@ -651,6 +651,9 @@ export const storyVars = {
   johtoSlowpokeWellState: 0xf006,
   johtoWhitneyState: 0xf007,
   johtoKimonoCeremonyState: 0xf008,
+  // Coast bank vars 10-11: the DexNav's registered species and hidden-Pokémon step counter.
+  dexnavSpecies: 0xf00a,
+  dexnavStepCounter: 0xf00b,
 } as const
 
 export const storyFlags = {
@@ -677,6 +680,11 @@ export const storyFlags = {
   towerRocket2Cleared: 0x8e9,
   towerRocket3Cleared: 0x8ea,
   towerEscapeRopeClaimed: 0x8eb,
+  // Coast bank slots 162-165: the Dowsing Machine's dowse in progress, then the DexNav's search, start menu entry and detector mode.
+  dowsingActive: 0xe0a2,
+  dexnavSearching: 0xe0a3,
+  dexnavGet: 0xe0a4,
+  dexnavDetectorMode: 0xe0a5,
   // Johto story flags (coast bank slots 128-135).
   johtoRadioTowerResolved: 0xe080,
   johtoSetupViolet: 0xe081,
@@ -1304,6 +1312,21 @@ export const items = {
   meteorite: 743,
   secretKey: 747,
 } as const
+
+// MENU_ACTION_* in src/start_menu.c: the ids the Start menu lists, in menu order after the cursor row.
+export const startMenuActions = {
+  pokedex: 0,
+  pokemon: 1,
+  bag: 2,
+  pokenav: 3,
+  player: 4,
+  save: 5,
+  option: 6,
+  exit: 7,
+  dexnav: 14,
+} as const
+
+export type StartMenuAction = keyof typeof startMenuActions
 
 export const partyMenuActions = {
   cut: 34,

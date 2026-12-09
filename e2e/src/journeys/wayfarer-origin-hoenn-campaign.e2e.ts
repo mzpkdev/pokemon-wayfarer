@@ -88,8 +88,7 @@ describe.sequential("Wayfarer Hoenn native and visitor campaign handoffs", () =>
       )
       await game.controls.press("start")
       await game.wait.frames(60)
-      for (let option = 0; option < 3; option++) await game.controls.press("down")
-      await game.controls.press("a")
+      await game.startMenu.select("pokenav")
       await game.wait.frames(180)
       await fs.writeFile("/tmp/wayfarer-hoenn-native-pokegear.png", await game.screenshot())
       await advanceOpeningUntil(
