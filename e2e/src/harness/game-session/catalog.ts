@@ -1313,6 +1313,21 @@ export const items = {
   secretKey: 747,
 } as const
 
+// MENU_ACTION_* in src/start_menu.c: the ids the Start menu lists, in menu order after the cursor row.
+export const startMenuActions = {
+  pokedex: 0,
+  pokemon: 1,
+  bag: 2,
+  pokenav: 3,
+  player: 4,
+  save: 5,
+  option: 6,
+  exit: 7,
+  dexnav: 14,
+} as const
+
+export type StartMenuAction = keyof typeof startMenuActions
+
 export const partyMenuActions = {
   cut: 34,
   flash: 35,

@@ -133,8 +133,11 @@ describe.sequential("Wayfarer tree looks", () => {
     })
     await game.wait.frames(60)
     // Start menu → BAG → BERRIES pocket → RAZZ BERRY → USE.
+    await game.controls.press("start")
+    await game.wait.frames(30)
+    await game.startMenu.select("bag")
+    await game.wait.frames(90)
     for (const [button, frames] of [
-      ["start", 30], ["down", 10], ["a", 90],
       ["right", 30], ["right", 30], ["right", 30], ["right", 30],
       ["a", 30], ["a", 90],
     ] as const) {

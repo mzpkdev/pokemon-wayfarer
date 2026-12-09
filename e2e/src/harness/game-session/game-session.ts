@@ -13,6 +13,7 @@ import { createInventoryApi, type InventoryApi } from "./features/inventory"
 import { createLeaguesApi, type LeaguesApi } from "./features/leagues"
 import { createPlayerApi, type PlayerApi } from "./features/player"
 import { createRegionMapApi, type RegionMapApi } from "./features/region-map"
+import { createStartMenuApi, type StartMenuApi } from "./features/start-menu"
 import { createStateApi, type StateApi } from "./features/state"
 import { createStorageApi, type StorageApi } from "./features/storage"
 import { createStoryApi, type StoryApi } from "./features/story"
@@ -40,6 +41,7 @@ export class GameSession {
   readonly leagues: LeaguesApi
   readonly player: PlayerApi
   readonly regionMap: RegionMapApi
+  readonly startMenu: StartMenuApi
   readonly state: StateApi
   readonly storage: StorageApi
   readonly story: StoryApi
@@ -70,6 +72,7 @@ export class GameSession {
     this.inventory = createInventoryApi(runtime)
     this.player = createPlayerApi(runtime, mailbox)
     this.regionMap = createRegionMapApi(runtime, mailbox)
+    this.startMenu = createStartMenuApi(runtime, this.controls)
     this.state = state
     this.storage = createStorageApi(state, wait, runtime, mailbox)
     this.story = createStoryApi(runtime, mailbox)

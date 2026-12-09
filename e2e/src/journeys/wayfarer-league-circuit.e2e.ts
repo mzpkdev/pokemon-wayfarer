@@ -648,10 +648,7 @@ describe.sequential("Wayfarer League Circuit", () => {
 
     await game.controls.press("start")
     await game.wait.until((state) => state.ui.mode === "pause-menu", "open pause menu")
-    for (let index = 0; index < 8; index++) await game.controls.press("up")
-    await game.controls.press("down")
-    await game.controls.press("down")
-    await game.controls.press("a")
+    await game.startMenu.select("player")
     await game.wait.until(
       (state) => state.ui.mode === "trainer-card" && state.ui.trainerCard === "front",
       "open Trainer Card",
