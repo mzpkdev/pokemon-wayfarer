@@ -939,19 +939,21 @@ differs. Wanted has no worked haunt yet.
 The **wanted species** is derived, never authored: the strongest wild
 species that lives at the haunt and shares a type with the trainer's aces.
 
-1. **Lives at the haunt.** A species lives at the haunt when it fills a
-   slot of a wild table on one of the haunt's maps. The tables are the
-   `gWildMonHeaders` entries of
-   [wild_encounters.json](../../../game/src/data/wild_encounters.json) whose
-   `map` is one of the haunt's maps, under every time-of-day label the
-   Wayfarer build emits for that map (`_Day`, `_Night`, or none), and all
-   four methods count: `land_mons`, `water_mons`, `fishing_mons`, and
-   `rock_smash_mons`. A table whose `encounter_rate` is 0 never runs, so
-   it is skipped, and so is a `SPECIES_NONE` slot. The tables mark no slot
-   as gated by an item, a rod, or a flag, so every other slot counts as
-   catchable: fishing with any rod, and surfing and Rock Smash too, since
-   the quest stays open the whole placement. A map whose header
-   the Wayfarer build drops has no tables.
+1. **Lives at the haunt.** A species lives at the haunt when it can fill
+   a slot of a wild table on one of the haunt's maps. The tables are the
+   region's [wild encounters v2](../../prds/wild-encounters-v2.md) tables
+   (`game/src/data/wild_encounters_v2/`, listed in each region's
+   encounter-table spec, such as the
+   [Kanto tables](../../specs/kanto-encounter-tables.md)), day and night,
+   and every method counts: land, surfing, fishing, and trees and rocks.
+   A slot names its stage cap, so the cap and every stage it steps down
+   to live there (the
+   [downward rule](../../specs/player-trainer-rating.md#evolution-stages),
+   which never enters a baby form): a Zubat–Golbat slot counts ZUBAT and
+   GOLBAT. No slot is gated by an item, a rod, or a flag here, so every
+   slot counts as catchable: fishing with any rod, and surfing and trees
+   and rocks too, since the quest stays open the whole placement. A map
+   with no v2 entry has no tables.
 2. **Shares a type.** One of its types is a type of one of the trainer's
    aces, read from the ace slots' authored species, as
    [Trade's pick](#the-pick) reads them.
@@ -1033,21 +1035,26 @@ sixteen records across all trainers.
 
 #### Wanted examples
 
-Illustrative, from the current wild tables and catalog rosters; line values
-come from the species data (the best final form's base stat total). None of
-these haunts is a Wanted haunt in the [Kanto list](#kanto-haunts).
+Illustrative, from the v2 tables and catalog rosters, with each trainer at
+a badge count where the fill places them there
+([badges](#badges-and-placement)); line values come from the species data
+(the best final form's base stat total). None of these haunts is a Wanted
+haunt in the [Kanto list](#kanto-haunts).
 
 | Haunt | Local species (line value) | Trainer (ace types) | Wanted | Offer |
 | --- | --- | --- | --- | --- |
-| Diglett's Cave | Tunnel only, day and night: SWINUB (530, Mamoswine), DIGLETT and DUGTRIO (425), WOBBUFFET (405); the entrances have no tables | Brock (Steel, Ground, Rock, Flying) | SWINUB, Ground | Slot 5, OMANYTE at world progress 0 (Omastar 495; ties with Golem and Kabutops, higher slot wins; Crobat's 535 is above) |
-| Diglett's Cave | As above | Giovanni (Ground, Rock, Normal, Poison) | SWINUB, Ground | Slot 3, the Nidoqueen line (505), over Dugtrio and Marowak (425) |
-| Cerulean Cape | Fishing: MAGIKARP and GYARADOS (540), POLIWAG and POLIWHIRL (510), GOLDEEN (450), WOOPER (430); water and fishing: PSYDUCK (500), SLOWPOKE (490); land: ODDISH (490), ABRA (500), BELLSPROUT (490), PIDGEY (479), and four Bug basics (395) | Misty (Water, Psychic, Flying, Dragon) | MAGIKARP (ties GYARADOS at 540, lower number) | Slot 5, LAPRAS (535), over Golduck and Politoed (500) |
-| Viridian Forest | PIKACHU (485, Raichu), SPINARAK (400, Ariados), CATERPIE, METAPOD, WEEDLE, KAKUNA (395) | Bugsy (Bug, Steel, Fighting) | SPINARAK, Bug | Slot 6, the Ariados line (400), equal value, over Beedrill and Butterfree (395) |
-| Viridian Forest | As above | Erika (Grass, Poison) | SPINARAK, Poison (no fallback: Weedle, Kakuna, and Spinarak are Poison) | None: Tangrowth 535, Bellossom 490, Jumpluff 460, Parasect 405 are all above 400, so [no fair offer](#no-fair-offer) |
+| Diglett's Cave | Tunnel only; the entrances have no tables: ZUBAT and GOLBAT (535, Crobat; night only), DUNSPARCE (520, Dudunsparce), ONIX (510, Steelix), GEODUDE and GRAVELER (495), SANDSHREW and SANDSLASH (450), DIGLETT and DUGTRIO (425) | Giovanni (Ground, Rock, Normal, Poison) | ZUBAT, Poison | Slot 3, NIDORAN♀ at 1 badge (Nidoqueen 505), over Dugtrio and Marowak (425) |
+| Diglett's Cave | As above | Drake (Dragon, Flying, Ground) | ZUBAT, Flying | Slot 2, SWABLU at 2 badges (Altaria 490); Kingdra and Gyarados (540) are above |
+| Cerulean Cape | Route 25's land, surfing, fishing, and rocks; the strongest are HORSEA and SEADRA (540, Kingdra; fishing, day), MAGIKARP and GYARADOS (540), EXEGGCUTE (530), SHELLDER (525), BULBASAUR and IVYSAUR (525), STARYU (520), TENTACOOL and TENTACRUEL (515), then ABRA, GASTLY, SCYTHER, and PINSIR (500) | Misty (Water, Psychic, Flying, Dragon) | HORSEA (ties MAGIKARP at 540, lower number) | Slot 5, LAPRAS at 2 badges (535), over the Poliwag line (510, Poliwrath) and Golduck (500) |
+| Viridian Forest | BULBASAUR and IVYSAUR (525), ODDISH and GLOOM (490, night), PIKACHU and PICHU (485), PIDGEY and PIDGEOTTO (479, day), HOOTHOOT (452, night), VENONAT (450, night), PARAS and PARASECT (405), SPINARAK (400, night), CATERPIE, METAPOD, WEEDLE, and KAKUNA (395), LEDYBA (390, day) | Bugsy (Bug, Steel, Fighting) | VENONAT, Bug | Slot 6, SPINARAK at 1 badge (Ariados 400), over Beedrill and Butterfree (395); Yanmega (515) is above |
+| Viridian Forest | As above | Erika (Grass, Poison) | BULBASAUR, Grass | Slot 6, GLOOM at 5 badges (Bellossom 490), over Jumpluff (460) and Parasect (405); Tangrowth (535) is above |
+| Route 1 | Land, day and night: EEVEE (525), NIDORAN♀ and NIDORAN♂ lines (505), ODDISH and GLOOM (490), PIDGEY to PIDGEOT (479), and weaker Normal and Bug lines | Drake (Dragon, Flying, Ground) | PIDGEY, Flying | None: Altaria 490, Kingdra 540, and Gyarados 540 are all above 479, so [no fair offer](#no-fair-offer) |
 
-Neither Diglett's Cave trainer wants DIGLETT: SWINUB, in both of the
-tunnel's tables, outranks it through Mamoswine. Misty wants MAGIKARP, so a
-fished GYARADOS doesn't count ([open questions](#open-questions)).
+Neither Diglett's Cave trainer wants DIGLETT: ZUBAT, at night, outranks it
+through Crobat, and both share a type with it. Misty wants HORSEA, so a
+fished SEADRA doesn't count ([open questions](#open-questions)). Drake
+holds Route 1 at 16 of the 25 badge counts, so a Wanted quest there would
+mostly sit unavailable.
 
 ### Egg sitting
 
@@ -1632,7 +1639,7 @@ Both use these slots:
 | `{HINT}` | The active lost spot's hint (only in a Lost something line). |
 | `{KIND}` | The haunt's item kind's display text, such as "BERRY" or "healing item" (only in a Bring me line and its refusal). |
 | `{FILLER}` | The trainer's offered filler at its current stage, such as "OMANYTE" (only in a Trade proposal, [the offer](#the-offer), or Wanted's offer line, [Wanted's offer](#wanteds-offer)). |
-| `{WANTED}` | The haunt's wanted species for the placed trainer, such as "SWINUB" (only in Wanted's proposal, offer, and no-offer lines; [the wanted species](#the-wanted-species)). |
+| `{WANTED}` | The haunt's wanted species for the placed trainer, such as "ZUBAT" (only in Wanted's proposal, offer, and no-offer lines; [the wanted species](#the-wanted-species)). |
 | `{TRADED}` | The nickname of the POKéMON the player traded to the trainer (only in a trade-back proposal). |
 | `{OTHER}` | The [recipient](#the-recipient)'s name (only in Courier's proposal, trail, and away lines). |
 | `{PLACE}` | The `Name` of the recipient's current haunt at that moment, such as "CERULEAN CAPE": a hint, not a pin (only in Courier's proposal and trail). |
@@ -2630,9 +2637,8 @@ Notes:
   Road, and Cerulean Cave. Cerulean Cave's Catch me one is open to all of
   them (Agatha, Sabrina, and Glacia), and the Indigo Plateau Pokémon Center
   is public, so no aloof trainer goes there.
-- **Catch species** come from each haunt's current wild table
-  (`game/src/data/wild_encounters.json`): Pikachu, Voltorb (the old
-  generating hall), Chinchou, Kangaskhan, and Ditto.
+- **Catch species** come from each haunt's v2 wild table: Pikachu,
+  Voltorb (the old generating hall), Chinchou, Kangaskhan, and Ditto.
   Under [wild encounters v2](../../prds/wild-encounters-v2.md) the Kanto Safari
   Zone holds a third of Kalos, so its catch is Furfrou from the
   [Safari tables](../../specs/safari-encounter-tables.md); the other four are in the
@@ -2902,8 +2908,8 @@ that mode that also picks the move.
   the species data, so a stat or evolution change can't leave it stale.
 - **Wanted species.** The same generator emits each Wanted haunt's local
   species ([the wanted species](#the-wanted-species)) in wanted order, line
-  value descending and then species number ascending, read from the wild
-  headers the build emits for its maps. At runtime the first entry that
+  value descending and then species number ascending, read from the v2
+  tables for its maps, each slot with the stages its cap steps down to. At runtime the first entry that
   shares a type with the trainer's aces is the wanted species, else the
   first entry. An empty list fails the build, and a test checks the lists
   against the wild encounter data.
@@ -3435,19 +3441,20 @@ The acceptance checks:
    records in use a new trade answers `NOT_READY`; a reset during a trade
    leaves neither the trade nor the record.
 10. **Wanted.** The wanted species matches golden fixtures from host
-    tooling: the local species of the land, water, fishing, and rock smash
-    tables of every time of day on the haunt's maps, skipping zero-rate
-    tables and `SPECIES_NONE`, ranked by line value and then lowest species
-    number; the first sharing an ace type, else the first of any type
-    (Brock and Giovanni at Diglett's Cave want SWINUB, Misty at the
-    Cerulean Cape MAGIKARP, Bugsy and Erika at Viridian Forest SPINARAK);
+    tooling: the local species of the v2 land, surfing, fishing, and
+    trees-and-rocks tables of both times of day on the haunt's maps, each
+    slot's stage cap and the stages it steps down to, ranked by line value
+    and then lowest species number; the first sharing an ace type, else the
+    first of any type (Giovanni and Drake at Diglett's Cave want ZUBAT,
+    Misty at the Cerulean Cape HORSEA, Bugsy at Viridian Forest VENONAT and
+    Erika BULBASAUR);
     it is the same at every talk, time of day, and placement for that
     trainer and haunt; a Wanted haunt with no local species fails the
     build. The offer is the filler with the highest line value at most the
     wanted species', ties to the highest-numbered slot, never an ace
-    (Brock's OMANYTE at world progress 0, Misty's LAPRAS); with no such
+    (Giovanni's NIDORAN♀ at 1 badge, Misty's LAPRAS); with no such
     filler, the no-offer line, `NOT_READY`, and `BYE` replace the proposal
-    and the claim bit stays clear (Erika at Viridian Forest). After `YES`
+    and the claim bit stays clear (Drake on Route 1). After `YES`
     the offer line names `{FILLER}`, and the screen opens over the party
     only, where only the wanted species (any form, not an Egg, not the last
     able member) can be picked; with none, `NOT_READY` and no screen; there
@@ -3582,15 +3589,15 @@ The acceptance checks:
   ever offer something else: today every Trade or Wanted haunt they stand
   at answers `NOT_READY` ([trade-back](#trade-back)).
 - Whether placement should steer a trainer with
-  [no fair offer](#no-fair-offer) away from a Wanted haunt, as Erika at
-  Viridian Forest would be, instead of leaving its quest unavailable.
+  [no fair offer](#no-fair-offer) away from a Wanted haunt, as Drake on
+  Route 1 would be, instead of leaving its quest unavailable.
 - Whether the Handicap gate needs a ceiling as well as its margin: the
   margin is only a floor, so Lance (TR 200) offers his Lv 100 ace to a
   player capped at Lv 15, 85 levels above the cap
   ([balance report](#balance-report)).
 - Whether a later stage of the wanted species' line should count at a
-  Wanted haunt: Misty at the Cerulean Cape wants MAGIKARP, so a fished
-  GYARADOS doesn't ([Wanted examples](#wanted-examples)).
+  Wanted haunt: Misty at the Cerulean Cape wants HORSEA, so a fished
+  SEADRA doesn't ([Wanted examples](#wanted-examples)).
 - Whether sixteen traded-slot records are enough, or the pool should hold
   one per placeable trainer ([saved state](#saved-state)).
 - Whether a follower NPC turns regular trainer battles on the way into
