@@ -983,6 +983,16 @@ filler's line value is read at its current stage, as Trade's
 [offer](#the-offer) reads it. Ties go to the slot earliest in battle order,
 the highest-numbered, as Trade's offer does. `{FILLER}` names it.
 
+A filler of the wanted species' **family** is never offered, so the trade
+always swaps one line for another. Two species are one family when they
+share a **family root**, the earliest stage their pre-evolutions reach,
+baby forms included: ZUBAT, GOLBAT, and CROBAT are one family, and so are
+branches such as VILEPLUME and BELLOSSOM. Such a filler is skipped, and
+the offer is the best of the rest. Brock at Diglett's Cave would want
+ZUBAT, and his best filler worth no more is his Crobat slot, at ZUBAT
+itself; it is skipped, so he offers OMANYTE (slot 5, Omastar 495, the
+highest-numbered of three fillers at 495).
+
 The player's POKéMON is worth at least the filler by construction, so there
 is no value check.
 
@@ -2912,7 +2922,10 @@ that mode that also picks the move.
   tables for its maps, each slot with the stages its cap steps down to. At runtime the first entry that
   shares a type with the trainer's aces is the wanted species, else the
   first entry. An empty list fails the build, and a test checks the lists
-  against the wild encounter data.
+  against the wild encounter data. For the offer's
+  [family](#wanteds-offer) check, the generator also emits each species'
+  family root, one `u16` per species beside its line value, and two
+  species are one family when their roots match.
 - **Where the records live.** SaveBlock1 measures 15,760 of its 15,872
   bytes, leaving 112; SaveBlock2 3,892 of 3,968; SaveBlock3 1,160 of its
   1,624 (`WayfarerSaveBlock3SectorAllocation` in
@@ -3451,8 +3464,10 @@ The acceptance checks:
     it is the same at every talk, time of day, and placement for that
     trainer and haunt; a Wanted haunt with no local species fails the
     build. The offer is the filler with the highest line value at most the
-    wanted species', ties to the highest-numbered slot, never an ace
-    (Giovanni's NIDORAN♀ at 1 badge, Misty's LAPRAS); with no such
+    wanted species', ties to the highest-numbered slot, never an ace and
+    never of the wanted species' family (Giovanni's NIDORAN♀ at 1 badge,
+    Misty's LAPRAS, Brock's OMANYTE at Diglett's Cave rather than his
+    ZUBAT); with no such
     filler, the no-offer line, `NOT_READY`, and `BYE` replace the proposal
     and the claim bit stays clear (Drake on Route 1). After `YES`
     the offer line names `{FILLER}`, and the screen opens over the party
