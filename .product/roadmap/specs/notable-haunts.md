@@ -2650,39 +2650,38 @@ him, on theme alone. And it gives the player a reason to linger in an
 early area, and to come back to it later with a new trainer in the
 clearing.
 
-With this example, the worked haunts cover the first five quest
-types: Walk with me (Diglett's Cave), One on one (Celadon Game Corner), Lost
-something (Cerulean Cape), Quiz (Pewter Museum), and Catch me one
-(Viridian Forest). Bring me, Swap battle, Trade, Wanted, Egg sitting,
-Courier, and Handicap have no worked haunt yet.
+With this example, the worked haunts cover the first five quest types: Walk
+with me (Diglett's Cave), One on one (Celadon Game Corner), Lost something
+(Cerulean Cape), Quiz (Pewter Museum), and Catch me one (Viridian Forest);
+Route 1 adds Bring me. Swap battle, Trade, Wanted, Egg sitting, Courier,
+and Handicap have no worked haunt yet.
 
 ## Worked example: Route 1
 
 **Tags.** Region Kanto; themes Normal and Flying; not elite; no hometown;
 activity train (trainers come to run their POKéMON on the open road);
-setting public; capacity 1; quest Walk with me. Map `Route1_hns`. The
-standing tile is (26, 34), on the sand just north of the grass gap
+setting public; capacity 1; quest Bring me, kind healing. Map `Route1_hns`.
+The standing tile is (26, 34), on the sand just north of the grass gap
 (x 24-25, y 36-39) where Route 1 meets Pallet Town, so a player coming up
 from Pallet walks straight past it. It is free of collision and of the
 map's objects (the nearest, Schoolboy Danny and the mart clerk, stand at
-(20, 27) and (18, 28)). The route has no warps, only its two map edges:
+(20, 27) and (18, 28)).
 
-- **Exit:** the north edge (x 22-25, y 0) into `MAP_VIRIDIAN_CITY_HNS`.
-- **Wrong exit:** the south edge into `MAP_PALLET_TOWN_HNS`, with triggers
-  on its two tiles, (24, 39) and (25, 39).
-
-The way north climbs through the one gap in the y 31 ledge row (x 18-20)
-and the stairs at y 20 and y 10, past the route's two trainers, Quinn and
-Schoolboy Danny, whose battles stay as they are. The
-[land table](../../specs/kanto-encounter-tables.md#route-1) is Pidgey,
-Rattata, and Sentret by day, Rattata, Hoothoot, and Meowth by night.
-
-The haunt authors:
+**Quest.** The road is where trainers run their POKéMON, and running them
+all day uses up potions: the ask is small enough for a beginner to help
+with, and fits a trainer of any strength. The haunt uses the
+[Bring me](#bring-me) proposal and authors its done line:
 
 | Line | Text |
 | --- | --- |
-| Quest line | "Walk it with me, up to VIRIDIAN CITY?" |
-| Done line | "That's VIRIDIAN CITY. We made it." |
+| Quest line | "Got a healing item on you? Bring me one." |
+| Done line | "Thanks. Training out here is hard on my team." |
+
+The kind is healing, the Medicine pocket's `ITEM_TYPE_HEALTH_RECOVERY`
+items, from POTION and FRESH WATER up to REVIVE and SACRED ASH; status
+cures such as ANTIDOTE are not healing items. The Viridian City mart, one
+route north, sells POTIONS, and the player can give the cheapest they
+hold.
 
 **Who's likely, and why.** Scores at 2 badges (world progress 20;
 placeholder weights; momentum from the explorer's growth curves):
@@ -2720,43 +2719,22 @@ The scenes below follow one save through the route.
 
 **Scene 1: Janine, a Stranger** (2 badges, world progress 20, day 10).
 The route is open today, and its draw falls on Janine (9 of 46). Her TR
-is 45 and her team level 26. Her fame threshold, `min(80, 45 − 10) = 35`,
-is above the player's TR 20, so she introduces herself:
+is 45, so her fame threshold, `min(80, 45 − 10) = 35`, is above the
+player's TR 20, and she introduces herself:
 
 ```text
 JANINE: I'm JANINE, daughter of KOGA, and a ninja in          MEET
         training!
 JANINE: Hee hee! Psst, psst!                                  ASK
-JANINE: Walk it with me, up to VIRIDIAN CITY?                 quest line
+JANINE: Got a healing item on you? Bring me one.              quest line
 > Yes
 JANINE: Thank you! Father would call that honorable.          YES
-  (wild pairs, such as a PIDGEY and a RATTATA, are tag
-   battles, with JANINE's best three, ARIADOS, GOLBAT, and
-   VENONAT, beside the player's first three)
-```
-
-Her three are Lv 24 to 26, four to six levels above the player's
-[level cap](../../specs/trainer-rating-party-progression.md#level-cap-curve)
-of 20: help on the road, not a carry.
-
-Turning back to Pallet, onto either south-edge tile:
-
-```text
-HAUNT: Giving up on the walk?
-> Yes
-JANINE: Oh... all right. I'll handle it myself!               NO
-```
-
-The walk ends with no reward and the claim bit clear, and Janine is back
-at (26, 34), two steps from the player; answering No steps the player back
-one tile, and the walk goes on. She introduced herself, so the next talk
-greets with `AGAIN`
-([acquaintance](../../specs/notable-story-continuity.md#1-acquaintance))
-and proposes again. Stepping off the north edge with Janine following
-completes it:
-
-```text
-JANINE: That's VIRIDIAN CITY. We made it.                     done line
+  (the Bag opens on the Medicine pocket; the player picks
+   an ANTIDOTE)
+That's not a healing item.                                    system line
+  (the screen stays open; the player picks a POTION, and
+   one POTION leaves the Bag)
+JANINE: Thanks. Training out here is hard on my team.         done line
 JANINE: Amazing! Father would be impressed. I am, too!        PRAISE
 JANINE: Take this POISON BARB. A ninja's gift, straight from  GIFT
         the shadows!
@@ -2776,22 +2754,31 @@ JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
 ```
 
 **Scene 2: the next day** (day 11). The route is closed: nobody stands at
-(26, 34), and the walk to Viridian is an ordinary walk. Janine is out
-today too, in Viridian Forest; Brock is in Viridian City.
+(26, 34), and the road to Viridian is just a road. Janine is out today
+too, in Viridian Forest; Brock is in Viridian City.
 
-**Scene 3: Janine again** (day 12). The route opens again, and the draw
-falls on Janine a second time. The day between left the haunt empty, so
-this is a new placement: the claim bit cleared, and the walk is open. She
-is Met, so she greets with `AGAIN`, and the walk runs as in scene 1:
+**Scene 3: Janine again, and an empty Bag** (day 12). The route opens
+again, and the draw falls on Janine a second time. The day between left
+the haunt empty, so this is a new placement: the claim bit cleared, and
+the quest is open. She is Met, so she greets with `AGAIN`. The player used
+their last POTION in Viridian Forest:
 
 ```text
 JANINE: Fufufu! You again! I'm starting to see through you!   AGAIN
 JANINE: Hee hee! Psst, psst!                                  ASK
-JANINE: Walk it with me, up to VIRIDIAN CITY?                 quest line
+JANINE: Got a healing item on you? Bring me one.              quest line
 > Yes
 JANINE: Thank you! Father would call that honorable.          YES
-  (the walk runs as in scene 1)
-JANINE: That's VIRIDIAN CITY. We made it.                     done line
+JANINE: Not yet! Even a ninja has to train first.             NOT_READY
+JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
+```
+
+The Bag doesn't open, and nothing changes. The player walks up to the
+Viridian City mart, buys a POTION, and comes back the same day; the next
+talk proposes again, and this time the POTION goes over:
+
+```text
+JANINE: Thanks. Training out here is hard on my team.         done line
 JANINE: Amazing! Father would be impressed. I am, too!        PRAISE
 JANINE: Take this SMOKE BALL. A ninja's gift, straight from   GIFT
         the shadows!
@@ -2800,25 +2787,26 @@ JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
 
 SMOKE BALL is her second entry. The quest adds 10 points (10 + 10 = 20),
 which crosses the Friend threshold, so she hands over her number. Had the
-route stayed open on day 11 with Janine, the claim would have carried
-over, and day 11 would have been the greeting and `QUIRK` alone. A quest
+route stayed open with Janine through day 11, the claim would have carried
+over, and every talk on days 11 and 12 would have been the greeting and
+`QUIRK` alone. A quest
 pays at most once a day at a haunt, and only on the days it is open.
 
 **Scene 4: Drake, a Stranger** (5 badges, world progress 50, day 22). At
 TR 79 Drake is now within 30 of the player, and the route's draw falls on
-him (49 of 103; Giovanni was drawn at an earlier haunt that day). His fame threshold, `min(80, 79 − 10) = 69`, is
-above the player's TR 50, so he introduces himself:
+him (49 of 103; Giovanni was drawn at an earlier haunt that day). His fame
+threshold, `min(80, 79 − 10) = 69`, is above the player's TR 50, so he
+introduces himself:
 
 ```text
 DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
        takes?
 DRAKE: Hmph. Listen.                                          ASK
-DRAKE: Walk it with me, up to VIRIDIAN CITY?                  quest line
+DRAKE: Got a healing item on you? Bring me one.               quest line
 > Yes
 DRAKE: Good. That took virtue.                                YES
-  (the walk runs as in scene 1, with DRAKE's best three,
-   DRAGONAIR, VIBRAVA, and SHELGON, beside the player)
-DRAKE: That's VIRIDIAN CITY. We made it.                      done line
+  (the player picks a SUPER POTION)
+DRAKE: Thanks. Training out here is hard on my team.          done line
 DRAKE: Superb! You have earned my respect.                    PRAISE
 DRAKE: Take this DRAGON FANG. A worthy trainer should have    GIFT
        it.
@@ -2827,19 +2815,19 @@ DRAKE: Go. And keep your heart strong.                        BYE
 
 DRAGON FANG is the first entry of his
 [pool](notable-haunt-reward-pools.md#drake), and the quest makes him Met
-(10 points). His team level 35 is seven above the player's cap of 28,
-close to the gap Janine kept at 2 badges.
+(10 points). An Elite Four member grinding his dragons on the first road
+of Kanto runs through potions like anyone else.
 
 **What this example shows.** Route 1 is the first stretch of road out of
 Pallet, and nothing is guaranteed there: on most days it is just a route,
-and on some a trainer is waiting for company. Who that is fits the player's
-progress: a Gym Leader or a young traveller early, a Hoenn Elite Four
-member only once the player is within reach of him, so an early walk pays
-an early pool entry beside a partner a few levels ahead. It adds no quest
-type to [Diglett's Cave](#worked-example-digletts-cave), but it shows a
-walk between two map edges rather than warps, and how claims follow the
-day: a haunt that closes and reopens, even with the same trainer, offers
-its quest again.
+and on some a trainer is out training and short of potions. The ask is
+one cheap item, so it suits the first route and costs a new player almost
+nothing, and the reward is the trainer's early pool entry, matched to the
+player's progress by the [reach band](#candidates). It is the first worked
+[Bring me](#bring-me) haunt: a wrong pick refused on the Bag screen, a Bag
+with nothing to give answered with `NOT_READY`, and the quest open until
+the item comes. And it shows how claims follow the day: a haunt that
+closes and reopens, even with the same trainer, offers its quest again.
 
 ## Kanto haunts
 
@@ -2860,7 +2848,7 @@ Every haunt has capacity 1.
 
 | # | Haunt | Maps | Themes | Elite | Hometown | Activities | Setting | Quest |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Route 1 | `Route1_hns` | Normal, Flying | – | – | train | public | Walk with me: from the Pallet end to the Viridian City edge |
+| 1 | Route 1 | `Route1_hns` | Normal, Flying | – | – | train | public | Bring me: a healing item |
 | 2 | Viridian City | `ViridianCity_hns` | Ground | – | Viridian | sightsee | public | One on one |
 | 3 | Viridian Forest | `ViridianForest_hns` | Bug, Grass | – | – | study, sightsee | remote | Catch me one: Pikachu |
 | 4 | Pewter Museum | `PewterCity_Museum_1F_hns` | Rock | – | Pewter | study, sightsee | public | Quiz |
