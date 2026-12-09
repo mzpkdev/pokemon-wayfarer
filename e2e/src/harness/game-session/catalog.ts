@@ -651,6 +651,9 @@ export const storyVars = {
   johtoSlowpokeWellState: 0xf006,
   johtoWhitneyState: 0xf007,
   johtoKimonoCeremonyState: 0xf008,
+  // Coast bank vars 10-11: the DexNav's registered species and hidden-Pokémon step counter.
+  dexnavSpecies: 0xf00a,
+  dexnavStepCounter: 0xf00b,
 } as const
 
 export const storyFlags = {
@@ -678,6 +681,11 @@ export const storyFlags = {
   towerRocket3Cleared: 0x8ea,
   towerEscapeRopeClaimed: 0x8eb,
   // Johto story flags (coast bank slots 128-135).
+  // Coast bank slots 162-165: the Dowsing Machine's dowse in progress, then the DexNav's search, start menu entry and detector mode.
+  dowsingActive: 0xe0a2,
+  dexnavSearching: 0xe0a3,
+  dexnavGet: 0xe0a4,
+  dexnavDetectorMode: 0xe0a5,
   johtoRadioTowerResolved: 0xe080,
   johtoSetupViolet: 0xe081,
   johtoSetupAzalea: 0xe082,

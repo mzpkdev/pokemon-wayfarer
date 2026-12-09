@@ -50,7 +50,6 @@ enum {
     ITEM_MODE_GAMEMODE,
     ITEM_MODE_SPLIT,
     ITEM_MODE_FAIRY_TYPES,
-    ITEM_MODE_INFINITE_TMS,
     ITEM_MODE_MINTS,
     ITEM_MODE_GEN_ONE_RECHARGE,
     ITEM_MODE_SYNCHRONIZE,
@@ -384,10 +383,6 @@ static const u8 *const sDesc_LegAbilities[] = {
     COMPOUND_STRING("PRESSURE stays as the main\nability of some legendaries."),
     COMPOUND_STRING("Legendaries have PRESSURE changed\nfor a better ability."),
 };
-static const u8 *const sDesc_InfiniteTMs[] = {
-    COMPOUND_STRING("TMs are not reusable.\nLike in the original."),
-    COMPOUND_STRING("TMs are reusable."),
-};
 static const u8 *const sDesc_Mints[] = {
     COMPOUND_STRING("Mints are not available ingame until\nfinishing the game."),
     COMPOUND_STRING("Mints can be bought at the\nFLOWER SHOP after the 3rd badge."),
@@ -446,12 +441,6 @@ static const struct ChallengeMenuItem sTabItems_Mode[] = {
     [ITEM_MODE_LEGENDARY_ABILITIES] = {
         .name         = COMPOUND_STRING("LEGEN. ABILITIES"),
         .descriptions = sDesc_LegAbilities,
-        .numChoices   = 2,
-        .choiceNames  = sChoices_OffOn,
-    },
-    [ITEM_MODE_INFINITE_TMS] = {
-        .name         = COMPOUND_STRING("REUSABLE TMS"),
-        .descriptions = sDesc_InfiniteTMs,
         .numChoices   = 2,
         .choiceNames  = sChoices_OffOn,
     },
@@ -1327,7 +1316,6 @@ static void ApplyRecommendedPresets(void)
     *GetSelectionPtr(TAB_MODE, ITEM_MODE_NEW_CITRUS)         = 1; // NEW
     *GetSelectionPtr(TAB_MODE, ITEM_MODE_FAIRY_TYPES)        = 1; // ON
     *GetSelectionPtr(TAB_MODE, ITEM_MODE_LEGENDARY_ABILITIES)= 1; // ON
-    *GetSelectionPtr(TAB_MODE, ITEM_MODE_INFINITE_TMS)       = 1; // ON
     *GetSelectionPtr(TAB_MODE, ITEM_MODE_MINTS)              = 1; // ON
     *GetSelectionPtr(TAB_MODE, ITEM_MODE_SURVIVE_POISON)     = 1; // ON
     *GetSelectionPtr(TAB_MODE, ITEM_MODE_SPLIT)              = 1; // ON
@@ -1930,7 +1918,6 @@ static void Task_ConfirmSaveYes(u8 taskId)
     cs->tx_Mode_New_Citrus         = *GetSelectionPtr(TAB_MODE, ITEM_MODE_NEW_CITRUS);
     cs->tx_Mode_Fairy_Types        = *GetSelectionPtr(TAB_MODE, ITEM_MODE_FAIRY_TYPES);
     cs->tx_Mode_Legendary_Abilities= *GetSelectionPtr(TAB_MODE, ITEM_MODE_LEGENDARY_ABILITIES);
-    cs->tx_Mode_InfiniteTMs        = *GetSelectionPtr(TAB_MODE, ITEM_MODE_INFINITE_TMS);
     cs->tx_Mode_Mints              = *GetSelectionPtr(TAB_MODE, ITEM_MODE_MINTS);
     if (cs->tx_Mode_Mints)
         FlagClear(FLAG_MINTS_DISABLED);
@@ -2156,7 +2143,6 @@ void CB2_InitChallengeMenu(void)
             *GetSelectionPtr(TAB_MODE, ITEM_MODE_NEW_CITRUS)         = cs->tx_Mode_New_Citrus;
             *GetSelectionPtr(TAB_MODE, ITEM_MODE_FAIRY_TYPES)        = cs->tx_Mode_Fairy_Types;
             *GetSelectionPtr(TAB_MODE, ITEM_MODE_LEGENDARY_ABILITIES)= cs->tx_Mode_Legendary_Abilities;
-            *GetSelectionPtr(TAB_MODE, ITEM_MODE_INFINITE_TMS)       = cs->tx_Mode_InfiniteTMs;
             *GetSelectionPtr(TAB_MODE, ITEM_MODE_MINTS)              = cs->tx_Mode_Mints;
             *GetSelectionPtr(TAB_MODE, ITEM_MODE_SURVIVE_POISON)     = cs->tx_Mode_PoisonSurvive;
             *GetSelectionPtr(TAB_MODE, ITEM_MODE_SPLIT)              = !cs->optionStyle;
@@ -2167,7 +2153,6 @@ void CB2_InitChallengeMenu(void)
              && cs->tx_Mode_New_Citrus == 1
              && cs->tx_Mode_Fairy_Types == 1
              && cs->tx_Mode_Legendary_Abilities == 1
-             && cs->tx_Mode_InfiniteTMs == 1
              && cs->tx_Mode_Mints == 1
              && cs->tx_Mode_PoisonSurvive == 1
              && cs->optionStyle == 0

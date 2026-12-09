@@ -158,7 +158,6 @@ void SetDefaultChallengeSettings(void)
     gSaveblock3.challengeSettings.tx_Mode_New_Citrus         = 1;
     gSaveblock3.challengeSettings.tx_Mode_Fairy_Types        = 1;
     gSaveblock3.challengeSettings.tx_Mode_Legendary_Abilities = 1;
-    gSaveblock3.challengeSettings.tx_Mode_InfiniteTMs        = 1;
     gSaveblock3.challengeSettings.tx_Mode_Mints              = 1;
     gSaveblock3.challengeSettings.tx_Mode_PoisonSurvive      = 1;
 
@@ -272,6 +271,7 @@ void NewGameInitData(void)
 #if IS_WAYFARER
     WayfarerInitPersistentState();
     gSaveBlock3Ptr->wayfarerHoenn.playerAppearanceId = appearanceId;
+    FlagSet(DN_FLAG_DEXNAV_GET); // DexNav is in the Start menu from the first moment, for every origin
     gSaveBlock2Ptr->playerGender = WayfarerGetAppearanceProfile(appearanceId)->gender;
 #endif
     InitializeTrainerRatingForNewGame();

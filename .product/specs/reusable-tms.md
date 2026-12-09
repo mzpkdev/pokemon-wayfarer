@@ -17,8 +17,9 @@ world, givers or marts hand out.
 - `I_REUSABLE_TMS` is `TRUE` (`include/config/item.h`). Every TM has importance
   1, like an HM, so teaching one never removes it from the Bag
   (`src/data/items.h`).
-- The NEW GAME challenge screen's **REUSABLE TMS** mode no longer changes
-  anything: TMs stay reusable whichever way it is set.
+- The challenge screen has no REUSABLE TMS row, and nothing switches TMs back
+  to single-use. Its saved bit stays in place, renamed `unusedInfiniteTMs`, so
+  the save layout doesn't change. Nothing reads it.
 - Because a TM has importance, the Bag treats it like a machine, not a stack:
   - No quantity is shown beside it.
   - It cannot be sold, given to a Pokémon to hold, or deposited in the PC.

@@ -1,11 +1,13 @@
 # Quality of life
 
 Specifications: [Fast battles, full-speed music](../../specs/battle-speed.md),
-[Reusable TMs](../../specs/reusable-tms.md)
+[Reusable TMs](../../specs/reusable-tms.md),
+[Dowsing Machine](../../specs/dowsing-machine.md),
+[DexNav](../../specs/dexnav.md)
 
 Implemented: Partial
 
-Fast battles and reusable TMs are built. The other conveniences list what the
+Fast battles, reusable TMs, the Dowsing Machine and the DexNav are built. The other conveniences list what the
 game already has; each change to them waits on an [open question](#open-questions).
 
 ## Intent
@@ -21,6 +23,8 @@ conveniences Wayfarer has, which it adds, and which are the owner's call.
 | --- | --- |
 | [Fast battles, full-speed music](#fast-battles-full-speed-music) | Built. BATTLE SPEED 1×–3×, default 2× |
 | [Reusable TMs](#reusable-tms) | Built. TMs are never consumed |
+| [Dowsing Machine](#dowsing-machine) | Built. ORAS dowsing replaces the Itemfinder |
+| [DexNav](#dexnav) | Built. In the Start menu from the start |
 | [Best ball button](#best-ball-button) | Already present |
 | [Natures from the party menu](#natures-from-the-party-menu) | Missing. Mints do the job from the bag |
 | [Party-menu move relearner](#party-menu-move-relearner) | In the engine, switched off |
@@ -56,6 +60,26 @@ Built, as specified in
 - A shop will not sell a TM the player already owns.
 - A second copy from the world or a giver still lands in the Bag. See the
   [open questions](#open-questions).
+
+### Dowsing Machine
+
+Built, as specified in [Dowsing Machine](../../specs/dowsing-machine.md).
+
+- The Dowsing Machine works as in Omega Ruby and Alpha Sapphire: the player
+  takes the dowsing pose, and the machine changes colour and sounds a tone when
+  the player faces a hidden item nearby.
+- It finds the same items the Itemfinder did.
+
+### DexNav
+
+Built, as specified in [DexNav](../../specs/dexnav.md).
+
+- Every new game, whatever the origin, has DEXNAV in the Start menu from the
+  start.
+- The screen lists the map's species. R registers one, and R in the field
+  searches for it. Search levels stay off.
+- [Researcher Rating](researcher-rating.md#the-dexnav) plans to replace the
+  Start menu entry with a Pokégear app and unlock tiers.
 
 ### Best ball button
 
@@ -119,6 +143,14 @@ through a ferry voyage. This PRD does not overturn that rule. See the
   no hold-L-for-1× (owner, 2026-12-03).
 - FAST BATTLES hidden; pause-skip always on (owner, 2026-12-03).
 - TMs are reusable (owner, 2026-12-09).
+- DexNav is a Start menu entry from the start of every new game, with no
+  unlock (owner, 2026-12-09).
+- Dowsing Machine: the ORAS dowsing machine replaces the Itemfinder's behavior
+  (owner, 2026-12-09).
+- Duplicate TM finds stay as they are: world slots, givers and prize pools can
+  hand out a TM the player owns, with no re-roll (owner, 2026-12-09).
+- The REUSABLE TMS challenge row is removed; TMs are always reusable (owner,
+  2026-12-09).
 
 ## Boundaries
 
@@ -160,12 +192,6 @@ through a ferry voyage. This PRD does not overturn that rule. See the
    night first. If evening players still miss daylight, allow sleeping in your
    own bed until the next morning. Time would only move forward, as with the
    ferry cabins.
-5. **Duplicate TMs.** Reusable TMs make a second copy useless, yet world slots,
-   givers and prize pools can still hand one out unseen.
-   *Recommendation:* when a TM roll lands on one the player owns, roll again,
-   and leave authored story TMs alone.
-6. **REUSABLE TMS challenge option.** The option no longer does anything.
-   *Recommendation:* remove the row and its saved bit from the challenge screen.
 
 ## References
 

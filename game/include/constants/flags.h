@@ -2762,7 +2762,7 @@
 #define FLAG_WAYFARER_COAST_REMATCH_PENDING_FIRST WAYFARER_COAST_FLAG_ID(109)
 #define FLAG_WAYFARER_COAST_REMATCH_PENDING_LAST  WAYFARER_COAST_FLAG_ID(117)
 // Johto story flags occupy the coast bank's slots 128-191; 158-161 hold the regional
-// starter gifts below and 162-191 are reserved.
+// starter gifts below, 162-165 the Dowsing Machine and DexNav, and 166-191 are reserved.
 #define FLAG_WAYFARER_JOHTO_RADIO_TOWER_RESOLVED WAYFARER_COAST_FLAG_ID(128)
 // Town setup-done flags: each town's first-visit setup runs once behind its own flag.
 #define FLAG_WAYFARER_JOHTO_SETUP_VIOLET         WAYFARER_COAST_FLAG_ID(129)
@@ -2813,6 +2813,12 @@
 #define FLAG_WAYFARER_STARTER_GIFT_ELM_TAKEN        WAYFARER_COAST_FLAG_ID(159)
 #define FLAG_WAYFARER_STARTER_GIFT_BAOBA_TAKEN      WAYFARER_COAST_FLAG_ID(160)
 #define FLAG_WAYFARER_STARTER_GIFT_SAMSON_OAK_TAKEN WAYFARER_COAST_FLAG_ID(161)
+// ORAS Dowsing Machine (I_ORAS_DOWSING_FLAG) and DexNav (include/config/dexnav.h). The dowsing flag marks a
+// dowse in progress and DN_FLAG_SEARCHING a search in progress; a saved flag survives warps, which a temp flag would not.
+#define FLAG_WAYFARER_DOWSING_ACTIVE                WAYFARER_COAST_FLAG_ID(162)
+#define FLAG_WAYFARER_DEXNAV_SEARCHING              WAYFARER_COAST_FLAG_ID(163)
+#define FLAG_WAYFARER_DEXNAV_GET                    WAYFARER_COAST_FLAG_ID(164)
+#define FLAG_WAYFARER_DEXNAV_DETECTOR_MODE          WAYFARER_COAST_FLAG_ID(165)
 #define FLAG_WAYFARER_STARTER_GIFT_BIRCH_TAKEN      HOENN_FLAG_ID(WAYFARER_HOENN_BIRCH_STARTER_GIFT_SOURCE_FLAG)
 #define FLAG_WAYFARER_STARTER_GIFT_COZMO_TAKEN      HOENN_FLAG_ID(WAYFARER_HOENN_COZMO_STARTER_GIFT_SOURCE_FLAG)
 // Notable gifts (.product/specs/notable-interactions.md#gift): the first of one daily bit per world-sim slot.
