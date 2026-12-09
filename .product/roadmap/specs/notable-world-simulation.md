@@ -60,7 +60,7 @@ SaveBlock3 with the world state:
 | Egg sitting outstanding bits and counts | Haunts | 24 | SaveBlock3 |
 | Handicap bits | Haunts | 10 | SaveBlock3 |
 | Courier state | Haunts | 2 | SaveBlock3 |
-| Per-haunt claim, placement, follow-up, and quest bits (22 Kanto haunts) | Haunts | about 28 | SaveBlock3 |
+| Per-haunt claim, placement, follow-up, and quest bits (21 Kanto haunts) | Haunts | about 27 | SaveBlock3 |
 | Quest in progress | Haunts | about 2 | SaveBlock3 |
 | Masters partner choice and tag selection | [Sevii Masters](../../specs/sevii-masters.md#saved-state) | about 2 | league state |
 | Traded-slot records (16 × 40) | Haunts | 640 | `PokemonStorage` |
