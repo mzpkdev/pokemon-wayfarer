@@ -1,4 +1,4 @@
-# Reusable TMs and the lowercase naming keyboard
+# Reusable TMs
 
 PRD: [Quality of life](../roadmap/prds/quality-of-life.md)
 Implemented: Yes
@@ -6,10 +6,9 @@ Implemented: Yes
 ## Scope
 
 This spec makes the PRD's [reusable TMs](../roadmap/prds/quality-of-life.md#reusable-tms)
-and [lowercase naming keyboard](../roadmap/prds/quality-of-life.md#lowercase-naming-keyboard)
 precise. It covers what a TM does when taught, how a TM shows in the Bag and
-shops, how the FRLG move tutors behave, and how the naming keyboard changes
-page. It does not change which TMs the world, givers or marts hand out.
+shops, and how the FRLG move tutors behave. It does not change which TMs the
+world, givers or marts hand out.
 
 ## Behavior
 
@@ -43,10 +42,3 @@ slots, and item givers alike.
   and again. They no longer set their one-time flag, and they skip the "This
   move can be learned only once" confirmation.
 - The Sevii tutors keep their own one-time rule.
-
-### Naming keyboard
-
-`AUTO_LOWERCASE_KEYBOARD` is `GEN_LATEST` (`include/config/general.h`). On
-any naming screen, after the player enters the first character from the
-uppercase page, the keyboard switches to the lowercase page. The player can
-still switch pages with SELECT.

@@ -1,12 +1,12 @@
 # Quality of life
 
 Specifications: [Fast battles, full-speed music](../../specs/battle-speed.md),
-[Reusable TMs and the lowercase naming keyboard](../../specs/reusable-tms-and-keyboard.md)
+[Reusable TMs](../../specs/reusable-tms.md)
 
 Implemented: Partial
 
-Fast battles, reusable TMs and the lowercase keyboard are built. The other conveniences list what the game already has;
-each change to them waits on an [open question](#open-questions).
+Fast battles and reusable TMs are built. The other conveniences list what the
+game already has; each change to them waits on an [open question](#open-questions).
 
 ## Intent
 
@@ -21,7 +21,6 @@ conveniences Wayfarer has, which it adds, and which are the owner's call.
 | --- | --- |
 | [Fast battles, full-speed music](#fast-battles-full-speed-music) | Built. BATTLE SPEED 1×–3×, default 2× |
 | [Reusable TMs](#reusable-tms) | Built. TMs are never consumed |
-| [Lowercase naming keyboard](#lowercase-naming-keyboard) | Built. Switches after the first capital |
 | [Best ball button](#best-ball-button) | Already present |
 | [Natures from the party menu](#natures-from-the-party-menu) | Missing. Mints do the job from the bag |
 | [Party-menu move relearner](#party-menu-move-relearner) | In the engine, switched off |
@@ -49,7 +48,7 @@ for saves that stored Off. BATTLE SPEED takes its place in the menu.
 ### Reusable TMs
 
 Built, as specified in
-[Reusable TMs and the lowercase naming keyboard](../../specs/reusable-tms-and-keyboard.md).
+[Reusable TMs](../../specs/reusable-tms.md).
 
 - Teaching a TM never uses it up. The Bag shows a TM without a quantity and
   does not let it be sold or held.
@@ -57,11 +56,6 @@ Built, as specified in
 - A shop will not sell a TM the player already owns.
 - A second copy from the world or a giver still lands in the Bag. See the
   [open questions](#open-questions).
-
-### Lowercase naming keyboard
-
-Built, as specified in the same spec. After the first capital letter of a name,
-the naming keyboard switches to lowercase.
 
 ### Best ball button
 
@@ -124,8 +118,7 @@ through a ferry voyage. This PRD does not overturn that rule. See the
 - Battle speed: default 2× for a new game; top speed 3× with no ceiling rule;
   no hold-L-for-1× (owner, 2026-12-03).
 - FAST BATTLES hidden; pause-skip always on (owner, 2026-12-03).
-- TMs are reusable and the naming keyboard switches to lowercase after the
-  first capital (owner, 2026-12-09).
+- TMs are reusable (owner, 2026-12-09).
 
 ## Boundaries
 
