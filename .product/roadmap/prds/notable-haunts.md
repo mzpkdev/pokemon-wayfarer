@@ -10,9 +10,10 @@ the buddy value in the catalog.
 Specification: [Notable haunts specification](../specs/notable-haunts.md)
 
 Notable trainers spend their time between Gyms and leagues at **haunts**, one
-shared pool of authored places that names no trainer. Placement fills each haunt
-with the best-fitting free trainer, recomputed whenever world progress changes,
-with no seeds. A haunt offers only its own **quest**: no battle offers, no
+shared pool of authored places that names no trainer. Only about one haunt in
+six is open on a given day, so a meeting is something the player stumbles on
+now and then; each open haunt draws a fitting trainer who isn't far ahead of
+the player, its best fit most often. A haunt offers only its own **quest**: no battle offers, no
 rematches, and no menu. Every talk greets the player by the trainer's
 **friendship** (a stranger, then met, a friend, and close), proposes the quest
 while it is open, and says goodbye. Haunt lines describe only the place and
@@ -27,8 +28,11 @@ statues waiting in their Gyms. Between their Gym and league battles, the
 player should bump into them out in the overworld: Brock resting in a cave,
 Lt. Surge watching the harbour, a Hoenn traveller passing through Kanto.
 Meetings should emerge rather than be scripted one by one: a small pool of
-places, each able to host many trainers, filled by who fits best at this
-point in the journey. Every meeting should sound like that trainer, and
+places, each able to host many trainers, a few of them open on any day and
+filled by who fits there at this point in the journey. They should be nice
+side quests the player happens upon once in a while, not a fixture of every
+route, and they shouldn't play out the same way in every game: a League
+champion shouldn't be waiting on the first route with a late-game gift. Every meeting should sound like that trainer, and
 every placement should give the player one thing to do with them: the
 haunt's quest.
 
@@ -59,9 +63,11 @@ trainers will spend most of their time once routines and travel switch on.
 ### Who goes where
 
 Placement puts at most one trainer in each haunt and each trainer in at most
-one haunt. It is worked out again whenever world progress changes, so the
-cast shifts as the player earns badges, and it uses no seeds: the same world
-progress, league lineup, and partner give the same placement.
+one haunt. Each in-game day (two hours of play) only about one haunt in six
+is open, picked afresh; the rest stand empty. It is worked out again when the
+day changes and when world progress changes, so the cast shifts as the player
+plays and earns badges. The draws use the day and world progress only, with
+no save input: players differ by how far and how long they have played.
 
 Some rules keep the text true, and a trainer who breaks one never goes to
 that haunt:
@@ -70,6 +76,10 @@ that haunt:
   goes anywhere.
 - **Aloof.** An aloof trainer only visits elite haunts, and never public
   ones.
+- **Within reach.** A trainer much stronger than the player isn't out yet:
+  their TR may be at most 30 above the player's. On a new save that means
+  the Gym Leaders and a few travellers; the Elite Four turn up from about
+  four or five badges.
 
 Among the trainers who pass, preferences rank the fit:
 
@@ -79,9 +89,9 @@ Among the trainers who pass, preferences rank the fit:
   fast right now, goes training, while a settled one relaxes or sightsees.
 - **Hometown.** A Gym Leader likes the haunts of their own city.
 
-Each haunt takes the best-fitting free trainer, and the order in which haunts
-choose shifts with every step of world progress, so the same trainers turn
-up in different places over a journey. Trainers are not placed while they
+Each open haunt draws one free trainer, weighted towards the best fit: Brock
+is the Pewter Museum's regular, but on some days it's Giovanni or Blue. A
+trainer who fits a haunt in no way never goes there. Trainers are not placed while they
 are in an accepted league lineup, or while they are the player's
 [Masters partner](../../prds/sevii-masters.md#design).
 
@@ -185,7 +195,7 @@ cave at each badge is pending the routine design.)
    his reward pool, and says goodbye.
 3. The player comes back: Giovanni is still there, but his reward is
    claimed, so he greets them, remarks on his Meowth, and says goodbye.
-4. After a later badge the cast reshuffles and Misty takes the cave. The
+4. On a later day the cave opens again, and this time Misty is there. The
    player beat her at her Gym, so she is already a friend. The walk is open
    again with her, and it pays the first entry of her own pool, Mystic
    Water; after that, she greets the player, shares her quirk, and says
@@ -198,8 +208,8 @@ cave at each badge is pending the routine design.)
    entry, Soft Sand.
 
 A second worked haunt, the Celadon Game Corner, is public and draws
-trainers by one activity, gamble: Lt. Surge is its natural regular, Blaine
-the rarer one. Its quest is One on one framed as a bet, "One POKéMON each,
+trainers by one activity, gamble: Lt. Surge and Blaine share it, Surge
+alone early on, before Blaine is within reach. Its quest is One on one framed as a bet, "One POKéMON each,
 winner takes the pot": the player's one POKéMON against the trainer's ace
 at its current stage, such as Lt. Surge's Pikachu early on. A win pays the
 trainer's next reward; a loss costs nothing, and the bet stays open. The
@@ -210,7 +220,8 @@ A third, Cerulean Cape, is the quiet clifftop past Bill's house on Route 25:
 Water-themed, Misty's hometown, remote, where trainers relax and sightsee.
 Its quest is Lost something: the trainer mentions something went missing
 "by the rocks" or "near the fence", and the player searches that spot,
-which stays open while they come and go until the cast reshuffles; the
+which stays open while they come and go until the haunt closes or changes
+trainer; the
 Dowsing Machine helps. Finding it and reporting back pays the trainer's
 next reward. Misty is its natural regular, the iconic pairing from HGSS,
 and Lorelei takes it on her Water aces when Misty is elsewhere. The
