@@ -238,6 +238,17 @@ held or now holds an active parcel's sender or recipient, the parcel's
 [trail bit](#refreshing-the-trail) clears too. Then the new placement is
 saved.
 
+### Badges and placement
+
+In v0, world progress comes only from badges: +10 for each of the first
+eight, then +5 for each up to 24
+([formula](../../specs/player-trainer-rating.md#formula-v0)). So it takes
+25 values, from 0 to 160, and placement changes only when the player wins
+a badge: a placement lasts the whole stretch between two badges. Below
+TR 80 the 17 non-elite haunts are active (`start = wp mod 17`); from 80,
+all 21 (`start = wp mod 21`). The worked examples quote placements per
+badge count, with no league event accepted and no partner.
+
 ## Talk flow
 
 A haunt offers only its own quest. There are no battle offers, no rematches, no
@@ -928,19 +939,21 @@ differs. Wanted has no worked haunt yet.
 The **wanted species** is derived, never authored: the strongest wild
 species that lives at the haunt and shares a type with the trainer's aces.
 
-1. **Lives at the haunt.** A species lives at the haunt when it fills a
-   slot of a wild table on one of the haunt's maps. The tables are the
-   `gWildMonHeaders` entries of
-   [wild_encounters.json](../../../game/src/data/wild_encounters.json) whose
-   `map` is one of the haunt's maps, under every time-of-day label the
-   Wayfarer build emits for that map (`_Day`, `_Night`, or none), and all
-   four methods count: `land_mons`, `water_mons`, `fishing_mons`, and
-   `rock_smash_mons`. A table whose `encounter_rate` is 0 never runs, so
-   it is skipped, and so is a `SPECIES_NONE` slot. The tables mark no slot
-   as gated by an item, a rod, or a flag, so every other slot counts as
-   catchable: fishing with any rod, and surfing and Rock Smash too, since
-   the quest stays open the whole placement. A map whose header
-   the Wayfarer build drops has no tables.
+1. **Lives at the haunt.** A species lives at the haunt when it can fill
+   a slot of a wild table on one of the haunt's maps. The tables are the
+   region's [wild encounters v2](../../prds/wild-encounters-v2.md) tables
+   (`game/src/data/wild_encounters_v2/`, listed in each region's
+   encounter-table spec, such as the
+   [Kanto tables](../../specs/kanto-encounter-tables.md)), day and night,
+   and every method counts: land, surfing, fishing, and trees and rocks.
+   A slot names its stage cap, so the cap and every stage it steps down
+   to live there (the
+   [downward rule](../../specs/player-trainer-rating.md#evolution-stages),
+   which never enters a baby form): a Zubat–Golbat slot counts ZUBAT and
+   GOLBAT. No slot is gated by an item, a rod, or a flag here, so every
+   slot counts as catchable: fishing with any rod, and surfing and trees
+   and rocks too, since the quest stays open the whole placement. A map
+   with no v2 entry has no tables.
 2. **Shares a type.** One of its types is a type of one of the trainer's
    aces, read from the ace slots' authored species, as
    [Trade's pick](#the-pick) reads them.
@@ -969,6 +982,16 @@ highest line value that is at most the wanted species' line value. A
 filler's line value is read at its current stage, as Trade's
 [offer](#the-offer) reads it. Ties go to the slot earliest in battle order,
 the highest-numbered, as Trade's offer does. `{FILLER}` names it.
+
+A filler of the wanted species' **family** is never offered, so the trade
+always swaps one line for another. Two species are one family when they
+share a **family root**, the earliest stage their pre-evolutions reach,
+baby forms included: ZUBAT, GOLBAT, and CROBAT are one family, and so are
+branches such as VILEPLUME and BELLOSSOM. Such a filler is skipped, and
+the offer is the best of the rest. Brock at Diglett's Cave would want
+ZUBAT, and his best filler worth no more is his Crobat slot, at ZUBAT
+itself; it is skipped, so he offers OMANYTE (slot 5, Omastar 495, the
+highest-numbered of three fillers at 495).
 
 The player's POKéMON is worth at least the filler by construction, so there
 is no value check.
@@ -1022,21 +1045,26 @@ sixteen records across all trainers.
 
 #### Wanted examples
 
-Illustrative, from the current wild tables and catalog rosters; line values
-come from the species data (the best final form's base stat total). None of
-these haunts is a Wanted haunt in the [Kanto list](#kanto-haunts).
+Illustrative, from the v2 tables and catalog rosters, with each trainer at
+a badge count where the fill places them there
+([badges](#badges-and-placement)); line values come from the species data
+(the best final form's base stat total). None of these haunts is a Wanted
+haunt in the [Kanto list](#kanto-haunts).
 
 | Haunt | Local species (line value) | Trainer (ace types) | Wanted | Offer |
 | --- | --- | --- | --- | --- |
-| Diglett's Cave | Tunnel only, day and night: SWINUB (530, Mamoswine), DIGLETT and DUGTRIO (425), WOBBUFFET (405); the entrances have no tables | Brock (Steel, Ground, Rock, Flying) | SWINUB, Ground | Slot 5, OMANYTE at world progress 0 (Omastar 495; ties with Golem and Kabutops, higher slot wins; Crobat's 535 is above) |
-| Diglett's Cave | As above | Giovanni (Ground, Rock, Normal, Poison) | SWINUB, Ground | Slot 3, the Nidoqueen line (505), over Dugtrio and Marowak (425) |
-| Cerulean Cape | Fishing: MAGIKARP and GYARADOS (540), POLIWAG and POLIWHIRL (510), GOLDEEN (450), WOOPER (430); water and fishing: PSYDUCK (500), SLOWPOKE (490); land: ODDISH (490), ABRA (500), BELLSPROUT (490), PIDGEY (479), and four Bug basics (395) | Misty (Water, Psychic, Flying, Dragon) | MAGIKARP (ties GYARADOS at 540, lower number) | Slot 5, LAPRAS (535), over Golduck and Politoed (500) |
-| Viridian Forest | PIKACHU (485, Raichu), SPINARAK (400, Ariados), CATERPIE, METAPOD, WEEDLE, KAKUNA (395) | Bugsy (Bug, Steel, Fighting) | SPINARAK, Bug | Slot 6, the Ariados line (400), equal value, over Beedrill and Butterfree (395) |
-| Viridian Forest | As above | Erika (Grass, Poison) | SPINARAK, Poison (no fallback: Weedle, Kakuna, and Spinarak are Poison) | None: Tangrowth 535, Bellossom 490, Jumpluff 460, Parasect 405 are all above 400, so [no fair offer](#no-fair-offer) |
+| Diglett's Cave | Tunnel only; the entrances have no tables: ZUBAT and GOLBAT (535, Crobat; night only), DUNSPARCE (520, Dudunsparce), ONIX (510, Steelix), GEODUDE and GRAVELER (495), SANDSHREW and SANDSLASH (450), DIGLETT and DUGTRIO (425) | Giovanni (Ground, Rock, Normal, Poison) | ZUBAT, Poison | Slot 3, NIDORAN♀ at 1 badge (Nidoqueen 505), over Dugtrio and Marowak (425) |
+| Diglett's Cave | As above | Drake (Dragon, Flying, Ground) | ZUBAT, Flying | Slot 2, SWABLU at 2 badges (Altaria 490); Kingdra and Gyarados (540) are above |
+| Cerulean Cape | Route 25's land, surfing, fishing, and rocks; the strongest are HORSEA and SEADRA (540, Kingdra; fishing, day), MAGIKARP and GYARADOS (540), EXEGGCUTE (530), SHELLDER (525), BULBASAUR and IVYSAUR (525), STARYU (520), TENTACOOL and TENTACRUEL (515), then ABRA, GASTLY, SCYTHER, and PINSIR (500) | Misty (Water, Psychic, Flying, Dragon) | HORSEA (ties MAGIKARP at 540, lower number) | Slot 5, LAPRAS at 2 badges (535), over the Poliwag line (510, Poliwrath) and Golduck (500) |
+| Viridian Forest | BULBASAUR and IVYSAUR (525), ODDISH and GLOOM (490, night), PIKACHU and PICHU (485), PIDGEY and PIDGEOTTO (479, day), HOOTHOOT (452, night), VENONAT (450, night), PARAS and PARASECT (405), SPINARAK (400, night), CATERPIE, METAPOD, WEEDLE, and KAKUNA (395), LEDYBA (390, day) | Bugsy (Bug, Steel, Fighting) | VENONAT, Bug | Slot 6, SPINARAK at 1 badge (Ariados 400), over Beedrill and Butterfree (395); Yanmega (515) is above |
+| Viridian Forest | As above | Erika (Grass, Poison) | BULBASAUR, Grass | Slot 6, GLOOM at 5 badges (Bellossom 490), over Jumpluff (460) and Parasect (405); Tangrowth (535) is above |
+| Route 1 | Land, day and night: EEVEE (525), NIDORAN♀ and NIDORAN♂ lines (505), ODDISH and GLOOM (490), PIDGEY to PIDGEOT (479), and weaker Normal and Bug lines | Drake (Dragon, Flying, Ground) | PIDGEY, Flying | None: Altaria 490, Kingdra 540, and Gyarados 540 are all above 479, so [no fair offer](#no-fair-offer) |
 
-Neither Diglett's Cave trainer wants DIGLETT: SWINUB, in both of the
-tunnel's tables, outranks it through Mamoswine. Misty wants MAGIKARP, so a
-fished GYARADOS doesn't count ([open questions](#open-questions)).
+Neither Diglett's Cave trainer wants DIGLETT: ZUBAT, at night, outranks it
+through Crobat, and both share a type with it. Misty wants HORSEA, so a
+fished SEADRA doesn't count ([open questions](#open-questions)). Drake
+holds Route 1 at 16 of the 25 badge counts, so a Wanted quest there would
+mostly sit unavailable.
 
 ### Egg sitting
 
@@ -1621,7 +1649,7 @@ Both use these slots:
 | `{HINT}` | The active lost spot's hint (only in a Lost something line). |
 | `{KIND}` | The haunt's item kind's display text, such as "BERRY" or "healing item" (only in a Bring me line and its refusal). |
 | `{FILLER}` | The trainer's offered filler at its current stage, such as "OMANYTE" (only in a Trade proposal, [the offer](#the-offer), or Wanted's offer line, [Wanted's offer](#wanteds-offer)). |
-| `{WANTED}` | The haunt's wanted species for the placed trainer, such as "SWINUB" (only in Wanted's proposal, offer, and no-offer lines; [the wanted species](#the-wanted-species)). |
+| `{WANTED}` | The haunt's wanted species for the placed trainer, such as "ZUBAT" (only in Wanted's proposal, offer, and no-offer lines; [the wanted species](#the-wanted-species)). |
 | `{TRADED}` | The nickname of the POKéMON the player traded to the trainer (only in a trade-back proposal). |
 | `{OTHER}` | The [recipient](#the-recipient)'s name (only in Courier's proposal, trail, and away lines). |
 | `{PLACE}` | The `Name` of the recipient's current haunt at that moment, such as "CERULEAN CAPE": a hint, not a pin (only in Courier's proposal and trail). |
@@ -1643,18 +1671,19 @@ sight); setting remote; capacity 1; quest Walk with me. Maps
 `DiglettsCave_EntranceNorth_hns`, `DiglettsCave_Tunnel_hns`, and
 `DiglettsCave_EntranceSouth_hns`. The standing tile is in the north
 entrance, where Brock's cameo stands today; the exit is the south
-entrance's warp to `MAP_VERMILION_CITY_HNS`. The tunnel's wild table holds
-Diglett and Dugtrio (with Swinub and Wobbuffet).
+entrance's warp to `MAP_VERMILION_CITY_HNS`. The tunnel's
+[land table](../../specs/kanto-encounter-tables.md#digletts-cave) is mostly
+Diglett and Dugtrio, with Geodude, Sandshrew, Zubat, Onix, and Dunsparce.
 
 **Candidates.** Every Kanto trainer who isn't aloof (Brock, Misty,
 Lt. Surge, Erika, Janine, Blaine, Giovanni, Blue, Lorelei, Bruno) and every
 non-aloof traveller from elsewhere (Bugsy, Will, Brawly, Drake). Sabrina,
 Agatha, Lance, Glacia, Wallace, and Steven are aloof, and this haunt is not
-elite. 
+elite.
 Every quest type is open to every trainer.
 
-**Scores** at world progress 30 (three badges; placeholder weights;
-momentum from the explorer's growth curves):
+**Scores** at 3 badges (world progress 30; placeholder weights; momentum
+from the explorer's growth curves):
 
 | Trainer | Theme | Style | Momentum | Score |
 | --- | ---: | ---: | ---: | ---: |
@@ -1668,14 +1697,19 @@ momentum from the explorer's growth curves):
 | Bugsy | 0 | 2 (Sweeper) | 0 (settled) | 2 |
 | Brawly | 0 | 2 (Brawler) | 0 (settled) | 2 |
 
-Everyone else scores 0 or 1. Giovanni fits best, then Brock and Drake. The
-switch from "sightseeing" to train and lie low moved these numbers: Brock
-lost his Field marshal points, and Giovanni and the training styles gained.
-Who is still free at the cave's turn in the fill depends on every other
-haunt's scores, which the new activities also shift, so the fill order
-walk-through is **pending the routine design** and not restated here. The
-scenes below keep their world progress and assume the placements they
-name.
+Everyone else scores 0 or 1. Giovanni fits best, then Brock and Drake, and
+the fill bears that out, per badge count from 0 to 24
+([badges](#badges-and-placement)):
+
+- **Giovanni** holds the cave 9 times: at 1, 3, 6, 11, 15, 19, 20, 23,
+  and 24 badges. Otherwise an earlier haunt in the fill has taken him
+  (Viridian City, Mt. Moon outside, Rock Tunnel, or Victory Road).
+- **Drake**, a Hoenn traveller, holds it 8 times, at 2, 4, 7, 9, 10, 14,
+  18, and 22 badges, whenever Giovanni is placed first.
+- **Brock** never holds it, despite his 5: an earlier haunt always takes
+  him first, most often his own Pewter Museum or Viridian City.
+- **Leftovers and gaps.** Bugsy holds it on a new save, and Blue at 13
+  badges. It stays empty at 5, 8, 12, 16, 17, and 21 badges.
 
 The scenes below follow one save through the cave. Friendship points are
 the [talk flow's](#talk-flow) and
@@ -1683,11 +1717,11 @@ the [talk flow's](#talk-flow) and
 from each trainer's
 [reward pool](notable-haunt-reward-pools.md).
 
-**Scene 1: Giovanni's first meeting** (world progress 10, assuming Giovanni
-holds the cave, as his top score there suggests; the player's TR 10 is below
-`min(80, 24 − 10) = 14`, so his fame hasn't reached him and he greets with
-`MEET`). Talking adds nothing, so he stays a Stranger, and the quest is
-proposed at once:
+**Scene 1: Giovanni's first meeting** (1 badge, world progress 10). His TR
+is 24 and his team level 15. The player's TR 10 is below
+`min(80, 24 − 10) = 14`, so his fame hasn't reached the player, and he
+greets with `MEET`. Talking adds nothing, so he stays a Stranger, and the
+quest is proposed at once:
 
 ```text
 GIOVANNI: I am GIOVANNI. Remember the name. Others have       MEET
@@ -1699,12 +1733,13 @@ GIOVANNI: Hmph. You'll regret wasting my time.                NO
 GIOVANNI: Go. We will meet again.                             BYE
 ```
 
-Declining costs nothing. Giovanni is still a Stranger, so the next talk
-introduces him again and proposes again:
+Declining costs nothing. Giovanni is still a Stranger, but he has
+introduced himself, so the next talk greets with `AGAIN`
+([acquaintance](../../specs/notable-story-continuity.md#1-acquaintance)) and
+proposes again:
 
 ```text
-GIOVANNI: I am GIOVANNI. Remember the name. Others have       MEET
-          learned to.
+GIOVANNI: You again. I am beginning to remember your face.    AGAIN
 GIOVANNI: I have a proposition.                               ASK
 GIOVANNI: Walk it with me, out to the VERMILION side?         quest line
 > Yes
@@ -1718,7 +1753,8 @@ and the proposal. Either way the talk ends at `YES`, and the walk starts.
 
 ```text
   (wild pairs, such as two DIGLETT, are tag battles, with
-   GIOVANNI's best three beside the player's first three)
+   GIOVANNI's best three beside the player's first three; at
+   TR 24 his team is two, DIGLETT and RHYHORN)
 ```
 
 If the player heads back to the north entrance's warp to Route 2:
@@ -1733,7 +1769,7 @@ The walk ends with no reward and the claim bit clear, and Giovanni is back
 at his standing tile; answering No steps the player back one tile and the walk
 goes on. A whiteout in a tag battle ends the walk the same way, silently:
 the player wakes at the POKéMON Center, and the next talk at the cave is
-`AGAIN` (he is already introduced) and the proposal again. Stepping through the Vermilion exit with
+`AGAIN` and the proposal again. Stepping through the Vermilion exit with
 Giovanni following completes it:
 
 ```text
@@ -1759,84 +1795,77 @@ GIOVANNI: Ah, MEOWTH. The only one who never disappoints me.  QUIRK
 GIOVANNI: Go. We will meet again.                             BYE
 ```
 
-His buddy is roster slot 4, which steps down to MEOWTH below level 28: at
-world progress 10 (TR 24, team level 17) the line says MEOWTH; from world
-progress 40 (team level 39) it says PERSIAN. Repeat talks add no points.
+His buddy is roster slot 4 (Persian, offset 0), which steps down to MEOWTH
+below level 28. His Burst growth holds his TR at 24 (team level 15) until
+4 badges, then jumps to 60 (team level 30), so the line says MEOWTH until
+then and PERSIAN after. Repeat talks add no points.
 
-**Scene 4: Misty, a Friend, after a reshuffle.** World progress rises, the
-placement is recomputed, and say Misty now takes the cave (an illustration:
-the real placement depends on the whole fill). The haunt's trainer changed,
-so its claim bit cleared and the walk is open again. The player beat Misty
-at Cerulean (+10) and finished a quest with her at another haunt (+10), so
-she is a Friend (20 points) and gave her number. Her stage is Friend when the talk starts, so she greets with
-`HELLO`, and talking adds nothing:
+**Scene 4: Drake, a Stranger, after a reshuffle** (2 badges, world
+progress 20). The fill now places Giovanni at Mt. Moon outside before the
+cave's turn, and Drake takes the cave with 5. The haunt's trainer changed,
+so its claim bit cleared and the walk is open again. Drake's TR is 59, so
+his fame threshold is `min(80, 59 − 10) = 49`, above the player's TR 20,
+and he introduces himself:
 
 ```text
-MISTY: Hey, {PLAYER}! Took you long enough!                   HELLO
-MISTY: Okay, listen up!                                       ASK
-MISTY: Walk it with me, out to the VERMILION side?            quest line
+DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
+       takes?
+DRAKE: Hmph. Listen.                                          ASK
+DRAKE: Walk it with me, out to the VERMILION side?            quest line
 > Yes
-MISTY: Now that's what I like to hear!                        YES
-  (the walk runs as in scene 2, with MISTY beside the player)
-MISTY: That's the VERMILION side. We made it through.         done line
-MISTY: Wow, not bad! You'd almost make a decent Water         PRAISE
-       trainer!
-MISTY: Take this MYSTIC WATER! Don't say I never gave you     GIFT
-       anything!
-MISTY: See ya! ...{BUDDY}, get back in your ball! Not again!  BYE
-```
-
-MYSTIC WATER is the first entry of her
-[pool](notable-haunt-reward-pools.md#misty), and the quest takes
-her to 30 points. Talking to her again during this placement:
-
-```text
-MISTY: Hey, {PLAYER}! Took you long enough!                   HELLO
-MISTY: Just keep Bug POKéMON away from me. Seriously. Ugh!    QUIRK
-MISTY: See ya! ...{BUDDY}, get back in your ball! Not again!  BYE
-```
-
-`{BUDDY}` is her slot 2 at its current stage: PSYDUCK early, GOLDUCK later.
-
-**Scene 5: Brock, Close, late game** (world progress 60, if Brock stands
-here). The player beat him at Pewter (+10) and finished five quests with
-him at haunts (+50), so his score is 60: Close. The first two paid PEWTER
-CRUNCHIES and the HARD STONE; the next three came before world progress
-40, while his third entry was still gated, so they paid the fallback prize money and left his reward counter at 2.
-
-```text
-BROCK: {PLAYER}! Good to see you, friend. There is always a   CLOSE
-       plate for you.
-BROCK: Hey, I've got an idea.                                 ASK
-BROCK: Walk it with me, out to the VERMILION side?            quest line
-> Yes
-BROCK: Great! That's the spirit!                              YES
-  (the walk runs as in scene 2, with BROCK beside the player)
-BROCK: That's the VERMILION side. We made it through.         done line
-BROCK: Nicely done! That's rock-hard willpower if I ever saw  PRAISE
+DRAKE: Good. That took virtue.                                YES
+  (the walk runs as in scene 2, with DRAKE's best three,
+   SWABLU, TRAPINCH, and SHELGON, beside the player)
+DRAKE: That's the VERMILION side. We made it through.         done line
+DRAKE: Superb! You have earned my respect.                    PRAISE
+DRAKE: Take this DRAGON FANG. A worthy trainer should have    GIFT
        it.
-  (the player picks a POKéMON on the storage screen; BROCK
-   teaches it the first move in his pool it can learn and
-   doesn't know yet)
-BROCK: Take care! And keep your POKéMON well fed!             BYE
+DRAKE: Go. And keep your heart strong.                        BYE
 ```
 
-The lesson is the third entry of Brock's
-[pool](notable-haunt-reward-pools.md#brock), open from world
-progress 40; a lesson uses `PRAISE` and no `GIFT`. His counter is now 3, and
-his next entry, the OVAL STONE (from world progress 50), is open too.
-Talking to him again during this placement:
+DRAGON FANG is the first entry of his
+[pool](notable-haunt-reward-pools.md#drake), and the quest makes him Met
+(10 points). A Hoenn Elite Four member met in a Kanto tunnel at 2 badges is
+what the traveller trait is for.
+
+**Scene 5: Giovanni, a Friend, at 6 badges** (world progress 60). Giovanni
+holds the cave again. Since scene 2 the player walked it with him again at
+3 badges (+10), finished his quests at Mt. Moon outside at 2 badges (+10)
+and at Viridian City at 5 badges (+10), and beat him at the Viridian Gym
+(+10): 50 points, a Friend. His pool paid the NUGGET at 1 badge, SOFT SAND
+at 2, and the AMULET COIN (from world progress 50) at 5; the walk at 3
+badges came while the AMULET COIN was still gated, so it paid the fallback
+prize money and left his counter where it was. His counter is 3, and his
+fourth entry, a lesson, opens at world progress 60. His stage is Friend
+when the talk starts, so he greets with `HELLO`:
 
 ```text
-BROCK: {PLAYER}! Good to see you, friend. There is always a   CLOSE
-       plate for you.
-BROCK: STEELIX gets fussy if I burn the rice. So do my little QUIRK
-       siblings.
-BROCK: Take care! And keep your POKéMON well fed!             BYE
+GIOVANNI: So. {PLAYER}. You keep turning up.                  HELLO
+GIOVANNI: I have a proposition.                               ASK
+GIOVANNI: Walk it with me, out to the VERMILION side?         quest line
+> Yes
+GIOVANNI: A wise decision.                                    YES
+  (the walk runs as in scene 2; at TR 60 his best three are
+   DUGTRIO, PERSIAN, and RHYHORN)
+GIOVANNI: That's the VERMILION side. We made it through.      done line
+GIOVANNI: Impressive. I rarely have cause to say that.        PRAISE
+  (the player picks a POKéMON on the storage screen;
+   GIOVANNI teaches it the first move in his pool it can
+   learn and doesn't know yet)
+GIOVANNI: Go. We will meet again.                             BYE
 ```
 
-His buddy is roster slot 1, ONIX until world progress 57, so at world
-progress 60 the `QUIRK` names STEELIX.
+A lesson uses `PRAISE` and no `GIFT`. His counter is now 4, and his next
+entry, the PROTECTOR, waits for world progress 95, so quests with him
+until 11 badges pay the fallback. The quest adds 10 points (50 + 10 = 60),
+which reaches Close. Talking to him again during this placement:
+
+```text
+GIOVANNI: {PLAYER}. You have earned my trust. Do not waste    CLOSE
+          it.
+GIOVANNI: Ah, PERSIAN. The only one who never disappoints me. QUIRK
+GIOVANNI: Go. We will meet again.                             BYE
+```
 
 ## Worked example: Celadon Game Corner
 
@@ -1867,44 +1896,48 @@ placement. `NO` is the trainer's `NO`, as anywhere.
 **Who's likely, and why.** With no theme and no hometown, only the activity
 scores here, so the v0 score is 2 for a Gambler and 0 for everyone else
 (no momentum lists gamble). The setting is public, so no aloof trainer is a
-candidate.
+candidate. The Gamblers who reach Kanto are Lt. Surge and Blaine; Flannery
+and Winona stay in Hoenn.
 
-- **Lt. Surge** is a Gambler: 2 points. He is also earliest in catalog order
-  among the Gamblers who can reach Kanto, so he wins ties. His hometown,
-  nearby Vermilion, scores nothing here; a pull towards places near home
-  waits for the routine design.
-- **Giovanni** is a Brawler, so v0 gives him 0 here; he lands at the Game
-  Corner only as a leftover, when Surge and Blaine are placed elsewhere and
-  he is the earliest free trainer left. The pull the design wants, the Game
-  Corner as the old Rocket hideout's front and a gambling or business angle,
-  needs a trainer-level affinity that v0 lacks and waits for the routine
-  design.
+- **Blaine** is the Game Corner's usual host: 15 of the 25 badge counts
+  ([badges](#badges-and-placement)), every time the fill reaches it before
+  the Cinnabar shore (Fire, his hometown) has taken him.
+- **Lt. Surge** has the same 2 points and wins ties on catalog order, but
+  an earlier haunt almost always takes him first, most often the Power
+  Plant (Electric). He holds the Game Corner only at 1 and 15 badges, when
+  its turn opens the fill.
+- **Giovanni** is a Brawler, so v0 gives him 0 here, and at no badge count
+  is he the leftover it falls to. The pull the design wants, the Game
+  Corner as the old Rocket hideout's front and a gambling or business
+  angle, needs a trainer-level affinity that v0 lacks and waits for the
+  routine design.
 - **Erika** is Celadon's own Gym Leader, but the Game Corner carries no
-  hometown tag, and as a Hexer (lie low) gambling isn't her thing: 0 points.
-  v0 can still seat her as a zero-score leftover, since she comes before
-  Giovanni in catalog order; keeping her out entirely is for the routine
-  design.
-- **Blaine** is a Gambler too, with the same 2 points, so ties go to Surge
-  and Blaine takes the Game Corner only while Surge is placed elsewhere. He
-  is no traveller and Cinnabar is far away, which should make him rare
-  here, but v0 has no distance; that also waits for the routine design.
+  hometown tag, and as a Hexer (lie low) gambling isn't her thing: 0
+  points, and she never lands here. Keeping her out by design rather than
+  by luck is for the routine design.
+- **Leftovers and gaps.** Blue holds it once, at 5 badges, on 0 points. It
+  stays empty at 3, 8, 11, 12, 16, 20, and 24 badges.
 
-**Lt. Surge, a Friend, early** (world progress 10, if Surge holds the Game
-Corner). The player's one badge so far is Surge's, and that first win (+10)
-and a quest with him at another haunt (+10) made him a Friend (20 points). At world progress 10 his TR is 40 and his team
-level 28, so his signature Raichu (slot 1) steps down to PIKACHU (Raichu
-needs Lv 30): `{ACE}` says PIKACHU, and PIKACHU, Lv 28, is what he sends.
-His stage is Friend, so he greets with `HELLO`:
+Blaine is no traveller and Cinnabar is far away, which should make him
+rare here, but v0 has no distance; that also waits for the routine design.
+
+**Lt. Surge, at Met** (1 badge, world progress 10). The fill starts at the
+Game Corner, so every candidate is free, and Surge ties Blaine and wins on
+catalog order. The player's one badge is Surge's, and that first win (+10)
+made him Met. His TR is 40 and his team level 25, so his signature Raichu
+(slot 1) steps down to PIKACHU (Raichu needs Lv 30): `{ACE}` says PIKACHU,
+and PIKACHU, Lv 25, is what he sends. He greets with `AGAIN`:
 
 ```text
-LT. SURGE: Hey, kid! {PLAYER}! Still standing? Good!          HELLO
+LT. SURGE: Hey, kid! You again! Starting to grow on me, ya    AGAIN
+           know!
 LT. SURGE: Listen up, soldier!                                ASK
 LT. SURGE: One POKéMON each, winner takes the pot. Your best  quest line
            against PIKACHU?
 > Yes
 LT. SURGE: Now that's a soldier!                              YES
   (the player picks one POKéMON on the choose-3 screen,
-   limited to one; LT. SURGE sends PIKACHU, Lv 28, alone,
+   limited to one; LT. SURGE sends PIKACHU, Lv 25, alone,
    and it faints)
 LT. SURGE: Jackpot! You cleaned out the house.                done line
 LT. SURGE: Ahaha! You're the real deal, kid! Outstanding!     PRAISE
@@ -1914,8 +1947,10 @@ LT. SURGE: Dismissed, kid! Stay sharp!                        BYE
 
 MAGNET is the first entry of his
 [pool](notable-haunt-reward-pools.md#lt-surge) (from world progress
-0). The quest adds 10 points (20 + 10 = 30), and he stays a Friend. Talking
-to him again during this placement:
+0). The quest adds 10 points (10 + 10 = 20), which crosses the Friend
+threshold, so he hands over his number with the one system line
+[Notable trainers](../../specs/notable-trainers.md#friendship) describes.
+Talking to him again during this placement:
 
 ```text
 LT. SURGE: Hey, kid! {PLAYER}! Still standing? Good!          HELLO
@@ -1925,56 +1960,54 @@ LT. SURGE: Dismissed, kid! Stay sharp!                        BYE
 ```
 
 His buddy is slot 1 too, so the `QUIRK` names PIKACHU until his team level
-reaches 30 (world progress 13 on his curve, so in practice from the second
-badge, at world progress 20, it says RAICHU).
+reaches 30, at 3 badges, where it says RAICHU.
 
-**Giovanni at Met: a loss, then a win** (world progress 40, if Giovanni holds
-the Game Corner). This is the save from Diglett's Cave: he has 11 points
-(Met) and his reward counter is 1. World progress 40 is four badges, where
-his Burst growth jumps: his TR goes from 24 to 60 and his team level from 17
-to 39. His signature Rhyperior (slot 1) steps down below Lv 55 to Rhydon and
-below Lv 42 to RHYHORN, so at Lv 39 `{ACE}` says RHYHORN. (His Burst curve
-steps his team level through 17, 39, 59, 82, and 100, so the v0 curve never
-shows Rhydon: Rhyhorn until world progress 80, then Rhyperior.) He greets
-with `AGAIN`:
+**Blaine, a Stranger: a loss, then a win** (4 badges, world progress 40).
+Blaine holds the Game Corner. The player hasn't been to Cinnabar, so he is
+a Stranger, and his reward counter is 0. His TR is 61, so his fame
+threshold is `min(80, 61 − 10) = 51`, above the player's TR 40. His team
+level is 30, and his signature Magmortar (slot 1) steps down below Lv 45 to
+MAGMAR, so `{ACE}` says MAGMAR. He greets with `MEET`:
 
 ```text
-GIOVANNI: You again. I am beginning to remember your face.    AGAIN
-GIOVANNI: I have a proposition.                               ASK
-GIOVANNI: One POKéMON each, winner takes the pot. Your best   quest line
-          against RHYHORN?
+BLAINE: Hah! I am BLAINE! Quizmaster and red-hot Fire         MEET
+        trainer!
+BLAINE: Hey, kid, hear me out.                                ASK
+BLAINE: One POKéMON each, winner takes the pot. Your best     quest line
+        against MAGMAR?
 > Yes
-GIOVANNI: A wise decision.                                    YES
-  (the player picks one POKéMON; GIOVANNI sends RHYHORN,
-   Lv 39, alone, and the player's POKéMON faints)
-GIOVANNI: The house wins this time. Come back for a rematch.  loss line
-GIOVANNI: Go. We will meet again.                             BYE
+BLAINE: Hah! Now you're talking! Hah!                         YES
+  (the player picks one POKéMON; BLAINE sends MAGMAR,
+   Lv 30, alone, and the player's POKéMON faints)
+BLAINE: The house wins this time. Come back for a rematch.    loss line
+BLAINE: Hah! Better have BURN HEAL next time!                 BYE
 ```
 
-The claim bit stays clear, his counter stays at 1, and no points change.
-The next talk proposes the bet again:
+The claim bit stays clear, his counter stays at 0, and no points change.
+He has introduced himself, so the next talk greets with `AGAIN` and
+proposes the bet again:
 
 ```text
-GIOVANNI: You again. I am beginning to remember your face.    AGAIN
-GIOVANNI: I have a proposition.                               ASK
-GIOVANNI: One POKéMON each, winner takes the pot. Your best   quest line
-          against RHYHORN?
+BLAINE: Hah! Back again! You're getting to be a familiar      AGAIN
+        face!
+BLAINE: Hey, kid, hear me out.                                ASK
+BLAINE: One POKéMON each, winner takes the pot. Your best     quest line
+        against MAGMAR?
 > Yes
-GIOVANNI: A wise decision.                                    YES
+BLAINE: Hah! Now you're talking! Hah!                         YES
   (this time the player's POKéMON wins)
-GIOVANNI: Jackpot! You cleaned out the house.                 done line
-GIOVANNI: Impressive. I rarely have cause to say that.        PRAISE
-GIOVANNI: Take this SOFT SAND. Consider it a loan, not a      GIFT
-          kindness.
-GIOVANNI: Go. We will meet again.                             BYE
+BLAINE: Jackpot! You cleaned out the house.                   done line
+BLAINE: Hah! You've got fire! Now that's hot stuff!           PRAISE
+BLAINE: Your prize for a correct answer: BURN HEAL! Hah!      GIFT
+BLAINE: Hah! Better have BURN HEAL next time!                 BYE
 ```
 
-SOFT SAND is the second entry of Giovanni's
-[pool](notable-haunt-reward-pools.md#giovanni), as Diglett's Cave
-promised: the pool follows the trainer, whichever haunt he is at. The quest
-adds 10 points (10 + 10 = 20), which crosses the Friend threshold, so he
-hands over his number with the one system line
-[Notable trainers](../../specs/notable-trainers.md#friendship) describes.
+BURN HEAL is the first entry of Blaine's
+[pool](notable-haunt-reward-pools.md#blaine): the pool follows the trainer,
+whichever haunt he is at, so his next quest here or at the Cinnabar shore
+pays CHARCOAL. The quest adds 10 points (0 + 10 = 10), so he is now Met.
+His `GIFT` speaks of a correct answer, true to the quizmaster, though here
+it pays a bet.
 
 **What this example shows.** The public setting keeps every aloof trainer
 out before any score is read, so the aloof filter works on setting alone. A
@@ -2032,7 +2065,7 @@ leaving Route 25 and coming back, and expires when the Cape's placement
 changes.
 
 **Who's likely, and why.** The setting is remote but the Cape is not elite,
-so no aloof trainer is a candidate. Scores at world progress 20 (two badges;
+so no aloof trainer is a candidate. Scores at 2 badges (world progress 20;
 placeholder weights; momentum from the explorer's growth curves):
 
 | Trainer | Theme | Style | Momentum | Hometown | Score |
@@ -2040,49 +2073,49 @@ placeholder weights; momentum from the explorer's growth curves):
 | Misty | 4 (Starmie, Water) | 2 (Field marshal) | 1 (settled) | 3 | 10 |
 | Lorelei | 4 (Lapras, Water) | 0 (Sweeper) | 0 (rising) | 0 | 4 |
 | Will | 2 (Slowbro, Water) | 2 (Field marshal) | 0 (rising) | 0 | 4 |
+| Brock | 0 | 2 (Field marshal) | 0 (rising) | 0 | 2 |
 
 Everyone else scores 0 or 1: a settled trainer's 1 for relax and sightsee.
+Per badge count from 0 to 24 ([badges](#badges-and-placement)):
 
 - **Misty** is the iconic pairing: her hometown, her Water theme, and a
   Field marshal's sightsee, plus relax while she is settled. HGSS puts her
   on the cape, on the date that HNS keeps at (100, 17) during the Power
   Plant story, and HNS's own Misty cameo stands on Route 25 at (81, 17),
   just west of Bill's house ("I love the sunset here!"). She scores 10
-  while settled and 9 while rising (around world progress 34-37 and from
-  41 on). Even so, v0 doesn't always seat her here: in [fill](#fill) order
-  she goes to the first haunt where she is the best free candidate. Below
-  TR 80 (18 active haunts, `start = wp mod 18`), Pallet Town (Water, relax)
-  takes her whenever its turn comes before the Cape's, since she scores 4
-  or 5 there and wins ties with Lorelei on catalog order; the Vermilion
-  harbour does the same when its turn comes first. So she stands on the
-  Cape when `wp mod 18` is 1-6, and never while she is in an accepted
-  event lineup or is the partner.
+  while settled and 9 while rising (from 5 badges until near the end). Even
+  so, v0 seats her here only 6 times, at 2, 7, 13, 14, 18, and 22 badges:
+  in [fill](#fill) order she goes to the first haunt where she is the best
+  free candidate, and Mt. Moon outside, the Pewter Museum, the Vermilion
+  harbour, or (from 8 badges) Cerulean Cave often comes first. She is never
+  here while she is in an accepted event lineup or is the partner.
 - **Lorelei** has Water/Ice aces (Lapras, Cloyster), is from Kanto, and is
-  not aloof, so the Cape scores her 4 on theme alone; as a rising Sweeper
-  she gets no activity points. She holds it when Misty is away: when `wp
-  mod 18` is 17 or 0 (Pallet takes Misty first, and Lorelei is the best
-  free candidate left), or whenever Misty is booked into a league event or
-  asked as the partner. Will ties her on 4 but comes later in catalog
-  order.
-- **Travellers** come only as leftovers: when `wp mod 18` is 11-16,
-  Seafoam takes Lorelei and Pallet takes Misty before the Cape's turn, and
-  it gets a 0- or 1-point fit such as Brawly, a traveller (or Lt. Surge
-  or Bruno); when it is 7-10, all 14 candidates are placed before the Cape's
-  turn and it stays empty.
+  not aloof, so the Cape scores her 4 or 5 on theme and momentum; as a
+  Sweeper her play style adds nothing. She holds it 6 times, at 0, 5, 8,
+  9, 17, and 21 badges, when Misty is placed first and the Seafoam Islands
+  and the Vermilion harbour haven't taken her. Will ties her on 4 but comes
+  later in catalog order.
+- **Leftovers and gaps.** Brawly, a Hoenn traveller, holds it at 1, 3, 6,
+  and 20 badges on 1 point, Bruno at 12 and 16, and Erika at 24 on 0. It
+  stays empty at 4, 10, 11, 15, 19, and 23 badges, when the Cape's turn
+  comes after every candidate is placed.
 
 What v0 can't say waits for the routine design: a pull that keeps Misty at
-her own Cape rather than Pallet Town, the sunset hour the HNS cameo loves,
-and a reason beyond theme for Lorelei to be here. These counts follow the
-v0 weights and the current Kanto list, and move with them.
+her own Cape rather than another Water or sightseeing haunt, the sunset
+hour the HNS cameo loves, and a reason beyond theme for Lorelei to be
+here. These counts follow the v0 weights and the current Kanto list, and
+move with them.
 
-**Misty, a Friend** (world progress 20, where `20 mod 18 = 2` and she holds
-the Cape with 10). The player's two badges are Brock's and Misty's, and that
-win made her a Friend (20 points); no quest with her yet, so her reward
-counter is 0. Her lost spot is by the rocks. At world progress 20 her TR is 30
-and her team level 21, so her buddy, slot 2 (Golduck, offset −2), is Lv 19
-and steps down to PSYDUCK (Golduck needs Lv 33); `{BUDDY}` says PSYDUCK
-until world progress 61, where her team level reaches 35. She greets with
-`HELLO`:
+**Misty, a Friend** (2 badges, world progress 20). The fill starts at the
+Pewter Museum, and by the Cape's turn Misty is free and scores 10. At 1
+badge she held the Pewter Museum, and the player took her quiz there (+10,
+MYSTIC WATER, the first entry of her
+[pool](notable-haunt-reward-pools.md#misty)); since then they beat her at
+Cerulean (+10), so she is a Friend (20 points), and her reward counter is
+1. Her lost spot is by the rocks. Her TR is 30 and her team level 19, so
+her buddy, slot 2 (Golduck, offset −2), is Lv 17 and steps down to PSYDUCK
+(Golduck needs Lv 33); `{BUDDY}` says PSYDUCK until 11 badges. She greets
+with `HELLO`:
 
 ```text
 MISTY: Hey, {PLAYER}! Took you long enough!                   HELLO
@@ -2110,23 +2143,21 @@ MISTY: Hey, {PLAYER}! Took you long enough!                   HELLO
 MISTY: That's the one. Good eyes.                             done line
 MISTY: Wow, not bad! You'd almost make a decent Water         PRAISE
        trainer!
-MISTY: Take this MYSTIC WATER! Don't say I never gave you     GIFT
-       anything!
+MISTY: Take this PEARL! Don't say I never gave you anything!  GIFT
 MISTY: See ya! ...PSYDUCK, get back in your ball! Not again!  BYE
 ```
 
-MYSTIC WATER is the first entry of her
-[pool](notable-haunt-reward-pools.md#misty) (from world progress
-0). The quest adds 10 points (20 + 10 = 30), and she stays a Friend; from
-now on every talk this placement is `HELLO`, her `QUIRK`, and `BYE`.
+PEARL is the second entry of her pool (from world progress 0). The quest
+adds 10 points (20 + 10 = 30), and she stays a Friend; from now on every
+talk this placement is `HELLO`, her `QUIRK`, and `BYE`.
 
-**Lorelei, a Stranger: no, then yes** (world progress 36, where `36 mod 18 = 0`:
-Pallet Town's turn comes first and takes Misty, and Lorelei holds the Cape
-with 4). The player has only talked to her, so she is still a Stranger, and
-her reward counter is 0. Her TR is 69 at world progress 36, so her fame
-threshold is `min(80, 69 − 10) = 59`, above the player's TR 36. Her lost spot is near the fence. Her buddy is slot 1,
-Lapras, which never evolves, so `{BUDDY}` is always LAPRAS. She greets with
-`MEET`, and the player declines first:
+**Lorelei, a Stranger: no, then yes** (5 badges, world progress 50). The
+fill reaches Mt. Moon outside first, which takes Misty, and Lorelei holds
+the Cape with 4. The player has never met her, so she is a Stranger, and
+her reward counter is 0. Her TR is 77, so her fame threshold is
+`min(80, 77 − 10) = 67`, above the player's TR 50. Her lost spot is near
+the fence. Her buddy is slot 1, Lapras, which never evolves, so `{BUDDY}`
+is always LAPRAS. She greets with `MEET`, and the player declines first:
 
 ```text
 LORELEI: I am LORELEI. No one can best me with icy POKéMON.   MEET
@@ -2138,10 +2169,13 @@ LORELEI: Pity. I'll find someone else.                        NO
 LORELEI: Come along, LAPRAS. Until next time.                 BYE
 ```
 
-Declining arms nothing and costs nothing. The next talk proposes again:
+Declining arms nothing and costs nothing. She has introduced herself, so
+the next talk greets with `AGAIN`
+([acquaintance](../../specs/notable-story-continuity.md#1-acquaintance)) and
+proposes again:
 
 ```text
-LORELEI: I am LORELEI. No one can best me with icy POKéMON.   MEET
+LORELEI: Ah, you again. I am beginning to know you.           AGAIN
 LORELEI: Hmph. I have something to say.                       ASK
 LORELEI: Something valuable went missing around here, near    quest line
          the fence. Find it?
@@ -2156,7 +2190,7 @@ The player searches inside the cape's west fence, then talks to her:
   (the player faces the grass at (97, 18), inside the west
    fence, and presses A)
 HAUNT: {PLAYER} found the lost keepsake!
-LORELEI: I am LORELEI. No one can best me with icy POKéMON.   MEET
+LORELEI: Ah, you again. I am beginning to know you.           AGAIN
 LORELEI: That's the one. Good eyes.                           done line
 LORELEI: Impressive. You kept your cool. I respect that.      PRAISE
 LORELEI: Take this NEVER-MELT ICE. Consider it a cool         GIFT
@@ -2166,9 +2200,9 @@ LORELEI: Come along, LAPRAS. Until next time.                 BYE
 
 NEVER-MELT ICE is the first entry of Lorelei's
 [pool](notable-haunt-reward-pools.md#lorelei) (from world progress
-0). Her next entry, a lesson, opens at world progress 45, so a quest with
-her before then pays the fallback prize money. The quest adds 10 points (0 +
-10 = 10), and she is now Met.
+0). Her next entry, a lesson, opened at world progress 45, so her next
+quest anywhere teaches a move. The quest adds 10 points (0 + 10 = 10), and
+she is now Met.
 
 **What this example shows.** Exploration is the quest: the proposal points
 at a place, the player walks the cape and its lower path looking for it,
@@ -2176,10 +2210,10 @@ and the Dowsing Machine helps, with no battle at all. The lost spot comes from
 the placement, so Misty always hides it by the rocks and Lorelei near the
 fence, and the search waits while the player comes and goes. A hometown
 pull and a theme pull compete for one haunt: Misty brings both, but v0's
-fill can send her to Pallet Town first, leaving the Cape to Lorelei on
-theme alone, and to travellers when neither is free. And it is the calmest
-mood in the list: remote, relax and sightsee, a clifftop by the sea, where
-the quest is a stroll.
+fill often places her at an earlier haunt first, leaving the Cape to
+Lorelei on theme alone, and to travellers when neither is free. And it is
+the calmest mood in the list: remote, relax and sightsee, a clifftop by
+the sea, where the quest is a stroll.
 
 ## Worked example: Pewter Museum
 
@@ -2210,55 +2244,62 @@ this placement. `NO` is the trainer's `NO`, as anywhere.
 
 **Who's likely, and why.** The setting is public, so no aloof trainer is a
 candidate. That keeps out Steven, who collects rare stones and would love
-the fossils, and never comes. Scores at world progress 20 (two badges;
+the fossils, and never comes. Scores at 2 badges (world progress 20;
 placeholder weights; momentum from the explorer's growth curves):
 
 | Trainer | Theme | Style | Momentum | Hometown | Score |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Brock | 2 (Aerodactyl, Rock) | 2 (Field marshal) | 0 (rising) | 3 | 7 |
+| Giovanni | 4 (Rhyperior, Rock) | 0 (Brawler) | 1 (settled) | 0 | 5 |
 | Misty | 0 | 2 (Field marshal) | 1 (settled) | 0 | 3 |
 | Blue | 0 | 2 (Tactician) | 0 (rising) | 0 | 2 |
 | Will | 0 | 2 (Field marshal) | 0 (rising) | 0 | 2 |
 
 Everyone else scores 0 or 1. Study and sightsee are both play-style
 activities (study for Bombers, Field marshals, and Tacticians; sightsee for
-Field marshals), so the Museum draws on style more than most haunts.
+Field marshals), so the Museum draws on style more than most haunts. Per
+badge count from 0 to 24 ([badges](#badges-and-placement)):
 
 - **Brock** is the home fit: Pewter is his hometown, Aerodactyl gives the
   Rock theme (his signature Steelix is Steel/Ground), and as a Field
   marshal studying is his routine. He scores 7 while rising and 8 while
-  settled, the Museum's best by far, so he holds it unless an earlier haunt
-  in the [fill](#fill) takes him. Below TR 80 that happens when `wp mod
-  18` is 5-9 (Mt. Moon outside or the Celadon rooftop) or 10-14 (Viridian
-  City, Ground and sightsee, where his Steelix scores 6); the Museum is his
-  when it is 15-17 or 0-4.
+  settled, the Museum's best, and holds it 9 times: on a new save and at
+  2, 5, 7, 9, 13, 17, 21, and 22 badges. Otherwise an earlier haunt in the
+  [fill](#fill) takes him, most often Viridian City (Ground and sightsee,
+  where his Steelix scores 4 on theme).
+- **Giovanni** scores 5 on Rhyperior's Rock type but never holds it: when
+  the Museum's turn comes early, Brock outscores him, and when it comes
+  late, Viridian City, Diglett's Cave, or another earlier haunt has taken
+  him.
+- **Misty** holds it at 1, 3, and 6 badges on her Field marshal style and
+  a settled trainer's sightsee, while Viridian City has Brock.
 - **Blue** is Oak's grandson, and the play-style table already maps his
   Tactician style to study, so the Museum scores him 2 with no Rock ace at
-  all. He holds it when Brock is away: when `wp mod 18` is 10-14, Viridian
-  City takes Brock first, and Blue ties Will on 2 and wins on catalog
-  order.
-- **Blaine** is a scientist, and his Gym's quiz machines (RBY/FRLG) make him a
-  natural quizmaster, but as a Gambler with Fire aces he scores 0, or 1
-  while settled. He is from Kanto, so v0 lets him in; that Cinnabar is far
-  away and he doesn't travel isn't modelled. He could only come as a
-  leftover, and below TR 80 the fill never seats him here.
+  all. He holds it 5 times, at 8, 11, 12, 15, and 16 badges, tying Will on
+  2 and winning on catalog order; Will holds it at 20 and 24.
+- **Blaine** is a scientist, and his Gym's quiz machines (RBY/FRLG) make
+  him a natural quizmaster, but as a Gambler with Fire aces he scores 0, or
+  1 while settled, and never lands here; that Cinnabar is far away and he
+  doesn't travel isn't modelled.
+- **Gaps.** It stays empty at 4, 10, 14, 18, 19, and 23 badges.
 
 What v0 can't say waits for the routine design: distance from home for
 Blaine, a scholarly pull for Blue beyond his play style, and a pull that
-keeps Brock at his own town's museum rather than Viridian City. When `wp
-mod 18` is 5-8 every candidate is placed before the Museum's turn and it
-stays empty; at 9 it gets a leftover (Brawly). These counts follow the v0
-weights and the current Kanto list, and move with them.
+keeps Brock at his own town's museum rather than Viridian City. These
+counts follow the v0 weights and the current Kanto list, and move with
+them.
 
-**Brock, a Friend** (world progress 20, where `20 mod 18 = 2`: Viridian
-City and Viridian Forest go to Giovanni and Bugsy, and the Museum's turn
-gives Brock 7). The player beat him at Pewter, which made him a Friend (20
-points); no quest with him yet, so his reward counter is 0. At world
-progress 20 his TR is 35 and his team level 25, and his team of three is
-ONIX, GEODUDE, and GOLBAT: his Aerodactyl slot hasn't joined yet, so his
-only ace on the team is his signature Steelix, stepped down to ONIX (Lv 25;
-Steelix needs Lv 35). All three questions are about ONIX (Rock/Ground), one
-per template, following the [generation rules](#quiz):
+**Brock, a Friend** (2 badges, world progress 20). The fill starts at the
+Pewter Museum, so Brock takes it with 7. He held it on a new save too, and
+the player took his quiz then (+10, PEWTER CRUNCHIES, the first entry of
+his [pool](notable-haunt-reward-pools.md#brock)); at 1 badge Misty held it,
+so the claim bit cleared. Since then the player beat him at Pewter (+10),
+so he is a Friend (20 points), and his reward counter is 1. His TR is 35
+and his team level 22, and his team of three is ONIX, GEODUDE, and ZUBAT:
+his Aerodactyl slot hasn't joined yet, so his only ace on the team is his
+signature Steelix, stepped down to ONIX (Lv 22; Steelix needs Lv 35). All
+three questions are about ONIX (Rock/Ground), one per template, following
+the [generation rules](#quiz):
 
 | # | Template | Correct | Options (multiplier against ONIX) |
 | ---: | --- | --- | --- |
@@ -2267,7 +2308,9 @@ per template, following the [generation rules](#quiz):
 | 3 | immunity | ELECTRIC | FIGHTING (2), GROUND (2), STEEL (2), ELECTRIC (0) |
 
 Water and Grass hit ONIX four times over, but Fighting comes first in
-chart order, so it is the answer. He greets with `HELLO`:
+chart order, so it is the answer. These are the same three questions he
+asked on a new save, since his ace was ONIX then too. He greets with
+`HELLO`:
 
 ```text
 BROCK: Hey, {PLAYER}! Good to see you. Eating well, I hope?   HELLO
@@ -2288,38 +2331,32 @@ BROCK: Which move type can't touch ONIX?                      question 3
 BROCK: All correct. You really know your stuff.               done line
 BROCK: Nicely done! That's rock-hard willpower if I ever saw  PRAISE
        it.
-BROCK: Take this PEWTER CRUNCHIES. A good breeder always      GIFT
-       shares supplies.
+BROCK: Take this HARD STONE. A good breeder always shares     GIFT
+       supplies.
 BROCK: Take care! And keep your POKéMON well fed!             BYE
 ```
 
-PEWTER CRUNCHIES is the first entry of his
-[pool](notable-haunt-reward-pools.md#brock) (from world progress
-0). The quest adds 10 points (20 + 10 = 30), and he stays a Friend. The
-questions teach the matchups of the ONIX the player just faced at his Gym.
+HARD STONE is the second entry of his pool (from world progress 0). The
+quest adds 10 points (20 + 10 = 30), and he stays a Friend. The questions
+teach the matchups of the ONIX the player just faced at his Gym.
 
-**Blue at Met: a wrong answer, then all right** (world progress 30, where
-`30 mod 18 = 12`: Viridian City's turn comes first and takes Brock with 6,
-and Blue holds the Museum with 2). The player beat him once in a rival
-battle (+10), so he is Met, and his reward counter is 0. At world
-progress 30 his TR is 37 and his team level 26, and his team is PIDGEOTTO,
-KADABRA, and EEVEE in battle order: his aces are KADABRA (Alakazam, Lv 26,
-stepped down below Lv 42) and EEVEE (his signature Umbreon, Lv 26, stepped
-down below Lv 30). Their
-battle order, KADABRA then EEVEE, repeats to KADABRA, EEVEE, KADABRA:
+**Blue at Met: a wrong answer, then all right** (8 badges, world progress
+80). Viridian City's turn comes first and takes Brock, and Blue holds the
+Museum with 2. The player beat him once in a rival battle (+10), so he is
+Met, and his reward counter is 0. His TR is 90 and his team level 39, and
+his full team of six has three aces: ARCANINE (slot 6), KADABRA (slot 3;
+Alakazam needs Lv 42), and his signature UMBREON (slot 1). In battle order,
+aces last in reverse slot order, they are ARCANINE, KADABRA, and UMBREON,
+one question each, each on its own preferred template:
 
 | # | Ace | Template | Correct | Options (multiplier) |
 | ---: | --- | --- | --- | --- |
-| 1 | KADABRA (Psychic) | weakness | BUG | NORMAL (1), FIGHTING (0.5), BUG (2), PSYCHIC (0.5) |
-| 2 | EEVEE (Normal) | weakness, for resistance | FIGHTING | NORMAL (1), FIGHTING (2), FLYING (1), GHOST (0) |
-| 3 | KADABRA (Psychic) | resistance, for immunity | FIGHTING | FIGHTING (0.5), BUG (2), GHOST (2), DARK (2) |
+| 1 | ARCANINE (Fire) | weakness | GROUND | GROUND (2), BUG (0.5), STEEL (0.5), FIRE (0.5) |
+| 2 | KADABRA (Psychic) | resistance | FIGHTING | FIGHTING (0.5), BUG (2), GHOST (2), DARK (2) |
+| 3 | UMBREON (Dark) | immunity | PSYCHIC | FIGHTING (2), BUG (2), PSYCHIC (0), FAIRY (2) |
 
-A pure Normal type resists nothing, so question 2 falls back to the
-weakness template; a Psychic type is immune to nothing, so question 3 falls
-back to resistance, the first template not yet asked about KADABRA. KADABRA
-resists only Fighting and Psychic, so question 1's third wrong option is a
-neutral NORMAL. He greets with `AGAIN`, and the player
-slips on question 2:
+Ground comes before Rock and Water in chart order, so it answers question
+1. He greets with `AGAIN`, and the player slips on question 2:
 
 ```text
 BLUE: Oh, you again. Keep this up and I'll remember you!      AGAIN
@@ -2328,12 +2365,12 @@ BLUE: Three questions on type matchups. Think you can answer  quest line
       them?
 > Yes
 BLUE: Heh, knew you'd say yes!                                YES
-BLUE: What type hits KADABRA super effectively?               question 1
-  [NORMAL / FIGHTING / BUG / PSYCHIC]
-> BUG
-BLUE: What type hits EEVEE super effectively?                 question 2
-  [NORMAL / FIGHTING / FLYING / GHOST]
-> NORMAL
+BLUE: What type hits ARCANINE super effectively?              question 1
+  [GROUND / BUG / STEEL / FIRE]
+> GROUND
+BLUE: What does KADABRA's type resist?                        question 2
+  [FIGHTING / BUG / GHOST / DARK]
+> DARK
 BLUE: Not quite. Brush up and try again.                      loss line
 BLUE: Smell ya later!                                         BYE
 ```
@@ -2349,15 +2386,15 @@ BLUE: Three questions on type matchups. Think you can answer  quest line
       them?
 > Yes
 BLUE: Heh, knew you'd say yes!                                YES
-BLUE: What type hits KADABRA super effectively?               question 1
-  [NORMAL / FIGHTING / BUG / PSYCHIC]
-> BUG
-BLUE: What type hits EEVEE super effectively?                 question 2
-  [NORMAL / FIGHTING / FLYING / GHOST]
-> FIGHTING
-BLUE: What does KADABRA's type resist?                        question 3
+BLUE: What type hits ARCANINE super effectively?              question 1
+  [GROUND / BUG / STEEL / FIRE]
+> GROUND
+BLUE: What does KADABRA's type resist?                        question 2
   [FIGHTING / BUG / GHOST / DARK]
 > FIGHTING
+BLUE: Which move type can't touch UMBREON?                    question 3
+  [FIGHTING / BUG / PSYCHIC / FAIRY]
+> PSYCHIC
 BLUE: All correct. You really know your stuff.                done line
 BLUE: Not bad! ...For someone who isn't me, anyway.           PRAISE
 BLUE: Take this SILK SCARF. Gramps says I should share. Ugh.  GIFT
@@ -2372,7 +2409,8 @@ hands over his number.
 
 **What this example shows.** Knowledge is the challenge: the quiz is about
 the POKéMON the trainer actually uses right now, so it teaches the matchups
-the player will need against them, and it changes as their team grows.
+the player will need against them, and it changes as their team grows:
+Brock's is all ONIX early, Blue's covers three different aces late.
 Studying is a routine step, drawn from play style: Brock comes for his
 hometown and Rock theme, but Blue comes on his Tactician style alone, the
 Museum as the home of Oak's grandson, with no Rock ace at all. A public,
@@ -2392,12 +2430,12 @@ objects, outside every wandering trainer's range and clear of the Pichu
 scene triggers. HNS's Bugsy cameo stands at (37, 30), on the path north of
 the clearing ("I came to KANTO to look for BUG-TYPE POKéMON").
 
-**Quest.** PIKACHU is on the forest's own land tables,
-`gViridianForest_hns_Day` and `gViridianForest_hns_Night` in
-[wild_encounters.json](../../../game/src/data/wild_encounters.json), at Lv 3
-among Caterpie, Weedle, Metapod, Kakuna, and Spinarak. It fills slots 1
-and 9, worth 20% and 4% of land encounters, so 24% day and night: about one
-encounter in four in the clearing's grass. The haunt authors:
+**Quest.** PIKACHU is on the forest's own
+[land table](../../specs/kanto-encounter-tables.md#viridian-forest), day
+and night, among Caterpie, Weedle, Paras, Pidgey, and the night's Spinarak,
+Venonat, and Hoothoot. It fills slots 7 and 9, worth 5% and 4% of land
+encounters, so 9%: about one encounter in eleven in the clearing's grass,
+at the forest's Road level. The haunt authors:
 
 | Line | Text |
 | --- | --- |
@@ -2412,8 +2450,9 @@ the PIKACHU. With none to show, it is `NOT_READY` and `BYE`. `NO` is the
 trainer's `NO`. The quest stays open all placement.
 
 **Who's likely, and why.** The setting is remote but the forest is not
-elite, so no aloof trainer is a candidate. Scores at world progress 20 (two
-badges; placeholder weights; momentum from the explorer's growth curves):
+elite, so no aloof trainer is a candidate. Scores at 1 badge (world
+progress 10; placeholder weights; momentum from the explorer's growth
+curves):
 
 | Trainer | Theme | Style | Momentum | Score |
 | --- | ---: | ---: | ---: | ---: |
@@ -2423,23 +2462,21 @@ badges; placeholder weights; momentum from the explorer's growth curves):
 | Misty | 0 | 2 (Field marshal) | 1 (settled) | 3 |
 
 Brock, Blue, and Will score 2 on study or sightsee; everyone else 0 or 1.
+Per badge count from 0 to 24 ([badges](#badges-and-placement)):
 
 - **Bugsy** is a Johto traveller with Bug aces (Scizor and Heracross), and
-  the HNS cameo already puts him here. While he is settled he scores 5 to
-  Erika's 4, so he holds the forest whenever he is free at its turn: below
-  TR 80, world progress 10-21 and 28-39 (`wp mod 18` 10-17 or 0-3). From
-  about world progress 44 he is rising, 4 like Erika, and ties go to her,
-  earlier in catalog order, so later he holds it only while she is placed
-  elsewhere first (world progress 45-48 and 62-66, when the Celadon
-  rooftop takes her).
+  the HNS cameo already puts him here. While he is settled he outscores
+  Erika, so he holds the forest whenever he is free at its turn. He holds
+  it 8 times: at 1, 3, 6, 11, 15, 19, 20, and 24 badges.
 - **Erika** has Grass aces (Vileplume and Victreebel) and is from Kanto.
-  She holds the forest when Bugsy isn't placed there: world progress 0-3,
-  where both are settled on 5 and she wins the tie, and 49-57 and 67-75.
-  Janine's Venomoth scores the same as Erika, but Janine comes later in
-  catalog order and v0 never seats her here below TR 80.
-- **Others** come only as leftovers: Brawly or Blue at world progress 8-9,
-  26-27, and 44. When `wp mod 18` is 4-7 every candidate is placed before
-  the forest's turn and it stays empty.
+  She holds it 9 times: on a new save, where both are settled on 5 and she
+  wins the tie on catalog order, and at 5, 7, 8, 9, 12, 13, 16, and 17
+  badges, when both are rising on 4 or Bugsy has been placed first.
+- **Janine**'s Venomoth scores the same as Erika, but Janine comes later
+  in catalog order, so she holds it only once, at 21 badges.
+- **Leftovers and gaps.** Brawly holds it at 4 badges on 0 points. It
+  stays empty at 2, 10, 14, 18, 22, and 23 badges, when the forest's turn
+  comes after every candidate is placed.
 
 What v0 can't say waits for the routine design: Bugsy's research trip as a
 reason to prefer the forest over any Bug-friendly haunt, Erika's taste for
@@ -2447,16 +2484,17 @@ gardens over a wild wood, and why Janine, Kanto's other Bug user, would
 come. These counts follow the v0 weights and the current Kanto list, and
 move with them.
 
-**Bugsy, a Friend** (world progress 20, where `20 mod 18 = 2` and he holds
-the forest with 5). The player beat him at the Azalea Gym, which made him a
-Friend (20 points); no quest with him yet, so his reward counter is 0. At
-world progress 20 his TR is 28 and his team level 20, so his buddy, slot 1
-(Scizor), is Lv 20 and steps down to SCYTHER (Scizor needs Lv 40). He
-greets with `HELLO`:
+**Bugsy, a Stranger** (1 badge, world progress 10). The fill starts at the
+Celadon Game Corner, and the Celadon rooftop takes Erika before the
+forest's turn, so Bugsy holds it with 5. The player hasn't met him. His TR
+is 26 and his team level 17, so his fame threshold is
+`min(80, 26 − 10) = 16`, above the player's TR 10, and his buddy, slot 1
+(Scizor), steps down to SCYTHER (Scizor needs Lv 40). He greets with
+`MEET`:
 
 ```text
-BUGSY: Hi, {PLAYER}! Seen any interesting Bug POKéMON         HELLO
-       lately?
+BUGSY: I'm BUGSY! I never lose when it comes to Bug           MEET
+       POKéMON!
 BUGSY: Oh! Hey, hey, wait a second!                           ASK
 BUGSY: A wild PIKACHU lives around here. Catch one and show   quest line
        me?
@@ -2466,11 +2504,13 @@ BUGSY: Bye! If you spot a rare bug, tell me first!            BYE
 ```
 
 The player walks into the clearing's tall grass and catches a PIKACHU
-(Lv 3, about one encounter in four), then talks to him again:
+(about one encounter in eleven), then talks to him again. He has
+introduced himself, so he greets with `AGAIN`
+([acquaintance](../../specs/notable-story-continuity.md#1-acquaintance)):
 
 ```text
-BUGSY: Hi, {PLAYER}! Seen any interesting Bug POKéMON         HELLO
-       lately?
+BUGSY: Hi again! I'm starting to learn your habits. For       AGAIN
+       research!
   (the storage screen opens over the party and boxes, with
    everything but PIKACHU dimmed; the player picks the
    PIKACHU, which stays in the party)
@@ -2483,24 +2523,24 @@ BUGSY: Bye! If you spot a rare bug, tell me first!            BYE
 
 SILVER POWDER is the first entry of his
 [pool](notable-haunt-reward-pools.md#bugsy) (from world progress
-0). The quest adds 10 points (20 + 10 = 30), and he stays a Friend. Talking
-to him again during this placement:
+0). The quest adds 10 points (0 + 10 = 10), and he is now Met. Talking to
+him again during this placement:
 
 ```text
-BUGSY: Hi, {PLAYER}! Seen any interesting Bug POKéMON         HELLO
-       lately?
+BUGSY: Hi again! I'm starting to learn your habits. For       AGAIN
+       research!
 BUGSY: I measure SCYTHER every day. For research! It hates    QUIRK
        that.
 BUGSY: Bye! If you spot a rare bug, tell me first!            BYE
 ```
 
 His buddy is slot 1, so the `QUIRK` names SCYTHER until his team level
-reaches 40.
+reaches 40, at 16 badges.
 
-**Erika at Met** (world progress 50, where `50 mod 18 = 14`: Bugsy and
-Erika both score 4, and she wins the tie on catalog order). The player beat
-her at Celadon (+10), so she is Met, and her reward counter is 0. The
-PIKACHU caught for Bugsy is in a box by now. She greets with `AGAIN`:
+**Erika at Met** (5 badges, world progress 50). Bugsy and Erika both score
+4, and she wins the tie on catalog order. The player beat her at Celadon
+(+10), so she is Met, and her reward counter is 0. The PIKACHU caught for
+Bugsy is in a box by now. She greets with `AGAIN`:
 
 ```text
 ERIKA: Oh, hello again. I remember you. Please, relax a       AGAIN
@@ -2571,28 +2611,27 @@ Every haunt has capacity 1.
 
 | # | Haunt | Maps | Themes | Elite | Hometown | Activities | Setting | Quest |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Pallet Town | `PalletTown_hns` | Water | – | – | relax | public | Catch me one: Krabby |
-| 2 | Route 1 | `Route1_hns` | Normal, Flying | – | – | train | public | Walk with me: from the Pallet end to the Viridian City edge |
-| 3 | Viridian City | `ViridianCity_hns` | Ground | – | Viridian | sightsee | public | One on one |
-| 4 | Viridian Forest | `ViridianForest_hns` | Bug, Grass | – | – | study, sightsee | remote | Catch me one: Pikachu |
-| 5 | Pewter Museum | `PewterCity_Museum_1F_hns` | Rock | – | Pewter | study, sightsee | public | Quiz |
-| 6 | Mt. Moon outside | `MtMoon_Outside_hns` | Rock, Fairy | – | – | sightsee | remote | Lost something |
-| 7 | Cerulean Cape | `Route25_hns` | Water | – | Cerulean | relax, sightsee | remote | Lost something: near the fence, by the rocks, by the pond |
-| 8 | Rock Tunnel | `RockTunnel_B1F_hns`, `RockTunnel_1F_hns` | Rock, Fighting | – | – | train | remote | Walk with me: from the north Route 10 entrance to the south one |
-| 9 | Power Plant | `Route10_PowerPlantEntrance_hns`, `PowerPlant_Frlg` | Electric | – | – | study | remote | Catch me one: Voltorb |
-| 10 | Lavender Soul House | `LavenderTown_SoulHouse_hns` | Ghost | – | – | lie low | public | Quiz |
-| 11 | Vermilion harbour | `VermilionCity_PortOutside_hns` | Water, Electric | – | Vermilion | sightsee | public | Catch me one: Chinchou |
-| 12 | Celadon Game Corner | `CeladonCity_GameCorner_hns` | – | – | – | gamble | public | One on one |
-| 13 | Celadon rooftop | `CeladonCity_DepartmentStore_RoofDay_hns`, `CeladonCity_DepartmentStore_RoofNight_hns` | Grass | – | Celadon | sightsee | public | Lost something |
-| 14 | Saffron Fighting Dojo | `SaffronCity_FightingDojo_hns` | Fighting | – | Saffron | train | public | One on one |
-| 15 | Dojo back room | `SaffronCity_FightingDojoVIP_hns` | Psychic | TR 80 | Saffron | study | remote | Quiz |
-| 16 | Diglett's Cave | `DiglettsCave_EntranceNorth_hns`, `DiglettsCave_Tunnel_hns`, `DiglettsCave_EntranceSouth_hns` | Ground | – | – | train, lie low | remote | Walk with me: from the Route 2 entrance to the Vermilion exit |
-| 17 | Safari Zone | `FuchsiaCity_SafariZoneEntrance_hns` and its Beach, Brush, Cave, and Mountain areas | Normal, Poison | – | Fuchsia | sightsee | public | Catch me one: Furfrou |
-| 18 | Seafoam Islands | `SeafoamIslands_1F_Frlg` | Ice, Water | – | – | train | remote | One on one |
-| 19 | Cinnabar shore | `CinnabarIsland_Frlg` | Fire | – | Cinnabar | relax | public | Quiz |
-| 20 | Victory Road | `VictoryRoadKanto_1F_hns`, `VictoryRoadKanto_B1F_hns`, `VictoryRoadKanto_B2F_hns` | Rock, Fighting, Dragon | TR 80 | – | train | remote | Walk with me: from the Route 23 entrance to the Reception Gate exit |
-| 21 | Cerulean Cave | `CeruleanCave_1F_hns`, `CeruleanCave_B1F_hns`, `CeruleanCave_B2F_hns` | Psychic | TR 80 | – | train | remote | Catch me one: Ditto |
-| 22 | Indigo Plateau Pokémon Center | `IndigoPlateau_PokemonCenter_hns` | – | TR 80 | – | relax | public | Quiz |
+| 1 | Route 1 | `Route1_hns` | Normal, Flying | – | – | train | public | Walk with me: from the Pallet end to the Viridian City edge |
+| 2 | Viridian City | `ViridianCity_hns` | Ground | – | Viridian | sightsee | public | One on one |
+| 3 | Viridian Forest | `ViridianForest_hns` | Bug, Grass | – | – | study, sightsee | remote | Catch me one: Pikachu |
+| 4 | Pewter Museum | `PewterCity_Museum_1F_hns` | Rock | – | Pewter | study, sightsee | public | Quiz |
+| 5 | Mt. Moon outside | `MtMoon_Outside_hns` | Rock, Fairy | – | – | sightsee | remote | Lost something |
+| 6 | Cerulean Cape | `Route25_hns` | Water | – | Cerulean | relax, sightsee | remote | Lost something: near the fence, by the rocks, by the pond |
+| 7 | Rock Tunnel | `RockTunnel_B1F_hns`, `RockTunnel_1F_hns` | Rock, Fighting | – | – | train | remote | Walk with me: from the north Route 10 entrance to the south one |
+| 8 | Power Plant | `Route10_PowerPlantEntrance_hns`, `PowerPlant_Frlg` | Electric | – | – | study | remote | Catch me one: Voltorb |
+| 9 | Lavender Soul House | `LavenderTown_SoulHouse_hns` | Ghost | – | – | lie low | public | Quiz |
+| 10 | Vermilion harbour | `VermilionCity_PortOutside_hns` | Water, Electric | – | Vermilion | sightsee | public | Catch me one: Chinchou |
+| 11 | Celadon Game Corner | `CeladonCity_GameCorner_hns` | – | – | – | gamble | public | One on one |
+| 12 | Celadon rooftop | `CeladonCity_DepartmentStore_RoofDay_hns`, `CeladonCity_DepartmentStore_RoofNight_hns` | Grass | – | Celadon | sightsee | public | Lost something |
+| 13 | Saffron Fighting Dojo | `SaffronCity_FightingDojo_hns` | Fighting | – | Saffron | train | public | One on one |
+| 14 | Dojo back room | `SaffronCity_FightingDojoVIP_hns` | Psychic | TR 80 | Saffron | study | remote | Quiz |
+| 15 | Diglett's Cave | `DiglettsCave_EntranceNorth_hns`, `DiglettsCave_Tunnel_hns`, `DiglettsCave_EntranceSouth_hns` | Ground | – | – | train, lie low | remote | Walk with me: from the Route 2 entrance to the Vermilion exit |
+| 16 | Safari Zone | `FuchsiaCity_SafariZoneEntrance_hns` and its Beach, Brush, Cave, and Mountain areas | Normal, Poison | – | Fuchsia | sightsee | public | Catch me one: Furfrou |
+| 17 | Seafoam Islands | `SeafoamIslands_1F_Frlg` | Ice, Water | – | – | train | remote | One on one |
+| 18 | Cinnabar shore | `CinnabarIsland_Frlg` | Fire | – | Cinnabar | relax | public | Quiz |
+| 19 | Victory Road | `VictoryRoadKanto_1F_hns`, `VictoryRoadKanto_B1F_hns`, `VictoryRoadKanto_B2F_hns` | Rock, Fighting, Dragon | TR 80 | – | train | remote | Walk with me: from the Route 23 entrance to the Reception Gate exit |
+| 20 | Cerulean Cave | `CeruleanCave_1F_hns`, `CeruleanCave_B1F_hns`, `CeruleanCave_B2F_hns` | Psychic | TR 80 | – | train | remote | Catch me one: Ditto |
+| 21 | Indigo Plateau Pokémon Center | `IndigoPlateau_PokemonCenter_hns` | – | TR 80 | – | relax | public | Quiz |
 
 Notes:
 
@@ -2608,14 +2647,16 @@ Notes:
   Road, and Cerulean Cave. Cerulean Cave's Catch me one is open to all of
   them (Agatha, Sabrina, and Glacia), and the Indigo Plateau Pokémon Center
   is public, so no aloof trainer goes there.
-- **Catch species** come from each haunt's current wild table
-  (`game/src/data/wild_encounters.json`): Krabby (Pallet's water), Pikachu,
+- **Catch species** come from each haunt's v2 wild table: Pikachu,
   Voltorb (the old generating hall), Chinchou, Kangaskhan, and Ditto.
   Under [wild encounters v2](../../prds/wild-encounters-v2.md) the Kanto Safari
   Zone holds a third of Kalos, so its catch is Furfrou from the
-  [Safari tables](../../specs/safari-encounter-tables.md); the other five are in the
+  [Safari tables](../../specs/safari-encounter-tables.md); the other four are in the
   [Kanto tables](../../specs/kanto-encounter-tables.md). Recheck them against those
   tables before content lands.
+- **No Pallet Town haunt** for now. Its draft, Catch me one: Krabby,
+  can't be done early (Krabby lives only in Pallet's water, so it needs
+  Surf or a rod), yet the fill would seat a trainer there on a new save.
 - **Retired cameos.** The cameos at Diglett's Cave (Brock), Route 25
   (Misty), Route 10 (Lt. Surge), Celadon City (Erika), the Reception Gate
   (Janine), and Cinnabar (Blaine) fall inside or next to these haunts.
@@ -2877,11 +2918,14 @@ that mode that also picks the move.
   the species data, so a stat or evolution change can't leave it stale.
 - **Wanted species.** The same generator emits each Wanted haunt's local
   species ([the wanted species](#the-wanted-species)) in wanted order, line
-  value descending and then species number ascending, read from the wild
-  headers the build emits for its maps. At runtime the first entry that
+  value descending and then species number ascending, read from the v2
+  tables for its maps, each slot with the stages its cap steps down to. At runtime the first entry that
   shares a type with the trainer's aces is the wanted species, else the
   first entry. An empty list fails the build, and a test checks the lists
-  against the wild encounter data.
+  against the wild encounter data. For the offer's
+  [family](#wanteds-offer) check, the generator also emits each species'
+  family root, one `u16` per species beside its line value, and two
+  species are one family when their roots match.
 - **Where the records live.** SaveBlock1 measures 15,760 of its 15,872
   bytes, leaving 112; SaveBlock2 3,892 of 3,968; SaveBlock3 1,160 of its
   1,624 (`WayfarerSaveBlock3SectorAllocation` in
@@ -3314,7 +3358,7 @@ The acceptance checks:
 2. **Buddy.** `{BUDDY}` resolves to the slot's stepped-down species at every
    world progress, including a slot not yet on the team (Giovanni's slot 4
    is MEOWTH at world progress 10 and PERSIAN at 40; Brock's slot 1 is ONIX
-   until world progress 57).
+   until world progress 115).
 3. **Qualifiers.** No placement breaks a hard qualifier at any world
    progress 0-200: region or traveller, aloof only at remote elite haunts,
    and no Tate & Liza, accepted-lineup trainer, or
@@ -3410,19 +3454,22 @@ The acceptance checks:
    records in use a new trade answers `NOT_READY`; a reset during a trade
    leaves neither the trade nor the record.
 10. **Wanted.** The wanted species matches golden fixtures from host
-    tooling: the local species of the land, water, fishing, and rock smash
-    tables of every time of day on the haunt's maps, skipping zero-rate
-    tables and `SPECIES_NONE`, ranked by line value and then lowest species
-    number; the first sharing an ace type, else the first of any type
-    (Brock and Giovanni at Diglett's Cave want SWINUB, Misty at the
-    Cerulean Cape MAGIKARP, Bugsy and Erika at Viridian Forest SPINARAK);
+    tooling: the local species of the v2 land, surfing, fishing, and
+    trees-and-rocks tables of both times of day on the haunt's maps, each
+    slot's stage cap and the stages it steps down to, ranked by line value
+    and then lowest species number; the first sharing an ace type, else the
+    first of any type (Giovanni and Drake at Diglett's Cave want ZUBAT,
+    Misty at the Cerulean Cape HORSEA, Bugsy at Viridian Forest VENONAT and
+    Erika BULBASAUR);
     it is the same at every talk, time of day, and placement for that
     trainer and haunt; a Wanted haunt with no local species fails the
     build. The offer is the filler with the highest line value at most the
-    wanted species', ties to the highest-numbered slot, never an ace
-    (Brock's OMANYTE at world progress 0, Misty's LAPRAS); with no such
+    wanted species', ties to the highest-numbered slot, never an ace and
+    never of the wanted species' family (Giovanni's NIDORAN♀ at 1 badge,
+    Misty's LAPRAS, Brock's OMANYTE at Diglett's Cave rather than his
+    ZUBAT); with no such
     filler, the no-offer line, `NOT_READY`, and `BYE` replace the proposal
-    and the claim bit stays clear (Erika at Viridian Forest). After `YES`
+    and the claim bit stays clear (Drake on Route 1). After `YES`
     the offer line names `{FILLER}`, and the screen opens over the party
     only, where only the wanted species (any form, not an Egg, not the last
     able member) can be picked; with none, `NOT_READY` and no screen; there
@@ -3557,15 +3604,15 @@ The acceptance checks:
   ever offer something else: today every Trade or Wanted haunt they stand
   at answers `NOT_READY` ([trade-back](#trade-back)).
 - Whether placement should steer a trainer with
-  [no fair offer](#no-fair-offer) away from a Wanted haunt, as Erika at
-  Viridian Forest would be, instead of leaving its quest unavailable.
+  [no fair offer](#no-fair-offer) away from a Wanted haunt, as Drake on
+  Route 1 would be, instead of leaving its quest unavailable.
 - Whether the Handicap gate needs a ceiling as well as its margin: the
   margin is only a floor, so Lance (TR 200) offers his Lv 100 ace to a
   player capped at Lv 15, 85 levels above the cap
   ([balance report](#balance-report)).
 - Whether a later stage of the wanted species' line should count at a
-  Wanted haunt: Misty at the Cerulean Cape wants MAGIKARP, so a fished
-  GYARADOS doesn't ([Wanted examples](#wanted-examples)).
+  Wanted haunt: Misty at the Cerulean Cape wants HORSEA, so a fished
+  SEADRA doesn't ([Wanted examples](#wanted-examples)).
 - Whether sixteen traded-slot records are enough, or the pool should hold
   one per placeable trainer ([saved state](#saved-state)).
 - Whether a follower NPC turns regular trainer battles on the way into
