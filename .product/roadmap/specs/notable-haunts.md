@@ -2587,11 +2587,230 @@ him, on theme alone. And it gives the player a reason to linger in an
 early area, and to come back to it later with a new trainer in the
 clearing.
 
-With this example, the five worked haunts cover the first five quest
+With this example, the worked haunts cover the first five quest
 types: Walk with me (Diglett's Cave), One on one (Celadon Game Corner), Lost
 something (Cerulean Cape), Quiz (Pewter Museum), and Catch me one
 (Viridian Forest). Bring me, Swap battle, Trade, Wanted, Egg sitting,
 Courier, and Handicap have no worked haunt yet.
+
+## Worked example: Route 1
+
+**Tags.** Region Kanto; themes Normal and Flying; not elite; no hometown;
+activity train (trainers come to run their POKéMON on the open road);
+setting public; capacity 1; quest Walk with me. Map `Route1_hns`. The
+standing tile is (26, 34), on the sand just north of the grass gap
+(x 24-25, y 36-39) where Route 1 meets Pallet Town, so a player coming up
+from Pallet walks straight past it. It is free of collision and of the
+map's objects (the nearest, Schoolboy Danny and the mart clerk, stand at
+(20, 27) and (18, 28)). The route has no warps, only its two map edges:
+
+- **Exit:** the north edge (x 22-25, y 0) into `MAP_VIRIDIAN_CITY_HNS`.
+- **Wrong exit:** the south edge into `MAP_PALLET_TOWN_HNS`, with triggers
+  on its two tiles, (24, 39) and (25, 39).
+
+The way north climbs through the one gap in the y 31 ledge row (x 18-20)
+and the stairs at y 20 and y 10, past the route's two trainers, Quinn and
+Schoolboy Danny, whose battles stay as they are. The
+[land table](../../specs/kanto-encounter-tables.md#route-1) is Pidgey,
+Rattata, and Sentret by day, Rattata, Hoothoot, and Meowth by night.
+
+The haunt authors:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Walk it with me, up to VIRIDIAN CITY?" |
+| Done line | "That's VIRIDIAN CITY. We made it." |
+
+**Who's likely, and why.** Scores on a new save (world progress 0;
+placeholder weights; momentum from the explorer's growth curves, all
+settled at 0):
+
+| Trainer | Theme | Style | Momentum | Score |
+| --- | ---: | ---: | ---: | ---: |
+| Drake | 4 (Salamence, Flying) | 2 (Sweeper) | 0 (settled) | 6 |
+| Giovanni | 2 (Persian, Normal) | 2 (Brawler) | 0 (settled) | 4 |
+| Will | 4 (Xatu, Flying) | 0 (Field marshal) | 0 (settled) | 4 |
+| Brock | 2 (Aerodactyl, Flying) | 0 (Field marshal) | 0 (settled) | 2 |
+| Misty | 2 (Gyarados, Flying) | 0 (Field marshal) | 0 (settled) | 2 |
+| Janine | 2 (Crobat, Flying) | 0 (Hexer) | 0 (settled) | 2 |
+
+Lorelei, Bruno, Bugsy, and Brawly also score 2 on style alone; everyone
+else scores 0. The fill bears Drake out, per badge count from 0 to 24
+([badges](#badges-and-placement)):
+
+- **Drake**, a Hoenn traveller, holds the route 16 times: on a new save
+  and at 1, 3, 5, 6, 8, 11, 12, 13, 16, 17, 19, 20, 21, 23, and 24
+  badges. At every other badge count he holds
+  [Diglett's Cave](#worked-example-digletts-cave), the other haunt he
+  tops, whichever of the two the fill reaches first.
+- **Will**, from Johto, holds it at 4 and 15 badges, when Drake is placed
+  at the cave first.
+- **Empty** at 2, 7, 9, 10, 14, 18, and 22 badges: by the time the fill
+  reaches the route, every candidate who scores is placed.
+
+Giovanni never holds it, despite his 4: when the route's turn comes
+before his, Drake or Will outscores him, and otherwise an earlier haunt,
+most often Viridian City or Diglett's Cave, has taken him.
+
+The scenes below follow one save that meets Drake only on Route 1.
+
+**Scene 1: a new save** (no badges, world progress 0). Drake's TR is 45
+and his team level 26. His fame threshold, `min(80, 45 − 10) = 35`, is
+above the player's TR 0, so he introduces himself:
+
+```text
+DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
+       takes?
+DRAKE: Hmph. Listen.                                          ASK
+DRAKE: Walk it with me, up to VIRIDIAN CITY?                  quest line
+> Yes
+DRAKE: Good. That took virtue.                                YES
+  (wild pairs, such as a PIDGEY and a RATTATA, are tag
+   battles, with DRAKE's best three, SWABLU, TRAPINCH, and
+   BAGON, beside the player's first three; on a new save
+   that may be the starter alone)
+```
+
+At team level 26 his three are Lv 24 to 26, about ten levels above the
+player's [level cap](../../specs/trainer-rating-party-progression.md#level-cap-curve)
+of 15 and above Route 1's wild POKéMON, so on a new save the walk is
+an escort more than a challenge ([open questions](#open-questions)).
+
+Turning back to Pallet, onto either south-edge tile:
+
+```text
+HAUNT: Giving up on the walk?
+> Yes
+DRAKE: Hmph. Knowing your limits is its own kind of wisdom.   NO
+```
+
+The walk ends with no reward and the claim bit clear, and Drake is back at
+(26, 34), two steps from the player; answering No steps the player back
+one tile, and the walk goes on. Drake introduced himself, so the next talk
+greets with `AGAIN`
+([acquaintance](../../specs/notable-story-continuity.md#1-acquaintance))
+and proposes again. Stepping off the north edge with Drake following
+completes it:
+
+```text
+DRAKE: That's VIRIDIAN CITY. We made it.                      done line
+DRAKE: Superb! You have earned my respect.                    PRAISE
+DRAKE: Take this DRAGON FANG. A worthy trainer should have    GIFT
+       it.
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+DRAGON FANG is the first entry of his
+[pool](notable-haunt-reward-pools.md#drake) (from world progress 0). The
+quest adds 10 points (0 + 10 = 10), so he is Met. The follower leaves at
+the Viridian edge, and Drake is back at his standing tile, a route's walk
+behind the player.
+
+**Scene 2: one badge later, the same trainer** (1 badge, world progress
+10). The fill places Drake on Route 1 again. The haunt's trainer didn't
+change, so its claim bit stays set: the walk he paid for at no badges
+counts for this placement too, and every talk is the greeting, `QUIRK`,
+and `BYE`:
+
+```text
+DRAKE: You again. I am beginning to take note of you.         AGAIN
+DRAKE: Dragons heed only those with true virtue. Remember     QUIRK
+       that.
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+A badge alone never reopens a quest; a change of trainer at the haunt
+does ([rewards and claims](#rewards-and-claims)).
+
+**Scene 3: the walk reopens** (3 badges, world progress 30). At 2 badges
+the route was empty, which cleared its claim bit, and at 3 Drake is back,
+so the walk is open again. He is still Met (10 points), so he greets with
+`AGAIN`. His TR is 67 and his team level 32, with five POKéMON:
+
+```text
+DRAKE: You again. I am beginning to take note of you.         AGAIN
+DRAKE: Hmph. Listen.                                          ASK
+DRAKE: Walk it with me, up to VIRIDIAN CITY?                  quest line
+> Yes
+DRAKE: Good. That took virtue.                                YES
+  (the walk runs as in scene 1; at TR 67 his best three are
+   SWABLU, TRAPINCH, and SHELGON)
+DRAKE: That's VIRIDIAN CITY. We made it.                      done line
+DRAKE: Superb! You have earned my respect.                    PRAISE
+DRAKE: Take this BIG PEARL. A worthy trainer should have      GIFT
+       it.
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+BIG PEARL is his second entry (from world progress 0). The quest adds 10
+points (10 + 10 = 20), which crosses the Friend threshold, so he hands
+over his number.
+
+**Scene 4: Will, a Stranger** (4 badges, world progress 40). The fill
+reaches Diglett's Cave first this time and places Drake there, and Will
+takes the route with 5 (Xatu 4, rising momentum 1). The trainer changed,
+so the claim bit cleared. Will's TR is 76, so his fame threshold is
+`min(80, 76 − 10) = 66`, above the player's TR 40, and he introduces
+himself:
+
+```text
+WILL: I am WILL. I have trained all around the world.         MEET
+WILL: Hmm. I have something to say.                           ASK
+WILL: Walk it with me, up to VIRIDIAN CITY?                   quest line
+> Yes
+WILL: Very good.                                              YES
+  (the walk runs as in scene 1, with WILL's best three,
+   GARDEVOIR, SLOWPOKE, and XATU, beside the player)
+WILL: That's VIRIDIAN CITY. We made it.                       done line
+WILL: ...Impressive. The mask hides a great deal, but not     PRAISE
+      that.
+WILL: Take this STRANGE SOUVENIR. Consider it a courtesy.     GIFT
+WILL: Farewell. Do not keep me waiting next time.             BYE
+```
+
+STRANGE SOUVENIR is the first entry of his
+[pool](notable-haunt-reward-pools.md#will), and the quest makes him Met
+(10 points). The haunt line is the same for every trainer; only their own
+bits and pool change.
+
+**Scene 5: Drake, a Friend** (5 badges, world progress 50). Drake holds
+the route again, and since the trainer changed from Will, the walk is
+open. He is a Friend (20 points), so he greets with `HELLO`. His reward
+counter is 2, and his third entry, a lesson, opened at world progress 45.
+His TR is 79 and his team level 35, a full six:
+
+```text
+DRAKE: {PLAYER}. Good. You've still got fire in your eyes.    HELLO
+DRAKE: Hmph. Listen.                                          ASK
+DRAKE: Walk it with me, up to VIRIDIAN CITY?                  quest line
+> Yes
+DRAKE: Good. That took virtue.                                YES
+  (the walk runs as in scene 1; at TR 79 his best three are
+   DRAGONAIR, VIBRAVA, and SHELGON)
+DRAKE: That's VIRIDIAN CITY. We made it.                      done line
+DRAKE: Superb! You have earned my respect.                    PRAISE
+  (the player picks a POKéMON on the storage screen; DRAKE
+   teaches it the first move in his pool it can learn and
+   doesn't know yet: DRAGON CLAW, if it can learn it)
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+A lesson uses `PRAISE` and no `GIFT`. His counter is now 3, and his next
+entry, the LUM BERRY, waits for world progress 80. The quest adds 10
+points (20 + 10 = 30), and he stays a Friend. At 6 badges he holds the
+route again, so the claim bit stays set; it clears at 7, when the route is
+empty, and at 8 badges (world progress 80) his next walk pays the LUM
+BERRY.
+
+**What this example shows.** Route 1 is the first haunt a new Kanto save
+reaches, and Walk with me turns the first stretch of road into a walk
+beside a League-class trainer, a Hoenn Elite Four member on the player's
+doorstep. It adds no quest type to
+[Diglett's Cave](#worked-example-digletts-cave), but it shows a walk
+between two map edges rather than warps, and the claim bit across badges:
+the trainer staying put keeps the quest closed, and only a change of
+trainer, including an empty step between two placements of the same one,
+reopens it.
 
 ## Kanto haunts
 
@@ -2602,6 +2821,7 @@ Wayfarer has no HNS versions of them
 ([retirement](../../specs/frlg-cinnabar-seafoam-hns-retirement.md)). Standing tiles, exits,
 and lost-spot tiles are chosen at implementation after checking collision and
 existing objects; the
+[Route 1's](#worked-example-route-1),
 [Celadon Game Corner's](#worked-example-celadon-game-corner),
 [Cerulean Cape's](#worked-example-cerulean-cape),
 [Pewter Museum's](#worked-example-pewter-museum), and
@@ -3610,6 +3830,10 @@ The acceptance checks:
   margin is only a floor, so Lance (TR 200) offers his Lv 100 ace to a
   player capped at Lv 15, 85 levels above the cap
   ([balance report](#balance-report)).
+- Whether a walk partner's best three should be held near the player's
+  level cap: on a new save Drake brings Lv 24 to 26 to Route 1, about ten
+  levels above the cap of 15, so the walk is an escort
+  ([Route 1](#worked-example-route-1)).
 - Whether a later stage of the wanted species' line should count at a
   Wanted haunt: Misty at the Cerulean Cape wants HORSEA, so a fished
   SEADRA doesn't ([Wanted examples](#wanted-examples)).
