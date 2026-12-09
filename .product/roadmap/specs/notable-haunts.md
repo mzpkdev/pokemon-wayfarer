@@ -5,21 +5,23 @@ Implemented: No
 
 No haunt, placement, quest, reward, traded slot, Courier or Egg sitting exists in the ROM; the HNS cameos still stand. Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, and `NotableFriendship_AddQuestPoints` (unused until quests exist).
 
-A shared pool of **haunts**, each
-tagged by region, theme types, elite gate, hometown, up to two activities,
-setting, capacity, and one **quest**, and naming no trainer. **Placement**
-is a pure function of world progress and a few saved facts, with no seeds:
-hard qualifiers (region or traveller, aloof only at remote elite haunts)
-pick candidates, a placeholder score (theme from aces, activity from play
-style and **momentum**, hometown) ranks them, and haunts fill one at a time
-in an order that rotates with world progress. A haunt offers only its own
-quest: no battle offers, no rematches, and no menu. Every
-talk runs a greeting by the trainer's **friendship stage** (Stranger, Met,
-Friend, Close), then a follow-up (a Courier delivery, an Egg sitting
-follow-up while the trainer's egg is outstanding, or a Courier sender's
-news of the recipient), or else the quest proposal while the quest is open
-or the trainer's quirk once it is done, then a farewell; a quest pays once
-per placement.
+A shared pool of **haunts**, each tagged by region, theme types, elite gate,
+hometown, up to two activities, setting, capacity, and one **quest**, and
+naming no trainer. Only about one haunt in six is **open** on a given day,
+drawn afresh each in-game day, so a meeting is something the player stumbles
+on now and then. **Placement** is a pure function of world progress, the
+day, and a few saved facts: hard qualifiers (region or traveller, aloof only
+at remote elite haunts, and a trainer no more than 30 TR ahead of the
+player) pick candidates, a placeholder score (theme from aces, activity from
+play style and **momentum**, hometown) weights them, and each open haunt
+draws one who fits it, so a haunt's best fit is its regular but not its only
+visitor. A haunt offers only its own quest: no battle offers, no rematches,
+and no menu. Every talk runs a greeting by the trainer's **friendship
+stage** (Stranger, Met, Friend, Close), then a follow-up (a Courier
+delivery, an Egg sitting follow-up while the trainer's egg is outstanding,
+or a Courier sender's news of the recipient), or else the quest proposal
+while the quest is open or the trainer's quirk once it is done, then a
+farewell; a quest pays once per placement.
 The reward comes from the trainer's own **reward pool**, never from the quest
 type. Dialogue splices favour-free haunt lines with each trainer's
 **voice bits**. Weights, gates, momentum values, and reward pools are
@@ -98,7 +100,9 @@ What a capacity above 1 does waits for the routine design.
 
 A non-elite haunt is always active. Elite gates are placeholders; every
 Kanto elite haunt uses TR 80, the league qualification TR. An inactive haunt
-takes part in nothing: no placement, no meeting, no quest. A haunt is not a
+takes part in nothing: no placement, no meeting, no quest. An active haunt
+is also **open** only on some days ([open haunts](#open-haunts)); a closed
+haunt is empty that day. A haunt is not a
 [location](../../specs/notable-trainers.md#home-region-and-travel): it reads no
 willingness, travel cost, or fatigue.
 
@@ -134,11 +138,14 @@ Giovanni Viridian.
 
 ## Placement
 
-A **placement** maps each active haunt to at most one trainer (its
+A **placement** maps each open haunt to at most one trainer (its
 [capacity](#capacity), 1 in v0), and each trainer to at most one haunt. It
 is a pure function of:
 
 - world progress (`GetTrainerRating()`);
+- the **day**, the [in-game clock's](../../specs/in-game-clock.md) day number
+  (`RtcGetLocalDayCount()`), the day the
+  [daily world slots](../../specs/daily-world-slots.md#the-day) read;
 - the accepted league event, if any, and its
   [event lineup](../../specs/leagues.md#event-lineup);
 - the resolved [partner](sevii-masters.md#partner), once the player is a
@@ -146,11 +153,17 @@ is a pure function of:
   one; and
 - content (the haunt catalog and the trainer catalog).
 
-Friendship, claims, and history play no part, and nothing is random. Placement
-is recomputed whenever any input changes (world progress rises, an event is
-accepted or ends, a partner is asked, the player becomes a Master) and on
-load. While a [walk](#walk-with-me) is in progress, the recompute waits until
-the walk ends, so the walking trainer keeps their haunt.
+Friendship, claims, and history play no part. The day's draws use the daily
+world slots' [`Hash32`](../../specs/daily-world-slots.md#deterministic-draws)
+with seed 0 and a new kind, `DAILY_ROLL_HAUNT`: no save input, so the same
+day and world progress give every save the same placement, and players
+differ by how far and how long they have played. Placement is recomputed
+whenever any input changes (world progress rises, a new day starts, an event
+is accepted or ends, a partner is asked, the player becomes a Master) and on
+load. As for the daily world slots, a new day takes effect on the next map
+load, so the current map keeps its trainer until then. While a
+[walk](#walk-with-me) is in progress, the recompute waits until the walk
+ends, so the walking trainer keeps their haunt.
 
 ### Candidates
 
@@ -164,6 +177,20 @@ holds:
    trainer is a traveller.
 3. **Aloof.** An aloof trainer is a candidate only at an elite haunt whose
    setting is remote.
+4. **Within reach.** The trainer's TR is at most 30 above world progress:
+   `TR(wp) <= wp + 30` ([growth](../../specs/notable-trainers.md#growth-with-world-progress)).
+   A trainer far ahead of the player isn't out yet: on a new save the Kanto
+   Gym Leaders, Blue, Bugsy, and Brawly qualify, Blaine from world
+   progress 20, Bruno from 40, Lorelei and Drake from 50, and Will from 60.
+   The band (30) is a placeholder. It keeps an early meeting's walk partner
+   and reward pool in step with the player: a trainer at the band's edge
+   has a team level about four above the player's
+   [level cap](../../specs/trainer-rating-party-progression.md#level-cap-curve)
+   on a new save. At a [Handicap](#handicap) haunt, whose quest is for a
+   trainer far ahead, the band widens by the handicap margin, to
+   `TR(wp) <= wp + 70`. Lance, at TR 200 throughout, is within reach only
+   there, from world progress 130; at every other haunt v0 never places
+   him.
 
 ### Score
 
@@ -216,16 +243,42 @@ never read: momentum comes from the TR curve alone, so a Legend is always
 settled, a Veteran settles at peak, and a Burst is rising for a while after
 each jump. At world progress 0 everyone is settled.
 
+### Open haunts
+
+Each day only some active haunts are **open**: `k = ceil(n / 6)` of the `n`
+active haunts, one in six rounded up (3 of Kanto's 17 below TR 80, 4 of 21
+from 80). With `i` a haunt's catalog position, the open haunts are the `k`
+active haunts with the lowest
+
+```text
+Hash32(0, day, DAILY_ROLL_HAUNT, i, 0)
+```
+
+ties to the lower position, and that ascending order is the **fill order**.
+A closed haunt is empty that day: its standing tile shows no one. The share
+(one in six) is a placeholder.
+
 ### Fill
 
-1. List the active haunts in catalog order, `h[0..n-1]`, and let
-   `start = wp mod n`. The **fill order** is `h[start], h[start+1], …`,
-   wrapping around, so it shifts with every step of world progress.
-2. In fill order, each haunt takes its highest-scoring candidate who is not
-   yet placed. Ties go to the trainer earliest in the trainer catalog order
-   (the order of the
-   [inventory](../../specs/notable-trainers.md#notable-trainer-inventory)).
-3. A haunt with no free candidate stays empty.
+1. In fill order, each open haunt draws its trainer from its **pool**: its
+   candidates not yet placed whose score is at least 1, each weighted by
+   its score squared. Listing the pool in trainer catalog order (the order
+   of the [inventory](../../specs/notable-trainers.md#notable-trainer-inventory)),
+   with `W` the total weight and
+
+   ```text
+   r = Hash32(0, day, DAILY_ROLL_HAUNT, i, 1) mod W
+   ```
+
+   the trainer is the first whose running total of weights exceeds `r`.
+2. A haunt with an empty pool stays empty.
+
+Squaring keeps a haunt's best fit its regular while every fitting trainer
+turns up there now and then: Brock, with 8 at the Pewter Museum against
+Giovanni's 5, holds it on about half its open days. A trainer needs a real
+fit to be drawn: a theme, a play style, or a hometown (2 or more), since
+momentum alone (1) would let almost anyone into a sightseeing haunt. The
+weighting and the minimum are placeholders.
 
 When the new placement differs from the saved one at a haunt (another
 trainer, or empty), that haunt's claim bit is cleared
@@ -238,16 +291,30 @@ held or now holds an active parcel's sender or recipient, the parcel's
 [trail bit](#refreshing-the-trail) clears too. Then the new placement is
 saved.
 
-### Badges and placement
+### Days, badges, and placement
 
-In v0, world progress comes only from badges: +10 for each of the first
-eight, then +5 for each up to 24
-([formula](../../specs/player-trainer-rating.md#formula-v0)). So it takes
-25 values, from 0 to 160, and placement changes only when the player wins
-a badge: a placement lasts the whole stretch between two badges. Below
-TR 80 the 17 non-elite haunts are active (`start = wp mod 17`); from 80,
-all 21 (`start = wp mod 21`). The worked examples quote placements per
-badge count, with no league event accepted and no partner.
+The open haunts change with the day, every 2 hours of play
+([in-game clock](../../specs/in-game-clock.md#rate)), and who can be drawn
+changes with world progress, which in v0 comes only from badges: +10 for
+each of the first eight, then +5 for each up to 24
+([formula](../../specs/player-trainer-rating.md#formula-v0)), so 25 values
+from 0 to 160. Below TR 80 the 17 non-elite haunts are active; from 80, all
+21.
+
+A haunt that stays open into the next day with the same trainer keeps its
+claim; one that closes and reopens, or changes trainer, starts fresh
+([rewards and claims](#rewards-and-claims)). So a quest pays at most once a
+day at a haunt, and a day opens `k` haunts: the
+[fallback](#rewards-and-claims) can't be farmed faster than a few wins a
+day, in step with what the
+[daily world slots'](../../specs/daily-world-slots.md#which-trainers-are-daily)
+trainers already pay.
+
+With no save input, every new save shares day 1: at world progress 0 it
+opens the Pewter Museum (Blue), Diglett's Cave (Giovanni), and Viridian
+City (Brock), in that fill order. The worked examples quote, per badge
+count, how often the haunt is open (over days 1 to 3000) and who holds it
+on its open days, with no league event accepted and no partner.
 
 ## Talk flow
 
@@ -1046,15 +1113,15 @@ sixteen records across all trainers.
 #### Wanted examples
 
 Illustrative, from the v2 tables and catalog rosters, with each trainer at
-a badge count where the fill places them there
-([badges](#badges-and-placement)); line values come from the species data
+a badge count where they can be drawn there
+([days](#days-badges-and-placement)); line values come from the species data
 (the best final form's base stat total). None of these haunts is a Wanted
 haunt in the [Kanto list](#kanto-haunts).
 
 | Haunt | Local species (line value) | Trainer (ace types) | Wanted | Offer |
 | --- | --- | --- | --- | --- |
 | Diglett's Cave | Tunnel only; the entrances have no tables: ZUBAT and GOLBAT (535, Crobat; night only), DUNSPARCE (520, Dudunsparce), ONIX (510, Steelix), GEODUDE and GRAVELER (495), SANDSHREW and SANDSLASH (450), DIGLETT and DUGTRIO (425) | Giovanni (Ground, Rock, Normal, Poison) | ZUBAT, Poison | Slot 3, NIDORAN♀ at 1 badge (Nidoqueen 505), over Dugtrio and Marowak (425) |
-| Diglett's Cave | As above | Drake (Dragon, Flying, Ground) | ZUBAT, Flying | Slot 2, SWABLU at 2 badges (Altaria 490); Kingdra and Gyarados (540) are above |
+| Diglett's Cave | As above | Drake (Dragon, Flying, Ground) | ZUBAT, Flying | Slot 2, SWABLU at 5 badges (Altaria 490); Kingdra and Gyarados (540) are above |
 | Cerulean Cape | Route 25's land, surfing, fishing, and rocks; the strongest are HORSEA and SEADRA (540, Kingdra; fishing, day), MAGIKARP and GYARADOS (540), EXEGGCUTE (530), SHELLDER (525), BULBASAUR and IVYSAUR (525), STARYU (520), TENTACOOL and TENTACRUEL (515), then ABRA, GASTLY, SCYTHER, and PINSIR (500) | Misty (Water, Psychic, Flying, Dragon) | HORSEA (ties MAGIKARP at 540, lower number) | Slot 5, LAPRAS at 2 badges (535), over the Poliwag line (510, Poliwrath) and Golduck (500) |
 | Viridian Forest | BULBASAUR and IVYSAUR (525), ODDISH and GLOOM (490, night), PIKACHU and PICHU (485), PIDGEY and PIDGEOTTO (479, day), HOOTHOOT (452, night), VENONAT (450, night), PARAS and PARASECT (405), SPINARAK (400, night), CATERPIE, METAPOD, WEEDLE, and KAKUNA (395), LEDYBA (390, day) | Bugsy (Bug, Steel, Fighting) | VENONAT, Bug | Slot 6, SPINARAK at 1 badge (Ariados 400), over Beedrill and Butterfree (395); Yanmega (515) is above |
 | Viridian Forest | As above | Erika (Grass, Poison) | BULBASAUR, Grass | Slot 6, GLOOM at 5 badges (Bellossom 490), over Jumpluff (460) and Parasect (405); Tangrowth (535) is above |
@@ -1062,9 +1129,9 @@ haunt in the [Kanto list](#kanto-haunts).
 
 Neither Diglett's Cave trainer wants DIGLETT: ZUBAT, at night, outranks it
 through Crobat, and both share a type with it. Misty wants HORSEA, so a
-fished SEADRA doesn't count ([open questions](#open-questions)). Drake
-holds Route 1 at 16 of the 25 badge counts, so a Wanted quest there would
-mostly sit unavailable.
+fished SEADRA doesn't count ([open questions](#open-questions)). Drake is
+Route 1's likeliest host from 5 badges (28% to 39% of its open days), so a
+Wanted quest there would often sit unavailable.
 
 ### Egg sitting
 
@@ -1422,8 +1489,9 @@ never that far ahead (Brock at world progress 0 has TR 25, under the
 player's 0 plus 40). The haunt keeps no history to tell them apart, and it
 needs none: either way the trainer's TR isn't well above the player's, so
 there is no offer, and the line reads true for both. Both TRs move over a
-journey, so the gate can open and close again; Lance, at TR 200, passes it
-at every player TR up to 160.
+journey, so the gate can open and close again. The gate is a floor, and the
+Handicap haunt's widened [reach band](#candidates) (70) is its ceiling: a
+placed trainer is 40 to 70 TR ahead when the quest is offered.
 
 #### The handicap battle
 
@@ -1697,19 +1765,21 @@ from the explorer's growth curves):
 | Bugsy | 0 | 2 (Sweeper) | 0 (settled) | 2 |
 | Brawly | 0 | 2 (Brawler) | 0 (settled) | 2 |
 
-Everyone else scores 0 or 1. Giovanni fits best, then Brock and Drake, and
-the fill bears that out, per badge count from 0 to 24
-([badges](#badges-and-placement)):
+Everyone else scores 0 or 1, too little to be drawn. Drake fits as well
+as Brock, but his TR 67 is more than 30 above the player's 30, so he is
+out of reach ([candidates](#candidates)) until 5 badges, and the draw
+weighs Giovanni (36) against Brock (25) and the 3s (9 each). The cave is
+open on about 18% of days, one in six
+([days](#days-badges-and-placement)); on its open days:
 
-- **Giovanni** holds the cave 9 times: at 1, 3, 6, 11, 15, 19, 20, 23,
-  and 24 badges. Otherwise an earlier haunt in the fill has taken him
-  (Viridian City, Mt. Moon outside, Rock Tunnel, or Victory Road).
-- **Drake**, a Hoenn traveller, holds it 8 times, at 2, 4, 7, 9, 10, 14,
-  18, and 22 badges, whenever Giovanni is placed first.
-- **Brock** never holds it, despite his 5: an earlier haunt always takes
-  him first, most often his own Pewter Museum or Viridian City.
-- **Leftovers and gaps.** Bugsy holds it on a new save, and Blue at 13
-  badges. It stays empty at 5, 8, 12, 16, 17, and 21 badges.
+- **Giovanni** holds it most often: 47% on a new save, 35% to 42% from 1
+  to 4 badges, and 27% to 36% after.
+- **Brock** about a quarter of the time early (20% to 30%), 15% to 24%
+  later.
+- **Drake**, a Hoenn traveller, joins at 5 badges, once within reach, and
+  holds it on 11% to 20% of its open days from then on.
+- **The rest:** Erika, Janine, Brawly, and Bugsy, and from 4 badges
+  Bruno, at 2% to 13% each.
 
 The scenes below follow one save through the cave. Friendship points are
 the [talk flow's](#talk-flow) and
@@ -1717,7 +1787,8 @@ the [talk flow's](#talk-flow) and
 from each trainer's
 [reward pool](notable-haunt-reward-pools.md).
 
-**Scene 1: Giovanni's first meeting** (1 badge, world progress 10). His TR
+**Scene 1: Giovanni's first meeting** (1 badge, world progress 10). The
+cave is open today, and its draw falls on Giovanni. His TR
 is 24 and his team level 15. The player's TR 10 is below
 `min(80, 24 − 10) = 14`, so his fame hasn't reached the player, and he
 greets with `MEET`. Talking adds nothing, so he stays a Stranger, and the
@@ -1800,12 +1871,12 @@ below level 28. His Burst growth holds his TR at 24 (team level 15) until
 4 badges, then jumps to 60 (team level 30), so the line says MEOWTH until
 then and PERSIAN after. Repeat talks add no points.
 
-**Scene 4: Drake, a Stranger, after a reshuffle** (2 badges, world
-progress 20). The fill now places Giovanni at Mt. Moon outside before the
-cave's turn, and Drake takes the cave with 5. The haunt's trainer changed,
-so its claim bit cleared and the walk is open again. Drake's TR is 59, so
-his fame threshold is `min(80, 59 − 10) = 49`, above the player's TR 20,
-and he introduces himself:
+**Scene 4: Drake, a Stranger, on another day** (5 badges, world progress
+50). The cave is open again, and now that Drake is within reach its draw
+falls on him. The haunt's trainer changed, so its claim bit cleared and
+the walk is open again. Drake's TR is 79, so his fame threshold is
+`min(80, 79 − 10) = 69`, above the player's TR 50, and he introduces
+himself:
 
 ```text
 DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
@@ -1815,7 +1886,7 @@ DRAKE: Walk it with me, out to the VERMILION side?            quest line
 > Yes
 DRAKE: Good. That took virtue.                                YES
   (the walk runs as in scene 2, with DRAKE's best three,
-   SWABLU, TRAPINCH, and SHELGON, beside the player)
+   DRAGONAIR, VIBRAVA, and SHELGON, beside the player)
 DRAKE: That's the VERMILION side. We made it through.         done line
 DRAKE: Superb! You have earned my respect.                    PRAISE
 DRAKE: Take this DRAGON FANG. A worthy trainer should have    GIFT
@@ -1825,8 +1896,9 @@ DRAKE: Go. And keep your heart strong.                        BYE
 
 DRAGON FANG is the first entry of his
 [pool](notable-haunt-reward-pools.md#drake), and the quest makes him Met
-(10 points). A Hoenn Elite Four member met in a Kanto tunnel at 2 badges is
-what the traveller trait is for.
+(10 points). A Hoenn Elite Four member met in a Kanto tunnel is what the
+traveller trait is for, and the reach band keeps him for the middle of the
+journey, when his Lv 35 dragons are a partner rather than a carry.
 
 **Scene 5: Giovanni, a Friend, at 6 badges** (world progress 60). Giovanni
 holds the cave again. Since scene 2 the player walked it with him again at
@@ -1899,15 +1971,15 @@ scores here, so the v0 score is 2 for a Gambler and 0 for everyone else
 candidate. The Gamblers who reach Kanto are Lt. Surge and Blaine; Flannery
 and Winona stay in Hoenn.
 
-- **Blaine** is the Game Corner's usual host: 15 of the 25 badge counts
-  ([badges](#badges-and-placement)), every time the fill reaches it before
-  the Cinnabar shore (Fire, his hometown) has taken him.
-- **Lt. Surge** has the same 2 points and wins ties on catalog order, but
-  an earlier haunt almost always takes him first, most often the Power
-  Plant (Electric). He holds the Game Corner only at 1 and 15 badges, when
-  its turn opens the fill.
-- **Giovanni** is a Brawler, so v0 gives him 0 here, and at no badge count
-  is he the leftover it falls to. The pull the design wants, the Game
+- **Lt. Surge and Blaine** are its regulars. Both score 2, the least a
+  draw takes, so they weigh the same. On a new save and at 1 badge Blaine
+  is out of reach (TR 37 and 43, more than 30 ahead), so the Game Corner
+  is Surge's on 94% of its open days and empty on the rest, when an
+  earlier haunt drew him that day. From 2 badges they split it about
+  evenly. It is open on about 17% of days
+  ([days](#days-badges-and-placement)).
+- **Giovanni** is a Brawler, so v0 gives him 0 here, under the 2 a draw
+  takes, and he never lands here. The pull the design wants, the Game
   Corner as the old Rocket hideout's front and a gambling or business
   angle, needs a trainer-level affinity that v0 lacks and waits for the
   routine design.
@@ -1915,15 +1987,11 @@ and Winona stay in Hoenn.
   hometown tag, and as a Hexer (lie low) gambling isn't her thing: 0
   points, and she never lands here. Keeping her out by design rather than
   by luck is for the routine design.
-- **Leftovers and gaps.** Blue holds it once, at 5 badges, on 0 points. It
-  stays empty at 3, 8, 11, 12, 16, 20, and 24 badges.
-
 Blaine is no traveller and Cinnabar is far away, which should make him
 rare here, but v0 has no distance; that also waits for the routine design.
 
-**Lt. Surge, at Met** (1 badge, world progress 10). The fill starts at the
-Game Corner, so every candidate is free, and Surge ties Blaine and wins on
-catalog order. The player's one badge is Surge's, and that first win (+10)
+**Lt. Surge, at Met** (1 badge, world progress 10). The Game Corner is
+open today, and with Blaine still out of reach Surge is its only draw. The player's one badge is Surge's, and that first win (+10)
 made him Met. His TR is 40 and his team level 25, so his signature Raichu
 (slot 1) steps down to PIKACHU (Raichu needs Lv 30): `{ACE}` says PIKACHU,
 and PIKACHU, Lv 25, is what he sends. He greets with `AGAIN`:
@@ -1963,7 +2031,7 @@ His buddy is slot 1 too, so the `QUIRK` names PIKACHU until his team level
 reaches 30, at 3 badges, where it says RAICHU.
 
 **Blaine, a Stranger: a loss, then a win** (4 badges, world progress 40).
-Blaine holds the Game Corner. The player hasn't been to Cinnabar, so he is
+The Game Corner is open, and its draw falls on Blaine. The player hasn't been to Cinnabar, so he is
 a Stranger, and his reward counter is 0. His TR is 61, so his fame
 threshold is `min(80, 61 − 10) = 51`, above the player's TR 40. His team
 level is 30, and his signature Magmortar (slot 1) steps down below Lv 45 to
@@ -2075,30 +2143,31 @@ placeholder weights; momentum from the explorer's growth curves):
 | Will | 2 (Slowbro, Water) | 2 (Field marshal) | 0 (rising) | 0 | 4 |
 | Brock | 0 | 2 (Field marshal) | 0 (rising) | 0 | 2 |
 
-Everyone else scores 0 or 1: a settled trainer's 1 for relax and sightsee.
-Per badge count from 0 to 24 ([badges](#badges-and-placement)):
+Everyone else scores 0 or 1, a settled trainer's 1 for relax and
+sightsee, too little to be drawn. At 2 badges Lorelei (TR 57) and Will
+(TR 58) are more than 30 above the player's 20, so they are out of reach
+([candidates](#candidates)), and the draw weighs Misty's 100 against
+Brock's 4. The Cape is open on about 17% of days
+([days](#days-badges-and-placement)); on its open days:
 
 - **Misty** is the iconic pairing: her hometown, her Water theme, and a
   Field marshal's sightsee, plus relax while she is settled. HGSS puts her
   on the cape, on the date that HNS keeps at (100, 17) during the Power
   Plant story, and HNS's own Misty cameo stands on Route 25 at (81, 17),
   just west of Bill's house ("I love the sunset here!"). She scores 10
-  while settled and 9 while rising (from 5 badges until near the end). Even
-  so, v0 seats her here only 6 times, at 2, 7, 13, 14, 18, and 22 badges:
-  in [fill](#fill) order she goes to the first haunt where she is the best
-  free candidate, and Mt. Moon outside, the Pewter Museum, the Vermilion
-  harbour, or (from 8 badges) Cerulean Cave often comes first. She is never
-  here while she is in an accepted event lineup or is the partner.
+  while settled and 9 while rising (from 5 badges until near the end),
+  which, squared, makes her the Cape's regular: 83% to 85% of its open
+  days through 4 badges, 55% to 75% from 5. On the other days an earlier
+  haunt in the day's fill order has drawn her first, or the draw fell on
+  someone else. She is never here while she is in an accepted event
+  lineup or is the partner.
 - **Lorelei** has Water/Ice aces (Lapras, Cloyster), is from Kanto, and is
   not aloof, so the Cape scores her 4 or 5 on theme and momentum; as a
-  Sweeper her play style adds nothing. She holds it 6 times, at 0, 5, 8,
-  9, 17, and 21 badges, when Misty is placed first and the Seafoam Islands
-  and the Vermilion harbour haven't taken her. Will ties her on 4 but comes
-  later in catalog order.
-- **Leftovers and gaps.** Brawly, a Hoenn traveller, holds it at 1, 3, 6,
-  and 20 badges on 1 point, Bruno at 12 and 16, and Erika at 24 on 0. It
-  stays empty at 4, 10, 11, 15, 19, and 23 badges, when the Cape's turn
-  comes after every candidate is placed.
+  Sweeper her play style adds nothing. She is within reach from 5 badges
+  and then holds it on 15% to 25% of its open days.
+- **Will** scores 4 too and joins at 6 badges, with 13% to 21%.
+- **Brock** takes the rest on his Field marshal's sightsee: 14% to 15%
+  through 4 badges, 6% or less after.
 
 What v0 can't say waits for the routine design: a pull that keeps Misty at
 her own Cape rather than another Water or sightseeing haunt, the sunset
@@ -2106,9 +2175,9 @@ hour the HNS cameo loves, and a reason beyond theme for Lorelei to be
 here. These counts follow the v0 weights and the current Kanto list, and
 move with them.
 
-**Misty, a Friend** (2 badges, world progress 20). The fill starts at the
-Pewter Museum, and by the Cape's turn Misty is free and scores 10. At 1
-badge she held the Pewter Museum, and the player took her quiz there (+10,
+**Misty, a Friend** (2 badges, world progress 20). The Cape is open today,
+and its draw falls on Misty. At 1 badge the player found her at the Pewter
+Museum on one of its open days and took her quiz there (+10,
 MYSTIC WATER, the first entry of her
 [pool](notable-haunt-reward-pools.md#misty)); since then they beat her at
 Cerulean (+10), so she is a Friend (20 points), and her reward counter is
@@ -2152,8 +2221,8 @@ adds 10 points (20 + 10 = 30), and she stays a Friend; from now on every
 talk this placement is `HELLO`, her `QUIRK`, and `BYE`.
 
 **Lorelei, a Stranger: no, then yes** (5 badges, world progress 50). The
-fill reaches Mt. Moon outside first, which takes Misty, and Lorelei holds
-the Cape with 4. The player has never met her, so she is a Stranger, and
+Cape is open today, and, now that Lorelei is within reach, its draw falls
+on her (about one open day in five at 5 badges). The player has never met her, so she is a Stranger, and
 her reward counter is 0. Her TR is 77, so her fame threshold is
 `min(80, 77 − 10) = 67`, above the player's TR 50. Her lost spot is near
 the fence. Her buddy is slot 1, Lapras, which never evolves, so `{BUDDY}`
@@ -2209,9 +2278,9 @@ at a place, the player walks the cape and its lower path looking for it,
 and the Dowsing Machine helps, with no battle at all. The lost spot comes from
 the placement, so Misty always hides it by the rocks and Lorelei near the
 fence, and the search waits while the player comes and goes. A hometown
-pull and a theme pull compete for one haunt: Misty brings both, but v0's
-fill often places her at an earlier haunt first, leaving the Cape to
-Lorelei on theme alone, and to travellers when neither is free. And it is
+pull and a theme pull compete for one haunt: Misty brings both, so the
+draw makes her the regular, and Lorelei, on theme alone, and Will turn up
+on some days once they are within reach. And it is
 the calmest mood in the list: remote, relax and sightsee, a clifftop by
 the sea, where the quest is a stroll.
 
@@ -2257,31 +2326,29 @@ placeholder weights; momentum from the explorer's growth curves):
 
 Everyone else scores 0 or 1. Study and sightsee are both play-style
 activities (study for Bombers, Field marshals, and Tacticians; sightsee for
-Field marshals), so the Museum draws on style more than most haunts. Per
-badge count from 0 to 24 ([badges](#badges-and-placement)):
+Field marshals), so the Museum draws on style more than most haunts. It
+is open on about 19% of days ([days](#days-badges-and-placement)); on its
+open days:
 
 - **Brock** is the home fit: Pewter is his hometown, Aerodactyl gives the
   Rock theme (his signature Steelix is Steel/Ground), and as a Field
   marshal studying is his routine. He scores 7 while rising and 8 while
-  settled, the Museum's best, and holds it 9 times: on a new save and at
-  2, 5, 7, 9, 13, 17, 21, and 22 badges. Otherwise an earlier haunt in the
-  [fill](#fill) takes him, most often Viridian City (Ground and sightsee,
-  where his Steelix scores 4 on theme).
-- **Giovanni** scores 5 on Rhyperior's Rock type but never holds it: when
-  the Museum's turn comes early, Brock outscores him, and when it comes
-  late, Viridian City, Diglett's Cave, or another earlier haunt has taken
-  him.
-- **Misty** holds it at 1, 3, and 6 badges on her Field marshal style and
-  a settled trainer's sightsee, while Viridian City has Brock.
+  settled, the Museum's best, and holds it on 51% to 63% of its open
+  days. On the rest, an earlier haunt in the day's [fill](#fill) order has
+  drawn him, most often Viridian City (Ground and sightsee, where his
+  Steelix scores 4 on theme), or the draw fell on someone else.
+- **Giovanni** scores 5 on Rhyperior's Rock type and holds it on 18% to
+  32% of its open days.
+- **Misty** holds it on 4% to 13% on her Field marshal style and a
+  settled trainer's sightsee.
 - **Blue** is Oak's grandson, and the play-style table already maps his
   Tactician style to study, so the Museum scores him 2 with no Rock ace at
-  all. He holds it 5 times, at 8, 11, 12, 15, and 16 badges, tying Will on
-  2 and winning on catalog order; Will holds it at 20 and 24.
+  all. He holds it on 4% to 12% of its open days, and Will, within reach
+  from 6 badges, on 5% to 12%.
 - **Blaine** is a scientist, and his Gym's quiz machines (RBY/FRLG) make
   him a natural quizmaster, but as a Gambler with Fire aces he scores 0, or
-  1 while settled, and never lands here; that Cinnabar is far away and he
+  1 while settled, under the 2 a draw takes, and never lands here; that Cinnabar is far away and he
   doesn't travel isn't modelled.
-- **Gaps.** It stays empty at 4, 10, 14, 18, 19, and 23 badges.
 
 What v0 can't say waits for the routine design: distance from home for
 Blaine, a scholarly pull for Blue beyond his play style, and a pull that
@@ -2289,11 +2356,11 @@ keeps Brock at his own town's museum rather than Viridian City. These
 counts follow the v0 weights and the current Kanto list, and move with
 them.
 
-**Brock, a Friend** (2 badges, world progress 20). The fill starts at the
-Pewter Museum, so Brock takes it with 7. He held it on a new save too, and
-the player took his quiz then (+10, PEWTER CRUNCHIES, the first entry of
-his [pool](notable-haunt-reward-pools.md#brock)); at 1 badge Misty held it,
-so the claim bit cleared. Since then the player beat him at Pewter (+10),
+**Brock, a Friend** (2 badges, world progress 20). The Museum is open
+today, and its draw falls on Brock. He held it on an open day on a new
+save too, and the player took his quiz then (+10, PEWTER CRUNCHIES, the
+first entry of his [pool](notable-haunt-reward-pools.md#brock)); the
+Museum has closed and reopened since, so the claim bit cleared. Since then the player beat him at Pewter (+10),
 so he is a Friend (20 points), and his reward counter is 1. His TR is 35
 and his team level 22, and his team of three is ONIX, GEODUDE, and ZUBAT:
 his Aerodactyl slot hasn't joined yet, so his only ace on the team is his
@@ -2341,8 +2408,8 @@ quest adds 10 points (20 + 10 = 30), and he stays a Friend. The questions
 teach the matchups of the ONIX the player just faced at his Gym.
 
 **Blue at Met: a wrong answer, then all right** (8 badges, world progress
-80). Viridian City's turn comes first and takes Brock, and Blue holds the
-Museum with 2. The player beat him once in a rival battle (+10), so he is
+80). The Museum is open, and its draw falls on Blue (about one open day
+in sixteen at 8 badges). The player beat him once in a rival battle (+10), so he is
 Met, and his reward counter is 0. His TR is 90 and his team level 39, and
 his full team of six has three aces: ARCANINE (slot 6), KADABRA (slot 3;
 Alakazam needs Lv 42), and his signature UMBREON (slot 1). In battle order,
@@ -2461,22 +2528,19 @@ curves):
 | Janine | 4 (Venomoth, Bug) | 0 (Hexer) | 0 (rising) | 4 |
 | Misty | 0 | 2 (Field marshal) | 1 (settled) | 3 |
 
-Brock, Blue, and Will score 2 on study or sightsee; everyone else 0 or 1.
-Per badge count from 0 to 24 ([badges](#badges-and-placement)):
+Brock, Blue, and Will score 2 on study or sightsee; everyone else 0 or 1,
+too little to be drawn. The forest is open on about 18% of days
+([days](#days-badges-and-placement)); on its open days:
 
 - **Bugsy** is a Johto traveller with Bug aces (Scizor and Heracross), and
-  the HNS cameo already puts him here. While he is settled he outscores
-  Erika, so he holds the forest whenever he is free at its turn. He holds
-  it 8 times: at 1, 3, 6, 11, 15, 19, 20, and 24 badges.
+  the HNS cameo already puts him here. He holds it most often, on 20% to
+  35% of its open days.
 - **Erika** has Grass aces (Vileplume and Victreebel) and is from Kanto.
-  She holds it 9 times: on a new save, where both are settled on 5 and she
-  wins the tie on catalog order, and at 5, 7, 8, 9, 12, 13, 16, and 17
-  badges, when both are rising on 4 or Bugsy has been placed first.
-- **Janine**'s Venomoth scores the same as Erika, but Janine comes later
-  in catalog order, so she holds it only once, at 21 badges.
-- **Leftovers and gaps.** Brawly holds it at 4 badges on 0 points. It
-  stays empty at 2, 10, 14, 18, 22, and 23 badges, when the forest's turn
-  comes after every candidate is placed.
+  She holds it on 16% to 23%.
+- **Janine**'s Venomoth scores the same as Erika, and she holds it on 21%
+  to 35%.
+- **Misty, Brock, and Blue** take the rest, 3% to 14% each, and Will
+  joins at 6 badges.
 
 What v0 can't say waits for the routine design: Bugsy's research trip as a
 reason to prefer the forest over any Bug-friendly haunt, Erika's taste for
@@ -2484,9 +2548,8 @@ gardens over a wild wood, and why Janine, Kanto's other Bug user, would
 come. These counts follow the v0 weights and the current Kanto list, and
 move with them.
 
-**Bugsy, a Stranger** (1 badge, world progress 10). The fill starts at the
-Celadon Game Corner, and the Celadon rooftop takes Erika before the
-forest's turn, so Bugsy holds it with 5. The player hasn't met him. His TR
+**Bugsy, a Stranger** (1 badge, world progress 10). The forest is open
+today, and its draw falls on Bugsy, its likeliest host. The player hasn't met him. His TR
 is 26 and his team level 17, so his fame threshold is
 `min(80, 26 − 10) = 16`, above the player's TR 10, and his buddy, slot 1
 (Scizor), steps down to SCYTHER (Scizor needs Lv 40). He greets with
@@ -2537,8 +2600,8 @@ BUGSY: Bye! If you spot a rare bug, tell me first!            BYE
 His buddy is slot 1, so the `QUIRK` names SCYTHER until his team level
 reaches 40, at 16 badges.
 
-**Erika at Met** (5 badges, world progress 50). Bugsy and Erika both score
-4, and she wins the tie on catalog order. The player beat her at Celadon
+**Erika at Met** (5 badges, world progress 50). The forest is open again,
+and its draw falls on Erika. The player beat her at Celadon
 (+10), so she is Met, and her reward counter is 0. The PIKACHU caught for
 Bugsy is in a box by now. She greets with `AGAIN`:
 
@@ -2621,42 +2684,130 @@ The haunt authors:
 | Quest line | "Walk it with me, up to VIRIDIAN CITY?" |
 | Done line | "That's VIRIDIAN CITY. We made it." |
 
-**Who's likely, and why.** Scores on a new save (world progress 0;
-placeholder weights; momentum from the explorer's growth curves, all
-settled at 0):
+**Who's likely, and why.** Scores at 2 badges (world progress 20;
+placeholder weights; momentum from the explorer's growth curves):
 
-| Trainer | Theme | Style | Momentum | Score |
-| --- | ---: | ---: | ---: | ---: |
-| Drake | 4 (Salamence, Flying) | 2 (Sweeper) | 0 (settled) | 6 |
-| Giovanni | 2 (Persian, Normal) | 2 (Brawler) | 0 (settled) | 4 |
-| Will | 4 (Xatu, Flying) | 0 (Field marshal) | 0 (settled) | 4 |
-| Brock | 2 (Aerodactyl, Flying) | 0 (Field marshal) | 0 (settled) | 2 |
-| Misty | 2 (Gyarados, Flying) | 0 (Field marshal) | 0 (settled) | 2 |
-| Janine | 2 (Crobat, Flying) | 0 (Hexer) | 0 (settled) | 2 |
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Drake | 4 (Salamence, Flying) | 2 (Sweeper) | 1 (rising) | 7 | out of reach |
+| Will | 4 (Xatu, Flying) | 0 (Field marshal) | 1 (rising) | 5 | out of reach |
+| Giovanni | 2 (Persian, Normal) | 2 (Brawler) | 0 (settled) | 4 | 16 |
+| Brock | 2 (Aerodactyl, Flying) | 0 (Field marshal) | 1 (rising) | 3 | 9 |
+| Janine | 2 (Crobat, Flying) | 0 (Hexer) | 1 (rising) | 3 | 9 |
+| Misty | 2 (Gyarados, Flying) | 0 (Field marshal) | 0 (settled) | 2 | 4 |
+| Bugsy | 0 | 2 (Sweeper) | 0 (settled) | 2 | 4 |
+| Brawly | 0 | 2 (Brawler) | 0 (settled) | 2 | 4 |
 
-Lorelei, Bruno, Bugsy, and Brawly also score 2 on style alone; everyone
-else scores 0. The fill bears Drake out, per badge count from 0 to 24
-([badges](#badges-and-placement)):
+Lorelei and Bruno (3 each) are out of reach too, and everyone else scores
+under 2. Drake fits the route best, but his TR 59 is more than 30 above
+the player's 20 ([candidates](#candidates)), so on a new save and through
+4 badges the route belongs to the Gym Leaders and the younger travellers.
+It is open on about 17% of days, one in six
+([days](#days-badges-and-placement)); on its open days:
 
-- **Drake**, a Hoenn traveller, holds the route 16 times: on a new save
-  and at 1, 3, 5, 6, 8, 11, 12, 13, 16, 17, 19, 20, 21, 23, and 24
-  badges. At every other badge count he holds
-  [Diglett's Cave](#worked-example-digletts-cave), the other haunt he
-  tops, whichever of the two the fill reaches first.
-- **Will**, from Johto, holds it at 4 and 15 badges, when Drake is placed
-  at the cave first.
-- **Empty** at 2, 7, 9, 10, 14, 18, and 22 badges: by the time the fill
-  reaches the route, every candidate who scores is placed.
+- **Giovanni** holds it most often: 42% on a new save, 32% from 1 to 4
+  badges.
+- **Janine, Brock, Bugsy, Brawly, and Misty** share the rest, 5% to 21%
+  each, and Bruno joins at 4 badges.
+- **Drake** takes over at 5 badges, once within reach, with 28% to 39%,
+  and **Will** joins at 6 with 11% to 20%. Giovanni stays at 10% to 17%.
 
-Giovanni never holds it, despite his 4: when the route's turn comes
-before his, Drake or Will outscores him, and otherwise an earlier haunt,
-most often Viridian City or Diglett's Cave, has taken him.
+Day 1, which every new save shares, doesn't open the route, so no one
+waits on it for a player just leaving Pallet; its first open days are
+days 4, 5, 10, and 12.
 
-The scenes below follow one save that meets Drake only on Route 1.
+The scenes below follow one save through the route.
 
-**Scene 1: a new save** (no badges, world progress 0). Drake's TR is 45
-and his team level 26. His fame threshold, `min(80, 45 − 10) = 35`, is
-above the player's TR 0, so he introduces himself:
+**Scene 1: Janine, a Stranger** (2 badges, world progress 20, day 10).
+The route is open today, and its draw falls on Janine (9 of 46). Her TR
+is 45 and her team level 26. Her fame threshold, `min(80, 45 − 10) = 35`,
+is above the player's TR 20, so she introduces herself:
+
+```text
+JANINE: I'm JANINE, daughter of KOGA, and a ninja in          MEET
+        training!
+JANINE: Hee hee! Psst, psst!                                  ASK
+JANINE: Walk it with me, up to VIRIDIAN CITY?                 quest line
+> Yes
+JANINE: Thank you! Father would call that honorable.          YES
+  (wild pairs, such as a PIDGEY and a RATTATA, are tag
+   battles, with JANINE's best three, ARIADOS, GOLBAT, and
+   VENONAT, beside the player's first three)
+```
+
+Her three are Lv 24 to 26, four to six levels above the player's
+[level cap](../../specs/trainer-rating-party-progression.md#level-cap-curve)
+of 20: help on the road, not a carry.
+
+Turning back to Pallet, onto either south-edge tile:
+
+```text
+HAUNT: Giving up on the walk?
+> Yes
+JANINE: Oh... all right. I'll handle it myself!               NO
+```
+
+The walk ends with no reward and the claim bit clear, and Janine is back
+at (26, 34), two steps from the player; answering No steps the player back
+one tile, and the walk goes on. She introduced herself, so the next talk
+greets with `AGAIN`
+([acquaintance](../../specs/notable-story-continuity.md#1-acquaintance))
+and proposes again. Stepping off the north edge with Janine following
+completes it:
+
+```text
+JANINE: That's VIRIDIAN CITY. We made it.                     done line
+JANINE: Amazing! Father would be impressed. I am, too!        PRAISE
+JANINE: Take this POISON BARB. A ninja's gift, straight from  GIFT
+        the shadows!
+JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
+```
+
+POISON BARB is the first entry of her
+[pool](notable-haunt-reward-pools.md#janine) (from world progress 0). The
+quest adds 10 points (0 + 10 = 10), so she is Met. Talking to her again
+today is the greeting, `QUIRK`, and `BYE`:
+
+```text
+JANINE: Fufufu! You again! I'm starting to see through you!   AGAIN
+JANINE: Sorry to disappoint you... I'm only joking! It's      QUIRK
+        really me!
+JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
+```
+
+**Scene 2: the next day** (day 11). The route is closed: nobody stands at
+(26, 34), and the walk to Viridian is an ordinary walk. Janine is out
+today too, in Viridian Forest; Brock is in Viridian City.
+
+**Scene 3: Janine again** (day 12). The route opens again, and the draw
+falls on Janine a second time. The day between left the haunt empty, so
+this is a new placement: the claim bit cleared, and the walk is open. She
+is Met, so she greets with `AGAIN`, and the walk runs as in scene 1:
+
+```text
+JANINE: Fufufu! You again! I'm starting to see through you!   AGAIN
+JANINE: Hee hee! Psst, psst!                                  ASK
+JANINE: Walk it with me, up to VIRIDIAN CITY?                 quest line
+> Yes
+JANINE: Thank you! Father would call that honorable.          YES
+  (the walk runs as in scene 1)
+JANINE: That's VIRIDIAN CITY. We made it.                     done line
+JANINE: Amazing! Father would be impressed. I am, too!        PRAISE
+JANINE: Take this SMOKE BALL. A ninja's gift, straight from   GIFT
+        the shadows!
+JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
+```
+
+SMOKE BALL is her second entry. The quest adds 10 points (10 + 10 = 20),
+which crosses the Friend threshold, so she hands over her number. Had the
+route stayed open on day 11 with Janine, the claim would have carried
+over, and day 11 would have been the greeting and `QUIRK` alone. A quest
+pays at most once a day at a haunt, and only on the days it is open.
+
+**Scene 4: Drake, a Stranger** (5 badges, world progress 50, day 22). At
+TR 79 Drake is now within 30 of the player, and the route's draw falls on
+him (49 of 103; Giovanni was drawn at an earlier haunt that day). His fame threshold, `min(80, 79 − 10) = 69`, is
+above the player's TR 50, so he introduces himself:
 
 ```text
 DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
@@ -2665,34 +2816,8 @@ DRAKE: Hmph. Listen.                                          ASK
 DRAKE: Walk it with me, up to VIRIDIAN CITY?                  quest line
 > Yes
 DRAKE: Good. That took virtue.                                YES
-  (wild pairs, such as a PIDGEY and a RATTATA, are tag
-   battles, with DRAKE's best three, SWABLU, TRAPINCH, and
-   BAGON, beside the player's first three; on a new save
-   that may be the starter alone)
-```
-
-At team level 26 his three are Lv 24 to 26, about ten levels above the
-player's [level cap](../../specs/trainer-rating-party-progression.md#level-cap-curve)
-of 15 and above Route 1's wild POKéMON, so on a new save the walk is
-an escort more than a challenge ([open questions](#open-questions)).
-
-Turning back to Pallet, onto either south-edge tile:
-
-```text
-HAUNT: Giving up on the walk?
-> Yes
-DRAKE: Hmph. Knowing your limits is its own kind of wisdom.   NO
-```
-
-The walk ends with no reward and the claim bit clear, and Drake is back at
-(26, 34), two steps from the player; answering No steps the player back
-one tile, and the walk goes on. Drake introduced himself, so the next talk
-greets with `AGAIN`
-([acquaintance](../../specs/notable-story-continuity.md#1-acquaintance))
-and proposes again. Stepping off the north edge with Drake following
-completes it:
-
-```text
+  (the walk runs as in scene 1, with DRAKE's best three,
+   DRAGONAIR, VIBRAVA, and SHELGON, beside the player)
 DRAKE: That's VIRIDIAN CITY. We made it.                      done line
 DRAKE: Superb! You have earned my respect.                    PRAISE
 DRAKE: Take this DRAGON FANG. A worthy trainer should have    GIFT
@@ -2701,116 +2826,20 @@ DRAKE: Go. And keep your heart strong.                        BYE
 ```
 
 DRAGON FANG is the first entry of his
-[pool](notable-haunt-reward-pools.md#drake) (from world progress 0). The
-quest adds 10 points (0 + 10 = 10), so he is Met. The follower leaves at
-the Viridian edge, and Drake is back at his standing tile, a route's walk
-behind the player.
+[pool](notable-haunt-reward-pools.md#drake), and the quest makes him Met
+(10 points). His team level 35 is seven above the player's cap of 28,
+close to the gap Janine kept at 2 badges.
 
-**Scene 2: one badge later, the same trainer** (1 badge, world progress
-10). The fill places Drake on Route 1 again. The haunt's trainer didn't
-change, so its claim bit stays set: the walk he paid for at no badges
-counts for this placement too, and every talk is the greeting, `QUIRK`,
-and `BYE`:
-
-```text
-DRAKE: You again. I am beginning to take note of you.         AGAIN
-DRAKE: Dragons heed only those with true virtue. Remember     QUIRK
-       that.
-DRAKE: Go. And keep your heart strong.                        BYE
-```
-
-A badge alone never reopens a quest; a change of trainer at the haunt
-does ([rewards and claims](#rewards-and-claims)).
-
-**Scene 3: the walk reopens** (3 badges, world progress 30). At 2 badges
-the route was empty, which cleared its claim bit, and at 3 Drake is back,
-so the walk is open again. He is still Met (10 points), so he greets with
-`AGAIN`. His TR is 67 and his team level 32, with five POKéMON:
-
-```text
-DRAKE: You again. I am beginning to take note of you.         AGAIN
-DRAKE: Hmph. Listen.                                          ASK
-DRAKE: Walk it with me, up to VIRIDIAN CITY?                  quest line
-> Yes
-DRAKE: Good. That took virtue.                                YES
-  (the walk runs as in scene 1; at TR 67 his best three are
-   SWABLU, TRAPINCH, and SHELGON)
-DRAKE: That's VIRIDIAN CITY. We made it.                      done line
-DRAKE: Superb! You have earned my respect.                    PRAISE
-DRAKE: Take this BIG PEARL. A worthy trainer should have      GIFT
-       it.
-DRAKE: Go. And keep your heart strong.                        BYE
-```
-
-BIG PEARL is his second entry (from world progress 0). The quest adds 10
-points (10 + 10 = 20), which crosses the Friend threshold, so he hands
-over his number.
-
-**Scene 4: Will, a Stranger** (4 badges, world progress 40). The fill
-reaches Diglett's Cave first this time and places Drake there, and Will
-takes the route with 5 (Xatu 4, rising momentum 1). The trainer changed,
-so the claim bit cleared. Will's TR is 76, so his fame threshold is
-`min(80, 76 − 10) = 66`, above the player's TR 40, and he introduces
-himself:
-
-```text
-WILL: I am WILL. I have trained all around the world.         MEET
-WILL: Hmm. I have something to say.                           ASK
-WILL: Walk it with me, up to VIRIDIAN CITY?                   quest line
-> Yes
-WILL: Very good.                                              YES
-  (the walk runs as in scene 1, with WILL's best three,
-   GARDEVOIR, SLOWPOKE, and XATU, beside the player)
-WILL: That's VIRIDIAN CITY. We made it.                       done line
-WILL: ...Impressive. The mask hides a great deal, but not     PRAISE
-      that.
-WILL: Take this STRANGE SOUVENIR. Consider it a courtesy.     GIFT
-WILL: Farewell. Do not keep me waiting next time.             BYE
-```
-
-STRANGE SOUVENIR is the first entry of his
-[pool](notable-haunt-reward-pools.md#will), and the quest makes him Met
-(10 points). The haunt line is the same for every trainer; only their own
-bits and pool change.
-
-**Scene 5: Drake, a Friend** (5 badges, world progress 50). Drake holds
-the route again, and since the trainer changed from Will, the walk is
-open. He is a Friend (20 points), so he greets with `HELLO`. His reward
-counter is 2, and his third entry, a lesson, opened at world progress 45.
-His TR is 79 and his team level 35, a full six:
-
-```text
-DRAKE: {PLAYER}. Good. You've still got fire in your eyes.    HELLO
-DRAKE: Hmph. Listen.                                          ASK
-DRAKE: Walk it with me, up to VIRIDIAN CITY?                  quest line
-> Yes
-DRAKE: Good. That took virtue.                                YES
-  (the walk runs as in scene 1; at TR 79 his best three are
-   DRAGONAIR, VIBRAVA, and SHELGON)
-DRAKE: That's VIRIDIAN CITY. We made it.                      done line
-DRAKE: Superb! You have earned my respect.                    PRAISE
-  (the player picks a POKéMON on the storage screen; DRAKE
-   teaches it the first move in his pool it can learn and
-   doesn't know yet: DRAGON CLAW, if it can learn it)
-DRAKE: Go. And keep your heart strong.                        BYE
-```
-
-A lesson uses `PRAISE` and no `GIFT`. His counter is now 3, and his next
-entry, the LUM BERRY, waits for world progress 80. The quest adds 10
-points (20 + 10 = 30), and he stays a Friend. At 6 badges he holds the
-route again, so the claim bit stays set; it clears at 7, when the route is
-empty, and at 8 badges (world progress 80) his next walk pays the LUM
-BERRY.
-
-**What this example shows.** Route 1 is the first haunt a new Kanto save
-reaches, and Walk with me turns the first stretch of road into a walk
-beside a League-class trainer, a Hoenn Elite Four member on the player's
-doorstep. It adds no quest type to
-[Diglett's Cave](#worked-example-digletts-cave), but it shows a walk
-between two map edges rather than warps, and the claim bit across badges:
-the trainer staying put keeps the quest closed, and only a change of
-trainer, including an empty step between two placements of the same one,
-reopens it.
+**What this example shows.** Route 1 is the first stretch of road out of
+Pallet, and nothing is guaranteed there: on most days it is just a route,
+and on some a trainer is waiting for company. Who that is fits the player's
+progress: a Gym Leader or a young traveller early, a Hoenn Elite Four
+member only once the player is within reach of him, so an early walk pays
+an early pool entry beside a partner a few levels ahead. It adds no quest
+type to [Diglett's Cave](#worked-example-digletts-cave), but it shows a
+walk between two map edges rather than warps, and how claims follow the
+day: a haunt that closes and reopens, even with the same trainer, offers
+its quest again.
 
 ## Kanto haunts
 
@@ -2876,7 +2905,7 @@ Notes:
   tables before content lands.
 - **No Pallet Town haunt** for now. Its draft, Catch me one: Krabby,
   can't be done early (Krabby lives only in Pallet's water, so it needs
-  Surf or a rod), yet the fill would seat a trainer there on a new save.
+  Surf or a rod), yet the haunt could open on a new save.
 - **Retired cameos.** The cameos at Diglett's Cave (Brock), Route 25
   (Misty), Route 10 (Lt. Surge), Celadon City (Erika), the Reception Gate
   (Janine), and Cinnabar (Blaine) fall inside or next to these haunts.
@@ -3526,10 +3555,12 @@ On every load, before the overworld runs:
 
 Informational. The
 [explorer](../../../devtools/ui/README.md#trainer-balance-explorer) is to show,
-for a chosen world progress, accepted lineup, and partner: each trainer's
-momentum and candidate haunts, each haunt's score table, the fill order,
-and the placement, plus a sweep over world progress 0-160 showing how often
-each trainer sits at each haunt and how many haunts are empty. For each
+for a chosen world progress, day, accepted lineup, and partner: each
+trainer's momentum and candidate haunts (with the reach band), each haunt's
+score table and draw weights, the open haunts and fill order, and the
+placement, plus a sweep over world progress 0-160 and days 1-3000 showing
+how often each haunt is open and, on its open days, how often each trainer
+holds it. For each
 Wanted haunt it also shows every candidate's wanted species and offer, and
 flags pairs with [no fair offer](#no-fair-offer). It asserts no target.
 It is not built yet ([Later](#later)).
@@ -3558,9 +3589,10 @@ the margin), the placeholder anchors give:
 At margin 40 the ace sits 13 to 25 levels above the cap through most of
 the journey, before its +1 aura; past TR 120 the Lv 100 ceiling shrinks
 the gap, so the aura and the smartest AI carry the handicap at the end.
-The gate is only a floor: a trainer further ahead sits higher. Agatha (TR
-95, Lv 59) faces a player at TR 0 with a 44-level gap, and Lance (TR 200,
-Lv 100) an 85-level gap ([open questions](#open-questions)).
+The gate is only a floor, and the Handicap haunt's widened
+[reach band](#candidates) is the ceiling: a placed trainer is at most 70 TR
+ahead. Agatha (TR 95) can't be placed at one before world progress 30, nor
+Lance (TR 200) before 130, so neither faces a new save.
 
 ## Acceptance
 
@@ -3580,14 +3612,18 @@ The acceptance checks:
    is MEOWTH at world progress 10 and PERSIAN at 40; Brock's slot 1 is ONIX
    until world progress 115).
 3. **Qualifiers.** No placement breaks a hard qualifier at any world
-   progress 0-200: region or traveller, aloof only at remote elite haunts,
-   and no Tate & Liza, accepted-lineup trainer, or
-   resolved partner.
-4. **Placement.** The same inputs always give the same placement; each
-   trainer holds at most one haunt; scores, momentum, the fill order, and
-   ties match golden fixtures from host tooling; an inactive elite haunt is
-   empty; accepting an event, asking a partner, and becoming a Master each
-   recompute it. A walking trainer keeps their haunt until the walk ends.
+   progress 0-200 and any day: region or traveller, aloof only at remote
+   elite haunts, TR at most world progress + 30, a score of at least 2,
+   and no Tate & Liza, accepted-lineup trainer, or resolved partner.
+4. **Placement.** The same inputs (world progress, day, lineup, partner)
+   always give the same placement, through reloads and resets; each trainer
+   holds at most one haunt; exactly `ceil(n / 6)` active haunts are open;
+   scores, momentum, the open haunts, the fill order, and the draws match
+   golden fixtures from host tooling built on the same `Hash32`; an inactive
+   elite haunt and a closed haunt are empty; a new day takes effect at the
+   next map load, and accepting an event, asking a partner, and becoming a
+   Master each recompute it. A walking trainer keeps their haunt until the
+   walk ends.
 5. **Talk flow.** Every talk is a greeting, then the proposal or `QUIRK` (or a
    follow-up in their place: a Courier delivery, else an Egg sitting
    follow-up, else a Courier trail), then `BYE`, with no menu, battle
@@ -3811,8 +3847,6 @@ The acceptance checks:
 
 ## Open questions
 
-- Whether a minimum score should leave a haunt empty rather than host a
-  poor fit, since v0 has more Kanto haunts than Kanto candidates.
 - When to retire the Johto cameos and their Dojo seats: with the Kanto
   list, which turns the rematch room into the Dojo back room, or later, with
   the back room waiting for Johto's list too.
@@ -3826,14 +3860,6 @@ The acceptance checks:
 - Whether placement should steer a trainer with
   [no fair offer](#no-fair-offer) away from a Wanted haunt, as Drake on
   Route 1 would be, instead of leaving its quest unavailable.
-- Whether the Handicap gate needs a ceiling as well as its margin: the
-  margin is only a floor, so Lance (TR 200) offers his Lv 100 ace to a
-  player capped at Lv 15, 85 levels above the cap
-  ([balance report](#balance-report)).
-- Whether a walk partner's best three should be held near the player's
-  level cap: on a new save Drake brings Lv 24 to 26 to Route 1, about ten
-  levels above the cap of 15, so the walk is an escort
-  ([Route 1](#worked-example-route-1)).
 - Whether a later stage of the wanted species' line should count at a
   Wanted haunt: Misty at the Cerulean Cape wants HORSEA, so a fished
   SEADRA doesn't ([Wanted examples](#wanted-examples)).
