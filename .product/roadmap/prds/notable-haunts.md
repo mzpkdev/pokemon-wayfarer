@@ -36,6 +36,16 @@ champion shouldn't be waiting on the first route with a late-game gift. Every me
 every placement should give the player one thing to do with them: the
 haunt's quest.
 
+Haunts go wrong in a few recurring ways, so every new haunt is checked
+against the specification's
+[design rules](../specs/notable-haunts.md#design-rules) before it is
+proposed. In short: the ask makes sense coming from every trainer who can
+be there, to a player who may be far weaker; the story always wins, so no
+trainer turns up where the story says they are elsewhere; trainers and
+rewards match the player's progress; a haunt is an occasional side quest
+with no fixed host and no guaranteed meeting; the quest can be done
+whenever the haunt is open; and every number comes from the game's data.
+
 ## Design
 
 ### Haunts

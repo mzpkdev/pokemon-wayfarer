@@ -11,17 +11,18 @@ naming no trainer. Only about one haunt in six is **open** on a given day,
 drawn afresh each in-game day, so a meeting is something the player stumbles
 on now and then. **Placement** is a pure function of world progress, the
 day, and a few saved facts: hard qualifiers (region or traveller, aloof only
-at remote elite haunts, and a trainer no more than 30 TR ahead of the
-player) pick candidates, a placeholder score (theme from aces, activity from
-play style and **momentum**, hometown) weights them, and each open haunt
-draws one who fits it, so a haunt's best fit is its regular but not its only
-visitor. A haunt offers only its own quest: no battle offers, no rematches,
-and no menu. Every talk runs a greeting by the trainer's **friendship
-stage** (Stranger, Met, Friend, Close), then a follow-up (a Courier
-delivery, an Egg sitting follow-up while the trainer's egg is outstanding,
-or a Courier sender's news of the recipient), or else the quest proposal
-while the quest is open or the trainer's quirk once it is done, then a
-farewell; a quest pays once per placement.
+at remote elite haunts, a trainer no more than 30 TR ahead of the player,
+and none the story places elsewhere) pick candidates, a placeholder score
+(theme from aces, activity from play style and **momentum**, hometown)
+weights them, and each open haunt draws one who fits it, so a haunt's best
+fit is its regular but not its only visitor. A haunt offers only its own
+quest: no battle offers, no rematches, and no menu. Every talk runs a
+greeting by the trainer's **friendship stage** (Stranger, Met, Friend,
+Close), then a follow-up (a Courier delivery, an Egg sitting follow-up while
+the trainer's egg is outstanding, or a Courier sender's news of the
+recipient), or else the quest proposal while the quest is open or the
+trainer's quirk once it is done, then a farewell; a quest pays once per
+placement.
 The reward comes from the trainer's own **reward pool**, never from the quest
 type. Dialogue splices favour-free haunt lines with each trainer's
 **voice bits**. Weights, gates, momentum values, and reward pools are
@@ -62,6 +63,77 @@ load validation, presentation, the balance report, and acceptance.
   [notable trainer voice bits](notable-haunt-voice-bits.md), and
   the v0 reward pools in
   [notable trainer reward pools](notable-haunt-reward-pools.md).
+
+## Design rules
+
+Every new haunt, tag change, quest, and worked example is checked against
+these rules before it is proposed, and each risky choice names the rule it
+passes. Each rule comes from a draft that broke it.
+
+1. **The ask fits the asker, the place, and the player.** A quest is
+   something every trainer the haunt can draw would plausibly want from a
+   player who may be far weaker than them: a small favour, a show-me, a
+   test, a bet, or an invitation. Never a plea for help that a strong
+   trainer wouldn't need. Read the quest line in the voice of the strongest
+   and the weakest trainer the haunt can draw. *From:* Route 1's draft Walk
+   with me had an Elite Four member asking a beginner to walk him up the
+   easiest road in Kanto; it became [Bring me](#worked-example-route-1), a
+   healing item for a trainer out training.
+2. **The story wins.** A trainer is never placed where, or while, the
+   story says they are somewhere else: the
+   [story-away table](../../specs/notable-story-continuity.md#4-one-place-at-a-time),
+   a Gym guide's line, a scripted absence. Tags must not pull a trainer
+   towards a place the story keeps them away from or hidden in. Read the
+   trainer's story specs before pairing them with a place.
+   [Placement](#candidates) enforces the story-away part. *From:* Giovanni
+   suggested outside the Viridian Gym, which is shut because he is away at
+   the Hideout and Silph Co.; after his departure he stays out of sight at
+   home.
+3. **Matched to progress.** The trainer, their team, and their reward fit
+   the player's progress: the [reach band](#candidates) keeps trainers
+   far ahead out, and a reward is an early pool entry when the meeting is
+   early. *From:* Drake, Hoenn's Elite Four, waiting on Route 1 for every new
+   save, with a Lv 26 team carrying a trivial walk and a late-game item as
+   pay.
+4. **Occasional and varied, not fixtures.** A haunt is a side quest the
+   player happens on now and then, so no haunt is guaranteed on a path
+   every player takes, and no haunt has one fixed host. Judge a draft with
+   the simulator's open rate and draw shares
+   ([days](#days-badges-and-placement)), not with one hand-picked
+   placement. *From:* the old fill, which seated the same trainer at the
+   same haunt for every player with the same badges, with every haunt
+   filled at once.
+5. **Doable whenever it is open.** The quest can be finished with what a
+   player can have at every world progress where the haunt can open: no
+   ask that needs Surf, a rod, or another field move at a haunt that opens
+   early. *From:* Pallet Town's Catch me one: Krabby, which needed Surf or
+   a rod on a new save, so the haunt was dropped.
+6. **Lines read true for everyone.** Haunt lines describe only the place
+   and the activity ([dialogue](#dialogue)), and stay true for every
+   trainer the haunt can draw, at every friendship stage, and on every
+   day it opens.
+7. **Numbers come from the data.** Species come from the
+   [v2 encounter tables](../../prds/wild-encounters-v2.md), levels and TRs
+   from the current curves, and placements from the simulator over the
+   live catalog, never from memory or an older table. *From:* Wanted read
+   the legacy encounter file, which no longer describes Wayfarer's maps.
+
+**Known breaks to fix.** Rule 2 now excludes Giovanni until his departure
+and Misty until her Route 25 date ends, which the worked examples predate:
+
+- [Diglett's Cave](#worked-example-digletts-cave) is built around Giovanni
+  from 1 badge.
+- [Cerulean Cape](#worked-example-cerulean-cape) has Misty as its early
+  regular, and its Misty scene relies on her Pewter Museum quiz at 1
+  badge.
+- The draw shares of [Route 1](#worked-example-route-1), the
+  [Pewter Museum](#worked-example-pewter-museum), and
+  [Viridian Forest](#worked-example-viridian-forest) count Giovanni or
+  Misty before their stories free them.
+- Viridian City's hometown tag draws Giovanni to a home where he stays
+  out of sight.
+- The Handicap [balance report](#balance-report) table uses an older level
+  cap curve (rule 7).
 
 ## Haunts
 
@@ -177,7 +249,12 @@ holds:
    trainer is a traveller.
 3. **Aloof.** An aloof trainer is a candidate only at an elite haunt whose
    setting is remote.
-4. **Within reach.** The trainer's TR is at most 30 above world progress:
+4. **Not story-away.** None of the trainer's rows in the
+   [story-away table](../../specs/notable-story-continuity.md#4-one-place-at-a-time)
+   is showing: Giovanni until his Viridian departure, Misty until her Route
+   25 date ends, and Steven, Wallace, Lance, Blue, and Whitney while their
+   scenes hold them ([design rule 2](#design-rules)).
+5. **Within reach.** The trainer's TR is at most 30 above world progress:
    `TR(wp) <= wp + 30` ([growth](../../specs/notable-trainers.md#growth-with-world-progress)).
    A trainer far ahead of the player isn't out yet: on a new save the Kanto
    Gym Leaders, Blue, Bugsy, and Brawly qualify, Blaine from world
@@ -3601,8 +3678,9 @@ The acceptance checks:
    until world progress 115).
 3. **Qualifiers.** No placement breaks a hard qualifier at any world
    progress 0-200 and any day: region or traveller, aloof only at remote
-   elite haunts, TR at most world progress + 30, a score of at least 2,
-   and no Tate & Liza, accepted-lineup trainer, or resolved partner.
+   elite haunts, TR at most world progress + 30 (70 at a Handicap haunt),
+   a score of at least 2, no showing story-away row, and no Tate & Liza,
+   accepted-lineup trainer, or resolved partner.
 4. **Placement.** The same inputs (world progress, day, lineup, partner)
    always give the same placement, through reloads and resets; each trainer
    holds at most one haunt; exactly `ceil(n / 6)` active haunts are open;
@@ -3845,6 +3923,11 @@ The acceptance checks:
 - Whether a trainer whose received filler the player no longer has should
   ever offer something else: today every Trade or Wanted haunt they stand
   at answers `NOT_READY` ([trade-back](#trade-back)).
+- Whether a Gym Leader the player hasn't beaten yet can be placed at a
+  haunt: the [world simulation](../../specs/notable-world-simulation.md)
+  keeps their Gym object shown while they are pinned at a haunt, so the
+  badge is never blocked, but they are then visible in two places
+  ([design rule 2](#design-rules)).
 - Whether placement should steer a trainer with
   [no fair offer](#no-fair-offer) away from a Wanted haunt, as Drake on
   Route 1 would be, instead of leaving its quest unavailable.
