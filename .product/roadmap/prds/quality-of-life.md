@@ -76,8 +76,8 @@ Built, as specified in [DexNav](../../specs/dexnav.md).
 
 - Every new game, whatever the origin, has DEXNAV in the Start menu from the
   start.
-- The screen lists the map's species. R registers one, and R in the field
-  searches for it. Search levels stay off.
+- The screen lists the map's species. A searches for one, R registers it,
+  and R in the field (off a bike) searches for it. Search levels stay off.
 - [Researcher Rating](researcher-rating.md#the-dexnav) plans to replace the
   Start menu entry with a Pokégear app and unlock tiers.
 

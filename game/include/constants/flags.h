@@ -2814,7 +2814,7 @@
 #define FLAG_WAYFARER_STARTER_GIFT_BAOBA_TAKEN      WAYFARER_COAST_FLAG_ID(160)
 #define FLAG_WAYFARER_STARTER_GIFT_SAMSON_OAK_TAKEN WAYFARER_COAST_FLAG_ID(161)
 // ORAS Dowsing Machine (I_ORAS_DOWSING_FLAG) and DexNav (include/config/dexnav.h). The dowsing flag marks a
-// dowse in progress and DN_FLAG_SEARCHING a search in progress; a saved flag survives warps, which a temp flag would not.
+// dowse in progress (saved, so a game saved mid-dowse resumes it) and DN_FLAG_SEARCHING a search in progress.
 #define FLAG_WAYFARER_DOWSING_ACTIVE                WAYFARER_COAST_FLAG_ID(162)
 #define FLAG_WAYFARER_DEXNAV_SEARCHING              WAYFARER_COAST_FLAG_ID(163)
 #define FLAG_WAYFARER_DEXNAV_GET                    WAYFARER_COAST_FLAG_ID(164)

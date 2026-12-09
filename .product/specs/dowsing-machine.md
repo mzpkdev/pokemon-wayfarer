@@ -25,9 +25,12 @@ keeps. Which hidden items exist today is owned by
 - `I_ORAS_DOWSING_FLAG` is `FLAG_WAYFARER_DOWSING_ACTIVE`
   (`include/config/item.h`). It is set while a dowse is in progress and cleared
   when it ends.
-- It is a real saved flag, not a temporary one: map loads clear temporary
-  flags, and a dowse resumes after a warp. It is clear in a new game and after a
-  save is loaded.
+- It is a saved flag. A dowse keeps running through a battle, and a game saved
+  mid-dowse resumes it on Continue.
+- A warp, a door, Escape Rope, Teleport, field moves and fishing end a dowse.
+  A whiteout ends it too (`CB2_WhiteOut` in `src/overworld.c`), so no flag is
+  left behind without its sprite.
+- The flag is clear in a new game.
 - `I_ORAS_DOWSING_SOUNDS` stays `TRUE`.
 
 ### What it finds

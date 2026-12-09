@@ -103,6 +103,12 @@ void ListMenuLoadStdPalAt(u8 palOffset, u8 palId);
 u8 Menu_MoveCursor(s8 cursorDelta);
 u8 Menu_MoveCursorNoWrapAround(s8 cursorDelta);
 void DrawStdWindowFrame(u8 windowId, bool8 copyToVram);
+// The Start menu window starts on tile row 1 of a 20-row screen. Up to eight entries keep a
+// 9px top margin and a padding row; nine entries (DexNav on top of the full menu) drop both so
+// the frame still fits on screen.
+#define START_MENU_MAX_PADDED_ACTIONS 8
+#define START_MENU_TOP_PADDING(numActions) ((numActions) > START_MENU_MAX_PADDED_ACTIONS ? 0 : 9)
+#define START_MENU_WINDOW_HEIGHT(numActions) ((numActions) * 2 + ((numActions) > START_MENU_MAX_PADDED_ACTIONS ? 0 : 2))
 u8 AddStartMenuWindow(u8 numActions);
 u8 InitMenuNormal(u8 windowId, u8 fontId, u8 left, u8 top, u8 cursorHeight, u8 numChoices, u8 initialCursorPos);
 void LoadMessageBoxAndFrameGfx(u8 windowId, bool8 copyToVram);
