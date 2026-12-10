@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-No haunt, placement, quest, reward, traded slot, Courier or Egg sitting exists in the ROM; the HNS cameos still stand. Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, and `NotableFriendship_AddQuestPoints` (unused until quests exist).
+No haunt, placement, quest, reward, traded slot, Courier or Egg sitting exists in the ROM; the HNS cameos still stand. Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints` (unused until quests exist), the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (unused until haunts exist).
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -52,8 +52,10 @@ load validation, presentation, the balance report, and acceptance.
   travel and leaves v0 placement unchanged.
 - [Notable trainers](../../specs/notable-trainers.md#phone-contacts) owns phone
   contacts (a trainer at Friend or above) and their calls;
-  [Sevii Masters](../../specs/sevii-masters.md) owns asking a partner by phone (later),
-  the partner choice, and the runtime partner slot.
+  [Sevii Masters](../../specs/sevii-masters.md) owns asking a partner by phone (later)
+  and the partner choice;
+  [Notable interactions](../../specs/notable-interactions.md) owns the walk's
+  follower and its battle partner, `PARTNER_NOTABLE`.
 - [Leagues](../../specs/leagues.md) owns invitations and the accepted event lineup.
 - [Trainer AI](../../specs/trainer-ai.md) owns the AI flags of every battle here.
 - [Gym Leader scaling](../../specs/gym-leader-scaling.md) owns battle construction for
@@ -216,9 +218,12 @@ A **placement** maps each open haunt to at most one trainer (its
 is a pure function of:
 
 - world progress (`GetTrainerRating()`);
-- the **day**, the [in-game clock's](../../specs/in-game-clock.md) day number
-  (`RtcGetLocalDayCount()`), the day the
-  [daily world slots](../../specs/daily-world-slots.md#the-day) read;
+- the **day**: the [daily world slots'](../../specs/daily-world-slots.md#the-day)
+  stamped day (`stampDay`, set at each map load by `DailySlots_OnMapLoad`
+  from `DailySlots_GetDay()`), which is the
+  [in-game clock's](../../specs/in-game-clock.md) day number, except aboard a
+  ship, where it stays the voyage's boarding day, and in tests, where the
+  debug day sets it;
 - the accepted league event, if any, and its
   [event lineup](../../specs/leagues.md#event-lineup);
 - the resolved [partner](sevii-masters.md#partner), once the player is a
@@ -589,19 +594,34 @@ The haunt authors a **start** (its standing tile), an **exit** (one warp
 or map edge of its quest maps), and its **wrong-exit triggers** (every
 other warp or map edge that leaves the quest maps).
 
-- **Start.** `YES` makes the trainer a follower NPC who is also the
-  player's battle partner ([follower NPCs](#follower-npcs)), with the
-  follower flags that clear them on whiteout and forbid leaving by Fly,
-  Teleport, or an Escape Rope. The player needs at least one able POKéMON;
-  otherwise `NOT_READY`.
-- **Wild battles.** While the walk is in progress, every wild encounter on
-  the haunt's quest maps is a double wild battle against two wild POKéMON
-  beside the trainer. The player fights with their first three able
-  POKéMON (the engine's choice); the trainer brings their best three, the
-  last three of their battle order, as a
-  [Masters tag match](sevii-masters.md#tag-matches) does, from a battle
-  snapshot built at each battle's start into the runtime partner slot.
-  Regular trainer battles on the way are unchanged.
+- **Offered.** Only where a follower can start: no NPC follower already
+  (the engine holds one), neither a Nuzlocke nor a One-Type run, as for
+  the [Notable interactions walk](../../specs/notable-interactions.md#walk-with-me), and a trainer with
+  walking frames ([follower NPCs](#follower-npcs)). Otherwise the haunt
+  behaves as if its quest were completed for that talk: the greeting,
+  `QUIRK`, and `BYE`, with the claim bit clear, so the walk is never
+  proposed when it can't be done ([design rule 5](#design-rules)). A
+  face-only trainer placed at a Walk with me haunt offers no walk until
+  their walking sheet is drawn; placement and the shares in this spec
+  don't change.
+- **Start.** `YES` starts the follower the
+  [Notable interactions walk](../../specs/notable-interactions.md#walk-with-me) starts: the trainer
+  follows the player as the engine's NPC follower and battle partner
+  (`PARTNER_NOTABLE`), and the player's following POKéMON is hidden. The
+  follower flags differ ([follower NPCs](#follower-npcs)): a whiteout
+  clears the follower, and Fly, Teleport, and an Escape Rope are blocked.
+  The player needs at least one able POKéMON; otherwise `NOT_READY`.
+- **Battles.** While the walk is in progress, the trainer fights beside
+  the player as in
+  [battles beside the partner](../../specs/notable-interactions.md#battles-beside-the-partner): every wild
+  encounter is a double battle against two wild POKéMON; the player brings
+  their first three able POKéMON, and the trainer the members of their
+  battle snapshot whose roster slot is 1, 2, or 3, in battle order
+  ([partner team](#partner-team)). Trainers met on the way fight two on
+  one, or a multi battle when two approach, and the partner sits out
+  notable and league battles.
+- **Talking to the follower** asks "Giving up on the walk?", as a wrong
+  exit does, in place of the Notable interactions walk's farewell.
 - **Complete.** Stepping through the exit with the trainer following ends
   the walk: the haunt's done line, `PRAISE`, the reward, and `BYE`. The
   follower leaves, and the trainer is back at their haunt.
@@ -660,9 +680,13 @@ rules above hold, with these changes:
   walk?"). Staying aboard when the ship casts off again from the next port
   ends the walk silently, as an unfinished one.
 - **Midnight at sea.** A leg takes 6 in-game hours, so a walk can cross
-  midnight. The saved placement holds the walking trainer
-  ([saved state](#saved-state)), so the day's new draw for the haunt waits
-  until the walk ends.
+  midnight. Aboard, the day stays the boarding day ([placement](#placement)),
+  and the saved placement holds the walking trainer until the walk ends
+  ([saved state](#saved-state)), so the new day's draw for the haunt waits
+  until then.
+- **Prototype first.** The ferries don't carry a follower yet
+  ([follower NPCs](#follower-npcs)), so this leg is built and tested before
+  the rest of By sea.
 
 ### Lost something
 
@@ -817,14 +841,18 @@ every question has an answer.
 
 ### One on one
 
-The player chooses one able party POKéMON on the existing choose-3 screen
-([choose three](sevii-masters.md#party-and-heal)) limited to one, and it
+The player chooses one able party POKéMON on the existing choose-party
+screen limited to one (`ChooseHalfPartyForBattle` in
+[script_pokemon_util.c](../../../game/src/script_pokemon_util.c), whose
+Battle Frontier mode takes its count from `gSpecialVar_0x8005` in
+[party_menu.c](../../../game/src/party_menu.c)), and it
 fights the trainer's **lead ace**: their signature POKéMON (roster slot 1)
 exactly as their battle snapshot resolves it at current TR, alone, so
 `{ACE}` names the stage it fights at. It is a singles battle with no prize
 money and no blackout: the chosen POKéMON keeps its damage, experience, and
-level-ups, and the party is restored around it, as a
-[tag match's party restore](sevii-masters.md#party-and-heal) does.
+level-ups, and the party is restored around it, as
+`RestorePartyAfterFollowerNPCBattle` restores a partner battle's
+([follower NPCs](#follower-npcs)).
 Cancelling the choice starts nothing.
 
 - **Win:** the haunt's done line, if it authors one, then `PRAISE`, the
@@ -978,7 +1006,7 @@ registered, and the player's side is never marked
 #### Save and reset during a swap
 
 No save may happen while the party is swapped. The swap, the battle, and
-the restore run in one script, as a
+the restore run in one script, as the planned
 [Masters tag match](sevii-masters.md#reset) does, so a reset at any moment
 reloads the last save, where the party is whole: the quest is simply
 unfought and stays open. The parked party lives in the save block's party
@@ -2167,7 +2195,7 @@ tiles are free of collision and of the room's existing objects.
 | Loss line | "The house wins this time. Come back for a rematch." |
 
 `YES` runs the trainer's `YES`, then the player picks one POKéMON on the
-choose-3 screen limited to one, and the trainer sends their signature ace
+choose-party screen limited to one, and the trainer sends their signature ace
 alone at its current stage, the one `{ACE}` just named. A win is the done
 line, `PRAISE`, the next reward-pool entry through `GIFT`, and `BYE`, worth
 +10 friendship as a completed quest (not as a first win). A loss is the
@@ -2213,7 +2241,7 @@ LT. SURGE: One POKéMON each, winner takes the pot. Your best  quest line
            against PIKACHU?
 > Yes
 LT. SURGE: Now that's a soldier!                              YES
-  (the player picks one POKéMON on the choose-3 screen,
+  (the player picks one POKéMON on the choose-party screen,
    limited to one; LT. SURGE sends PIKACHU, Lv 25, alone,
    and it faints)
 LT. SURGE: Jackpot! You cleaned out the house.                done line
@@ -5582,24 +5610,23 @@ destination kind.
 
 ### Follower NPCs
 
-- The engine's follower NPCs are compiled out: `FNPC_ENABLE_NPC_FOLLOWERS`
-  is `FALSE` in
-  [follower_npc.h](../../../game/include/config/follower_npc.h). Enabling them
-  adds `struct NPCFollower` to SaveBlock3
-  ([global.h](../../../game/include/global.h), under
-  `#if FNPC_ENABLE_NPC_FOLLOWERS`), which costs save space.
-- Wild partner battles are toggled by the flag that
-  `FNPC_FLAG_PARTNER_WILD_BATTLES` names; it is 0 today, so they are off,
-  and haunts need it to name a real flag. With
-  `FNPC_NPC_FOLLOWER_WILD_BATTLE_VS_2` `TRUE`, a follower partner brings two
-  wild POKéMON (`TryDoDoubleWildBattle` in
-  [wild_encounter.c](../../../game/src/wild_encounter.c)). A walk sets that
-  flag while it is in progress.
+- Follower NPCs are on: `FNPC_ENABLE_NPC_FOLLOWERS` is `TRUE` in
+  [follower_npc.h](../../../game/include/config/follower_npc.h), so
+  `struct NPCFollower` (24 bytes) is already in SaveBlock3
+  ([global.h](../../../game/include/global.h)). The
+  [Notable interactions walk](../../specs/notable-interactions.md#walk-with-me) uses it with battle partner
+  `PARTNER_NOTABLE` ([notable_interactions.c](../../../game/src/notable_interactions.c)),
+  and a haunt walk starts the same follower.
+- Wild partner battles are always on: `FNPC_FLAG_PARTNER_WILD_BATTLES` is
+  `FNPC_ALWAYS`, and with `FNPC_NPC_FOLLOWER_WILD_BATTLE_VS_2` `TRUE` a
+  follower partner brings two wild POKéMON (`TryDoDoubleWildBattle` in
+  [wild_encounter.c](../../../game/src/wild_encounter.c)). A walk sets
+  nothing for this.
 - `PrepareForFollowerNPCBattle` in
   [follower_npc.c](../../../game/src/follower_npc.c) saves the party, takes the
   player's first three able POKéMON, and fills the partner party from
   `TRAINER_PARTNER(battlePartner)`; `RestorePartyAfterFollowerNPCBattle`
-  restores it. The walk points that partner at the runtime partner slot.
+  restores it.
 - Follower flags in
   [constants/follower_npc.h](../../../game/include/constants/follower_npc.h)
   gate the player: without `FOLLOWER_NPC_FLAG_CAN_LEAVE_ROUTE` the player
@@ -5607,18 +5634,46 @@ destination kind.
   `FOLLOWER_NPC_FLAG_CLEAR_ON_WHITE_OUT`, a whiteout clears the follower
   (`FollowerNPC_TryRemoveFollowerOnWhiteOut`, called from
   [overworld.c](../../../game/src/overworld.c)); without it, the follower
-  reappears after the warp. Walks set it.
-- Every notable trainer already has an overworld graphic
+  reappears after the warp. The Notable interactions walk sets every land
+  and water flag and not the whiteout one. A haunt walk sets the Bike and
+  water flags and `FOLLOWER_NPC_FLAG_CLEAR_ON_WHITE_OUT`, and leaves out
+  `FOLLOWER_NPC_FLAG_CAN_LEAVE_ROUTE`.
+- **One follower at a time.** The engine holds one NPC follower
+  (`PlayerHasFollowerNPC()`), so a haunt walk isn't offered while the player
+  walks with someone ([walk](#walk-with-me)).
+- **World record.** While the Notable interactions walk's follower exists,
+  `WayfarerWorld_BuildContext`
+  ([wayfarer_world.c](../../../game/src/wayfarer_world.c)) marks the trainer
+  Away: partner, and they go home when it ends. A haunt walk's trainer stays
+  Pinned at their haunt instead, so the pin outranks Away: partner there,
+  and the trainer is back at the haunt when the walk ends.
+- **Walking frames.** Every notable trainer has an overworld graphic
   (`OBJ_EVENT_GFX_*` in
-  [event_objects.h](../../../game/include/constants/event_objects.h)).
+  [event_objects.h](../../../game/include/constants/event_objects.h)), but
+  thirteen have face-only sheets with no walking frames
+  ([walking sprites](../../specs/notable-world-simulation.md#known-limitation-walking-sprites)):
+  Roxanne, Brawly, Wattson, Flannery, Winona, Tate & Liza, Sidney, Phoebe,
+  Glacia, Drake, Agatha, Bruno, and Koga. A follower needs walking frames,
+  so those trainers can stand at any haunt but can't walk
+  ([walk](#walk-with-me)) until their sheets are drawn.
+- **Ferries.** The ferry code
+  ([wayfarer_ferry.c](../../../game/src/wayfarer_ferry.c),
+  [wayfarer_ferry_cabins.c](../../../game/src/wayfarer_ferry_cabins.c),
+  [wayfarer_sevii_ferry.c](../../../game/src/wayfarer_sevii_ferry.c)) has no
+  follower handling: the boarding walk, the cabin's sleep question, the
+  clock advance at sea, and the arrival warp are untested with a follower,
+  so [By sea](#by-sea) is prototyped first. The Vermilion sailor's menu is
+  drawn by `DrawWayfarerVermilionPortMenu`, where the Seagallop row can be
+  left out.
 
 ### Partner team
 
-A walk's partner battles use the **runtime partner slot** of
-[Sevii Masters](sevii-masters.md#tag-matches): its trainer struct and
-three-member party are filled for each battle from the trainer's battle
-snapshot and presentation, and no static partner entry changes. The slot is
-free during a walk, since Masters tag matches never run in the overworld.
+A walk's partner is the built `PARTNER_NOTABLE`
+([battles beside the partner](../../specs/notable-interactions.md#battles-beside-the-partner)):
+`TRAINER_PARTNER(PARTNER_NOTABLE)` resolves to a trainer built from the
+trainer's first encounter alias, and `FillPartnerParty` fills it from their
+battle snapshot, roster slots 1 to 3 in battle order. Nothing from
+[Sevii Masters](sevii-masters.md) is needed.
 
 ### Storage-screen modes
 
@@ -5677,8 +5732,8 @@ that mode that also picks the move.
   `gSaveBlock1Ptr->playerParty`), and `LoadPlayerParty` copies them back.
   Tag battles park this way: `PrepareForFollowerNPCBattle` and
   `RestorePartyAfterFollowerNPCBattle` in
-  [follower_npc.c](../../../game/src/follower_npc.c), and the Masters
-  reference flow ([tag matches](sevii-masters.md#tag-matches)).
+  [follower_npc.c](../../../game/src/follower_npc.c), and the planned
+  Masters flow ([tag matches](sevii-masters.md#tag-matches)).
 - **Factory rentals.** The Battle Factory lobby runs
   `special SavePlayerParty` when the attendant starts a challenge, then
   `SetPlayerAndOpponentParties` in
@@ -5763,8 +5818,16 @@ that mode that also picks the move.
     triggers.
   - *Whiteout.* A loss must not black out: the party is a lone fainted
     ace. The engine skips the whiteout when `B_FLAG_NO_WHITEOUT` names a
-    set flag ([battle_setup.c](../../../game/src/battle_setup.c)); it is 0
-    today, so this needs the same no-blackout route as One on one.
+    set flag ([battle_setup.c](../../../game/src/battle_setup.c)); it names
+    `FLAG_NO_WHITEOUT` ([config/battle.h](../../../game/include/config/battle.h)),
+    which the spar sets before its battle and clears after, with
+    `FLAG_DISABLE_EXP_GAIN` (`NotableInteractions_EndSpar` in
+    [notable_interactions.c](../../../game/src/notable_interactions.c)).
+    The swap does the same, and so do One on one and Handicap.
+    `FLAG_DISABLE_EXP_GAIN` is a saved engine flag that the Bug-Catching
+    Contest also sets and nothing clears on its own, so the swap clears it
+    at the restore, and [load validation](#load-validation) clears it only
+    when a Swap battle was in progress.
 
 ### Trade engine
 
@@ -5820,17 +5883,31 @@ that mode that also picks the move.
   [family](#wanteds-offer) check, the generator also emits each species'
   family root, one `u16` per species beside its line value, and two
   species are one family when their roots match.
-- **Where the records live.** SaveBlock1 measures 15,760 of its 15,872
-  bytes, leaving 112; SaveBlock2 3,892 of 3,968; SaveBlock3 1,160 of its
+- **Where the records live.** SaveBlock1 measures 15,780 of its 15,872
+  bytes, leaving 92; SaveBlock2 3,892 of 3,968; SaveBlock3 1,460 of its
   1,624 (`WayfarerSaveBlock3SectorAllocation` in
-  [save.c](../../../game/src/save.c)), and the rest of SaveBlock3 is wanted by
-  the other haunt and notable-trainer state and by follower NPCs.
+  [save.c](../../../game/src/save.c)), leaving 164, which the rest of the
+  haunt state takes most of ([saved state](#saved-state)).
   `struct PokemonStorage`
   ([pokemon_storage_system.h](../../../game/include/pokemon_storage_system.h))
-  measures 34,144 of its nine sectors' 35,712 bytes, leaving 1,568, and its
-  size is already asserted (`PokemonStorageFreeSpace` in save.c). The
-  record pool is appended there ([saved state](#saved-state)). Sizes were
-  measured by compiling `sizeof` against this branch's headers.
+  measures 33,744 of its nine sectors' 35,712 bytes, leaving 1,968, and its
+  size is already asserted (`WayfarerPokemonStorageSectorAllocation` and
+  `PokemonStorageFreeSpace` in save.c). The record pool is appended there.
+  Sizes were measured by compiling `sizeof` against the Wayfarer build's
+  headers and defines (not the test build) on 2026-12-10.
+- **Slots outside the team.** `ResolveNotableTrainerSnapshot`
+  ([notable_trainers.c](../../../game/src/notable_trainers.c)) resolves only
+  the slots inside the trainer's current team size, and takes no traded
+  slot. The buddy already resolves alone, at its slot's member level
+  (`BufferBuddySpecies` in
+  [notable_talk.c](../../../game/src/notable_talk.c)); Trade's offered
+  filler, Wanted's offer, and the egg's species need the same one-slot
+  resolver. A traded slot needs the snapshot to take an override for one
+  slot, which reaches every caller: battles
+  ([battle_main.c](../../../game/src/battle_main.c)), league events
+  ([league_events.c](../../../game/src/league_events.c)), the partner
+  ([notable_interactions.c](../../../game/src/notable_interactions.c)), and
+  the unit tests.
 
 ### Egg engine
 
@@ -5958,10 +6035,11 @@ that mode that also picks the move.
   ([battle_ai.h](../../../game/include/constants/battle_ai.h)), whose
   comments recommend Omniscient alongside Predict Switch and Predict Move.
 - **No whiteout.** The engine skips the whiteout when `B_FLAG_NO_WHITEOUT`
-  names a set flag (`battle_setup.c`), and its config note warns that the
-  party is not healed then
-  ([config/battle.h](../../../game/include/config/battle.h)); it is 0 today,
-  so this is One on one's route. After a loss the script heals the party
+  names a set flag (`battle_setup.c`): `FLAG_NO_WHITEOUT`, set and cleared
+  around the battle as the spar does
+  ([Swap battle engine](#swap-battle-engine)). Its config note warns that
+  the party is not healed then
+  ([config/battle.h](../../../game/include/config/battle.h)). After a loss the script heals the party
   with `special HealPlayerParty`
   ([script_pokemon_util.c](../../../game/src/script_pokemon_util.c)).
 - **Doubles against one POKéMON** (for the [Later](#later) two-on-one
@@ -6000,59 +6078,125 @@ that mode that also picks the move.
 
 ### Prize money
 
-Haunts host no trainer battles that pay: a walk's battles are wild, and
-One on one, Swap battle, and Handicap pay no prize money. Only the quest
-[fallback](#rewards-and-claims) pays money, on the snapshot level basis a
-[tag match](sevii-masters.md#tag-matches) uses: the level of the last member
-the trainer brings, with their class's rate. Battle Points from Dojo
+Haunts host no trainer battles of their own that pay: One on one, Swap
+battle, and Handicap pay no prize money, and a walk's trainer battles on the
+way pay as they always do. Only the quest
+[fallback](#rewards-and-claims) pays money, on a snapshot level basis (the
+one the planned [tag match](sevii-masters.md#tag-matches) uses): the level
+of the last member the trainer brings, with their class's rate. Battle Points from Dojo
 rematches are not carried over.
 
-### Open risk: overworld followers
+### On the map
 
-Overworld POKéMON followers are on (`OW_FOLLOWERS_ENABLED` `TRUE` in
-[overworld.h](../../../game/include/config/overworld.h)). Whether a follower
-NPC and the player's following POKéMON can share the path behind the player
-is unchecked; this needs checking before walks are built. The walkers'
-follower rule hides the player's following POKéMON to free object slots, so
-this stays open.
+Prototype first: nothing yet puts a haunt's trainer and buddy on a map.
+
+- **The trainer.** The
+  [world simulation](../../specs/notable-world-simulation.md#who-is-simulated)
+  has a **Pinned at a haunt** state, shown at the haunt, and spawns its
+  actors at runtime with no map template, within the map's actor cap and
+  the 16 object slots
+  ([local actor budget](../../specs/notable-world-simulation.md#local-actor-budget)).
+  A placed world trainer takes that state, and their actor stands at the
+  haunt's standing tile. The thirteen face-only trainers have no world
+  record ([follower NPCs](#follower-npcs)), so the haunt spawns their
+  object itself, the same way. `WayfarerWorld_BuildContext`
+  ([wayfarer_world.c](../../../game/src/wayfarer_world.c)) has no haunt
+  input yet: placement runs before it and hands it the pinned trainers.
+- **The buddy** is a second runtime object beside the trainer, counted
+  against the same slots and by the following-POKéMON rule. With no room
+  for both, neither spawns, and the haunt shows no one until slots free
+  up; its saved state is untouched.
+- **Tiles.** A test checks each haunt's standing tile and buddy tile
+  against the map's own objects, its warps, and the daily world slots'
+  objects.
+
+### Voice bits and catalog fields
+
+- The generator
+  ([generate.py](../../../game/tools/notable_trainers/generate.py)) emits six
+  voice bits (`VOICE_BITS`: meet, heard, again, hello, close, bye) into
+  `struct NotableVoice`
+  ([notable_trainers.h](../../../game/include/notable_trainers.h)), and its
+  validator requires exactly that set, one message box each, with only
+  `{PLAYER}` and `{BUDDY}`. Haunts' other nine (`NOT_YET`, `NEWS`, `ASK`,
+  `YES`, `NO`, `NOT_READY`, `PRAISE`, `GIFT`, `QUIRK`) need the generator,
+  the validator, and the struct extended, about nine lines of ROM text per
+  trainer.
+- The catalog's buddy field is `buddySlot`. Reward pools have no field
+  yet; they are new catalog data ([trainer values](#trainer-values)).
+
+### Challenge modes
+
+- In a Nuzlocke or One-Type run, Walk with me isn't offered, as for the
+  Notable interactions walk (`notable_interactions.c`), and neither are
+  Trade, Wanted, and Egg sitting, which hand the player a POKéMON the run
+  didn't choose. The haunt behaves as if its quest were completed for that
+  talk; the other quests run as usual.
+- With a party limit of 1, a given egg goes to the PC, as `ScriptGiveEgg`
+  already does ([script_pokemon_util.c](../../../game/src/script_pokemon_util.c)),
+  and Trade can't run, since it never takes the last able member.
+
+### Test hooks and budgets
+
+- **Day and world progress.** Placement reads the daily slots' stamped day,
+  so tests set it with the daily slots' debug day (`gDailySlotsDebugDay`,
+  under `TESTING` and `E2E_TESTING`, in
+  [wayfarer_daily_slots.c](../../../game/src/wayfarer_daily_slots.c)). World
+  progress needs a hook of the same kind, and the
+  [acceptance](#acceptance) fixtures come from a host mirror of `Hash32`,
+  the TR growth curves, and `EvaluateTrainerScaler`'s rounding (half up,
+  [trainer_scaler.c](../../../game/src/trainer_scaler.c)).
+- **ROM.** The accepted Wayfarer baseline is 32,865,136 of 33,554,432
+  bytes, about 689 KB free
+  ([accepted_wayfarer_baseline.json](../../../game/tools/rom_report/accepted_wayfarer_baseline.json)).
+- **EWRAM.** The test build fills EWRAM to within 32 bytes of its limit
+  ([ram_budget.json](../../../game/tools/ram_report/ram_budget.json)), so
+  haunts add no EWRAM statics: placement scores on the stack or in a heap
+  workspace and keeps only the saved state.
 
 ## Saved state
 
 Haunts add:
 
-- one **claim bit** per haunt. Friendship is saved by
+- the **open slots**: sixteen, one per open haunt (a day opens at most
+  thirteen: four in Kanto, four in Johto, three in Hoenn, and two in the
+  islands). Each holds the haunt's number (7 bits, 0 for a free slot), its
+  placed trainer's `characterId` (6 bits, 0 when empty), and the
+  per-placement bits below, 19 bits padded to 3 bytes, so **48 bytes**. A
+  closed haunt keeps nothing, since one that reopens starts fresh
+  ([days and badges](#days-badges-and-placement)). The placement is
+  derivable from the inputs; it is saved to detect changes for the
+  per-placement bits and to hold the walking trainer during a walk. Every
+  per-placement bit clears when its slot's haunt or trainer changes. They
+  are a **claim bit**, a 2-bit **search state**, an **asked bit**, an
+  **owed bit**, and a **follow-up bit**, as below. Friendship is saved by
   [Notable trainers](../../specs/notable-trainers.md#friendship), and haunts read only
   its stage;
 - one **reward counter** per notable trainer entry, 4 bits each (0-15),
   so 38 × 4 bits in v0. Tate & Liza's counter stays 0 until the duo is
   placed ([rewards and claims](#rewards-and-claims));
-- the **current placement**: one `characterId` or none per haunt. It is
-  derivable from the inputs, and is saved to detect changes for the claim
-  bits and to hold the walking trainer during a walk; and
-- one **search state** per Lost something haunt, 2 bits: none, searching
+- at a Lost something haunt, the **search state**, 2 bits: none, searching
   (the player said `YES`), or found (the keepsake is in hand). It lasts the
   whole placement, through reloads and whiteouts, and clears with the claim
   bit when the haunt's placement changes. The active lost spot is derived
   from the placement and not saved ([Lost something](#lost-something));
-- one **asked bit** per Catch me one haunt, set by `YES` and cleared with
+- at a Catch me one haunt, the **asked bit**, set by `YES` and cleared with
   the claim bit ([Catch me one](#catch-me-one)); and
-- one **owed bit** per Trade, Wanted, or Handicap haunt, set when a
+- at a Trade, Wanted, or Handicap haunt, the **owed bit**, set when a
   trade's or a handicap battle's reward waits and cleared with the claim
   bit ([Trade](#accepted), [Handicap](#the-handicap-outcome));
-- one **follow-up bit** per haunt, set when an egg is given or an Egg
+- the **follow-up bit**, set when an egg is given or an Egg
   sitting follow-up plays there and cleared with the claim bit
   ([follow-up](#the-follow-up));
 - per notable trainer entry, one **outstanding bit** and a 4-bit
   **eggs-given count** (0-15), 5 bits each, so 38 × 5 bits, 190 bits or 24
   bytes in v0 ([Egg sitting](#egg-sitting)). They sit with the reward
-  counters in the haunt state in SaveBlock3, whose 464 free bytes the
-  haunt and notable-trainer state already claims
-  ([trade engine](#trade-engine)); the egg itself is a normal POKéMON in
+  counters in the haunt state in SaveBlock3; the egg itself is a normal POKéMON in
   the player's party or boxes, so nothing per egg is stored;
 - per notable trainer entry, a **handicap attempted** bit and a **handicap
   beaten** bit ([Handicap](#handicap)), 2 bits each, so 38 × 2 bits, 76
   bits or **10 bytes** in v0, beside the reward counters in SaveBlock3's
-  haunt state, well within its 464 free bytes. They never clear: one
+  haunt state. They never clear: one
   attempt per trainer, ever. Beyond picking the callback line, nothing
   reads the beaten bit in v0; it is a record for later gossip, phone
   calls, and the trainer card;
@@ -6060,8 +6204,7 @@ Haunts add:
   sender's and the recipient's `characterId` (6 bits each, as in a
   traded-slot record), the active flag, and the
   [trail bit](#refreshing-the-trail), 14 bits packed into **2 bytes**
-  beside the reward counters in SaveBlock3's haunt state, well within its
-  464 free bytes. The PARCEL itself is a key item in the Bag, saved with
+  beside the reward counters in SaveBlock3's haunt state. The PARCEL itself is a key item in the Bag, saved with
   it;
 - the **traded-slot records** (below); and
 - the **quest in progress**: a walk (its haunt), cleared on load and on
@@ -6071,6 +6214,18 @@ Haunts add:
   script, so it needs no quest in progress. Neither does a handicap
   battle: the battle and its bits run in one script, and the party is
   never swapped.
+
+**Budget.** The haunt state in SaveBlock3 is about **105 bytes**: the open
+slots (48), the reward counters, egg bits and counts, and handicap bits
+(11 bits for each of 38 trainers, 53 bytes), the courier state (2), and the
+quest in progress (about 2). SaveBlock3 has 164 bytes free
+([trade engine](#trade-engine)), so 59 stay free; the engine's follower
+state (24 bytes) is already counted, since follower NPCs are on. A
+`STATIC_ASSERT` pins the haunt state's size, as save.c pins SaveBlock3's
+other parts. It doesn't go in `PokemonStorage`, whose 1,968 free bytes are
+promised to the traded-slot records (640), the Masters lineup (about
+1,150), and the face-only trainers' world records (96), leaving about 82
+([unbuilt systems](notable-world-simulation.md#saved-state-for-the-unbuilt-systems)).
 
 **Traded-slot records.** A pool of sixteen records, each naming its
 trainer, holds every [traded slot](#the-trainers-team-after-a-trade); a
@@ -6098,48 +6253,47 @@ player's POKéMON on the trainer's team and to hand it back:
 That is 29 bytes of whole fields and 64 bits packed into two words, 37
 bytes, padded to **40 bytes** a record with three reserved zero bytes, so
 the pool takes **640 bytes**. It is appended to `struct PokemonStorage`,
-whose nine sectors have 1,568 bytes free; the 928 left stay free. It
-never goes in SaveBlock1, which has 112 bytes left, and it doesn't fit in
-SaveBlock3, whose 464 free bytes the other haunt and notable-trainer state
-needs first ([trade engine](#trade-engine)). The received filler needs no
+whose nine sectors have 1,968 bytes free, leaving 1,328. It never goes in
+SaveBlock1, which has 92 bytes left, and it doesn't fit in SaveBlock3,
+whose 164 free bytes the rest of the haunt state needs
+([trade engine](#trade-engine)). The received filler needs no
 record: its personality and OT derive from the trainer and slot.
 
 **Budget risk.** The pool caps traded slots at sixteen across all
 trainers ([limits](#limits)). One record for each of the 37 placeable
-trainers would take 1,480 of the storage sectors' 1,568 free bytes,
-leaving 88; that removes the cap but spends nearly all the save's last
-large free space, so it is not proposed. The storage struct is shared with
+trainers would take 1,480 of the storage sectors' 1,968 free bytes,
+leaving 488, less than the Masters lineup needs, so it is not proposed. The storage struct is shared with
 the PC boxes, so a later change to box count or box layout competes for
 the same bytes; `PokemonStorageFreeSpace` fails the build rather than
 overflow. The [save layout
 decision](../../specs/notable-world-simulation.md#where-it-lives) drops one PC box (14
 to 13) to make room for this pool, the world state, and the Masters teams.
 
-New Game saves every claim bit clear, every reward counter at 0, the placement
-for world progress 0, every search state at none, every asked bit, owed bit,
-follow-up bit, outstanding bit, and handicap bit clear, every eggs-given
-count at 0, every traded-slot record free, no active parcel (the courier
-state all zero), and no quest in progress. With follower NPCs enabled,
-SaveBlock3 also holds the engine's follower state, which a walk uses.
+New Game saves every open slot free (the first map load fills them for
+world progress 0), every reward counter at 0, every outstanding bit and
+handicap bit clear, every eggs-given count at 0, every traded-slot record
+free, no active parcel (the courier state all zero), and no quest in
+progress. SaveBlock3 already holds the engine's follower state, which a
+walk uses.
 
 ## Load validation
 
 On every load, before the overworld runs:
 
-1. **Quest in progress.** Clear it; if a follower NPC is present, remove
-   it. A walk interrupted by a reload is unfinished
+1. **Quest in progress.** Clear it; if it was a walk, remove the walk's
+   follower (a follower from the
+   [Notable interactions walk](../../specs/notable-interactions.md#walk-with-me) stays, since that walk
+   survives a reload). A walk interrupted by a reload is unfinished
    ([walk](#walk-with-me)). A Swap battle in progress means the save was
    written mid-swap, which [normal play never
    does](#save-and-reset-during-a-swap); the saved party is the parked
    one, so keep it as it is, clear `FLAG_DISABLE_EXP_GAIN`, and leave the
    quest unfought and open: neither a win nor a loss.
 2. **Pruning.** Drop the reward counters of characters no longer in the
-   registry, and the claim bits, search states, asked bits, and placements of
-   haunts no longer in the catalog, or search states and asked bits of haunts
-   whose quest type changed, and owed bits of haunts that are no longer Trade,
-   Wanted, or Handicap haunts. Drop the handicap bits of characters no
-   longer in the registry. Drop the follow-up bits of haunts no longer in the
-   catalog, and the outstanding bits and eggs-given counts of characters no
+   registry, free the open slots of haunts no longer in the catalog, and
+   clear a slot's search state, asked bit, or owed bit when its haunt's
+   quest no longer uses it. Drop the handicap bits of characters no longer
+   in the registry, and the outstanding bits and eggs-given counts of characters no
    longer in the registry; their eggs stay with the player as ordinary
    POKéMON. An active parcel whose sender or recipient is no longer in the
    registry, or is no longer placeable (Tate & Liza), is settled: the
@@ -6153,8 +6307,9 @@ On every load, before the overworld runs:
    exists or has become an Egg, Mega, or other battle-only form, or its slot
    is no longer a filler slot: the slot reverts to its authored filler, the
    player's POKéMON is gone, and nothing is paid back.
-3. **Checks.** Reward counters exist only for known trainers; claim bits
-   and placements only for known haunts, and search states only for known
+3. **Checks.** Reward counters exist only for known trainers; open slots
+   name known haunts, each at most once, and a free slot is all zero;
+   search states only for known
    Lost something haunts, never the unused fourth value, and never
    searching or found at an empty haunt or with the claim bit set; asked
    bits only for known Catch me one haunts, never set at an empty haunt or
@@ -6227,19 +6382,23 @@ the margin), the placeholder anchors give:
 
 | Player TR | Level cap | Margin 30 | Margin 40 | Margin 50 |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 15 | Lv 21 (+6) | Lv 28 (+13) | Lv 34 (+19) |
-| 20 | 22 | Lv 34 (+12) | Lv 39 (+17) | Lv 45 (+23) |
-| 40 | 28 | Lv 45 (+17) | Lv 50 (+22) | Lv 56 (+28) |
-| 60 | 39 | Lv 56 (+17) | Lv 63 (+24) | Lv 69 (+30) |
-| 80 | 50 | Lv 69 (+19) | Lv 75 (+25) | Lv 81 (+31) |
-| 100 | 63 | Lv 81 (+18) | Lv 88 (+25) | Lv 94 (+31) |
-| 120 | 75 | Lv 94 (+19) | Lv 100 (+25) | Lv 100 (+25) |
-| 140 | 88 | Lv 100 (+12) | Lv 100 (+12) | Lv 100 (+12) |
-| 160 | 100 | Lv 100 (0) | Lv 100 (0) | Lv 100 (0) |
+| 0 | 15 | Lv 19 (+4) | Lv 25 (+10) | Lv 28 (+13) |
+| 20 | 20 | Lv 28 (+8) | Lv 30 (+10) | Lv 33 (+13) |
+| 40 | 25 | Lv 33 (+8) | Lv 35 (+10) | Lv 39 (+14) |
+| 60 | 30 | Lv 39 (+9) | Lv 43 (+13) | Lv 46 (+16) |
+| 80 | 35 | Lv 46 (+11) | Lv 50 (+15) | Lv 56 (+21) |
+| 100 | 43 | Lv 56 (+13) | Lv 63 (+20) | Lv 69 (+26) |
+| 120 | 50 | Lv 69 (+19) | Lv 75 (+25) | Lv 75 (+25) |
+| 140 | 63 | Lv 75 (+12) | Lv 75 (+12) | Lv 75 (+12) |
+| 160 | 75 | Lv 75 (0) | Lv 75 (0) | Lv 75 (0) |
 
-At margin 40 the ace sits 13 to 25 levels above the cap through most of
-the journey, before its +1 aura; past TR 120 the Lv 100 ceiling shrinks
-the gap, so the aura and the smartest AI carry the handicap at the end.
+The anchors are the code's: the level cap
+(`sTrainerRatingSoftLevelCapsV0` in
+[trainer_rating.c](../../../game/src/trainer_rating.c)) and `teamLevel`
+(`sTeamLevel` in [notable_trainers.c](../../../game/src/notable_trainers.c)),
+which tops out at Lv 75 from TR 160. At margin 40 the ace sits 10 to 25
+levels above the cap through most of the journey, before its +1 aura;
+past TR 120 the Lv 75 ceiling shrinks the gap, so the aura and the smartest AI carry the handicap at the end.
 The gate is only a floor, and the Handicap haunt's widened
 [reach band](#candidates) is the ceiling: a placed trainer is at most 70 TR
 ahead. Agatha (TR 95) can't be placed at one before world progress 30, nor
@@ -6297,8 +6456,10 @@ The acceptance checks:
    ends unfinished on whiteout and on reload, and a wrong exit asks "Giving up
    on the walk?" (YES ends it with the trainer's `NO` line, NO steps the player
    back one tile and the walk continues); Fly, Teleport, and an Escape Rope are
-   refused during a walk; its wild battles are double battles beside the trainer
-   with their best three from the runtime partner slot; Catch me one opens the
+   refused during a walk, and a whiteout clears its follower; its wild battles
+   are double battles beside the trainer with the snapshot's roster slots 1 to 3
+   (`PARTNER_NOTABLE`); the walk isn't offered with another follower present, in
+   a Nuzlocke or One-Type run, or to a trainer without walking frames; Catch me one opens the
    storage screen only after `YES` and with a match, dims every non-match,
    accepts any form but never an Egg, leaves the shown POKéMON with the player,
    answers `NOT_READY` with none to show, and stays open through the placement;

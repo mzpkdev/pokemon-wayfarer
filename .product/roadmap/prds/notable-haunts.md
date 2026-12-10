@@ -535,10 +535,14 @@ lines and the trainer's voice bits.
 
 ## Open risks
 
-- Walk with me needs the engine's NPC followers, which are switched off and
-  cost save space when enabled, and they may clash with the overworld
-  POKéMON that already follow the player. The
-  walkers' follower rule hides those POKéMON when object slots run short.
+- Walk with me reuses the follower and partner that
+  [Notable interactions](../../specs/notable-interactions.md#walk-with-me)
+  already ships. Walking by sea needs the ferries to carry a follower,
+  which they don't yet, so that leg is prototyped first. Thirteen trainers
+  have no walking frames yet and offer no walk until they do.
+- Nothing yet puts a haunt's trainer and buddy on a map; the world
+  simulation's Pinned state is the intended route, and it is prototyped
+  before the quests.
 - Trades need saved space for the player's POKéMON on trainers' teams. The
   main save blocks have little room left, so the
   [specification](../specs/notable-haunts.md#saved-state) puts sixteen
