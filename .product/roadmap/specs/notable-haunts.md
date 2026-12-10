@@ -86,10 +86,13 @@ passes. Each rule comes from a draft that broke it.
    something the player hasn't learned yet. Meeting a trainer elsewhere,
    on their own journey, is fine, even one the player will later learn
    is the villain. Read the trainer's story specs, and those of the
-   haunt's map, before pairing them. [Placement](#candidates) enforces
-   the known cases. *From:* Giovanni suggested in front of the Viridian
+   haunt's map, before pairing them. Distance matters: a trainer met in
+   one town while their story copy or Gym stands a short walk away is in
+   two places at once, but one met across the region isn't.
+   [Placement](#candidates) enforces the known cases. *From:* Giovanni suggested in front of the Viridian
    Gym, which the story keeps shut because he is away; after his departure
-   he stays out of sight at home there.
+   he stays out of sight at home there. And Brock at the Pewter Museum
+   before his badge, a few streets from the Gym where he also stands.
 3. **Matched to progress.** The trainer, their team, and their reward fit
    the player's progress: the [reach band](#candidates) keeps trainers
    far ahead out, and a reward is an early pool entry when the meeting is
@@ -101,9 +104,11 @@ passes. Each rule comes from a draft that broke it.
    every player takes, and no haunt has one fixed host. Judge a draft with
    the simulator's open rate and draw shares
    ([days](#days-badges-and-placement)), not with one hand-picked
-   placement. *From:* the old fill, which seated the same trainer at the
-   same haunt for every player with the same badges, with every haunt
-   filled at once.
+   placement. Day 1 is shared by every save and spent on the same first
+   steps, so nothing opens then. *From:* the old fill, which seated the
+   same trainer at the same haunt for every player with the same badges,
+   with every haunt filled at once; and day 1 opening Viridian City with
+   Brock for every new save.
 5. **Doable whenever it is open.** The quest can be finished with what a
    player can have at every world progress where the haunt can open: no
    ask that needs Surf, a rod, or another field move at a haunt that opens
@@ -247,7 +252,21 @@ holds:
    City, and Misty is not placed on Route 25 while her date there is
    showing (`FLAG_HIDE_CERULEAN_GYM_TRAINERS` set). A trainer whose story
    copy stands on another map may still be placed.
-5. **Within reach.** The trainer's TR is at most 30 above world progress:
+5. **Not next door to their own Gym.** A Gym Leader whose badge the player
+   doesn't hold, and whose Gym's leader object is shown, isn't placed at a
+   haunt in their Gym's town (the town's map or a building in it) or on a
+   map connected to it by an edge. The
+   [world simulation](../../specs/notable-world-simulation.md) keeps an
+   unbeaten leader's Gym object shown wherever they are, so the badge is
+   never blocked; distance keeps that from showing. In Kanto: Brock is
+   kept from the Pewter Museum, Lt. Surge from the Vermilion harbour, Erika
+   from the Game Corner and the Celadon rooftop, Sabrina from the Dojo and
+   its back room, Janine from the Safari Zone, Blaine from the Cinnabar
+   shore, and Misty from Cerulean Cave, each until their badge. Giovanni's
+   Gym object is hidden until his finale, so this keeps him off Route 1
+   only between his finale's prerequisites and his departure (Viridian
+   City he never gets, by qualifier 4).
+6. **Within reach.** The trainer's TR is at most 30 above world progress:
    `TR(wp) <= wp + 30` ([growth](../../specs/notable-trainers.md#growth-with-world-progress)).
    A trainer far ahead of the player isn't out yet: on a new save the Kanto
    Gym Leaders, Blue, Bugsy, and Brawly qualify, Blaine from world
@@ -328,6 +347,12 @@ ties to the lower position, and that ascending order is the **fill order**.
 A closed haunt is empty that day: its standing tile shows no one. The share
 (one in six) is a placeholder.
 
+**A quiet first day.** No haunt opens on day 1. Every new save shares day
+1, and every player spends it on the same first steps out of Pallet Town,
+so any haunt open then would be a meeting every player gets
+([design rule 4](#design-rules)). From day 2 players are spread over
+Kanto, and what they come across differs.
+
 ### Fill
 
 1. In fill order, each open haunt draws its trainer from its **pool**: its
@@ -380,10 +405,9 @@ day, in step with what the
 [daily world slots'](../../specs/daily-world-slots.md#which-trainers-are-daily)
 trainers already pay.
 
-With no save input, every new save shares day 1: at world progress 0 it
-opens the Pewter Museum (Blue), Diglett's Cave (Giovanni), and Viridian
-City (Brock), in that fill order. The worked examples quote, per badge
-count, how often the haunt is open (over days 1 to 3000) and who holds it
+With no save input, every new save shares the same sequence of days; day 1
+opens nothing ([open haunts](#open-haunts)). The worked examples quote, per
+badge count, how often the haunt is open (over days 2 to 3000) and who holds it
 on its open days, with no league event accepted and no partner.
 
 ## Talk flow
@@ -1842,12 +1866,12 @@ weighs Giovanni (36) against Brock (25) and the 3s (9 each). The cave is
 open on about 18% of days, one in six
 ([days](#days-badges-and-placement)); on its open days:
 
-- **Giovanni** holds it most often: 47% on a new save, 35% to 42% from 1
-  to 4 badges, and 27% to 36% after.
-- **Brock** about a quarter of the time early (20% to 30%), 15% to 24%
+- **Giovanni** holds it most often: 48% on a new save, 38% to 43% from 1
+  to 4 badges, and 28% to 37% after.
+- **Brock** about a quarter of the time early (19% to 27%), 14% to 23%
   later.
 - **Drake**, a Hoenn traveller, joins at 5 badges, once within reach, and
-  holds it on 11% to 20% of its open days from then on.
+  holds it on 11% to 19% of its open days from then on.
 - **The rest:** Erika, Janine, Brawly, and Bugsy, and from 4 badges
   Bruno, at 2% to 13% each.
 
@@ -2044,7 +2068,7 @@ and Winona stay in Hoenn.
 - **Lt. Surge and Blaine** are its regulars. Both score 2, the least a
   draw takes, so they weigh the same. On a new save and at 1 badge Blaine
   is out of reach (TR 37 and 43, more than 30 ahead), so the Game Corner
-  is Surge's on 94% of its open days and empty on the rest, when an
+  is Surge's on 97% to 98% of its open days and empty on the rest, when an
   earlier haunt drew him that day. From 2 badges they split it about
   evenly. It is open on about 17% of days
   ([days](#days-badges-and-placement)).
@@ -2226,21 +2250,22 @@ Brock's 4. The Cape is open on about 17% of days
   Plant story, and HNS's own Misty cameo stands on Route 25 at (81, 17),
   just west of Bill's house ("I love the sunset here!"). She scores 10
   while settled and 9 while rising (from 5 badges until near the end),
-  which, squared, makes her the Cape's regular: 83% to 85% of its open
-  days through 4 badges, 55% to 75% from 5. On the other days an earlier
+  which, squared, makes her the Cape's regular: 76% to 82% of its open
+  days from 2 badges through 4, 54% to 76% from 5. On the other days an earlier
   haunt in the day's fill order has drawn her first, or the draw fell on
   someone else. She is never here while she is in an accepted event
   lineup or is the partner, nor while her Route 25 date is on
-  ([candidates](#candidates)). These shares count from the date's end;
-  before it, Brock holds 83% to 85% of the Cape's open days through 4
-  badges, and on the rest no candidate is left and the Cape stays empty.
+  ([candidates](#candidates)). These shares assume the date is over by 2
+  badges, as it is once the player has beaten her at Cerulean; before
+  it, Brock holds 81% to 83% of the Cape's open days, and on the rest no
+  candidate is left and the Cape stays empty.
 - **Lorelei** has Water/Ice aces (Lapras, Cloyster), is from Kanto, and is
   not aloof, so the Cape scores her 4 or 5 on theme and momentum; as a
   Sweeper her play style adds nothing. She is within reach from 5 badges
-  and then holds it on 15% to 25% of its open days.
-- **Will** scores 4 too and joins at 6 badges, with 13% to 21%.
-- **Brock** takes the rest on his Field marshal's sightsee: 14% to 15%
-  through 4 badges, 6% or less after.
+  and then holds it on 16% to 25% of its open days.
+- **Will** scores 4 too and joins at 6 badges, with 13% to 22%.
+- **Brock** takes the rest on his Field marshal's sightsee: 16% to 19%
+  from 2 badges through 4, 5% or less after.
 
 What v0 can't say waits for the routine design: a pull that keeps Misty at
 her own Cape rather than another Water or sightseeing haunt, the sunset
@@ -2406,18 +2431,19 @@ open days:
 - **Brock** is the home fit: Pewter is his hometown, Aerodactyl gives the
   Rock theme (his signature Steelix is Steel/Ground), and as a Field
   marshal studying is his routine. He scores 7 while rising and 8 while
-  settled, the Museum's best, and holds it on 51% to 63% of its open
-  days. On the rest, an earlier haunt in the day's [fill](#fill) order has
+  settled, the Museum's best. Before his badge he is at his Gym a few
+  streets away, so he isn't placed here ([candidates](#candidates)); from
+  1 badge he holds it on 46% to 62% of its open days. On the rest, an earlier haunt in the day's [fill](#fill) order has
   drawn him, most often Viridian City (Ground and sightsee, where his
   Steelix scores 4 on theme), or the draw fell on someone else.
-- **Giovanni** scores 5 on Rhyperior's Rock type and holds it on 18% to
-  32% of its open days.
-- **Misty** holds it on 4% to 13% on her Field marshal style and a
-  settled trainer's sightsee.
+- **Giovanni** scores 5 on Rhyperior's Rock type and holds it on 55% of
+  its open days on a new save, with Brock away, and 20% to 35% after.
+- **Misty** holds it on 20% on a new save and 4% to 14% after, on her Field
+  marshal style and a settled trainer's sightsee.
 - **Blue** is Oak's grandson, and the play-style table already maps his
   Tactician style to study, so the Museum scores him 2 with no Rock ace at
-  all. He holds it on 4% to 12% of its open days, and Will, within reach
-  from 6 badges, on 5% to 12%.
+  all. He holds it on 26% of its open days on a new save and 5% to 9%
+  after, and Will, within reach from 6 badges, on 5% to 12%.
 - **Blaine** is a scientist, and his Gym's quiz machines (RBY/FRLG) make
   him a natural quizmaster, but as a Gambler with Fire aces he scores 0, or
   1 while settled, under the 2 a draw takes, and never lands here; that Cinnabar is far away and he
@@ -2430,11 +2456,11 @@ counts follow the v0 weights and the current Kanto list, and move with
 them.
 
 **Brock, a Friend** (2 badges, world progress 20). The Museum is open
-today, and its draw falls on Brock. He held it on an open day on a new
-save too, and the player took his quiz then (+10, PEWTER CRUNCHIES, the
-first entry of his [pool](notable-haunt-reward-pools.md#brock)); the
-Museum has closed and reopened since, so the claim bit cleared. Since then the player beat him at Pewter (+10),
-so he is a Friend (20 points), and his reward counter is 1. His TR is 35
+today, and its draw falls on Brock. The player beat him at Pewter for
+their first badge (+10), and on an open day at 1 badge he held the Museum
+and the player took his quiz (+10, PEWTER CRUNCHIES, the first entry of
+his [pool](notable-haunt-reward-pools.md#brock)); the Museum has closed
+and reopened since, so the claim bit cleared. He is a Friend (20 points), and his reward counter is 1. His TR is 35
 and his team level 22, and his team of three is ONIX, GEODUDE, and ZUBAT:
 his Aerodactyl slot hasn't joined yet, so his only ace on the team is his
 signature Steelix, stepped down to ONIX (Lv 22; Steelix needs Lv 35). All
@@ -2449,7 +2475,7 @@ the [generation rules](#quiz):
 
 Water and Grass hit ONIX four times over, but Fighting comes first in
 chart order, so it is the answer. These are the same three questions he
-asked on a new save, since his ace was ONIX then too. He greets with
+asked at 1 badge, since his ace was ONIX then too. He greets with
 `HELLO`:
 
 ```text
@@ -2609,8 +2635,8 @@ too little to be drawn. The forest is open on about 18% of days
   the HNS cameo already puts him here. He holds it most often, on 20% to
   35% of its open days.
 - **Erika** has Grass aces (Vileplume and Victreebel) and is from Kanto.
-  She holds it on 16% to 23%.
-- **Janine**'s Venomoth scores the same as Erika, and she holds it on 21%
+  She holds it on 16% to 26%.
+- **Janine**'s Venomoth scores the same as Erika, and she holds it on 22%
   to 35%.
 - **Misty, Brock, and Blue** take the rest, 3% to 14% each, and Will
   joins at 6 badges.
@@ -2777,16 +2803,16 @@ the player's 20 ([candidates](#candidates)), so on a new save and through
 It is open on about 17% of days, one in six
 ([days](#days-badges-and-placement)); on its open days:
 
-- **Giovanni** holds it most often: 42% on a new save, 32% from 1 to 4
-  badges.
+- **Giovanni** holds it most often: 41% on a new save, 32% to 35% from 1
+  to 4 badges.
 - **Janine, Brock, Bugsy, Brawly, and Misty** share the rest, 5% to 21%
   each, and Bruno joins at 4 badges.
-- **Drake** takes over at 5 badges, once within reach, with 28% to 39%,
-  and **Will** joins at 6 with 11% to 20%. Giovanni stays at 10% to 17%.
+- **Drake** takes over at 5 badges, once within reach, with 27% to 39%,
+  and **Will** joins at 6 with 11% to 20%. Giovanni stays at 10% to 18%.
 
-Day 1, which every new save shares, doesn't open the route, so no one
-waits on it for a player just leaving Pallet; its first open days are
-days 4, 5, 10, and 12.
+No haunt opens on day 1 ([days](#days-badges-and-placement)), so no one
+waits here for a player just leaving Pallet; the route's first open days
+are days 4, 5, 10, and 12.
 
 The scenes below follow one save through the route.
 
@@ -2867,7 +2893,7 @@ pays at most once a day at a haunt, and only on the days it is open.
 
 **Scene 4: Drake, a Stranger** (5 badges, world progress 50, day 22). At
 TR 79 Drake is now within 30 of the player, and the route's draw falls on
-him (49 of 103; Giovanni was drawn at an earlier haunt that day). His fame
+him (49 of 119). His fame
 threshold, `min(80, 79 − 10) = 69`, is above the player's TR 50, so he
 introduces himself:
 
@@ -3675,8 +3701,9 @@ The acceptance checks:
 3. **Qualifiers.** No placement breaks a hard qualifier at any world
    progress 0-200 and any day: region or traveller, aloof only at remote
    elite haunts, TR at most world progress + 30 (70 at a Handicap haunt),
-   a score of at least 2, no story contradiction at the haunt's map, and no Tate & Liza,
-   accepted-lineup trainer, or resolved partner.
+   a score of at least 2, no story contradiction at the haunt's map, no
+   unbeaten leader next door to their own Gym, no open haunt on day 1,
+   and no Tate & Liza, accepted-lineup trainer, or resolved partner.
 4. **Placement.** The same inputs (world progress, day, lineup, partner)
    always give the same placement, through reloads and resets; each trainer
    holds at most one haunt; exactly `ceil(n / 6)` active haunts are open;
