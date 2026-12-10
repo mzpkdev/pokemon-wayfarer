@@ -79,6 +79,8 @@ is open, picked afresh; the rest stand empty. It is worked out again when the
 day changes and when world progress changes, so the cast shifts as the player
 plays and earns badges. The draws use the day and world progress only, with
 no save input: players differ by how far and how long they have played.
+Day 1 opens nothing, since every new save spends it on the same first
+steps out of Pallet Town.
 
 Some rules keep the text true, and a trainer who breaks one never goes to
 that haunt:
@@ -91,6 +93,13 @@ that haunt:
   their TR may be at most 30 above the player's. On a new save that means
   the Gym Leaders and a few travellers; the Elite Four turn up from about
   four or five badges.
+- **The story.** A haunt never contradicts the story at its own map:
+  Giovanni never turns up in Viridian City, whose Gym is shut because he
+  is away. Meeting a trainer elsewhere on their own journey is fine.
+- **Not next door to their Gym.** A Gym Leader the player hasn't beaten
+  still stands in their Gym, so they don't turn up in their own town or on
+  the routes beside it, where being in two places would show. Brock can be
+  out in Viridian City, but not at the Pewter Museum before his badge.
 
 Among the trainers who pass, preferences rank the fit:
 
@@ -100,8 +109,9 @@ Among the trainers who pass, preferences rank the fit:
   fast right now, goes training, while a settled one relaxes or sightsees.
 - **Hometown.** A Gym Leader likes the haunts of their own city.
 
-Each open haunt draws one free trainer, weighted towards the best fit: Brock
-is the Pewter Museum's regular, but on some days it's Giovanni or Blue. A
+Each open haunt draws one free trainer, weighted towards the best fit: once
+the player has his badge, Brock is the Pewter Museum's regular, but on some
+days it's Giovanni or Blue. A
 trainer who fits a haunt in no way never goes there. Trainers are not placed while they
 are in an accepted league lineup, or while they are the player's
 [Masters partner](../../prds/sevii-masters.md#design).
@@ -142,7 +152,7 @@ it is done:
 
 | Quest | What happens |
 | --- | --- |
-| Walk with me | The trainer follows the player to the haunt's exit; wild POKéMON on the way are tag battles beside them. |
+| Walk with me | The trainer follows the player to the haunt's exit; wild POKéMON on the way are tag battles beside them. At a ferry port the walk goes by sea: the trainer boards with the player and the walk ends at the ship's next port, in another region. |
 | Lost something | Something valuable went missing at the haunt; the player finds it. |
 | Catch me one | The player catches a POKéMON that lives at the haunt and shows it to the trainer, keeping it. |
 | Quiz | The trainer quizzes the player on type matchups for their aces. |
@@ -152,7 +162,7 @@ it is done:
 | Trade | The trainer offers one of their fillers, never an ace, for a POKéMON of their type from the player's party. It's accepted if its line is worth at least as much as the filler's; the player's POKéMON then takes that filler's place on the trainer's team, keeps who it is, and evolves as the trainer grows. A later Trade quest offers it back. |
 | Wanted | The trainer asks for the strongest wild POKéMON that lives at the haunt and shares a type with their aces, worked out from the haunt's wild tables rather than authored, and offers their best filler worth no more than it. The player gives one from the party; it works like Trade, with no value check, since the offer is fair by construction. If every filler is worth more, the trainer has nothing fair to offer. |
 | Egg sitting | The trainer asks the player to hold on to an egg of one of their filler lines for a while, nothing more. At a later meeting, at any haunt, they ask after it. If the player has hatched it, the trainer is surprised, tells the player to keep it, and pays the reward; if it is still an egg, the player can keep holding it or hand it back; if it is gone, the trainer is shocked, then lets it go. Nothing costs the player anything. |
-| Courier | The trainer asks the player to take a parcel to another trainer from their home region who is out at a haunt right now: "Could you take this to {OTHER}? Last I heard, they were around {PLACE}." The recipient keeps moving as usual, so the place is only a hint; asking the sender again gives the latest, or says the recipient is away at a league. Handing it over at any meeting with the recipient, at any haunt and even a first meeting, pays the recipient's next reward and raises friendship with both trainers. One parcel at a time, with no expiry and no penalty. |
+| Courier | The trainer asks the player to take a parcel to another trainer from their home region who is out at a haunt right now, or, for a trainer away from home, a Gym Leader at home in their Gym back in their region: "Could you take this to {OTHER}? Last I heard, they were around {PLACE}." The recipient keeps moving as usual, so the place is only a hint; asking the sender again gives the latest, or says the recipient is away at a league. Handing it over at any meeting with the recipient, at any haunt and even a first meeting, pays the recipient's next reward and raises friendship with both trainers. One parcel at a time, with no expiry and no penalty. |
 | Handicap | Offered only by a trainer whose TR is well above the player's (a placeholder 40 TR ahead): "Your whole team against my {ACE}. Think that's enough?" The player's full party and Bag face the trainer's signature ace alone, never a second ace, at full strength with a +1 totem aura on Attack, Defense, Speed, Sp. Atk, and Sp. Def, and the trainer's smartest AI. Win or lose, the trainer pays their next reward, but each trainer offers it once, ever: the only quest that can't be retried, a humbling one-shot moment rather than a wall. Afterwards the trainer recalls the six-on-one instead. |
 
 Every trainer can give every quest. Haunt quest lines never imply the trainer
@@ -244,8 +254,9 @@ hometown, where trainers study and sightsee among the fossils. Its quest is
 a Quiz: three type-matchup questions about the trainer's own aces as they
 stand right now, such as what hits Brock's Onix super effectively. All
 three right pays the trainer's next reward; a wrong answer costs nothing,
-and the quiz stays open. Brock is its regular, and Blue, Oak's grandson,
-comes on his studious play style when Brock is elsewhere; Steven, who would
+and the quiz stays open. Brock is its regular once the player has beaten
+him (before that he is at his Gym down the street), and Giovanni and
+Blue, Oak's grandson, come when Brock is elsewhere; Steven, who would
 love the fossils, is aloof and never visits a public place. The
 [specification](../specs/notable-haunts.md#worked-example-pewter-museum)
 works it through.
@@ -268,8 +279,141 @@ pays their next reward. Most days the route is empty; early on Giovanni,
 Janine, Brock, and the young travellers turn up, and Drake once the player
 is within reach of him. The
 [specification](../specs/notable-haunts.md#worked-example-route-1) works it
-through. The six worked haunts cover six quest types; Swap battle, Trade,
-Wanted, Egg sitting, Courier, and Handicap have no worked haunt yet.
+through.
+
+A seventh, Viridian City, is the crossroads every journey passes. Its
+quest is Courier: a trainer passing through, most often Brock, asks the
+player to drop a parcel off with a friend who is out at another haunt
+today, and the friend pays when the player finds them, wherever they are
+by then. The
+[specification](../specs/notable-haunts.md#worked-example-viridian-city)
+works it through.
+
+An eighth, Mt. Moon outside, is the summit square where trainers climb up
+for the view and the CLEFAIRY dance at night. Its quest is Lost something:
+the trainer dropped something by the white rock or by the boulders,
+depending on who they are, and the search walks the player round the
+square. Giovanni, Brock, and Misty are its regulars, and Will, for
+Gardevoir's Fairy type, from 6 badges. The
+[specification](../specs/notable-haunts.md#worked-example-mt-moon-outside)
+works it through.
+
+A ninth, Rock Tunnel, is the long dark tunnel on Route 10, where fighters
+come to train. Its quest is Walk with me: the trainer asks the player to
+come through with them, out to the Lavender side, and every wild pair on
+the way is a tag battle side by side. Brawly, travelling from Hoenn, and
+Giovanni are its regulars early, and Bruno from about four badges. The
+walk needs no Flash and no Rock Smash. The
+[specification](../specs/notable-haunts.md#worked-example-rock-tunnel)
+works it through.
+
+A tenth, the Power Plant, puts its trainer in the old generating hall
+behind the working plant, well away from the manager and the Machine Part
+story. Its quest is Catch me one: VOLTORB, which lives in the hall, so the
+quest can be done at any point in the game; the hall's ELECTRODE decoys
+don't count. Lt. Surge is its regular. The
+[specification](../specs/notable-haunts.md#worked-example-power-plant)
+works it through.
+
+An eleventh, the Lavender Soul House, is the town's chapel, where Erika and
+Janine come for somewhere quiet. Its quest is Egg sitting: the trainer asks
+the player to look after an egg, a favour of trust rather than a test in a
+place of mourning, and pays when the player meets them again after it has
+hatched; only then does the trainer say the player can keep it. The
+[specification](../specs/notable-haunts.md#worked-example-lavender-soul-house)
+works it through.
+
+A twelfth, the Vermilion harbour, is the one haunt that takes the player
+abroad with company. Its quest is Walk with me by sea: "I'm catching the
+next boat out. Come along?" The trainer boards with the player, lends a
+cabin to sleep in, and pays on stepping off at the next port, Slateport
+by day or One Island by night. It is offered only while a ship can sail and
+the player holds the S.S. Ticket. Misty and Lt. Surge are its regulars,
+Lt. Surge once his badge is won. The
+[specification](../specs/notable-haunts.md#worked-example-vermilion-harbour)
+works it through.
+
+Courier sends the player abroad without company: a traveller from another
+region, such as Drake at Viridian City, can send the parcel home to one of
+their region's Gym Leaders at their Gym, once the player holds the S.S.
+Ticket. The [Viridian City example](../specs/notable-haunts.md#worked-example-viridian-city)
+adds Drake's parcel to Brawly in Dewford.
+
+A thirteenth, the Celadon rooftop, asks for a drink: "Got a drink on you?
+Bring me one." The store's vending machines are a few steps away, so it can
+always be done, and it nods to the thirsty girl FRLG had on this roof.
+Misty and Brock come early; once the player holds Erika's badge, the roof
+is mostly hers. The
+[specification](../specs/notable-haunts.md#worked-example-celadon-rooftop)
+works it through.
+
+A fourteenth, the Saffron Fighting Dojo, is a training hall, and its quest
+is Swap battle: "One POKéMON each. Pick your best?", and then the player
+fights with the trainer's ace against a copy of their own pick. An ace far
+above the player's level cap may not obey, so the drill is easy with Brawly
+early and hard with Bruno at 4 badges; a loss costs nothing. The
+[specification](../specs/notable-haunts.md#worked-example-saffron-fighting-dojo)
+works it through.
+
+A fifteenth, the Dojo back room, keeps its Quiz. It replaces the old
+rematch room, opens from 8 badges, and is remote, so the aloof can come:
+Sabrina holds it most often, with Misty, Will, Blue, and later Steven. The
+questions come from the drawn trainer's aces, so here they are on dual
+types. The
+[specification](../specs/notable-haunts.md#worked-example-dojo-back-room)
+works it through.
+
+A sixteenth, the Safari Zone, asks for FURFROU, the Safari's rarest
+catch, with the trainer waiting in the entrance hall. It is the hardest
+Catch me one, with a fee, Safari Balls, a step limit, and a rare slot, but
+the ask holds while the same trainer stays, and a FURFROU caught once
+counts again later. Erika holds it early; Janine takes over once her badge
+is won. The
+[specification](../specs/notable-haunts.md#worked-example-safari-zone)
+works it through.
+
+A seventeenth, the Seafoam Islands, keeps its One on one: trainers come to
+the cold to train, and the player's chosen POKéMON takes on their ace,
+named before the pick, so knowing the matchup wins it. Misty holds it
+early and Lorelei from 5 badges. The
+[specification](../specs/notable-haunts.md#worked-example-seafoam-islands)
+works it through.
+
+An eighteenth, the Cinnabar shore, is a warm beach where trainers relax
+and look round. Its quest is Trade, in place of the Quiz the catalog first
+gave it: the trainer offers one of their POKéMON for one of the player's
+of their own types, worth at least as much, and the player's POKéMON then
+fights on the trainer's team until a later trade brings it back. Its tags
+gained sightsee, so Misty, Blue, and Brock share it before Blaine's badge,
+and Blaine holds it after. The
+[specification](../specs/notable-haunts.md#worked-example-cinnabar-shore)
+works it through.
+
+A nineteenth, Victory Road, is the gauntlet before the League, open only
+once the player qualifies. Its quest is Walk with me: a fighter or dragon
+tamer training for the League asks the player to walk the cave with them,
+up from the Reception Gate to Route 23, with the trainer fighting beside
+them in every wild battle. The
+[specification](../specs/notable-haunts.md#worked-example-victory-road)
+works it through.
+
+A twentieth, Cerulean Cave, is Kanto's deepest cave, open once the player
+qualifies for the League and reached once they have cleared the Masters.
+Its quest is Catch me one: DITTO, rarer near the door and common at the
+bottom.
+Psychic masters hold it, Sabrina among them, and Steven from abroad. The
+[specification](../specs/notable-haunts.md#worked-example-cerulean-cave)
+works it through.
+
+A twenty-first, the Indigo Plateau Pokémon Center, is the League's lobby.
+Its tags first drew nobody at all; with study added beside relax, Will,
+Misty, Blue, and Brock come to size up the League, and its Quiz is a last
+revision on matchups before the door. The
+[specification](../specs/notable-haunts.md#worked-example-indigo-plateau-pokémon-center)
+works it through.
+
+The twenty-one worked haunts, every Kanto haunt, cover ten quest types;
+Wanted and Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked
 [trainer roster influence](trainer-roster-influence.md) design. The trainer
