@@ -354,7 +354,15 @@ early and hard with Bruno at 4 badges; a loss costs nothing. The
 [specification](../specs/notable-haunts.md#worked-example-saffron-fighting-dojo)
 works it through.
 
-The fourteen worked haunts cover nine quest types; Trade, Wanted, and
+A fifteenth, the Dojo back room, keeps its Quiz. It replaces the old
+rematch room, opens from 8 badges, and is remote, so the aloof can come:
+Sabrina holds it most often, with Misty, Will, Blue, and later Steven. The
+questions come from the drawn trainer's aces, so here they are on dual
+types. The
+[specification](../specs/notable-haunts.md#worked-example-dojo-back-room)
+works it through.
+
+The fifteen worked haunts cover nine quest types; Trade, Wanted, and
 Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked

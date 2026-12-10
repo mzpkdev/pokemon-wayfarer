@@ -4155,6 +4155,145 @@ per trainer as a surprise; after that it is a puzzle the player solves by
 choosing what to pick. And because the party is parked and restored, the
 player can try again for free.
 
+## Worked example: Dojo back room
+
+**Tags.** Region Kanto; theme Psychic; elite, gate TR 80; hometown
+Saffron; activity study; setting remote; capacity 1; quest Quiz. Map
+`SaffronCity_FightingDojoVIP_hns`, the large lounge behind the Dojo, reached
+through the warp at (14, 4) of the training hall. Today it is HNS's rematch
+room; the haunt absorbs it, and its rematch seats, nurse, and clerk retire
+([cameos and the Dojo](#cameos-and-the-dojo)). The standing tile is (5, 37),
+by the south-west table where Sabrina's rematch seat stood, a quiet corner
+off the way from the door at (22, 40). Nothing in the Dojo's story happens
+here.
+
+**Quest.** "Three questions on type matchups. Think you can answer them?"
+A quiet room for trainers who come to study, and a Psychic theme: a test
+of the mind is the natural ask, from Sabrina or from anyone else drawn
+here ([design rule 1](#design-rules)). The questions are about the
+trainer's own aces, so they change with who is drawn and how far they have
+grown. [Handicap](#handicap) was weighed for an elite room and dropped: its
+gate needs the trainer 40 TR above the player, and at 8 badges Sabrina (TR
+63), Misty (68), and Will (96) are all below the player's 80 plus 40, so it
+would almost never be offered.
+
+**Who's likely, and why.** Scores at 8 badges (world progress 80;
+placeholder weights):
+
+| Trainer | Theme | Style | Hometown | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sabrina | 4 (Alakazam, Psychic) | 0 (Hexer) | 3 | 7 | 49 |
+| Misty | 4 (Starmie, Psychic) | 2 (Field marshal) | 0 | 6 | 36 |
+| Will | 4 (Xatu, Psychic) | 2 (Field marshal) | 0 | 6 | 36 |
+| Steven | 4 (Metagross, Psychic) | 2 (Field marshal) | 0 | 6 | out of reach |
+| Blue | 2 (Alakazam, Psychic) | 2 (Tactician) | 0 | 4 | 16 |
+| Brock | 0 | 2 (Field marshal) | 0 | 2 | 4 |
+| Brawly | 2 (Medicham, Psychic) | 0 (Brawler) | 0 | 2 | 4 |
+
+The room opens only from world progress 80, and then on 19% of days
+([days](#days-badges-and-placement)). It is remote, so the aloof may come:
+it is the one Kanto haunt Sabrina can reach that is hers
+([candidates](#candidates)). On its open days:
+
+- **Sabrina** holds it on 34% at 8 to 10 badges and 23% to 35% after.
+- **Misty** takes 16% to 25%, **Will** 19% to 24%, and **Blue** 9% to
+  13%.
+- **Steven**, aloof too, joins at 11 badges with up to 24%.
+- **Brock** and **Brawly** come on 1% to 4% each.
+
+**Scene 1: Sabrina, a quiz on her own** (8 badges, world progress 80, day
+7). The room is open, and its draw falls on Sabrina (49 of 145). The player
+beat her for a badge, so she is Met. Her aces, in battle order, are ESPEON
+and KADABRA. ESPEON is pure Psychic, so it has no immunity to ask about:
+question 3 takes the first template not yet asked about ESPEON, the
+resistance one:
+
+```text
+SABRINA: We meet again. I remember you. That is rare.         AGAIN
+SABRINA: I foresee something. Pay attention.                  ASK
+SABRINA: Three questions on type matchups. Think you can      quest line
+         answer them?
+> Yes
+SABRINA: As I foresaw.                                        YES
+SABRINA: What type hits ESPEON super effectively?             question 1
+  [NORMAL / FIGHTING / BUG / PSYCHIC]
+> BUG
+SABRINA: What does KADABRA's type resist?                     question 2
+  [FIGHTING / BUG / GHOST / DARK]
+> FIGHTING
+SABRINA: What does ESPEON's type resist?                      question 3
+  [FIGHTING / BUG / GHOST / DARK]
+> FIGHTING
+SABRINA: All correct. You really know your stuff.             done line
+SABRINA: Even I did not foresee that. Well done.              PRAISE
+SABRINA: Take this TWISTED SPOON. My visions say you will     GIFT
+         need it.
+SABRINA: We will meet again. I have seen it.                  BYE
+Registered SABRINA's number in the POKéGEAR.                  system line
+```
+
+Question 1's wrong options are FIGHTING and PSYCHIC, the two types
+ESPEON resists, then NORMAL, the first neutral one, since there are only two
+resisted types. TWISTED SPOON is the first entry of her
+[pool](notable-haunt-reward-pools.md#sabrina), and she is a Friend (20
+points).
+
+**Scene 2: Will, a wrong guess** (day 25). Will holds the room (36 of
+109). At TR 96 his fame threshold is `min(80, 86) = 80`, which the
+player's TR 80 meets, so he has heard of them. His aces, in battle order,
+are GARDEVOIR, SLOWBRO, and XATU, all dual-typed:
+
+```text
+WILL: So you are {PLAYER}. Your name has reached me, mask and HEARD
+      all.
+WILL: Hmm. I have something to say.                           ASK
+WILL: Three questions on type matchups. Think you can answer  quest line
+      them?
+> Yes
+WILL: Very good.                                              YES
+WILL: What type hits GARDEVOIR super effectively?             question 1
+  [FIGHTING / POISON / PSYCHIC / DRAGON]
+> DRAGON
+WILL: Not quite. Brush up and try again.                      loss line
+WILL: Farewell. Do not keep me waiting next time.             BYE
+```
+
+DRAGON can't touch GARDEVOIR at all: its Fairy type is immune. Every
+wrong option is clearly wrong, so none is arguable: FIGHTING is resisted
+twice over, PSYCHIC once, and DRAGON not at all. The quiz stays open, and
+the next attempt asks the same questions, since Will's aces are unchanged:
+
+```text
+WILL: We meet again. I am beginning to know you.              AGAIN
+  (the proposal and yes)
+WILL: What type hits GARDEVOIR super effectively?             question 1
+  [FIGHTING / POISON / PSYCHIC / DRAGON]
+> POISON
+WILL: What does SLOWBRO's type resist?                        question 2
+  [FIGHTING / BUG / GHOST / GRASS]
+> FIGHTING
+WILL: Which move type can't touch XATU?                       question 3
+  [GROUND / ROCK / GHOST / ELECTRIC]
+> GROUND
+WILL: All correct. You really know your stuff.                done line
+WILL: ...Impressive. The mask hides a great deal, but not     PRAISE
+      that.
+WILL: Take this STRANGE SOUVENIR. Consider it a courtesy.     GIFT
+WILL: Farewell. Do not keep me waiting next time.             BYE
+```
+
+STRANGE SOUVENIR is the first entry of his
+[pool](notable-haunt-reward-pools.md#will), and he is Met (10 points).
+
+**What this example shows.** The same quest can fit two very different
+rooms: the Pewter Museum's quiz is a beginner's lesson about one ONIX,
+and the back room's is a late-game test on dual types, because the
+questions come from whoever is drawn. Remote elite haunts are where the
+aloof can be met, so this room is where the player finds Sabrina once her
+Gym is behind them. And a quest type is chosen against the numbers: an
+elite room sounds like a place for a Handicap, but the gate shows nobody
+here would be far enough ahead.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
