@@ -362,7 +362,16 @@ types. The
 [specification](../specs/notable-haunts.md#worked-example-dojo-back-room)
 works it through.
 
-The fifteen worked haunts cover nine quest types; Trade, Wanted, and
+A sixteenth, the Safari Zone, asks for FURFROU, the Safari's rarest
+catch, with the trainer waiting in the entrance hall. It is the hardest
+Catch me one, with a fee, Safari Balls, a step limit, and a rare slot, but
+the ask holds while the same trainer stays, and a FURFROU caught once
+counts again later. Erika holds it early; Janine takes over once her badge
+is won. The
+[specification](../specs/notable-haunts.md#worked-example-safari-zone)
+works it through.
+
+The sixteen worked haunts cover nine quest types; Trade, Wanted, and
 Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked

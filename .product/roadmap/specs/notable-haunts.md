@@ -4294,6 +4294,148 @@ Gym is behind them. And a quest type is chosen against the numbers: an
 elite room sounds like a place for a Handicap, but the gate shows nobody
 here would be far enough ahead.
 
+## Worked example: Safari Zone
+
+**Tags.** Region Kanto; themes Normal and Poison; not elite; hometown
+Fuchsia; activity sightsee; setting public; capacity 1; quest Catch me one,
+FURFROU. Maps `FuchsiaCity_SafariZoneEntrance_hns`, the entrance hall, and
+the Safari's Beach, Brush, Cave, and Mountain areas. The standing tile is
+(8, 8) in the hall, in the opening between the corridor to the counter and
+the lobby, so the player passes the trainer on the way in and out. It is
+clear of the counter's triggers at (4, 5) to (6, 5), the doors at (5, 13)
+and (5, 2), and the hall's objects. The Safari's own story, Baoba's lost
+Gold Teeth and the Devon attendant's Surf
+([Fuchsia Safari](../../specs/frlg-kanto-safari-teeth.md)), happens inside the
+areas and isn't touched. Steven's object in the lobby is a permanent HNS
+event, and Steven is aloof, so he is never placed at a public haunt
+([candidates](#candidates)).
+
+**Quest.** "A wild FURFROU lives around here. Catch one and show me?" A
+trainer touring the Safari asks for the Safari's own rarity. FURFROU is in
+the [Kanto Safari tables](../../specs/safari-encounter-tables.md#kanto-safari-beach):
+by day the Beach's slot 9 (4%), the Brush's slots 7 and 12 (5% and 1%), and
+the Mountain's slot 10 (4%); by night the Beach's and the Brush's slot 10
+(4% each). The Beach is the gate's own area and the Brush joins it, both on
+foot, and admission (¥500) is the only cost, so the quest can be done at
+any world progress
+([design rule 5](#design-rules)). It is the hardest catch of the worked
+haunts: a rare slot, Safari Balls only, a step limit, and a FURFROU that
+may run. Any form counts, so a trimmed FURFROU is still one.
+
+**Who's likely, and why.** Scores at 5 badges (world progress 50;
+placeholder weights):
+
+| Trainer | Theme | Style | Hometown | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Janine | 4 (Venomoth, Poison) | 0 (Hexer) | 3 | 7 | 49 |
+| Erika | 4 (Vileplume, Poison) | 0 (Hexer) | 0 | 4 | 16 |
+| Brock | 0 | 2 (Field marshal) | 0 | 2 | 4 |
+| Misty | 0 | 2 (Field marshal) | 0 | 2 | 4 |
+| Giovanni | 2 (Persian, Normal) | 0 (Brawler) | 0 | 2 | 4 |
+| Will | 0 | 2 (Field marshal) | 0 | 2 | out of reach |
+
+The Safari is open on 17% to 19% of days
+([days](#days-badges-and-placement)); on its open days:
+
+- **Janine** is kept off her own town's Safari until her badge
+  ([qualifier 5](#candidates)), then holds it on 55% to 65%.
+- **Erika**, whose Grass aces are half Poison, holds it on 43% to 51%
+  before then and 15% to 22% after.
+- **Giovanni** takes 11% to 27% early and 4% to 11% later, **Misty** 15% to
+  26% early, and **Brock** 7% to 17%; each falls to a few percent once
+  Janine arrives.
+- **Will** joins at 6 badges (4% to 11%).
+
+**Scene 1: Erika, two days on the trail** (4 badges, world progress 40,
+day 46). The Safari is open, and its draw falls on Erika (16 of 29). The
+player beat her for their fourth badge, so she is Met:
+
+```text
+ERIKA: Oh, hello again. I remember you. Please, relax a       AGAIN
+       while.
+ERIKA: Might I suggest something?                             ASK
+ERIKA: A wild FURFROU lives around here. Catch one and show   quest line
+       me?
+> Yes
+ERIKA: How kind of you. Thank you ever so much.               YES
+ERIKA: Farewell. Oh... I think I'll close my eyes a moment... BYE
+```
+
+The player pays ¥500 and walks the Beach and the Brush until the steps run
+out, with no FURFROU seen. Back in the hall the asked bit is set and there
+is nothing to show, so the storage screen doesn't open:
+
+```text
+ERIKA: Oh, hello again. I remember you. Please, relax a       AGAIN
+       while.
+ERIKA: Perhaps not yet. Patience helps flowers bloom, too.    NOT_READY
+ERIKA: Farewell. Oh... I think I'll close my eyes a moment... BYE
+```
+
+On day 47 the draw falls on Erika again (16 of 29). The trainer hasn't
+changed, so it is the same placement, and the asked bit holds: she doesn't
+ask again, and the quest is still open. On a second run the player meets a
+FURFROU in the Brush, which runs after two balls, and later another, which
+is caught. In the hall the storage screen opens with everything but
+FURFROU dimmed:
+
+```text
+ERIKA: Oh, hello again. I remember you. Please, relax a       AGAIN
+       while.
+  (the storage screen; the player picks the FURFROU)
+ERIKA: That's a fine one. Thanks for showing me.              done line
+ERIKA: Oh my, how splendid! You have a gardener's patience.   PRAISE
+ERIKA: Please accept this ROSE INCENSE. A small gift, but     GIFT
+       sincere.
+ERIKA: Farewell. Oh... I think I'll close my eyes a moment... BYE
+Registered ERIKA's number in the POKéGEAR.                    system line
+```
+
+ROSE INCENSE is the first entry of her
+[pool](notable-haunt-reward-pools.md#erika), and she is a Friend (20
+points). Had the Safari closed on day 47, or drawn someone else, the asked
+bit would have cleared, and the next trainer would have asked afresh.
+
+**Scene 2: Janine, the FURFROU already caught** (5 badges, world progress
+50, day 54). With her badge won, Janine can hold her town's Safari, and
+today she does (49 of 77). The player beat her for their fifth badge, so
+she is Met:
+
+```text
+JANINE: Fufufu! You again! I'm starting to see through you!   AGAIN
+JANINE: Hee hee! Psst, psst!                                  ASK
+JANINE: A wild FURFROU lives around here. Catch one and show  quest line
+        me?
+> Yes
+JANINE: Thank you! Father would call that honorable.          YES
+JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
+```
+
+The FURFROU from scene 1 is in a box, and boxes count, so the very next
+talk opens the storage screen, and the player picks it:
+
+```text
+JANINE: Fufufu! You again! I'm starting to see through you!   AGAIN
+  (the storage screen; the player picks the boxed FURFROU)
+JANINE: That's a fine one. Thanks for showing me.             done line
+JANINE: Amazing! Father would be impressed. I am, too!        PRAISE
+JANINE: Take this POISON BARB. A ninja's gift, straight from  GIFT
+        the shadows!
+JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
+Registered JANINE's number in the POKéGEAR.                   system line
+```
+
+POISON BARB is the first entry of her
+[pool](notable-haunt-reward-pools.md#janine), and she is a Friend (20
+points).
+
+**What this example shows.** A Catch me one can be hard: the Safari's
+rarest catch costs a fee, a run or two, and some luck, and the ask holds
+for as long as the same trainer holds the haunt, across days. Once it is
+caught, it pays again at every later placement, so the hard part is done
+once. And the near-Gym rule shapes the cast: Erika's Safari early, then
+Janine's once her Gym is behind the player.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
