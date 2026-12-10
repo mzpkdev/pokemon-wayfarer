@@ -371,7 +371,14 @@ is won. The
 [specification](../specs/notable-haunts.md#worked-example-safari-zone)
 works it through.
 
-The sixteen worked haunts cover nine quest types; Trade, Wanted, and
+A seventeenth, the Seafoam Islands, keeps its One on one: trainers come to
+the cold to train, and the player's chosen POKéMON takes on their ace,
+named before the pick, so knowing the matchup wins it. Misty holds it
+early and Lorelei from 5 badges. The
+[specification](../specs/notable-haunts.md#worked-example-seafoam-islands)
+works it through.
+
+The seventeen worked haunts cover nine quest types; Trade, Wanted, and
 Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked

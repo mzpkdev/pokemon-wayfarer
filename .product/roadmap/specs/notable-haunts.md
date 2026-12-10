@@ -4436,6 +4436,120 @@ caught, it pays again at every later placement, so the hard part is done
 once. And the near-Gym rule shapes the cast: Erika's Safari early, then
 Janine's once her Gym is behind the player.
 
+## Worked example: Seafoam Islands
+
+**Tags.** Region Kanto; themes Ice and Water; not elite; no hometown;
+activity train; setting remote; capacity 1; quest One on one. Map
+`SeafoamIslands_1F_Frlg` (`MAP_SEAFOAM_ISLANDS_1F`), the FRLG cave's top
+floor, entered from Route 20 by its west door at (6, 21) or its east door
+at (32, 21). The standing tile is (8, 18), a few steps in from the west
+door, clear of the floor's two Strength boulders at (22, 12) and (32, 9),
+the ICE HEAL ball at (11, 8), and the ladders down. The cave's story,
+ARTICUNO and the boulder currents, lies on the floors below and isn't
+touched.
+
+**Quest.** "Your best POKéMON against {ACE}. Up for it?" Trainers come to
+the cold to train, and a one-on-one bout is what training asks for, from
+the strongest trainer drawn or the weakest ([design rule 1](#design-rules)).
+The haunt authors no done line and no loss line, so a win goes straight to
+`PRAISE` and a loss uses `NOT_READY` ([One on one](#one-on-one)); the
+[Celadon Game Corner](#worked-example-celadon-game-corner) is the framed
+version, a bet. Reaching Seafoam takes Surf, across Route 19 or from
+Cinnabar, but the quest itself needs only one POKéMON, so it can be done on
+any day the player can get there ([design rule 5](#design-rules)). The
+chosen POKéMON keeps its damage, and every POKéMON Center is a Surf
+away, so a lost bout is felt.
+
+**Who's likely, and why.** Scores at 5 badges (world progress 50;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Lorelei | 4 (Lapras, Ice) | 2 (Sweeper) | 1 (rising) | 7 | 49 |
+| Misty | 4 (Starmie, Water) | 0 (Field marshal) | 1 (rising) | 5 | 25 |
+| Giovanni | 0 | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Bruno | 0 | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Bugsy | 0 | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Brawly | 0 | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Drake | 0 | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Will | 2 (Slowbro, Water) | 0 (Field marshal) | 1 (rising) | 3 | out of reach |
+
+Training is the Brawler's and the Sweeper's activity, so the bout-seekers
+spread the rest evenly. The cave is open on 17% to 19% of days
+([days](#days-badges-and-placement)); on its open days:
+
+- **Misty** holds it on about half before 4 badges, 32% at 4, and 16% to
+  26% after.
+- **Lorelei** joins at 5 badges, once within reach, and holds it on 36% to
+  44%.
+- **Brawly**, **Giovanni**, and **Bugsy** take 15% to 20% each early, and
+  **Bruno** 22% at 4 badges; all fall to 3% to 12% once Lorelei comes.
+- **Drake** and **Will** join at 5 and 6 badges, with up to 10% each.
+
+**Scene 1: Lorelei, ice against the cold** (5 badges, world progress 50,
+day 5). The cave is open, and its draw falls on Lorelei (49 of 119). At TR
+77 her fame threshold, 67, is above the player's 50, so she introduces
+herself. Her lead ace is LAPRAS, Lv 34:
+
+```text
+LORELEI: I am LORELEI. No one can best me with icy POKéMON.   MEET
+LORELEI: Hmph. I have something to say.                       ASK
+LORELEI: Your best POKéMON against LAPRAS. Up for it?         quest line
+> Yes
+LORELEI: Good. I expected nothing less.                       YES
+  (the choose-one screen; the player picks a Lv 33 POKéMON
+   with an Electric move, and it beats LAPRAS)
+LORELEI: Impressive. You kept your cool. I respect that.      PRAISE
+LORELEI: Take this NEVER-MELT ICE. Consider it a cool reward. GIFT
+LORELEI: Come along, LAPRAS. Until next time.                 BYE
+```
+
+The POKéMON that fought keeps the experience it earned. NEVER-MELT ICE is
+the first entry of her [pool](notable-haunt-reward-pools.md#lorelei), and
+she is Met (10 points).
+
+**Scene 2: Drake, a bad match first** (day 30). Drake holds the cave (9
+of 119). At TR 79 his fame threshold, 69, is above the player's 50, so he
+introduces himself. His lead ace, SALAMENCE, is SHELGON at Lv 35. The
+player sends their strongest Water-type, Lv 32, which SHELGON resists, and
+loses:
+
+```text
+DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
+       takes?
+DRAKE: Hmph. Listen.                                          ASK
+DRAKE: Your best POKéMON against SHELGON. Up for it?          quest line
+> Yes
+DRAKE: Good. That took virtue.                                YES
+  (the player's Water-type faints)
+DRAKE: Not yet. Raising dragons takes virtue. So does this.   NOT_READY
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+The loss costs nothing but the fainted POKéMON's health: the claim bit
+stays clear, and the next talk proposes again. The player picks a Lv 31
+POKéMON with an Ice move, four times as strong against SHELGON, and wins:
+
+```text
+DRAKE: You again. I am beginning to take note of you.         AGAIN
+  (proposal, yes, the pick, and the win)
+DRAKE: Superb! You have earned my respect.                    PRAISE
+DRAKE: Take this DRAGON FANG. A worthy trainer should have    GIFT
+       it.
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+DRAGON FANG is the first entry of his
+[pool](notable-haunt-reward-pools.md#drake), and he is Met (10 points).
+
+**What this example shows.** One on one needs no framing to fit a
+training ground: the plain proposal and the defaults are enough. It
+rewards knowing the ace, since `{ACE}` names it before the pick, so the
+player can choose the counter; a wrong pick costs a fainted POKéMON far
+from a Center, and nothing else. The cave belongs to the ice and water
+trainers, Misty early and Lorelei from 5 badges, and to anyone out
+training.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
