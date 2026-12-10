@@ -293,7 +293,8 @@ An eighth, Mt. Moon outside, is the summit square where trainers climb up
 for the view and the CLEFAIRY dance at night. Its quest is Lost something:
 the trainer dropped something by the white rock or by the boulders,
 depending on who they are, and the search walks the player round the
-square. Giovanni, Brock, and Misty are its regulars, and Will later. The
+square. Giovanni, Brock, and Misty are its regulars, and Will, for
+Gardevoir's Fairy type, from 6 badges. The
 [specification](../specs/notable-haunts.md#worked-example-mt-moon-outside)
 works it through.
 
@@ -397,8 +398,9 @@ them in every wild battle. The
 works it through.
 
 A twentieth, Cerulean Cave, is Kanto's deepest cave, open once the player
-qualifies for the League and reached once they have cleared it. Its quest
-is Catch me one: DITTO, rarer near the door and common at the bottom.
+qualifies for the League and reached once they have cleared the Masters.
+Its quest is Catch me one: DITTO, rarer near the door and common at the
+bottom.
 Psychic masters hold it, Sabrina among them, and Steven from abroad. The
 [specification](../specs/notable-haunts.md#worked-example-cerulean-cave)
 works it through.
