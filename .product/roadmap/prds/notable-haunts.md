@@ -388,7 +388,15 @@ and Blaine holds it after. The
 [specification](../specs/notable-haunts.md#worked-example-cinnabar-shore)
 works it through.
 
-The eighteen worked haunts cover ten quest types; Wanted and Handicap have
+A nineteenth, Victory Road, is the gauntlet before the League, open only
+once the player qualifies. Its quest is Walk with me: a fighter or dragon
+tamer training for the League asks the player to walk the cave with them,
+up from the Reception Gate to Route 23, with the trainer fighting beside
+them in every wild battle. The
+[specification](../specs/notable-haunts.md#worked-example-victory-road)
+works it through.
+
+The nineteen worked haunts cover ten quest types; Wanted and Handicap have
 no worked haunt yet.
 
 Trade is the first slice of the parked

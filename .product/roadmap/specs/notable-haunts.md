@@ -4690,6 +4690,146 @@ a lowball and nothing else, and the trade-back undoes the trade, with
 interest. Blaine, once beaten, is the island's regular, taking Fire
 POKéMON for his SLUGMA. It is the first worked [Trade](#trade) haunt.
 
+## Worked example: Victory Road
+
+**Tags.** Region Kanto; themes Rock, Fighting, and Dragon; elite, gate TR
+80; no hometown; activity train; setting remote; capacity 1; quest Walk
+with me. Maps `VictoryRoadKanto_1F_hns`, `VictoryRoadKanto_B1F_hns`, and
+`VictoryRoadKanto_B2F_hns`, the HGSS cave between the Reception Gate and
+Route 23, below the Indigo Plateau. The
+[reach](../../specs/reach-assignments.md) rates it Hard, "the gauntlet
+before the League", and its
+[land tables](../../specs/kanto-encounter-tables.md#victory-road) are
+Machop to Machamp, Geodude–Graveler, Onix–Steelix, Cubone–Marowak, Gligar,
+and the three Hitmons. Boulders and breakable rocks lie across the floors,
+and the cave has no regular trainers.
+
+**Start and exit.** The standing tile is (31, 45) on B2F, in the corridor
+just inside the Reception Gate door (the warp at (30, 47)), beside the
+path rather than on it. The exit is 1F's warp to `MAP_ROUTE23_HNS` at
+(28, 2), so the walk runs the canon way, up through the cave towards the
+League. The one wrong exit is B2F's warp back to the Reception Gate; the
+warps between floors stay inside the quest maps. The catalog first ran
+the walk the other way, from Route 23 down to the gate; that was reversed
+so the walk heads where everyone in the cave is going. Silver's alcove on
+1F, at (27–29, 7), is a talk-to object the walk passes and doesn't touch.
+
+**Quest.** "Walk it with me, out to the PLATEAU side?" Victory Road is
+where trainers come to train for the League, and a last run through it
+with company is what training there asks for
+([design rule 1](#design-rules)). The done line is "There's the PLATEAU.
+We made it through." The haunt is elite, so it is active only from world
+progress 80, the league qualification TR, and the walk ends a short way
+below the Plateau's POKéMON Center.
+
+**Who's likely, and why.** Scores at 8 badges (world progress 80;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Giovanni | 4 (Rhyperior, Rock) | 2 (Brawler) | 1 (rising) | 7 | 49 |
+| Brawly | 4 (Hariyama, Fighting) | 2 (Brawler) | 1 (rising) | 7 | 49 |
+| Drake | 4 (Salamence, Dragon) | 2 (Sweeper) | 1 (rising) | 7 | 49 |
+| Bruno | 4 (Machamp, Fighting) | 2 (Brawler) | 0 (settled) | 6 | 36 |
+| Bugsy | 2 (Heracross, Fighting) | 2 (Sweeper) | 1 (rising) | 5 | 25 |
+| Brock | 2 (Aerodactyl, Rock) | 0 (Field marshal) | 1 (rising) | 3 | 9 |
+| Misty | 2 (Kingdra, Dragon) | 0 (Field marshal) | 1 (rising) | 3 | 9 |
+| Lorelei | 0 | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Lance | 4 (Dragonite, Dragon) | 0 (Tactician) | 0 (settled) | 4 | out of reach |
+| Steven | 2 (Aggron, Rock) | 0 (Field marshal) | 1 (rising) | 3 | out of reach |
+
+Lance and Steven are aloof, and this is a remote elite haunt, so both are
+candidates ([qualifier 3](#candidates)); Lance, at TR 200, is far out of
+reach, and Steven (TR 123) comes within reach at 11 badges. The cave is open on about 20% of
+days from 8 badges ([days](#days-badges-and-placement)); on its open days:
+
+- **Brawly**, **Bruno**, **Giovanni**, and **Drake** share it, at 15% to
+  24% each: the fighters and the dragon tamer.
+- **Bugsy** takes 7% to 14% on his Heracross.
+- **Brock**, **Misty**, and **Lorelei** take 1% to 5% each, and
+  **Steven** up to 6% from 11 badges.
+
+At the gate the player's TR is 80, at or above every fame threshold
+(`min(80, TR − 10)`), so every trainer here who hasn't met them has heard
+of them. Most are behind the player by then (Brawly's TR is 57, Bruno's
+70), so the partner's three are help in the tag battles, not a carry.
+
+**Scene 1: Brawly, a training run** (8 badges, world progress 80, day 17).
+The cave is open, and its draw falls on Brawly (49 of 226). He hasn't met
+the player, and his fame threshold, `min(80, 57 − 10) = 47`, is below
+their TR 80:
+
+```text
+BRAWLY: Dude, you're {PLAYER}? Everyone's buzzing about you!  HEARD
+BRAWLY: Hey! Quick question!                                  ASK
+BRAWLY: Walk it with me, out to the PLATEAU side?             quest line
+> Yes
+BRAWLY: Awesome! Totally righteous, dude!                     YES
+  (wild pairs, such as GRAVELER and MACHOKE, are tag battles,
+   with BRAWLY's best three, BRELOOM, MEDITITE, and HARIYAMA,
+   beside the player's first three; the walk climbs B2F, B1F,
+   and 1F to the Route 23 door)
+BRAWLY: There's the PLATEAU. We made it through.              done line
+BRAWLY: Whoa! You made a much bigger splash than I expected!  PRAISE
+BRAWLY: Take this BLACK BELT! Keep riding high!               GIFT
+BRAWLY: Later! Stay stoked!                                   BYE
+```
+
+His best three are the last three of his battle order: his fillers in
+reverse (KIRLIA, MACHOP, BRELOOM), then his aces in reverse (MEDITITE,
+HARIYAMA). BLACK BELT is the first entry of his
+[pool](notable-haunt-reward-pools.md#brawly), and he is Met (10 points).
+The player steps out on Route 23 with the Plateau ahead, and Brawly is
+back at his standing tile.
+
+**Scene 2: Bruno, a turn back** (day 48). Bruno holds the cave (36 of
+226), on the League's doorstep, where he sits as one of the Elite Four. His
+fame threshold, `min(80, 70 − 10) = 60`, is below the player's TR:
+
+```text
+BRUNO: Hoo hah! You are {PLAYER}! I have heard of your        HEARD
+       strength!
+BRUNO: Hey. Listen closely.                                   ASK
+BRUNO: Walk it with me, out to the PLATEAU side?              quest line
+> Yes
+BRUNO: Hoo hah! A true fighter's answer!                      YES
+```
+
+Two tag battles in, with HITMONTOP, HITMONLEE, and MACHOKE beside them,
+the player's party is worn, and they head back for the Reception Gate
+door:
+
+```text
+HAUNT: Giving up on the walk?
+> No
+```
+
+The player is stepped back one tile, and the walk goes on; Yes would have
+ended it with Bruno's `NO` and no reward. With no POKéMON Center before
+the Plateau, the player heals from the Bag and climbs on:
+
+```text
+BRUNO: There's the PLATEAU. We made it through.               done line
+BRUNO: Hoo hah! Superior power! You've earned my respect!     PRAISE
+BRUNO: Take this BLACK BELT. Use it to grow even stronger!    GIFT
+BRUNO: Train hard! Hoo hah!                                   BYE
+```
+
+BLACK BELT is the first entry of his
+[pool](notable-haunt-reward-pools.md#bruno), and he is Met (10 points).
+Talking to him again today, back in the cave, is `AGAIN`, `QUIRK` ("MACHOKE
+and I have trained together for years. Muscles never lie!"), and `BYE`:
+his buddy, slot 1's Machamp, is still MACHOKE at member level 33.
+
+**What this example shows.** The elite gate makes the cave a late-game
+haunt: it opens only once the player is qualified for the League, so the
+walk is a last training run with a fighter or a dragon tamer, up the road
+every trainer there is taking. The cave is Hard and has no POKéMON
+Center, so the walk's test is endurance, and the wrong-exit question
+gives a worn player a way out without losing their place. Like
+[Diglett's Cave](#worked-example-digletts-cave), it ends at the far door,
+here with the Plateau in sight.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
@@ -4727,7 +4867,7 @@ Every haunt has capacity 1.
 | 16 | Safari Zone | `FuchsiaCity_SafariZoneEntrance_hns` and its Beach, Brush, Cave, and Mountain areas | Normal, Poison | – | Fuchsia | sightsee | public | Catch me one: Furfrou |
 | 17 | Seafoam Islands | `SeafoamIslands_1F_Frlg` | Ice, Water | – | – | train | remote | One on one |
 | 18 | Cinnabar shore | `CinnabarIsland_Frlg` | Fire | – | Cinnabar | relax, sightsee | public | Trade |
-| 19 | Victory Road | `VictoryRoadKanto_1F_hns`, `VictoryRoadKanto_B1F_hns`, `VictoryRoadKanto_B2F_hns` | Rock, Fighting, Dragon | TR 80 | – | train | remote | Walk with me: from the Route 23 entrance to the Reception Gate exit |
+| 19 | Victory Road | `VictoryRoadKanto_1F_hns`, `VictoryRoadKanto_B1F_hns`, `VictoryRoadKanto_B2F_hns` | Rock, Fighting, Dragon | TR 80 | – | train | remote | Walk with me: from the Reception Gate entrance to the Route 23 exit |
 | 20 | Cerulean Cave | `CeruleanCave_1F_hns`, `CeruleanCave_B1F_hns`, `CeruleanCave_B2F_hns` | Psychic | TR 80 | – | train | remote | Catch me one: Ditto |
 | 21 | Indigo Plateau Pokémon Center | `IndigoPlateau_PokemonCenter_hns` | – | TR 80 | – | relax | public | Quiz |
 
