@@ -338,7 +338,15 @@ their region's Gym Leaders at their Gym, once the player holds the S.S.
 Ticket. The [Viridian City example](../specs/notable-haunts.md#worked-example-viridian-city)
 adds Drake's parcel to Brawly in Dewford.
 
-The twelve worked haunts cover eight quest types; Swap battle, Trade,
+A thirteenth, the Celadon rooftop, asks for a drink: "Got a drink on you?
+Bring me one." The store's vending machines are a few steps away, so it can
+always be done, and it nods to the thirsty girl FRLG had on this roof.
+Misty and Brock come early; once the player holds Erika's badge, the roof
+is mostly hers. The
+[specification](../specs/notable-haunts.md#worked-example-celadon-rooftop)
+works it through.
+
+The thirteen worked haunts cover eight quest types; Swap battle, Trade,
 Wanted, and Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked

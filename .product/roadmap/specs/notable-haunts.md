@@ -811,9 +811,11 @@ into the Items pocket (`POCKET_TREASURES` is `POCKET_ITEMS` in
 | fossil | "fossil" | `POCKET_ITEMS` | `ITEM_TYPE_FOSSIL` | 15, HELIX FOSSIL to FOSSILIZED DINO |
 | stone | "stone" | `POCKET_ITEMS` | `ITEM_TYPE_EVOLUTION_STONE`, `ITEM_TYPE_SHARD` | the ten evolution stones and the four shards |
 | pearl | "pearl or shell" | `POCKET_ITEMS` | list: `ITEM_PEARL`, `ITEM_BIG_PEARL`, `ITEM_PEARL_STRING`, `ITEM_SHOAL_SHELL` | those four |
+| drink | "drink" | `POCKET_MEDICINE` | list: `ITEM_FRESH_WATER`, `ITEM_SODA_POP`, `ITEM_LEMONADE`, `ITEM_MOOMOO_MILK`, `ITEM_BERRY_JUICE` | those five |
 
 The pearl kind is a list because its items share `ITEM_TYPE_SELLABLE`
-with nuggets, mushrooms, and stardust. Fossils are ordinary items in
+with nuggets, mushrooms, and stardust, and the drink kind is a list
+because drinks share `ITEM_TYPE_HEALTH_RECOVERY` with the potions. Fossils are ordinary items in
 Wayfarer (`I_KEY_FOSSILS >= GEN_4 || IS_WAYFARER` in
 [items.h](../../../game/src/data/items.h)), so they are not key items. Each
 `{KIND}` text starts with a consonant, so "a {KIND}" reads right. A new
@@ -3892,6 +3894,129 @@ when a ship can take the player. Its sister nudge is
 [Courier](#the-recipient)'s home Gyms, where a traveller's parcel goes home
 without them ([Viridian City](#worked-example-viridian-city), scene 5).
 
+## Worked example: Celadon rooftop
+
+**Tags.** Region Kanto; theme Grass; not elite; hometown Celadon; activity
+sightsee; setting public; capacity 1; quest Bring me, kind drink. Maps
+`CeladonCity_DepartmentStore_RoofDay_hns` and its night copy
+`CeladonCity_DepartmentStore_RoofNight_hns`, which share one layout and
+the same objects. The roof of the Celadon Dept. Store has three vending
+machines at (10, 3) to (12, 3), selling FRESH WATER (¥200), SODA POP (¥300),
+and LEMONADE (¥350), a SUPER NERD at (11, 4), and a worker at (8, 6). The
+standing tile is (9, 8), by the south railing looking out over the city,
+clear of the machines' front tiles and of the door at (15, 6).
+
+**Quest.** "Got a drink on you? Bring me one." A trainer up on the roof to
+take in the view would like a drink, and the machines are a few steps
+away, so the quest can always be done ([design rule 5](#design-rules)). It
+nods to FRLG's thirsty girl on this roof, who traded TMs for drinks and
+was removed from Wayfarer
+([removed FRLG extras](../../specs/item-givers.md#removed-frlg-extras)); the haunt pays
+from the trainer's pool, never with her TMs. The drink kind is a new
+[kind](#bring-me) row: the three vending drinks, MOOMOO MILK, and BERRY
+JUICE. The haunt authors its done line:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Got a drink on you? Bring me one." |
+| Done line | "Ahh, that hits the spot up here. Thanks!" |
+
+The catalog's first idea, Lost something, was dropped: a roof a few tiles
+across hides nothing, and the quest would have been the third worked Lost
+something.
+
+**Who's likely, and why.** Scores at 4 badges (world progress 40;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Hometown | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Erika | 4 (Vileplume, Grass) | 0 (Hexer) | 0 (rising) | 3 | 7 | 49 |
+| Misty | 0 | 2 (Field marshal) | 1 (settled) | 0 | 3 | 9 |
+| Brock | 0 | 2 (Field marshal) | 0 (rising) | 0 | 2 | 4 |
+| Will | 0 | 2 (Field marshal) | 0 (rising) | 0 | 2 | out of reach |
+
+The roof is open on 19% to 21% of days
+([days](#days-badges-and-placement)); on its open days:
+
+- **Erika** is kept off her own town's roof until her badge
+  ([qualifier 5](#candidates)), then holds it on 76% to 83% at 4 to 6
+  badges and 66% to 79% after: the roof is hers once she is beaten.
+- **Misty** (52% to 64%) and **Brock** (32% to 46%) share it before
+  then, and stay on at 4% to 14% each after.
+- **Will** joins at 6 badges (7% to 17%).
+- Before Erika's badge, 2% to 5% of open days find it empty.
+
+**Scene 1: Brock, a thirsty afternoon** (1 badge, world progress 10, day
+4). The roof is open, and its draw falls on Brock (4 of 13). The player
+beat him at Pewter for their first badge (+10), so he is Met. The player
+has no drink:
+
+```text
+BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
+BROCK: Hey, I've got an idea.                                 ASK
+BROCK: Got a drink on you? Bring me one.                      quest line
+> Yes
+BROCK: Great! That's the spirit!                              YES
+BROCK: Not yet. Even Rock types need time to harden.          NOT_READY
+BROCK: Take care! And keep your POKéMON well fed!             BYE
+```
+
+The player buys a LEMONADE from the machine and talks to him again. After
+the same greeting, proposal, and yes, the Bag opens on the Medicine pocket.
+The player tries a POTION first:
+
+```text
+That's not a drink.                                           system line
+```
+
+The screen stays open, and the player picks the LEMONADE:
+
+```text
+BROCK: Ahh, that hits the spot up here. Thanks!               done line
+BROCK: Nicely done! That's rock-hard willpower if I ever saw  PRAISE
+       it.
+BROCK: Take this PEWTER CRUNCHIES. A good breeder always      GIFT
+       shares supplies.
+BROCK: Take care! And keep your POKéMON well fed!             BYE
+Registered BROCK's number in the POKéGEAR.                    system line
+```
+
+PEWTER CRUNCHIES is the first entry of his
+[pool](notable-haunt-reward-pools.md#brock), and the quest makes him a
+Friend (20 points). The LEMONADE cost ¥350.
+
+**Scene 2: Erika, at home on the roof** (4 badges, world progress 40, day
+16). With her badge won, Erika can hold her town's roof, and today she
+does (49 of 53). The player beat her for their fourth badge, so she is
+Met, and carries a FRESH WATER, the cheapest drink, from an earlier visit:
+
+```text
+ERIKA: Oh, hello again. I remember you. Please, relax a       AGAIN
+       while.
+ERIKA: Might I suggest something?                             ASK
+ERIKA: Got a drink on you? Bring me one.                      quest line
+> Yes
+ERIKA: How kind of you. Thank you ever so much.               YES
+  (the Bag kind screen; the player picks the FRESH WATER)
+ERIKA: Ahh, that hits the spot up here. Thanks!               done line
+ERIKA: Oh my, how splendid! You have a gardener's patience.   PRAISE
+ERIKA: Please accept this ROSE INCENSE. A small gift, but     GIFT
+       sincere.
+ERIKA: Farewell. Oh... I think I'll close my eyes a moment... BYE
+Registered ERIKA's number in the POKéGEAR.                    system line
+```
+
+ROSE INCENSE, from her perfume shop, is the first entry of her
+[pool](notable-haunt-reward-pools.md#erika). Talking to her again is
+`AGAIN`, `QUIRK` ("Mm... zzz... Oh! Pardon me. I must have dozed off."),
+and `BYE`: a nap on a sunny roof.
+
+**What this example shows.** The place sets the ask: a roof with vending
+machines asks for a drink, and because the machines are right there, the
+quest is never out of reach. A new kind is one new table row. The
+near-Gym rule makes the roof a slow reveal: Misty and Brock early, then
+Erika's, once the player has beaten her.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
@@ -3922,7 +4047,7 @@ Every haunt has capacity 1.
 | 9 | Lavender Soul House | `LavenderTown_SoulHouse_hns` | Ghost | – | – | lie low | public | Egg sitting |
 | 10 | Vermilion harbour | `VermilionCity_PortOutside_hns`, `VermilionCity_PortInside_hns` | Water, Electric | – | Vermilion | sightsee | public | Walk with me, by sea |
 | 11 | Celadon Game Corner | `CeladonCity_GameCorner_hns` | – | – | – | gamble | public | One on one |
-| 12 | Celadon rooftop | `CeladonCity_DepartmentStore_RoofDay_hns`, `CeladonCity_DepartmentStore_RoofNight_hns` | Grass | – | Celadon | sightsee | public | Lost something |
+| 12 | Celadon rooftop | `CeladonCity_DepartmentStore_RoofDay_hns`, `CeladonCity_DepartmentStore_RoofNight_hns` | Grass | – | Celadon | sightsee | public | Bring me: a drink |
 | 13 | Saffron Fighting Dojo | `SaffronCity_FightingDojo_hns` | Fighting | – | Saffron | train | public | One on one |
 | 14 | Dojo back room | `SaffronCity_FightingDojoVIP_hns` | Psychic | TR 80 | Saffron | study | remote | Quiz |
 | 15 | Diglett's Cave | `DiglettsCave_EntranceNorth_hns`, `DiglettsCave_Tunnel_hns`, `DiglettsCave_EntranceSouth_hns` | Ground | – | – | train, lie low | remote | Walk with me: from the Route 2 entrance to the Vermilion exit |
