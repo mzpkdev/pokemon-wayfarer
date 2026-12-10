@@ -3242,6 +3242,157 @@ nothing and simply lapses when the placement changes. And Giovanni,
 standing over the mountain his grunts are digging, is a meeting that reads
 one way now and another once the player knows who he is.
 
+## Worked example: Rock Tunnel
+
+**Tags.** Region Kanto; themes Rock and Fighting; not elite; no hometown;
+activity train (trainers come to toughen up their POKéMON in the long dark
+tunnel); setting remote; capacity 1; quest Walk with me. Maps
+`RockTunnel_B1F_hns` and `RockTunnel_1F_hns`. Both of the tunnel's doors to
+Route 10 are on B1F: the north one at (17, 2), towards Cerulean and the
+Power Plant, and the south one at (18, 37), towards Lavender Town. The way
+between them climbs to 1F and comes back down, through the warps between
+the floors.
+
+- **Start.** The standing tile is (19, 3), just inside the north door, to
+  the side of the way in. It is free of collision and of the map's
+  objects (the nearest is the breakable rock at (20, 2)).
+- **Exit.** The south door's warp to `MAP_ROUTE10_HNS`, at (18, 37) on
+  B1F.
+- **Wrong exit.** The north door's warp to `MAP_ROUTE10_HNS`, at (17, 2)
+  on B1F. The warps between the floors stay inside the quest maps.
+- **Doable.** Neither floor needs Flash (`requires_flash` is false on
+  both), and a path from the start to the exit, about 260 steps over both
+  floors, passes none of the breakable rocks, so the walk needs no field
+  move. The check reads collision and objects only, so the path's ledges
+  need confirming when the walk is built.
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Walk it with me, out to the LAVENDER side?" |
+| Done line | "Daylight! That's the LAVENDER side. We made it through." |
+
+The tunnel's [land tables](../../specs/kanto-encounter-tables.md#rock-tunnel)
+are Golbat, Graveler, Machoke, Onix, and on B1F Marowak and Rhyhorn, with
+Primeape by day and Haunter by night, and rare Hitmonchan, Hitmonlee, and
+Tyrogue: a Rock and Fighting crowd for the walk's tag battles.
+
+**Who's likely, and why.** Scores at 2 badges (world progress 20;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bruno | 4 (Machamp, Fighting) | 2 (Brawler) | 1 (rising) | 7 | out of reach |
+| Giovanni | 4 (Rhyperior, Rock) | 2 (Brawler) | 0 (settled) | 6 | 36 |
+| Brawly | 4 (Hariyama, Fighting) | 2 (Brawler) | 0 (settled) | 6 | 36 |
+| Bugsy | 2 (Heracross, Fighting) | 2 (Sweeper) | 0 (settled) | 4 | 16 |
+| Brock | 2 (Aerodactyl, Rock) | 0 (Field marshal) | 1 (rising) | 3 | 9 |
+| Lorelei | 0 | 2 (Sweeper) | 1 (rising) | 3 | out of reach |
+| Drake | 0 | 2 (Sweeper) | 1 (rising) | 3 | out of reach |
+
+Bruno fits best, but his TR 56 is more than 30 above the player's 20 until
+4 badges ([candidates](#candidates)). The tunnel is open on about 18% of
+days ([days](#days-badges-and-placement)); on its open days:
+
+- **Brawly**, Hoenn's Fighting Gym Leader on his travels, holds it most
+  often: 39% to 41% through 3 badges, 21% to 29% after. His Gym is a
+  region away, so he travels before the player has his badge.
+- **Giovanni** holds it on 32% to 35% through 4 badges, 20% to 27% after.
+- **Bruno** joins at 4 badges, once within reach, with 19% to 30%: the
+  Kanto Elite Four's own fighter, training in the dark.
+- **Bugsy** takes 9% to 19%, **Brock** 3% to 8%, and from 5 badges
+  **Drake** and **Lorelei** up to 7%.
+
+The scenes below follow one save.
+
+**Scene 1: Brawly, a walk at the player's pace** (2 badges, world progress
+20, day 7). The tunnel is open, and its draw falls on Brawly (36 of 97).
+His TR is 24, so his fame threshold, `min(80, 24 − 10) = 14`, is at or
+below the player's TR 20: he has heard of them.
+
+```text
+BRAWLY: Dude, you're {PLAYER}? Everyone's buzzing about you!  HEARD
+BRAWLY: Hey! Quick question!                                  ASK
+BRAWLY: Walk it with me, out to the LAVENDER side?            quest line
+> Yes
+BRAWLY: Awesome! Totally righteous, dude!                     YES
+```
+
+Brawly follows the player down into B1F, up through 1F, and back down to
+the south door:
+
+```text
+  (wild pairs, such as GRAVELER and MACHOKE, are tag battles,
+   with BRAWLY's best three beside the player's first three; at
+   TR 24 his team is two, SHROOMISH Lv 13 and MAKUHITA Lv 15)
+```
+
+His team is below the player's level cap of 20, so here the player
+carries the walk, and Brawly is company in the dark more than help. At
+the south door:
+
+```text
+BRAWLY: Daylight! That's the LAVENDER side. We made it        done line
+        through.
+BRAWLY: Whoa! You made a much bigger splash than I expected!  PRAISE
+BRAWLY: Take this BLACK BELT! Keep riding high!               GIFT
+BRAWLY: Later! Stay stoked!                                   BYE
+```
+
+BLACK BELT is the first entry of his
+[pool](notable-haunt-reward-pools.md#brawly), and the walk makes him Met
+(10 points). Brawly is back at his standing tile at the north door; the
+next talk there is `AGAIN`, `QUIRK` ("MAKUHITA and I train like we surf:
+wipe out, get back up!"), and `BYE`.
+
+**Scene 2: Bruno, a walk that nearly ends early** (5 badges, world
+progress 50, day 8). The tunnel's draw falls on Bruno (49 of 199). His TR
+is 68, so his fame threshold, `min(80, 68 − 10) = 58`, is above the
+player's TR 50, and he introduces himself:
+
+```text
+BRUNO: I am BRUNO! I train with my POKéMON, body and soul!    MEET
+BRUNO: Hey. Listen closely.                                   ASK
+BRUNO: Walk it with me, out to the LAVENDER side?             quest line
+> Yes
+BRUNO: Hoo hah! A true fighter's answer!                      YES
+```
+
+His team is five at level 32. His best three, the last three of his
+battle order, are HITMONTOP (Lv 30) and his aces HITMONLEE and MACHOKE
+(Lv 32), about four levels above the player's cap of 28: a partner who
+pulls his weight, not one who carries the walk. Low on POKéMON after a
+long fight on 1F, the player turns back for the north door:
+
+```text
+Giving up on the walk?                                        system line
+> No
+```
+
+The player is stepped back one tile, and the walk goes on. Had they
+answered Yes, Bruno's `NO` ("Hmph. A fighter knows his limits. I respect
+that.") would have ended the walk with no reward, and Bruno would be back
+at the north door with the quest still open. They push on to the south
+door instead:
+
+```text
+BRUNO: Daylight! That's the LAVENDER side. We made it         done line
+       through.
+BRUNO: Hoo hah! Superior power! You've earned my respect!     PRAISE
+BRUNO: Take this BLACK BELT. Use it to grow even stronger!    GIFT
+BRUNO: Train hard! Hoo hah!                                   BYE
+```
+
+BLACK BELT is the first entry of Bruno's
+[pool](notable-haunt-reward-pools.md#bruno) as well, and he is Met.
+
+**What this example shows.** Rock Tunnel is long and dark, and a fighter
+training there asks the player to come along, so every wild pair on the
+way is fought side by side. The partner matches the meeting: early on a
+travelling Gym Leader no stronger than the player, later an Elite Four
+member a few levels ahead, never one who walks the player through. The
+walk is checked to be doable with no field move. A wrong exit asks before
+it ends anything, and giving up costs nothing but the reward.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and

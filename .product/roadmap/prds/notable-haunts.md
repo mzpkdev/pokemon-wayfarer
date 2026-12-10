@@ -295,7 +295,16 @@ the trainer dropped something by the white rock or by the boulders,
 depending on who they are, and the search walks the player round the
 square. Giovanni, Brock, and Misty are its regulars, and Will later. The
 [specification](../specs/notable-haunts.md#worked-example-mt-moon-outside)
-works it through. The eight worked haunts cover seven quest types; Swap
+works it through.
+
+A ninth, Rock Tunnel, is the long dark tunnel on Route 10, where fighters
+come to train. Its quest is Walk with me: the trainer asks the player to
+come through with them, out to the Lavender side, and every wild pair on
+the way is a tag battle side by side. Brawly, travelling from Hoenn, and
+Giovanni are its regulars early, and Bruno from about four badges. The
+walk needs no Flash and no Rock Smash. The
+[specification](../specs/notable-haunts.md#worked-example-rock-tunnel)
+works it through. The nine worked haunts cover seven quest types; Swap
 battle, Trade, Wanted, Egg sitting, and Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked
