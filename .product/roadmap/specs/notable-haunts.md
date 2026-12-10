@@ -5485,11 +5485,11 @@ Both are reached by ship, and they open as one group
 
 | # | Haunt | Maps | Themes | Elite | Hometown | Activities | Setting | Quest |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 59 | Ember Spa | `OneIsland_KindleRoad_EmberSpa_Frlg` | Fire, Rock | – | – | relax, sightsee | public | Courier |
+| 59 | Ember Spa | `OneIsland_KindleRoad_EmberSpa_Frlg` | Fire, Rock | – | – | relax, sightsee | public | Egg sitting |
 | 60 | Treasure Beach | `OneIsland_TreasureBeach_Frlg` | Water, Ground | – | – | sightsee, relax | remote | Lost something |
 | 61 | Cape Brink | `TwoIsland_CapeBrink_Frlg` | Normal, Grass, Electric | – | – | sightsee, relax | remote | Catch me one: Wooloo |
 | 62 | Resort Gorgeous | `FiveIsland_ResortGorgeous_Frlg` | Water | – | – | gamble, sightsee | public | Trade |
-| 63 | Trainer Tower | `SevenIsland_TrainerTower_Frlg` | – | – | – | train | public | One on one |
+| 63 | Trainer Tower | `SevenIsland_TrainerTower_Frlg` | – | – | – | train | public | Courier |
 | 64 | Tanoby Ruins | `SevenIsland_TanobyRuins_Frlg` | Rock, Psychic | – | – | study | remote | Quiz |
 | 65 | Melemele beach | `MelemeleIsle_hns` | Water, Normal | – | – | relax, train | public | Bring me: a drink |
 | 66 | Akala Forest | `Akala_Forest_hns` | Grass, Bug | – | – | sightsee, train | remote | Catch me one: Fomantis |
@@ -5543,9 +5543,17 @@ Johto's and Hoenn's, with a Kanto-start badge order.
   the Route 13 boat. Resort Gorgeous is past the Water Labyrinth and needs
   Surf; Treasure Beach, Cape Brink, and Tanoby Ruins are reached on foot
   from their islands' docks.
-- **Courier from Sevii.** A Kanto trainer at a Sevii haunt is at home for
-  [Courier](#courier): Sevii counts as Kanto, so the parcel goes to a
-  Kanto trainer placed right now, without the Home Gyms list.
+- **Courier at Trainer Tower.** Sevii counts as Kanto, so a Kanto trainer
+  at a Sevii haunt is at home for [Courier](#courier) and sends the parcel
+  to a Kanto trainer placed right now. The tower draws Brawly, Bugsy,
+  Drake, and Will, travellers from Johto and Hoenn, on 43% to 53% of its
+  open days at every badge count, and they are away from home: with the
+  S.S. Ticket, the parcel can go to a Gym Leader in their region, so the
+  islands send the player abroad too. Sevii needs no Ticket, so without it
+  the parcel stays in Kanto. The Ember Spa drew Johto and Hoenn
+  travellers on 5% or less, so it holds Egg sitting instead: a hot spring
+  is a fair place to be handed an egg to keep warm, though the proposal,
+  as everywhere, names no place.
 
 ## Engine notes
 

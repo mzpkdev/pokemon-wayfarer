@@ -441,7 +441,10 @@ home, so travellers turn up there on holiday, at the S.S. Anne's secret
 stop. Both open as one group of eight. No island haunt stands where an
 island story plays: Lorelei's Icefall Cave, Moltres's Mt. Ember, Berry
 Forest, Lost Cave, Five Isle Meadow, where Rockets guard the Warehouse, or
-Four and Six Island, where Blue's scene plays. The
+Four and Six Island, where Blue's scene plays. Sevii's Courier is at
+Trainer Tower, where Johto and Hoenn travellers come to train about half
+the time, so a parcel can go home to their region; the Ember Spa holds
+Egg sitting. The
 [specification](../specs/notable-haunts.md#sevii-and-alola-haunts) lists
 them.
 
