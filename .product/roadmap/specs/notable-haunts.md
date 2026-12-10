@@ -126,9 +126,6 @@ passes. Each rule comes from a draft that broke it.
 
 **Known breaks to fix.**
 
-- Viridian City's hometown tag pulls only Giovanni, whom rule 2 keeps
-  out of Viridian City for good; the tag needs rethinking when that
-  haunt is worked.
 - The Handicap [balance report](#balance-report) table uses an older level
   cap curve (rule 7).
 
@@ -1398,7 +1395,8 @@ reuses Egg sitting's follow-up rules (a follow-up takes the place of the
 proposal or `QUIRK` for one talk, never touches the claim bit, and the next
 talk returns to the haunt's own quest) and its place in the
 [talk flow](#talk-flow)'s follow-up step, where the order between the two
-quests is set. Courier has no worked haunt yet.
+quests is set. [Viridian City](#worked-example-viridian-city) works it
+through.
 
 Its proposal asks a favour by design, as Egg sitting's does
 ([dialogue](#dialogue)). It names a person and a place, but both are
@@ -2752,8 +2750,8 @@ clearing.
 With this example, the worked haunts cover the first five quest types: Walk
 with me (Diglett's Cave), One on one (Celadon Game Corner), Lost something
 (Cerulean Cape), Quiz (Pewter Museum), and Catch me one (Viridian Forest);
-Route 1 adds Bring me. Swap battle, Trade, Wanted, Egg sitting, Courier,
-and Handicap have no worked haunt yet.
+Route 1 adds Bring me, and Viridian City Courier. Swap battle, Trade,
+Wanted, Egg sitting, and Handicap have no worked haunt yet.
 
 ## Worked example: Route 1
 
@@ -2928,6 +2926,174 @@ with nothing to give answered with `NOT_READY`, and the quest open until
 the item comes. And it shows how claims follow the day: a haunt that
 closes and reopens, even with the same trainer, offers its quest again.
 
+## Worked example: Viridian City
+
+**Tags.** Region Kanto; theme Ground; not elite; no hometown; activity
+sightsee (trainers stop to look round the evergreen town at Kanto's
+crossroads); setting public; capacity 1; quest Courier. Map
+`ViridianCity_hns`. The standing tile is (22, 28), on the sand at the
+north-west corner of the crossroads, where the road from Route 2 meets the
+roads to Route 1 and Route 22, so a player passing through in any direction
+walks by it. It is free of collision and of the map's objects (the
+nearest, the Youngster at (27, 30) and the lamp at (22, 25)), and well
+away from the Gym door at (43, 14), with the locked-door trigger at
+(43, 15) and Blue's story object at (42, 15).
+
+**Quest.** Viridian is where roads cross, and where the story hands the
+player Oak's parcel, so a trainer passing through asks a traveller heading
+on to drop a parcel off with a friend: an errand any trainer might ask of
+anyone going the same way, not a call for help. The haunt uses the
+[Courier](#courier) proposal, which names the recipient and their current
+haunt; the recipient pays when the player meets them, anywhere.
+
+**No hometown.** Viridian is Giovanni's home, and only his, but he is
+never placed here (the [story](#design-rules) keeps his Gym shut while he
+is away, and after his departure he stays out of sight at home), so a
+hometown tag would pull no one. The haunt has none.
+
+**Who's likely, and why.** Scores at 1 badge (world progress 10;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Brock | 4 (Steelix, Ground) | 2 (Field marshal) | 0 (rising) | 6 | 36 |
+| Misty | 0 | 2 (Field marshal) | 1 (settled) | 3 | 9 |
+| Drake | 2 (Flygon, Ground) | 0 (Sweeper) | 0 (rising) | 2 | out of reach |
+| Will | 0 | 2 (Field marshal) | 0 (rising) | 2 | out of reach |
+
+Bugsy and Brawly score 1 on a settled trainer's sightsee, under the 2 a
+draw takes. Pewter is two maps away, past Route 2, so Brock isn't kept from
+Viridian before his badge ([candidates](#candidates)). The town is open on
+about 17% of days (19% from 8 badges); on its open days:
+
+- **Brock** holds it most often: his signature Steelix gives the Ground
+  theme, and a Field marshal sightsees. 74% on a new save, 66% to 73%
+  from 1 to 4 badges, 56% to 75% after.
+- **Misty** takes most of the rest on her Field marshal style: 23% to 31%
+  through 4 badges, 5% to 13% after.
+- **Drake** joins at 5 badges, once within reach, with 10% to 22%, and
+  **Will** at 6, with 9% to 20%.
+- On 1% to 4% of its open days through 4 badges, an earlier haunt in the
+  day's [fill](#fill) order has drawn both Brock and Misty, and no one is
+  left; the town stands empty.
+
+The scenes below follow one save through two parcels.
+
+**Scene 1: Brock, a parcel for the forest** (1 badge, world progress 10,
+day 11). The town is open today, and its draw falls on Brock (36 of 45).
+The player beat him at Pewter for their first badge (+10), so he is Met
+and greets with `AGAIN`. Two other haunts are open: Blue is at the
+Cinnabar shore, and Janine in Viridian Forest. Brock is from Kanto, and so
+are both, so the recipient is the region list's entry `10 mod 2 = 0`
+counting from the first trainer after Brock in catalog order: Janine.
+
+```text
+BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
+BROCK: Hey, I've got an idea.                                 ASK
+BROCK: Could you take this to JANINE? Last I heard, they      quest line
+       were around VIRIDIAN FOREST.
+> Yes
+BROCK: Great! That's the spirit!                              YES
+{PLAYER} received the PARCEL.                                 system line
+BROCK: Take care! And keep your POKéMON well fed!             BYE
+```
+
+The haunt's claim bit is set, with no reward and no friendship yet: both
+wait for the delivery. Talking to Brock again today, the parcel is
+active, so there is no parcel to give: `AGAIN`, `QUIRK` ("ONIX gets fussy
+if I burn the rice. So do my little siblings."), and `BYE`.
+
+**Scene 2: Janine, a delivery** (the same day). The player heads north
+into Viridian Forest and finds Janine at her standing tile. She is a
+Stranger: her TR is 36, so her fame threshold, `min(80, 36 − 10) = 26`, is
+above the player's TR 10, and she introduces herself before the delivery
+takes the place of her own proposal:
+
+```text
+JANINE: I'm JANINE, daughter of KOGA, and a ninja in          MEET
+        training!
+JANINE: A parcel from BROCK? For me? Thank you!               delivery
+JANINE: Amazing! Father would be impressed. I am, too!        PRAISE
+JANINE: Take this POISON BARB. A ninja's gift, straight from  GIFT
+        the shadows!
+JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
+Registered BROCK's number in the POKéGEAR.                    system line
+```
+
+POISON BARB is the first entry of her
+[pool](notable-haunt-reward-pools.md#janine); her reward counter moves,
+Brock's doesn't. The delivery adds 10 points to each: Janine is Met
+(10), and Brock reaches 20, a Friend, so his number is registered on the
+spot, though he is a forest away. The PARCEL is gone, and the courier is
+settled. Talking to Janine again, the forest's own quest
+([Catch me one](#worked-example-viridian-forest)) is open: the delivery
+never touches her haunt's claim bit.
+
+**Scene 3: Brock, a parcel that goes cold** (3 badges, world progress 30,
+day 21). The town is open, and Brock is its only candidate left (36 of
+36): Misty was drawn first, at the Vermilion harbour. He is a Friend, so
+he greets with `HELLO`. The region list is Misty and Blaine (at the Game
+Corner); `30 mod 2 = 0` gives Misty.
+
+```text
+BROCK: Hey, {PLAYER}! Good to see you. Eating well, I hope?   HELLO
+BROCK: Hey, I've got an idea.                                 ASK
+BROCK: Could you take this to MISTY? Last I heard, they were  quest line
+       around VERMILION HARBOUR.
+> Yes
+BROCK: Great! That's the spirit!                              YES
+{PLAYER} received the PARCEL.                                 system line
+BROCK: Take care! And keep your POKéMON well fed!             BYE
+```
+
+The player doesn't get to Vermilion today. On day 22 Viridian is open
+again with Brock, the same placement, so its claim stays set. But the
+harbour's trainer changed (Lt. Surge holds it now), and it held the
+recipient, so the trail bit cleared, and the first talk with Brock is the
+[trail](#refreshing-the-trail). Misty is at no haunt today, so the
+[away line](#away-lines) stands in for the place:
+
+```text
+BROCK: Hey, {PLAYER}! Good to see you. Eating well, I hope?   HELLO
+BROCK: Still got my parcel?                                   trail
+BROCK: Nobody's seen MISTY around lately.                     away line
+BROCK: Take care! And keep your POKéMON well fed!             BYE
+```
+
+The trail bit is set again, so the next talk is `HELLO`, `QUIRK`, and
+`BYE`. Nothing expires: the PARCEL waits in the Key Items pocket.
+
+**Scene 4: Misty, at her cape** (day 23). Misty holds the Cerulean Cape
+today (100 of 104). The player beat her at Cerulean for their second
+badge (+10), so she is Met:
+
+```text
+MISTY: Oh, it's you again. Fine, I guess I'm getting used to  AGAIN
+       you.
+MISTY: A parcel from BROCK? For me? Thank you!                delivery
+MISTY: Wow, not bad! You'd almost make a decent Water         PRAISE
+       trainer!
+MISTY: Take this MYSTIC WATER! Don't say I never gave you     GIFT
+       anything!
+MISTY: See ya! ...PSYDUCK, get back in your ball! Not again!  BYE
+Registered MISTY's number in the POKéGEAR.                    system line
+```
+
+MYSTIC WATER is the first entry of her
+[pool](notable-haunt-reward-pools.md#misty). Misty reaches 20, a Friend,
+and Brock 30. The cape's own [Lost something](#worked-example-cerulean-cape)
+quest is still open on her next talk.
+
+**What this example shows.** Viridian is the town every journey crosses,
+so its quest is the one that sends the player on: a small errand, asked
+the way Oak's parcel was, that pays when it lands. The parcel follows the
+day's placement, not the map: it can land the same afternoon a forest
+away, or wait days while the recipient drifts round Kanto, with the
+sender's trail telling the player when the news has changed. The reward
+comes from the recipient, at whatever haunt they hold, and both trainers
+grow closer, so one parcel can make two friends. It is the first worked
+[Courier](#courier) haunt.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
@@ -2948,7 +3114,7 @@ Every haunt has capacity 1.
 | # | Haunt | Maps | Themes | Elite | Hometown | Activities | Setting | Quest |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Route 1 | `Route1_hns` | Normal, Flying | – | – | train | public | Bring me: a healing item |
-| 2 | Viridian City | `ViridianCity_hns` | Ground | – | Viridian | sightsee | public | One on one |
+| 2 | Viridian City | `ViridianCity_hns` | Ground | – | – | sightsee | public | Courier |
 | 3 | Viridian Forest | `ViridianForest_hns` | Bug, Grass | – | – | study, sightsee | remote | Catch me one: Pikachu |
 | 4 | Pewter Museum | `PewterCity_Museum_1F_hns` | Rock | – | Pewter | study, sightsee | public | Quiz |
 | 5 | Mt. Moon outside | `MtMoon_Outside_hns` | Rock, Fairy | – | – | sightsee | remote | Lost something |

@@ -79,6 +79,8 @@ is open, picked afresh; the rest stand empty. It is worked out again when the
 day changes and when world progress changes, so the cast shifts as the player
 plays and earns badges. The draws use the day and world progress only, with
 no save input: players differ by how far and how long they have played.
+Day 1 opens nothing, since every new save spends it on the same first
+steps out of Pallet Town.
 
 Some rules keep the text true, and a trainer who breaks one never goes to
 that haunt:
@@ -91,6 +93,13 @@ that haunt:
   their TR may be at most 30 above the player's. On a new save that means
   the Gym Leaders and a few travellers; the Elite Four turn up from about
   four or five badges.
+- **The story.** A haunt never contradicts the story at its own map:
+  Giovanni never turns up in Viridian City, whose Gym is shut because he
+  is away. Meeting a trainer elsewhere on their own journey is fine.
+- **Not next door to their Gym.** A Gym Leader the player hasn't beaten
+  still stands in their Gym, so they don't turn up in their own town or on
+  the routes beside it, where being in two places would show. Brock can be
+  out in Viridian City, but not at the Pewter Museum before his badge.
 
 Among the trainers who pass, preferences rank the fit:
 
@@ -100,8 +109,9 @@ Among the trainers who pass, preferences rank the fit:
   fast right now, goes training, while a settled one relaxes or sightsees.
 - **Hometown.** A Gym Leader likes the haunts of their own city.
 
-Each open haunt draws one free trainer, weighted towards the best fit: Brock
-is the Pewter Museum's regular, but on some days it's Giovanni or Blue. A
+Each open haunt draws one free trainer, weighted towards the best fit: once
+the player has his badge, Brock is the Pewter Museum's regular, but on some
+days it's Giovanni or Blue. A
 trainer who fits a haunt in no way never goes there. Trainers are not placed while they
 are in an accepted league lineup, or while they are the player's
 [Masters partner](../../prds/sevii-masters.md#design).
@@ -244,8 +254,9 @@ hometown, where trainers study and sightsee among the fossils. Its quest is
 a Quiz: three type-matchup questions about the trainer's own aces as they
 stand right now, such as what hits Brock's Onix super effectively. All
 three right pays the trainer's next reward; a wrong answer costs nothing,
-and the quiz stays open. Brock is its regular, and Blue, Oak's grandson,
-comes on his studious play style when Brock is elsewhere; Steven, who would
+and the quiz stays open. Brock is its regular once the player has beaten
+him (before that he is at his Gym down the street), and Giovanni and
+Blue, Oak's grandson, come when Brock is elsewhere; Steven, who would
 love the fossils, is aloof and never visits a public place. The
 [specification](../specs/notable-haunts.md#worked-example-pewter-museum)
 works it through.
@@ -268,8 +279,16 @@ pays their next reward. Most days the route is empty; early on Giovanni,
 Janine, Brock, and the young travellers turn up, and Drake once the player
 is within reach of him. The
 [specification](../specs/notable-haunts.md#worked-example-route-1) works it
-through. The six worked haunts cover six quest types; Swap battle, Trade,
-Wanted, Egg sitting, Courier, and Handicap have no worked haunt yet.
+through.
+
+A seventh, Viridian City, is the crossroads every journey passes. Its
+quest is Courier: a trainer passing through, most often Brock, asks the
+player to drop a parcel off with a friend who is out at another haunt
+today, and the friend pays when the player finds them, wherever they are
+by then. The
+[specification](../specs/notable-haunts.md#worked-example-viridian-city)
+works it through. The seven worked haunts cover seven quest types; Swap
+battle, Trade, Wanted, Egg sitting, and Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked
 [trainer roster influence](trainer-roster-influence.md) design. The trainer
