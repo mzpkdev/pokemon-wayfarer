@@ -2312,7 +2312,7 @@ Brock's 4. The Cape is open on about 17% of days
   just west of Bill's house ("I love the sunset here!"). She scores 10
   while settled and 9 while rising (from 5 badges until near the end),
   which, squared, makes her the Cape's regular: 73% to 80% of its open
-  days from 2 badges through 4, 54% to 74% from 5. On the other days an earlier
+  days from 2 badges through 4, 53% to 74% from 5. On the other days an earlier
   haunt in the day's fill order has drawn her first, or the draw fell on
   someone else. She is never here while she is in an accepted event
   lineup or is the partner, nor while her Route 25 date is on
@@ -2498,7 +2498,7 @@ open days:
   drawn him, most often Viridian City (Ground and sightsee, where his
   Steelix scores 4 on theme), or the draw fell on someone else.
 - **Giovanni** scores 5 on Rhyperior's Rock type and holds it on 54% of
-  its open days on a new save, with Brock away, and 20% to 35% after.
+  its open days on a new save, with Brock away, and 19% to 35% after.
 - **Misty** holds it on 19% on a new save and 4% to 14% after, on her Field
   marshal style and a settled trainer's sightsee.
 - **Blue** is Oak's grandson, and the play-style table already maps his
@@ -2696,7 +2696,7 @@ too little to be drawn. The forest is open on about 18% of days
   the HNS cameo already puts him here. He holds it most often, on 20% to
   35% of its open days.
 - **Erika** has Grass aces (Vileplume and Victreebel) and is from Kanto.
-  She holds it on 16% to 26%.
+  She holds it on 17% to 26%.
 - **Janine**'s Venomoth scores the same as Erika, and she holds it on 22%
   to 35%.
 - **Misty, Brock, and Blue** take the rest, 3% to 14% each, and Will
@@ -2869,8 +2869,8 @@ It is open on about 17% of days, one in six
   to 4 badges.
 - **Janine, Brock, Bugsy, Brawly, and Misty** share the rest, 5% to 21%
   each, and Bruno joins at 4 badges.
-- **Drake** takes over at 5 badges, once within reach, with 27% to 39%,
-  and **Will** joins at 6 with 11% to 20%. Giovanni stays at 10% to 18%.
+- **Drake** takes over at 5 badges, once within reach, with 28% to 39%,
+  and **Will** joins at 6 with 11% to 19%. Giovanni stays at 10% to 18%.
 
 No haunt opens on day 1 ([days](#days-badges-and-placement)), so no one
 waits here for a player just leaving Pallet; the route's first open days
@@ -3032,7 +3032,7 @@ about 17% of days (19% from 8 badges); on its open days:
 
 - **Brock** holds it most often: his signature Steelix gives the Ground
   theme, and a Field marshal sightsees. 72% on a new save, 64% to 72%
-  from 1 to 4 badges, 56% to 73% after.
+  from 1 to 4 badges, 54% to 73% after.
 - **Misty** takes most of the rest on her Field marshal style: 24% to 32%
   through 4 badges, 5% to 14% after.
 - **Drake** joins at 5 badges, once within reach, with 10% to 22%, and
@@ -3405,10 +3405,10 @@ days ([days](#days-badges-and-placement)); on its open days:
 - **Brawly**, Hoenn's Fighting Gym Leader on his travels, holds it most
   often: 39% to 41% through 3 badges, 21% to 29% after. His Gym is a
   region away, so he travels before the player has his badge.
-- **Giovanni** holds it on 32% to 35% through 4 badges, 20% to 27% after.
+- **Giovanni** holds it on 32% to 35% through 4 badges, 20% to 28% after.
 - **Bruno** joins at 4 badges, once within reach, with 19% to 30%: the
   Kanto Elite Four's own fighter, training in the dark.
-- **Bugsy** takes 9% to 19%, **Brock** 3% to 8%, and from 5 badges
+- **Bugsy** takes 8% to 19%, **Brock** 3% to 9%, and from 5 badges
   **Drake** and **Lorelei** up to 7%.
 
 The scenes below follow one save.
@@ -3655,7 +3655,7 @@ The Ghost theme pulls no one: Agatha is aloof and never visits a public
 haunt, and Morty doesn't travel. Lying low is the Hexer's activity, so the
 chapel is Erika's and Janine's. It is open on about 18% of days
 ([days](#days-badges-and-placement)), and on its open days Erika holds it
-on 50% to 55% and Janine on 44% to 50%; on under 1% both were drawn
+on 50% to 54% and Janine on 44% to 50%; on under 1% both were drawn
 earlier that day and it stands empty. Neither's Gym is near Lavender, so
 both come before their badges.
 
@@ -3803,7 +3803,7 @@ The harbour is open on 18% to 20% of days
 - **Lt. Surge** is kept off his own harbour until his badge
   ([qualifier 5](#candidates)), then holds it on 54% to 56% at 3 and 4
   badges and 40% to 48% after.
-- **Lorelei** joins at 5 badges (11% to 19%) and **Will** at 6 (up to
+- **Lorelei** joins at 5 badges (11% to 20%) and **Will** at 6 (up to
   15%).
 - On a new save and early on, 5% to 6% of open days find it empty, when
   everyone drawable was drawn elsewhere first.
@@ -3943,7 +3943,7 @@ The roof is open on 19% to 21% of days
 
 - **Erika** is kept off her own town's roof until her badge
   ([qualifier 5](#candidates)), then holds it on 77% to 83% at 4 to 6
-  badges and 66% to 79% after: the roof is hers once she is beaten.
+  badges and 67% to 79% after: the roof is hers once she is beaten.
 - **Misty** (51% to 61%) and **Brock** (34% to 45%) share it before
   then, and stay on at 4% to 14% each after.
 - **Will** joins at 6 badges (7% to 16%).
@@ -4076,7 +4076,7 @@ days:
 - **Brawly**, a Hoenn traveller, holds it on 64% to 66% before 4 badges,
   then 31% to 43%.
 - **Bruno** joins at 4 badges, once within reach, and holds it on 27% to
-  44%.
+  43%.
 - **Bugsy** takes 28% to 31% early and 12% to 27% after.
 - **Giovanni** comes on 2% to 7%, and **Drake** and **Lorelei** join at 5
   badges with up to 8% each.
@@ -4198,11 +4198,11 @@ The room opens only from world progress 80, and then on 19% of days
 it is the one Kanto haunt Sabrina can reach that is hers
 ([candidates](#candidates)). On its open days:
 
-- **Sabrina** holds it on 34% at 8 to 10 badges and 23% to 35% after.
-- **Misty** takes 16% to 25%, **Will** 19% to 24%, and **Blue** 9% to
-  13%.
-- **Steven**, aloof too, joins at 11 badges with up to 24%.
-- **Brock** and **Brawly** come on 1% to 4% each.
+- **Sabrina** holds it on 36% at 8 to 10 badges and 23% to 35% after.
+- **Misty** takes 15% to 24%, **Will** 18% to 24%, and **Blue** 9% to
+  14%.
+- **Steven**, aloof too, joins at 11 badges with up to 25%.
+- **Brock** and **Brawly** come on 2% to 4% each.
 
 **Scene 1: Sabrina, a quiz on her own** (8 badges, world progress 80, day
 7). The room is open, and its draw falls on Sabrina (49 of 145). The player
@@ -4341,9 +4341,9 @@ The Safari is open on 17% to 19% of days
 ([days](#days-badges-and-placement)); on its open days:
 
 - **Janine** is kept off her own town's Safari until her badge
-  ([qualifier 5](#candidates)), then holds it on 55% to 65%.
+  ([qualifier 5](#candidates)), then holds it on 55% to 66%.
 - **Erika**, whose Grass aces are half Poison, holds it on 43% to 51%
-  before then and 15% to 22% after.
+  before then and 14% to 22% after.
 - **Giovanni** takes 11% to 27% early and 4% to 11% later, **Misty** 15% to
   26% early, and **Brock** 7% to 17%; each falls to a few percent once
   Janine arrives.
@@ -4481,10 +4481,10 @@ Training is the Brawler's and the Sweeper's activity, so the bout-seekers
 spread the rest evenly. The cave is open on 17% to 19% of days
 ([days](#days-badges-and-placement)); on its open days:
 
-- **Misty** holds it on about half before 4 badges, 31% at 4, and 16% to
+- **Misty** holds it on about half before 4 badges, 31% at 4, and 15% to
   26% after.
-- **Lorelei** joins at 5 badges, once within reach, and holds it on 36% to
-  44%.
+- **Lorelei** joins at 5 badges, once within reach, and holds it on 37% to
+  45%.
 - **Brawly**, **Giovanni**, and **Bugsy** take 15% to 20% each early, and
   **Bruno** 22% at 4 badges; all fall to 3% to 12% once Lorelei comes.
 - **Drake** and **Will** join at 5 and 6 badges, with up to 10% each.
@@ -4599,9 +4599,9 @@ settled. The shore is open on 18% to 20% of days
 - **Misty** (26% to 45%), **Blue** (28% to 38%), and **Brock** (21% to
   33%) share it before Blaine's badge, and **Will** takes 25% at 6
   badges, once within reach.
-- **Blaine** holds it on 65% to 82% once beaten: the shore is his, as the
+- **Blaine** holds it on 67% to 83% once beaten: the shore is his, as the
   rooftop is Erika's.
-- The other four fall to 3% to 13% each after.
+- The other four fall to 4% to 12% each after.
 
 Each trainer takes only POKéMON of their own types (the
 [pick](#the-pick)), and offers their highest-numbered filler: Blaine takes
@@ -4743,9 +4743,9 @@ candidates ([qualifier 3](#candidates)); Lance, at TR 200, is far out of
 reach, and Steven (TR 123) comes within reach at 11 badges. The cave is open on about 20% of
 days from 8 badges ([days](#days-badges-and-placement)); on its open days:
 
-- **Brawly**, **Bruno**, **Giovanni**, and **Drake** share it, at 15% to
+- **Brawly**, **Bruno**, **Giovanni**, and **Drake** share it, at 16% to
   24% each: the fighters and the dragon tamer.
-- **Bugsy** takes 7% to 14% on his Heracross.
+- **Bugsy** takes 6% to 14% on his Heracross.
 - **Brock**, **Misty**, and **Lorelei** take 1% to 5% each, and
   **Steven** up to 6% from 11 badges.
 
@@ -4882,10 +4882,10 @@ off her Gym's town ([qualifier 5](#candidates)). The cave is open on about
 20% of days from 8 badges ([days](#days-badges-and-placement)); on its
 open days:
 
-- **Sabrina** (15% to 23%), **Misty** (11% to 18%), **Brawly** (11% to
-  20%), and **Will** (9% to 19%) share most of it, and **Steven** takes
+- **Sabrina** (15% to 23%), **Misty** (11% to 18%), **Brawly** (13% to
+  21%), and **Will** (9% to 19%) share most of it, and **Steven** takes
   12% to 19% from 11 badges.
-- **Blue, Giovanni, Bugsy, Drake, Lorelei, and Bruno** take 2% to 10%
+- **Blue, Giovanni, Bugsy, Drake, Lorelei, and Bruno** take 1% to 10%
   each.
 
 **Scene 1: Sabrina, no DITTO yet** (12 badges, world progress 100, day
@@ -4972,6 +4972,148 @@ bottom, so the player chooses how deep to go. And, as at the
 [Power Plant](#worked-example-power-plant), a POKéMON caught once counts at
 every later placement.
 
+## Worked example: Indigo Plateau Pokémon Center
+
+**Tags.** Region Kanto; no theme; elite, gate TR 80; no hometown;
+activities relax and study (trainers rest in the League's lobby, and size
+up the League before a run); setting public; capacity 1; quest Quiz. Map
+`IndigoPlateau_PokemonCenter_hns`, the lobby at the top of Route 23, with
+the Center's nurse at (19, 10), its Mart clerk at (10, 10), and the League
+door at (32, 2). The standing tile is (24, 14), beside the lobby's tables,
+off the ways from the entrance (19, 16) to the counter and up to the
+League. It is free of collision and of the room's objects (the
+Cooltrainer at (29, 10), the Psychic and his ABRA at (30, 14) and
+(28, 15)), and clear of the League's entrance trigger at (32, 3).
+
+**Retagged.** The catalog first gave the lobby relax alone, with no theme.
+Relax is the Turtles' activity, and no trainer who can be placed here is a
+Turtle (Glacia and Wallace are aloof, and the haunt is public), so nobody
+reached the 2 a draw takes, and the lobby stood empty on every one of its
+open days ([design rule 4](#design-rules)). Study joins relax: a lobby at
+the League's door is where trainers size the League up, and it is the
+Field marshals' and the Tacticians' activity.
+
+**Quest.** "Three questions on type matchups. Think you can answer them?"
+With study, the [Quiz](#quiz) is the League's last revision session:
+matchups are what a trainer heading through that door needs, and a
+trainer studying the League asks them of anyone passing
+([design rule 1](#design-rules)). Two other quest types were ruled out.
+[Wanted](#wanted) needs local wild species, and the lobby has none. A
+[Handicap](#handicap) needs a trainer at least 40 TR above the player, and
+from 2 badges on no trainer who can be placed in Kanto is: at 8 badges
+the strongest here, Will, is at TR 96 against the player's 80.
+
+**Who's likely, and why.** Scores at 8 badges (world progress 80;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Blue | – | 2 (Tactician) | 0 (rising) | 2 | 4 |
+| Brock | – | 2 (Field marshal) | 0 (rising) | 2 | 4 |
+| Misty | – | 2 (Field marshal) | 0 (rising) | 2 | 4 |
+| Will | – | 2 (Field marshal) | 0 (rising) | 2 | 4 |
+
+The other Field marshals and Tacticians are aloof (Lance and Steven) or
+never placed in Kanto (Falkner, Tate & Liza, Wattson the Bomber), and a
+settled trainer's relax adds 1, too little alone. A trainer in an
+accepted League lineup is never placed ([candidates](#candidates)), so
+nobody waits in the lobby for a battle they are already in. The lobby is
+open on about 19% of days from 8 badges
+([days](#days-badges-and-placement)); on its open days **Will** holds it
+on 26% to 40%, **Misty** on 19% to 33%, **Blue** on 19% to 28%, and
+**Brock** on 13% to 23%.
+
+**Scene 1: Misty, before a League run** (8 badges, world progress 80, day
+8). The lobby is open, and its draw falls on Misty (4 of 16). The player
+beat her at Cerulean for a badge, so she is Met. Her aces in battle order
+are GYARADOS and STARMIE, so question 3 is about GYARADOS again, with the
+template not yet asked about it:
+
+```text
+MISTY: Oh, it's you again. Fine, I guess I'm getting used to  AGAIN
+       you.
+MISTY: Okay, listen up!                                       ASK
+MISTY: Three questions on type matchups. Think you can answer quest line
+       them?
+> Yes
+MISTY: Now that's what I like to hear!                        YES
+MISTY: What type hits GYARADOS super effectively?             question 1
+  [FIGHTING / GROUND / ROCK / BUG]
+> ROCK
+MISTY: What does STARMIE's type resist?                       question 2
+  [FIGHTING / BUG / GHOST / GRASS]
+> FIGHTING
+MISTY: Which move type can't touch GYARADOS?                  question 3
+  [NORMAL / GROUND / ROCK / ELECTRIC]
+> GROUND
+MISTY: All correct. You really know your stuff.               done line
+MISTY: Wow, not bad! You'd almost make a decent Water         PRAISE
+       trainer!
+MISTY: Take this MYSTIC WATER! Don't say I never gave you     GIFT
+       anything!
+MISTY: See ya! ...PSYDUCK, get back in your ball! Not again!  BYE
+Registered MISTY's number in the POKéGEAR.                    system line
+```
+
+Question 1's answer is ROCK, the first type in chart order that hits
+GYARADOS twice as hard; ELECTRIC, four times, comes later and isn't
+offered. Its wrong options are FIGHTING, GROUND, and BUG, the first three
+it resists or is immune to. Question 3 has only two clearly wrong types,
+ROCK and ELECTRIC, so NORMAL, the first neutral one, fills the third
+place. MYSTIC WATER is the first entry of her
+[pool](notable-haunt-reward-pools.md#misty), and she is a Friend (20
+points).
+
+**Scene 2: Blue, caught out by UMBREON** (day 36). Blue holds the lobby (4
+of 16). The player has met him before, so he is Met. At TR 90 his team
+has grown to six, and his aces in battle order are ARCANINE, KADABRA, and
+UMBREON:
+
+```text
+BLUE: Oh, you again. Keep this up and I'll remember you!      AGAIN
+BLUE: Hey, {PLAYER}. A second?                                ASK
+BLUE: Three questions on type matchups. Think you can answer  quest line
+      them?
+> Yes
+BLUE: Heh, knew you'd say yes!                                YES
+BLUE: What type hits ARCANINE super effectively?              question 1
+  [GROUND / BUG / STEEL / FIRE]
+> GROUND
+BLUE: What does KADABRA's type resist?                        question 2
+  [FIGHTING / BUG / GHOST / DARK]
+> FIGHTING
+BLUE: Which move type can't touch UMBREON?                    question 3
+  [FIGHTING / BUG / PSYCHIC / FAIRY]
+> FAIRY
+BLUE: Not quite. Brush up and try again.                      loss line
+BLUE: Smell ya later!                                         BYE
+```
+
+FAIRY hits UMBREON twice as hard; its Dark type is immune to PSYCHIC. The
+wrong answer ends the attempt with nothing lost, and the next talk asks
+the same three questions; the player answers PSYCHIC and finishes:
+
+```text
+BLUE: Oh, you again. Keep this up and I'll remember you!      AGAIN
+  (the proposal, yes, and the same three questions, all right)
+BLUE: All correct. You really know your stuff.                done line
+BLUE: Not bad! ...For someone who isn't me, anyway.           PRAISE
+BLUE: Take this SILK SCARF. Gramps says I should share. Ugh.  GIFT
+BLUE: Smell ya later!                                         BYE
+Registered BLUE's number in the POKéGEAR.                     system line
+```
+
+SILK SCARF is the first entry of his
+[pool](notable-haunt-reward-pools.md#blue), and he reaches 20, a Friend.
+
+**What this example shows.** A haunt has to draw someone: tags that no
+placeable trainer scores on leave it empty, and the simulator shows it at
+once. With study, the lobby gets the League's scouts, and the third
+worked Quiz fits a third place of its own, after the
+[Pewter Museum](#worked-example-pewter-museum)'s lesson and the
+[Dojo back room](#worked-example-dojo-back-room)'s test: a last revision
+at the League's door, on the drawn trainer's own aces.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
@@ -5011,7 +5153,7 @@ Every haunt has capacity 1.
 | 18 | Cinnabar shore | `CinnabarIsland_Frlg` | Fire | – | Cinnabar | relax, sightsee | public | Trade |
 | 19 | Victory Road | `VictoryRoadKanto_1F_hns`, `VictoryRoadKanto_B1F_hns`, `VictoryRoadKanto_B2F_hns` | Rock, Fighting, Dragon | TR 80 | – | train | remote | Walk with me: from the Reception Gate entrance to the Route 23 exit |
 | 20 | Cerulean Cave | `CeruleanCave_1F_hns`, `CeruleanCave_B1F_hns`, `CeruleanCave_B2F_hns` | Psychic | TR 80 | – | train | remote | Catch me one: Ditto |
-| 21 | Indigo Plateau Pokémon Center | `IndigoPlateau_PokemonCenter_hns` | – | TR 80 | – | relax | public | Quiz |
+| 21 | Indigo Plateau Pokémon Center | `IndigoPlateau_PokemonCenter_hns` | – | TR 80 | – | relax, study | public | Quiz |
 
 Notes:
 
@@ -6032,7 +6174,10 @@ The acceptance checks:
 - **Favourite species for Wanted:** a per-trainer override of the derived
   wanted species for canon moments, such as Brock's existing Rhyhorn trade.
 - **Worked Wanted and Handicap haunts**, and their places in the
-  [Kanto list](#kanto-haunts).
+  [Kanto list](#kanto-haunts). Wanted needs an outdoor haunt with wild
+  tables. A Handicap's gate (a trainer at least 40 TR ahead) holds in
+  Kanto only in the first two badges, for Lorelei, Bruno, Will, and Drake,
+  so a Kanto Handicap haunt has to open early and draw them.
 - **"Show me a hatchling":** a cheap variant of
   [Egg sitting](#egg-sitting) with no egg handed over: the player shows any
   POKéMON of the trainer's type that they hatched (met level 0, the

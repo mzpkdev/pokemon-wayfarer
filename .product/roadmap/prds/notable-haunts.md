@@ -403,8 +403,15 @@ Psychic masters hold it, Sabrina among them, and Steven from abroad. The
 [specification](../specs/notable-haunts.md#worked-example-cerulean-cave)
 works it through.
 
-The twenty worked haunts cover ten quest types; Wanted and Handicap have
-no worked haunt yet.
+A twenty-first, the Indigo Plateau Pokémon Center, is the League's lobby.
+Its tags first drew nobody at all; with study added beside relax, Will,
+Misty, Blue, and Brock come to size up the League, and its Quiz is a last
+revision on matchups before the door. The
+[specification](../specs/notable-haunts.md#worked-example-indigo-plateau-pokémon-center)
+works it through.
+
+The twenty-one worked haunts, every Kanto haunt, cover ten quest types;
+Wanted and Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked
 [trainer roster influence](trainer-roster-influence.md) design. The trainer
