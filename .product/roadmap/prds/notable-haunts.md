@@ -304,7 +304,15 @@ the way is a tag battle side by side. Brawly, travelling from Hoenn, and
 Giovanni are its regulars early, and Bruno from about four badges. The
 walk needs no Flash and no Rock Smash. The
 [specification](../specs/notable-haunts.md#worked-example-rock-tunnel)
-works it through. The nine worked haunts cover seven quest types; Swap
+works it through.
+
+A tenth, the Power Plant, puts its trainer in the old generating hall
+behind the working plant, well away from the manager and the Machine Part
+story. Its quest is Catch me one: VOLTORB, which lives in the hall, so the
+quest can be done at any point in the game; the hall's ELECTRODE decoys
+don't count. Lt. Surge is its regular. The
+[specification](../specs/notable-haunts.md#worked-example-power-plant)
+works it through. The ten worked haunts cover seven quest types; Swap
 battle, Trade, Wanted, Egg sitting, and Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked

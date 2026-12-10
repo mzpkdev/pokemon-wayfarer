@@ -3393,6 +3393,124 @@ member a few levels ahead, never one who walks the player through. The
 walk is checked to be doable with no field move. A wrong exit asks before
 it ends anything, and giving up costs nothing but the reward.
 
+## Worked example: Power Plant
+
+**Tags.** Region Kanto; theme Electric; not elite; no hometown; activity
+study (trainers come to look over the plant's machinery); setting remote;
+capacity 1; quest Catch me one, VOLTORB. Maps
+`Route10_PowerPlantEntrance_hns` and `PowerPlant_Frlg`. The entrance hall is
+the working plant, with its staff, its manager, and the Machine Part story;
+the old generating hall behind it is the FRLG Power Plant, which a worker in
+the entrance hall offers to take the player into
+([Power Plant old generating hall](../../specs/frlg-kanto-power-plant.md)),
+with no badge or story state needed. The player arrives at (5, 36).
+
+The standing tile is (8, 36) in the old hall, two steps east of the arrival
+tile and off the way north, so the trainer is the first thing a player
+sees inside. It is free of collision and of the hall's objects, and clear of
+the exit triggers at (4, 37) to (6, 37). The haunt stands nowhere in the
+entrance hall, so it never shares a room with the manager's Machine Part
+scenes, and nothing in its lines speaks of the plant's state
+([design rule 2](#design-rules)).
+
+**Quest.** A trainer studying the old machinery asks to see the POKéMON
+that live off it. VOLTORB fills two of the hall's
+[land slots](../../specs/kanto-encounter-tables.md#power-plant) (slot 2,
+20%, and slot 4, 10%, VOLTORB–ELECTRODE), so one turns up within a few
+encounters, and the hall is open at every world progress. The haunt uses
+the [Catch me one](#catch-me-one) proposal and done line:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "A wild VOLTORB lives around here. Catch one and show me?" |
+| Done line | "That's a fine one. Thanks for showing me." |
+
+The hall's two Electrode decoys, item balls at (30, 38) and (36, 5), stay
+as they are: a player hunting VOLTORB may find an ELECTRODE first, which
+doesn't count, since Catch me one takes the species itself.
+
+**Who's likely, and why.** Scores at 3 badges (world progress 30;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Lt. Surge | 4 (Raichu, Electric) | 0 (Gambler) | 0 (rising) | 4 | 16 |
+| Brock | 0 | 2 (Field marshal) | 0 (rising) | 2 | 4 |
+| Misty | 0 | 2 (Field marshal) | 0 (settled) | 2 | 4 |
+| Blue | 0 | 2 (Tactician) | 0 (rising) | 2 | 4 |
+| Will | 0 | 2 (Field marshal) | 0 (rising) | 2 | out of reach |
+
+Studying is a play-style activity (Bombers, Field marshals, and
+Tacticians), and momentum never adds it, so only Lt. Surge's theme lifts
+anyone above 2. The plant is open on about 18% of days
+([days](#days-badges-and-placement)); on its open days:
+
+- **Lt. Surge** holds it most often: 58% to 61% through 4 badges, 48% to
+  57% after. Route 10 is far from Vermilion, so he comes before his badge
+  too.
+- **Blue, Brock, and Misty** share most of the rest, 10% to 16% each, and
+  **Will** joins at 6 badges with up to 14%.
+
+Early on the plant opens rarely: days 2, 33, 37, and 40 are its first
+four open days.
+
+**Scene 1: Lt. Surge, a soldier's errand** (3 badges, world progress 30,
+day 37). The plant is open, and its draw falls on Lt. Surge (16 of 28).
+The player beat him at Vermilion for their third badge (+10), so he is Met.
+The player asks the worker to see the old hall and arrives beside him:
+
+```text
+LT. SURGE: Hey, kid! You again! Starting to grow on me, ya    AGAIN
+           know!
+LT. SURGE: Listen up, soldier!                                ASK
+LT. SURGE: A wild VOLTORB lives around here. Catch one and    quest line
+           show me?
+> Yes
+LT. SURGE: Now that's a soldier!                              YES
+LT. SURGE: Dismissed, kid! Stay sharp!                        BYE
+```
+
+The player works north into the hall, opens the item ball at (30, 38), and
+it is an ELECTRODE: a fight, but not the one asked for. A few steps of
+floor later a wild VOLTORB appears, and the player catches it. Back at
+(8, 36), the asked bit is set, so the talk opens the storage screen with
+everything but VOLTORB dimmed:
+
+```text
+LT. SURGE: Hey, kid! You again! Starting to grow on me, ya    AGAIN
+           know!
+  (the storage screen; the player picks the VOLTORB)
+LT. SURGE: That's a fine one. Thanks for showing me.          done line
+LT. SURGE: Ahaha! You're the real deal, kid! Outstanding!     PRAISE
+LT. SURGE: Supply drop, kid: one MAGNET! Use it well!         GIFT
+LT. SURGE: Dismissed, kid! Stay sharp!                        BYE
+Registered LT. SURGE's number in the POKéGEAR.                system line
+```
+
+The VOLTORB stays with the player. MAGNET is the first entry of his
+[pool](notable-haunt-reward-pools.md#lt-surge), and the quest takes him to
+20 points, a Friend. Lt. Surge keeps a VOLTORB of his own, his slot 2.
+
+**Scene 2: Lt. Surge again, a gated entry** (day 40). The plant was
+closed on days 38 and 39, so day 40 is a new placement with Lt. Surge
+again: the claim and asked bits cleared, and the quest is open. He is a
+Friend, so he greets with `HELLO`. The player says yes, and the VOLTORB
+from scene 1, now in a box, counts at once: the next talk opens the
+storage screen, and the player picks it. His next entry is a lesson,
+gated at world progress 40, and the player is at 30. Entries come
+strictly in order, so he pays the fallback, prize money for a win over him
+right now, named by a system line in place of `GIFT`, and his reward
+counter stays at 1. The quest adds 10 points (30).
+
+**What this example shows.** A place with its own story going on can
+still host a haunt, if the haunt stands apart from it: here the haunt is
+in the old hall, away from the manager and the Machine Part, so the
+trainer never stands in the middle of the plant's trouble. Catch me one
+asks for the species itself, so the hall's ELECTRODE decoys are a joke at
+the hunter's expense rather than a shortcut, and a POKéMON caught once
+counts again at a later placement. And a gated entry is never skipped:
+the quest pays the fallback until the lesson opens.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
