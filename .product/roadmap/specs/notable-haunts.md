@@ -945,8 +945,8 @@ The trainer offers one of their filler POKéMON for one of the player's, and
 the player's POKéMON then joins the trainer's team in that filler's place.
 It is the v0 slice of
 [trainer roster influence](trainer-roster-influence.md#trades): one generic
-offer per trainer, decided by a fixed value check, with no authored offers.
-Trade has no worked haunt yet.
+offer per trainer, decided by a fixed value check, with no authored offers. The
+[Cinnabar shore](#worked-example-cinnabar-shore) works it through.
 
 #### The offer
 
@@ -2311,21 +2311,21 @@ Brock's 4. The Cape is open on about 17% of days
   Plant story, and HNS's own Misty cameo stands on Route 25 at (81, 17),
   just west of Bill's house ("I love the sunset here!"). She scores 10
   while settled and 9 while rising (from 5 badges until near the end),
-  which, squared, makes her the Cape's regular: 76% to 82% of its open
-  days from 2 badges through 4, 54% to 76% from 5. On the other days an earlier
+  which, squared, makes her the Cape's regular: 73% to 80% of its open
+  days from 2 badges through 4, 54% to 74% from 5. On the other days an earlier
   haunt in the day's fill order has drawn her first, or the draw fell on
   someone else. She is never here while she is in an accepted event
   lineup or is the partner, nor while her Route 25 date is on
   ([candidates](#candidates)). These shares assume the date is over by 2
   badges, as it is once the player has beaten her at Cerulean; before
-  it, Brock holds 81% to 83% of the Cape's open days, and on the rest no
+  it, Brock holds 79% to 81% of the Cape's open days, and on the rest no
   candidate is left and the Cape stays empty.
 - **Lorelei** has Water/Ice aces (Lapras, Cloyster), is from Kanto, and is
   not aloof, so the Cape scores her 4 or 5 on theme and momentum; as a
   Sweeper her play style adds nothing. She is within reach from 5 badges
   and then holds it on 16% to 25% of its open days.
-- **Will** scores 4 too and joins at 6 badges, with 13% to 22%.
-- **Brock** takes the rest on his Field marshal's sightsee: 16% to 19%
+- **Will** scores 4 too and joins at 6 badges, with 14% to 22%.
+- **Brock** takes the rest on his Field marshal's sightsee: 17% to 20%
   from 2 badges through 4, 5% or less after.
 
 What v0 can't say waits for the routine design: a pull that keeps Misty at
@@ -2494,16 +2494,16 @@ open days:
   marshal studying is his routine. He scores 7 while rising and 8 while
   settled, the Museum's best. Before his badge he is at his Gym a few
   streets away, so he isn't placed here ([candidates](#candidates)); from
-  1 badge he holds it on 46% to 62% of its open days. On the rest, an earlier haunt in the day's [fill](#fill) order has
+  1 badge he holds it on 45% to 60% of its open days. On the rest, an earlier haunt in the day's [fill](#fill) order has
   drawn him, most often Viridian City (Ground and sightsee, where his
   Steelix scores 4 on theme), or the draw fell on someone else.
-- **Giovanni** scores 5 on Rhyperior's Rock type and holds it on 55% of
+- **Giovanni** scores 5 on Rhyperior's Rock type and holds it on 54% of
   its open days on a new save, with Brock away, and 20% to 35% after.
-- **Misty** holds it on 20% on a new save and 4% to 14% after, on her Field
+- **Misty** holds it on 19% on a new save and 4% to 14% after, on her Field
   marshal style and a settled trainer's sightsee.
 - **Blue** is Oak's grandson, and the play-style table already maps his
   Tactician style to study, so the Museum scores him 2 with no Rock ace at
-  all. He holds it on 26% of its open days on a new save and 5% to 9%
+  all. He holds it on 27% of its open days on a new save and 5% to 9%
   after, and Will, within reach from 6 badges, on 5% to 12%.
 - **Blaine** is a scientist, and his Gym's quiz machines (RBY/FRLG) make
   him a natural quizmaster, but as a Gambler with Fire aces he scores 0, or
@@ -2814,8 +2814,8 @@ With this example, the worked haunts cover the first five quest types: Walk
 with me (Diglett's Cave), One on one (Celadon Game Corner), Lost something
 (Cerulean Cape), Quiz (Pewter Museum), and Catch me one (Viridian Forest);
 Route 1 adds Bring me, Viridian City Courier, and the Lavender Soul House
-Egg sitting, and the Saffron Fighting Dojo Swap battle. Trade, Wanted, and
-Handicap have no worked haunt yet.
+Egg sitting, the Saffron Fighting Dojo Swap battle, and the Cinnabar shore
+Trade. Wanted and Handicap have no worked haunt yet.
 
 ## Worked example: Route 1
 
@@ -2915,8 +2915,8 @@ JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
 ```
 
 **Scene 2: the next day** (day 11). The route is closed: nobody stands at
-(26, 34), and the road to Viridian is just a road. Janine is out today
-too, in Viridian Forest; Brock is in Viridian City.
+(26, 34), and the road to Viridian is just a road. Bugsy is in Viridian
+Forest today, and Brock in Viridian City.
 
 **Scene 3: Janine again, and an empty Bag** (day 12). The route opens
 again, and the draw falls on Janine a second time. The day between left
@@ -3031,76 +3031,78 @@ Viridian before his badge ([candidates](#candidates)). The town is open on
 about 17% of days (19% from 8 badges); on its open days:
 
 - **Brock** holds it most often: his signature Steelix gives the Ground
-  theme, and a Field marshal sightsees. 74% on a new save, 66% to 73%
-  from 1 to 4 badges, 56% to 75% after.
-- **Misty** takes most of the rest on her Field marshal style: 23% to 31%
-  through 4 badges, 5% to 13% after.
+  theme, and a Field marshal sightsees. 72% on a new save, 64% to 72%
+  from 1 to 4 badges, 56% to 73% after.
+- **Misty** takes most of the rest on her Field marshal style: 24% to 32%
+  through 4 badges, 5% to 14% after.
 - **Drake** joins at 5 badges, once within reach, with 10% to 22%, and
   **Will** at 6, with 9% to 20%.
-- On 1% to 4% of its open days through 4 badges, an earlier haunt in the
+- On 1% to 5% of its open days through 4 badges, an earlier haunt in the
   day's [fill](#fill) order has drawn both Brock and Misty, and no one is
   left; the town stands empty.
 
 The scenes below follow one save through two parcels.
 
-**Scene 1: Brock, a parcel for the forest** (1 badge, world progress 10,
-day 11). The town is open today, and its draw falls on Brock (36 of 45).
-The player beat him at Pewter for their first badge (+10), so he is Met
-and greets with `AGAIN`. Two other haunts are open: Blue is at the
-Cinnabar shore, and Janine in Viridian Forest. Brock is from Kanto, and so
-are both, so the recipient is the region list's entry `10 mod 2 = 0`
-counting from the first trainer after Brock in catalog order: Janine.
+**Scene 1: Misty, a parcel for the mountain** (1 badge, world progress
+10, day 6). The town is open today, and Misty is its only candidate left
+(9 of 9): Brock was drawn first, at the Safari Zone. She is a Stranger:
+her TR is 29, so her fame threshold, `min(80, 29 − 10) = 19`, is above the
+player's TR 10, and she introduces herself. Two other haunts are open:
+Brock's, and Giovanni's at Mt. Moon outside. Misty is from Kanto, and so
+are both, so the region list, counting from the first trainer after Misty
+in catalog order, is Giovanni and Brock, and its entry `10 mod 2 = 0` is
+Giovanni.
 
 ```text
-BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
-BROCK: Hey, I've got an idea.                                 ASK
-BROCK: Could you take this to JANINE? Last I heard, they      quest line
-       were around VIRIDIAN FOREST.
+MISTY: I'm MISTY! My policy? An all-out offensive with Water  MEET
+       types!
+MISTY: Okay, listen up!                                       ASK
+MISTY: Could you take this to GIOVANNI? Last I heard, they    quest line
+       were around MT. MOON OUTSIDE.
 > Yes
-BROCK: Great! That's the spirit!                              YES
+MISTY: Now that's what I like to hear!                        YES
 {PLAYER} received the PARCEL.                                 system line
-BROCK: Take care! And keep your POKéMON well fed!             BYE
+MISTY: See ya! ...PSYDUCK, get back in your ball! Not again!  BYE
 ```
 
 The haunt's claim bit is set, with no reward and no friendship yet: both
-wait for the delivery. Talking to Brock again today, the parcel is
-active, so there is no parcel to give: `AGAIN`, `QUIRK` ("ONIX gets fussy
-if I burn the rice. So do my little siblings."), and `BYE`.
+wait for the delivery. Talking to Misty again today, the parcel is
+active, so there is no parcel to give: `AGAIN`, `QUIRK`, and `BYE`.
 
-**Scene 2: Janine, a delivery** (the same day). The player heads north
-into Viridian Forest and finds Janine at her standing tile. She is a
-Stranger: her TR is 36, so her fame threshold, `min(80, 36 − 10) = 26`, is
-above the player's TR 10, and she introduces herself before the delivery
-takes the place of her own proposal:
+**Scene 2: Giovanni, a delivery** (the same day). The player heads back
+through Pewter, along Route 3 and up through Mt. Moon, and finds Giovanni
+on the summit at his standing tile. He is a Stranger: his TR is 24, so
+his fame threshold, `min(80, 24 − 10) = 14`, is above the player's TR 10,
+and he introduces himself before the delivery takes the place of his own
+proposal:
 
 ```text
-JANINE: I'm JANINE, daughter of KOGA, and a ninja in          MEET
-        training!
-JANINE: A parcel from BROCK? For me? Thank you!               delivery
-JANINE: Amazing! Father would be impressed. I am, too!        PRAISE
-JANINE: Take this POISON BARB. A ninja's gift, straight from  GIFT
-        the shadows!
-JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
-Registered BROCK's number in the POKéGEAR.                    system line
+GIOVANNI: I am GIOVANNI. Remember the name. Others have       MEET
+          learned to.
+GIOVANNI: A parcel from MISTY? For me? Thank you!             delivery
+GIOVANNI: Impressive. I rarely have cause to say that.        PRAISE
+GIOVANNI: Take this NUGGET. Consider it a loan, not a         GIFT
+          kindness.
+GIOVANNI: Go. We will meet again.                             BYE
 ```
 
-POISON BARB is the first entry of her
-[pool](notable-haunt-reward-pools.md#janine); her reward counter moves,
-Brock's doesn't. The delivery adds 10 points to each: Janine is Met
-(10), and Brock reaches 20, a Friend, so his number is registered on the
-spot, though he is a forest away. The PARCEL is gone, and the courier is
-settled. Talking to Janine again, the forest's own quest
-([Catch me one](#worked-example-viridian-forest)) is open: the delivery
-never touches her haunt's claim bit.
+NUGGET is the first entry of his
+[pool](notable-haunt-reward-pools.md#giovanni); his reward counter moves,
+Misty's doesn't. The delivery adds 10 points to each, so both are Met
+(10). The PARCEL is gone, and the courier is settled. Talking to Giovanni
+again, the summit's own quest
+([Lost something](#worked-example-mt-moon-outside)) is open: the delivery
+never touches his haunt's claim bit.
 
 **Scene 3: Brock, a parcel that goes cold** (3 badges, world progress 30,
 day 21). The town is open, and Brock is its only candidate left (36 of
-36): Misty was drawn first, at the Vermilion harbour. He is a Friend, so
-he greets with `HELLO`. The region list is Misty and Blaine (at the Game
+36): Misty was drawn first, at the Vermilion harbour. The player beat him
+at Pewter for their first badge (+10), so he is Met and greets with
+`AGAIN`. The region list is Misty and Blaine (at the Game
 Corner); `30 mod 2 = 0` gives Misty.
 
 ```text
-BROCK: Hey, {PLAYER}! Good to see you. Eating well, I hope?   HELLO
+BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
 BROCK: Hey, I've got an idea.                                 ASK
 BROCK: Could you take this to MISTY? Last I heard, they were  quest line
        around VERMILION HARBOUR.
@@ -3118,34 +3120,35 @@ recipient, so the trail bit cleared, and the first talk with Brock is the
 [away line](#away-lines) stands in for the place:
 
 ```text
-BROCK: Hey, {PLAYER}! Good to see you. Eating well, I hope?   HELLO
+BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
 BROCK: Still got my parcel?                                   trail
 BROCK: Nobody's seen MISTY around lately.                     away line
 BROCK: Take care! And keep your POKéMON well fed!             BYE
 ```
 
-The trail bit is set again, so the next talk is `HELLO`, `QUIRK`, and
+The trail bit is set again, so the next talk is `AGAIN`, `QUIRK`, and
 `BYE`. Nothing expires: the PARCEL waits in the Key Items pocket.
 
 **Scene 4: Misty, at her cape** (day 23). Misty holds the Cerulean Cape
-today (100 of 104). The player beat her at Cerulean for their second
-badge (+10), so she is Met:
+today (100 of 104). Her parcel on day 6 made her Met, and the player beat
+her at Cerulean for their second badge (+10), so she reached 20, a Friend,
+and her number was registered then. She greets with `HELLO`:
 
 ```text
-MISTY: Oh, it's you again. Fine, I guess I'm getting used to  AGAIN
-       you.
+MISTY: Hey, {PLAYER}! Took you long enough!                   HELLO
 MISTY: A parcel from BROCK? For me? Thank you!                delivery
 MISTY: Wow, not bad! You'd almost make a decent Water         PRAISE
        trainer!
 MISTY: Take this MYSTIC WATER! Don't say I never gave you     GIFT
        anything!
 MISTY: See ya! ...PSYDUCK, get back in your ball! Not again!  BYE
-Registered MISTY's number in the POKéGEAR.                    system line
+Registered BROCK's number in the POKéGEAR.                    system line
 ```
 
 MYSTIC WATER is the first entry of her
-[pool](notable-haunt-reward-pools.md#misty). Misty reaches 20, a Friend,
-and Brock 30. The cape's own [Lost something](#worked-example-cerulean-cape)
+[pool](notable-haunt-reward-pools.md#misty). Misty reaches 30, and Brock
+20, a Friend, so his number is registered on the spot, though he is on a
+Celadon rooftop today. The cape's own [Lost something](#worked-example-cerulean-cape)
 quest is still open on her next talk.
 
 **Scene 5: Drake, a parcel home** (5 badges, world progress 50, day 36).
@@ -3249,12 +3252,12 @@ No catalog trainer has a Fairy ace, and everyone else scores 0 or 1. The
 summit is open on about 18% of days
 ([days](#days-badges-and-placement)); on its open days:
 
-- **Giovanni** holds it most often: 46% on a new save, 38% to 56% from 1
-  to 4 badges, 33% to 52% after. His grunts are digging for fossils in
+- **Giovanni** holds it most often: 46% on a new save, 38% to 55% from 1
+  to 4 badges, 34% to 51% after. His grunts are digging for fossils in
   the cave below; he says nothing of it, and nothing in his lines gives
   him away ([design rule 2](#design-rules)).
 - **Brock** comes for Aerodactyl's Rock type and a Field marshal's
-  sightsee: 39% on a new save, 25% to 40% after. Mt. Moon is on Route 4's
+  sightsee: 38% on a new save, 26% to 40% after. Mt. Moon is on Route 4's
   side, away from Pewter, so he comes before his badge too.
 - **Misty** holds it on 15% to 23% through 4 badges, 7% to 19% after.
 - **Will** joins at 6 badges, once within reach, with 9% to 21%.
@@ -3795,14 +3798,14 @@ placeholder weights):
 The harbour is open on 18% to 20% of days
 ([days](#days-badges-and-placement)); on its open days:
 
-- **Misty** holds it on 73% to 78% before 3 badges, 39% to 41% at 3 and 4,
-  and 21% to 30% after. **Brock** takes 17% to 22% early, then 2% to 5%.
+- **Misty** holds it on 70% to 76% before 3 badges, 39% to 41% at 3 and 4,
+  and 21% to 29% after. **Brock** takes 19% to 24% early, then 2% to 5%.
 - **Lt. Surge** is kept off his own harbour until his badge
-  ([qualifier 5](#candidates)), then holds it on 53% to 55% at 3 and 4
-  badges and 39% to 49% after.
+  ([qualifier 5](#candidates)), then holds it on 54% to 56% at 3 and 4
+  badges and 40% to 48% after.
 - **Lorelei** joins at 5 badges (11% to 19%) and **Will** at 6 (up to
   15%).
-- On a new save and early on, 4% to 5% of open days find it empty, when
+- On a new save and early on, 5% to 6% of open days find it empty, when
   everyone drawable was drawn elsewhere first.
 
 **Scene 1: Lt. Surge, shore leave to Slateport** (3 badges, world progress
@@ -3939,12 +3942,12 @@ The roof is open on 19% to 21% of days
 ([days](#days-badges-and-placement)); on its open days:
 
 - **Erika** is kept off her own town's roof until her badge
-  ([qualifier 5](#candidates)), then holds it on 76% to 83% at 4 to 6
+  ([qualifier 5](#candidates)), then holds it on 77% to 83% at 4 to 6
   badges and 66% to 79% after: the roof is hers once she is beaten.
-- **Misty** (52% to 64%) and **Brock** (32% to 46%) share it before
+- **Misty** (51% to 61%) and **Brock** (34% to 45%) share it before
   then, and stay on at 4% to 14% each after.
-- **Will** joins at 6 badges (7% to 17%).
-- Before Erika's badge, 2% to 5% of open days find it empty.
+- **Will** joins at 6 badges (7% to 16%).
+- Before Erika's badge, 4% to 6% of open days find it empty.
 
 **Scene 1: Brock, a thirsty afternoon** (1 badge, world progress 10, day
 4). The roof is open, and its draw falls on Brock (4 of 13). The player
@@ -4478,7 +4481,7 @@ Training is the Brawler's and the Sweeper's activity, so the bout-seekers
 spread the rest evenly. The cave is open on 17% to 19% of days
 ([days](#days-badges-and-placement)); on its open days:
 
-- **Misty** holds it on about half before 4 badges, 32% at 4, and 16% to
+- **Misty** holds it on about half before 4 badges, 31% at 4, and 16% to
   26% after.
 - **Lorelei** joins at 5 badges, once within reach, and holds it on 36% to
   44%.
@@ -4550,6 +4553,143 @@ from a Center, and nothing else. The cave belongs to the ice and water
 trainers, Misty early and Lorelei from 5 badges, and to anyone out
 training.
 
+## Worked example: Cinnabar shore
+
+**Tags.** Region Kanto; theme Fire; not elite; hometown Cinnabar (Blaine);
+activities relax and sightsee (a warm island at the end of the sea route,
+where trainers come to lie in the sun and look round); setting public;
+capacity 1; quest Trade. Map `CinnabarIsland_Frlg`, the FRLG town the
+[Cinnabar port](../../specs/frlg-cinnabar-town-port.md) keeps intact. The
+standing tile is (16, 14), on the sand of the south shore, facing the sea.
+It is free of collision and of the map's objects, below the POKéMON Center
+(door at (14, 11)) and the Mart (door at (19, 11)), and well away from the
+Gym door at (20, 4) with its locked-door trigger at (20, 5), and from
+Bill's and the SEAGALLOP's story objects at (20, 7) and (23, 7). Reaching
+the island takes Surf, down Route 21 from Pallet Town or across Route 20
+from the Seafoam Islands.
+
+**Quest.** Cinnabar is where Kanto trades: the island's Lab keeps three
+one-time in-game trades, so a trainer lying on its beach offering a swap
+fits the place, and a trade is a relaxed ask, made to anyone passing
+([design rule 1](#design-rules)). The haunt uses the plain
+[Trade](#trade) proposal and the default done line. The catalog first gave
+the shore a Quiz, after Blaine's quiz Gym; it was changed because a third
+worked Quiz would repeat the Gym's own gimmick next door, and a test
+doesn't sit with relaxing.
+
+**Who's likely, and why.** Relax alone made the shore a fixture: Blue held
+it on 96% to 99% of its open days until Blaine's badge, and Blaine on 87%
+to 93% after ([design rule 4](#design-rules)). Adding sightsee, as a
+holiday island should, spreads it among the sightseers. Scores at 5 badges
+(world progress 50; placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Hometown | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Blaine | 4 (Magmortar, Fire) | 0 (Gambler) | 0 (rising) | 3 | 7 | kept out |
+| Blue | 2 (Arcanine, Fire) | 0 (Tactician) | 0 (rising) | 0 | 2 | 4 |
+| Brock | 0 | 2 (Field marshal) | 0 (rising) | 0 | 2 | 4 |
+| Misty | 0 | 2 (Field marshal) | 0 (rising) | 0 | 2 | 4 |
+| Will | 0 | 2 (Field marshal) | 0 (rising) | 0 | 2 | out of reach |
+
+Blaine is Cinnabar's Gym Leader, so he is kept out until the player beats
+him ([qualifier 5](#candidates)); after that he scores 7, or 8 while
+settled. The shore is open on 18% to 20% of days
+([days](#days-badges-and-placement)); on its open days:
+
+- **Misty** (26% to 45%), **Blue** (28% to 38%), and **Brock** (21% to
+  33%) share it before Blaine's badge, and **Will** takes 25% at 6
+  badges, once within reach.
+- **Blaine** holds it on 65% to 82% once beaten: the shore is his, as the
+  rooftop is Erika's.
+- The other four fall to 3% to 13% each after.
+
+Each trainer takes only POKéMON of their own types (the
+[pick](#the-pick)), and offers their highest-numbered filler: Blaine takes
+only Fire POKéMON and offers SLUGMA (Magcargo's line, 430), which most of
+them beat; Blue takes Dark, Psychic, and Fire POKéMON for SCYTHER (500).
+
+**Scene 1: Blue, a fair trade** (5 badges, world progress 50, day 9). The
+shore is open, and its draw falls on Blue (4 of 12). At TR 60 his fame
+threshold, `min(80, 60 − 10) = 50`, is the player's TR, so he has heard of
+them. His offer is slot 5, Scizor, at member level 28 (team level 30, less
+2), stepped down to SCYTHER. The party screen opens with only the player's
+Dark, Psychic, and Fire POKéMON lit, and the player picks a SLUGMA:
+
+```text
+BLUE: You're {PLAYER}? Everyone's talking about you. Not me,  HEARD
+      though.
+BLUE: Hey, {PLAYER}. A second?                                ASK
+BLUE: I'd trade SCYTHER for one of yours. Interested?         quest line
+> Yes
+BLUE: Heh, knew you'd say yes!                                YES
+  (the party screen; the player picks SLUGMA)
+BLUE: That's not a fair trade.                                refused
+BLUE: Pfft. Whatever. Your loss!                              NO
+BLUE: Smell ya later!                                         BYE
+```
+
+SLUGMA's line value is Magcargo's 430, under SCYTHER's 500 (Scizor and
+Kleavor both total 500), so the [value check](#the-value-check) refuses it.
+Nothing is lost, and the quest stays open. On the next talk the player
+picks SOOT, a Lv 23 HOUNDOUR holding nothing: Dark and Fire, and its line
+value, Houndoom's 500, equals SCYTHER's, which is enough:
+
+```text
+BLUE: Oh, you again. Keep this up and I'll remember you!      AGAIN
+  (ASK, the proposal, YES, and the party screen; the player
+   picks SOOT, and the trade scene plays)
+BLUE: A fair trade. Look after that one.                      done line
+BLUE: Not bad! ...For someone who isn't me, anyway.           PRAISE
+BLUE: Take this SILK SCARF. Gramps says I should share. Ugh.  GIFT
+BLUE: Smell ya later!                                         BYE
+```
+
+The player receives a Lv 23 SCYTHER, SOOT's level, with OT BLUE and the
+fixed personality of Blue's slot 5; it holds nothing, so the trade
+evolution, which needs a METAL COAT, doesn't run. SILK SCARF is the first
+entry of his [pool](notable-haunt-reward-pools.md#blue), and he is Met (10
+points). SOOT now holds Blue's slot 5. At member level 28 it is past
+HOUNDOUR's Lv 24, so it [evolves forward](#the-trainers-team-after-a-trade)
+and battles as HOUNDOOM; as his highest-numbered filler, it leads his team
+out.
+
+**Scene 2: Blue again, the trade-back** (6 badges, world progress 60, day
+26). Blue holds the shore again (4 of 12), in a new placement, and he still
+holds SOOT, so his quest is the [trade-back](#trade-back). The player's
+SCYTHER has reached Lv 31:
+
+```text
+BLUE: Oh, you again. Keep this up and I'll remember you!      AGAIN
+BLUE: Hey, {PLAYER}. A second?                                ASK
+BLUE: I'd trade SOOT back for the one you got from me.        quest line
+      Interested?
+> Yes
+BLUE: Heh, knew you'd say yes!                                YES
+  (the party screen, with only Blue's SCYTHER lit; the trade
+   scene plays)
+BLUE: A fair trade. Look after that one.                      done line
+BLUE: Not bad! ...For someone who isn't me, anyway.           PRAISE
+BLUE: Take this BLACK GLASSES. Gramps says I should share.    GIFT
+      Ugh.
+BLUE: Smell ya later!                                         BYE
+Registered BLUE's number in the POKéGEAR.                     system line
+```
+
+There is no value check on a trade-back. SOOT comes home at Lv 31, the
+SCYTHER's level, as a HOUNDOOM, with its nickname, nature, IVs, and
+ability, and the level-up moves of a Lv 31 HOUNDOOM. BLACK GLASSES is the
+second entry of Blue's pool, and he reaches 20, a Friend. His slot 5 is
+his own SCYTHER again.
+
+**What this example shows.** Trade fits a place where trainers have time
+to spare: on a beach, a swap is as casual as an ask gets. The offer is
+fixed per trainer and the pick is limited to the trainer's types, so the
+choice is the player's: which of their POKéMON they'd lend to Blue's team,
+knowing it will fight them there, and grow there. The value check refuses
+a lowball and nothing else, and the trade-back undoes the trade, with
+interest. Blaine, once beaten, is the island's regular, taking Fire
+POKéMON for his SLUGMA. It is the first worked [Trade](#trade) haunt.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
@@ -4586,7 +4726,7 @@ Every haunt has capacity 1.
 | 15 | Diglett's Cave | `DiglettsCave_EntranceNorth_hns`, `DiglettsCave_Tunnel_hns`, `DiglettsCave_EntranceSouth_hns` | Ground | – | – | train, lie low | remote | Walk with me: from the Route 2 entrance to the Vermilion exit |
 | 16 | Safari Zone | `FuchsiaCity_SafariZoneEntrance_hns` and its Beach, Brush, Cave, and Mountain areas | Normal, Poison | – | Fuchsia | sightsee | public | Catch me one: Furfrou |
 | 17 | Seafoam Islands | `SeafoamIslands_1F_Frlg` | Ice, Water | – | – | train | remote | One on one |
-| 18 | Cinnabar shore | `CinnabarIsland_Frlg` | Fire | – | Cinnabar | relax | public | Quiz |
+| 18 | Cinnabar shore | `CinnabarIsland_Frlg` | Fire | – | Cinnabar | relax, sightsee | public | Trade |
 | 19 | Victory Road | `VictoryRoadKanto_1F_hns`, `VictoryRoadKanto_B1F_hns`, `VictoryRoadKanto_B2F_hns` | Rock, Fighting, Dragon | TR 80 | – | train | remote | Walk with me: from the Route 23 entrance to the Reception Gate exit |
 | 20 | Cerulean Cave | `CeruleanCave_1F_hns`, `CeruleanCave_B1F_hns`, `CeruleanCave_B2F_hns` | Psychic | TR 80 | – | train | remote | Catch me one: Ditto |
 | 21 | Indigo Plateau Pokémon Center | `IndigoPlateau_PokemonCenter_hns` | – | TR 80 | – | relax | public | Quiz |
@@ -5609,7 +5749,7 @@ The acceptance checks:
 - **Explorer support** for the [balance report](#balance-report).
 - **Favourite species for Wanted:** a per-trainer override of the derived
   wanted species for canon moments, such as Brock's existing Rhyhorn trade.
-- **Worked Trade, Wanted, and Handicap haunts**, and their places in the
+- **Worked Wanted and Handicap haunts**, and their places in the
   [Kanto list](#kanto-haunts).
 - **"Show me a hatchling":** a cheap variant of
   [Egg sitting](#egg-sitting) with no egg handed over: the player shows any

@@ -378,8 +378,18 @@ early and Lorelei from 5 badges. The
 [specification](../specs/notable-haunts.md#worked-example-seafoam-islands)
 works it through.
 
-The seventeen worked haunts cover nine quest types; Trade, Wanted, and
-Handicap have no worked haunt yet.
+An eighteenth, the Cinnabar shore, is a warm beach where trainers relax
+and look round. Its quest is Trade, in place of the Quiz the catalog first
+gave it: the trainer offers one of their POKéMON for one of the player's
+of their own types, worth at least as much, and the player's POKéMON then
+fights on the trainer's team until a later trade brings it back. Its tags
+gained sightsee, so Misty, Blue, and Brock share it before Blaine's badge,
+and Blaine holds it after. The
+[specification](../specs/notable-haunts.md#worked-example-cinnabar-shore)
+works it through.
+
+The eighteen worked haunts cover ten quest types; Wanted and Handicap have
+no worked haunt yet.
 
 Trade is the first slice of the parked
 [trainer roster influence](trainer-roster-influence.md) design. The trainer
