@@ -4830,6 +4830,148 @@ gives a worn player a way out without losing their place. Like
 [Diglett's Cave](#worked-example-digletts-cave), it ends at the far door,
 here with the Plateau in sight.
 
+## Worked example: Cerulean Cave
+
+**Tags.** Region Kanto; theme Psychic; elite, gate TR 80; no hometown;
+activity train; setting remote; capacity 1; quest Catch me one, DITTO.
+Maps `CeruleanCave_1F_hns`, `CeruleanCave_B1F_hns`, and
+`CeruleanCave_B2F_hns`, entered from Cerulean City's door at (7, 10). The
+[reach](../../specs/reach-assignments.md) rates the cave Brutal, the
+hardest in Kanto. The standing tile is (36, 21) on 1F, in the entry
+corridor beside the path up from the door at (35, 23). It is free of
+collision and of the map's objects, below the breakable rocks at (34, 17),
+(35, 18), and (36, 18), and clear of the wandering PARASECT on the grass
+to the east and the hidden SEA INCENSE at (26, 21). MEWTWO waits on B2F
+behind its own flag and threshold; the haunt is two floors away, and its
+lines never speak of it ([design rule 2](#design-rules)).
+
+**Reaching it.** A guard at (7, 11) blocks the cave door until the player
+clears the Indigo League (the Hall of Fame sets
+`FLAG_HIDE_CERULEANCAVE_GUARD`). The haunt is active from world progress
+80, so before that clear a trainer drawn here is placed out of the
+player's reach, as a trainer at the Seafoam Islands is before Surf. The
+quest itself asks only for a catch ([design rule 5](#design-rules)).
+
+**Quest.** "A wild DITTO lives around here. Catch one and show me?"
+Trainers come to the cave to train against the strongest wild POKéMON in
+Kanto, and DITTO, which turns into whatever it faces, is the one a trainer
+most wants to see: a show-me any trainer would ask, from Brawly to Steven
+([design rule 1](#design-rules)). DITTO fills more of each floor going down
+([land tables](../../specs/kanto-encounter-tables.md#cerulean-cave)): 1F
+slot 9 (4%), B1F slots 6 and 10 (14%), and B2F slot 1 (20%). The haunt uses
+the [Catch me one](#catch-me-one) proposal and done line.
+
+**Who's likely, and why.** Scores at 8 badges (world progress 80;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Misty | 4 (Starmie, Psychic) | 0 (Field marshal) | 1 (rising) | 5 | 25 |
+| Sabrina | 4 (Alakazam, Psychic) | 0 (Hexer) | 1 (rising) | 5 | 25 |
+| Will | 4 (Xatu, Psychic) | 0 (Field marshal) | 1 (rising) | 5 | 25 |
+| Brawly | 2 (Medicham, Psychic) | 2 (Brawler) | 1 (rising) | 5 | 25 |
+| Steven | 4 (Metagross, Psychic) | 0 (Field marshal) | 1 (rising) | 5 | out of reach |
+| Blue | 2 (Alakazam, Psychic) | 0 (Tactician) | 1 (rising) | 3 | 9 |
+| Giovanni | 0 | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Bugsy, Drake, Lorelei | 0 | 2 (Sweeper) | 1 (rising) | 3 | 9 each |
+
+Sabrina and Steven are aloof, and this is a remote elite haunt, so both are
+candidates ([qualifier 3](#candidates)); Steven (TR 123) comes within reach
+at 11 badges. Misty is kept from the cave until her badge, since it opens
+off her Gym's town ([qualifier 5](#candidates)). The cave is open on about
+20% of days from 8 badges ([days](#days-badges-and-placement)); on its
+open days:
+
+- **Sabrina** (15% to 23%), **Misty** (11% to 18%), **Brawly** (11% to
+  20%), and **Will** (9% to 19%) share most of it, and **Steven** takes
+  12% to 19% from 11 badges.
+- **Blue, Giovanni, Bugsy, Drake, Lorelei, and Bruno** take 2% to 10%
+  each.
+
+**Scene 1: Sabrina, no DITTO yet** (12 badges, world progress 100, day
+13). The player has cleared the Indigo League, so the guard is gone. The
+cave is open, and its draw falls on Sabrina (25 of 141), who as an aloof
+trainer turns up only at remote elite haunts. The player beat her at
+Saffron for a badge (+10), so she is Met:
+
+```text
+SABRINA: We meet again. I remember you. That is rare.         AGAIN
+SABRINA: I foresee something. Pay attention.                  ASK
+SABRINA: A wild DITTO lives around here. Catch one and show   quest line
+         me?
+> Yes
+SABRINA: As I foresaw.                                        YES
+SABRINA: We will meet again. I have seen it.                  BYE
+```
+
+The asked bit is set. The player has no DITTO in the party or the boxes,
+so talking to her again before catching one doesn't open the storage
+screen:
+
+```text
+SABRINA: We meet again. I remember you. That is rare.         AGAIN
+SABRINA: No. Your future is not yet clear enough.             NOT_READY
+SABRINA: We will meet again. I have seen it.                  BYE
+```
+
+DITTO is rare on 1F, so the player smashes the rocks above the corridor
+and goes down to B1F, where a wild DITTO soon turns into their lead
+POKéMON. They catch it, climb back, and show it:
+
+```text
+SABRINA: We meet again. I remember you. That is rare.         AGAIN
+  (the storage screen; the player picks the DITTO)
+SABRINA: That's a fine one. Thanks for showing me.            done line
+SABRINA: Even I did not foresee that. Well done.              PRAISE
+SABRINA: Take this TWISTED SPOON. My visions say you will     GIFT
+         need it.
+SABRINA: We will meet again. I have seen it.                  BYE
+Registered SABRINA's number in the POKéGEAR.                  system line
+```
+
+The DITTO stays with the player. TWISTED SPOON is the first entry of her
+[pool](notable-haunt-reward-pools.md#sabrina), and she reaches 20, a
+Friend.
+
+**Scene 2: Steven, the same DITTO** (day 23). Steven holds the cave (16 of
+112). He hasn't met the player, and his fame threshold,
+`min(80, 123 − 10) = 80`, is below their TR 100, so he has heard of them.
+The DITTO from scene 1 is in a box, and any DITTO the player owns counts,
+so the walk down is no longer needed:
+
+```text
+STEVEN: You're {PLAYER}? I've heard of you! Like a rare gem!  HEARD
+STEVEN: Oh, pardon me. Something just occurred to me.         ASK
+STEVEN: A wild DITTO lives around here. Catch one and show    quest line
+        me?
+> Yes
+STEVEN: Splendid. I'm glad you're in.                         YES
+STEVEN: I'll see you around. Take care.                       BYE
+  (the next talk)
+STEVEN: Oh, hello again! Good to see you back.                AGAIN
+  (the storage screen; the player picks the boxed DITTO)
+STEVEN: That's a fine one. Thanks for showing me.             done line
+STEVEN: Impressive. You and your POKéMON really shine.        PRAISE
+STEVEN: Take this HARD STONE. Think of it as a token of       GIFT
+        friendship.
+STEVEN: I'll see you around. Take care.                       BYE
+```
+
+HARD STONE is the first entry of his
+[pool](notable-haunt-reward-pools.md#steven), and he is Met (10 points).
+Steven is Hoenn's Champion, met in a Kanto cave the player could only
+enter after the Indigo League, which is what an aloof trainer at a remote
+elite haunt is for.
+
+**What this example shows.** The deepest cave in Kanto is a haunt for the
+end of the journey: it opens with the elite gate and is reached only after
+the Indigo League, and it is the one Kanto haunt where an aloof Psychic
+master such as Sabrina, or Steven from abroad, turns up. Its catch is a
+small ask that grows with the cave, rarer near the door and common at the
+bottom, so the player chooses how deep to go. And, as at the
+[Power Plant](#worked-example-power-plant), a POKéMON caught once counts at
+every later placement.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and

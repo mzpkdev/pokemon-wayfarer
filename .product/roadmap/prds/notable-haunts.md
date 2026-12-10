@@ -396,7 +396,14 @@ them in every wild battle. The
 [specification](../specs/notable-haunts.md#worked-example-victory-road)
 works it through.
 
-The nineteen worked haunts cover ten quest types; Wanted and Handicap have
+A twentieth, Cerulean Cave, is Kanto's deepest cave, open once the player
+qualifies for the League and reached once they have cleared it. Its quest
+is Catch me one: DITTO, rarer near the door and common at the bottom.
+Psychic masters hold it, Sabrina among them, and Steven from abroad. The
+[specification](../specs/notable-haunts.md#worked-example-cerulean-cave)
+works it through.
+
+The twenty worked haunts cover ten quest types; Wanted and Handicap have
 no worked haunt yet.
 
 Trade is the first slice of the parked
