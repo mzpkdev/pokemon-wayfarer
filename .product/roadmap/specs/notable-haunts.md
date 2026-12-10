@@ -2814,8 +2814,8 @@ With this example, the worked haunts cover the first five quest types: Walk
 with me (Diglett's Cave), One on one (Celadon Game Corner), Lost something
 (Cerulean Cape), Quiz (Pewter Museum), and Catch me one (Viridian Forest);
 Route 1 adds Bring me, Viridian City Courier, and the Lavender Soul House
-Egg sitting. Swap battle, Trade, Wanted, and Handicap have no worked haunt
-yet.
+Egg sitting, and the Saffron Fighting Dojo Swap battle. Trade, Wanted, and
+Handicap have no worked haunt yet.
 
 ## Worked example: Route 1
 
@@ -4017,6 +4017,144 @@ quest is never out of reach. A new kind is one new table row. The
 near-Gym rule makes the roof a slow reveal: Misty and Brock early, then
 Erika's, once the player has beaten her.
 
+## Worked example: Saffron Fighting Dojo
+
+**Tags.** Region Kanto; theme Fighting; not elite; hometown Saffron;
+activity train; setting public; capacity 1; quest Swap battle. Map
+`SaffronCity_FightingDojo_hns`, the Dojo's training hall: a sparring mat in
+the middle, the Karate Master at (14, 7), a black belt at (15, 9), a nurse
+at (11, 7), the HITMONLEE and HITMONCHAN balls at (13, 5) and (15, 5), and
+six training POKéMON round the walls. The standing tile is (12, 10), on the
+mat's west side, clear of them all and of the way from the door at
+(14, 14) to the back room's warp at (14, 4). The haunt adds nothing to the
+Karate Master's challenge or his gift, and its lines say nothing of them
+([design rule 2](#design-rules)).
+
+**Quest.** "One POKéMON each. Pick your best?" It reads like a sparring
+match, which a Dojo is for. After the pick the twist comes: the player
+fights with the trainer's signature ace, and the trainer with a copy of
+the player's pick. In a training hall it is a drill that any trainer,
+strong or weak, would set: command a POKéMON that isn't yours, and face
+your own best from the other side ([design rule 1](#design-rules)). Nothing
+can be lost, and every player has a POKéMON to pick, so it can always be
+done ([design rule 5](#design-rules)). The haunt uses the
+[Swap battle](#swap-battle) default lines:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "One POKéMON each. Pick your best?" |
+| Reveal | "Here's the twist: you take {ACE}, and I'll take yours!" |
+| Done line | "You made it listen. Not bad at all." |
+| Loss line | "It had a mind of its own. Try again?" |
+
+The catalog's first idea, One on one, is the plain sparring match; it was
+swapped for its sibling, which fits a training hall just as well and had no
+worked haunt.
+
+**Who's likely, and why.** Scores at 4 badges (world progress 40;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bruno | 4 (Machamp, Fighting) | 2 (Brawler) | 1 (rising) | 7 | 49 |
+| Brawly | 4 (Hariyama, Fighting) | 2 (Brawler) | 1 (rising) | 7 | 49 |
+| Bugsy | 2 (Heracross, Fighting) | 2 (Sweeper) | 0 (settled) | 4 | 16 |
+| Giovanni | 0 | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Lorelei | 0 | 2 (Sweeper) | 1 (rising) | 3 | out of reach |
+| Drake | 0 | 2 (Sweeper) | 1 (rising) | 3 | out of reach |
+
+Training is the Brawler's and the Sweeper's activity, and rising momentum
+points at it too; the Dojo's Fighting theme pulls the two Fighting
+specialists ahead. Sabrina, whose hometown this is, is aloof, so she
+never comes to a public haunt ([candidates](#candidates)). The Dojo is open
+on 18% to 19% of days ([days](#days-badges-and-placement)); on its open
+days:
+
+- **Brawly**, a Hoenn traveller, holds it on 64% to 66% before 4 badges,
+  then 31% to 43%.
+- **Bruno** joins at 4 badges, once within reach, and holds it on 27% to
+  44%.
+- **Bugsy** takes 28% to 31% early and 12% to 27% after.
+- **Giovanni** comes on 2% to 7%, and **Drake** and **Lorelei** join at 5
+  badges with up to 8% each.
+
+**Scene 1: Brawly, a drill that obeys** (1 badge, world progress 10, day
+9). The Dojo is open, and its draw falls on Brawly (36 of 56). At TR 24
+his fame threshold, 14, is above the player's TR 10, so he introduces
+himself. His signature ace is HARIYAMA, which at his TR is still MAKUHITA,
+Lv 15. The player's level cap at TR 10 is 17, so MAKUHITA is below it and
+always obeys:
+
+```text
+BRAWLY: I'm BRAWLY! Fighting and surfing, that's my whole     MEET
+        deal!
+BRAWLY: Hey! Quick question!                                  ASK
+BRAWLY: One POKéMON each. Pick your best?                     quest line
+> Yes
+BRAWLY: Awesome! Totally righteous, dude!                     YES
+  (the choose-one screen; the player picks their strongest,
+   Lv 16)
+BRAWLY: Here's the twist: you take MAKUHITA, and I'll take    reveal
+        yours!
+  (a singles battle: the player's MAKUHITA against a copy of
+   their own pick; the player wins)
+BRAWLY: You made it listen. Not bad at all.                   done line
+BRAWLY: Whoa! You made a much bigger splash than I expected!  PRAISE
+BRAWLY: Take this BLACK BELT! Keep riding high!               GIFT
+BRAWLY: Later! Stay stoked!                                   BYE
+```
+
+The real party comes back untouched, and the player gains no experience.
+BLACK BELT is the first entry of Brawly's
+[pool](notable-haunt-reward-pools.md#brawly), and the quest makes him Met
+(10 points).
+
+**Scene 2: Bruno, an ace that won't listen** (4 badges, world progress 40,
+day 50). Later in the same save, Bruno holds the Dojo (49 of 123). At TR 67
+his fame threshold, 57, is above the player's 40, so he introduces himself.
+His signature ace, MACHAMP, is MACHOKE at Lv 32, seven levels above the
+player's level cap of 25, so it may loaf or use another move:
+
+```text
+BRUNO: I am BRUNO! I train with my POKéMON, body and soul!    MEET
+BRUNO: Hey. Listen closely.                                   ASK
+BRUNO: One POKéMON each. Pick your best?                      quest line
+> Yes
+BRUNO: Hoo hah! A true fighter's answer!                      YES
+  (the player picks their strongest, Lv 26)
+BRUNO: Here's the twist: you take MACHOKE, and I'll take      reveal
+       yours!
+  (MACHOKE loafs around twice, and the copy wins)
+BRUNO: It had a mind of its own. Try again?                   loss line
+BRUNO: Train hard! Hoo hah!                                   BYE
+```
+
+A loss costs nothing: the claim bit stays clear, and the next talk proposes
+again. Knowing the twist now, the player picks a POKéMON MACHOKE can beat,
+a Lv 22 one weak to Fighting, and wins despite one more loafing turn:
+
+```text
+BRUNO: Hoo hah! You again! Your face is familiar now!         AGAIN
+  (proposal, yes, the pick, the reveal, and the battle)
+BRUNO: You made it listen. Not bad at all.                    done line
+BRUNO: Hoo hah! Superior power! You've earned my respect!     PRAISE
+BRUNO: Take this BLACK BELT. Use it to grow even stronger!    GIFT
+BRUNO: Train hard! Hoo hah!                                   BYE
+```
+
+BLACK BELT is the first entry of Bruno's
+[pool](notable-haunt-reward-pools.md#bruno) too, and he is Met (10
+points). His `MEET` talk introduced him, so the second talk greeted with
+`AGAIN`; the loss itself added no friendship.
+
+**What this example shows.** A training hall asks for a drill, not a
+bout: the swap turns the player's best against them and hands them a
+POKéMON that obeys only as far as their progress allows, so the same quest
+is easy with Brawly early and a real test with Bruno. The twist works once
+per trainer as a surprise; after that it is a puzzle the player solves by
+choosing what to pick. And because the party is parked and restored, the
+player can try again for free.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
@@ -4048,7 +4186,7 @@ Every haunt has capacity 1.
 | 10 | Vermilion harbour | `VermilionCity_PortOutside_hns`, `VermilionCity_PortInside_hns` | Water, Electric | – | Vermilion | sightsee | public | Walk with me, by sea |
 | 11 | Celadon Game Corner | `CeladonCity_GameCorner_hns` | – | – | – | gamble | public | One on one |
 | 12 | Celadon rooftop | `CeladonCity_DepartmentStore_RoofDay_hns`, `CeladonCity_DepartmentStore_RoofNight_hns` | Grass | – | Celadon | sightsee | public | Bring me: a drink |
-| 13 | Saffron Fighting Dojo | `SaffronCity_FightingDojo_hns` | Fighting | – | Saffron | train | public | One on one |
+| 13 | Saffron Fighting Dojo | `SaffronCity_FightingDojo_hns` | Fighting | – | Saffron | train | public | Swap battle |
 | 14 | Dojo back room | `SaffronCity_FightingDojoVIP_hns` | Psychic | TR 80 | Saffron | study | remote | Quiz |
 | 15 | Diglett's Cave | `DiglettsCave_EntranceNorth_hns`, `DiglettsCave_Tunnel_hns`, `DiglettsCave_EntranceSouth_hns` | Ground | – | – | train, lie low | remote | Walk with me: from the Route 2 entrance to the Vermilion exit |
 | 16 | Safari Zone | `FuchsiaCity_SafariZoneEntrance_hns` and its Beach, Brush, Cave, and Mountain areas | Normal, Poison | – | Fuchsia | sightsee | public | Catch me one: Furfrou |
@@ -5076,8 +5214,8 @@ The acceptance checks:
 - **Explorer support** for the [balance report](#balance-report).
 - **Favourite species for Wanted:** a per-trainer override of the derived
   wanted species for canon moments, such as Brock's existing Rhyhorn trade.
-- **Worked Bring me, Swap battle, Trade, Wanted, Egg sitting, Courier, and
-  Handicap haunts**, and their places in the [Kanto list](#kanto-haunts).
+- **Worked Trade, Wanted, and Handicap haunts**, and their places in the
+  [Kanto list](#kanto-haunts).
 - **"Show me a hatchling":** a cheap variant of
   [Egg sitting](#egg-sitting) with no egg handed over: the player shows any
   POKéMON of the trainer's type that they hatched (met level 0, the

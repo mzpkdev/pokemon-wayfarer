@@ -346,8 +346,16 @@ is mostly hers. The
 [specification](../specs/notable-haunts.md#worked-example-celadon-rooftop)
 works it through.
 
-The thirteen worked haunts cover eight quest types; Swap battle, Trade,
-Wanted, and Handicap have no worked haunt yet.
+A fourteenth, the Saffron Fighting Dojo, is a training hall, and its quest
+is Swap battle: "One POKéMON each. Pick your best?", and then the player
+fights with the trainer's ace against a copy of their own pick. An ace far
+above the player's level cap may not obey, so the drill is easy with Brawly
+early and hard with Bruno at 4 badges; a loss costs nothing. The
+[specification](../specs/notable-haunts.md#worked-example-saffron-fighting-dojo)
+works it through.
+
+The fourteen worked haunts cover nine quest types; Trade, Wanted, and
+Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked
 [trainer roster influence](trainer-roster-influence.md) design. The trainer
