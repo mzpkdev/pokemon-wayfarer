@@ -60,12 +60,11 @@ SaveBlock3 with the world state:
 | Egg sitting outstanding bits and counts | Haunts | 24 | SaveBlock3 |
 | Handicap bits | Haunts | 10 | SaveBlock3 |
 | Courier state | Haunts | 2 | SaveBlock3 |
-| Per-haunt claim, placement, follow-up, and quest bits (21 Kanto haunts) | Haunts | about 27 | SaveBlock3 |
+| Open-haunt slots: placement, claim, follow-up, and quest bits (16 × 3) | Haunts | 48 | SaveBlock3 |
 | Quest in progress | Haunts | about 2 | SaveBlock3 |
 | Masters partner choice and tag selection | [Sevii Masters](../../specs/sevii-masters.md#saved-state) | about 2 | league state |
 | Traded-slot records (16 × 40) | Haunts | 640 | `PokemonStorage` |
 | Masters lineup: 8 opponents and the partner, at 288 bytes a team | Sevii Masters | about 1,150 more than the five saved teams | `PokemonStorage` |
-| Follower NPC state, if enabled for walks | Haunts | 24 | SaveBlock3 |
 
 Adding the twelve face-only trainers (96 bytes, 312 in all) also grows the
 world state.
