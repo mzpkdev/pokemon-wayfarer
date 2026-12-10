@@ -12,7 +12,7 @@ drawn afresh each in-game day, so a meeting is something the player stumbles
 on now and then. **Placement** is a pure function of world progress, the
 day, and a few saved facts: hard qualifiers (region or traveller, aloof only
 at remote elite haunts, a trainer no more than 30 TR ahead of the player,
-and none the story places elsewhere) pick candidates, a placeholder score
+and none the story contradicts there) pick candidates, a placeholder score
 (theme from aces, activity from play style and **momentum**, hometown)
 weights them, and each open haunt draws one who fits it, so a haunt's best
 fit is its regular but not its only visitor. A haunt offers only its own
@@ -79,16 +79,17 @@ passes. Each rule comes from a draft that broke it.
    with me had an Elite Four member asking a beginner to walk him up the
    easiest road in Kanto; it became [Bring me](#worked-example-route-1), a
    healing item for a trainer out training.
-2. **The story wins.** A trainer is never placed where, or while, the
-   story says they are somewhere else: the
-   [story-away table](../../specs/notable-story-continuity.md#4-one-place-at-a-time),
-   a Gym guide's line, a scripted absence. Tags must not pull a trainer
-   towards a place the story keeps them away from or hidden in. Read the
-   trainer's story specs before pairing them with a place.
-   [Placement](#candidates) enforces the story-away part. *From:* Giovanni
-   suggested outside the Viridian Gym, which is shut because he is away at
-   the Hideout and Silph Co.; after his departure he stays out of sight at
-   home.
+2. **No contradiction with the story at that place.** A haunt never says
+   or shows something the story contradicts at that place and moment: a
+   trainer outside a Gym the story says is shut because they are away, a
+   trainer next to their own story copy, or a line that gives away
+   something the player hasn't learned yet. Meeting a trainer elsewhere,
+   on their own journey, is fine, even one the player will later learn
+   is the villain. Read the trainer's story specs, and those of the
+   haunt's map, before pairing them. [Placement](#candidates) enforces
+   the known cases. *From:* Giovanni suggested in front of the Viridian
+   Gym, which the story keeps shut because he is away; after his departure
+   he stays out of sight at home there.
 3. **Matched to progress.** The trainer, their team, and their reward fit
    the player's progress: the [reach band](#candidates) keeps trainers
    far ahead out, and a reward is an early pool entry when the meeting is
@@ -118,20 +119,15 @@ passes. Each rule comes from a draft that broke it.
    live catalog, never from memory or an older table. *From:* Wanted read
    the legacy encounter file, which no longer describes Wayfarer's maps.
 
-**Known breaks to fix.** Rule 2 now excludes Giovanni until his departure
-and Misty until her Route 25 date ends, which the worked examples predate:
+**Known breaks to fix.**
 
-- [Diglett's Cave](#worked-example-digletts-cave) is built around Giovanni
-  from 1 badge.
-- [Cerulean Cape](#worked-example-cerulean-cape) has Misty as its early
-  regular, and its Misty scene relies on her Pewter Museum quiz at 1
-  badge.
-- The draw shares of [Route 1](#worked-example-route-1), the
-  [Pewter Museum](#worked-example-pewter-museum), and
-  [Viridian Forest](#worked-example-viridian-forest) count Giovanni or
-  Misty before their stories free them.
-- Viridian City's hometown tag draws Giovanni to a home where he stays
-  out of sight.
+- The [Cerulean Cape](#worked-example-cerulean-cape)'s draw shares count
+  Misty from a new save, but rule 2 keeps her off the Cape until her
+  Route 25 date there ends. Her worked scene is fine: the player has
+  beaten her at Cerulean by then, so the date is over.
+- Viridian City's hometown tag pulls only Giovanni, whom rule 2 keeps
+  out of Viridian City for good; the tag needs rethinking when that
+  haunt is worked.
 - The Handicap [balance report](#balance-report) table uses an older level
   cap curve (rule 7).
 
@@ -249,11 +245,12 @@ holds:
    trainer is a traveller.
 3. **Aloof.** An aloof trainer is a candidate only at an elite haunt whose
    setting is remote.
-4. **Not story-away.** None of the trainer's rows in the
-   [story-away table](../../specs/notable-story-continuity.md#4-one-place-at-a-time)
-   is showing: Giovanni until his Viridian departure, Misty until her Route
-   25 date ends, and Steven, Wallace, Lance, Blue, and Whitney while their
-   scenes hold them ([design rule 2](#design-rules)).
+4. **Not contradicted by the story.** The story doesn't show or describe
+   the trainer as elsewhere at the haunt's own map
+   ([design rule 2](#design-rules)): Giovanni is never placed in Viridian
+   City, and Misty is not placed on Route 25 while her date there is
+   showing (`FLAG_HIDE_CERULEAN_GYM_TRAINERS` set). A trainer whose story
+   copy stands on another map may still be placed.
 5. **Within reach.** The trainer's TR is at most 30 above world progress:
    `TR(wp) <= wp + 30` ([growth](../../specs/notable-trainers.md#growth-with-world-progress)).
    A trainer far ahead of the player isn't out yet: on a new save the Kanto
@@ -3679,7 +3676,7 @@ The acceptance checks:
 3. **Qualifiers.** No placement breaks a hard qualifier at any world
    progress 0-200 and any day: region or traveller, aloof only at remote
    elite haunts, TR at most world progress + 30 (70 at a Handicap haunt),
-   a score of at least 2, no showing story-away row, and no Tate & Liza,
+   a score of at least 2, no story contradiction at the haunt's map, and no Tate & Liza,
    accepted-lineup trainer, or resolved partner.
 4. **Placement.** The same inputs (world progress, day, lineup, partner)
    always give the same placement, through reloads and resets; each trainer
@@ -3923,11 +3920,6 @@ The acceptance checks:
 - Whether a trainer whose received filler the player no longer has should
   ever offer something else: today every Trade or Wanted haunt they stand
   at answers `NOT_READY` ([trade-back](#trade-back)).
-- Whether a Gym Leader the player hasn't beaten yet can be placed at a
-  haunt: the [world simulation](../../specs/notable-world-simulation.md)
-  keeps their Gym object shown while they are pinned at a haunt, so the
-  badge is never blocked, but they are then visible in two places
-  ([design rule 2](#design-rules)).
 - Whether placement should steer a trainer with
   [no fair offer](#no-fair-offer) away from a Wanted haunt, as Drake on
   Route 1 would be, instead of leaving its quest unavailable.
@@ -3938,10 +3930,6 @@ The acceptance checks:
   one per placeable trainer ([saved state](#saved-state)).
 - Whether a follower NPC turns regular trainer battles on the way into
   partner battles; the design assumes it doesn't.
-- What a haunt does while its map hosts a story scene with a trainer it
-  could hold: Misty's Route 25 date stands at (100, 17) on the Cerulean
-  Cape while `FLAG_HIDE_ROUTE25_MISTY` is clear, so a placed Misty would
-  meet herself.
 
 ## Later
 
