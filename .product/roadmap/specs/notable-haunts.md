@@ -1995,7 +1995,7 @@ journey, when his Lv 35 dragons are a partner rather than a carry.
 **Scene 5: Giovanni, a Friend, at 6 badges** (world progress 60). Giovanni
 holds the cave again. Since scene 2 the player walked it with him again at
 3 badges (+10), finished his quests at Mt. Moon outside at 2 badges (+10)
-and at Viridian City at 5 badges (+10), and beat him at the Viridian Gym
+and at the Pewter Museum at 5 badges (+10), and beat him at the Viridian Gym
 (+10): 50 points, a Friend. His pool paid the NUGGET at 1 badge, SOFT SAND
 at 2, and the AMULET COIN (from world progress 50) at 5; the walk at 3
 badges came while the AMULET COIN was still gated, so it paid the fallback
@@ -3094,6 +3094,154 @@ comes from the recipient, at whatever haunt they hold, and both trainers
 grow closer, so one parcel can make two friends. It is the first worked
 [Courier](#courier) haunt.
 
+## Worked example: Mt. Moon outside
+
+**Tags.** Region Kanto; themes Rock and Fairy; not elite; no hometown;
+activity sightsee (trainers climb up for the view from the top of Mt.
+Moon: the white rock, and the CLEFAIRY that dance round it at night);
+setting remote; capacity 1; quest Lost something. Map `MtMoon_Outside_hns`,
+the open square on the mountain's top, reached through the cave from
+Route 4 (cave doors at (32, 10) and (36, 22)). The standing
+tile is (26, 15), on the lawn south of the shop (door at (22, 12)) and its
+sign (26, 12). It is free of collision and of the map's objects, clear of
+the night CLEFAIRY (all inside the fenced garden, x 7-19), the JIRACHI
+event in the garden pond (13, 11), and the MOON STONE at (6, 24).
+
+**Quest.** A trainer who climbed up to look round has dropped something
+on the summit. It is a small favour any trainer might ask, strong or
+weak, and it walks the player round the square. The haunt uses the
+[Lost something](#lost-something) proposal and authors its done line and
+two spots:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Something valuable went missing around here, {HINT}. Find it?" |
+| Done line | "That's it. I must have dropped it taking in the view." |
+
+| # | Spot | Tile | Faced from | Hint |
+| ---: | --- | --- | --- | --- |
+| 0 | The flowers beside the white rock, at the top of the garden | (12, 5), walkable | (11, 5) or (12, 6) | "by the white rock" |
+| 1 | The sand between the boulders at the foot of the square | (13, 24), walkable | (13, 23) or (14, 24) | "by the boulders" |
+
+The white rock itself, (13, 5), keeps its own sign event, so the spot is
+the tile beside it. Two spots, not three: with the active spot at the
+trainer's catalog position mod 2, Brock and Will look by the white rock
+and Giovanni and Misty by the boulders, so both spots get used; a third
+would fall to none of the summit's regulars.
+
+**Who's likely, and why.** Scores at 2 badges (world progress 20;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Giovanni | 4 (Rhyperior, Rock) | 0 (Brawler) | 1 (settled) | 5 | 25 |
+| Brock | 2 (Aerodactyl, Rock) | 2 (Field marshal) | 0 (rising) | 4 | 16 |
+| Misty | 0 | 2 (Field marshal) | 1 (settled) | 3 | 9 |
+| Will | 0 | 2 (Field marshal) | 0 (rising) | 2 | out of reach |
+
+No catalog trainer has a Fairy ace, and everyone else scores 0 or 1. The
+summit is open on about 18% of days
+([days](#days-badges-and-placement)); on its open days:
+
+- **Giovanni** holds it most often: 46% on a new save, 38% to 56% from 1
+  to 4 badges, 33% to 52% after. His grunts are digging for fossils in
+  the cave below; he says nothing of it, and nothing in his lines gives
+  him away ([design rule 2](#design-rules)).
+- **Brock** comes for Aerodactyl's Rock type and a Field marshal's
+  sightsee: 39% on a new save, 25% to 40% after. Mt. Moon is on Route 4's
+  side, away from Pewter, so he comes before his badge too.
+- **Misty** holds it on 15% to 23% through 4 badges, 7% to 19% after.
+- **Will** joins at 6 badges, once within reach, with 9% to 21%.
+
+The scenes below follow one save.
+
+**Scene 1: Giovanni, by the boulders** (2 badges, world progress 20, day
+8). The summit is open, and its draw falls on Giovanni (25 of 50). His TR
+is 24, so his fame threshold, `min(80, 24 − 10) = 14`, is at or below the
+player's TR 20: he has heard of them. His catalog position is 7, and
+`7 mod 2 = 1`, so the boulders are his spot.
+
+```text
+GIOVANNI: So. You are {PLAYER}. I have heard your name.       HEARD
+          Often.
+GIOVANNI: I have a proposition.                               ASK
+GIOVANNI: Something valuable went missing around here, by     quest line
+          the boulders. Find it?
+> Yes
+GIOVANNI: A wise decision.                                    YES
+GIOVANNI: Go. We will meet again.                             BYE
+```
+
+The player goes down to the sand, faces (13, 24), and presses A:
+"{PLAYER} found the lost keepsake!". Back at the lawn, he was introduced,
+so he greets with `AGAIN`:
+
+```text
+GIOVANNI: You again. I am beginning to remember your face.    AGAIN
+GIOVANNI: That's it. I must have dropped it taking in the     done line
+          view.
+GIOVANNI: Impressive. I rarely have cause to say that.        PRAISE
+GIOVANNI: Take this NUGGET. Consider it a loan, not a         GIFT
+          kindness.
+GIOVANNI: Go. We will meet again.                             BYE
+```
+
+NUGGET is the first entry of his
+[pool](notable-haunt-reward-pools.md#giovanni), and the quest makes him
+Met (10 points). Talking to him again today is `AGAIN`, `QUIRK` ("Ah,
+MEOWTH. The only one who never disappoints me."), and `BYE`.
+
+**Scene 2: Brock, a search left open** (day 26). The summit is open with
+Brock (16 of 50). The player beat him at Pewter (+10), so he is Met. His
+catalog position is 0, so his spot is the white rock.
+
+```text
+BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
+BROCK: Hey, I've got an idea.                                 ASK
+BROCK: Something valuable went missing around here, by the    quest line
+       white rock. Find it?
+> Yes
+BROCK: Great! That's the spirit!                              YES
+BROCK: Take care! And keep your POKéMON well fed!             BYE
+```
+
+The player leaves for Cerulean without looking. On day 27 the summit is
+closed, so the placement changed: the search and the claim bit clear, and
+whatever Brock lost there stays lost. Nothing is owed and nothing is
+taken.
+
+**Scene 3: Brock again, at night** (day 36). Brock holds the summit again,
+a new placement, so the quest is open; a trainer placed at the same haunt
+looks in the same spot, so it is the white rock again. The player says
+yes, and it is night: the CLEFAIRY are out in the garden. The player climbs
+the garden steps at (13, 7), walks round to (12, 6), faces the flowers by
+the white rock, and finds the keepsake among the dancers.
+
+```text
+BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
+BROCK: That's it. I must have dropped it taking in the view.  done line
+BROCK: Nicely done! That's rock-hard willpower if I ever saw  PRAISE
+       it.
+BROCK: Take this PEWTER CRUNCHIES. A good breeder always      GIFT
+       shares supplies.
+BROCK: Take care! And keep your POKéMON well fed!             BYE
+Registered BROCK's number in the POKéGEAR.                    system line
+```
+
+PEWTER CRUNCHIES is the first entry of his
+[pool](notable-haunt-reward-pools.md#brock), and the quest takes him to
+20, a Friend.
+
+**What this example shows.** A remote summit makes a natural place to lose
+something: trainers come up for the view, and the search sends the player
+round the whole square, from the white rock at the top of the garden to
+the sand at its foot, past what the place is known for. The spot comes
+from the trainer, so different regulars look in different places, and the
+same trainer always looks in the same one. An unfinished search costs
+nothing and simply lapses when the placement changes. And Giovanni,
+standing over the mountain his grunts are digging, is a meeting that reads
+one way now and another once the player knows who he is.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
@@ -3117,7 +3265,7 @@ Every haunt has capacity 1.
 | 2 | Viridian City | `ViridianCity_hns` | Ground | – | – | sightsee | public | Courier |
 | 3 | Viridian Forest | `ViridianForest_hns` | Bug, Grass | – | – | study, sightsee | remote | Catch me one: Pikachu |
 | 4 | Pewter Museum | `PewterCity_Museum_1F_hns` | Rock | – | Pewter | study, sightsee | public | Quiz |
-| 5 | Mt. Moon outside | `MtMoon_Outside_hns` | Rock, Fairy | – | – | sightsee | remote | Lost something |
+| 5 | Mt. Moon outside | `MtMoon_Outside_hns` | Rock, Fairy | – | – | sightsee | remote | Lost something: by the white rock, by the boulders |
 | 6 | Cerulean Cape | `Route25_hns` | Water | – | Cerulean | relax, sightsee | remote | Lost something: near the fence, by the rocks, by the pond |
 | 7 | Rock Tunnel | `RockTunnel_B1F_hns`, `RockTunnel_1F_hns` | Rock, Fighting | – | – | train | remote | Walk with me: from the north Route 10 entrance to the south one |
 | 8 | Power Plant | `Route10_PowerPlantEntrance_hns`, `PowerPlant_Frlg` | Electric | – | – | study | remote | Catch me one: Voltorb |

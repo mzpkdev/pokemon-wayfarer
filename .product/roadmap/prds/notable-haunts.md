@@ -287,7 +287,15 @@ player to drop a parcel off with a friend who is out at another haunt
 today, and the friend pays when the player finds them, wherever they are
 by then. The
 [specification](../specs/notable-haunts.md#worked-example-viridian-city)
-works it through. The seven worked haunts cover seven quest types; Swap
+works it through.
+
+An eighth, Mt. Moon outside, is the summit square where trainers climb up
+for the view and the CLEFAIRY dance at night. Its quest is Lost something:
+the trainer dropped something by the white rock or by the boulders,
+depending on who they are, and the search walks the player round the
+square. Giovanni, Brock, and Misty are its regulars, and Will later. The
+[specification](../specs/notable-haunts.md#worked-example-mt-moon-outside)
+works it through. The eight worked haunts cover seven quest types; Swap
 battle, Trade, Wanted, Egg sitting, and Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked
