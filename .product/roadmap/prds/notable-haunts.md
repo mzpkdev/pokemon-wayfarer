@@ -18,8 +18,8 @@ rematches, and no menu. Every talk greets the player by the trainer's
 **friendship** (a stranger, then met, a friend, and close), proposes the quest
 while it is open, and says goodbye. Haunt lines describe only the place and
 activity, and each trainer's **voice bits** supply the personality. v0 authors
-the Kanto list, and a draft Johto list; weights, gates, and reward pools are
-placeholders. Terms follow
+the Kanto list, and draft Johto and Hoenn lists; weights, gates, and reward
+pools are placeholders. Terms follow
 the [glossary](../../prds/player-trainer-rating.md#glossary).
 
 ## Intent
@@ -426,6 +426,13 @@ Kanto day as it was. The
 [specification](../specs/notable-haunts.md#johto-haunts) lists them; none is
 worked through yet.
 
+Hoenn has a draft list of seventeen too, from Oldale Town to Victory Road,
+also covering all twelve quest types: Wanted at the Safari Zone and
+Handicap at Trainer Hill. Norman is never placed for a player who grew up
+in his household, since he is their father, and Wattson stays out of
+Mauville City while his New Mauville request stands. The
+[specification](../specs/notable-haunts.md#hoenn-haunts) lists them.
+
 Trade is the first slice of the parked
 [trainer roster influence](trainer-roster-influence.md) design. The trainer
 offers the filler that leads their battle order, "I'd trade OMANYTE for one of
@@ -471,7 +478,7 @@ trainer's smartest [AI](../../prds/trainer-ai.md); phone
 numbers are given as [Sevii Masters](../../prds/sevii-masters.md#design) describes, at
 Friend; league lineups belong to [Leagues](../../prds/leagues.md).
 
-Out of scope for v0: haunt lists for Hoenn and Sevii; two trainers in
+Out of scope for v0: a haunt list for Sevii; two trainers in
 one haunt; authored trade offers, item swaps, and gifts at haunts (and as
 friendship sources), beyond the one item a Bring me quest asks for, the
 generic Trade and Wanted quests, and Egg sitting's egg; Tate & Liza at
@@ -483,9 +490,9 @@ Informational for now. Haunts offer no battles of their own, so they give no TR,
 no Battle Points, and no prize money beyond a quest's fallback. The Dojo
 rematches and their Battle Points are gone. The placement weights, the elite
 gate (player TR 80), the momentum window, and the reward pools and their gates
-are placeholders to tune in playtesting. With the Kanto list and Johto's
-draft, Johto's trainers who don't travel now have haunts; Hoenn's still
-have none, and its travellers are placed in Kanto and Johto.
+are placeholders to tune in playtesting. With the Kanto list and the Johto and
+Hoenn drafts, every region's trainers who don't travel have haunts, and
+travellers are placed in any of the three.
 
 ## Presentation
 
@@ -554,7 +561,7 @@ lines and the trainer's voice bits.
 - Trainers who walk to their haunts along routines instead of being
   placed, with at most two or three in one place; a
   world simulation that already walks trainers on the map and between maps.
-- Haunt lists for Hoenn and Sevii, and worked Johto haunts.
+- A haunt list for Sevii, and worked Johto and Hoenn haunts.
 - A two-on-one Handicap, with two of the player's POKéMON against the lone
   ace at once; Last stand, the reverse, with one of the player's POKéMON
   against the trainer's full team; and gossip about handicap wins.
