@@ -11,17 +11,18 @@ naming no trainer. Only about one haunt in six is **open** on a given day,
 drawn afresh each in-game day, so a meeting is something the player stumbles
 on now and then. **Placement** is a pure function of world progress, the
 day, and a few saved facts: hard qualifiers (region or traveller, aloof only
-at remote elite haunts, and a trainer no more than 30 TR ahead of the
-player) pick candidates, a placeholder score (theme from aces, activity from
-play style and **momentum**, hometown) weights them, and each open haunt
-draws one who fits it, so a haunt's best fit is its regular but not its only
-visitor. A haunt offers only its own quest: no battle offers, no rematches,
-and no menu. Every talk runs a greeting by the trainer's **friendship
-stage** (Stranger, Met, Friend, Close), then a follow-up (a Courier
-delivery, an Egg sitting follow-up while the trainer's egg is outstanding,
-or a Courier sender's news of the recipient), or else the quest proposal
-while the quest is open or the trainer's quirk once it is done, then a
-farewell; a quest pays once per placement.
+at remote elite haunts, a trainer no more than 30 TR ahead of the player,
+and none the story contradicts there) pick candidates, a placeholder score
+(theme from aces, activity from play style and **momentum**, hometown)
+weights them, and each open haunt draws one who fits it, so a haunt's best
+fit is its regular but not its only visitor. A haunt offers only its own
+quest: no battle offers, no rematches, and no menu. Every talk runs a
+greeting by the trainer's **friendship stage** (Stranger, Met, Friend,
+Close), then a follow-up (a Courier delivery, an Egg sitting follow-up while
+the trainer's egg is outstanding, or a Courier sender's news of the
+recipient), or else the quest proposal while the quest is open or the
+trainer's quirk once it is done, then a farewell; a quest pays once per
+placement.
 The reward comes from the trainer's own **reward pool**, never from the quest
 type. Dialogue splices favour-free haunt lines with each trainer's
 **voice bits**. Weights, gates, momentum values, and reward pools are
@@ -62,6 +63,69 @@ load validation, presentation, the balance report, and acceptance.
   [notable trainer voice bits](notable-haunt-voice-bits.md), and
   the v0 reward pools in
   [notable trainer reward pools](notable-haunt-reward-pools.md).
+
+## Design rules
+
+Every new haunt, tag change, quest, and worked example is checked against
+these rules before it is proposed, and each risky choice names the rule it
+passes. Each rule comes from a draft that broke it.
+
+1. **The ask fits the asker, the place, and the player.** A quest is
+   something every trainer the haunt can draw would plausibly want from a
+   player who may be far weaker than them: a small favour, a show-me, a
+   test, a bet, or an invitation. Never a plea for help that a strong
+   trainer wouldn't need. Read the quest line in the voice of the strongest
+   and the weakest trainer the haunt can draw. *From:* Route 1's draft Walk
+   with me had an Elite Four member asking a beginner to walk him up the
+   easiest road in Kanto; it became [Bring me](#worked-example-route-1), a
+   healing item for a trainer out training.
+2. **No contradiction with the story at that place.** A haunt never says
+   or shows something the story contradicts at that place and moment: a
+   trainer outside a Gym the story says is shut because they are away, a
+   trainer next to their own story copy, or a line that gives away
+   something the player hasn't learned yet. Meeting a trainer elsewhere,
+   on their own journey, is fine, even one the player will later learn
+   is the villain. Read the trainer's story specs, and those of the
+   haunt's map, before pairing them. [Placement](#candidates) enforces
+   the known cases. *From:* Giovanni suggested in front of the Viridian
+   Gym, which the story keeps shut because he is away; after his departure
+   he stays out of sight at home there.
+3. **Matched to progress.** The trainer, their team, and their reward fit
+   the player's progress: the [reach band](#candidates) keeps trainers
+   far ahead out, and a reward is an early pool entry when the meeting is
+   early. *From:* Drake, Hoenn's Elite Four, waiting on Route 1 for every new
+   save, with a Lv 26 team carrying a trivial walk and a late-game item as
+   pay.
+4. **Occasional and varied, not fixtures.** A haunt is a side quest the
+   player happens on now and then, so no haunt is guaranteed on a path
+   every player takes, and no haunt has one fixed host. Judge a draft with
+   the simulator's open rate and draw shares
+   ([days](#days-badges-and-placement)), not with one hand-picked
+   placement. *From:* the old fill, which seated the same trainer at the
+   same haunt for every player with the same badges, with every haunt
+   filled at once.
+5. **Doable whenever it is open.** The quest can be finished with what a
+   player can have at every world progress where the haunt can open: no
+   ask that needs Surf, a rod, or another field move at a haunt that opens
+   early. *From:* Pallet Town's Catch me one: Krabby, which needed Surf or
+   a rod on a new save, so the haunt was dropped.
+6. **Lines read true for everyone.** Haunt lines describe only the place
+   and the activity ([dialogue](#dialogue)), and stay true for every
+   trainer the haunt can draw, at every friendship stage, and on every
+   day it opens.
+7. **Numbers come from the data.** Species come from the
+   [v2 encounter tables](../../prds/wild-encounters-v2.md), levels and TRs
+   from the current curves, and placements from the simulator over the
+   live catalog, never from memory or an older table. *From:* Wanted read
+   the legacy encounter file, which no longer describes Wayfarer's maps.
+
+**Known breaks to fix.**
+
+- Viridian City's hometown tag pulls only Giovanni, whom rule 2 keeps
+  out of Viridian City for good; the tag needs rethinking when that
+  haunt is worked.
+- The Handicap [balance report](#balance-report) table uses an older level
+  cap curve (rule 7).
 
 ## Haunts
 
@@ -177,7 +241,13 @@ holds:
    trainer is a traveller.
 3. **Aloof.** An aloof trainer is a candidate only at an elite haunt whose
    setting is remote.
-4. **Within reach.** The trainer's TR is at most 30 above world progress:
+4. **Not contradicted by the story.** The story doesn't show or describe
+   the trainer as elsewhere at the haunt's own map
+   ([design rule 2](#design-rules)): Giovanni is never placed in Viridian
+   City, and Misty is not placed on Route 25 while her date there is
+   showing (`FLAG_HIDE_CERULEAN_GYM_TRAINERS` set). A trainer whose story
+   copy stands on another map may still be placed.
+5. **Within reach.** The trainer's TR is at most 30 above world progress:
    `TR(wp) <= wp + 30` ([growth](../../specs/notable-trainers.md#growth-with-world-progress)).
    A trainer far ahead of the player isn't out yet: on a new save the Kanto
    Gym Leaders, Blue, Bugsy, and Brawly qualify, Blaine from world
@@ -2160,7 +2230,10 @@ Brock's 4. The Cape is open on about 17% of days
   days through 4 badges, 55% to 75% from 5. On the other days an earlier
   haunt in the day's fill order has drawn her first, or the draw fell on
   someone else. She is never here while she is in an accepted event
-  lineup or is the partner.
+  lineup or is the partner, nor while her Route 25 date is on
+  ([candidates](#candidates)). These shares count from the date's end;
+  before it, Brock holds 83% to 85% of the Cape's open days through 4
+  badges, and on the rest no candidate is left and the Cape stays empty.
 - **Lorelei** has Water/Ice aces (Lapras, Cloyster), is from Kanto, and is
   not aloof, so the Cape scores her 4 or 5 on theme and momentum; as a
   Sweeper her play style adds nothing. She is within reach from 5 badges
@@ -2650,39 +2723,38 @@ him, on theme alone. And it gives the player a reason to linger in an
 early area, and to come back to it later with a new trainer in the
 clearing.
 
-With this example, the worked haunts cover the first five quest
-types: Walk with me (Diglett's Cave), One on one (Celadon Game Corner), Lost
-something (Cerulean Cape), Quiz (Pewter Museum), and Catch me one
-(Viridian Forest). Bring me, Swap battle, Trade, Wanted, Egg sitting,
-Courier, and Handicap have no worked haunt yet.
+With this example, the worked haunts cover the first five quest types: Walk
+with me (Diglett's Cave), One on one (Celadon Game Corner), Lost something
+(Cerulean Cape), Quiz (Pewter Museum), and Catch me one (Viridian Forest);
+Route 1 adds Bring me. Swap battle, Trade, Wanted, Egg sitting, Courier,
+and Handicap have no worked haunt yet.
 
 ## Worked example: Route 1
 
 **Tags.** Region Kanto; themes Normal and Flying; not elite; no hometown;
 activity train (trainers come to run their POKéMON on the open road);
-setting public; capacity 1; quest Walk with me. Map `Route1_hns`. The
-standing tile is (26, 34), on the sand just north of the grass gap
+setting public; capacity 1; quest Bring me, kind healing. Map `Route1_hns`.
+The standing tile is (26, 34), on the sand just north of the grass gap
 (x 24-25, y 36-39) where Route 1 meets Pallet Town, so a player coming up
 from Pallet walks straight past it. It is free of collision and of the
 map's objects (the nearest, Schoolboy Danny and the mart clerk, stand at
-(20, 27) and (18, 28)). The route has no warps, only its two map edges:
+(20, 27) and (18, 28)).
 
-- **Exit:** the north edge (x 22-25, y 0) into `MAP_VIRIDIAN_CITY_HNS`.
-- **Wrong exit:** the south edge into `MAP_PALLET_TOWN_HNS`, with triggers
-  on its two tiles, (24, 39) and (25, 39).
-
-The way north climbs through the one gap in the y 31 ledge row (x 18-20)
-and the stairs at y 20 and y 10, past the route's two trainers, Quinn and
-Schoolboy Danny, whose battles stay as they are. The
-[land table](../../specs/kanto-encounter-tables.md#route-1) is Pidgey,
-Rattata, and Sentret by day, Rattata, Hoothoot, and Meowth by night.
-
-The haunt authors:
+**Quest.** The road is where trainers run their POKéMON, and running them
+all day uses up potions: the ask is small enough for a beginner to help
+with, and fits a trainer of any strength. The haunt uses the
+[Bring me](#bring-me) proposal and authors its done line:
 
 | Line | Text |
 | --- | --- |
-| Quest line | "Walk it with me, up to VIRIDIAN CITY?" |
-| Done line | "That's VIRIDIAN CITY. We made it." |
+| Quest line | "Got a healing item on you? Bring me one." |
+| Done line | "Thanks. Training out here is hard on my team." |
+
+The kind is healing, the Medicine pocket's `ITEM_TYPE_HEALTH_RECOVERY`
+items, from POTION and FRESH WATER up to REVIVE and SACRED ASH; status
+cures such as ANTIDOTE are not healing items. The Viridian City mart, one
+route north, sells POTIONS, and the player can give the cheapest they
+hold.
 
 **Who's likely, and why.** Scores at 2 badges (world progress 20;
 placeholder weights; momentum from the explorer's growth curves):
@@ -2720,43 +2792,22 @@ The scenes below follow one save through the route.
 
 **Scene 1: Janine, a Stranger** (2 badges, world progress 20, day 10).
 The route is open today, and its draw falls on Janine (9 of 46). Her TR
-is 45 and her team level 26. Her fame threshold, `min(80, 45 − 10) = 35`,
-is above the player's TR 20, so she introduces herself:
+is 45, so her fame threshold, `min(80, 45 − 10) = 35`, is above the
+player's TR 20, and she introduces herself:
 
 ```text
 JANINE: I'm JANINE, daughter of KOGA, and a ninja in          MEET
         training!
 JANINE: Hee hee! Psst, psst!                                  ASK
-JANINE: Walk it with me, up to VIRIDIAN CITY?                 quest line
+JANINE: Got a healing item on you? Bring me one.              quest line
 > Yes
 JANINE: Thank you! Father would call that honorable.          YES
-  (wild pairs, such as a PIDGEY and a RATTATA, are tag
-   battles, with JANINE's best three, ARIADOS, GOLBAT, and
-   VENONAT, beside the player's first three)
-```
-
-Her three are Lv 24 to 26, four to six levels above the player's
-[level cap](../../specs/trainer-rating-party-progression.md#level-cap-curve)
-of 20: help on the road, not a carry.
-
-Turning back to Pallet, onto either south-edge tile:
-
-```text
-HAUNT: Giving up on the walk?
-> Yes
-JANINE: Oh... all right. I'll handle it myself!               NO
-```
-
-The walk ends with no reward and the claim bit clear, and Janine is back
-at (26, 34), two steps from the player; answering No steps the player back
-one tile, and the walk goes on. She introduced herself, so the next talk
-greets with `AGAIN`
-([acquaintance](../../specs/notable-story-continuity.md#1-acquaintance))
-and proposes again. Stepping off the north edge with Janine following
-completes it:
-
-```text
-JANINE: That's VIRIDIAN CITY. We made it.                     done line
+  (the Bag opens on the Medicine pocket; the player picks
+   an ANTIDOTE)
+That's not a healing item.                                    system line
+  (the screen stays open; the player picks a POTION, and
+   one POTION leaves the Bag)
+JANINE: Thanks. Training out here is hard on my team.         done line
 JANINE: Amazing! Father would be impressed. I am, too!        PRAISE
 JANINE: Take this POISON BARB. A ninja's gift, straight from  GIFT
         the shadows!
@@ -2776,22 +2827,31 @@ JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
 ```
 
 **Scene 2: the next day** (day 11). The route is closed: nobody stands at
-(26, 34), and the walk to Viridian is an ordinary walk. Janine is out
-today too, in Viridian Forest; Brock is in Viridian City.
+(26, 34), and the road to Viridian is just a road. Janine is out today
+too, in Viridian Forest; Brock is in Viridian City.
 
-**Scene 3: Janine again** (day 12). The route opens again, and the draw
-falls on Janine a second time. The day between left the haunt empty, so
-this is a new placement: the claim bit cleared, and the walk is open. She
-is Met, so she greets with `AGAIN`, and the walk runs as in scene 1:
+**Scene 3: Janine again, and an empty Bag** (day 12). The route opens
+again, and the draw falls on Janine a second time. The day between left
+the haunt empty, so this is a new placement: the claim bit cleared, and
+the quest is open. She is Met, so she greets with `AGAIN`. The player used
+their last POTION in Viridian Forest:
 
 ```text
 JANINE: Fufufu! You again! I'm starting to see through you!   AGAIN
 JANINE: Hee hee! Psst, psst!                                  ASK
-JANINE: Walk it with me, up to VIRIDIAN CITY?                 quest line
+JANINE: Got a healing item on you? Bring me one.              quest line
 > Yes
 JANINE: Thank you! Father would call that honorable.          YES
-  (the walk runs as in scene 1)
-JANINE: That's VIRIDIAN CITY. We made it.                     done line
+JANINE: Not yet! Even a ninja has to train first.             NOT_READY
+JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
+```
+
+The Bag doesn't open, and nothing changes. The player walks up to the
+Viridian City mart, buys a POTION, and comes back the same day; the next
+talk proposes again, and this time the POTION goes over:
+
+```text
+JANINE: Thanks. Training out here is hard on my team.         done line
 JANINE: Amazing! Father would be impressed. I am, too!        PRAISE
 JANINE: Take this SMOKE BALL. A ninja's gift, straight from   GIFT
         the shadows!
@@ -2800,25 +2860,26 @@ JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
 
 SMOKE BALL is her second entry. The quest adds 10 points (10 + 10 = 20),
 which crosses the Friend threshold, so she hands over her number. Had the
-route stayed open on day 11 with Janine, the claim would have carried
-over, and day 11 would have been the greeting and `QUIRK` alone. A quest
+route stayed open with Janine through day 11, the claim would have carried
+over, and every talk on days 11 and 12 would have been the greeting and
+`QUIRK` alone. A quest
 pays at most once a day at a haunt, and only on the days it is open.
 
 **Scene 4: Drake, a Stranger** (5 badges, world progress 50, day 22). At
 TR 79 Drake is now within 30 of the player, and the route's draw falls on
-him (49 of 103; Giovanni was drawn at an earlier haunt that day). His fame threshold, `min(80, 79 − 10) = 69`, is
-above the player's TR 50, so he introduces himself:
+him (49 of 103; Giovanni was drawn at an earlier haunt that day). His fame
+threshold, `min(80, 79 − 10) = 69`, is above the player's TR 50, so he
+introduces himself:
 
 ```text
 DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
        takes?
 DRAKE: Hmph. Listen.                                          ASK
-DRAKE: Walk it with me, up to VIRIDIAN CITY?                  quest line
+DRAKE: Got a healing item on you? Bring me one.               quest line
 > Yes
 DRAKE: Good. That took virtue.                                YES
-  (the walk runs as in scene 1, with DRAKE's best three,
-   DRAGONAIR, VIBRAVA, and SHELGON, beside the player)
-DRAKE: That's VIRIDIAN CITY. We made it.                      done line
+  (the player picks a SUPER POTION)
+DRAKE: Thanks. Training out here is hard on my team.          done line
 DRAKE: Superb! You have earned my respect.                    PRAISE
 DRAKE: Take this DRAGON FANG. A worthy trainer should have    GIFT
        it.
@@ -2827,19 +2888,19 @@ DRAKE: Go. And keep your heart strong.                        BYE
 
 DRAGON FANG is the first entry of his
 [pool](notable-haunt-reward-pools.md#drake), and the quest makes him Met
-(10 points). His team level 35 is seven above the player's cap of 28,
-close to the gap Janine kept at 2 badges.
+(10 points). An Elite Four member grinding his dragons on the first road
+of Kanto runs through potions like anyone else.
 
 **What this example shows.** Route 1 is the first stretch of road out of
 Pallet, and nothing is guaranteed there: on most days it is just a route,
-and on some a trainer is waiting for company. Who that is fits the player's
-progress: a Gym Leader or a young traveller early, a Hoenn Elite Four
-member only once the player is within reach of him, so an early walk pays
-an early pool entry beside a partner a few levels ahead. It adds no quest
-type to [Diglett's Cave](#worked-example-digletts-cave), but it shows a
-walk between two map edges rather than warps, and how claims follow the
-day: a haunt that closes and reopens, even with the same trainer, offers
-its quest again.
+and on some a trainer is out training and short of potions. The ask is
+one cheap item, so it suits the first route and costs a new player almost
+nothing, and the reward is the trainer's early pool entry, matched to the
+player's progress by the [reach band](#candidates). It is the first worked
+[Bring me](#bring-me) haunt: a wrong pick refused on the Bag screen, a Bag
+with nothing to give answered with `NOT_READY`, and the quest open until
+the item comes. And it shows how claims follow the day: a haunt that
+closes and reopens, even with the same trainer, offers its quest again.
 
 ## Kanto haunts
 
@@ -2860,7 +2921,7 @@ Every haunt has capacity 1.
 
 | # | Haunt | Maps | Themes | Elite | Hometown | Activities | Setting | Quest |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Route 1 | `Route1_hns` | Normal, Flying | – | – | train | public | Walk with me: from the Pallet end to the Viridian City edge |
+| 1 | Route 1 | `Route1_hns` | Normal, Flying | – | – | train | public | Bring me: a healing item |
 | 2 | Viridian City | `ViridianCity_hns` | Ground | – | Viridian | sightsee | public | One on one |
 | 3 | Viridian Forest | `ViridianForest_hns` | Bug, Grass | – | – | study, sightsee | remote | Catch me one: Pikachu |
 | 4 | Pewter Museum | `PewterCity_Museum_1F_hns` | Rock | – | Pewter | study, sightsee | public | Quiz |
@@ -3613,8 +3674,9 @@ The acceptance checks:
    until world progress 115).
 3. **Qualifiers.** No placement breaks a hard qualifier at any world
    progress 0-200 and any day: region or traveller, aloof only at remote
-   elite haunts, TR at most world progress + 30, a score of at least 2,
-   and no Tate & Liza, accepted-lineup trainer, or resolved partner.
+   elite haunts, TR at most world progress + 30 (70 at a Handicap haunt),
+   a score of at least 2, no story contradiction at the haunt's map, and no Tate & Liza,
+   accepted-lineup trainer, or resolved partner.
 4. **Placement.** The same inputs (world progress, day, lineup, partner)
    always give the same placement, through reloads and resets; each trainer
    holds at most one haunt; exactly `ceil(n / 6)` active haunts are open;
@@ -3867,10 +3929,6 @@ The acceptance checks:
   one per placeable trainer ([saved state](#saved-state)).
 - Whether a follower NPC turns regular trainer battles on the way into
   partner battles; the design assumes it doesn't.
-- What a haunt does while its map hosts a story scene with a trainer it
-  could hold: Misty's Route 25 date stands at (100, 17) on the Cerulean
-  Cape while `FLAG_HIDE_ROUTE25_MISTY` is clear, so a placed Misty would
-  meet herself.
 
 ## Later
 

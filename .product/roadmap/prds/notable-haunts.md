@@ -36,6 +36,17 @@ champion shouldn't be waiting on the first route with a late-game gift. Every me
 every placement should give the player one thing to do with them: the
 haunt's quest.
 
+Haunts go wrong in a few recurring ways, so every new haunt is checked
+against the specification's [design rules](../specs/notable-
+haunts.md#design-rules) before it is proposed. In short: the ask makes
+sense coming from every trainer who can be there, to a player who may be
+far weaker; a haunt never contradicts what the story says about that place
+at that moment, though meeting a trainer elsewhere on their own journey is
+fine; trainers and rewards match the player's progress; a haunt is an
+occasional side quest with no fixed host and no guaranteed meeting; the
+quest can be done whenever the haunt is open; and every number comes from
+the game's data.
+
 ## Design
 
 ### Haunts
@@ -248,9 +259,17 @@ their next reward. Bugsy, a Johto traveller on a Bug-hunting trip, is its
 natural regular, as the HNS cameo already has it, and Erika takes it on her
 Grass aces when Bugsy is elsewhere. The
 [specification](../specs/notable-haunts.md#worked-example-viridian-forest)
-works it through. With it, the five worked haunts cover the first five
-quest types; Bring me, Swap battle, Trade, Wanted, Egg sitting, Courier,
-and Handicap have no worked haunt yet.
+works it through.
+
+A sixth, Route 1, is the road out of Pallet Town, where trainers run their
+POKéMON all day. Its quest is Bring me: a trainer who has used up their
+potions asks for any healing item, a small favour a beginner can do, and
+pays their next reward. Most days the route is empty; early on Giovanni,
+Janine, Brock, and the young travellers turn up, and Drake once the player
+is within reach of him. The
+[specification](../specs/notable-haunts.md#worked-example-route-1) works it
+through. The six worked haunts cover six quest types; Swap battle, Trade,
+Wanted, Egg sitting, Courier, and Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked
 [trainer roster influence](trainer-roster-influence.md) design. The trainer
