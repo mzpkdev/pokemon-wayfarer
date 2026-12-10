@@ -121,10 +121,6 @@ passes. Each rule comes from a draft that broke it.
 
 **Known breaks to fix.**
 
-- The [Cerulean Cape](#worked-example-cerulean-cape)'s draw shares count
-  Misty from a new save, but rule 2 keeps her off the Cape until her
-  Route 25 date there ends. Her worked scene is fine: the player has
-  beaten her at Cerulean by then, so the date is over.
 - Viridian City's hometown tag pulls only Giovanni, whom rule 2 keeps
   out of Viridian City for good; the tag needs rethinking when that
   haunt is worked.
@@ -2234,7 +2230,10 @@ Brock's 4. The Cape is open on about 17% of days
   days through 4 badges, 55% to 75% from 5. On the other days an earlier
   haunt in the day's fill order has drawn her first, or the draw fell on
   someone else. She is never here while she is in an accepted event
-  lineup or is the partner.
+  lineup or is the partner, nor while her Route 25 date is on
+  ([candidates](#candidates)). These shares count from the date's end;
+  before it, Brock holds 83% to 85% of the Cape's open days through 4
+  badges, and on the rest no candidate is left and the Cape stays empty.
 - **Lorelei** has Water/Ice aces (Lapras, Cloyster), is from Kanto, and is
   not aloof, so the Cape scores her 4 or 5 on theme and momentum; as a
   Sweeper her play style adds nothing. She is within reach from 5 badges
