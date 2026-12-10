@@ -18,8 +18,8 @@ rematches, and no menu. Every talk greets the player by the trainer's
 **friendship** (a stranger, then met, a friend, and close), proposes the quest
 while it is open, and says goodbye. Haunt lines describe only the place and
 activity, and each trainer's **voice bits** supply the personality. v0 authors
-the Kanto list, and draft Johto and Hoenn lists; weights, gates, and reward
-pools are placeholders. Terms follow
+the Kanto list, and draft Johto, Hoenn, Sevii, and Alola lists; weights,
+gates, and reward pools are placeholders. Terms follow
 the [glossary](../../prds/player-trainer-rating.md#glossary).
 
 ## Intent
@@ -416,7 +416,7 @@ works it through.
 The twenty-one worked haunts, every Kanto haunt, cover ten quest types;
 Wanted and Handicap have no worked haunt yet.
 
-Johto has a draft list of seventeen haunts, from Cherrygrove City to Mt.
+Johto has a draft list of nineteen haunts, from Cherrygrove City to Mt.
 Silver, covering all twelve quest types. Wanted gets its first place at
 the National Park, and Handicap at Sprout Tower, whose pool holds only
 trainers far enough ahead to offer one: Drake, Will, Koga, and Bruno in
@@ -426,12 +426,23 @@ Kanto day as it was. The
 [specification](../specs/notable-haunts.md#johto-haunts) lists them; none is
 worked through yet.
 
-Hoenn has a draft list of seventeen too, from Oldale Town to Victory Road,
-also covering all twelve quest types: Wanted at the Safari Zone and
-Handicap at Trainer Hill. Norman is never placed for a player who grew up
+Hoenn has a draft list of eighteen, from Oldale Town to the Battle
+Frontier, also covering all twelve quest types: Wanted at the Safari Zone,
+Handicap at Trainer Hill, and Swap battle at the Battle Frontier, where
+rental battles are the place's own game. Norman is never placed for a player who grew up
 in his household, since he is their father, and Wattson stays out of
 Mauville City while his New Mauville request stands. The
 [specification](../specs/notable-haunts.md#hoenn-haunts) lists them.
+
+The islands have eight: six in Sevii, from the Ember Spa to Tanoby Ruins,
+and two in Alola, Melemele's beach and Akala Forest. Sevii counts as Kanto,
+so its haunts draw Kanto's trainers and travellers; Alola is nobody's
+home, so travellers turn up there on holiday, at the S.S. Anne's secret
+stop. Both open as one group of eight. No island haunt stands where an
+island story plays: Lorelei's Icefall Cave, Moltres's Mt. Ember, Berry
+Forest, Lost Cave, or Four and Six Island, where Blue's scene plays. The
+[specification](../specs/notable-haunts.md#sevii-and-alola-haunts) lists
+them.
 
 Trade is the first slice of the parked
 [trainer roster influence](trainer-roster-influence.md) design. The trainer
@@ -478,7 +489,7 @@ trainer's smartest [AI](../../prds/trainer-ai.md); phone
 numbers are given as [Sevii Masters](../../prds/sevii-masters.md#design) describes, at
 Friend; league lineups belong to [Leagues](../../prds/leagues.md).
 
-Out of scope for v0: a haunt list for Sevii; two trainers in
+Out of scope for v0: two trainers in
 one haunt; authored trade offers, item swaps, and gifts at haunts (and as
 friendship sources), beyond the one item a Bring me quest asks for, the
 generic Trade and Wanted quests, and Egg sitting's egg; Tate & Liza at
@@ -492,7 +503,7 @@ rematches and their Battle Points are gone. The placement weights, the elite
 gate (player TR 80), the momentum window, and the reward pools and their gates
 are placeholders to tune in playtesting. With the Kanto list and the Johto and
 Hoenn drafts, every region's trainers who don't travel have haunts, and
-travellers are placed in any of the three.
+travellers are placed in any region, Alola only to them.
 
 ## Presentation
 
@@ -561,7 +572,7 @@ lines and the trainer's voice bits.
 - Trainers who walk to their haunts along routines instead of being
   placed, with at most two or three in one place; a
   world simulation that already walks trainers on the map and between maps.
-- A haunt list for Sevii, and worked Johto and Hoenn haunts.
+- Worked Johto, Hoenn, Sevii, and Alola haunts.
 - A two-on-one Handicap, with two of the player's POKéMON against the lone
   ace at once; Last stand, the reverse, with one of the player's POKéMON
   against the trainer's full team; and gossip about handicap wins.

@@ -134,12 +134,13 @@ passes. Each rule comes from a draft that broke it.
 A **haunt** is one authored entry in the haunt catalog: a standing tile on
 one map, plus the maps its quest uses. The catalog is an ordered list (the
 **catalog order**) across all regions; v0 authors [Kanto](#kanto-haunts), and
-[Johto](#johto-haunts) and [Hoenn](#hoenn-haunts) as drafts.
+[Johto](#johto-haunts), [Hoenn](#hoenn-haunts), and
+[Sevii and Alola](#sevii-and-alola-haunts) as drafts.
 No haunt names or prefers a specific trainer. Each haunt authors:
 
 | Tag | Values | Meaning |
 | --- | --- | --- |
-| Region | `kanto`, `johto`, `hoenn` | The haunt's region. |
+| Region | `kanto`, `johto`, `hoenn`, `sevii`, `alola` | The haunt's region. |
 | Theme types | zero to three types | Draws trainers whose aces share a type. |
 | Elite | none, or a gate TR | An elite haunt is active only while world progress is at least its gate. |
 | Hometown | none, or a Gym city | Draws the Gym Leader of that city. |
@@ -167,7 +168,7 @@ What a capacity above 1 does waits for the routine design.
 
 A non-elite haunt is always active. Elite gates are placeholders; every
 Kanto elite haunt uses TR 80, the league qualification TR, as does Hoenn's
-Victory Road, and Johto's one, Mt. Silver, uses TR 120. An inactive haunt
+Victory Road and Battle Frontier, and Johto's one, Mt. Silver, uses TR 120. An inactive haunt
 takes part in nothing: no placement, no meeting, no quest. An active haunt
 is also **open** only on some days ([open haunts](#open-haunts)); a closed
 haunt is empty that day. A haunt is not a
@@ -242,7 +243,9 @@ holds:
    so it could never be a friend), is not in the accepted event lineup, and
    is not the resolved partner.
 2. **Region.** The trainer's home region is the haunt's region, or the
-   trainer is a traveller.
+   trainer is a traveller. Sevii counts as Kanto: a Sevii haunt takes
+   Kanto's trainers. Alola is nobody's home, so an Alola haunt takes
+   travellers only.
 3. **Aloof.** An aloof trainer is a candidate only at an elite haunt whose
    setting is remote.
 4. **Not contradicted by the story.** The story doesn't show or describe
@@ -257,7 +260,9 @@ holds:
    until TM Thunderbolt is claimed: he stands outside then, with the New
    Mauville request. Norman is not placed when the player grew up in his
    household (`WayfarerUsesNativeHoennHousehold`): he is their father, and
-   a haunt meets him as someone the player has yet to know. A trainer whose
+   a haunt meets him as someone the player has yet to know. Giovanni is
+   never placed at Tohjo Falls, beside the room where his last scene
+   stands, or at Five Isle Meadow, outside the Rocket Warehouse. A trainer whose
    story copy stands on another map may still be placed.
 5. **Not next door to their own Gym.** A Gym Leader whose badge the player
    doesn't hold, and whose Gym's leader object is shown, isn't placed at a
@@ -354,9 +359,10 @@ each jump. At world progress 0 everyone is settled.
 
 Each day only some active haunts are **open**, chosen region by region: in
 each region, `k = ceil(n / 6)` of its `n` active haunts, one in six rounded
-up (3 of Kanto's 17 below TR 80, 4 of 21 from 80; 3 of Johto's 16 below TR
-120, and 3 of 17 from 120; 3 of Hoenn's 16 below TR 80, and 3 of 17 from
-80). With `i` a haunt's catalog position, a region's
+up (3 of Kanto's 17 below TR 80, 4 of 21 from 80; 3 of Johto's 18 below TR
+120, and 4 of 19 from 120; 3 of Hoenn's 16 below TR 80, and 3 of 18 from
+80; 2 of the islands' 8). Sevii and Alola, both reached by ship, open as
+one group. With `i` a haunt's catalog position, a region's
 open haunts are its `k` active haunts with the lowest
 
 ```text
@@ -364,7 +370,7 @@ Hash32(0, day, DAILY_ROLL_HAUNT, i, 0)
 ```
 
 ties to the lower position. The **fill order** takes the regions in
-catalog order, Kanto first, and each region's open haunts in that
+catalog order, Kanto first and the islands last, and each region's open haunts in that
 ascending order. Choosing by region keeps one region's days unchanged when
 another region's haunts are added, and a traveller placed in Kanto isn't
 also placed in Johto that day.
@@ -5248,34 +5254,39 @@ haunt has capacity 1.
 | 33 | Olivine harbour | `OlivineCity_PortOutside_hns`, `OlivineCity_PortInside_hns` | Water | – | Olivine | sightsee | public | Walk with me, by sea |
 | 34 | Olivine Café | `OlivineCity_Cafe_hns` | Water | – | Olivine | relax, sightsee | public | Trade |
 | 35 | Cianwood shore | `CianwoodCity_hns` | Fighting | – | Cianwood | train | public | Bring me: a healing item |
-| 36 | Mt. Mortar | `MtMortar_1F_South_hns`, `MtMortar_1F_North_hns`, `MtMortar_2F_hns`, `MtMortar_B1F_hns` | Fighting, Rock | – | – | train | remote | Catch me one: Tyrogue |
-| 37 | Lake of Rage | `LakeOfRage_hns` | Water, Dragon | – | – | sightsee, relax | remote | Lost something |
-| 38 | Mt. Silver | `MtSilver_Outside_hns` | Ice, Rock, Dragon | TR 120 | – | train | remote | One on one |
+| 36 | Johto Safari Zone | `SafariZone_Low_Left_hns` | Normal, Ground | – | – | sightsee | public | Catch me one: Dedenne |
+| 37 | Mt. Mortar | `MtMortar_1F_South_hns`, `MtMortar_1F_North_hns`, `MtMortar_2F_hns`, `MtMortar_B1F_hns` | Fighting, Rock | – | – | train | remote | Catch me one: Tyrogue |
+| 38 | Lake of Rage | `LakeOfRage_hns` | Water, Dragon | – | – | sightsee, relax | remote | Lost something |
+| 39 | Tohjo Falls | `TohjoFalls_Cavern_hns` | Water, Rock | – | – | train, sightsee | remote | Walk with me: from the west Route 27 entrance to the east one |
+| 40 | Mt. Silver | `MtSilver_Outside_hns` | Ice, Rock, Dragon | TR 120 | – | train | remote | One on one |
 
 **Who's likely.** On its open days, from the simulator over the live
-catalog with a Johto-start badge order (Falkner, Bugsy, Whitney, Morty,
+catalog, filling Kanto, then Johto, Hoenn, and the islands, with a
+Johto-start badge order (Falkner, Bugsy, Whitney, Morty,
 Chuck, Jasmine, Pryce, Clair). A range from 0% means the trainer is out of
 reach, or kept from the haunt, at first.
 
 | Haunt | Open | Before 8 badges | From 8 badges |
 | --- | ---: | --- | --- |
-| Cherrygrove City | 17–19% | Whitney 13–45%, Jasmine 10–37%, Falkner 15–29% | Pryce 10–33%, Falkner 12–34%, Whitney 12–25% |
-| Violet Trainer School | 18–19% | Falkner 0–74%, Blue 13–63%, Brock 6–14% | Falkner 56–65%, Blue 12–19%, Will 6–10% |
-| Sprout Tower | 19–20% | Drake 47–49%, Will 20–25%, Koga 22–23% at 0 and 1 badges; empty after | empty |
-| Ruins of Alph | 18–19% | Blue 17–32%, Giovanni 16–23%, Misty 14–26% | Misty 17–23%, Will 14–23%, Blue 13–22% |
-| Union Cave | 18% | Chuck 0–33%, Giovanni 14–29%, Jasmine 12–37% | Chuck 18–26%, Giovanni 14–20%, Jasmine 14–16% |
-| Ilex Forest | 18–19% | Bugsy 36–62%, Morty 10–30%, Falkner 10–18% | Bugsy 27–47%, Falkner 12–24%, Koga 7–17% |
-| Route 34 Day-Care | 17–19% | Jasmine 15–42%, Falkner 8–36%, Pryce 0–33% | Pryce 11–40%, Falkner 11–26%, Whitney 8–27% |
-| Goldenrod Game Corner | 17–18% | Falkner 18–60%, Whitney 0–62%, Misty 8–18% | Whitney 36–51%, Falkner 16–34%, Will 6–15% |
-| National Park | 18–19% | Whitney 28–44%, Falkner 21–33%, Bugsy 12–22% | Falkner 31–40%, Whitney 29–37%, Bugsy 10–21% |
-| Burned Tower | 17% | Morty 0–75%, Blue 5–46%, Falkner 5–35% | Morty 59–69%, Falkner 4–14%, Koga 7–12% |
-| Moomoo Farm | 17–18% | Whitney 53–72%, Falkner 18–33%, Giovanni 5–8% | Whitney 46–57%, Falkner 19–32%, Pryce 3–16% |
-| Olivine harbour | 16–17% | Chuck 0–65%, Misty 15–28%, Falkner 4–44% | Chuck 23–39%, Misty 20–26%, Will 10–21% |
-| Olivine Café | 18–20% | Chuck 0–51%, Misty 13–33%, Whitney 5–37% | Jasmine 24–31%, Chuck 16–27%, Misty 13–21% |
-| Cianwood shore | 18–19% | Brawly 21–54%, Bugsy 9–41%, Chuck 0–46% | Chuck 42–52%, Brawly 16–22%, Bruno 16–22% |
-| Mt. Mortar | 18–19% | Brawly 19–43%, Chuck 0–32%, Giovanni 12–26% | Chuck 19–34%, Bruno 15–28%, Brawly 15–25% |
-| Lake of Rage | 17–19% | Chuck 0–54%, Misty 11–20%, Whitney 4–24% | Drake 13–27%, Chuck 13–26%, Misty 14–21% |
-| Mt. Silver | 19% | – | Clair 23–30%, Drake 13–18%, Giovanni 12–19% |
+| Cherrygrove City | 16–21% | Whitney 13–48%, Jasmine 10–37%, Falkner 13–28% | Pryce 11–34%, Falkner 13–33%, Whitney 12–25% |
+| Violet Trainer School | 17–21% | Falkner 0–72%, Blue 15–60%, Brock 5–15% | Falkner 52–65%, Blue 12–22%, Will 7–12% |
+| Sprout Tower | 17–23% | Drake 47–50%, Koga 23%, Will 19–24% at 0 and 1 badges; empty after | empty |
+| Ruins of Alph | 17–21% | Blue 18–32%, Giovanni 16–22%, Misty 13–27% | Misty 19–22%, Will 16–23%, Blue 13–23% |
+| Union Cave | 17–21% | Chuck 0–31%, Giovanni 15–30%, Jasmine 12–35% | Chuck 20–25%, Jasmine 14–18%, Giovanni 12–21% |
+| Ilex Forest | 17–22% | Bugsy 36–63%, Morty 11–31%, Falkner 10–17% | Bugsy 27–49%, Falkner 11–25%, Koga 8–18% |
+| Route 34 Day-Care | 16–21% | Jasmine 14–44%, Falkner 12–35%, Pryce 0–34% | Pryce 13–39%, Falkner 9–24%, Whitney 9–25% |
+| Goldenrod Game Corner | 16–20% | Falkner 16–59%, Whitney 0–59%, Misty 8–19% | Whitney 40–49%, Falkner 16–32%, Will 8–15% |
+| National Park | 17–22% | Whitney 30–47%, Falkner 21–34%, Bugsy 12–23% | Whitney 29–37%, Falkner 28–36%, Bugsy 10–21% |
+| Burned Tower | 16–20% | Morty 0–78%, Blue 4–43%, Falkner 6–36% | Morty 58–69%, Koga 8–13%, Falkner 4–14% |
+| Moomoo Farm | 16–21% | Whitney 50–73%, Falkner 19–32%, Giovanni 5–8% | Whitney 46–54%, Falkner 19–33%, Pryce 6–16% |
+| Olivine harbour | 15–19% | Chuck 0–63%, Misty 15–28%, Falkner 4–45% | Chuck 25–37%, Misty 19–26%, Jasmine 13–21% |
+| Olivine Café | 17–21% | Chuck 0–45%, Misty 14–34%, Whitney 5–35% | Jasmine 23–34%, Chuck 15–25%, Misty 13–20% |
+| Cianwood shore | 17–21% | Brawly 21–54%, Bugsy 8–41%, Chuck 0–44% | Chuck 43–49%, Brawly 18–23%, Bruno 17–22% |
+| Johto Safari Zone | 17–21% | Falkner 21–37%, Whitney 12–24%, Jasmine 9–23% | Falkner 25–30%, Pryce 11–21%, Whitney 11–18% |
+| Mt. Mortar | 17–21% | Brawly 19–44%, Chuck 0–38%, Giovanni 12–24% | Chuck 19–28%, Bruno 17–28%, Brawly 18–26% |
+| Lake of Rage | 18–22% | Chuck 0–43%, Misty 14–23%, Whitney 4–30% | Drake 15–29%, Chuck 15–25%, Misty 15–22% |
+| Tohjo Falls | 16–21% | Chuck 0–47%, Misty 8–25%, Brock 5–16% | Chuck 30–36%, Misty 14–20%, Brock 9–14% |
+| Mt. Silver | 20% | – | Clair 27–31%, Drake 13–16%, Giovanni 10–16% |
 
 - **Names.** Two exceed 20 characters and shorten: Violet Trainer School
   to "TRAINER SCHOOL", and Goldenrod Game Corner to "GAME CORNER".
@@ -5298,6 +5309,15 @@ reach, or kept from the haunt, at first.
   the Ruins of Alph (slots 2, 8, and 9, by day and night), Paras in Ilex
   Forest (by day and night), and Tyrogue on every Mt. Mortar floor (4% to
   5%).
+- **Johto Safari Zone** holds Kalos species, so its catch, Dedenne, comes
+  from the [Johto Safari tables](../../specs/safari-encounter-tables.md#johto-safari-low-left):
+  slot 5 by day and 7 by night in the low-left area, and its trees and
+  rocks. It is reached from Cianwood through the Cliff Edge Gate and Routes
+  47 and 48, not by an edge, so Chuck may be placed there.
+- **Tohjo Falls** is the cave on the old road between the regions. Its walk
+  runs between its two Route 27 warps, (37, 23) and (68, 23); recheck the
+  way through for Surf and Waterfall when it is worked. Giovanni is never placed there: his last scene stands in the
+  room behind the falls ([qualifier 4](#candidates)).
 - **Lake of Rage** has only Surf and fishing tables, so its quest is Lost
   something, which needs neither ([design rule 5](#design-rules)).
 - **Story.** Lance at the Lake of Rage is aloof and never placed there;
@@ -5324,56 +5344,59 @@ Hoenn haunt is worked through yet. Every map exists under
 
 | # | Haunt | Maps | Themes | Elite | Hometown | Activities | Setting | Quest |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 39 | Oldale Town | `OldaleTown` | – | – | – | sightsee, train | public | Courier |
-| 40 | Petalburg Woods | `PetalburgWoods` | Bug, Grass | – | – | sightsee, relax | remote | Catch me one: Shroomish |
-| 41 | Rustboro Pokémon School | `RustboroCity_PokemonSchool` | – | – | Rustboro | study, sightsee | public | Quiz |
-| 42 | Granite Cave | `GraniteCave_1F` | Rock, Steel, Fighting | – | – | train | remote | Catch me one: Aron |
-| 43 | Seashore House | `Route109_SeashoreHouse` | – | – | – | relax, train | public | Swap battle |
-| 44 | Slateport market | `SlateportCity` | – | – | – | sightsee, gamble | public | Trade |
-| 45 | Mauville Game Corner | `MauvilleCity_GameCorner` | – | – | Mauville | gamble | public | Lost something |
-| 46 | Route 117 Day-Care | `Route117_PokemonDayCare` | – | – | – | study, relax | public | Egg sitting |
-| 47 | Trainer Hill | `TrainerHill_Entrance` | – | – | – | train | public | Handicap |
-| 48 | Fiery Path | `FieryPath` | Fire, Ground | – | – | train | remote | Walk with me: from the south Route 112 entrance to the north one |
-| 49 | Lavaridge hot springs | `LavaridgeTown` | Fire, Ground | – | – | relax, sightsee | public | Bring me: a drink |
-| 50 | Fortree City | `FortreeCity` | Flying, Bug | – | Fortree | sightsee, relax | public | Bring me: a berry |
-| 51 | Mt. Pyre | `MtPyre_1F` | Ghost, Psychic | – | – | lie low, sightsee | remote | Lost something |
-| 52 | Safari Zone | `SafariZone_South` | Normal, Flying | – | – | sightsee | public | Wanted |
-| 53 | Lilycove harbour | `LilycoveCity_Harbor` | Water, Flying | – | – | sightsee, relax | public | Walk with me, by sea |
-| 54 | Shoal Cave | `ShoalCave_LowTideEntranceRoom`, `ShoalCave_HighTideEntranceRoom` | Ice, Water | – | – | train | remote | One on one |
-| 55 | Victory Road | `VictoryRoad_1F` | Rock, Fighting, Dragon, Steel | TR 80 | – | train | remote | One on one |
+| 41 | Oldale Town | `OldaleTown` | – | – | – | sightsee, train | public | Courier |
+| 42 | Petalburg Woods | `PetalburgWoods` | Bug, Grass | – | – | sightsee, relax | remote | Catch me one: Shroomish |
+| 43 | Rustboro Pokémon School | `RustboroCity_PokemonSchool` | – | – | Rustboro | study, sightsee | public | Quiz |
+| 44 | Granite Cave | `GraniteCave_1F` | Rock, Steel, Fighting | – | – | train | remote | Catch me one: Aron |
+| 45 | Seashore House | `Route109_SeashoreHouse` | – | – | – | relax, train | public | Swap battle |
+| 46 | Slateport market | `SlateportCity` | – | – | – | sightsee, gamble | public | Trade |
+| 47 | Mauville Game Corner | `MauvilleCity_GameCorner` | – | – | Mauville | gamble | public | Lost something |
+| 48 | Route 117 Day-Care | `Route117_PokemonDayCare` | – | – | – | study, relax | public | Egg sitting |
+| 49 | Trainer Hill | `TrainerHill_Entrance` | – | – | – | train | public | Handicap |
+| 50 | Fiery Path | `FieryPath` | Fire, Ground | – | – | train | remote | Walk with me: from the south Route 112 entrance to the north one |
+| 51 | Lavaridge hot springs | `LavaridgeTown` | Fire, Ground | – | – | relax, sightsee | public | Bring me: a drink |
+| 52 | Fortree City | `FortreeCity` | Flying, Bug | – | Fortree | sightsee, relax | public | Bring me: a berry |
+| 53 | Mt. Pyre | `MtPyre_1F` | Ghost, Psychic | – | – | lie low, sightsee | remote | Lost something |
+| 54 | Safari Zone | `SafariZone_South` | Normal, Flying | – | – | sightsee | public | Wanted |
+| 55 | Lilycove harbour | `LilycoveCity_Harbor` | Water, Flying | – | – | sightsee, relax | public | Walk with me, by sea |
+| 56 | Shoal Cave | `ShoalCave_LowTideEntranceRoom`, `ShoalCave_HighTideEntranceRoom` | Ice, Water | – | – | train | remote | One on one |
+| 57 | Victory Road | `VictoryRoad_1F` | Rock, Fighting, Dragon, Steel | TR 80 | – | train | remote | One on one |
+| 58 | Battle Frontier | `BattleFrontier_OutsideWest` | – | TR 80 | – | train, study | public | Swap battle |
 
 **Who's likely.** On its open days, from the simulator over the live
-catalog, filling Kanto, then Johto, then Hoenn, with a Hoenn-start badge
+catalog, filling Kanto, then Johto, Hoenn, and the islands, with a
+Hoenn-start badge
 order (Roxanne, Brawly, Wattson, Flannery, Norman, Winona, Tate & Liza,
 Juan) and a player not from Norman's household. A range from 0% means the
 trainer is out of reach, or kept from the haunt, at first.
 
 | Haunt | Open | Before 8 badges | From 8 badges |
 | --- | ---: | --- | --- |
-| Oldale Town | 18–19% | Norman 13–43%, Brawly 11–21%, Bugsy 9–18% | Sidney 14–19%, Norman 12–17%, Bruno 9–17% |
-| Petalburg Woods | 18% | Bugsy 39–56%, Roxanne 0–47%, Brock 3–9% | Bugsy 38–52%, Roxanne 24–34%, Will 8–11% |
-| Rustboro Pokémon School | 16–17% | Roxanne 0–54%, Blue 13–50%, Wattson 0–32% | Roxanne 36–43%, Wattson 19–34%, Blue 9–21% |
-| Granite Cave | 15–17% | Roxanne 10–36%, Bugsy 11–26%, Brawly 0–25% | Brawly 14–20%, Bugsy 12–22%, Roxanne 12–19% |
-| Seashore House | 18–19% | Roxanne 16–31%, Norman 12–33%, Brawly 12–19% | Roxanne 13–22%, Norman 13–18%, Sidney 13–19% |
-| Slateport market | 17–18% | Flannery 30–62%, Winona 30–43%, Brock 4–12% | Flannery 27–47%, Winona 22–42%, Will 9–14% |
-| Mauville Game Corner | 19–20% | Winona 24–55%, Flannery 21–48%, Wattson 0–54% | Wattson 51–54%, Winona 24–26%, Flannery 21–24% |
-| Route 117 Day-Care | 18–20% | Roxanne 30–61%, Blue 21–36%, Wattson 0–38% | Wattson 30–49%, Roxanne 18–29%, Blue 12–19% |
-| Trainer Hill | 19–20% | Bruno 36%, Sidney 34%, Drake 29% at 0 badges; Drake and Bruno 50% each at 1; empty after | empty |
-| Fiery Path | 17–18% | Giovanni 18–27%, Norman 7–30%, Blue 5–19% | Flannery 17–28%, Giovanni 13–25%, Drake 8–16% |
-| Lavaridge hot springs | 19–20% | Roxanne 8–46%, Giovanni 17–27%, Flannery 0–50% | Flannery 27–37%, Brock 17–21%, Giovanni 11–21% |
-| Fortree City | 17–19% | Bugsy 10–44%, Roxanne 4–51%, Winona 0–52% | Winona 43–51%, Drake 12–20%, Bugsy 7–15% |
-| Mt. Pyre | 18–19% | Phoebe 0–71%, Juan 6–46%, Brawly 6–33% | Phoebe 49–63%, Will 12–17%, Misty 7–17% |
-| Safari Zone | 17–18% | Winona 24–44%, Norman 23–46%, Drake 0–25% | Norman 22–31%, Drake 18–26%, Winona 16–27% |
-| Lilycove harbour | 18–19% | Juan 22–41%, Winona 18–44%, Roxanne 6–16% | Winona 15–25%, Juan 16–25%, Drake 15–26% |
-| Shoal Cave | 17–19% | Juan 23–61%, Norman 10–25%, Sidney 0–30% | Juan 25–38%, Sidney 16–31%, Norman 10–15% |
-| Victory Road | 17% | – | Bruno 6–17%, Drake 7–18%, Brawly 8–14% |
+| Oldale Town | 16–17% | Norman 14–47%, Brawly 10–22%, Bugsy 9–21% | Sidney 15–23%, Norman 12–20%, Bruno 9–14% |
+| Petalburg Woods | 15–16% | Bugsy 34–53%, Roxanne 0–48%, Misty 3–9% | Bugsy 44–53%, Roxanne 25–35%, Will 5–11% |
+| Rustboro Pokémon School | 17–19% | Roxanne 0–55%, Wattson 0–34%, Blue 14–52% | Roxanne 36–47%, Wattson 23–35%, Blue 10–15% |
+| Granite Cave | 16–19% | Roxanne 11–36%, Bugsy 11–24%, Brawly 0–20% | Bruno 13–20%, Brawly 11–25%, Bugsy 12–19% |
+| Seashore House | 17–20% | Roxanne 11–33%, Norman 17–28%, Brawly 12–18% | Sidney 14–21%, Norman 12–20%, Roxanne 12–19% |
+| Slateport market | 18–19% | Flannery 34–63%, Winona 30–43%, Brock 2–11% | Flannery 33–52%, Winona 22–35%, Will 8–16% |
+| Mauville Game Corner | 18–20% | Flannery 22–59%, Winona 25–48%, Wattson 0–52% | Wattson 50–54%, Winona 25–27%, Flannery 21–25% |
+| Route 117 Day-Care | 15–17% | Roxanne 27–66%, Blue 18–36%, Wattson 0–35% | Wattson 31–53%, Roxanne 17–23%, Blue 9–21% |
+| Trainer Hill | 18–21% | Bruno 35%, Sidney 35%, Drake 30% at 0 badges; Bruno 55% and Drake 45% at 1; empty after | empty |
+| Fiery Path | 16–18% | Giovanni 16–27%, Norman 7–28%, Blue 6–21% | Flannery 16–27%, Giovanni 12–21%, Drake 8–19% |
+| Lavaridge hot springs | 17–19% | Roxanne 5–47%, Giovanni 18–25%, Flannery 0–47% | Flannery 29–46%, Giovanni 11–20%, Brock 12–18% |
+| Fortree City | 16–18% | Bugsy 10–44%, Roxanne 4–52%, Winona 0–48% | Winona 46–57%, Drake 10–20%, Bugsy 6–13% |
+| Mt. Pyre | 17–19% | Phoebe 0–77%, Juan 4–46%, Brawly 6–32% | Phoebe 57–67%, Will 7–16%, Misty 8–12% |
+| Safari Zone | 17–19% | Norman 22–47%, Winona 17–45%, Giovanni 5–11% | Norman 22–29%, Winona 18–27%, Drake 17–24% |
+| Lilycove harbour | 16–18% | Winona 18–43%, Juan 21–41%, Roxanne 4–20% | Juan 16–26%, Winona 15–26%, Drake 12–25% |
+| Shoal Cave | 15–18% | Juan 26–64%, Norman 9–24%, Sidney 0–26% | Juan 27–42%, Sidney 17–32%, Norman 8–13% |
+| Victory Road | 18% | – | Bruno 7–15%, Brawly 8–16%, Juan 8–15% |
+| Battle Frontier | 16% | – | Norman 13–26%, Blue 7–17%, Sidney 6–19% |
 
 - **Names.** Two exceed 20 characters and shorten: Rustboro Pokémon
   School to "POKéMON SCHOOL", and Lavaridge hot springs to "HOT SPRINGS".
   "MAUVILLE GAME CORNER" fits at exactly 20.
-- **Regulars.** Phoebe holds Mt. Pyre, where she trained, on about half
-  to two thirds of its open days once she is in reach, and Wattson the
-  Game Corner and Winona Fortree on about half, as Morty holds the Burned
+- **Regulars.** Phoebe holds Mt. Pyre, where she trained, on 57% to 77%
+  of its open days once she is in reach, and Wattson the Game Corner and
+  Winona Fortree on about half, as Morty holds the Burned
   Tower; each is still a draw ([design rule 4](#design-rules)).
 - **Retags for rule 4.** The first draft had Flannery at the hot springs
   and Phoebe at Mt. Pyre on 82% to 87% of open days, Juan on every Water
@@ -5386,6 +5409,11 @@ trainer is out of reach, or kept from the haunt, at first.
   against my {ACE}" belongs ([design rule 1](#design-rules)). As at
   Sprout Tower, its pool holds only trainers who pass the gate: Bruno,
   Sidney, and Drake at 0 badges, Drake and Bruno at 1, and nobody after.
+- **Swap battle at the Battle Frontier.** The Battle Factory's rental
+  battles are the Frontier's own game, so the trainer's twist, the two
+  trading POKéMON, is the place's. It is elite (TR 80), as the Frontier
+  opens to league-level players, and public, so no aloof trainer goes
+  there.
 - **Wanted at the Safari Zone** reads the
   [Hoenn Safari tables](../../specs/safari-encounter-tables.md#hoenn-safari-south),
   which hold Kalos species, so the trainer's pick is worked out from them,
@@ -5401,7 +5429,7 @@ trainer is out of reach, or kept from the haunt, at first.
   scene; Mt. Pyre's haunt is 1F, below the summit where the orbs are
   taken. Steven's rooms in Granite Cave and Meteor Falls and his Space
   Center scene are his story's. He, Wallace, and Glacia are aloof, so in
-  Hoenn only Victory Road can draw them: Steven on 4% to 12% of its open
+  Hoenn only Victory Road can draw them: Steven on 4% to 10% of its open
   days at 11 to 15 and 18 to 23 badges, when his TR is in reach. Wallace
   and Glacia never, since no ace of theirs fits its themes. Tate & Liza
   are not placed at haunts.
@@ -5410,9 +5438,82 @@ trainer is out of reach, or kept from the haunt, at first.
   the player's reach. Fiery Path's walk runs between its two Route 112
   warps, (26, 36) and (26, 4); recheck it for Strength boulders when it is
   worked.
-- **Empty early.** At 0 badges Petalburg Woods is empty on 45% of its open
-  days and the Pokémon School on 36%: Roxanne and Norman are kept away
+- **Empty early.** At 0 badges Petalburg Woods is empty on 38% of its open
+  days and the Pokémon School on 35%: Roxanne and Norman are kept away
   until their badges, and few others are in reach yet.
+
+## Sevii and Alola haunts
+
+The islands' list, in catalog order after Hoenn's: six Sevii haunts, then
+two in Alola. It is a draft, like Johto's and Hoenn's. Every map exists
+under `game/data/maps/`; Sevii uses the FRLG port's maps. Every haunt has
+capacity 1.
+
+Nobody's home region is Sevii or Alola. Sevii's haunts draw Kanto's
+trainers as well as travellers, since the islands are Kanto's
+([qualifier 2](#candidates)); Alola's draw travellers only, on holiday at
+the S.S. Anne's secret stop ([S.S. ferries](../../prds/ss-ferries.md)).
+Both are reached by ship, and they open as one group
+([open haunts](#open-haunts)).
+
+| # | Haunt | Maps | Themes | Elite | Hometown | Activities | Setting | Quest |
+| ---: | --- | --- | --- | --- | --- | --- | --- | --- |
+| 59 | Ember Spa | `OneIsland_KindleRoad_EmberSpa_Frlg` | Fire, Rock | – | – | relax, sightsee | public | Courier |
+| 60 | Treasure Beach | `OneIsland_TreasureBeach_Frlg` | Water, Ground | – | – | sightsee, relax | remote | Lost something |
+| 61 | Five Isle Meadow | `FiveIsland_Meadow_Frlg` | Normal, Grass, Electric | – | – | sightsee, relax | remote | Wanted |
+| 62 | Resort Gorgeous | `FiveIsland_ResortGorgeous_Frlg` | Water | – | – | gamble, sightsee | public | Trade |
+| 63 | Trainer Tower | `SevenIsland_TrainerTower_Frlg` | – | – | – | train | public | One on one |
+| 64 | Tanoby Ruins | `SevenIsland_TanobyRuins_Frlg` | Rock, Psychic | – | – | study | remote | Quiz |
+| 65 | Melemele beach | `MelemeleIsle_hns` | Water, Normal | – | – | relax, train | public | Bring me: a drink |
+| 66 | Akala Forest | `Akala_Forest_hns` | Grass, Bug | – | – | sightsee, train | remote | Catch me one: Fomantis |
+
+**Who's likely.** On its open days, from the same simulator run as
+Johto's and Hoenn's, with a Kanto-start badge order.
+
+| Haunt | Open | Before 8 badges | From 8 badges |
+| --- | ---: | --- | --- |
+| Ember Spa | 25% | Blaine 0–75%, Blue 10–45%, Giovanni 8–20% | Blaine 48–57%, Giovanni 14–21%, Blue 11–16% |
+| Treasure Beach | 24% | Giovanni 16–27%, Lorelei 0–52%, Brock 4–16% | Lorelei 37–50%, Giovanni 9–17%, Drake 7–18% |
+| Five Isle Meadow | 26% | Erika 40–51%, Lt. Surge 40–48%, Brock 1–5% | Lt. Surge 46–56%, Erika 31–39%, Will 2–5% |
+| Resort Gorgeous | 23% | Lt. Surge 9–68%, Blaine 0–54%, Lorelei 0–45% | Lorelei 41–52%, Blaine 11–26%, Lt. Surge 11–21% |
+| Trainer Tower | 26% | Brawly 12–29%, Bugsy 16–23%, Bruno 0–35% | Lorelei 17–28%, Brawly 14–24%, Bruno 11–25% |
+| Tanoby Ruins | 26% | Blue 32–54%, Brawly 12–22%, Giovanni 9–21% | Blue 36–43%, Giovanni 10–19%, Brawly 9–14% |
+| Melemele beach | 24% | Brawly 17–26%, Giovanni 12–27%, Bugsy 13–22% | Bruno 16–25%, Giovanni 14–21%, Brawly 11–20% |
+| Akala Forest | 25% | Bugsy 18–32%, Brawly 14–25%, Giovanni 6–13% | Bugsy 28–34%, Bruno 12–19%, Brawly 12–20% |
+
+- **Names.** All fit in 20 characters: "EMBER SPA", "TREASURE BEACH",
+  "FIVE ISLE MEADOW", "RESORT GORGEOUS", "TRAINER TOWER", "TANOBY RUINS",
+  "MELEMELE BEACH", and "AKALA FOREST".
+- **Open more often.** The islands open 2 of their 8 haunts a day, so each
+  is open on about a quarter of days, more than a mainland haunt; a ship
+  ride away, they are still seldom where the player is.
+- **Regulars.** Blaine holds the Ember Spa, Lorelei Treasure Beach and
+  Resort Gorgeous, and Lt. Surge and Erika share Five Isle Meadow, each on
+  about half of its open days; each is still a draw
+  ([design rule 4](#design-rules)). The first draft, with Fire alone at the
+  spa, Grass and Normal at the meadow, and relax at the resort, had Blaine,
+  Erika, and Lorelei on 70% to 85%.
+- **Alola early.** Before 4 badges the two Alola haunts are empty on 37%
+  to 49% of their open days, since only travellers can be drawn there and
+  few are in reach; at 4 badges on 11% to 14%, and from 5 on 5% or less.
+- **Wanted at Five Isle Meadow** reads its
+  [Sevii table](../../specs/sevii-encounter-tables.md#five-isle-meadow), which
+  holds Galar species. **Akala Forest's** catch, Fomantis, is slot 2 by day
+  and night in the
+  [Alola tables](../../specs/alola-encounter-tables.md#akala-forest).
+  Tanoby Ruins has only Surf and fishing tables, so its quest is a Quiz
+  ([design rule 5](#design-rules)).
+- **Story.** No haunt stands on Four or Six Island, where Blue's rival
+  scene plays; in Icefall Cave, Lorelei's rescue; on Mt. Ember, Moltres's;
+  in Berry Forest, where Lostelle is lost; or in Lost Cave, Selphy's. Five
+  Isle Meadow holds the Rocket Warehouse door, so Giovanni is never placed
+  there ([qualifier 4](#candidates)). Resort Gorgeous's Trade is the
+  trainer's own; Selphy's requests stay hers. Trainer Tower's haunt is the
+  island outside it, not the Masters club under the battle house, where
+  partners never appear at a haunt.
+- **Reach.** Every island haunt needs the S.S. Ticket. Resort Gorgeous is
+  past the Water Labyrinth and needs Surf; Treasure Beach, Five Isle
+  Meadow, and Tanoby Ruins are reached on foot from their islands' docks.
 
 ## Engine notes
 
@@ -6399,8 +6500,8 @@ The acceptance checks:
   could gate a trainer whose first fight is still ahead.
 - **Gossip at haunts:** a friend telling the player where another trainer
   is, led in by `NEWS`.
-- **Other regions:** a haunt list for Sevii, worked Johto and Hoenn
-  haunts, and Tate &
+- **Other regions:** worked Johto, Hoenn, Sevii, and Alola haunts, and
+  Tate &
   Liza at haunts.
 - **Explorer support** for the [balance report](#balance-report).
 - **Favourite species for Wanted:** a per-trainer override of the derived
