@@ -427,7 +427,7 @@ Kanto day as it was. The
 worked through yet.
 
 Hoenn has a draft list of eighteen, from Oldale Town to the Battle
-Frontier, also covering all twelve quest types: Wanted at the Safari Zone,
+Frontier, also covering all twelve quest types: Wanted at the Hoenn Safari Zone,
 Handicap at Trainer Hill, and Swap battle at the Battle Frontier, where
 rental battles are the place's own game. Norman is never placed for a player who grew up
 in his household, since he is their father, and Wattson stays out of
@@ -440,7 +440,8 @@ so its haunts draw Kanto's trainers and travellers; Alola is nobody's
 home, so travellers turn up there on holiday, at the S.S. Anne's secret
 stop. Both open as one group of eight. No island haunt stands where an
 island story plays: Lorelei's Icefall Cave, Moltres's Mt. Ember, Berry
-Forest, Lost Cave, or Four and Six Island, where Blue's scene plays. The
+Forest, Lost Cave, Five Isle Meadow, where Rockets guard the Warehouse, or
+Four and Six Island, where Blue's scene plays. The
 [specification](../specs/notable-haunts.md#sevii-and-alola-haunts) lists
 them.
 
@@ -502,8 +503,10 @@ no Battle Points, and no prize money beyond a quest's fallback. The Dojo
 rematches and their Battle Points are gone. The placement weights, the elite
 gate (player TR 80), the momentum window, and the reward pools and their gates
 are placeholders to tune in playtesting. With the Kanto list and the Johto and
-Hoenn drafts, every region's trainers who don't travel have haunts, and
-travellers are placed in any region, Alola only to them.
+Hoenn drafts, every Gym Leader and non-aloof Elite Four member has haunts
+in their region, and travellers are placed in any region, Alola only to
+them. Agatha and Karen, aloof and staying home, fit no elite haunt there
+and are never placed.
 
 ## Presentation
 
