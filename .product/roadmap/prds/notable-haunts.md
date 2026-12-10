@@ -312,8 +312,16 @@ story. Its quest is Catch me one: VOLTORB, which lives in the hall, so the
 quest can be done at any point in the game; the hall's ELECTRODE decoys
 don't count. Lt. Surge is its regular. The
 [specification](../specs/notable-haunts.md#worked-example-power-plant)
-works it through. The ten worked haunts cover seven quest types; Swap
-battle, Trade, Wanted, Egg sitting, and Handicap have no worked haunt yet.
+works it through.
+
+An eleventh, the Lavender Soul House, is the town's chapel, where Erika and
+Janine come for somewhere quiet. Its quest is Egg sitting: the trainer asks
+the player to look after an egg, a favour of trust rather than a test in a
+place of mourning, and pays when the player meets them again after it has
+hatched; only then does the trainer say the player can keep it. The
+[specification](../specs/notable-haunts.md#worked-example-lavender-soul-house)
+works it through. The eleven worked haunts cover eight quest types; Swap
+battle, Trade, Wanted, and Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked
 [trainer roster influence](trainer-roster-influence.md) design. The trainer

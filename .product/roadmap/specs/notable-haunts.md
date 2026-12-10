@@ -1232,7 +1232,9 @@ over, and a [follow-up](#the-follow-up) at a later meeting with the same
 trainer, at any haunt, settles it. A **meeting** here is one placement of
 the trainer at a haunt. The player keeps the hatchling, and only the
 hatched follow-up says so: no line before it mentions hatching or hints
-that the player keeps anything. Egg sitting has no worked haunt yet.
+that the player keeps anything. The
+[Lavender Soul House](#worked-example-lavender-soul-house) works it
+through.
 
 Its proposal asks a favour by design, as [Courier](#courier)'s does
 ([dialogue](#dialogue)); it names no place, person, or need, so every
@@ -2750,8 +2752,9 @@ clearing.
 With this example, the worked haunts cover the first five quest types: Walk
 with me (Diglett's Cave), One on one (Celadon Game Corner), Lost something
 (Cerulean Cape), Quiz (Pewter Museum), and Catch me one (Viridian Forest);
-Route 1 adds Bring me, and Viridian City Courier. Swap battle, Trade,
-Wanted, Egg sitting, and Handicap have no worked haunt yet.
+Route 1 adds Bring me, Viridian City Courier, and the Lavender Soul House
+Egg sitting. Swap battle, Trade, Wanted, and Handicap have no worked haunt
+yet.
 
 ## Worked example: Route 1
 
@@ -3511,6 +3514,147 @@ the hunter's expense rather than a shortcut, and a POKéMON caught once
 counts again at a later placement. And a gated entry is never skipped:
 the quest pays the fallback until the lesson opens.
 
+## Worked example: Lavender Soul House
+
+**Tags.** Region Kanto; theme Ghost; not elite; no hometown; activity lie
+low (trainers come for somewhere quiet, out of the way); setting public;
+capacity 1; quest Egg sitting. Map `LavenderTown_SoulHouse_hns`, Lavender's
+chapel, which holds memorials moved from Pokémon Tower and its own
+mourners ([Pokémon Tower](../../specs/frlg-kanto-pokemon-tower.md)). The
+standing tile is (14, 9), at the back of the chapel beside the east
+memorial statue, reached up the centre aisle. It is free of collision and
+of the chapel's objects: the Clefairy mourner at (11, 11), the girl at
+(13, 13), the teacher at (8, 15), and the old woman at (15, 15). It plays
+no part in the Tower story: Mr. Fuji's Soul House actor is absent during
+the incident and moves to his house after the rescue, and the haunt's
+lines say nothing of either ([design rule 2](#design-rules)).
+
+**Quest.** A trainer who came to the chapel for some quiet asks the player
+to look after an egg: a new life in a house of memorials, and a favour of
+trust that any trainer might ask. The haunt uses the
+[Egg sitting](#egg-sitting) proposal, "Could you hold on to this egg for a
+while?", which mentions no hatching and no keeping. A quiz, the catalog's
+first idea, was dropped: a test is the wrong ask in a place of mourning
+([design rule 1](#design-rules)).
+
+**Who's likely, and why.** Scores at 3 badges (world progress 30;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Erika | 0 | 2 (Hexer) | 0 (rising) | 2 | 4 |
+| Janine | 0 | 2 (Hexer) | 0 (rising) | 2 | 4 |
+
+The Ghost theme pulls no one: Agatha is aloof and never visits a public
+haunt, and Morty doesn't travel. Lying low is the Hexer's activity, so the
+chapel is Erika's and Janine's. It is open on about 18% of days
+([days](#days-badges-and-placement)), and on its open days Erika holds it
+on 50% to 55% and Janine on 44% to 50%; on under 1% both were drawn
+earlier that day and it stands empty. Neither's Gym is near Lavender, so
+both come before their badges.
+
+**The eggs.** Each trainer's egg is their highest-numbered filler slot,
+walked back to what breeding would give ([the egg](#the-egg)):
+
+| Trainer | Slot 6 | Egg | Egg cycles | Steps to hatch | Egg move from the pool |
+| --- | --- | --- | ---: | ---: | --- |
+| Erika | Bellossom | ODDISH | 20 | about 5,400 | SYNTHESIS (her pool's first Oddish egg move) |
+| Janine | Muk | GRIMER | 20 | about 5,400 | none: no move in her pool is a Grimer egg move |
+
+The scenes below follow one save.
+
+**Scene 1: Erika, an egg in the chapel** (3 badges, world progress 30,
+day 37). The chapel is open, and its draw falls on Erika (4 of 8). Her TR
+is 51, so her fame threshold, `min(80, 51 − 10) = 41`, is above the
+player's TR 30, and she introduces herself:
+
+```text
+ERIKA: Pleased to meet you. I am ERIKA. I teach flower        MEET
+       arranging.
+ERIKA: Might I suggest something?                             ASK
+ERIKA: Could you hold on to this egg for a while?             quest line
+> Yes
+ERIKA: How kind of you. Thank you ever so much.               YES
+{PLAYER} received an EGG.                                     system line
+ERIKA: Farewell. Oh... I think I'll close my eyes a moment... BYE
+```
+
+The claim bit is set, with no reward and no friendship yet: both wait for
+the hatching. Erika now has an outstanding egg, and the haunt's follow-up
+bit is set, so this meeting never asks after it. Talking to her again
+today is `AGAIN`, `QUIRK` ("Mm... zzz... Oh! Pardon me. I must have dozed
+off."), and `BYE`; so is day 38, when she holds the chapel again in the
+same placement.
+
+**Scene 2: Erika in the forest, the egg not yet hatched** (day 43). Erika
+holds Viridian Forest. It is a new meeting at another haunt, so the
+follow-up takes the place of the forest's proposal. The player has walked
+about 3,000 steps with the egg in the party:
+
+```text
+ERIKA: Oh, hello again. I remember you. Please, relax a       AGAIN
+       while.
+ERIKA: Still holding on to my egg?                            follow-up
+ERIKA: Thanks for keeping it safe. Could you hold on to it a  still an egg
+       little longer?
+> Yes
+ERIKA: How kind of you. Thank you ever so much.               YES
+ERIKA: Farewell. Oh... I think I'll close my eyes a moment... BYE
+```
+
+The next talk is the forest's own
+[Catch me one](#worked-example-viridian-forest).
+
+**Scene 3: the hatching** (day 47). A few thousand steps later the egg
+hatches into ODDISH, Lv 1, knowing SYNTHESIS. Erika is at the Safari Zone
+today, and the hatched follow-up plays at the first talk:
+
+```text
+ERIKA: Oh, hello again. I remember you. Please, relax a       AGAIN
+       while.
+ERIKA: Still holding on to my egg?                            follow-up
+ERIKA: It hatched?! ...It's already attached to you. Keep it. hatched
+       It belongs with you now.
+ERIKA: Oh my, how splendid! You have a gardener's patience.   PRAISE
+ERIKA: Please accept this ROSE INCENSE. A small gift, but     GIFT
+       sincere.
+ERIKA: Farewell. Oh... I think I'll close my eyes a moment... BYE
+```
+
+This is the first line that says the player keeps the hatchling. ROSE
+INCENSE is the first entry of her
+[pool](notable-haunt-reward-pools.md#erika), and the quest makes her Met
+(10 points). Her egg is settled, so a later Egg sitting quest gives her
+second egg.
+
+**Scene 4: Janine, an egg that went away** (day 49). Janine holds the
+chapel (4 of 8), introduces herself (her fame threshold, 45, is above the
+player's 30), and gives her GRIMER egg the same way. Before it hatches,
+the player trades the egg to a friend over a link. On day 59 Janine holds
+the chapel again: a new placement, so the follow-up bit is clear, and
+neither the egg nor a hatchling can be found:
+
+```text
+JANINE: Fufufu! You again! I'm starting to see through you!   AGAIN
+JANINE: Still holding on to my egg?                           follow-up
+{PLAYER} explained what happened...                           system line
+JANINE: ...You WHAT?!                                         gone
+JANINE: ...Well. I hope it's in good hands, wherever it is.   gone
+JANINE: Farewell! *Poof!* ...I'm still working on that part.  BYE
+```
+
+The egg is settled with no reward, no friendship change, and no penalty.
+The claim bit is clear in this placement, so the next talk proposes
+again, and a yes gives her second egg.
+
+**What this example shows.** The ask suits the room: in a chapel, the
+quest is a quiet favour of trust, not a test. Egg sitting spans meetings:
+the egg is given at one haunt and settled at whichever haunt the trainer
+holds when the player next meets them, so it travels with the day's
+placement as Courier's parcel does. It pays only once the egg hatches,
+and says so only then. An egg that goes away costs the player nothing but
+the reward, and the trainer takes it with a sigh.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
@@ -3538,7 +3682,7 @@ Every haunt has capacity 1.
 | 6 | Cerulean Cape | `Route25_hns` | Water | – | Cerulean | relax, sightsee | remote | Lost something: near the fence, by the rocks, by the pond |
 | 7 | Rock Tunnel | `RockTunnel_B1F_hns`, `RockTunnel_1F_hns` | Rock, Fighting | – | – | train | remote | Walk with me: from the north Route 10 entrance to the south one |
 | 8 | Power Plant | `Route10_PowerPlantEntrance_hns`, `PowerPlant_Frlg` | Electric | – | – | study | remote | Catch me one: Voltorb |
-| 9 | Lavender Soul House | `LavenderTown_SoulHouse_hns` | Ghost | – | – | lie low | public | Quiz |
+| 9 | Lavender Soul House | `LavenderTown_SoulHouse_hns` | Ghost | – | – | lie low | public | Egg sitting |
 | 10 | Vermilion harbour | `VermilionCity_PortOutside_hns` | Water, Electric | – | Vermilion | sightsee | public | Catch me one: Chinchou |
 | 11 | Celadon Game Corner | `CeladonCity_GameCorner_hns` | – | – | – | gamble | public | One on one |
 | 12 | Celadon rooftop | `CeladonCity_DepartmentStore_RoofDay_hns`, `CeladonCity_DepartmentStore_RoofNight_hns` | Grass | – | Celadon | sightsee | public | Lost something |
