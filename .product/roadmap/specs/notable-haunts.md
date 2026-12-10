@@ -497,7 +497,7 @@ ask one by design:
 
 | Quest | Proposal line |
 | --- | --- |
-| Walk with me | "Walk it with me, out to the VERMILION side?" (the haunt names its own destination) |
+| Walk with me | "Walk it with me, out to the VERMILION side?" (the haunt names its own destination; a walk [by sea](#by-sea) has its own line) |
 | Lost something | "Something valuable went missing around here, {HINT}. Find it?" |
 | Catch me one | "A wild {LOCAL} lives around here. Catch one and show me?" |
 | Quiz | "Three questions on type matchups. Think you can answer them?" |
@@ -567,6 +567,49 @@ other warp or map edge that leaves the quest maps).
   again. Fly, Teleport, and an Escape Rope stay blocked by the follower
   flags. Each Walk with me haunt authors its wrong-exit triggers (Diglett's
   Cave: the north entrance's warp to Route 2).
+
+#### By sea
+
+A Walk with me haunt at a ferry port walks the player onto a ship instead
+of through a cave or a forest: the trainer sails with them, and the walk
+ends at the ship's next port, in another region. It is the one quest that
+takes the player abroad, and it is an invitation, not a plea
+([design rule 1](#design-rules)). The
+[Vermilion harbour](#worked-example-vermilion-harbour) is Kanto's. The
+rules above hold, with these changes:
+
+- **Quest maps.** The haunt's own map, the port's berth map, and the
+  ships' maps.
+- **Offered.** Only while a ship in service is at the port's berth and the
+  player holds the S.S. Ticket ([boarding](../../specs/ss-ferries.md#at-a-dock-port),
+  [service](../../specs/ss-ferries.md#service)). Otherwise the haunt behaves as
+  if its quest were completed for that talk: the greeting, `QUIRK`, and
+  `BYE`. The claim bit stays clear, so the walk is offered once a ship is
+  in and the Ticket is in hand. So the quest is never proposed when it
+  can't be done ([design rule 5](#design-rules)).
+- **Proposal.** The haunt authors its own: "I'm catching the next boat
+  out. Come along?" It names no port: the ship at the berth changes at
+  8:00 and 20:00, so the destination is whichever ship the player boards.
+- **Boarding.** The player boards at the berth's sailor as usual, and the
+  trainer follows them aboard. While the walk is in progress, the sailor's
+  menu leaves out the Seagallop row, which would leave the quest maps.
+- **Aboard.** Passenger battles are unchanged, and the sea has no wild
+  battles. The trainer has a cabin: at sea, talking to them asks the bed's
+  question, "Sleep until we reach {the next stop}?", as a
+  [host](../../specs/ss-ferries.md#sleeping) whose room has no bed does, so
+  the player needn't earn a cabin for this leg.
+- **Exit.** Stepping off at the ship's next port completes the walk there:
+  the done line "Here we are! Thanks for the company. Go on, have a look
+  around.", `PRAISE`, the reward, and `BYE`. The follower leaves, and the
+  trainer is back at their haunt.
+- **Wrong exits.** The haunt map's edges, and stepping off the ship at the
+  port the walk started from, before it casts off ("Giving up on the
+  walk?"). Staying aboard when the ship casts off again from the next port
+  ends the walk silently, as an unfinished one.
+- **Midnight at sea.** A leg takes 6 in-game hours, so a walk can cross
+  midnight. The saved placement holds the walking trainer
+  ([saved state](#saved-state)), so the day's new draw for the haunt waits
+  until the walk ends.
 
 ### Lost something
 
@@ -1414,6 +1457,17 @@ placement only:
    ([home region](../../specs/notable-trainers.md#home-region-and-travel)), since they
    would plausibly know each other. Never the sender; Tate & Liza are never
    placed, so never them.
+
+   **Home Gyms.** When the sender is away from home (the haunt's region
+   isn't theirs) and the player holds the S.S. Ticket, which every ship
+   takes to every region ([ferries](../../specs/ss-ferries.md#service)), the
+   region list also takes in their home region's Gym Leaders who aren't
+   placed and whose Gym object is shown
+   ([own Gym](../../specs/notable-world-simulation.md#who-is-simulated)): they
+   are at home in their Gym. Tate & Liza never. So a traveller can send a
+   parcel home, and the player has a reason to go abroad. Without the
+   Ticket the abroad part could not be done, so it isn't offered
+   ([design rule 5](#design-rules)).
 2. **Fallback list.** If the region list is empty, every trainer placed
    at a haunt right now, of any region, other than the sender.
 3. **Pick.** Order the list by trainer catalog order (the order that breaks
@@ -1453,8 +1507,10 @@ The talk checks, in order:
 3. **Proposal.** "Could you take this to {OTHER}? Last I heard, they were
    around {PLACE}." (the quest line after `ASK`). `{OTHER}` is the
    recipient's name and `{PLACE}` the name of the recipient's current
-   haunt: a hint, not a pin. The recipient is always placed at this moment,
-   so the proposal never needs an [away line](#away-lines).
+   haunt, or, for a recipient at home in their Gym, the location name of
+   the Gym's town: a hint, not a pin. The recipient is always placed or at
+   home at this moment, so the proposal never needs an
+   [away line](#away-lines).
 
 - **NO:** the trainer's `NO`, then `BYE`; the next talk proposes again,
   naming whoever the placement gives then.
@@ -1493,7 +1549,8 @@ since the proposal always names a placed recipient.
 At a talk with the sender while the parcel is active and its **trail
 bit** is clear, the trail follow-up takes the place of the proposal or
 `QUIRK`: "Still got my parcel? Last I heard, {OTHER} was around {PLACE}."
-with the recipient's current haunt, or "Still got my parcel?" and the
+with the recipient's current haunt (or, unplaced, their Gym's town while
+their Gym object is shown), or "Still got my parcel?" and the
 [away line](#away-lines), then `BYE`. It sets the trail bit, so it plays
 once and the next talk returns to the haunt's own quest.
 
@@ -1505,8 +1562,10 @@ only when it can have changed.
 
 #### Delivery
 
-At any talk with the recipient, at any haunt, while the parcel is active,
-the delivery takes the place of the proposal or `QUIRK`. It works at a
+At any talk with the recipient, at any haunt or at their own Gym object,
+while the parcel is active, the delivery takes the place of the proposal or
+`QUIRK`. At a Gym it comes before the Gym's own script, which the next talk
+runs. It works at a
 first meeting too: the greeting (`MEET` or `HEARD`), then the delivery. The recipient says "A parcel from {SENDER}? For me?
 Thank you!", where `{SENDER}` is the sender's name; then the recipient's
 `PRAISE`, the recipient's [reward](#rewards-and-claims) (their next
@@ -3087,6 +3146,47 @@ MYSTIC WATER is the first entry of her
 and Brock 30. The cape's own [Lost something](#worked-example-cerulean-cape)
 quest is still open on her next talk.
 
+**Scene 5: Drake, a parcel home** (5 badges, world progress 50, day 36).
+Later in the same save, Drake, a Hoenn traveller, holds Viridian City (4
+of 44), and the player holds the S.S. Ticket from Bill. No other Hoenn
+trainer is placed today, so the region list is Hoenn's Gym Leaders at home,
+in catalog order after Drake: Roxanne, Brawly, Wattson, Flannery, Norman,
+Winona, and Juan. Entry `50 mod 7 = 1` is Brawly, at home in the Dewford
+Gym. Drake's fame threshold, 69, is above the player's TR 50, so he
+introduces himself:
+
+```text
+DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
+       takes?
+DRAKE: Hmph. Listen.                                          ASK
+DRAKE: Could you take this to BRAWLY? Last I heard, they were quest line
+       around DEWFORD TOWN.
+> Yes
+DRAKE: Good. That took virtue.                                YES
+{PLAYER} received the PARCEL.                                 system line
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+Dewford is in Hoenn: the S.S. Aqua from Vermilion reaches Slateport, and
+Dewford lies beyond. The player makes the trip, and in the Dewford Gym
+talks to Brawly, who is still unbeaten and so always at home there. The
+delivery comes before the Gym's own script:
+
+```text
+BRAWLY: Dude, you're {PLAYER}? Everyone's buzzing about you!  HEARD
+BRAWLY: A parcel from DRAKE? For me? Thank you!               delivery
+BRAWLY: Whoa! You made a much bigger splash than I expected!  PRAISE
+BRAWLY: Take this BLACK BELT! Keep riding high!               GIFT
+BRAWLY: Later! Stay stoked!                                   BYE
+```
+
+BLACK BELT is the first entry of Brawly's
+[pool](notable-haunt-reward-pools.md#brawly), and both trainers are now Met
+(10 points). The next talk with Brawly runs the Gym's script: the badge
+battle. Had Brawly been placed at a Kanto haunt before the player sailed,
+Drake's trail would have named that haunt instead, and the delivery would
+have worked there too: the parcel never pins him.
+
 **What this example shows.** Viridian is the town every journey crosses,
 so its quest is the one that sends the player on: a small errand, asked
 the way Oak's parcel was, that pays when it lands. The parcel follows the
@@ -3094,8 +3194,9 @@ day's placement, not the map: it can land the same afternoon a forest
 away, or wait days while the recipient drifts round Kanto, with the
 sender's trail telling the player when the news has changed. The reward
 comes from the recipient, at whatever haunt they hold, and both trainers
-grow closer, so one parcel can make two friends. It is the first worked
-[Courier](#courier) haunt.
+grow closer, so one parcel can make two friends. A traveller's parcel
+can go home, to a Gym Leader abroad, which gives the player a reason to
+sail. It is the first worked [Courier](#courier) haunt.
 
 ## Worked example: Mt. Moon outside
 
@@ -3655,6 +3756,142 @@ placement as Courier's parcel does. It pays only once the egg hatches,
 and says so only then. An egg that goes away costs the player nothing but
 the reward, and the trainer takes it with a sigh.
 
+## Worked example: Vermilion harbour
+
+**Tags.** Region Kanto; themes Water and Electric; not elite; hometown
+Vermilion; activity sightsee; setting public; capacity 1; quest
+[Walk with me, by sea](#by-sea). Maps `VermilionCity_PortOutside_hns`, the
+harbour pier, and `VermilionCity_PortInside_hns`, the berth where the S.S.
+Aqua docks by day and the S.S. Anne by night
+([S.S. ferries](../../specs/ss-ferries.md#at-a-dock-port)). Their next stops
+from Vermilion are Slateport (Hoenn) and One Island (Sevii). The standing
+tile is (16, 8) on the pier, two steps up from the berth's door at
+(15, 10) and beside the walkway, clear of the fisherman at (22, 6). The
+wrong exit is the pier's north edge into Vermilion City. The catalog's
+first idea, Catch me one: CHINCHOU, was dropped for the one quest that
+uses what only a port has: the boats.
+
+**Quest.** "I'm catching the next boat out. Come along?" An invitation,
+which reads true from a Gym Leader on shore leave and from a traveller
+heading home ([design rule 1](#design-rules)). The walk ends at whichever
+port the boarded ship reaches next, so the player lands in a new region
+with a friend beside them and a reward in hand. It is offered only while a
+ship in service is at the berth and the player holds the S.S. Ticket
+([design rule 5](#design-rules)).
+
+**Who's likely, and why.** Scores at 3 badges (world progress 30;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Hometown | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Misty | 4 (Starmie, Water) | 2 (Field marshal) | 1 (settled) | 0 | 7 | 49 |
+| Lt. Surge | 4 (Raichu, Electric) | 0 (Gambler) | 0 (rising) | 3 | 7 | 49 |
+| Lorelei | 4 (Lapras, Water) | 0 (Sweeper) | 0 (rising) | 0 | 4 | out of reach |
+| Will | 2 (Slowbro, Water) | 2 (Field marshal) | 0 (rising) | 0 | 4 | out of reach |
+| Brock | 0 | 2 (Field marshal) | 0 (rising) | 0 | 2 | 4 |
+
+The harbour is open on 18% to 20% of days
+([days](#days-badges-and-placement)); on its open days:
+
+- **Misty** holds it on 73% to 78% before 3 badges, 39% to 41% at 3 and 4,
+  and 21% to 30% after. **Brock** takes 17% to 22% early, then 2% to 5%.
+- **Lt. Surge** is kept off his own harbour until his badge
+  ([qualifier 5](#candidates)), then holds it on 53% to 55% at 3 and 4
+  badges and 39% to 49% after.
+- **Lorelei** joins at 5 badges (11% to 19%) and **Will** at 6 (up to
+  15%).
+- On a new save and early on, 4% to 5% of open days find it empty, when
+  everyone drawable was drawn elsewhere first.
+
+**Scene 1: Lt. Surge, shore leave to Slateport** (3 badges, world progress
+30, day 13, by day). The harbour is open, and its draw falls on Lt. Surge
+(49 of 102). The player beat him at Vermilion for their third badge (+10),
+so he is Met, and they got the S.S. Ticket from Bill. The S.S. Aqua is at
+the berth:
+
+```text
+LT. SURGE: Hey, kid! You again! Starting to grow on me, ya    AGAIN
+           know!
+LT. SURGE: Listen up, soldier!                                ASK
+LT. SURGE: I'm catching the next boat out. Come along?        quest line
+> Yes
+LT. SURGE: Now that's a soldier!                              YES
+```
+
+Lt. Surge follows the player down the pier and into the berth. The sailor
+says "Welcome aboard the S.S. Aqua, next stop Slateport.", and both walk
+aboard. Once the Aqua casts off, the player talks to Lt. Surge, who
+offers his cabin: "Sleep until we reach Slateport?" They sleep, and wake
+as the Aqua arrives 6 hours later. Stepping off at Slateport ends the walk:
+
+```text
+LT. SURGE: Here we are! Thanks for the company. Go on, have a done line
+           look around.
+LT. SURGE: Ahaha! You're the real deal, kid! Outstanding!     PRAISE
+LT. SURGE: Supply drop, kid: one MAGNET! Use it well!         GIFT
+LT. SURGE: Dismissed, kid! Stay sharp!                        BYE
+Registered LT. SURGE's number in the POKéGEAR.                system line
+```
+
+MAGNET is the first entry of his
+[pool](notable-haunt-reward-pools.md#lt-surge), and the quest makes him a
+Friend (20 points). The player is in Hoenn, free to look around or sail
+straight back; Lt. Surge is back on his pier.
+
+**Scene 2: Misty, by night to One Island** (day 21). Misty holds the
+harbour (49 of 102); the player beat her for their second badge, so she is
+Met. Before the S.S. Anne adventure ends with the captain's reward, the
+Anne at the berth by night isn't in service, and a talk would be `AGAIN`,
+`QUIRK`, and `BYE` until the Aqua came in at 8:00. This player has
+finished it, so at 21:00 the Anne is in service:
+
+```text
+MISTY: Oh, it's you again. Fine, I guess I'm getting used to  AGAIN
+       you.
+MISTY: Okay, listen up!                                       ASK
+MISTY: I'm catching the next boat out. Come along?            quest line
+> Yes
+MISTY: Now that's what I like to hear!                        YES
+```
+
+Aboard the Anne, still in port, the player has second thoughts and heads
+for the exit:
+
+```text
+Giving up on the walk?                                        system line
+> No
+```
+
+They are stepped back aboard. The Anne casts off for One Island, and past
+midnight day 22 begins at sea. Day 22 draws Lt. Surge for the harbour
+(49 of 102), but the saved placement holds Misty while she walks, so she
+stays beside the player, and Lt. Surge takes the pier once the walk ends.
+At One Island the launch takes them ashore:
+
+```text
+MISTY: Here we are! Thanks for the company. Go on, have a     done line
+       look around.
+MISTY: Wow, not bad! You'd almost make a decent Water         PRAISE
+       trainer!
+MISTY: Take this MYSTIC WATER! Don't say I never gave you     GIFT
+       anything!
+MISTY: See ya! ...PSYDUCK, get back in your ball! Not again!  BYE
+Registered MISTY's number in the POKéGEAR.                    system line
+```
+
+MYSTIC WATER is the first entry of her
+[pool](notable-haunt-reward-pools.md#misty), and she is a Friend (20
+points). The player is on the Sevii Islands.
+
+**What this example shows.** A haunt can send the player abroad without
+sending them on an errand: the trainer goes too, so the first step into a
+new region is a trip with a friend, ending in a reward and a "go have a
+look around". The ship decides the destination, so the same haunt leads to
+Hoenn by day and to the Sevii Islands by night, and the ask is offered only
+when a ship can take the player. Its sister nudge is
+[Courier](#the-recipient)'s home Gyms, where a traveller's parcel goes home
+without them ([Viridian City](#worked-example-viridian-city), scene 5).
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
@@ -3683,7 +3920,7 @@ Every haunt has capacity 1.
 | 7 | Rock Tunnel | `RockTunnel_B1F_hns`, `RockTunnel_1F_hns` | Rock, Fighting | – | – | train | remote | Walk with me: from the north Route 10 entrance to the south one |
 | 8 | Power Plant | `Route10_PowerPlantEntrance_hns`, `PowerPlant_Frlg` | Electric | – | – | study | remote | Catch me one: Voltorb |
 | 9 | Lavender Soul House | `LavenderTown_SoulHouse_hns` | Ghost | – | – | lie low | public | Egg sitting |
-| 10 | Vermilion harbour | `VermilionCity_PortOutside_hns` | Water, Electric | – | Vermilion | sightsee | public | Catch me one: Chinchou |
+| 10 | Vermilion harbour | `VermilionCity_PortOutside_hns`, `VermilionCity_PortInside_hns` | Water, Electric | – | Vermilion | sightsee | public | Walk with me, by sea |
 | 11 | Celadon Game Corner | `CeladonCity_GameCorner_hns` | – | – | – | gamble | public | One on one |
 | 12 | Celadon rooftop | `CeladonCity_DepartmentStore_RoofDay_hns`, `CeladonCity_DepartmentStore_RoofNight_hns` | Grass | – | Celadon | sightsee | public | Lost something |
 | 13 | Saffron Fighting Dojo | `SaffronCity_FightingDojo_hns` | Fighting | – | Saffron | train | public | One on one |
@@ -3711,10 +3948,10 @@ Notes:
   them (Agatha, Sabrina, and Glacia), and the Indigo Plateau Pokémon Center
   is public, so no aloof trainer goes there.
 - **Catch species** come from each haunt's v2 wild table: Pikachu,
-  Voltorb (the old generating hall), Chinchou, Kangaskhan, and Ditto.
+  Voltorb (the old generating hall), Kangaskhan, and Ditto.
   Under [wild encounters v2](../../prds/wild-encounters-v2.md) the Kanto Safari
   Zone holds a third of Kalos, so its catch is Furfrou from the
-  [Safari tables](../../specs/safari-encounter-tables.md); the other four are in the
+  [Safari tables](../../specs/safari-encounter-tables.md); the other three are in the
   [Kanto tables](../../specs/kanto-encounter-tables.md). Recheck them against those
   tables before content lands.
 - **No Pallet Town haunt** for now. Its draft, Catch me one: Krabby,
@@ -4074,6 +4311,12 @@ that mode that also picks the move.
   real travel replaces placement, the same reads go to the world record
   ([travel](#travel-and-on-map-walking)); nothing in the parcel depends on
   how the recipient got where they are.
+- **At a Gym.** A Gym Leader's own Gym object checks for an active parcel
+  addressed to them before running the Gym's script, so the delivery plays
+  first; the next talk runs the Gym as before. The [home Gyms](#the-recipient)
+  check reads the same object's shown state that the
+  [world simulation](../../specs/notable-world-simulation.md#who-is-simulated)
+  sets.
 
 ### Handicap engine
 

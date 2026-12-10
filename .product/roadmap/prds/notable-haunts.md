@@ -152,7 +152,7 @@ it is done:
 
 | Quest | What happens |
 | --- | --- |
-| Walk with me | The trainer follows the player to the haunt's exit; wild POKéMON on the way are tag battles beside them. |
+| Walk with me | The trainer follows the player to the haunt's exit; wild POKéMON on the way are tag battles beside them. At a ferry port the walk goes by sea: the trainer boards with the player and the walk ends at the ship's next port, in another region. |
 | Lost something | Something valuable went missing at the haunt; the player finds it. |
 | Catch me one | The player catches a POKéMON that lives at the haunt and shows it to the trainer, keeping it. |
 | Quiz | The trainer quizzes the player on type matchups for their aces. |
@@ -162,7 +162,7 @@ it is done:
 | Trade | The trainer offers one of their fillers, never an ace, for a POKéMON of their type from the player's party. It's accepted if its line is worth at least as much as the filler's; the player's POKéMON then takes that filler's place on the trainer's team, keeps who it is, and evolves as the trainer grows. A later Trade quest offers it back. |
 | Wanted | The trainer asks for the strongest wild POKéMON that lives at the haunt and shares a type with their aces, worked out from the haunt's wild tables rather than authored, and offers their best filler worth no more than it. The player gives one from the party; it works like Trade, with no value check, since the offer is fair by construction. If every filler is worth more, the trainer has nothing fair to offer. |
 | Egg sitting | The trainer asks the player to hold on to an egg of one of their filler lines for a while, nothing more. At a later meeting, at any haunt, they ask after it. If the player has hatched it, the trainer is surprised, tells the player to keep it, and pays the reward; if it is still an egg, the player can keep holding it or hand it back; if it is gone, the trainer is shocked, then lets it go. Nothing costs the player anything. |
-| Courier | The trainer asks the player to take a parcel to another trainer from their home region who is out at a haunt right now: "Could you take this to {OTHER}? Last I heard, they were around {PLACE}." The recipient keeps moving as usual, so the place is only a hint; asking the sender again gives the latest, or says the recipient is away at a league. Handing it over at any meeting with the recipient, at any haunt and even a first meeting, pays the recipient's next reward and raises friendship with both trainers. One parcel at a time, with no expiry and no penalty. |
+| Courier | The trainer asks the player to take a parcel to another trainer from their home region who is out at a haunt right now, or, for a trainer away from home, a Gym Leader at home in their Gym back in their region: "Could you take this to {OTHER}? Last I heard, they were around {PLACE}." The recipient keeps moving as usual, so the place is only a hint; asking the sender again gives the latest, or says the recipient is away at a league. Handing it over at any meeting with the recipient, at any haunt and even a first meeting, pays the recipient's next reward and raises friendship with both trainers. One parcel at a time, with no expiry and no penalty. |
 | Handicap | Offered only by a trainer whose TR is well above the player's (a placeholder 40 TR ahead): "Your whole team against my {ACE}. Think that's enough?" The player's full party and Bag face the trainer's signature ace alone, never a second ace, at full strength with a +1 totem aura on Attack, Defense, Speed, Sp. Atk, and Sp. Def, and the trainer's smartest AI. Win or lose, the trainer pays their next reward, but each trainer offers it once, ever: the only quest that can't be retried, a humbling one-shot moment rather than a wall. Afterwards the trainer recalls the six-on-one instead. |
 
 Every trainer can give every quest. Haunt quest lines never imply the trainer
@@ -320,8 +320,26 @@ the player to look after an egg, a favour of trust rather than a test in a
 place of mourning, and pays when the player meets them again after it has
 hatched; only then does the trainer say the player can keep it. The
 [specification](../specs/notable-haunts.md#worked-example-lavender-soul-house)
-works it through. The eleven worked haunts cover eight quest types; Swap
-battle, Trade, Wanted, and Handicap have no worked haunt yet.
+works it through.
+
+A twelfth, the Vermilion harbour, is the one haunt that takes the player
+abroad with company. Its quest is Walk with me by sea: "I'm catching the
+next boat out. Come along?" The trainer boards with the player, lends a
+cabin to sleep in, and pays on stepping off at the next port, Slateport
+by day or One Island by night. It is offered only while a ship can sail and
+the player holds the S.S. Ticket. Misty and Lt. Surge are its regulars,
+Lt. Surge once his badge is won. The
+[specification](../specs/notable-haunts.md#worked-example-vermilion-harbour)
+works it through.
+
+Courier sends the player abroad without company: a traveller from another
+region, such as Drake at Viridian City, can send the parcel home to one of
+their region's Gym Leaders at their Gym, once the player holds the S.S.
+Ticket. The [Viridian City example](../specs/notable-haunts.md#worked-example-viridian-city)
+adds Drake's parcel to Brawly in Dewford.
+
+The twelve worked haunts cover eight quest types; Swap battle, Trade,
+Wanted, and Handicap have no worked haunt yet.
 
 Trade is the first slice of the parked
 [trainer roster influence](trainer-roster-influence.md) design. The trainer
