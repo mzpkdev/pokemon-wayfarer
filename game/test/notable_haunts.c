@@ -5,6 +5,11 @@
 #include "wayfarer_daily_slots.h"
 #include "event_object_movement.h"
 #include "follower_npc.h"
+#include "load_save.h"
+#include "save.h"
+#include "gba/flash_internal.h"
+#include "constants/heal_locations.h"
+#include "constants/wayfarer_origin.h"
 #include "notable_phone.h"
 #include "constants/battle_partner.h"
 #include "pokemon_storage_system.h"
@@ -446,12 +451,28 @@ static u16 BadgeFlag(u8 characterId)
     return (badge->region == REGION_JOHTO ? FLAG_BADGE01_GET : FLAG_BADGE09_GET) + badge->index;
 }
 
-static u16 GymObjectFlag(u8 characterId)
+static u16 GymObjectFlag(u8 slot)
 {
-    const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[WorldSim_SlotForCharacter(characterId)];
+    const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[slot];
     u16 map = WorldSim_NodeMap(trainer->gymNode);
 
     return GetObjectEventFlagIdByLocalIdAndMap(trainer->leaderLocalId, map & 0xFF, map >> 8);
+}
+
+// Giovanni's finale prerequisites met (his Viridian Gym copy shows) or not (as on a new save).
+static void SetGiovanniAtGym(bool8 atGym)
+{
+    if (atGym)
+    {
+        FlagSet(FLAG_SILPH_LIBERATED_HNS);
+        FlagSet(FLAG_CELADON_ROCKET_HIDEOUT_SILPH_SCOPE_RECEIVED_HNS);
+    }
+    else
+    {
+        FlagClear(FLAG_SILPH_LIBERATED_HNS);
+        FlagClear(FLAG_CELADON_ROCKET_HIDEOUT_SILPH_SCOPE_RECEIVED_HNS);
+    }
+    FlagClear(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
 }
 
 // A save at a badge count of the worked examples: Kanto's first badges won in story order, and Giovanni's Gym
@@ -467,7 +488,7 @@ static void SetKantoBadges(u32 count)
         else
             FlagClear(BadgeFlag(sKantoBadgeOrder[i]));
     }
-    FlagSet(GymObjectFlag(NOTABLE_TRAINER_GIOVANNI));
+    SetGiovanniAtGym(FALSE);
 }
 
 static u32 WorldProgressAt(u32 badges)
@@ -502,6 +523,9 @@ struct HauntScene
 // test_placement.py checks the same scenes, and their weights, against the host mirror).
 static const struct HauntScene sHauntScenes[] =
 {
+    // A new save's first open day for Route 1 (Giovanni's Gym copy hidden: he may stand next door to it).
+    {4, 0, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BUGSY},
+    {4, 0, NOTABLE_HAUNT_PEWTER_MUSEUM, NOTABLE_TRAINER_GIOVANNI},
     {10, 2, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_JANINE},
     {11, 2, NOTABLE_HAUNT_ROUTE_1, CLOSED},
     {11, 2, NOTABLE_HAUNT_VIRIDIAN_FOREST, NOTABLE_TRAINER_BUGSY},
@@ -614,6 +638,37 @@ TEST("Placement keeps an unbeaten leader off the haunts next door to their Gym")
     EXPECT(NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_BROCK));
     EXPECT(!NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_GIOVANNI));
     EXPECT(!NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_LANCE));
+}
+
+TEST("Placement reads Giovanni's Gym copy from the story, not the Gym's temp flag")
+{
+    struct NotableHauntPlacement placement;
+    u32 slot;
+
+    ResetHaunts();
+    SetKantoBadges(0);
+    // The temp flag that hides him in the Gym belongs to whatever map is loaded: it says nothing here.
+    FlagClear(FLAG_TEMP_2);
+    EXPECT(!NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_GIOVANNI));
+    NotableHaunts_ComputePlacement(4, 0, &placement);
+    EXPECT_EQ(HeldAt(&placement, NOTABLE_HAUNT_ROUTE_1), NOTABLE_TRAINER_BUGSY);
+    // Once his finale's prerequisites are met he is in the Gym, so not next door to it before his badge: the
+    // draw on Route 1 changes (Janine, as the pool loses him).
+    SetGiovanniAtGym(TRUE);
+    EXPECT(NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_GIOVANNI));
+    NotableHaunts_ComputePlacement(4, 0, &placement);
+    EXPECT_EQ(HeldAt(&placement, NOTABLE_HAUNT_ROUTE_1), NOTABLE_TRAINER_JANINE);
+    SetGiovanniAtGym(FALSE);
+    // No other Gym Leader's object hides behind a temp flag (Whitney's follows her Radio Tower outing).
+    for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
+    {
+        const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[slot];
+
+        if (trainer->leaderLocalId == 0 || trainer->gymNode == WORLD_NODE_NONE
+         || trainer->characterId == NOTABLE_TRAINER_GIOVANNI || trainer->characterId == NOTABLE_TRAINER_WHITNEY)
+            continue;
+        EXPECT(GymObjectFlag(slot) == 0 || GymObjectFlag(slot) > TEMP_FLAGS_END);
+    }
 }
 
 TEST("Placement never seats Giovanni in Viridian City, nor Misty on her date's route")
@@ -829,6 +884,49 @@ TEST("Placement recomputes when an input changes, and reuses the saved placement
     NotableHaunts_RecomputePlacement();
     EXPECT_NE((u32)Haunts()->slots[0].characterId, NOTABLE_TRAINER_LANCE);
     EXPECT(NotableHaunts_IsValid());
+    ResetHaunts();
+}
+
+TEST("Placement: a save with today's stamp loads, and the placement and its claim go on")
+{
+    u8 loadStatus;
+    u32 i, stamped = 0;
+
+    CheckForFlashMemory();
+    if (gFlashMemoryPresent != TRUE)
+    {
+        gFlashMemoryPresent = TRUE;
+        InitFlashTimer();
+    }
+    ClearSaveData();
+    Save_ResetSaveCounters();
+    gSaveBlock1Ptr->saveVersionMagic = SAVE_VERSION_MAGIC;
+    gSaveBlock1Ptr->saveVersion = SAVE_VERSION;
+    WayfarerInitPersistentState();
+    gSaveBlock3Ptr->wayfarerHoenn.startingOriginId = ORIGIN_NEW_BARK;
+    gSaveBlock3Ptr->wayfarerHoenn.fallbackHealLocation = HEAL_LOCATION_NEW_BARK_TOWN_HNS;
+    WayfarerWorld_InitNewGame();
+    ResetHaunts();
+    SetWorldProgress(3);
+    StampDay(21);
+    NotableHaunts_UpdatePlacement();
+    NotableHaunts_SetClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY);
+    for (i = 0; i < NOTABLE_HAUNT_OPEN_SLOTS; i++)
+        stamped |= Haunts()->slots[i].stamp;
+    EXPECT_NE(stamped, 0);
+    HandleSavingData(SAVE_NORMAL);
+    ClearSav1();
+    ClearSav2();
+    ClearSav3();
+    loadStatus = LoadGameSave(SAVE_NORMAL);
+    ClearSaveData();
+    Save_ResetSaveCounters();
+    EXPECT_EQ(loadStatus, SAVE_STATUS_OK);
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_VIRIDIAN_CITY), NOTABLE_TRAINER_BROCK);
+    EXPECT(NotableHaunts_IsClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY));
+    // The stamp in a free slot is padding, and still must be zero.
+    Haunts()->slots[NOTABLE_HAUNT_OPEN_SLOTS - 1].stamp = 1;
+    EXPECT(!NotableHaunts_IsValid());
     ResetHaunts();
 }
 

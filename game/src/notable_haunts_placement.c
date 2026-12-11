@@ -6,6 +6,7 @@
 #include "event_object_movement.h"
 #include "league_events.h"
 #include "notable_interactions.h"
+#include "notable_story.h"
 #include "notable_trainers.h"
 #include "pokemon.h"
 #include "wayfarer_daily_slots.h"
@@ -126,7 +127,9 @@ u8 NotableHaunts_GetTrainerHometown(u8 characterId)
 
 // The Gym's own leader object, as the story shows it (its template's flag): Giovanni's stays hidden until his
 // finale. The world simulation keeps an unbeaten leader's object shown wherever they are; that is not this. A
-// leader with no world record (a face-only sprite) keeps their Gym object.
+// leader with no world record (a face-only sprite) keeps their Gym object. A temp flag is the Gym map's own,
+// set on entry, so it means nothing elsewhere: Giovanni's and Whitney's Gym copies (the only two) follow the
+// story's rules their Gyms stage them by.
 bool8 NotableHaunts_IsGymObjectShown(u8 characterId)
 {
     const struct WayfarerWorldTrainer *trainer;
@@ -135,6 +138,12 @@ bool8 NotableHaunts_IsGymObjectShown(u8 characterId)
 
     if (NotableHaunts_GetTrainerHometown(characterId) == HAUNT_HOMETOWN_NONE)
         return FALSE;
+    if (characterId == NOTABLE_TRAINER_GIOVANNI)
+        return NotableStory_IsGiovanniAtViridianGym();
+    // Out at the Radio Tower on a morning until the quiz is solved (qualifier 4 already keeps her off next door
+    // then, so the time of day never changes a placement).
+    if (characterId == NOTABLE_TRAINER_WHITNEY)
+        return !NotableStory_IsWhitneyAtTower();
     slot = WorldSim_SlotForCharacter(characterId);
     if (slot >= WORLD_SIM_TRAINER_COUNT)
         return TRUE;
@@ -143,7 +152,7 @@ bool8 NotableHaunts_IsGymObjectShown(u8 characterId)
         return TRUE;
     map = WorldSim_NodeMap(trainer->gymNode);
     flag = GetObjectEventFlagIdByLocalIdAndMap(trainer->leaderLocalId, map & 0xFF, map >> 8);
-    return flag == 0 || !FlagGet(flag);
+    return flag == 0 || flag <= TEMP_FLAGS_END || !FlagGet(flag);
 }
 
 static bool8 HasHometownBadge(u8 hometown)
@@ -429,8 +438,8 @@ void NotableHaunts_ComputePlacement(u32 day, u32 worldProgress, struct NotableHa
 }
 
 // A fingerprint of what placement reads beyond the catalogs: the day, world progress, the accepted lineup, the
-// trainer walking with the player, the Gym badges and the story flags of qualifier 4. (A Gym object shown or
-// hidden by the story isn't in it: that reaches placement with the next change of these.)
+// trainer walking with the player, the Gym badges, the story flags of qualifier 4 and Giovanni's Gym copy. (Another
+// Gym object shown or hidden by the story isn't in it: that reaches placement with the next change of these.)
 u32 NotableHaunts_PlacementStamp(u32 day, u32 worldProgress)
 {
     const struct LeagueSavedTeam *team;
@@ -450,6 +459,7 @@ u32 NotableHaunts_PlacementStamp(u32 day, u32 worldProgress)
     story = (story << 1) | FlagGet(WAYFARER_HOENN_TM_THUNDERBOLT_FLAG);
     story = (story << 1) | FlagGet(FLAG_HIDE_OLIVINE_CITY_GYM_JASMINE);
     story = (story << 1) | WayfarerUsesNativeHoennHousehold();
+    story = (story << 1) | NotableStory_IsGiovanniAtViridianGym();
     return Hash32(Hash32(0, day, DAILY_ROLL_HAUNT, worldProgress, lineup), day, DAILY_ROLL_HAUNT,
                   story, NotableInteractions_PartnerSlot());
 }

@@ -80,7 +80,7 @@ static bool8 IsWhitneyAtTower(void)
 }
 
 // The Viridian Gym copy shows once SILPH CO. is freed and the SILPH SCOPE (hideout win) is claimed, until he departs.
-static bool8 IsGiovanniAtViridianGym(void)
+bool8 NotableStory_IsGiovanniAtViridianGym(void)
 {
     return FlagGet(FLAG_SILPH_LIBERATED_HNS) && FlagGet(FLAG_CELADON_ROCKET_HIDEOUT_SILPH_SCOPE_RECEIVED_HNS)
         && !FlagGet(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
@@ -101,7 +101,7 @@ static const struct StoryPlacement sPlacements[] =
     // his walker roams like any other Leader's.
     { .characterId = NOTABLE_TRAINER_GIOVANNI, .flag = FLAG_CELADON_ROCKET_HIDEOUT_SILPH_SCOPE_RECEIVED_HNS },
     { .characterId = NOTABLE_TRAINER_GIOVANNI, .flag = FLAG_SILPH_LIBERATED_HNS },
-    { .characterId = NOTABLE_TRAINER_GIOVANNI, .predicate = IsGiovanniAtViridianGym },
+    { .characterId = NOTABLE_TRAINER_GIOVANNI, .predicate = NotableStory_IsGiovanniAtViridianGym },
     // Misty is out of her Gym (its note is up and her trainers away) from New Game until her Route 25 date ends.
     { .characterId = NOTABLE_TRAINER_MISTY, .flag = FLAG_HIDE_CERULEAN_GYM_TRAINERS, .options = PLACEMENT_FLAG_SET },
     // Whitney's morning outing to the Goldenrod Radio Tower until the quiz is solved (her Tower copy shows then).
