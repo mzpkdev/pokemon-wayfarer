@@ -878,8 +878,9 @@ Cancelling the choice starts nothing.
 - **Loss:** the haunt's loss line, or `NOT_READY` if it authors none, then
   `BYE`. There is no penalty; the claim bit stays clear, so the quest stays
   open this placement and the next talk proposes it again. A chosen
-  POKéMON that fainted comes back with 1 HP, as the spar's does, and a
-  Nuzlocke run doesn't lose it: the battle is a spar, not a fight.
+  POKéMON that fainted comes back with 1 HP, as the spar's does.
+- **Nuzlocke.** One on one is a spar, so a Nuzlocke run, either mode, isn't
+  offered it ([challenge modes](#challenge-modes)).
 
 ### Bring me
 
@@ -6333,8 +6334,10 @@ and pay the reward.
   or `AbortUnpreparedNotableBattle` if it never starts) puts the pick back
   in its slot and reloads the party; `NotableOneOnOne_End` gives a fainted
   pick 1 HP after a loss, clears the spar, and answers whether it won.
-  While the party is reduced, a Nuzlocke run's fainted POKéMON aren't
-  deleted, so the restore always finds them.
+  In a Nuzlocke run, either mode, the talk gives `QUIRK` in place of the
+  proposal, and `NotableOneOnOne_SetUp` refuses as a guard. It starts the
+  spar through `NotableInteractions_BeginSpar`, so the plain spar's
+  `NotableInteractions_SetUpSpar` and its Nuzlocke check never run for it.
 - **Bring me.** `HasItemOfKind` for `NOT_READY`, then the
   [Bag kind screen](#bag-kind-screen). The item is removed only once the
   reward is given, so a reward that waits leaves it in the Bag.
@@ -6419,7 +6422,9 @@ quests play, and the reward pools they pay from.
   haunt behaves as if its quest were completed for that talk, as above,
   and `NotableHandicap_SetUp` refuses as a guard. A One-Type run keeps
   it: the player fights with their own team. The plain
-  [spar](../../specs/notable-interactions.md#spar) follows the same rule.
+  [spar](../../specs/notable-interactions.md#spar) follows the same rule,
+  and so does [One on one](#one-on-one), which is a spar too
+  (`NotableOneOnOne_SetUp` is its guard).
 - The Mirror challenge sits out a [Handicap](#handicap) battle as it does
   a Swap battle: the point is the player's whole team against the lone
   ace.

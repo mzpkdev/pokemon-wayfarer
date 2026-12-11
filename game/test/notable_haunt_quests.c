@@ -6,6 +6,7 @@
 #include "notable_friendship.h"
 #include "notable_haunt_talk.h"
 #include "notable_haunts.h"
+#include "notable_interactions.h"
 #include "notable_quiz.h"
 #include "notable_trainers.h"
 #include "pokemon.h"
@@ -16,6 +17,7 @@
 #include "wayfarer_daily_slots.h"
 #include "test/test.h"
 #include "constants/characters.h"
+#include "constants/flags.h"
 #include "constants/items.h"
 #include "constants/notable_haunt_talk.h"
 #include "constants/notable_haunts.h"
@@ -274,6 +276,33 @@ TEST("Catch me one's YES sets the asked bit, and the showing takes the proposal'
     VarSet(VAR_HAUNT_NUMBER, NOTABLE_HAUNT_ROUTE_1);
     NotableHaunt_PrepareQuestArg();
     EXPECT_EQ(gSpecialVar_0x8005, HAUNT_ITEM_KIND_HEALING);
+    EndHaunts();
+}
+
+TEST("One on one isn't offered in a Nuzlocke run, either mode: the haunt gives QUIRK")
+{
+    struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
+    u32 easy;
+
+    ResetHaunts(20);
+    Place(0, NOTABLE_HAUNT_SEAFOAM_ISLANDS, NOTABLE_TRAINER_MISTY);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_SEAFOAM_ISLANDS, NOTABLE_TRAINER_MISTY), HAUNT_TALK_PROPOSAL);
+    FlagSet(FLAG_SYS_POKEMON_GET);
+    FlagSet(FLAG_START_NUZLOCKE);
+    FlagClear(FLAG_END_NUZLOCKE);
+    for (easy = 0; easy < 2; easy++)
+    {
+        cs->tx_Challenges_Nuzlocke = !easy;
+        cs->tx_Nuzlocke_EasyMode = easy;
+        EXPECT(NotableInteractions_IsNuzlockeRun());
+        EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_SEAFOAM_ISLANDS, NOTABLE_TRAINER_MISTY), HAUNT_TALK_QUIRK);
+    }
+    // Only for that talk: nothing is claimed.
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_SEAFOAM_ISLANDS));
+    FlagClear(FLAG_START_NUZLOCKE);
+    cs->tx_Challenges_Nuzlocke = FALSE;
+    cs->tx_Nuzlocke_EasyMode = FALSE;
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_SEAFOAM_ISLANDS, NOTABLE_TRAINER_MISTY), HAUNT_TALK_PROPOSAL);
     EndHaunts();
 }
 

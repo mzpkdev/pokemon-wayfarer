@@ -63,7 +63,8 @@ u16 NotableOneOnOne_SetUp(void)
     struct Pokemon pick;
     u32 i;
 
-    if (NotableInteractions_IsSparBattle() || gSelectedOrderFromParty[0] == 0 || slot >= PARTY_SIZE
+    // A Nuzlocke run is never offered one (the talk gives QUIRK); this is the guard.
+    if (NotableInteractions_IsNuzlockeRun() || NotableInteractions_IsSparBattle() || gSelectedOrderFromParty[0] == 0 || slot >= PARTY_SIZE
      || gSelectedOrderFromParty[1] != 0 || !IsAblePick(&gPlayerParty[slot]) || trainer == NULL || trainer->isDoubleBattle)
         return FALSE;
     // The trainer's side: the lead ace alone, built before anything changes. The battle keeps it

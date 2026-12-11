@@ -251,6 +251,11 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
         if (NotableHaunts_IsAsked(haunt))
             return HAUNT_TALK_SHOW;
         break;
+    case HAUNT_QUEST_ONE_ON_ONE:
+        // A Nuzlocke run, either mode, is offered no spar (spec "Challenge modes").
+        if (NotableInteractions_IsNuzlockeRun())
+            return HAUNT_TALK_QUIRK;
+        break;
     case HAUNT_QUEST_WANTED:
     case HAUNT_QUEST_HANDICAP:
         // Not built yet: no haunt in the catalog uses them.

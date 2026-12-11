@@ -14,6 +14,7 @@
 #include "trainer_rating.h"
 #include "test/battle.h"
 #include "constants/battle.h"
+#include "constants/flags.h"
 #include "constants/items.h"
 #include "constants/notable_trainers.h"
 #include "constants/species.h"
@@ -130,18 +131,47 @@ TEST("One on one puts the pick back in its slot as the battle left it, won or lo
     CheckRestore(B_OUTCOME_LOST);
 }
 
-TEST("One on one's pick fainting is no Nuzlocke death")
+// Starts or ends a Nuzlocke run: the normal mode, or easy mode.
+static void SetNuzlocke(bool32 on, bool32 easy)
 {
-    u16 zero = 0;
+    struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
 
+    if (on)
+    {
+        FlagSet(FLAG_SYS_POKEMON_GET);
+        FlagSet(FLAG_START_NUZLOCKE);
+        FlagClear(FLAG_END_NUZLOCKE);
+    }
+    else
+    {
+        FlagClear(FLAG_START_NUZLOCKE);
+    }
+    cs->tx_Challenges_Nuzlocke = on && !easy;
+    cs->tx_Nuzlocke_EasyMode = on && easy;
+}
+
+TEST("One on one isn't offered in a Nuzlocke run, either mode, and its set-up refuses")
+{
+    u32 easy;
+
+    for (easy = 0; easy < 2; easy++)
+    {
+        ResetOneOnOne(40, 2);
+        SetNuzlocke(TRUE, easy);
+        EXPECT(NotableInteractions_IsNuzlockeRun());
+        EXPECT(!NotableOneOnOne_SetUp());
+        EXPECT(!NotableInteractions_IsSparBattle());
+        EXPECT(!FlagGet(FLAG_NO_WHITEOUT));
+        EXPECT_EQ(gPlayerPartyCount, 3);
+        EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES), SPECIES_NONE);
+        SetNuzlocke(FALSE, FALSE);
+    }
+    // Control: outside a run it sets up.
     ResetOneOnOne(40, 2);
     EXPECT(NotableOneOnOne_SetUp());
-    SetMonData(&gPlayerParty[0], MON_DATA_HP, &zero);
-    NuzlockeDeleteFaintedPartyPokemon();
-    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_SPECIES), SPECIES_MACHAMP);
-    gBattleOutcome = B_OUTCOME_LOST;
+    gBattleOutcome = B_OUTCOME_WON;
     NotableOneOnOne_End();
-    EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_SPECIES), SPECIES_MACHAMP);
+    EXPECT_EQ(gPlayerPartyCount, 3);
 }
 
 TEST("One on one refuses no pick, two picks, a fainted pick or a second set-up, with nothing changed")
