@@ -1,4 +1,5 @@
 #include "global.h"
+#include "notable_haunt_talk.h"
 #include "wayfarer_walkers.h"
 #include "wayfarer_daily_slots.h"
 #include "malloc.h"
@@ -3220,6 +3221,10 @@ void TrySpawnObjectEvents(s16 cameraX, s16 cameraY)
                     TrySpawnObjectEventTemplate(template, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, cameraX, cameraY);
             }
         }
+#if IS_WAYFARER
+        // A haunt's placed trainer and buddy, after the map's own objects: they have no template.
+        NotableHaunt_TrySpawnObjects();
+#endif
     }
 }
 

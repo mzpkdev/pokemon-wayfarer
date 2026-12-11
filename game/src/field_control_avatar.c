@@ -5,6 +5,7 @@
 #include "notable_friendship.h"
 #include "league_phone.h"
 #include "notable_interactions.h"
+#include "notable_haunt_talk.h"
 #include "notable_talk.h"
 #include "wayfarer_walkers.h"
 #endif
@@ -516,6 +517,11 @@ static const u8 *GetInteractedObjectEventScript(struct MapPosition *position, u8
     // A walker has no map template; talking to a notable on the road runs the shared talk flow.
     else if (WayfarerWalkers_IsActorObject(&gObjectEvents[objectEventId]))
         script = NotableTalk_EventScript_WalkerTalk;
+    // A haunt's placed trainer and buddy have no template either.
+    else if (NotableHaunt_IsTrainerObject(&gObjectEvents[objectEventId]))
+        script = NotableHaunt_EventScript_Talk;
+    else if (NotableHaunt_IsBuddyObject(&gObjectEvents[objectEventId]))
+        script = NotableHaunt_EventScript_Buddy;
 #endif
     else
         script = GetObjectEventScriptPointerByObjectEventId(objectEventId);

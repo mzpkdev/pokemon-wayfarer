@@ -167,20 +167,10 @@ enum NotableActivityLine NotableTalk_ActivityLineFor(u8 destKind, u16 destId, u8
 // {BUDDY}: the buddy slot's species after the downward rule, at the member level for the current world progress.
 static void BufferBuddySpecies(const struct NotableTrainer *trainer)
 {
-    u32 slot, level;
-    s32 memberLevel;
-
     gStringVar1[0] = EOS;
     if (trainer == NULL || trainer->buddySlot < 1 || trainer->buddySlot > PARTY_SIZE)
         return;
-    slot = trainer->buddySlot - 1;
-    level = GetNotableTrainerTeamLevel(GetNotableTrainerRating(trainer, GetTrainerRating()));
-    memberLevel = (s32)level + trainer->levelOffsets[slot];
-    if (memberLevel < 1)
-        memberLevel = 1;
-    if (memberLevel > 100)
-        memberLevel = 100;
-    StringCopy(gStringVar1, GetSpeciesName(StepDownSpeciesToLevel(trainer->roster[slot].species, memberLevel)));
+    StringCopy(gStringVar1, GetSpeciesName(GetNotableTrainerSlotSpecies(trainer, trainer->buddySlot - 1, GetTrainerRating())));
 }
 
 static void BufferVoice(u8 characterId, const u8 *text)

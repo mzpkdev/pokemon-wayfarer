@@ -895,6 +895,11 @@ gSpecials::
     def_special NotableTalk_BufferFarewell
     def_special NotableTalk_PrepareWalker
     def_special NotableTalk_BufferWalkerActivityLine
+    def_special NotableHaunt_PrepareTalk
+    def_special NotableHaunt_PrepareBuddy
+    def_special NotableHaunt_SetSpeaker
+    def_special NotableHaunt_BufferVoice
+    def_special NotableHaunt_BufferProposal
     def_special NotableInteractions_AceOut
     def_special NotableInteractions_AceEmote
     def_special NotableInteractions_FollowerEmote

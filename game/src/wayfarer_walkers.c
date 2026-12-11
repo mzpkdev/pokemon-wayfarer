@@ -32,6 +32,7 @@
 #include "metatile_behavior.h"
 #include "overworld.h"
 #include "fake_rtc.h"
+#include "notable_haunt_talk.h"
 #include "notable_story.h"
 #include "script.h"
 #include "sprite.h"
@@ -1106,7 +1107,7 @@ static u8 FreeObjectSlots(void)
 
 // Spawning leaves at least this many object slots free for the map's own
 // objects (Cut trees, boulders, trainers) coming into view.
-#define SPAWN_FREE_SLOTS 3
+#define SPAWN_FREE_SLOTS WALKER_SPAWN_FREE_SLOTS
 
 // Spawns the restored local actor block first (Continue), then records on
 // this map in priority order, up to the map's capacity and the free slots.
@@ -4518,6 +4519,8 @@ void WayfarerWalkers_Update(void)
             {
                 u32 spawnStart = ScanlineStamp(), spawnCost;
                 sSpawnBackoff = 0;
+                // A haunt's placed trainer and buddy come first: they stand where placement put them.
+                NotableHaunt_UpdateObjects();
                 TrySpawn();
                 spawnCost = ScanlinesSince(spawnStart);
                 if (spawnCost > gWayfarerWalkersDebug.maxSpawnScanlines)
@@ -4753,6 +4756,16 @@ bool8 WayfarerWalkers_HideTemplate(const struct ObjectEventTemplate *template)
 bool8 WayfarerWalkers_HideFollower(void)
 {
     return sHideFollower;
+}
+
+u8 WayfarerWalkers_FreeObjectSlots(void)
+{
+    return FreeObjectSlots();
+}
+
+u8 WayfarerWalkers_FreeSpritePalettes(void)
+{
+    return FreeSpritePalettes();
 }
 
 #endif // IS_WAYFARER

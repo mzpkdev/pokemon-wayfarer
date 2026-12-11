@@ -4,7 +4,7 @@
   "manifest_baseline": {
     "projection_sha256": "47b97c6d5911ed1d19029ef858c9a26d6f62c170901ca508221234a69d098095",
     "wild_encounters_sha256": "a2264a3346ae5ac0a37cdc22169a1455b2a51a9b7b626f3090504d84eaabb0b7",
-    "event_island_baseline_sha256": "a6a64532c6281be109ae49fc4dbc314da41f51740112ba91d907441b4751c237"
+    "event_island_baseline_sha256": "f3b987e0f413db5e2a6b47b2a9ee8cad7dddef48fff62d10d594992d2b06f96b"
   },
   "exploration": {
     "map_count": 135,

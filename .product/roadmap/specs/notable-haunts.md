@@ -1984,7 +1984,7 @@ Both use these slots:
 | `{SENDER}` | The sender's name (only in Courier's delivery line). |
 | `{LEAGUE}` | The accepted event's league, such as "INDIGO LEAGUE" (only in Courier's [away line](#away-lines)). |
 
-Speaker labels ("BROCK:") and system messages (the [YES / NO] prompt, the
+The namebox (BROCK) and system messages (the [YES / NO] prompt, the
 number given, the quiz's answer options, a lesson's pick, the fallback
 amount, the found keepsake, a refused Bring me pick, a held item with no
 Bag room at a trade, a received egg or one sent to the PC, the
@@ -6246,24 +6246,52 @@ into `STR_VAR_1` as digits for the system line.
 
 ### On the map
 
-Prototype first: nothing yet puts a haunt's trainer and buddy on a map.
+[notable_haunt_talk.c](../../../game/src/notable_haunt_talk.c) puts a
+haunt's trainer and buddy on the map and runs the talk.
 
 - **The trainer.** The
   [world simulation](../../specs/notable-world-simulation.md#who-is-simulated)
-  has a **Pinned at a haunt** state, shown at the haunt, and spawns its
-  actors at runtime with no map template, within the map's actor cap and
-  the 16 object slots
-  ([local actor budget](../../specs/notable-world-simulation.md#local-actor-budget)).
-  A placed world trainer takes that state, and their actor stands at the
-  haunt's standing tile. The thirteen face-only trainers have no world
-  record ([follower NPCs](#follower-npcs)), so the haunt spawns their
-  object itself, the same way. `WayfarerWorld_BuildContext`
-  ([wayfarer_world.c](../../../game/src/wayfarer_world.c)) has no haunt
-  input yet: placement runs before it and hands it the pinned trainers.
-- **The buddy** is a second runtime object beside the trainer, counted
-  against the same slots and by the following-POKéMON rule. With no room
-  for both, neither spawns, and the haunt shows no one until slots free
-  up; its saved state is untouched.
+  has a **Pinned at a haunt** state, shown at the haunt.
+  `WayfarerWorld_BuildContext`
+  ([wayfarer_world.c](../../../game/src/wayfarer_world.c)) gives it to
+  every placed world trainer, after the two Away rows and before
+  Home-locked, so no walker spawns them anywhere else. The haunt spawns
+  the trainer's object itself at runtime, with no map template, at its
+  standing tile facing down (local id `0xFB`): the world trainer's own
+  graphics, or for the thirteen face-only trainers, who have no world
+  record ([follower NPCs](#follower-npcs)), their league graphics.
+- **The buddy** is a second runtime object at the haunt's buddy tile
+  (local id `0xFC`): the buddy slot at its
+  [current species](#trainer-values) as a POKéMON object. Talking to it
+  plays its cry.
+- **Both or neither.** The pair spawns only while both tiles are in view
+  and free, two object slots are free beyond the three the walkers keep
+  for the map's own objects coming into view, and a sprite palette is free
+  for the buddy. Otherwise neither spawns, and the haunt shows no one
+  until slots free up; its saved state is untouched. The pair spawns with
+  the map's own objects (on the map load and as the camera brings its
+  tiles into view), and the walkers' spawn period checks it again, so a
+  pair whose trainer or buddy no longer matches the placement is removed
+  whole.
+- **Talk.** [Talk flow](#talk-flow) runs as
+  `NotableHaunt_EventScript_Talk`
+  ([wayfarer_notable_haunts.inc](../../../game/data/scripts/wayfarer_notable_haunts.inc)),
+  reusing the spots' greeting and farewell. Until the quests are built,
+  `YES` and `NO` only answer: nothing starts, and the next talk proposes
+  again. No follow-up plays yet. A Wanted or Handicap haunt gives `QUIRK`,
+  as no catalog haunt uses either yet.
+- **Dialogue.** The haunt line and the voice bits are buffered into the
+  same three string variables: a voice bit's `{BUDDY}` is `STR_VAR_1`,
+  `{ITEM}` `STR_VAR_2`, and `{ACE}` `STR_VAR_3`; a haunt line's `{OTHER}`
+  is `STR_VAR_1`, its one haunt slot (`{LOCAL}`, `{KIND}`, `{HINT}`,
+  `{FILLER}`, or `{PLACE}`) `STR_VAR_2`, and `{ACE}` `STR_VAR_3`. A haunt
+  with no proposal line of its own uses its quest's default. A test
+  measures every haunt's assembled proposal for every trainer against the
+  message box.
+- **Courier's recipient** is one pure function of the sender, the haunt,
+  today's placement, world progress, the S.S. Ticket, and the home Gyms
+  shown ([the recipient](#the-recipient)), so the Courier quest reuses
+  what the proposal named.
 - **Tiles.** A test checks each haunt's standing tile and buddy tile
   against the map's own objects, its warps, and the daily world slots'
   objects.
@@ -6652,8 +6680,8 @@ On every load, before the overworld runs:
   beside them as a POKéMON object at its current species, as the Dojo's
   rematch room shows its leaders' POKéMON today. An empty haunt shows no
   one.
-- Speaker labels name the trainer ("BROCK:"); Tate & Liza's lines keep
-  their split format for when the duo is placed later.
+- The namebox names the trainer (BROCK) over each of their lines; Tate &
+  Liza's lines keep their split format for when the duo is placed later.
 - Talking runs the [talk flow](#talk-flow) straight through; there is no
   menu. The quest proposal ends in a [YES / NO] prompt.
 - During a walk the trainer follows the player; the double wild battles
