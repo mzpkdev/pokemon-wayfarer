@@ -13,7 +13,11 @@ How a quote's numbers read, over its badge counts:
   "under N%"     every value is below N, unrounded
   "N%"           every value is N (with "about" too)
 A quote about several trainers ("each") takes all their values together, leaving out the badge counts where one
-of them is never drawn there."""
+of them is never drawn there.
+
+The claims about who leads, who joins at which badge count, and who is never there are checked too, as registered
+in CLAIMS: each one's text must appear in its worked example, and the mirror must bear it out. Other prose about the
+draw is not checked."""
 
 import re
 import sys
@@ -29,8 +33,9 @@ OPEN = None          # the haunt's open rate, of days
 EMPTY = "(empty)"    # open days no one holds
 ALL = (0, 24)
 
-# The badge counts from 11 where Steven is within reach: his TR jumps past the reach band at 16, 17, and 24.
-STEVEN_IN_REACH = [*range(11, 16), *range(18, 24)]
+# Steven's TR jumps past the reach band at 16, 17, and 24 badges; from 11 he is within reach at the others.
+STEVEN_OUT_OF_REACH = [16, 17, 24]
+STEVEN_IN_REACH = [b for b in range(11, 25) if b not in STEVEN_OUT_OF_REACH]
 
 # Per worked example (its heading after "Worked example: "): the haunt, then (who, (first, last badge count),
 # the quoted text). The badge counts may instead be a list of them.
@@ -238,6 +243,105 @@ QUOTES = {
     ]),
 }
 
+# Claims about the draw beyond its numbers, per worked example: (the quoted text, the haunt, the check). The
+# checks, over badge counts:
+#   ("leads", who, span)           who holds it more often than anyone else at each badge count
+#   ("leads among", names, span)   one of them does
+#   ("ranks", who, ranks, span)    who's place among its holders (1 + how many hold it more often, rounded)
+#   ("joins", who, first)          who is never there before the first badge count and is there from it
+#   ("joins", who, first, but)     the same, but for the badge counts listed in but, where they are never there
+#   ("absent", who, span)          who is never there
+CLAIMS = {
+    "Diglett's Cave": [
+        ("**Giovanni** holds it most often", "digletts_cave", ("leads", "Giovanni", ALL)),
+        ("**Drake**, a Hoenn traveller, joins at 5 badges", "digletts_cave", ("joins", "Drake", 5)),
+        ("from 4 badges Bruno", "digletts_cave", ("joins", "Bruno", 4)),
+    ],
+    "Cerulean Cape": [
+        ("She is within reach from 5 badges", "cerulean_cape", ("joins", "Lorelei", 5)),
+        ("**Will** scores 4 too and joins at 6 badges", "cerulean_cape", ("joins", "Will", 6)),
+    ],
+    "Pewter Museum": [
+        ("so he isn't placed here", "pewter_museum", ("joins", "Brock", 1)),
+        ("Will, within reach from 6 badges", "pewter_museum", ("joins", "Will", 6)),
+    ],
+    "Viridian Forest": [
+        ("more often than anyone from 1 to 12 badges", "viridian_forest", ("leads", "Bugsy", (1, 12))),
+        ("after that he and Janine trade the lead", "viridian_forest", ("leads among", ("Bugsy", "Janine"), (13, 24))),
+        ("and Will joins at 6 badges", "viridian_forest", ("joins", "Will", 6)),
+    ],
+    "Route 1": [
+        ("**Giovanni** holds it most often", "route_1", ("leads", "Giovanni", (0, 4))),
+        ("and Bruno joins at 4 badges", "route_1", ("joins", "Bruno", 4)),
+        ("**Drake** takes over at 5 badges", "route_1", ("leads", "Drake", (5, 24))),
+        ("**Drake** takes over at 5 badges", "route_1", ("joins", "Drake", 5)),
+        ("**Will** joins at 6", "route_1", ("joins", "Will", 6)),
+    ],
+    "Viridian City": [
+        ("**Brock** holds it most often", "viridian_city", ("leads", "Brock", ALL)),
+        ("**Drake** joins at 5 badges", "viridian_city", ("joins", "Drake", 5)),
+        ("**Will** at 6", "viridian_city", ("joins", "Will", 6)),
+    ],
+    "Mt. Moon outside": [
+        ("holds it most often at almost every badge count", "mt_moon_outside",
+         ("leads", "Giovanni", [b for b in range(25) if b not in (11, 16, 17)])),
+        ("Brock edges ahead at 11, 16, and 17", "mt_moon_outside", ("leads", "Brock", [11, 16, 17])),
+        ("**Will** joins at 6 badges", "mt_moon_outside", ("joins", "Will", 6)),
+        ("the summit's third or fourth host", "mt_moon_outside", ("ranks", "Will", (3, 4), (6, 24))),
+    ],
+    "Rock Tunnel": [
+        ("holds it most often through 3 badges", "rock_tunnel", ("leads", "Brawly", (0, 3))),
+        ("about as often as Giovanni and Bruno", "rock_tunnel",
+         ("leads among", ("Brawly", "Giovanni", "Bruno"), (4, 24))),
+        ("**Bruno** joins at 4 badges", "rock_tunnel", ("joins", "Bruno", 4)),
+        ("from 5 badges **Drake** and **Lorelei**", "rock_tunnel", ("joins", "Drake", 5)),
+        ("from 5 badges **Drake** and **Lorelei**", "rock_tunnel", ("joins", "Lorelei", 5)),
+    ],
+    "Power Plant": [
+        ("**Lt. Surge** holds it most often", "power_plant", ("leads", "Lt. Surge", ALL)),
+        ("**Will** joins at 6 badges", "power_plant", ("joins", "Will", 6)),
+    ],
+    "Vermilion harbour": [
+        ("is kept off his own harbour until his badge", "vermilion_harbour", ("joins", "Lt. Surge", 3)),
+        ("**Lorelei** joins at 5 badges", "vermilion_harbour", ("joins", "Lorelei", 5)),
+        ("**Will** at 6", "vermilion_harbour", ("joins", "Will", 6)),
+    ],
+    "Celadon rooftop": [
+        ("is kept off her own town's roof until her badge", "celadon_rooftop", ("joins", "Erika", 4)),
+        ("**Will** joins at 6 badges", "celadon_rooftop", ("joins", "Will", 6)),
+    ],
+    "Saffron Fighting Dojo": [
+        ("**Bruno** joins at 4 badges", "fighting_dojo", ("joins", "Bruno", 4)),
+        ("**Drake** and **Lorelei** join at 5", "fighting_dojo", ("joins", "Drake", 5)),
+        ("**Drake** and **Lorelei** join at 5", "fighting_dojo", ("joins", "Lorelei", 5)),
+    ],
+    "Dojo back room": [
+        ("joins at 11 badges with up to 24%", "dojo_back_room", ("joins", "Steven", 11, STEVEN_OUT_OF_REACH)),
+        ("though not at 16, 17, or 24", "dojo_back_room", ("absent", "Steven", STEVEN_OUT_OF_REACH)),
+    ],
+    "Safari Zone": [
+        ("is kept off her own town's Safari until her badge", "safari_zone", ("joins", "Janine", 5)),
+        ("**Will** joins at 6 badges", "safari_zone", ("joins", "Will", 6)),
+    ],
+    "Seafoam Islands": [
+        ("**Lorelei** joins at 5 badges", "seafoam_islands", ("joins", "Lorelei", 5)),
+        ("join at 5 and 6 badges", "seafoam_islands", ("joins", "Drake", 5)),
+        ("join at 5 and 6 badges", "seafoam_islands", ("joins", "Will", 6)),
+    ],
+    "Cinnabar shore": [
+        ("so he is kept out until the player beats him", "cinnabar_shore", ("joins", "Blaine", 7)),
+        ("takes 25% at 6 badges, once within reach", "cinnabar_shore", ("joins", "Will", 6)),
+    ],
+    "Victory Road": [
+        ("up to 6% from 11 badges", "victory_road", ("joins", "Steven", 11, STEVEN_OUT_OF_REACH)),
+        ("though not at 16, 17, or 24", "victory_road", ("absent", "Steven", STEVEN_OUT_OF_REACH)),
+    ],
+    "Cerulean Cave": [
+        ("12% to 19% from 11 badges", "cerulean_cave", ("joins", "Steven", 11, STEVEN_OUT_OF_REACH)),
+        ("though not at 16, 17, or 24", "cerulean_cave", ("absent", "Steven", STEVEN_OUT_OF_REACH)),
+    ],
+}
+
 # Percentages in a Kanto worked example that aren't the mirror's numbers, with why.
 NOT_QUOTES = {
     "Cerulean Cape": [
@@ -277,31 +381,28 @@ def worked_examples():
     return out
 
 
+def badge_counts(span):
+    return span if isinstance(span, list) else range(span[0], span[1] + 1)
+
+
 class Mirror:
     """Per badge count, each haunt's open rate and each holder's share of its open days, in percent."""
 
     def __init__(self):
-        self.placement = P.Placement()
-        self.by_badges = {}
+        self.placement = P.shared()
 
     def at(self, badges):
-        if badges not in self.by_badges:
-            res = {}
-            world = P.World.kanto_badges(min(badges, 8))
-            for day in range(2, 3001):
-                for h, t, _ in self.placement.place(day, P.world_progress(badges), world):
-                    r = res.setdefault(h["slug"], [0, {}])
-                    r[0] += 1
-                    name = t["name"] if t else EMPTY
-                    r[1][name] = r[1].get(name, 0) + 1
-            self.by_badges[badges] = {slug: (100 * n / 2999, {k: 100 * c / n for k, c in held.items()})
-                                      for slug, (n, held) in res.items()}
-        return self.by_badges[badges]
+        return {slug: (100 * rate, {n: 100 * v for n, v in held.items()})
+                for slug, (rate, held) in self.placement.badge_stats(badges).items()}
+
+    def held(self, slug, badges):
+        """Who holds the haunt at this badge count, by share of its open days, no one left out."""
+        return {n: v for n, v in self.at(badges).get(slug, (0, {}))[1].items() if n != EMPTY}
 
     def values(self, slug, who, span):
         """The unrounded values a quote speaks for."""
         out = []
-        for badges in (span if isinstance(span, list) else range(span[0], span[1] + 1)):
+        for badges in badge_counts(span):
             rate, held = self.at(badges).get(slug, (0, {}))
             if who is OPEN:
                 out.append(rate)
@@ -335,6 +436,32 @@ def check(text, values):
 MIRROR = Mirror()
 
 
+def claim_failures(slug, kind, who, *rest):
+    """The badge counts where a claim doesn't hold, with what the mirror has there."""
+    out = []
+    if kind == "joins":
+        first, but = rest[0], (rest[1] if len(rest) > 1 else [])
+        for badges in range(0, 25):
+            share = MIRROR.held(slug, badges).get(who, 0)
+            if (share > 0) != (badges >= first and badges not in but):
+                out.append((badges, round(share)))
+        return out
+    *ranks, span = rest
+    for badges in badge_counts(span):
+        held = MIRROR.held(slug, badges)
+        if kind == "absent":
+            ok = who not in held
+        elif kind == "ranks":
+            mine = whole(held.get(who, 0))
+            ok = 1 + sum(whole(v) > mine for n, v in held.items() if n != who) in ranks[0]
+        else:
+            top = max(held, key=held.get)
+            ok = top == who if kind == "leads" else top in who
+        if not ok:
+            out.append((badges, {n: whole(v) for n, v in sorted(held.items(), key=lambda kv: -kv[1])[:4]}))
+    return out
+
+
 class SpecQuoteTest(unittest.TestCase):
     def test_quotes_are_in_their_worked_examples(self):
         examples = worked_examples()
@@ -361,6 +488,19 @@ class SpecQuoteTest(unittest.TestCase):
     def test_kanto_worked_examples_are_all_registered(self):
         kanto = {h["slug"] for h in MIRROR.placement.haunts if h["region"] == "kanto"}
         self.assertEqual({slug for slug, _ in QUOTES.values()}, kanto)
+
+    def test_claims_are_in_their_worked_examples(self):
+        examples = worked_examples()
+        for title, claims in CLAIMS.items():
+            for text, _, _ in claims:
+                with self.subTest(example=title, claim=text):
+                    self.assertEqual(examples[title].count(flat(text)), 1)
+
+    def test_claims_hold_in_the_mirror(self):
+        for title, claims in CLAIMS.items():
+            for text, slug, (kind, who, *rest) in claims:
+                with self.subTest(example=title, claim=text, check=kind):
+                    self.assertEqual(claim_failures(slug, kind, who, *rest), [])
 
     def test_quotes_match_the_mirror(self):
         for title, (slug, quotes) in QUOTES.items():

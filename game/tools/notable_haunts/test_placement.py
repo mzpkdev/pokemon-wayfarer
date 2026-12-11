@@ -85,7 +85,7 @@ SPEC_NEXT_DOOR = {
 # Seafoam Islands is entered from Route 20, which meets Cinnabar; Diglett's Cave from Route 2, which meets Viridian.
 MAP_ADDS = {"cinnabar": {"seafoam_islands"}, "viridian": {"digletts_cave"}}
 
-PLACEMENT = P.Placement()
+PLACEMENT = P.shared()
 
 
 def scene_world(badges):
@@ -126,13 +126,7 @@ class PlacementRateTest(unittest.TestCase):
     """Diglett's Cave's quoted open rate and draw shares, over days 2 to 3000."""
 
     def shares(self, badges):
-        held, open_days = {}, 0
-        for day in range(2, 3001):
-            for h, t, _ in PLACEMENT.place(day, P.world_progress(badges), scene_world(badges)):
-                if h["slug"] == "digletts_cave":
-                    open_days += 1
-                    held[t["name"]] = held.get(t["name"], 0) + 1
-        return open_days / 2999, {n: c / open_days for n, c in held.items()}
+        return PLACEMENT.badge_stats(badges)["digletts_cave"]
 
     def test_digletts_cave(self):
         rate, new_save = self.shares(0)
@@ -149,13 +143,7 @@ class LeaguePlazaTest(unittest.TestCase):
     """The League plaza's quoted open rate and hosts: one Handicap host per badge band, never empty."""
 
     def shares(self, badges):
-        held, open_days = {}, 0
-        for day in range(2, 3001):
-            for h, t, _ in PLACEMENT.place(day, P.world_progress(badges), scene_world(badges)):
-                if h["slug"] == "league_plaza":
-                    open_days += 1
-                    held[t["name"] if t else None] = held.get(t["name"] if t else None, 0) + 1
-        return open_days / 2999, {n: c / open_days for n, c in held.items()}
+        return PLACEMENT.badge_stats(badges).get("league_plaza", (0, {}))
 
     def test_inactive_before_eight_badges(self):
         rate, _ = self.shares(7)

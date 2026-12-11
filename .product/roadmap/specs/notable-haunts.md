@@ -462,12 +462,15 @@ trainers already pay.
 With no save input, every new save shares the same sequence of days; day 1
 opens nothing ([open haunts](#open-haunts)). The worked examples quote, per
 badge count, how often the haunt is open (over days 2 to 3000) and who holds
-it on its open days, with no league event accepted and no partner. A test
-holds every such percentage to the host mirror
+it on its open days, with no league event accepted and no partner. A test holds every such percentage to the host mirror
 ([test_spec_quotes.py](../../../game/tools/notable_haunts/test_spec_quotes.py)):
 a catalog or rule change that moves one fails it, naming the quote, and a
 new percentage in a Kanto worked example must be registered there or set
-aside with its reason.
+aside with its reason. The test also checks the claims around the numbers
+that it registers: who holds a haunt most often, who joins at which badge
+count, and who is never there. It can't see a new claim of that kind, so
+one added to a worked example is registered with it; any other prose about
+the draw goes unchecked.
 
 ## Talk flow
 
@@ -1401,9 +1404,9 @@ haunt in the [Kanto list](#kanto-haunts).
 
 Neither Diglett's Cave trainer wants DIGLETT: ZUBAT, at night, outranks it
 through Crobat, and both share a type with it. Misty wants HORSEA, so a
-fished SEADRA doesn't count ([open questions](#open-questions)). Drake is
-Route 1's likeliest host from 5 badges (28% to 39% of its open days), so a
-Wanted quest there would often sit unavailable.
+fished SEADRA doesn't count ([open questions](#open-questions)). Drake is Route 1's likeliest host from 5 badges
+([worked example](#worked-example-route-1)), so a Wanted quest there would
+often sit unavailable.
 
 ### Egg sitting
 
@@ -3432,7 +3435,8 @@ Everyone else scores 0 or 1. The summit is open on about 17% of days
   side, away from Pewter, so he comes before his badge too.
 - **Misty** holds it on 15% to 23% through 4 badges, 7% to 18% after.
 - **Will** joins at 6 badges, once within reach, for Gardevoir's Fairy
-  type and a Field marshal's sightsee: 9% to 20%, the summit's fourth host.
+  type and a Field marshal's sightsee: 9% to 20%, the summit's third or
+  fourth host.
 
 The scenes below follow one save.
 
@@ -4931,7 +4935,8 @@ days from 8 badges ([days](#days-badges-and-placement)); on its open days:
   25% each: the fighters and the dragon tamer.
 - **Bugsy** takes 7% to 14% on his Heracross.
 - **Brock**, **Misty**, and **Lorelei** take 1% to 6% each, and
-  **Steven** up to 6% from 11 badges.
+  **Steven** up to 6% from 11 badges, though not at 16, 17, or 24,
+  where his TR jumps out of reach.
 
 At the gate the player's TR is 80, at or above every fame threshold
 (`min(80, TR − 10)`), so every trainer here who hasn't met them has heard
