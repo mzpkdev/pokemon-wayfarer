@@ -1790,9 +1790,8 @@ singles trainer battle against the placed trainer.
   any trainer battle.
 - **No prize money and no blackout**, by the route One on one uses. After
   a win the party stays as the battle left it, except that each fainted
-  POKéMON gets up with 1 HP, as after a spar: recoil or a Life Orb can
-  faint even the last able one, and no whiteout follows. After
-  a loss the whole party is fainted and no whiteout heals it, so the party
+  POKéMON gets up with 1 HP: recoil or a Life Orb can faint even the last
+  able one, and no whiteout follows. After a loss the whole party is fainted and no whiteout heals it, so the party
   is fully healed (`HealPlayerParty`) before the loss line.
 
 Win or loss counts as the completed quest (+10), never as a first win, even as a first win over the trainer ([talk flow](#talk-flow)).

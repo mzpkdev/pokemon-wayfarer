@@ -164,7 +164,7 @@ u16 NotableHandicap_End(void)
     NotableHandicap_ClearTotemBoost();
     NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
     // A loss faints the whole party, and with no whiteout nothing healed it. A win can faint one too (recoil, a Life
-    // Orb), even the last able one: it gets up with 1 HP, as after a spar, so the party is never left unable to move on.
+    // Orb), even the last able one: it gets up with 1 HP, so the party is never left unable to move on.
     if (ran && !won)
         HealPlayerParty();
     else if (won)
