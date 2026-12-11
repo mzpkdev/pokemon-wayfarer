@@ -65,10 +65,11 @@ row that applies wins:
 
 The first four are **derived**: recomputed from league state, the partner,
 haunt placement, and badges whenever those change and on load. The record
-saves which one held last, so a change is noticed and handled once. Neither
-the Masters partner nor haunt placement is built, so no trainer is
-Pinned at a haunt, and only a trainer walking with the player is Away:
-partner.
+saves which one held last, so a change is noticed and handled once. Haunt
+placement hands the engine layer today's placed trainers: entering Pinned
+puts the record on the haunt's map (its first node), and a trainer pinned
+again at another haunt moves there. The Masters partner is not built, so only
+a trainer walking with the player is Away: partner.
 
 A **Simulated** trainer is in one of two **activity states**:
 

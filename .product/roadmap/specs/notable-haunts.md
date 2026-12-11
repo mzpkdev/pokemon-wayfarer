@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Nothing of haunts is player-visible yet: no placement, talk, quest, reward, traded slot, Courier or Egg sitting runs, and the HNS cameos still stand. Built so far ([haunt data and saved state](#haunt-data-and-saved-state)): the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with load validation steps 1 to 3, and the world-progress test hook. Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints` (unused until quests exist), the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (unused until haunts exist). Built as
+Nothing of haunts is player-visible yet: placement runs, but nothing shows a placed trainer on the map, and no talk, quest, reward, traded slot, Courier or Egg sitting runs; the HNS cameos still stand. Built so far ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)): the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are. Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints` (unused until quests exist), the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as
 engine pieces no haunt calls yet: the Bag kind screen and the two
 storage-screen variants, Catch me one's any-form filter and the lesson pick
 ([Bag kind screen](#bag-kind-screen), [storage-screen modes](#storage-screen-modes)).
@@ -6225,7 +6225,10 @@ Built, and not yet read by anything the player sees:
 
 - **Catalog.** [catalog.json](../../../game/tools/notable_haunts/catalog.json)
   holds the 21 [Kanto haunts](#kanto-haunts) in catalog order, with every tag,
-  the standing tile (and the buddy tile where a worked example names one),
+  the standing tile and the buddy tile (authored where a worked example names
+  one, otherwise derived: the first good tile beside the standing tile, east,
+  west, south, then north, by `generate.py --maps --derive-buddies`, and
+  marked `buddyDerived`),
   and the quest details: a walk's exit and wrong exits, the lost spots and
   hints, the catch species, the Bring me kind, and the haunt-authored
   proposal, done, and loss lines.
@@ -6245,7 +6248,9 @@ Built, and not yet read by anything the player sees:
   spots each reached on foot or faced from such a tile and never in water, a
   catch species on a
   land table of the haunt's maps, a Bring me kind from the kind table, and
-  haunt lines that fit one message box. The trainer half (buddy slots and
+  haunt lines that fit one message box. A buddy tile meets the standing tile's
+  rules, sits beside it, and leaves every way between the map's warps open; a
+  derived one must still be the first good tile. The trainer half (buddy slots and
   reward pools) is the trainer catalog's.
 - **Saved state.** `struct NotableHauntState` in SaveBlock3 is 105 bytes, as
   [saved state](#saved-state) budgets it, pinned by `STATIC_ASSERT`s in
@@ -6254,10 +6259,54 @@ Built, and not yet read by anything the player sees:
   [load validation](#load-validation) after the world simulation's: it clears
   the quest in progress (a Swap battle's clears `FLAG_DISABLE_EXP_GAIN` and
   the swap's `FLAG_NO_WHITEOUT`),
-  prunes, then checks, and a failed check is a corrupt save. Not yet done,
-  since what they act on doesn't exist: removing a walk's follower, lowering a
-  reward counter to its pool's length, keeping the PARCEL in step with the
-  courier state, the traded-slot records, and step 4's recompute.
+  prunes, then checks, and a failed check is a corrupt save; then step 4
+  recomputes the placement. Not yet done, since what they act on doesn't
+  exist: removing a walk's follower, lowering a reward counter to its pool's
+  length, keeping the PARCEL in step with the courier state, and the
+  traded-slot records.
+
+### Haunt placement
+
+Built: [placement](#placement) in full, in
+[notable_haunts_placement.c](../../../game/src/notable_haunts_placement.c),
+with the API the map objects and the talk flow read in
+[notable_haunts.h](../../../game/include/notable_haunts.h).
+
+- **Inputs.** The daily slots' stamped day (`DailySlots_GetStampedDay`), world
+  progress (`NotableHaunts_GetWorldProgress`), the accepted event lineup, the
+  story flags and badges, and the catalogs. The draws are
+  `Hash32(0, day, DAILY_ROLL_HAUNT, i, 0 or 1)`, with `DAILY_ROLL_HAUNT` the
+  daily slots' next draw kind (9) and `i` the haunt's 0-based catalog
+  position. Placement scores on the stack and keeps nothing in RAM.
+- **Candidates and score** as [candidates](#candidates) and [score](#score)
+  give them, with [momentum](#momentum) from the TR curves. "Next door"
+  (qualifier 5) is derived from the maps by the catalog generator: the town's
+  map section, the maps an edge connects to the town, and the buildings and
+  caves entered from the town or from such a map, with their floors (never a
+  gate's far side). From the maps it adds two haunts to the Kanto list:
+  Seafoam Islands for Blaine (entered from Route 20, which meets Cinnabar)
+  and Diglett's Cave for Giovanni (off Route 2, which meets Viridian; it
+  applies only while his Gym object shows). A Gym object counts as shown
+  while its template's flag is clear; a face-only leader's always is.
+- **Saving.** `NotableHaunts_UpdatePlacement` runs on every map load, right
+  after the daily slots stamp the day, and as load validation's step 4. It
+  keeps a haunt's slot when the same trainer holds it again, and otherwise
+  starts it clear, clearing the courier's trail bit when the haunt held or
+  now holds the parcel's sender or recipient (a haunt that closed included).
+  While a walk is in progress it waits.
+- **Pinned.** `WayfarerWorld_BuildContext` marks each placed world trainer
+  Pinned, after the league and partner rows, and entering Pinned puts the
+  record on the haunt's map. The phone says a placed trainer, simulated or
+  face-only, is around the haunt's map.
+- **Host mirror.** [placement.py](../../../game/tools/notable_haunts/placement.py)
+  mirrors the rules over the same catalogs (`--day`, `--report SLUG` for a
+  haunt's open rate and draw shares per badge count). Its tests reproduce
+  every scene the worked examples quote (day, world progress, the trainer
+  drawn, and the weights), Route 1's first open days, and Diglett's Cave's
+  rates.
+- **Not yet built.** The resolved Masters partner (qualifier 1) waits for the
+  partner. Placement recomputes on map loads and loads only: a badge won,
+  an event accepted or ended mid-map reaches the haunts at the next map load.
 
 ### Test hooks and budgets
 
