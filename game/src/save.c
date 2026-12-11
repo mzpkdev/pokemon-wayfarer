@@ -21,6 +21,7 @@
 #include "wayfarer_persistence.h"
 #include "config/league_circuit.h"
 #include "wayfarer_world.h"
+#include "notable_haunts.h"
 
 static u16 CalculateChecksum(void *, u16);
 static bool8 ReadFlashSector(u8, struct SaveSector *);
@@ -106,6 +107,14 @@ STATIC_ASSERT(NOTABLE_FRIENDSHIP_COUNT == NOTABLE_TRAINER_COUNT, NotableFriendsh
 // 38 score bytes, 5 first-win, 5 number-shown and 5 introduced bytes, and 2 story-beat bytes: 55, which the
 // build pads to a whole number of words (56).
 STATIC_ASSERT(sizeof(struct NotableFriendshipState) == 56, NotableFriendshipStateSize);
+// Haunts (roadmap notable-haunts.md#saved-state): 16 open slots of 3 bytes (48); per trainer a 4-bit reward
+// counter, a 4-bit eggs-given count and three bits (53); the courier state (2) and the quest in progress (2).
+STATIC_ASSERT(NOTABLE_HAUNT_TRAINER_COUNT == NOTABLE_TRAINER_COUNT, NotableHauntTrainerCount);
+STATIC_ASSERT(sizeof(struct NotableHauntSlot) == 3, NotableHauntSlotSize);
+STATIC_ASSERT(sizeof(struct NotableHauntCourier) == 2, NotableHauntCourierSize);
+STATIC_ASSERT(sizeof(struct NotableHauntQuestInProgress) == 2, NotableHauntQuestInProgressSize);
+STATIC_ASSERT(sizeof(struct NotableHauntState) == 105, NotableHauntStateSize);
+STATIC_ASSERT(NOTABLE_HAUNT_COUNT < 128, NotableHauntNumberBits);
 STATIC_ASSERT(sizeof(struct PokemonStorage) <= 35712, WayfarerPokemonStorageSectorAllocation);
 STATIC_ASSERT(TOTAL_BOXES_COUNT == 13, WayfarerPcBoxCount);
 STATIC_ASSERT(sizeof(struct WayfarerWorldRecord) == 8, WayfarerWorldRecordSize);
@@ -1191,7 +1200,7 @@ u8 LoadGameSave(u8 saveType)
         }
 #endif
         WayfarerValidatePersistentState();
-        if (!WayfarerWorld_OnLoad())
+        if (!WayfarerWorld_OnLoad() || !NotableHaunts_OnLoad())
         {
             gSaveFileStatus = SAVE_STATUS_CORRUPT;
             return SAVE_STATUS_CORRUPT;

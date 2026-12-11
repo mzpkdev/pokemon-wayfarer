@@ -426,7 +426,7 @@ RULES_NO_SCAN += summary-screen-test
 RULES_NO_SCAN += wayfarer-phone-texts-test wayfarer-phone-texts-audit
 RULES_NO_SCAN += wayfarer-sevii-content-test wayfarer-sevii-content-audit
 RULES_NO_SCAN += legacy-multiboot-test
-RULES_NO_SCAN += wayfarer-world-test wayfarer-world-report-test
+RULES_NO_SCAN += wayfarer-world-test wayfarer-world-report-test notable-haunts-audit notable-haunts-test
 .PHONY: all rom agbcc modern compare check debug release
 .PHONY: $(RULES_NO_SCAN)
 
@@ -563,9 +563,9 @@ notable-trainers-audit:
 	PYTHONDONTWRITEBYTECODE=1 python3 tools/notable_trainers/evolution.py --check
 
 ifeq ($(BUILD_NAME),wayfarer)
-check: notable-trainers-audit
+check: notable-trainers-audit notable-haunts-audit notable-haunts-test
 check: wayfarer-world-test wayfarer-world-report-test
-$(ELF) $(TESTELF): | notable-trainers-audit
+$(ELF) $(TESTELF): | notable-trainers-audit notable-haunts-audit
 endif
 
 # Other rules
@@ -626,6 +626,7 @@ endif
 include graphics_file_rules.mk
 include map_data_rules.mk
 include wayfarer_world_rules.mk
+include notable_haunts_rules.mk
 include spritesheet_rules.mk
 include json_data_rules.mk
 include audio_rules.mk

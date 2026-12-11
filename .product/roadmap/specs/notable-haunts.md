@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-No haunt, placement, quest, reward, traded slot, Courier or Egg sitting exists in the ROM; the HNS cameos still stand. Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints` (unused until quests exist), the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (unused until haunts exist).
+Nothing of haunts is player-visible yet: no placement, talk, quest, reward, traded slot, Courier or Egg sitting runs, and the HNS cameos still stand. Built so far ([haunt data and saved state](#haunt-data-and-saved-state)): the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with load validation steps 1 to 3, and the world-progress test hook. Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints` (unused until quests exist), the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (unused until haunts exist).
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -6136,13 +6136,52 @@ Prototype first: nothing yet puts a haunt's trainer and buddy on a map.
   already does ([script_pokemon_util.c](../../../game/src/script_pokemon_util.c)),
   and Trade can't run, since it never takes the last able member.
 
+### Haunt data and saved state
+
+Built, and not yet read by anything the player sees:
+
+- **Catalog.** [catalog.json](../../../game/tools/notable_haunts/catalog.json)
+  holds the 21 [Kanto haunts](#kanto-haunts) in catalog order, with every tag,
+  the standing tile (and the buddy tile where a worked example names one),
+  and the quest details: a walk's exit and wrong exits, the lost spots and
+  hints, the catch species, the Bring me kind, and the haunt-authored
+  proposal, done, and loss lines.
+  [generate.py](../../../game/tools/notable_haunts/generate.py) emits
+  `gNotableHaunts` and the `NOTABLE_HAUNT_*` numbers. Numbers 22 and up are
+  reserved for the other regions' lists, appended once each haunt is worked
+  through; nothing reads a fixed haunt count. Two standing tiles sit where an
+  HNS object stands today, Brock's Diglett's Cave cameo and Sabrina's Dojo
+  rematch seat, and the catalog names each one it replaces, for the
+  [cameos'](#cameos-and-the-dojo) retirement to remove.
+- **Validator.** `generate.py --check --maps`, run by `make check`, covers the
+  haunt half of [acceptance](#acceptance) item 1: tags from the closed lists,
+  capacity 1, names of at most 20 characters, existing maps, a walkable
+  standing tile clear of objects, warps, and triggers, a walk's exit and every
+  other warp or edge out of its quest maps as a wrong exit, two or three lost
+  spots each walkable or faced from a walkable tile, a catch species on a
+  land table of the haunt's maps, a Bring me kind from the kind table, and
+  haunt lines that fit one message box. The trainer half (buddy slots and
+  reward pools) is the trainer catalog's.
+- **Saved state.** `struct NotableHauntState` in SaveBlock3 is 105 bytes, as
+  [saved state](#saved-state) budgets it, pinned by `STATIC_ASSERT`s in
+  save.c. New Game clears it.
+- **Load validation.** Every load runs steps 1 to 3 of
+  [load validation](#load-validation) after the world simulation's: it clears
+  the quest in progress (a Swap battle's clears `FLAG_DISABLE_EXP_GAIN`),
+  prunes, then checks, and a failed check is a corrupt save. Not yet done,
+  since what they act on doesn't exist: removing a walk's follower, lowering a
+  reward counter to its pool's length, keeping the PARCEL in step with the
+  courier state, the traded-slot records, and step 4's recompute.
+
 ### Test hooks and budgets
 
 - **Day and world progress.** Placement reads the daily slots' stamped day,
   so tests set it with the daily slots' debug day (`gDailySlotsDebugDay`,
   under `TESTING` and `E2E_TESTING`, in
   [wayfarer_daily_slots.c](../../../game/src/wayfarer_daily_slots.c)). World
-  progress needs a hook of the same kind, and the
+  progress has a hook of the same kind beside it: with
+  `DAILY_DEBUG_WORLD_PROGRESS` set, `NotableHaunts_GetWorldProgress` returns
+  `gDailySlotsDebugWorldProgress` instead of the player's TR. The
   [acceptance](#acceptance) fixtures come from a host mirror of `Hash32`,
   the TR growth curves, and `EvaluateTrainerScaler`'s rounding (half up,
   [trainer_scaler.c](../../../game/src/trainer_scaler.c)).

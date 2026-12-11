@@ -1,0 +1,738 @@
+{
+  "version": 1,
+  "haunts": [
+    {
+      "number": 1,
+      "slug": "route_1",
+      "name": "ROUTE 1",
+      "region": "kanto",
+      "themes": [
+        "normal",
+        "flying"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_ROUTE1_HNS"
+      ],
+      "stand": {
+        "map": "MAP_ROUTE1_HNS",
+        "x": 26,
+        "y": 34
+      },
+      "quest": {
+        "type": "bring_me",
+        "kind": "healing"
+      },
+      "lines": {
+        "done": "Thanks. Training out here is hard on my team."
+      }
+    },
+    {
+      "number": 2,
+      "slug": "viridian_city",
+      "name": "VIRIDIAN CITY",
+      "region": "kanto",
+      "themes": [
+        "ground"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_VIRIDIAN_CITY_HNS"
+      ],
+      "stand": {
+        "map": "MAP_VIRIDIAN_CITY_HNS",
+        "x": 22,
+        "y": 28
+      },
+      "quest": {
+        "type": "courier"
+      }
+    },
+    {
+      "number": 3,
+      "slug": "viridian_forest",
+      "name": "VIRIDIAN FOREST",
+      "region": "kanto",
+      "themes": [
+        "bug",
+        "grass"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "study",
+        "sightsee"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_VIRIDIAN_FOREST_HNS"
+      ],
+      "stand": {
+        "map": "MAP_VIRIDIAN_FOREST_HNS",
+        "x": 39,
+        "y": 53
+      },
+      "buddy": {
+        "map": "MAP_VIRIDIAN_FOREST_HNS",
+        "x": 40,
+        "y": 53
+      },
+      "quest": {
+        "type": "catch_me_one",
+        "species": "SPECIES_PIKACHU"
+      }
+    },
+    {
+      "number": 4,
+      "slug": "pewter_museum",
+      "name": "PEWTER MUSEUM",
+      "region": "kanto",
+      "themes": [
+        "rock"
+      ],
+      "eliteTR": null,
+      "hometown": "pewter",
+      "activities": [
+        "study",
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_PEWTER_CITY_MUSEUM_1F_HNS"
+      ],
+      "stand": {
+        "map": "MAP_PEWTER_CITY_MUSEUM_1F_HNS",
+        "x": 7,
+        "y": 4
+      },
+      "buddy": {
+        "map": "MAP_PEWTER_CITY_MUSEUM_1F_HNS",
+        "x": 8,
+        "y": 4
+      },
+      "quest": {
+        "type": "quiz"
+      }
+    },
+    {
+      "number": 5,
+      "slug": "mt_moon_outside",
+      "name": "MT. MOON OUTSIDE",
+      "region": "kanto",
+      "themes": [
+        "rock",
+        "fairy"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_MT_MOON_OUTSIDE_HNS"
+      ],
+      "stand": {
+        "map": "MAP_MT_MOON_OUTSIDE_HNS",
+        "x": 26,
+        "y": 15
+      },
+      "quest": {
+        "type": "lost_something",
+        "spots": [
+          {
+            "map": "MAP_MT_MOON_OUTSIDE_HNS",
+            "x": 12,
+            "y": 5,
+            "hint": "by the white rock"
+          },
+          {
+            "map": "MAP_MT_MOON_OUTSIDE_HNS",
+            "x": 13,
+            "y": 24,
+            "hint": "by the boulders"
+          }
+        ]
+      },
+      "lines": {
+        "done": "That's it. I must have dropped it taking in the view."
+      }
+    },
+    {
+      "number": 6,
+      "slug": "cerulean_cape",
+      "name": "CERULEAN CAPE",
+      "region": "kanto",
+      "themes": [
+        "water"
+      ],
+      "eliteTR": null,
+      "hometown": "cerulean",
+      "activities": [
+        "relax",
+        "sightsee"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_ROUTE25_HNS"
+      ],
+      "stand": {
+        "map": "MAP_ROUTE25_HNS",
+        "x": 100,
+        "y": 14
+      },
+      "buddy": {
+        "map": "MAP_ROUTE25_HNS",
+        "x": 99,
+        "y": 14
+      },
+      "quest": {
+        "type": "lost_something",
+        "spots": [
+          {
+            "map": "MAP_ROUTE25_HNS",
+            "x": 97,
+            "y": 18,
+            "hint": "near the fence"
+          },
+          {
+            "map": "MAP_ROUTE25_HNS",
+            "x": 102,
+            "y": 22,
+            "hint": "by the rocks"
+          },
+          {
+            "map": "MAP_ROUTE25_HNS",
+            "x": 84,
+            "y": 22,
+            "hint": "by the pond"
+          }
+        ]
+      },
+      "lines": {
+        "done": "That's the one. Good eyes."
+      }
+    },
+    {
+      "number": 7,
+      "slug": "rock_tunnel",
+      "name": "ROCK TUNNEL",
+      "region": "kanto",
+      "themes": [
+        "rock",
+        "fighting"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_ROCK_TUNNEL_B1F_HNS",
+        "MAP_ROCK_TUNNEL_1F_HNS"
+      ],
+      "stand": {
+        "map": "MAP_ROCK_TUNNEL_B1F_HNS",
+        "x": 19,
+        "y": 3
+      },
+      "quest": {
+        "type": "walk_with_me",
+        "bySea": false,
+        "exit": {
+          "map": "MAP_ROCK_TUNNEL_B1F_HNS",
+          "x": 18,
+          "y": 37
+        },
+        "wrongExits": [
+          {
+            "map": "MAP_ROCK_TUNNEL_B1F_HNS",
+            "x": 17,
+            "y": 2
+          }
+        ]
+      },
+      "lines": {
+        "proposal": "Walk it with me, out to the LAVENDER side?",
+        "done": "The exit! That's the LAVENDER side. We made it through."
+      }
+    },
+    {
+      "number": 8,
+      "slug": "power_plant",
+      "name": "POWER PLANT",
+      "region": "kanto",
+      "themes": [
+        "electric"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "study"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_ROUTE10_POWER_PLANT_ENTRANCE_HNS",
+        "MAP_POWER_PLANT"
+      ],
+      "stand": {
+        "map": "MAP_POWER_PLANT",
+        "x": 8,
+        "y": 36
+      },
+      "quest": {
+        "type": "catch_me_one",
+        "species": "SPECIES_VOLTORB"
+      }
+    },
+    {
+      "number": 9,
+      "slug": "lavender_soul_house",
+      "name": "LAVENDER SOUL HOUSE",
+      "region": "kanto",
+      "themes": [
+        "ghost"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "lie_low"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_LAVENDER_TOWN_SOUL_HOUSE_HNS"
+      ],
+      "stand": {
+        "map": "MAP_LAVENDER_TOWN_SOUL_HOUSE_HNS",
+        "x": 14,
+        "y": 9
+      },
+      "quest": {
+        "type": "egg_sitting"
+      }
+    },
+    {
+      "number": 10,
+      "slug": "vermilion_harbour",
+      "name": "VERMILION HARBOUR",
+      "region": "kanto",
+      "themes": [
+        "water",
+        "electric"
+      ],
+      "eliteTR": null,
+      "hometown": "vermilion",
+      "activities": [
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_VERMILION_CITY_PORT_OUTSIDE_HNS",
+        "MAP_VERMILION_CITY_PORT_INSIDE_HNS"
+      ],
+      "stand": {
+        "map": "MAP_VERMILION_CITY_PORT_OUTSIDE_HNS",
+        "x": 16,
+        "y": 8
+      },
+      "quest": {
+        "type": "walk_with_me",
+        "bySea": true,
+        "wrongExits": [
+          {
+            "map": "MAP_VERMILION_CITY_PORT_OUTSIDE_HNS",
+            "edge": "north"
+          }
+        ]
+      },
+      "lines": {
+        "proposal": "I'm catching the next boat out. Come along?",
+        "done": "Here we are! Thanks for the company. Go on, have a look around."
+      }
+    },
+    {
+      "number": 11,
+      "slug": "celadon_game_corner",
+      "name": "CELADON GAME CORNER",
+      "region": "kanto",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "gamble"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_CELADON_CITY_GAME_CORNER_HNS"
+      ],
+      "stand": {
+        "map": "MAP_CELADON_CITY_GAME_CORNER_HNS",
+        "x": 12,
+        "y": 11
+      },
+      "buddy": {
+        "map": "MAP_CELADON_CITY_GAME_CORNER_HNS",
+        "x": 13,
+        "y": 11
+      },
+      "quest": {
+        "type": "one_on_one"
+      },
+      "lines": {
+        "proposal": "One POKéMON each, winner takes the pot. Your best against {ACE}?",
+        "done": "Jackpot! You cleaned out the house.",
+        "loss": "The house wins this time. Come back for a rematch."
+      }
+    },
+    {
+      "number": 12,
+      "slug": "celadon_rooftop",
+      "name": "CELADON ROOFTOP",
+      "region": "kanto",
+      "themes": [
+        "grass"
+      ],
+      "eliteTR": null,
+      "hometown": "celadon",
+      "activities": [
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_CELADON_CITY_DEPARTMENT_STORE_ROOF_DAY_HNS",
+        "MAP_CELADON_CITY_DEPARTMENT_STORE_ROOF_NIGHT_HNS"
+      ],
+      "stand": {
+        "map": "MAP_CELADON_CITY_DEPARTMENT_STORE_ROOF_DAY_HNS",
+        "x": 9,
+        "y": 8
+      },
+      "quest": {
+        "type": "bring_me",
+        "kind": "drink"
+      },
+      "lines": {
+        "done": "Ahh, that hits the spot up here. Thanks!"
+      }
+    },
+    {
+      "number": 13,
+      "slug": "fighting_dojo",
+      "name": "FIGHTING DOJO",
+      "region": "kanto",
+      "themes": [
+        "fighting"
+      ],
+      "eliteTR": null,
+      "hometown": "saffron",
+      "activities": [
+        "train"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_SAFFRON_CITY_FIGHTING_DOJO_HNS"
+      ],
+      "stand": {
+        "map": "MAP_SAFFRON_CITY_FIGHTING_DOJO_HNS",
+        "x": 12,
+        "y": 10
+      },
+      "quest": {
+        "type": "swap_battle"
+      }
+    },
+    {
+      "number": 14,
+      "slug": "dojo_back_room",
+      "name": "DOJO BACK ROOM",
+      "region": "kanto",
+      "themes": [
+        "psychic"
+      ],
+      "eliteTR": 80,
+      "hometown": "saffron",
+      "activities": [
+        "study"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_SAFFRON_CITY_FIGHTING_DOJO_VIP_HNS"
+      ],
+      "stand": {
+        "map": "MAP_SAFFRON_CITY_FIGHTING_DOJO_VIP_HNS",
+        "x": 5,
+        "y": 37
+      },
+      "standReplaces": "SaffronCity_FightingDojoVIP_EventScript_Sabrina",
+      "quest": {
+        "type": "quiz"
+      }
+    },
+    {
+      "number": 15,
+      "slug": "digletts_cave",
+      "name": "DIGLETT'S CAVE",
+      "region": "kanto",
+      "themes": [
+        "ground"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train",
+        "lie_low"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_DIGLETTS_CAVE_ENTRANCE_NORTH_HNS",
+        "MAP_DIGLETTS_CAVE_TUNNEL_HNS",
+        "MAP_DIGLETTS_CAVE_ENTRANCE_SOUTH_HNS"
+      ],
+      "stand": {
+        "map": "MAP_DIGLETTS_CAVE_ENTRANCE_NORTH_HNS",
+        "x": 2,
+        "y": 3
+      },
+      "quest": {
+        "type": "walk_with_me",
+        "bySea": false,
+        "exit": {
+          "map": "MAP_DIGLETTS_CAVE_ENTRANCE_SOUTH_HNS",
+          "x": 3,
+          "y": 5
+        },
+        "wrongExits": [
+          {
+            "map": "MAP_DIGLETTS_CAVE_ENTRANCE_NORTH_HNS",
+            "x": 3,
+            "y": 5
+          }
+        ]
+      },
+      "lines": {
+        "proposal": "Walk it with me, out to the VERMILION side?",
+        "done": "That's the VERMILION side. We made it through."
+      },
+      "standReplaces": "DiglettsCave_EntranceNorth_EventScript_Brock"
+    },
+    {
+      "number": 16,
+      "slug": "safari_zone",
+      "name": "SAFARI ZONE",
+      "region": "kanto",
+      "themes": [
+        "normal",
+        "poison"
+      ],
+      "eliteTR": null,
+      "hometown": "fuchsia",
+      "activities": [
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE_HNS",
+        "MAP_FUCHSIA_CITY_SAFARI_ZONE_BEACH_HNS",
+        "MAP_FUCHSIA_CITY_SAFARI_ZONE_BRUSH_HNS",
+        "MAP_FUCHSIA_CITY_SAFARI_ZONE_CAVE_HNS",
+        "MAP_FUCHSIA_CITY_SAFARI_ZONE_MOUNTAIN_HNS"
+      ],
+      "stand": {
+        "map": "MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE_HNS",
+        "x": 8,
+        "y": 8
+      },
+      "quest": {
+        "type": "catch_me_one",
+        "species": "SPECIES_FURFROU"
+      }
+    },
+    {
+      "number": 17,
+      "slug": "seafoam_islands",
+      "name": "SEAFOAM ISLANDS",
+      "region": "kanto",
+      "themes": [
+        "ice",
+        "water"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_SEAFOAM_ISLANDS_1F"
+      ],
+      "stand": {
+        "map": "MAP_SEAFOAM_ISLANDS_1F",
+        "x": 8,
+        "y": 18
+      },
+      "quest": {
+        "type": "one_on_one"
+      }
+    },
+    {
+      "number": 18,
+      "slug": "cinnabar_shore",
+      "name": "CINNABAR SHORE",
+      "region": "kanto",
+      "themes": [
+        "fire"
+      ],
+      "eliteTR": null,
+      "hometown": "cinnabar",
+      "activities": [
+        "relax",
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_CINNABAR_ISLAND"
+      ],
+      "stand": {
+        "map": "MAP_CINNABAR_ISLAND",
+        "x": 16,
+        "y": 14
+      },
+      "quest": {
+        "type": "trade"
+      }
+    },
+    {
+      "number": 19,
+      "slug": "victory_road",
+      "name": "VICTORY ROAD",
+      "region": "kanto",
+      "themes": [
+        "rock",
+        "fighting",
+        "dragon"
+      ],
+      "eliteTR": 80,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_VICTORY_ROAD_KANTO_1F_HNS",
+        "MAP_VICTORY_ROAD_KANTO_B1F_HNS",
+        "MAP_VICTORY_ROAD_KANTO_B2F_HNS"
+      ],
+      "stand": {
+        "map": "MAP_VICTORY_ROAD_KANTO_B2F_HNS",
+        "x": 31,
+        "y": 45
+      },
+      "quest": {
+        "type": "walk_with_me",
+        "bySea": false,
+        "exit": {
+          "map": "MAP_VICTORY_ROAD_KANTO_1F_HNS",
+          "x": 28,
+          "y": 2
+        },
+        "wrongExits": [
+          {
+            "map": "MAP_VICTORY_ROAD_KANTO_B2F_HNS",
+            "x": 30,
+            "y": 47
+          }
+        ]
+      },
+      "lines": {
+        "proposal": "Walk it with me, out to the PLATEAU side?",
+        "done": "There's the PLATEAU. We made it through."
+      }
+    },
+    {
+      "number": 20,
+      "slug": "cerulean_cave",
+      "name": "CERULEAN CAVE",
+      "region": "kanto",
+      "themes": [
+        "psychic"
+      ],
+      "eliteTR": 80,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_CERULEAN_CAVE_1F_HNS",
+        "MAP_CERULEAN_CAVE_B1F_HNS",
+        "MAP_CERULEAN_CAVE_B2F_HNS"
+      ],
+      "stand": {
+        "map": "MAP_CERULEAN_CAVE_1F_HNS",
+        "x": 36,
+        "y": 21
+      },
+      "quest": {
+        "type": "catch_me_one",
+        "species": "SPECIES_DITTO"
+      }
+    },
+    {
+      "number": 21,
+      "slug": "indigo_plateau",
+      "name": "INDIGO PLATEAU",
+      "region": "kanto",
+      "themes": [],
+      "eliteTR": 80,
+      "hometown": null,
+      "activities": [
+        "relax",
+        "study"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_INDIGO_PLATEAU_POKEMON_CENTER_HNS"
+      ],
+      "stand": {
+        "map": "MAP_INDIGO_PLATEAU_POKEMON_CENTER_HNS",
+        "x": 24,
+        "y": 14
+      },
+      "quest": {
+        "type": "quiz"
+      }
+    }
+  ]
+}

@@ -1,0 +1,515 @@
+#!/usr/bin/env python3
+"""Validate the notable haunt catalog and emit its C tables.
+
+Spec: the notable-haunts roadmap spec ("Haunts", the region haunt lists, the worked examples, and
+acceptance item 1, "Catalog"). The catalog lives in catalog.json beside this script, in catalog order; a haunt's
+number is its place in that order, from 1, and is what the save's open slots hold (7 bits).
+
+Writes:
+  include/constants/notable_haunts.h   haunt numbers, the count, and the closed tag lists as plain defines
+  src/data/notable_haunts/catalog.h    gNotableHaunts, included by src/notable_haunts.c
+
+    python3 tools/notable_haunts/generate.py [--check] [--maps]
+
+--check compares the committed outputs instead of writing them. --maps also checks the catalog against the
+Wayfarer build's maps (run `make BUILD=wayfarer generated` first): standing and buddy tiles, lost spots, a walk's
+exits and wrong exits, and each Catch me one species on its haunt's land tables.
+"""
+
+import argparse
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+
+TOOL = Path(__file__).resolve().parent
+ROOT = TOOL.parents[1]
+CATALOG = TOOL / "catalog.json"
+IDS_OUTPUT = ROOT / "include/constants/notable_haunts.h"
+DATA_OUTPUT = ROOT / "src/data/notable_haunts/catalog.h"
+WILD_TABLES = ROOT / "src/data/wild_encounters_v2"
+
+# The trainer catalog's message-box measuring, loaded under its own name (both tools' scripts are generate.py).
+_spec = importlib.util.spec_from_file_location("notable_trainers_generate",
+                                               TOOL.parent / "notable_trainers/generate.py")
+_trainers = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_trainers)
+glyph_widths, wrap_voice = _trainers.glyph_widths, _trainers.wrap_voice
+
+# The closed lists of the spec's "Haunts" tag table.
+REGIONS = ("kanto", "johto", "hoenn", "sevii", "alola")
+SETTINGS = ("public", "remote")
+ACTIVITIES = ("train", "care", "study", "home", "relax", "gamble", "shop", "lie_low", "sightsee")
+QUESTS = ("walk_with_me", "lost_something", "catch_me_one", "quiz", "one_on_one", "bring_me", "swap_battle",
+          "trade", "wanted", "egg_sitting", "courier", "handicap")
+# Bring me kinds (the spec's kind table); the Bag kind screen resolves each to its pocket and items.
+KINDS = ("berry", "healing", "fossil", "stone", "pearl", "drink")
+# A haunt's hometown is a Gym city: it draws that city's Gym Leader.
+HOMETOWNS = ("viridian", "pewter", "cerulean", "vermilion", "celadon", "fuchsia", "saffron", "cinnabar",
+             "violet", "azalea", "goldenrod", "ecruteak", "cianwood", "olivine", "mahogany", "blackthorn",
+             "rustboro", "dewford", "mauville", "lavaridge", "petalburg", "fortree", "mossdeep", "sootopolis")
+# The eighteen battle types; TYPE_MYSTERY and TYPE_STELLAR are never themes.
+TYPES = ("normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water",
+         "grass", "electric", "psychic", "ice", "dragon", "dark", "fairy")
+EDGES = ("north", "south", "west", "east")
+CONNECTION_EDGE = {"up": "north", "down": "south", "left": "west", "right": "east"}
+# Lines a haunt may author for its quest type (the spec's "Quests" and "Dialogue"): a proposal in place of the
+# type's own, a done line, and a loss line where the quest can be lost.
+LINES = ("proposal", "done", "loss")
+LOSS_QUESTS = ("one_on_one", "quiz", "swap_battle", "handicap")
+MAX_NAME = 20
+MAX_NUMBER = 127          # the save's 7-bit haunt number; 0 is a free slot
+CAPACITY_V0 = 1
+# Worst-case characters a placeholder prints, and the string var the talk code fills before the line prints.
+# {ACE} prints as STR_VAR_3, as in the trainers' voice bits ({BUDDY} is STR_VAR_1 and {ITEM} STR_VAR_2).
+PLACEHOLDER_CHARS = {"PLAYER": 7, "ACE": 10}
+PLACEHOLDER_TOKEN = {"PLAYER": "{PLAYER}", "ACE": "{STR_VAR_3}"}
+PLACEHOLDER = re.compile(r"\{(\w+)\}")
+HINT_PIXELS = 120         # "Something valuable went missing around here, {HINT}." leaves about this much
+
+
+def symbol(prefix: str, name: str) -> str:
+    return prefix + re.sub(r"[^A-Z0-9]+", "_", name.upper()).strip("_")
+
+
+def map_ids(root: Path = ROOT) -> dict:
+    """MAP_* constant -> map folder, from each map.json's id (the source, so no build is needed)."""
+    out = {}
+    for path in sorted((root / "data/maps").glob("*/map.json")):
+        data = json.loads(path.read_text())
+        if "id" in data:
+            out[data["id"]] = path.parent.name
+    return out
+
+
+def known_species(root: Path = ROOT) -> set:
+    return set(re.findall(r"\bSPECIES_[A-Z0-9_]+", (root / "include/constants/species.h").read_text()))
+
+
+def measure(text: str, widths: dict) -> str:
+    """The line with each placeholder as that many of the widest letter, for wrap_voice to measure."""
+    widest = max("ABCDEFGHIJKLMNOPQRSTUVWXYZ", key=lambda c: widths[c])
+    return PLACEHOLDER.sub(lambda m: widest * PLACEHOLDER_CHARS[m.group(1)], text)
+
+
+def check_text(errors: list, where: str, text, widths: dict, placeholders=()) -> None:
+    if not isinstance(text, str) or not text.strip() or text != text.strip() or "  " in text:
+        errors.append(f"{where}: must be plain text with single spaces")
+        return
+    unknown = set(PLACEHOLDER.findall(text)) - set(placeholders)
+    if unknown:
+        errors.append(f"{where}: placeholder {', '.join(sorted(unknown))} not allowed here")
+        return
+    bad = [c for c in PLACEHOLDER.sub("", text) if c not in widths]
+    if bad:
+        errors.append(f"{where}: {bad[0]!r} is not in the game charmap")
+
+
+def validate(data: dict, root: Path = ROOT) -> list:
+    """Every tag and quest detail that needs no map data. Returns the errors, all of them."""
+    errors = []
+    if data.get("version") != 1:
+        return ["catalog version must be 1"]
+    haunts = data.get("haunts")
+    if not isinstance(haunts, list) or not haunts:
+        return ["the catalog needs a list of haunts"]
+    if len(haunts) > MAX_NUMBER:
+        errors.append(f"at most {MAX_NUMBER} haunts fit the save's 7-bit number")
+    ids = map_ids(root)
+    species = known_species(root)
+    widths = glyph_widths()
+    slugs, names = set(), set()
+    for index, h in enumerate(haunts, 1):
+        where = f"haunt {index} ({h.get('slug', '?')})"
+        if h.get("number") != index:
+            errors.append(f"{where}: number must be {index}, its place in catalog order")
+        slug = h.get("slug")
+        if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9_]+", slug) or slug in slugs:
+            errors.append(f"{where}: slug must be unique lowercase snake case")
+        slugs.add(slug)
+        name = h.get("name")
+        check_text(errors, f"{where} name", name, widths)
+        if isinstance(name, str):
+            if len(name) > MAX_NAME:
+                errors.append(f"{where}: name {name!r} is over {MAX_NAME} characters")
+            if name.replace("é", "E") != name.replace("é", "E").upper():
+                errors.append(f"{where}: name is written in capitals (POKéMON keeps its é)")
+            if name in names:
+                errors.append(f"{where}: name {name!r} is not unique (Courier names the haunt)")
+            names.add(name)
+        if h.get("region") not in REGIONS:
+            errors.append(f"{where}: region must be one of {', '.join(REGIONS)}")
+        themes = h.get("themes")
+        if not isinstance(themes, list) or len(themes) > 3 or len(set(themes)) != len(themes) \
+                or any(t not in TYPES for t in themes):
+            errors.append(f"{where}: themes are zero to three distinct battle types")
+        elite = h.get("eliteTR")
+        if elite is not None and (type(elite) is not int or not 1 <= elite <= 255):
+            errors.append(f"{where}: eliteTR is null or a TR from 1 to 255")
+        if h.get("hometown") is not None and h["hometown"] not in HOMETOWNS:
+            errors.append(f"{where}: hometown must be null or a Gym city")
+        activities = h.get("activities")
+        if not isinstance(activities, list) or not 1 <= len(activities) <= 2 \
+                or len(set(activities)) != len(activities) or any(a not in ACTIVITIES for a in activities):
+            errors.append(f"{where}: one or two activities from {', '.join(ACTIVITIES)}")
+        if h.get("setting") not in SETTINGS:
+            errors.append(f"{where}: setting must be public or remote")
+        if h.get("capacity") != CAPACITY_V0:
+            errors.append(f"{where}: capacity is {CAPACITY_V0} in v0")
+        maps = h.get("maps")
+        if not isinstance(maps, list) or not maps or len(set(maps)) != len(maps):
+            errors.append(f"{where}: maps lists the quest maps once each")
+            maps = []
+        for m in maps:
+            if m not in ids:
+                errors.append(f"{where}: map {m} does not exist")
+        tiles = [("stand", h.get("stand"))]
+        if "buddy" in h:
+            tiles.append(("buddy", h["buddy"]))
+        for label, tile in tiles:
+            if not isinstance(tile, dict) or tile.get("map") not in maps \
+                    or any(type(tile.get(k)) is not int or not 0 <= tile[k] <= 255 for k in ("x", "y")):
+                errors.append(f"{where}: {label} is a tile on one of the haunt's maps")
+        if "buddy" in h and isinstance(h["buddy"], dict) and isinstance(h.get("stand"), dict) \
+                and (h["buddy"].get("map") != h["stand"].get("map")
+                     or abs(h["buddy"].get("x", 0) - h["stand"].get("x", 0))
+                     + abs(h["buddy"].get("y", 0) - h["stand"].get("y", 0)) != 1):
+            errors.append(f"{where}: the buddy stands beside the standing tile")
+        quest = h.get("quest") or {}
+        kind = quest.get("type")
+        if kind not in QUESTS:
+            errors.append(f"{where}: quest type must be one of {', '.join(QUESTS)}")
+        allowed = {"type"}
+        if kind == "walk_with_me":
+            allowed |= {"bySea", "exit", "wrongExits"}
+            by_sea = quest.get("bySea")
+            if type(by_sea) is not bool:
+                errors.append(f"{where}: a walk says whether it goes by sea")
+            exits = ([] if by_sea else [quest.get("exit")]) + list(quest.get("wrongExits") or [])
+            if by_sea and "exit" in quest:
+                errors.append(f"{where}: a walk by sea ends at the ship's next port, so it authors no exit")
+            if not quest.get("wrongExits"):
+                errors.append(f"{where}: a walk authors its wrong exits")
+            for e in exits:
+                if not isinstance(e, dict) or e.get("map") not in maps:
+                    errors.append(f"{where}: a walk's exits are on its quest maps")
+                elif "edge" in e:
+                    if e["edge"] not in EDGES or set(e) != {"map", "edge"}:
+                        errors.append(f"{where}: an edge exit is a map and one of {', '.join(EDGES)}")
+                elif set(e) != {"map", "x", "y"} or any(type(e[k]) is not int for k in ("x", "y")):
+                    errors.append(f"{where}: a warp exit is a map and a tile")
+            keys = [json.dumps(e, sort_keys=True) for e in exits]
+            if len(set(keys)) != len(keys):
+                errors.append(f"{where}: an exit is listed twice")
+        elif kind == "lost_something":
+            allowed |= {"spots"}
+            spots = quest.get("spots")
+            if not isinstance(spots, list) or not 2 <= len(spots) <= 3:
+                errors.append(f"{where}: a Lost something haunt authors two or three lost spots")
+                spots = []
+            for n, spot in enumerate(spots):
+                if not isinstance(spot, dict) or spot.get("map") not in maps \
+                        or any(type(spot.get(k)) is not int for k in ("x", "y")):
+                    errors.append(f"{where}: lost spot {n} is a tile on one of the haunt's maps")
+                    continue
+                check_text(errors, f"{where} lost spot {n} hint", spot.get("hint"), widths)
+                if isinstance(spot.get("hint"), str) and spot["hint"] != spot["hint"].lower():
+                    errors.append(f"{where}: lost spot {n} hint follows \"around here,\" in lower case")
+                if isinstance(spot.get("hint"), str) and \
+                        sum(widths.get(c, 0) for c in spot["hint"]) > HINT_PIXELS:
+                    errors.append(f"{where}: lost spot {n} hint is too long for the proposal")
+            tiles = [(s.get("map"), s.get("x"), s.get("y")) for s in spots if isinstance(s, dict)]
+            if len(set(tiles)) != len(tiles):
+                errors.append(f"{where}: two lost spots share a tile")
+        elif kind == "catch_me_one":
+            allowed |= {"species"}
+            if quest.get("species") not in species or quest.get("species") == "SPECIES_NONE":
+                errors.append(f"{where}: Catch me one names a SPECIES_* constant")
+        elif kind == "bring_me":
+            allowed |= {"kind"}
+            if quest.get("kind") not in KINDS:
+                errors.append(f"{where}: Bring me names a kind from {', '.join(KINDS)}")
+        extra = set(quest) - allowed
+        if extra:
+            errors.append(f"{where}: quest {kind} takes no {', '.join(sorted(extra))}")
+        lines = h.get("lines", {})
+        if not isinstance(lines, dict) or set(lines) - set(LINES):
+            errors.append(f"{where}: lines may be {', '.join(LINES)}")
+            lines = {}
+        if "loss" in lines and kind not in LOSS_QUESTS:
+            errors.append(f"{where}: a {kind} quest has no loss line")
+        for key, text in lines.items():
+            check_text(errors, f"{where} {key} line", text, widths,
+                       ("PLAYER", "ACE") if key == "proposal" else ("PLAYER",))
+            if isinstance(text, str) and not any(e.startswith(f"{where} {key} line") for e in errors) \
+                    and len(wrap_voice(measure(text, widths), widths)) != 1:
+                errors.append(f"{where}: {key} line does not fit one message box")
+        if "standReplaces" in h and not (isinstance(h["standReplaces"], str)
+                                         and "_EventScript_" in h["standReplaces"]):
+            errors.append(f"{where}: standReplaces names the script of the object (an HNS cameo or rematch seat,"
+                          f" retired with the cameos) whose tile the haunt takes")
+        extra = set(h) - {"number", "slug", "name", "region", "themes", "eliteTR", "hometown", "activities",
+                          "setting", "capacity", "maps", "stand", "buddy", "quest", "lines", "standReplaces"}
+        if extra:
+            errors.append(f"{where}: unknown field {', '.join(sorted(extra))}")
+    return errors
+
+
+# --------------------------------------------------------------------------
+# Map checks: the haunt's tiles against the Wayfarer build's maps.
+# --------------------------------------------------------------------------
+
+def land_species(map_const: str) -> set:
+    """Every species of a map's v2 land table, day and night."""
+    out = set()
+    for path in sorted(WILD_TABLES.glob("*.json")):
+        if path.stem in ("meta", "tiles", "safari_tiles"):
+            continue  # the projection's metadata and tile maps, not encounter tables
+        data = json.loads(path.read_text())
+        entry = data.get(map_const) if isinstance(data, dict) else None
+        if isinstance(entry, dict):
+            for times in (entry.get("land") or {}).values():
+                out |= {"SPECIES_" + s for s in times}
+    return out
+
+
+def validate_maps(data: dict, root: Path = ROOT) -> list:
+    sys.path.insert(0, str(TOOL.parent / "wayfarer_world"))
+    import maps as world_maps  # noqa: E402
+
+    ids = map_ids(root)
+    wanted = {ids[m] for h in data["haunts"] for m in h["maps"] if m in ids}
+    world = world_maps.World(root, only=wanted)
+    errors = []
+
+    def info_of(const):
+        return world.by_const.get(const)
+
+    def walkable(info, x, y):
+        grid = world.grid(info)
+        return grid.inside(x, y) and grid.col[y * grid.w + x] == 0
+
+    def objects_at(info, x, y):
+        return [o for o in info.events["objects"] if (o["x"], o["y"]) == (x, y)]
+
+    for h in data["haunts"]:
+        where = f"haunt {h['number']} ({h['slug']})"
+        quest = h["quest"]
+        infos = {m: info_of(m) for m in h["maps"]}
+        missing = [m for m, i in infos.items() if i is None or getattr(i, "header", None) is None]
+        if missing:
+            errors.append(f"{where}: {', '.join(missing)} not compiled in the Wayfarer build")
+            continue
+        # The standing and buddy tiles: walkable, and clear of the map's objects, warps, and triggers.
+        for label in ("stand", "buddy"):
+            tile = h.get(label)
+            if tile is None:
+                continue
+            info, x, y = infos[tile["map"]], tile["x"], tile["y"]
+            if not walkable(info, x, y):
+                errors.append(f"{where}: {label} ({x}, {y}) is not a walkable tile of {tile['map']}")
+            replaced = h.get("standReplaces") if label == "stand" else None
+            if [o["script"] for o in objects_at(info, x, y)] not in ([], [replaced]):
+                errors.append(f"{where}: {label} ({x}, {y}) has an object on it")
+            if any((w["x"], w["y"]) == (x, y) for w in info.events["warps"]):
+                errors.append(f"{where}: {label} ({x}, {y}) is a warp")
+            if any((c["x"], c["y"]) == (x, y) for c in info.events["coords"]):
+                errors.append(f"{where}: {label} ({x}, {y}) is a trigger")
+        if quest["type"] == "lost_something":
+            for n, spot in enumerate(quest["spots"]):
+                info, x, y = infos[spot["map"]], spot["x"], spot["y"]
+                grid = world.grid(info)
+                if not grid.inside(x, y):
+                    errors.append(f"{where}: lost spot {n} ({x}, {y}) is off {spot['map']}")
+                    continue
+                # Walkable, or faced from a walkable tile beside it.
+                if not walkable(info, x, y) and not any(walkable(info, x + dx, y + dy)
+                                                        for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))):
+                    errors.append(f"{where}: lost spot {n} ({x}, {y}) can't be reached or faced")
+                if objects_at(info, x, y) or any((b["x"], b["y"]) == (x, y) for b in info.events["bgs"]):
+                    errors.append(f"{where}: lost spot {n} ({x}, {y}) already has an object or a background event")
+        if quest["type"] == "walk_with_me":
+            authored = set()
+            for e in ([quest["exit"]] if "exit" in quest else []) + quest["wrongExits"]:
+                info = infos[e["map"]]
+                if "edge" in e:
+                    edges = {CONNECTION_EDGE.get(c["direction"]) for c in info.connections
+                             if c["map"] not in h["maps"]}
+                    if e["edge"] not in edges:
+                        errors.append(f"{where}: {e['map']} has no {e['edge']} edge out of the quest maps")
+                    authored.add((e["map"], e["edge"]))
+                else:
+                    warps = [w for w in info.events["warps"] if (w["x"], w["y"]) == (e["x"], e["y"])]
+                    if not warps:
+                        errors.append(f"{where}: no warp at ({e['x']}, {e['y']}) on {e['map']}")
+                    elif any(w["dest_map"] in h["maps"] for w in warps):
+                        errors.append(f"{where}: the warp at ({e['x']}, {e['y']}) on {e['map']} stays inside")
+                    authored.add((e["map"], e["x"], e["y"]))
+            # Every other way out of the quest maps is a wrong exit (a walk by sea also crosses the berth and
+            # the ships, which the catalog doesn't list, so only its authored ones are checked).
+            if not quest["bySea"]:
+                for m, info in infos.items():
+                    for w in info.events["warps"]:
+                        if w["dest_map"] not in h["maps"] and (m, w["x"], w["y"]) not in authored:
+                            errors.append(f"{where}: the warp at ({w['x']}, {w['y']}) on {m} leaves the quest"
+                                          f" maps but is no exit")
+                    for c in info.connections:
+                        edge = CONNECTION_EDGE.get(c["direction"])
+                        if edge and c["map"] not in h["maps"] and (m, edge) not in authored:
+                            errors.append(f"{where}: the {edge} edge of {m} leaves the quest maps but is no exit")
+        if quest["type"] == "catch_me_one":
+            if not any(quest["species"] in land_species(m) for m in h["maps"]):
+                errors.append(f"{where}: {quest['species']} is on no land table of the haunt's maps")
+        if quest["type"] == "wanted":
+            if not any(land_species(m) for m in h["maps"]):
+                errors.append(f"{where}: a Wanted haunt needs local species on its maps' land tables")
+    return errors
+
+
+# --------------------------------------------------------------------------
+# Output.
+# --------------------------------------------------------------------------
+
+def c_text(text: str, widths: dict) -> str:
+    (box,) = wrap_voice(measure(text, widths), widths)
+    # Break the real text where the measured one broke: same words, placeholders measured at their widest.
+    words, out, i = text.split(" "), [], 0
+    for line in box:
+        n = len(line.split(" "))
+        out.append(" ".join(words[i:i + n]))
+        i += n
+    joined = "\\n".join(out)
+    return PLACEHOLDER.sub(lambda m: PLACEHOLDER_TOKEN[m.group(1)], joined).replace('"', '\\"')
+
+
+def generate(data: dict) -> tuple:
+    haunts = data["haunts"]
+    widths = glyph_widths()
+    ids = ["// Generated from game/tools/notable_haunts/catalog.json. Do not edit by hand.",
+           "#ifndef GUARD_CONSTANTS_NOTABLE_HAUNTS_H", "#define GUARD_CONSTANTS_NOTABLE_HAUNTS_H", "",
+           "// Haunt numbers in catalog order (notable-haunts.md#haunts); 0 is no haunt. Numbers never move: a",
+           "// region's haunts are appended after the last one.", "", "#define NOTABLE_HAUNT_NONE 0"]
+    ids += [f"#define {symbol('NOTABLE_HAUNT_', h['slug'])} {h['number']}" for h in haunts]
+    ids += [f"#define NOTABLE_HAUNT_COUNT {len(haunts)}", ""]
+
+    def defines(title, prefix, names, start=0, bits=False):
+        out = [f"// {title}"]
+        for i, n in enumerate(names):
+            out.append(f"#define {symbol(prefix, n)} {('(1 << %d)' % i) if bits else i + start}")
+        return out + [""]
+
+    ids += defines("Regions.", "HAUNT_REGION_", REGIONS)
+    ids += defines("Settings.", "HAUNT_SETTING_", SETTINGS)
+    ids += defines("Activities, as bits: a haunt carries one or two.", "HAUNT_ACTIVITY_", ACTIVITIES, bits=True)
+    ids += defines("Quest types.", "HAUNT_QUEST_", QUESTS, start=1)
+    # The Bag kind screen's constants (include/constants/haunt_item_kinds.h, from 0); identical definitions, so
+    # either header may land first.
+    ids += defines("Bring me kinds.", "HAUNT_ITEM_KIND_", KINDS)[:-1] + [f"#define HAUNT_ITEM_KIND_COUNT {len(KINDS)}", ""]
+    ids += ["#define HAUNT_HOMETOWN_NONE 0"] + defines("Hometowns: Gym cities.", "HAUNT_HOMETOWN_", HOMETOWNS, 1)
+    ids += ["// A walk's exit on a whole map edge; HAUNT_EDGE_NONE is the warp at the exit's tile.",
+            "#define HAUNT_EDGE_NONE 0"] + defines("Edges.", "HAUNT_EDGE_", EDGES, start=1)
+    ids += ["// Saved state values (notable-haunts.md#saved-state).",
+            "#define HAUNT_SEARCH_NONE 0", "#define HAUNT_SEARCH_SEARCHING 1", "#define HAUNT_SEARCH_FOUND 2",
+            "#define HAUNT_IN_PROGRESS_NONE 0", "#define HAUNT_IN_PROGRESS_WALK 1",
+            "#define HAUNT_IN_PROGRESS_SWAP_BATTLE 2",
+            "#define NOTABLE_HAUNT_COUNTER_MAX 15  // a reward counter's 4 bits",
+            "#define NOTABLE_HAUNT_EGG_CAP 15      // eggs given per trainer", "",
+            "#endif // GUARD_CONSTANTS_NOTABLE_HAUNTS_H", ""]
+
+    lines = ["// Generated from game/tools/notable_haunts/catalog.json. Do not edit by hand.",
+             "// {STR_VAR_3} is the trainer's ace, set by the talk code before the line prints.", ""]
+    for h in haunts:
+        key = symbol("", h["slug"]).title().replace("_", "")
+        lines.append(f"static const u8 sHauntName_{key}[] = _(\"{h['name']}\");")
+        lines.append(f"static const u16 sHauntMaps_{key}[] = {{{', '.join(h['maps'])}}};")
+        for line_key, text in sorted(h.get("lines", {}).items()):
+            lines.append(f"static const u8 sHaunt{line_key.title()}_{key}[] = _(\"{c_text(text, widths)}\");")
+        quest = h["quest"]
+        if quest["type"] == "lost_something":
+            for n, spot in enumerate(quest["spots"]):
+                lines.append(f"static const u8 sHauntHint{n}_{key}[] = _(\"{spot['hint']}\");")
+            lines.append(f"static const struct NotableHauntLostSpot sHauntLostSpots_{key}[] =")
+            lines.append("{")
+            for n, spot in enumerate(quest["spots"]):
+                lines.append(f"    {{{{{spot['map']}, {spot['x']}, {spot['y']}}}, sHauntHint{n}_{key}}},")
+            lines.append("};")
+        if quest["type"] == "walk_with_me":
+            def exit_c(e):
+                if "edge" in e:
+                    return f"{{{{{e['map']}, 0, 0}}, {symbol('HAUNT_EDGE_', e['edge'])}}}"
+                return f"{{{{{e['map']}, {e['x']}, {e['y']}}}, HAUNT_EDGE_NONE}}"
+            if "exit" in quest:
+                lines.append(f"static const struct NotableHauntExit sHauntExit_{key} = {exit_c(quest['exit'])};")
+            lines.append(f"static const struct NotableHauntExit sHauntWrongExits_{key}[] =")
+            lines += ["{"] + [f"    {exit_c(e)}," for e in quest["wrongExits"]] + ["};"]
+        lines.append("")
+    lines += ["const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT] =", "{"]
+    for h in haunts:
+        key = symbol("", h["slug"]).title().replace("_", "")
+        quest = h["quest"]
+        themes = " | ".join(f"(1 << {symbol('TYPE_', t)})" for t in h["themes"]) or "0"
+        activities = " | ".join(symbol("HAUNT_ACTIVITY_", a) for a in h["activities"])
+        buddy = h.get("buddy")
+        arg = {"catch_me_one": quest.get("species"),
+               "bring_me": symbol("HAUNT_ITEM_KIND_", quest.get("kind") or "")}.get(quest["type"], "0")
+        body = [f"        .name = sHauntName_{key},",
+                f"        .maps = sHauntMaps_{key},"]
+        if quest["type"] == "lost_something":
+            body.append(f"        .lostSpots = sHauntLostSpots_{key},")
+        if quest["type"] == "walk_with_me":
+            if "exit" in quest:
+                body.append(f"        .exit = &sHauntExit_{key},")
+            body.append(f"        .wrongExits = sHauntWrongExits_{key},")
+        for line_key in LINES:
+            if line_key in h.get("lines", {}):
+                body.append(f"        .{line_key}Line = sHaunt{line_key.title()}_{key},")
+        body += [f"        .themeMask = {themes},",
+                 f"        .stand = {{{h['stand']['map']}, {h['stand']['x']}, {h['stand']['y']}}},",
+                 "        .buddy = " + (f"{{{buddy['map']}, {buddy['x']}, {buddy['y']}}}," if buddy
+                                       else "{MAP_UNDEFINED, 0, 0},"),
+                 f"        .questArg = {arg},",
+                 f"        .activities = {activities},",
+                 f"        .number = {symbol('NOTABLE_HAUNT_', h['slug'])},",
+                 f"        .region = {symbol('HAUNT_REGION_', h['region'])},",
+                 f"        .setting = {symbol('HAUNT_SETTING_', h['setting'])},",
+                 f"        .bySea = {'TRUE' if quest.get('bySea') else 'FALSE'},",
+                 f"        .capacity = {h['capacity']},",
+                 f"        .quest = {symbol('HAUNT_QUEST_', quest['type'])},",
+                 f"        .eliteTR = {h['eliteTR'] or 0},",
+                 f"        .hometown = {symbol('HAUNT_HOMETOWN_', h['hometown'] or 'none')},",
+                 f"        .mapCount = ARRAY_COUNT(sHauntMaps_{key}),"]
+        if quest["type"] == "lost_something":
+            body.append(f"        .lostSpotCount = ARRAY_COUNT(sHauntLostSpots_{key}),")
+        if quest["type"] == "walk_with_me":
+            body.append(f"        .wrongExitCount = ARRAY_COUNT(sHauntWrongExits_{key}),")
+        lines += [f"    [{symbol('NOTABLE_HAUNT_', h['slug'])} - 1] =", "    {"] + body + ["    },"]
+    lines += ["};", ""]
+    return "\n".join(ids), "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true", help="compare the committed outputs without writing")
+    parser.add_argument("--maps", action="store_true", help="also check tiles, exits and species against the maps")
+    args = parser.parse_args()
+    data = json.loads(CATALOG.read_text())
+    errors = validate(data)
+    if not errors and args.maps:
+        errors = validate_maps(data)
+    if errors:
+        raise SystemExit("notable haunt catalog is invalid:\n  " + "\n  ".join(errors))
+    ids, table = generate(data)
+    if args.check:
+        if not IDS_OUTPUT.exists() or not DATA_OUTPUT.exists() \
+                or IDS_OUTPUT.read_text() != ids or DATA_OUTPUT.read_text() != table:
+            raise SystemExit("notable haunt generated data is stale; run tools/notable_haunts/generate.py")
+    else:
+        DATA_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+        IDS_OUTPUT.write_text(ids)
+        DATA_OUTPUT.write_text(table)
+    print(f"{len(data['haunts'])} haunts" + (", maps checked" if args.maps else ""))
+
+
+if __name__ == "__main__":
+    main()

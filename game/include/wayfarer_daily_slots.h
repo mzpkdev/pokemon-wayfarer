@@ -219,8 +219,11 @@ void DailyItems_ClearPendingHidden_NativeCall(struct ScriptContext *ctx);
 #define DAILY_DEBUG_NO_EMPTY (1 << 2)   // no spot has an empty day: a journey needs the find to be there
 void DailyContacts_DebugMarkReadyAtDayStart(u8 contact);
 #define DAILY_DEBUG_ABSENCE (1 << 3)    // every trainer slot's absence chance is gDailySlotsDebugAbsence
+#define DAILY_DEBUG_WORLD_PROGRESS (1 << 4)   // haunt placement reads gDailySlotsDebugWorldProgress, not the player's TR
 // Debug and E2E builds can pin the day and the save seed so any draw is reproducible.
 extern u32 gDailySlotsDebugDay;
+// World progress for haunt placement (notable-haunts.md#test-hooks-and-budgets), read under DAILY_DEBUG_WORLD_PROGRESS.
+extern u16 gDailySlotsDebugWorldProgress;
 extern u32 gDailySlotsDebugSeed;
 extern u8 gDailySlotsDebugFlags;
 extern u8 gDailySlotsDebugAbsence;
