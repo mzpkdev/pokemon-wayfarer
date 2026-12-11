@@ -16,7 +16,6 @@
 #include "pokemon.h"
 #include "string_util.h"
 #include "constants/characters.h"
-#include "constants/flags.h"
 #include "constants/trainers.h"
 
 // Swap battle (the Notable haunts roadmap spec: Swap battle, and Engine notes "Swap battle engine").
@@ -135,12 +134,6 @@ void NotableSwap_OnBattleAborted(void)
         NotableHandicap_ClearTotemBoost();
     NotableInteractions_ClearSpar();
     NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
-}
-
-void NotableSwap_RecoverOnLoad(void)
-{
-    FlagClear(FLAG_DISABLE_EXP_GAIN);
-    FlagClear(FLAG_NO_WHITEOUT);
 }
 
 #endif // IS_WAYFARER

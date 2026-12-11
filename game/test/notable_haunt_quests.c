@@ -5,6 +5,7 @@
 #include "money.h"
 #include "notable_friendship.h"
 #include "notable_haunt_talk.h"
+#include "notable_handicap_battle.h"
 #include "notable_haunts.h"
 #include "notable_interactions.h"
 #include "notable_quiz.h"
@@ -28,7 +29,7 @@
 #if IS_WAYFARER
 
 // Haunt quests and their rewards (notable haunts spec: "Quests", "Catch me one", "Quiz", "One on one", "Bring me",
-// "Rewards and claims").
+// "Swap battle", "Handicap", "Rewards and claims").
 
 #define MESSAGE_LINE_PIXELS 208
 
@@ -367,6 +368,202 @@ TEST("Every trainer's GIFT names their next item and fits the message box")
         }
     }
     EndHaunts();
+}
+
+// Handicap has no catalog haunt yet: these give the Fighting Dojo the quest through the test hook.
+static void ForceHandicap(void)
+{
+    gNotableHauntsDebugHaunt = NOTABLE_HAUNT_FIGHTING_DOJO;
+    gNotableHauntsDebugQuest = HAUNT_QUEST_HANDICAP;
+}
+
+static void EndHandicap(void)
+{
+    gNotableHauntsDebugHaunt = 0;
+    gNotableHauntsDebugQuest = 0;
+    EndHaunts();
+}
+
+// A trainer whose gate is open at world progress 0, and a world progress at which it is closed. The gate compares the
+// trainer's haunt TR with the world progress, as placement's Handicap band does.
+static u8 FindHandicapTrainer(u32 *closedProgress)
+{
+    u32 characterId, progress;
+
+    for (characterId = 1; characterId <= NOTABLE_TRAINER_COUNT; characterId++)
+    {
+        gDailySlotsDebugWorldProgress = 0;
+        if (!NotableHandicap_IsGateOpen(characterId))
+            continue;
+        for (progress = 10; progress <= 250; progress += 10)
+        {
+            gDailySlotsDebugWorldProgress = progress;
+            if (!NotableHandicap_IsGateOpen(characterId))
+            {
+                *closedProgress = progress;
+                gDailySlotsDebugWorldProgress = 0;
+                return characterId;
+            }
+        }
+    }
+    gDailySlotsDebugWorldProgress = 0;
+    return NOTABLE_TRAINER_NONE;
+}
+
+TEST("The quest test hook gives one haunt another quest with that quest's own lines, and leaves the catalog as it is")
+{
+    const struct NotableHaunt *data;
+
+    ForceHandicap();
+    data = NotableHaunt_Get(NOTABLE_HAUNT_FIGHTING_DOJO);
+    EXPECT_EQ(data->quest, HAUNT_QUEST_HANDICAP);
+    EXPECT(data->proposalLine == NULL && data->doneLine == NULL && data->lossLine == NULL);
+    EXPECT_EQ(data->number, NOTABLE_HAUNT_FIGHTING_DOJO);
+    EXPECT_EQ(gNotableHaunts[NOTABLE_HAUNT_FIGHTING_DOJO - 1].quest, HAUNT_QUEST_SWAP_BATTLE);
+    EXPECT_EQ(NotableHaunt_Get(NOTABLE_HAUNT_ROUTE_1), &gNotableHaunts[NOTABLE_HAUNT_ROUTE_1 - 1]);
+    EndHandicap();
+    EXPECT_EQ(NotableHaunt_Get(NOTABLE_HAUNT_FIGHTING_DOJO), &gNotableHaunts[NOTABLE_HAUNT_FIGHTING_DOJO - 1]);
+}
+
+TEST("Handicap's talk: the proposal while the gate holds, the gate line once it doesn't, and nothing spent")
+{
+    u32 closedProgress = 0;
+    u8 characterId;
+    const u8 *proposal;
+
+    ResetHaunts(0);
+    ForceHandicap();
+    characterId = FindHandicapTrainer(&closedProgress);
+    EXPECT_NE(characterId, NOTABLE_TRAINER_NONE);
+    Place(0, NOTABLE_HAUNT_FIGHTING_DOJO, characterId);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_PROPOSAL);
+    // "Your whole team against my {ACE}.", the ace named.
+    proposal = NotableHaunt_PrepareProposal(NOTABLE_HAUNT_FIGHTING_DOJO, characterId);
+    EXPECT(proposal != NULL);
+    EXPECT_NE(gStringVar3[0], EOS);
+    StringExpandPlaceholders(gStringVar4, proposal);
+    EXPECT(FitsMessageBoxes(gStringVar4));
+    // The world catches up: the gate line, and the proposal returns once the gate holds again.
+    gDailySlotsDebugWorldProgress = closedProgress;
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_GATE);
+    NotableHaunt_BufferHandicapGate();
+    EXPECT(FitsMessageBoxes(gStringVar4));
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_FIGHTING_DOJO));
+    EXPECT(!NotableHaunts_HandicapAttempted(characterId));
+    gDailySlotsDebugWorldProgress = 0;
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_PROPOSAL);
+    EndHandicap();
+}
+
+TEST("Handicap isn't offered in a Nuzlocke run: the haunt gives QUIRK")
+{
+    struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
+    u32 closedProgress = 0;
+    u8 characterId;
+
+    ResetHaunts(0);
+    ForceHandicap();
+    characterId = FindHandicapTrainer(&closedProgress);
+    Place(0, NOTABLE_HAUNT_FIGHTING_DOJO, characterId);
+    FlagSet(FLAG_SYS_POKEMON_GET);
+    FlagSet(FLAG_START_NUZLOCKE);
+    FlagClear(FLAG_END_NUZLOCKE);
+    cs->tx_Challenges_Nuzlocke = TRUE;
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_QUIRK);
+    FlagClear(FLAG_START_NUZLOCKE);
+    cs->tx_Challenges_Nuzlocke = FALSE;
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_PROPOSAL);
+    EndHandicap();
+}
+
+TEST("Handicap's outcome is owed until its reward is given, ahead of the claim, and plays again")
+{
+    u32 closedProgress = 0, beaten;
+    u8 characterId;
+
+    for (beaten = 0; beaten < 2; beaten++)
+    {
+        ResetHaunts(0);
+        ForceHandicap();
+        characterId = FindHandicapTrainer(&closedProgress);
+        Place(0, NOTABLE_HAUNT_FIGHTING_DOJO, characterId);
+        VarSet(VAR_HAUNT_CHARACTER, characterId);
+        VarSet(VAR_HAUNT_NUMBER, NOTABLE_HAUNT_FIGHTING_DOJO);
+        // Nothing is owed before the attempt is spent: a battle that never ran pays nothing.
+        EXPECT_EQ(NotableHaunt_SetOwed(), FALSE);
+        EXPECT(!NotableHaunts_IsOwed(NOTABLE_HAUNT_FIGHTING_DOJO));
+        NotableHaunts_RecordHandicap(characterId, beaten);
+        EXPECT_EQ(NotableHaunt_SetOwed(), TRUE);
+        EXPECT(NotableHaunts_IsOwed(NOTABLE_HAUNT_FIGHTING_DOJO));
+        // A reward that waited: the next talk is the outcome again, the win or loss line by the beaten bit.
+        EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_OWED);
+        EXPECT_EQ(NotableHaunt_BufferHandicapOutcome(), beaten);
+        EXPECT(FitsMessageBoxes(gStringVar4));
+        // Given: the claim, and nothing owed.
+        NotableHaunts_OnQuestCompleted(NOTABLE_HAUNT_FIGHTING_DOJO, TRUE);
+        EXPECT(!NotableHaunts_IsOwed(NOTABLE_HAUNT_FIGHTING_DOJO));
+        EXPECT(NotableHaunts_IsClaimed(NOTABLE_HAUNT_FIGHTING_DOJO));
+        EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_QUIRK);
+        EndHandicap();
+    }
+}
+
+TEST("An owed bit at a quest whose owed completion isn't built yet leaves the talk to the claim and the quest")
+{
+    ResetHaunts(20);
+    Place(0, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    NotableHaunts_SetOwed(NOTABLE_HAUNT_CINNABAR_SHORE, TRUE);
+    EXPECT(NotableHaunts_IsOwed(NOTABLE_HAUNT_CINNABAR_SHORE));
+    // Trade: the proposal, not an owed completion that would end in QUIRK every talk.
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_PROPOSAL);
+    NotableHaunts_SetClaimed(NOTABLE_HAUNT_CINNABAR_SHORE);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_QUIRK);
+    EndHaunts();
+}
+
+TEST("Handicap's callback follows the one attempt, by win or loss, sets the claim with no reward, and plays once")
+{
+    u32 closedProgress = 0, beaten;
+    u8 characterId;
+    u8 lines[2][64];
+
+    for (beaten = 0; beaten < 2; beaten++)
+    {
+        ResetHaunts(0);
+        ForceHandicap();
+        characterId = FindHandicapTrainer(&closedProgress);
+        Place(0, NOTABLE_HAUNT_FIGHTING_DOJO, characterId);
+        NotableHaunts_RecordHandicap(characterId, beaten);
+        // At any Handicap haunt of theirs, open gate or not.
+        gDailySlotsDebugWorldProgress = closedProgress;
+        EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_CALLBACK);
+        gSpecialVar_0x8004 = characterId;
+        gSpecialVar_0x8005 = NOTABLE_HAUNT_FIGHTING_DOJO;
+        NotableHaunt_HandicapCallback();
+        EXPECT(FitsMessageBoxes(gStringVar4));
+        StringCopy(lines[beaten], gStringVar4);
+        EXPECT(NotableHaunts_IsClaimed(NOTABLE_HAUNT_FIGHTING_DOJO));
+        EXPECT_EQ(NotableHaunts_GetRewardCounter(characterId), 0);
+        EXPECT_EQ(NotableFriendship_GetScore(characterId), 0);
+        EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_QUIRK);
+        EndHandicap();
+    }
+    EXPECT_NE(StringCompare(lines[0], lines[1]), 0);
+}
+
+TEST("Swap battle's reveal names the trainer's ace and fits the message box")
+{
+    u32 characterId;
+
+    for (characterId = 1; characterId <= NOTABLE_TRAINER_COUNT; characterId++)
+    {
+        if (GetNotableTrainerById(characterId) == NULL)
+            continue;
+        VarSet(VAR_HAUNT_CHARACTER, characterId);
+        NotableHaunt_BufferSwapReveal();
+        EXPECT_NE(gStringVar3[0], EOS);
+        EXPECT(FitsMessageBoxes(gStringVar4));
+    }
 }
 
 #endif // IS_WAYFARER

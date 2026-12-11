@@ -920,6 +920,13 @@ gSpecials::
     def_special NotableHaunt_PrepareWalkerTalk
     def_special NotableHaunt_GetWalkAshore
     def_special NotableHaunt_FindKeepsake
+    def_special NotableHaunt_HasAblePick
+    def_special NotableHaunt_BufferSwapReveal
+    def_special NotableHaunt_PrepareSwap
+    def_special NotableHaunt_BufferHandicapGate
+    def_special NotableHaunt_BufferHandicapOutcome
+    def_special NotableHaunt_SetOwed
+    def_special NotableHaunt_HandicapCallback
     def_special NotableInteractions_AceOut
     def_special NotableInteractions_AceEmote
     def_special NotableInteractions_FollowerEmote

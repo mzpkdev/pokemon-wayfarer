@@ -70,6 +70,15 @@ struct NotableHauntBadge
 };
 
 extern const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT];
+
+#if TESTING || defined(E2E_TESTING)
+// A test's stand-in quest: while gNotableHauntsDebugQuest is a HAUNT_QUEST_*, NotableHaunt_Get gives haunt
+// gNotableHauntsDebugHaunt that quest, with the quest type's own lines. Everything that reads the haunt through
+// NotableHaunt_Get sees it, placement's draw included, so a test sets it after placement to keep the trainer placed
+// there. For quest types no catalog haunt uses yet (Handicap).
+extern u8 gNotableHauntsDebugHaunt;
+extern u8 gNotableHauntsDebugQuest;
+#endif
 extern const u8 gNotableHauntTrainerHometowns[];                    // by characterId: HAUNT_HOMETOWN_*
 extern const struct NotableHauntBadge gNotableHauntHometownBadges[];  // by HAUNT_HOMETOWN_*
 

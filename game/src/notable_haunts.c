@@ -79,11 +79,27 @@ static bool8 NibblePaddingClear(const u8 *nibbles, u32 size)
     return !(NOTABLE_HAUNT_TRAINER_COUNT % 2) || (nibbles[size - 1] >> 4) == 0;
 }
 
+#if TESTING || defined(E2E_TESTING)
+// In IWRAM: the test and E2E builds have no EWRAM to spare.
+IWRAM_DATA u8 gNotableHauntsDebugHaunt;
+IWRAM_DATA u8 gNotableHauntsDebugQuest;
+static IWRAM_DATA struct NotableHaunt sDebugHaunt;
+#endif
+
 const struct NotableHaunt *NotableHaunt_Get(u8 number)
 {
     // The catalog is in catalog order, numbered from 1 without gaps (the generator checks it).
     if (number == 0 || number > NOTABLE_HAUNT_COUNT)
         return NULL;
+#if TESTING || defined(E2E_TESTING)
+    if (number == gNotableHauntsDebugHaunt && gNotableHauntsDebugQuest != 0)
+    {
+        sDebugHaunt = gNotableHaunts[number - 1];
+        sDebugHaunt.quest = gNotableHauntsDebugQuest;
+        sDebugHaunt.proposalLine = sDebugHaunt.doneLine = sDebugHaunt.lossLine = NULL;
+        return &sDebugHaunt;
+    }
+#endif
     return &gNotableHaunts[number - 1];
 }
 

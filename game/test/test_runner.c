@@ -7,6 +7,7 @@
 #include "malloc.h"
 #include "random.h"
 #include "task.h"
+#include "notable_haunts.h"
 #include "wayfarer_ferry.h"
 #include "constants/characters.h"
 #include "test_runner.h"
@@ -209,6 +210,9 @@ static void ClearSaveBlocks(void)
     // The voyage lives in the Pokemon storage, which the clears above leave alone, and being aboard freezes the
     // daily slots' day: a test that boarded must not leak it into the next.
     Ferry_InitNewGame();
+    // The haunts' stand-in quest lives in IWRAM, which no clear touches: a test that set it must not leak it.
+    gNotableHauntsDebugHaunt = 0;
+    gNotableHauntsDebugQuest = 0;
 #endif
     gSaveBlock3Ptr->challengeSettings.tx_Challenges_OneTypeChallenge = TEST_ONE_TYPE_CHALLENGE_DISABLED;
 }

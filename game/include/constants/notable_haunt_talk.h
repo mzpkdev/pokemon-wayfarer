@@ -14,6 +14,9 @@
 #define HAUNT_TALK_QUIRK    2   // the quest has paid out (or can't be given now): QUIRK
 #define HAUNT_TALK_SHOW     3   // Catch me one, asked: the showing (or NOT_READY with none to show)
 #define HAUNT_TALK_DONE     4   // the quest is done and its reward due (Lost something's find): the done line
+#define HAUNT_TALK_GATE     5   // Handicap, the trainer no longer far enough ahead: the gate line, then QUIRK
+#define HAUNT_TALK_CALLBACK 6   // Handicap, the trainer's one attempt spent: the callback, which sets the claim
+#define HAUNT_TALK_OWED     7   // a reward that waited after the outcome: the outcome line again, then the reward
 
 // The voice bits a haunt script buffers with NotableHaunt_BufferVoice (in VAR_0x8006).
 #define HAUNT_VOICE_ASK       0

@@ -471,15 +471,6 @@ TEST("Swap battle ace above the player's soft cap may disobey; at or below it, i
     NotableSwap_End();
 }
 
-TEST("Swap battle load recovery clears the battle's flags")
-{
-    FlagSet(FLAG_DISABLE_EXP_GAIN);
-    FlagSet(FLAG_NO_WHITEOUT);
-    NotableSwap_RecoverOnLoad();
-    EXPECT(!FlagGet(FLAG_DISABLE_EXP_GAIN));
-    EXPECT(!FlagGet(FLAG_NO_WHITEOUT));
-}
-
 // The ace's battle gives no experience through FLAG_DISABLE_EXP_GAIN, which SetUp sets (the set-up test checks the
 // flag): this shows what the flag does in a battle.
 SINGLE_BATTLE_TEST("Swap battle's FLAG_DISABLE_EXP_GAIN gives a battle no experience")

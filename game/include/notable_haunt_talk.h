@@ -93,6 +93,8 @@ void NotableHaunts_OnQuestCompleted(u8 haunt, bool8 poolEntry);
 void NotableHaunts_PayTrainer(u8 characterId, bool8 poolEntry);
 // The haunt's done line (its own, else its quest type's shared one), or NULL when it has none.
 const u8 *NotableHaunt_DoneLine(u8 haunt);
+// {ACE} for a trainer into STR_VAR_3: their signature POKéMON at its current species; empty for none.
+void NotableHaunt_BufferAce(u8 characterId);
 // The haunt's loss line (its own, else the Quiz's shared one), or NULL: NOT_READY.
 const u8 *NotableHaunt_LossLine(u8 haunt);
 
@@ -138,6 +140,23 @@ u32 NotableHaunt_BufferLossLine(void);
 u32 NotableHaunt_PrepareReward(void);
 // The fallback: adds the prize money for the trainer in VAR_HAUNT_CHARACTER, its amount in STR_VAR_1.
 void NotableHaunt_GiveFallbackMoney(void);
+// Whether the party has an able, non-Egg POKéMON to pick (One on one, Swap battle); FALSE: NOT_READY.
+u32 NotableHaunt_HasAblePick(void);
+// Swap battle's reveal, after the pick, into gStringVar4: {ACE} for the trainer in VAR_HAUNT_CHARACTER.
+void NotableHaunt_BufferSwapReveal(void);
+// Swap battle's set-up vars from the talk and the pick: VAR_0x8004 = character, VAR_0x8005 = the pick's party slot,
+// VAR_0x8006 = haunt, as NotableSwap_SetUp reads them.
+void NotableHaunt_PrepareSwap(void);
+// Handicap's gate line into gStringVar4.
+void NotableHaunt_BufferHandicapGate(void);
+// Handicap's outcome line, won or lost by the trainer in VAR_HAUNT_CHARACTER's beaten bit, into gStringVar4;
+// TRUE after a win.
+u32 NotableHaunt_BufferHandicapOutcome(void);
+// After the Handicap battle: VAR_HAUNT_NUMBER's reward is owed until it is given. FALSE when nothing is owed: the
+// battle never ran, so the trainer's attempt wasn't spent.
+u32 NotableHaunt_SetOwed(void);
+// Handicap's callback for the trainer in VAR_0x8004 into gStringVar4, and the claim of the haunt in VAR_0x8005.
+void NotableHaunt_HandicapCallback(void);
 // The reward was given: NotableHaunts_OnQuestCompleted for VAR_HAUNT_NUMBER, the counter moving unless it was the
 // fallback. With VAR_HAUNT_NUMBER 0 (no haunt) it pays VAR_HAUNT_CHARACTER alone: NotableHaunts_PayTrainer.
 void NotableHaunt_ClaimReward(void);

@@ -19,6 +19,10 @@ NotableHaunt_EventScript_Talk::
 	goto_if_eq VAR_0x8007, HAUNT_TALK_PROPOSAL, NotableHaunt_EventScript_Proposal
 	goto_if_eq VAR_0x8007, HAUNT_TALK_SHOW, NotableHaunt_EventScript_CatchMeOneShow
 	goto_if_eq VAR_0x8007, HAUNT_TALK_DONE, NotableHaunt_EventScript_TalkDone
+	goto_if_eq VAR_0x8007, HAUNT_TALK_OWED, NotableHaunt_EventScript_Owed
+	goto_if_eq VAR_0x8007, HAUNT_TALK_CALLBACK, NotableHaunt_EventScript_HandicapCallback
+	goto_if_eq VAR_0x8007, HAUNT_TALK_GATE, NotableHaunt_EventScript_HandicapGate
+NotableHaunt_EventScript_Quirk:
 	setvar VAR_0x8006, HAUNT_VOICE_QUIRK
 	call NotableHaunt_EventScript_Voice
 NotableHaunt_EventScript_Farewell:
@@ -48,6 +52,8 @@ NotableHaunt_EventScript_Proposal:
 	case HAUNT_QUEST_QUIZ, NotableHaunt_EventScript_Quiz
 	case HAUNT_QUEST_ONE_ON_ONE, NotableHaunt_EventScript_OneOnOne
 	case HAUNT_QUEST_BRING_ME, NotableHaunt_EventScript_BringMe
+	case HAUNT_QUEST_SWAP_BATTLE, NotableHaunt_EventScript_SwapBattle
+	case HAUNT_QUEST_HANDICAP, NotableHaunt_EventScript_Handicap
 	@ Lost something's search is open, and the other quests aren't built yet: YES only answers.
 	goto NotableHaunt_EventScript_Farewell
 
@@ -318,6 +324,8 @@ NotableHaunt_EventScript_QuizEnd:
 @ One able POKéMON on the choose-party screen against the trainer's lead ace: no prize money, no whiteout. A cancel
 @ starts nothing. A loss plays the haunt's loss line (or NOT_READY) and leaves the quest open.
 NotableHaunt_EventScript_OneOnOne:
+	specialvar VAR_RESULT, NotableHaunt_HasAblePick
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
 	closemessage
 	fadescreen FADE_TO_BLACK
 	special NotableOneOnOne_ChooseMon
@@ -325,12 +333,95 @@ NotableHaunt_EventScript_OneOnOne:
 	call NotableHaunt_EventScript_RestoreTalk
 	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
 	specialvar VAR_RESULT, NotableOneOnOne_SetUp
-	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
 	special PlayTrainerEncounterMusic
 	dotrainerbattle
 	specialvar VAR_RESULT, NotableOneOnOne_End
 	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Lost
 	call NotableHaunt_EventScript_Complete
+	goto NotableHaunt_EventScript_Farewell
+
+@ --- Swap battle (spec "Swap battle") -------------------------------------------------------------------------------
+
+@ The pick on One on one's choose-one screen, then the set-up and the reveal, then the battle with the sides
+@ swapped: the player fights with the trainer's ace, the trainer with a healed copy of the pick. SetUp, the battle
+@ and End run with no save point between them, and the party comes back untouched. Cancelling the pick ends the
+@ talk with nothing lost; a refused set-up gives NOT_READY before any reveal.
+NotableHaunt_EventScript_SwapBattle:
+	specialvar VAR_RESULT, NotableHaunt_HasAblePick
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
+	closemessage
+	fadescreen FADE_TO_BLACK
+	special NotableOneOnOne_ChooseMon
+	waitstate
+	call NotableHaunt_EventScript_RestoreTalk
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
+	@ Set up before the reveal, so the twist never promises a battle that can't run.
+	special NotableHaunt_PrepareSwap
+	specialvar VAR_RESULT, NotableSwap_SetUp
+	call NotableHaunt_EventScript_RestoreTalk
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
+	special NotableHaunt_SetSpeaker
+	special NotableHaunt_BufferSwapReveal
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	closemessage
+	special PlayTrainerEncounterMusic
+	dotrainerbattle
+	specialvar VAR_RESULT, NotableSwap_End
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Lost
+	call NotableHaunt_EventScript_Complete
+	goto NotableHaunt_EventScript_Farewell
+
+@ --- Handicap (spec "Handicap") ---------------------------------------------------------------------------------
+
+@ The whole party against the trainer's lone, boosted ace, at once after YES. The attempt is spent as the battle ends,
+@ win or lose, and both pay: the outcome line, PRAISE after a win only, then the reward. The reward is owed from the
+@ battle's end until it is given, so one that waits plays again at the next talk.
+NotableHaunt_EventScript_Handicap:
+	closemessage
+	copyvar VAR_0x8006, VAR_HAUNT_NUMBER
+	specialvar VAR_RESULT, NotableHandicap_SetUp
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
+	special PlayTrainerEncounterMusic
+	dotrainerbattle
+	specialvar VAR_RESULT, NotableHandicap_End
+	@ Owed only once the battle has spent the attempt; a battle that never ran pays nothing.
+	specialvar VAR_RESULT, NotableHaunt_SetOwed
+	call NotableHaunt_EventScript_RestoreTalk
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
+NotableHaunt_EventScript_HandicapOutcome:
+	call NotableHaunt_EventScript_RestoreTalk
+	specialvar VAR_RESULT, NotableHaunt_BufferHandicapOutcome
+	copyvar VAR_0x8007, VAR_RESULT
+	special NotableHaunt_SetSpeaker
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	goto_if_eq VAR_0x8007, FALSE, NotableHaunt_EventScript_HandicapReward
+	setvar VAR_0x8006, HAUNT_VOICE_PRAISE
+	call NotableHaunt_EventScript_Voice
+NotableHaunt_EventScript_HandicapReward:
+	call NotableHaunt_EventScript_Reward
+	goto NotableHaunt_EventScript_Farewell
+
+@ After the attempt: the callback by win or loss, then BYE with no QUIRK. It sets the claim, so it plays once.
+NotableHaunt_EventScript_HandicapCallback:
+	special NotableHaunt_HandicapCallback
+	special NotableHaunt_SetSpeaker
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	goto NotableHaunt_EventScript_Farewell
+
+@ The trainer is no longer far enough ahead: the gate line, QUIRK and BYE. Nothing is spent.
+NotableHaunt_EventScript_HandicapGate:
+	special NotableHaunt_BufferHandicapGate
+	special NotableHaunt_SetSpeaker
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	goto NotableHaunt_EventScript_Quirk
+
+@ A reward that waited after an outcome: the outcome again, then the reward. The talk step sends only quests whose
+@ owed completion is built (Handicap); Trade and Wanted add theirs here.
+NotableHaunt_EventScript_Owed:
+	call NotableHaunt_EventScript_KeepTalk
+	specialvar VAR_RESULT, NotableHaunt_GetQuest
+	goto_if_eq VAR_RESULT, HAUNT_QUEST_HANDICAP, NotableHaunt_EventScript_HandicapOutcome
 	goto NotableHaunt_EventScript_Farewell
 
 @ --- Bring me (spec "Bring me") -----------------------------------------------------------------------------------
