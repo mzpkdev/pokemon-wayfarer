@@ -370,7 +370,7 @@ TEST("Every trainer's GIFT names their next item and fits the message box")
     EndHaunts();
 }
 
-// Handicap has no catalog haunt yet: these give the Fighting Dojo the quest through the test hook.
+// These give the Fighting Dojo the quest through the test hook, so a test can place any trainer there by hand.
 static void ForceHandicap(void)
 {
     gNotableHauntsDebugHaunt = NOTABLE_HAUNT_FIGHTING_DOJO;

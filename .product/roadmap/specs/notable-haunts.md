@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Eight quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle and Handicap, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap has no catalog haunt yet, so only a test plays it. Trade, Egg sitting and Courier propose, but `YES` only answers; Wanted gives `QUIRK`. No follow-up, traded slot, Courier delivery at a haunt or Egg sitting runs yet, and the HNS cameos still stand; a recipient's Gym object delivers a parcel ([Courier engine](#courier-engine)), once Courier's `YES` gives one. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine) and the fallback's [prize money](#prize-money). Built as engine pieces, not yet called by the talk: the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s PARCEL, trail, and delivery.
+Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Eight quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle and Handicap, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Trade, Egg sitting and Courier propose, but `YES` only answers; Wanted gives `QUIRK`. No follow-up, traded slot, Courier delivery at a haunt or Egg sitting runs yet, and the HNS cameos still stand; a recipient's Gym object delivers a parcel ([Courier engine](#courier-engine)), once Courier's `YES` gives one. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine) and the fallback's [prize money](#prize-money). Built as engine pieces, not yet called by the talk: the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s PARCEL, trail, and delivery.
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -6698,7 +6698,11 @@ the proposal's `YES`, and pay the reward.
   Handicap there through the quest test hook, with Koga placed by hand
   (placement at world progress 0 puts no one who passes the gate), lost
   (paid, the party healed, then the callback at his next placement) and
-  won with a full Bag (owed, and the outcome again).
+  won with a full Bag (owed, and the outcome again). At the League plaza,
+  placed from the catalog on day 5, it plays both
+  [worked scenes](#worked-example-league-plaza): Steven at 8 badges, lost
+  (HEARD, then HARD STONE), and Lance at 18, won (PRAISE, DRAGON FANG,
+  then the beaten callback, which pays nothing).
 
 ### Voice bits and catalog fields
 
@@ -6972,7 +6976,8 @@ quests that go on past the talk.
   [acceptance](#acceptance) fixtures come from a host mirror of `Hash32`,
   the TR growth curves, and `EvaluateTrainerScaler`'s rounding (half up,
   [trainer_scaler.c](../../../game/src/trainer_scaler.c)).
-- **Quest.** For a quest type no catalog haunt uses yet (Handicap), tests
+- **Quest.** For a quest type no catalog haunt uses yet (Wanted), or one
+  played at a haunt other than its own (Handicap at the Fighting Dojo), tests
   set `gNotableHauntsDebugHaunt` and `gNotableHauntsDebugQuest` (under
   `TESTING` and `E2E_TESTING`, in
   [notable_haunts.c](../../../game/src/notable_haunts.c)):
@@ -7548,17 +7553,12 @@ The acceptance checks:
 - **Explorer support** for the [balance report](#balance-report).
 - **Favourite species for Wanted:** a per-trainer override of the derived
   wanted species for canon moments, such as Brock's existing Rhyhorn trade.
-- **Worked Wanted and Handicap haunts**, and their places in the
-  [Kanto list](#kanto-haunts). Johto's draft has a place for each, the
-  National Park and Sprout Tower ([Johto haunts](#johto-haunts)), and
-  Hoenn's Safari Zone and Trainer Hill ([Hoenn haunts](#hoenn-haunts)). Wanted
-  needs an outdoor haunt with wild tables. A Handicap's gate (a trainer at least 40 TR ahead) holds in
-  Kanto for non-aloof trainers only in the first two badges, for Lorelei,
-  Bruno, Will, and Drake. Later it holds only for the aloof, who stand only
-  at remote elite haunts: Steven at 8 badges, Wallace from 9 to 20, and
-  Lance from 18, and Wallace scores nothing at the three in Kanto. So a
-  Kanto Handicap haunt either opens early and draws the first four, or is
-  a remote elite haunt that draws Lance late in the game.
+- **A worked Wanted haunt**, and its place in the
+  [Kanto list](#kanto-haunts). Johto's draft has a place for it, the
+  National Park ([Johto haunts](#johto-haunts)), and Hoenn's the Safari
+  Zone ([Hoenn haunts](#hoenn-haunts)). Wanted needs an outdoor haunt with
+  wild tables. Kanto's Handicap haunt is the
+  [League plaza](#worked-example-league-plaza).
 - **Lesson learnability through every predecessor:** a lesson follows the
   move pool's predecessor table, which leaves out some baby links (Pichu
   before Pikachu) and some forms, so a move only a missing predecessor

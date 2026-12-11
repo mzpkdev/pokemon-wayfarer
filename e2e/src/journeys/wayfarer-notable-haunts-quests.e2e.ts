@@ -11,9 +11,10 @@ import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
 // Notable haunt quests through to their reward (the notable haunts spec: "Quests", "Catch me one", "Quiz", "One on
-// one", "Bring me", "Swap battle", "Handicap", "Rewards and claims"). Each journey pins a day and world progress 0 that places a trainer at
-// the haunt (game/tools/notable_haunts/placement.py gives the same days at no badges), stands the player in front
-// of them, and plays the quest. At world progress 0 each trainer's first reward-pool entry, an item, is open.
+// one", "Bring me", "Swap battle", "Handicap", "Rewards and claims"). Each journey pins a day and world progress (0
+// unless the haunt says otherwise) that places a trainer at the haunt (game/tools/notable_haunts/placement.py gives
+// the same days), stands the player in front of them, and plays the quest. Each trainer's first reward-pool entry,
+// an item, is open.
 const trainerLocalId = 0xfb // LOCALID_NOTABLE_HAUNT_TRAINER
 const openSlots = 16 // NOTABLE_HAUNT_OPEN_SLOTS
 const hauntSlotBytes = 3 // struct NotableHauntSlot
@@ -35,6 +36,8 @@ const giovanni = 8
 const bugsy = 16
 const brawly = 26
 const koga = 13
+const lance = 14
+const steven = 38
 
 type Haunt = {
   haunt: number
@@ -42,6 +45,7 @@ type Haunt = {
   stand: { x: number; y: number }
   day: number
   trainer: number
+  worldProgress?: number
 }
 const pewterMuseum: Haunt = {
   haunt: 4,
@@ -68,6 +72,17 @@ const fightingDojo: Haunt = {
 // The Fighting Dojo as a Handicap haunt, through the quest test hook, with Koga placed there by hand: at world
 // progress 0 his haunt TR is far enough ahead to pass the gate, and placement puts nobody who is there.
 const dojoHandicap: Haunt = { ...fightingDojo, trainer: koga }
+// The League plaza, Kanto's Handicap haunt, from the catalog: on day 5 placement seats Steven there at 8 badges
+// (world progress 80) and Lance at 18 (130), each far enough ahead to pass the gate (placement.py's plaza scenes).
+const leaguePlaza: Haunt = {
+  haunt: 22,
+  map: "route-23",
+  stand: { x: 6, y: 10 },
+  day: 5,
+  trainer: steven,
+  worldProgress: 80,
+}
+const leaguePlazaLance: Haunt = { ...leaguePlaza, trainer: lance, worldProgress: 130 }
 const seafoam: Haunt = {
   haunt: 17,
   map: "seafoam-islands-1f-frlg",
@@ -96,6 +111,20 @@ const lines = {
   handicapLost: "Not bad for being outnumbered. Take this anyway.",
   handicapCallbackLost: "Come back when you can take me one-on-one.",
   kogaPraise: "Fwahahaha! You have the makings of a ninja!",
+  handicapCallbackWon: "Still thinking about our six-on-one?",
+  // From world progress 80 a stranger has heard of the player.
+  stevenHeard: "I’ve heard of you! Like a rare gem!",
+  stevenAsk: "Oh, pardon me. Something just occurred to me.",
+  stevenYes: "Splendid. I’m glad you’re in.",
+  stevenPraise: "Impressive. You and your POKéMON really shine.",
+  stevenGift: "Take this HARD STONE. Think of it as a token of friendship.",
+  stevenBye: "I’ll see you around. Take care.",
+  lanceHeard: "Your name has reached even me.",
+  lanceAsk: "You. Child. Pay attention.",
+  lanceYes: "A fine answer.",
+  lancePraise: "Remarkable. You have the heart of a dragon master.",
+  lanceGift: "Take this DRAGON FANG. Use it well, as I know you will.",
+  lanceBye: "Until next time. DRAGONITE, let’s go!",
 }
 
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR
@@ -203,7 +232,8 @@ describe.sequential("Wayfarer notable haunt quests", () => {
   let numberShownAddress: number
   let rewardCountersAddress: number
 
-  // Handicap has no catalog haunt yet: the test hook gives the Fighting Dojo the quest (gNotableHauntsDebugQuest).
+  // The test hook gives the Fighting Dojo the quest (gNotableHauntsDebugQuest), so a journey can place any trainer
+  // there by hand; the League plaza plays it from the catalog.
   const forceHandicap = async (on: boolean): Promise<void> => {
     const symbols = await readSkyEmuSymbols(requireSymbolsPath())
     await client.writeBytes(
@@ -244,7 +274,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     // placement draws from the catalog.
     await client.writeBytes(hauntsAddress, new Uint8Array(hauntStateBytes))
     await forceHandicap(false)
-    await game.dailySlots.pin({ day: haunt.day, worldProgress: 0 })
+    await game.dailySlots.pin({ day: haunt.day, worldProgress: haunt.worldProgress ?? 0 })
     await game.player.warp(haunt.map, haunt.stand.x, haunt.stand.y + 1, "up")
     await game.wait.frames(30)
     const state = await game.state.read()
@@ -531,5 +561,69 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     } finally {
       await forceHandicap(false)
     }
+  })
+
+  it("plays Steven's Handicap at the League plaza, its host at 8 badges: HEARD, and a loss that still pays a HARD STONE", async () => {
+    await arrange(leaguePlaza, {
+      party: [
+        { species: "pikachu", level: 30 },
+        { species: "lapras", level: 100 },
+      ],
+      // The player's own TR at these badges, which the greeting's fame reads.
+      story: { flags: { disableTrainers: true }, vars: { trainerRating: 80 } },
+    })
+    const before = await score(steven)
+    const lost = await talk(game, "plaza-steven", { battle: "lose" })
+    for (const line of [
+      lines.stevenHeard,
+      lines.stevenAsk,
+      `${lines.handicapProposal} METAGROSS.`,
+      lines.stevenYes,
+      lines.handicapLost,
+      lines.stevenGift,
+      lines.stevenBye,
+    ])
+      expect(lost.text).toContain(line)
+    expect(lost.text).not.toContain(lines.stevenPraise)
+    expect(lost.screens).toEqual(["battle"])
+    expect(await game.inventory.count("hardStone")).toBe(1)
+    await expectPaid(leaguePlaza, before)
+    expect((await game.state.read()).party.every((mon) => !mon.fainted)).toBe(true)
+  })
+
+  it("beats Lance's Handicap at the League plaza at 18 badges: PRAISE and a DRAGON FANG, then the callback once", async () => {
+    await arrange(leaguePlazaLance, {
+      party: [
+        { species: "pikachu", level: 30 },
+        { species: "lapras", level: 100 },
+      ],
+      // The player's own TR at these badges, which the greeting's fame reads.
+      story: { flags: { disableTrainers: true }, vars: { trainerRating: 130 } },
+    })
+    const before = await score(lance)
+    const won = await talk(game, "plaza-lance", { battle: "win" })
+    for (const line of [
+      lines.lanceHeard,
+      lines.lanceAsk,
+      `${lines.handicapProposal} DRAGONITE.`,
+      lines.lanceYes,
+      lines.handicapWon,
+      lines.lancePraise,
+      lines.lanceGift,
+      lines.lanceBye,
+    ])
+      expect(won.text).toContain(line)
+    expect(won.screens).toEqual(["battle"])
+    expect(await game.inventory.count("dragonFang")).toBe(1)
+    await expectPaid(leaguePlazaLance, before)
+    // At his next placement there, the beaten callback takes the proposal's place and pays nothing.
+    await clearClaim(leaguePlaza.haunt)
+    const callback = await talk(game, "plaza-lance-callback")
+    expect(callback.text).toContain(lines.handicapCallbackWon)
+    expect(callback.text).not.toContain(lines.handicapProposal)
+    expect(callback.screens).toEqual([])
+    expect((await slotOf(leaguePlaza.haunt))?.claimed).toBe(true)
+    expect(await game.inventory.count("dragonFang")).toBe(1)
+    expect(await score(lance)).toBe(before + questPoints)
   })
 })
