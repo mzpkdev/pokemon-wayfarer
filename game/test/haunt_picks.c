@@ -266,4 +266,57 @@ TEST("Haunt picks: The lesson filter passes only POKéMON with a pool move to le
     ClearPartyAndBoxes();
 }
 
+// A full PC with nothing to pick is the common NOT_READY answer, so the check must not stall the
+// field. Timed with TM3 at 1/1024 of the clock: 16384 ticks a second, about 273 a frame. One
+// species read per slot is the floor, about two frames over 426 slots (it was 79 frames when each
+// slot went through BoxMonToMon and its own learnset scan).
+#define SELECT_PC_MON_NONE_FOR_TIMING 0xFF
+
+static u32 TimeSelectableCheck(u32 selectionType)
+{
+    u32 ticks;
+
+    VBlankIntrWait();
+    REG_TM3CNT = (TIMER_ENABLE | TIMER_1024CLK) << 16;
+    if (selectionType == SELECT_PC_MON_NONE_FOR_TIMING)
+        RUN_OVERWORLD_SCRIPT( setvar VAR_RESULT, FALSE; );
+    else if (selectionType == SELECT_PC_MON_HAUNT_LESSON)
+        RUN_OVERWORLD_SCRIPT( checkboxmonselectable SELECT_PC_MON_HAUNT_LESSON; );
+    else
+        RUN_OVERWORLD_SCRIPT( checkboxmonselectable SELECT_PC_MON_SPECIES_ANY_FORM; );
+    ticks = REG_TM3CNT_L;
+    REG_TM3CNT_H = 0;
+    return ticks;
+}
+
+TEST("Haunt picks: the none-to-show check over a full PC takes under three frames")
+{
+    struct Pokemon mon;
+    u32 lessonTicks, anyFormTicks;
+
+    ClearPartyAndBoxes();
+    GivePartyMon(0, SPECIES_MAGIKARP, 10);
+    CreateMon(&mon, SPECIES_MAGIKARP, 5, 0, OTID_STRUCT_PLAYER_ID);
+    for (u32 box = 0; box < TOTAL_BOXES_COUNT; box++)
+        for (u32 pos = 0; pos < IN_BOX_COUNT; pos++)
+            *GetBoxedMonPtr(box, pos) = mon.box;
+
+    gSpecialVar_0x8006 = NOTABLE_TRAINER_BROCK;
+    lessonTicks = TimeSelectableCheck(SELECT_PC_MON_HAUNT_LESSON);
+    EXPECT(!gSpecialVar_Result);
+    gSpecialVar_0x8009 = SPECIES_RATTATA;
+    anyFormTicks = TimeSelectableCheck(SELECT_PC_MON_SPECIES_ANY_FORM);
+    EXPECT(!gSpecialVar_Result);
+    Test_MgbaPrintf("full PC check: lesson %d ticks, any form %d ticks, empty script %d ticks (273 a frame)",
+                    lessonTicks, anyFormTicks, TimeSelectableCheck(SELECT_PC_MON_NONE_FOR_TIMING));
+    EXPECT_LT(lessonTicks, 3 * 273);
+    EXPECT_LT(anyFormTicks, 3 * 273);
+    // The last slot is still read after 425 remembered misses.
+    CreateMon(&mon, SPECIES_ONIX, 5, 0, OTID_STRUCT_PLAYER_ID);
+    *GetBoxedMonPtr(TOTAL_BOXES_COUNT - 1, IN_BOX_COUNT - 1) = mon.box;
+    EXPECT(IsLessonSelectable(NOTABLE_TRAINER_BROCK));
+    EXPECT(IsAnyFormSelectable(SPECIES_ONIX));
+    ClearPartyAndBoxes();
+}
+
 #endif // IS_WAYFARER

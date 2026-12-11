@@ -154,27 +154,121 @@ void Haunt_PrepareLessonMove(void)
     }
 }
 
+// The none-to-show answer runs in one frame over the party and every box, so it reads each slot
+// straight from its BoxPokemon: no BoxMonToMon or stat calculation, and for a lesson the learnsets
+// are asked once per species, not once per POKéMON. A full PC of one species that can learn
+// nothing (the common "not ready" answer) costs one species read a slot.
+#define LESSON_MEMO_SIZE 8
+#define LESSON_MEMO_BITS 32
+
+struct HauntLessonMemo
+{
+    u16 species[LESSON_MEMO_SIZE];
+    u32 learnable[LESSON_MEMO_SIZE]; // bit i: the species can learn pool entry i
+    u8 count;
+    u8 next;
+};
+
+static u32 GetLessonLearnableMask(struct HauntLessonMemo *memo, const struct NotableTrainer *trainer, u16 species)
+{
+    u32 i, mask = 0, slot;
+
+    for (i = 0; i < memo->count; i++)
+        if (memo->species[i] == species)
+            return memo->learnable[i];
+    for (i = 0; i < trainer->movePoolCount && i < LESSON_MEMO_BITS; i++)
+        if (CanSpeciesLearnNotableLessonMove(species, trainer->movePool[i].move))
+            mask |= 1u << i;
+    if (memo->count < LESSON_MEMO_SIZE)
+        slot = memo->count++;
+    else
+        slot = memo->next++ % LESSON_MEMO_SIZE;
+    memo->species[slot] = species;
+    memo->learnable[slot] = mask;
+    return mask;
+}
+
+// The same answer as CanMonLearnHauntLesson: a pool move the species can learn that it doesn't know.
+static bool32 CanBoxMonLearnHauntLessonMemo(struct BoxPokemon *boxmon, u16 species, const struct NotableTrainer *trainer,
+                                            struct HauntLessonMemo *memo)
+{
+    u32 mask = GetLessonLearnableMask(memo, trainer, species);
+    u16 knownMoves[MAX_MON_MOVES];
+    u32 i, j;
+
+    if (mask == 0 && trainer->movePoolCount <= LESSON_MEMO_BITS)
+        return FALSE;
+    for (i = 0; i < MAX_MON_MOVES; i++)
+        knownMoves[i] = GetBoxMonData(boxmon, MON_DATA_MOVE1 + i);
+    for (i = 0; i < trainer->movePoolCount; i++)
+    {
+        u16 move = trainer->movePool[i].move;
+        bool32 known = FALSE;
+
+        if (i < LESSON_MEMO_BITS ? !(mask & (1u << i)) : !CanSpeciesLearnNotableLessonMove(species, move))
+            continue;
+        for (j = 0; j < MAX_MON_MOVES; j++)
+            if (knownMoves[j] == move)
+                known = TRUE;
+        if (!known)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// IsBoxMonExcluded's Nuzlocke rule without the stat calculation for a POKéMON that hasn't lost HP.
+static bool32 IsBoxMonFaintedInNuzlocke(struct BoxPokemon *boxmon)
+{
+    struct Pokemon mon;
+
+    if (!(IsNuzlockeActive() || IsNuzlockeEasyActive()) || GetBoxMonData(boxmon, MON_DATA_HP_LOST) == 0)
+        return FALSE;
+    BoxMonToMon(boxmon, &mon);
+    return GetMonData(&mon, MON_DATA_HP) == 0 && !GetMonData(&mon, MON_DATA_IS_EGG);
+}
+
+static bool32 IsSelectableSlot(struct BoxPokemon *boxmon, u32 selectionType, const struct NotableTrainer *trainer,
+                               struct HauntLessonMemo *memo)
+{
+    u32 species = GetBoxMonData(boxmon, MON_DATA_SPECIES_OR_EGG);
+
+    if (species == SPECIES_NONE)
+        return FALSE;
+    if (selectionType == SELECT_PC_MON_SPECIES_ANY_FORM)
+    {
+        if (species == SPECIES_EGG || gSpecialVar_0x8009 == SPECIES_NONE
+         || SpeciesToNationalPokedexNum(species) != SpeciesToNationalPokedexNum(gSpecialVar_0x8009))
+            return FALSE;
+    }
+    else if (selectionType == SELECT_PC_MON_HAUNT_LESSON)
+    {
+        if (species == SPECIES_EGG || trainer == NULL || trainer->movePool == NULL
+         || !CanBoxMonLearnHauntLessonMemo(boxmon, species, trainer, memo))
+            return FALSE;
+    }
+    else if (sPcMonSelectionTypes[selectionType].isMonInvalid(boxmon))
+    {
+        return FALSE;
+    }
+    return !IsBoxMonFaintedInNuzlocke(boxmon);
+}
+
 // Whether any POKéMON in the party or the boxes can be picked in a selection mode, so a script
 // can answer the none-to-show case before the storage screen opens.
 static bool32 HasSelectableMon(u32 selectionType)
 {
+    const struct NotableTrainer *trainer = GetNotableTrainerById(gSpecialVar_0x8006);
+    struct HauntLessonMemo memo = {0};
     u32 savedType = sSelectionType;
     bool32 found = FALSE;
     u32 i, boxId;
 
     sSelectionType = selectionType;
     for (i = 0; i < PARTY_SIZE && !found; i++)
-        if (GetMonData(&gPlayerParty[i], MON_DATA_SPECIES) != SPECIES_NONE && !IsBoxMonExcluded(&gPlayerParty[i].box))
-            found = TRUE;
+        found = IsSelectableSlot(&gPlayerParty[i].box, selectionType, trainer, &memo);
     for (boxId = 0; boxId < TOTAL_BOXES_COUNT && !found; boxId++)
-    {
         for (i = 0; i < IN_BOX_COUNT && !found; i++)
-        {
-            struct BoxPokemon *boxmon = GetBoxedMonPtr(boxId, i);
-            if (GetBoxMonData(boxmon, MON_DATA_SPECIES) != SPECIES_NONE && !IsBoxMonExcluded(boxmon))
-                found = TRUE;
-        }
-    }
+            found = IsSelectableSlot(GetBoxedMonPtr(boxId, i), selectionType, trainer, &memo);
     sSelectionType = savedType;
     return found;
 }
@@ -341,11 +435,17 @@ static u32 CanMonLearnPLAMove(struct BoxPokemon *boxmon)
 
 u32 IsBoxMonExcluded(struct BoxPokemon *boxmon)
 {
+#if IS_WAYFARER
+    // The same rule, without a stat calculation for every box icon.
+    if (IsBoxMonFaintedInNuzlocke(boxmon))
+        return TRUE;
+#else
     struct Pokemon mon = {0};
     BoxMonToMon(boxmon, &mon);
 
     if ((IsNuzlockeActive() || IsNuzlockeEasyActive()) && GetMonData(&mon, MON_DATA_HP) == 0 && GetMonData(&mon, MON_DATA_IS_EGG) == FALSE)
         return TRUE;
+#endif
 
     return sPcMonSelectionTypes[sSelectionType].isMonInvalid(boxmon);
 }

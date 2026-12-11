@@ -5,10 +5,8 @@
 #include "item_menu.h"
 #include "main.h"
 #include "overworld.h"
-#include "script.h"
 #include "string_util.h"
 #include "strings.h"
-#include "task.h"
 #include "constants/haunt_item_kinds.h"
 #include "constants/items.h"
 
@@ -172,20 +170,14 @@ static void CB2_ChooseItemOfHauntKind(void)
     GoToBagMenu(ITEMMENULOCATION_HAUNT_KIND, GetHauntItemKindPocket(gSpecialVar_0x8005), CB2_ReturnToFieldContinueScript);
 }
 
-// Resumes the script a frame later, once its waitstate has stopped it.
-static void Task_ResumeScript(u8 taskId)
-{
-    ScriptContext_Enable();
-    DestroyTask(taskId);
-}
-
+// Called on a black screen (fadescreen FADE_TO_BLACK first), as Bag_ChooseBerry is.
 void Bag_ChooseItemOfKind(void)
 {
     if (gSpecialVar_0x8005 >= HAUNT_ITEM_KIND_COUNT)
     {
-        // An unknown kind has no pocket: answer as a cancel.
+        // An unknown kind has no pocket: answer as a cancel, back on the field.
         gSpecialVar_ItemId = ITEM_NONE;
-        CreateTask(Task_ResumeScript, 1);
+        SetMainCallback2(CB2_ReturnToFieldContinueScript);
         return;
     }
     SetMainCallback2(CB2_ChooseItemOfHauntKind);

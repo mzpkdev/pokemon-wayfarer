@@ -5700,9 +5700,9 @@ yet called from any haunt:
   in `VAR_0x8009` by National Dex number, so cosmetic and battle forms count
   and a regional form, its own dex entry under `P_SEPARATE_REGIONAL_FORMS`,
   doesn't; an Egg never matches. Not strict: picking a dimmed POKéMON closes
-  the screen with `VAR_RESULT` `FALSE`, as a cancel does (`VAR_0x8004`
-  `PARTY_NOTHING_CHOSEN`). A match leaves `VAR_RESULT` `TRUE`, and the
-  POKéMON stays where it was.
+  the screen with `VAR_RESULT` `FALSE`, as a cancel does. Scripts branch on
+  `VAR_RESULT` only: after a dimmed pick `VAR_0x8004` still holds the slot.
+  A match leaves `VAR_RESULT` `TRUE`, and the POKéMON stays where it was.
 - **`SELECT_PC_MON_HAUNT_LESSON`** (a lesson). Reads the notable trainer
   from `VAR_0x8006` and passes a POKéMON only when their move pool holds a
   move it can learn and doesn't know, by the
@@ -5717,7 +5717,8 @@ yet called from any haunt:
 - **`checkboxmonselectable SELECT_PC_MON_*`** sets `VAR_RESULT` to whether
   any POKéMON in the party or the boxes can be picked in that mode, so a
   script answers `NOT_READY` (none to show, nothing to learn) before the
-  screen opens.
+  screen opens. It reads each slot straight from storage and asks each
+  species' learnsets once, so a full PC costs about two frames.
 
 The calling script follows `chooseboxmon` with `waitstate`, as the move
 tutor does.
@@ -5732,7 +5733,8 @@ the rows of the [kind table](#bring-me).
 
 - **`specialvar VAR_RESULT, HasItemOfKind`** answers the none-owned case
   for the kind in `VAR_0x8005` before the screen opens.
-- **`special Bag_ChooseItemOfKind`**, then `waitstate`, opens the Bag
+- **`fadescreen FADE_TO_BLACK`, `special Bag_ChooseItemOfKind`**, then
+  `waitstate`, as Route 14's `Bag_ChooseBerry` is called, opens the Bag
   (`ITEMMENULOCATION_HAUNT_KIND` in
   [item_menu.h](../../../game/include/item_menu.h)) on the kind's pocket
   with pocket switching off. A pick closes the Bag only if the item belongs
@@ -5740,7 +5742,8 @@ the rows of the [kind table](#bring-me).
   place with the system line "That's not a {KIND}." and the list stays open,
   the mulch location's pattern (`Task_FadeAndCloseBagMenuIfMulch` in
   [item_menu.c](../../../game/src/item_menu.c)). Cancelling closes it with
-  `VAR_ITEM_ID` `ITEM_NONE`.
+  `VAR_ITEM_ID` `ITEM_NONE`, and so does an unknown kind, straight back to
+  the field.
 - The script removes the item with `removeitem VAR_ITEM_ID, 1` only after
   the pick passed and the reward is given, never before, as the Route 14
   Pidgeotto ([scripts](../../../game/data/maps/Route14_hns/scripts.inc))
@@ -6839,6 +6842,10 @@ The acceptance checks:
   Lance from 18, and Wallace scores nothing at the three in Kanto. So a
   Kanto Handicap haunt either opens early and draws the first four, or is
   a remote elite haunt that draws Lance late in the game.
+- **Lesson learnability through every predecessor:** a lesson follows the
+  move pool's predecessor table, which leaves out some baby links (Pichu
+  before Pikachu) and some forms, so a move only a missing predecessor
+  learns doesn't count yet.
 - **"Show me a hatchling":** a cheap variant of
   [Egg sitting](#egg-sitting) with no egg handed over: the player shows any
   POKéMON of the trainer's type that they hatched (met level 0, the
