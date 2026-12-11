@@ -877,8 +877,9 @@ Cancelling the choice starts nothing.
   a battle won ([talk flow](#talk-flow)).
 - **Loss:** the haunt's loss line, or `NOT_READY` if it authors none, then
   `BYE`. There is no penalty; the claim bit stays clear, so the quest stays
-  open this placement and the next talk proposes it again. A chosen
-  POKéMON that fainted comes back with 1 HP, as the spar's does.
+  open this placement and the next talk proposes it again.
+- **After it,** won or lost, a chosen POKéMON that fainted comes back with
+  1 HP, as the spar's do: recoil or a Life Orb can faint it on a win.
 - **Nuzlocke.** One on one is a spar, so a Nuzlocke run, either mode, isn't
   offered it ([challenge modes](#challenge-modes)).
 
@@ -6325,15 +6326,20 @@ and pay the reward.
   own, else the shared one) and ends the talk.
 - **One on one** ([notable_one_on_one.c](../../../game/src/notable_one_on_one.c)).
   `NotableOneOnOne_ChooseMon` opens the choose-party screen in
-  `FACILITY_HAUNT_ONE_ON_ONE`. `NotableOneOnOne_SetUp` builds the lead ace
-  as Swap battle and Handicap build theirs (`CreateNotableAce`, kept as
-  the enemy party by `CreateNotablePrebuiltEnemyParty`), starts the spar
+  `FACILITY_HAUNT_ONE_ON_ONE`. `NotableOneOnOne_SetUp` checks the trainer
+  has a lead ace (`CreateNotableAce`), starts the spar
   (`NOTABLE_SPAR_ONE_ON_ONE`: no prize money, no blackout, no trainer flag,
-  no Mirror challenge, experience on, as Handicap's), and makes the pick the whole party
-  after `SavePlayerParty`. The battle's restore (`RestorePartyAndCheckEvolution`,
-  or `AbortUnpreparedNotableBattle` if it never starts) puts the pick back
-  in its slot and reloads the party; `NotableOneOnOne_End` gives a fainted
-  pick 1 HP after a loss, clears the spar, and answers whether it won.
+  no Mirror challenge, experience on, as Handicap's), and makes the pick the
+  whole party after `SavePlayerParty`. The battle builds the ace alone as a
+  Handicap battle does (`CreateNotablePrebuiltEnemyParty`), with the
+  Dynamax or Tera the trainer's whole team gives it, and the trainer's own
+  AI. The battle's restore (`RestorePartyAndCheckEvolution`, or
+  `AbortUnpreparedNotableBattle` if it never starts) puts the pick back in
+  its slot, reloads the party, and moves the level-ups and critical hits
+  the battle counted under slot 0 to the pick's slot, so the evolution
+  check that follows evolves the pick and no one else;
+  `NotableOneOnOne_End` gives a fainted pick 1 HP, won or lost, clears the
+  spar, and answers whether it won.
   In a Nuzlocke run, either mode, the talk gives `QUIRK` in place of the
   proposal, and `NotableOneOnOne_SetUp` refuses as a guard. It starts the
   spar through `NotableInteractions_BeginSpar`, so the plain spar's

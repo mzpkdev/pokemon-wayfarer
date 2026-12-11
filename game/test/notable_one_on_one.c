@@ -75,13 +75,13 @@ TEST("One on one fights Brock's lead ace alone with the one pick, with experienc
     EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_SPECIES), SPECIES_MACHAMP);
     EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_HP), 30);
     EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_SPECIES), SPECIES_NONE);
-    // The lead ace: roster slot 1, as the snapshot resolves it now, alone; the battle keeps it.
-    EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES), snapshot.members[0].species);
-    EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL), snapshot.members[0].lvl);
-    EXPECT_EQ(GetMonData(&gEnemyParty[1], MON_DATA_SPECIES), SPECIES_NONE);
+    // The battle builds the lead ace as it starts: roster slot 1, as the snapshot resolves it now, alone.
+    EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES), SPECIES_NONE);
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
     EXPECT_EQ(Test_CreateNotablePrebuiltEnemyParty(trainerId), 1);
     EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES), snapshot.members[0].species);
+    EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL), snapshot.members[0].lvl);
+    EXPECT_EQ(GetMonData(&gEnemyParty[1], MON_DATA_SPECIES), SPECIES_NONE);
     // The Mirror challenge sits it out, so the parked party is never overwritten.
     gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror = TRUE;
     EXPECT(!Test_IsMirrorChallengeBattle());
@@ -92,7 +92,7 @@ TEST("One on one fights Brock's lead ace alone with the one pick, with experienc
     EXPECT(NotableOneOnOne_End());
 }
 
-static void CheckRestore(u32 outcome)
+static void CheckRestore(u32 outcome, bool32 fainted)
 {
     u16 hp = 7, zero = 0;
     u32 exp;
@@ -102,7 +102,7 @@ static void CheckRestore(u32 outcome)
     // What the battle does to the pick stays with it: damage (or fainting) and experience.
     exp = GetMonData(&gPlayerParty[0], MON_DATA_EXP) + 500;
     SetMonData(&gPlayerParty[0], MON_DATA_EXP, &exp);
-    SetMonData(&gPlayerParty[0], MON_DATA_HP, outcome == B_OUTCOME_WON ? &hp : &zero);
+    SetMonData(&gPlayerParty[0], MON_DATA_HP, fainted ? &zero : &hp);
     gBattleOutcome = outcome;
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
     // The battle's end puts the party back around the pick; the evolution check runs for the player's own POKéMON.
@@ -120,15 +120,16 @@ static void CheckRestore(u32 outcome)
     EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_SPECIES), SPECIES_MACHAMP);
     EXPECT_EQ(GetMonData(&gPlayerParty[2], MON_DATA_SPECIES), SPECIES_ODDISH);
     EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_EXP), exp);
-    // A win keeps the damage; a loss doesn't white out, and the fainted pick gets up with 1 HP.
-    EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_HP), outcome == B_OUTCOME_WON ? 7 : 1);
+    // The damage stays; there is no whiteout, and a fainted pick gets up with 1 HP, won (recoil, a Life Orb) or lost.
+    EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_HP), fainted ? 1 : 7);
     EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES), SPECIES_NONE);
 }
 
 TEST("One on one puts the pick back in its slot as the battle left it, won or lost")
 {
-    CheckRestore(B_OUTCOME_WON);
-    CheckRestore(B_OUTCOME_LOST);
+    CheckRestore(B_OUTCOME_WON, FALSE);
+    CheckRestore(B_OUTCOME_WON, TRUE);
+    CheckRestore(B_OUTCOME_LOST, TRUE);
 }
 
 // Starts or ends a Nuzlocke run: the normal mode, or easy mode.
@@ -172,6 +173,88 @@ TEST("One on one isn't offered in a Nuzlocke run, either mode, and its set-up re
     gBattleOutcome = B_OUTCOME_WON;
     NotableOneOnOne_End();
     EXPECT_EQ(gPlayerPartyCount, 3);
+}
+
+TEST("One on one's pick levelling into an evolution evolves in its own slot, and no one else is offered")
+{
+    u32 exp = gExperienceTables[gSpeciesInfo[SPECIES_CHARMELEON].growthRate][36];
+    bool32 canStopEvo = TRUE;
+
+    // Slot 0 holds a CHARMANDER past its evolution level; the pick is a CHARMELEON in slot 3, one level short.
+    ResetOneOnOne(40, 4);
+    CreateMon(&gPlayerParty[0], SPECIES_CHARMANDER, 20, 0, OTID_STRUCT_PLAYER_ID);
+    CreateMon(&gPlayerParty[3], SPECIES_CHARMELEON, 35, 0, OTID_STRUCT_PLAYER_ID);
+    CalculateMonStats(&gPlayerParty[0]);
+    CalculateMonStats(&gPlayerParty[3]);
+    CalculatePlayerPartyCount();
+    EXPECT(NotableOneOnOne_SetUp());
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_SPECIES), SPECIES_CHARMELEON);
+    // The battle: the pick reaches 36 and lands two critical hits, all counted under slot 0.
+    SetMonData(&gPlayerParty[0], MON_DATA_EXP, &exp);
+    CalculateMonStats(&gPlayerParty[0]);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_LEVEL), 36);
+    gLeveledUpInBattle = 1 << 0;
+    memset(gPartyCriticalHits, 0, sizeof(gPartyCriticalHits));
+    gPartyCriticalHits[0] = 2;
+    gBattleOutcome = B_OUTCOME_WON;
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    EXPECT(Test_RestorePartyAndCheckEvolution());
+    // Both counts follow the pick to slot 3.
+    EXPECT_EQ(gLeveledUpInBattle, 1 << 3);
+    EXPECT_EQ(gPartyCriticalHits[0], 0);
+    EXPECT_EQ(gPartyCriticalHits[3], 2);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_SPECIES), SPECIES_CHARMANDER);
+    EXPECT_EQ(GetMonData(&gPlayerParty[3], MON_DATA_LEVEL), 36);
+    // As the evolution check asks each slot whose level-up bit is set: slot 3 evolves into CHARIZARD.
+    EXPECT_EQ(GetEvolutionTargetSpecies(&gPlayerParty[3], EVO_MODE_BATTLE_ONLY, gLeveledUpInBattle & ~(1u << 3), NULL, &canStopEvo, CHECK_EVO), SPECIES_CHARIZARD);
+    // The CHARMANDER would evolve if asked, so slot 0's bit must be clear, as it is.
+    EXPECT_EQ(GetEvolutionTargetSpecies(&gPlayerParty[0], EVO_MODE_BATTLE_ONLY, 0, NULL, &canStopEvo, CHECK_EVO), SPECIES_CHARMELEON);
+    gBattleOutcome = B_OUTCOME_WON;
+    EXPECT(NotableOneOnOne_End());
+    gLeveledUpInBattle = 0;
+    memset(gPartyCriticalHits, 0, sizeof(gPartyCriticalHits));
+}
+
+TEST("One on one's lead ace is the one a Handicap battle builds, its Dynamax or Tera included")
+{
+    u32 character, compared = 0, withGimmick = 0;
+
+    ResetOneOnOne(100, 0);
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    for (character = NOTABLE_TRAINER_NONE + 1; character <= NOTABLE_TRAINER_STEVEN; character++)
+    {
+        const struct NotableTrainer *trainer = GetNotableTrainerById(character);
+        u16 trainerId = GetNotableTrainerEncounterForCharacter(character);
+        u16 species, level, item;
+        u32 canTera, canDynamax;
+
+        if (trainer == NULL || trainer->isDoubleBattle || trainerId == TRAINER_NONE)
+            continue;
+        NotableInteractions_SetSparKind(NOTABLE_SPAR_HANDICAP);
+        ZeroEnemyPartyMons();
+        if (Test_CreateNotablePrebuiltEnemyParty(trainerId) != 1)
+            continue;
+        species = GetMonData(&gEnemyParty[0], MON_DATA_SPECIES);
+        level = GetMonData(&gEnemyParty[0], MON_DATA_LEVEL);
+        item = GetMonData(&gEnemyParty[0], MON_DATA_HELD_ITEM);
+        canTera = gBattleStruct->opponentMonCanTera;
+        canDynamax = gBattleStruct->opponentMonCanDynamax;
+        NotableInteractions_SetSparKind(NOTABLE_SPAR_ONE_ON_ONE);
+        ZeroEnemyPartyMons();
+        EXPECT_EQ(Test_CreateNotablePrebuiltEnemyParty(trainerId), 1);
+        EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES), species);
+        EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL), level);
+        EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_HELD_ITEM), item);
+        EXPECT_EQ((u32)gBattleStruct->opponentMonCanTera, canTera);
+        EXPECT_EQ((u32)gBattleStruct->opponentMonCanDynamax, canDynamax);
+        compared++;
+        withGimmick += canTera || canDynamax;
+    }
+    NotableInteractions_ClearSpar();
+    ZeroEnemyPartyMons();
+    EXPECT_GT(compared, 20);
+    // Some ace has a gimmick, so the comparison covers one.
+    EXPECT_GT(withGimmick, 0);
 }
 
 TEST("One on one refuses no pick, two picks, a fainted pick or a second set-up, with nothing changed")

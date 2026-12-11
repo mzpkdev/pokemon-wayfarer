@@ -332,8 +332,8 @@ u16 NotableInteractions_SetUpSpar(void)
     return NotableInteractions_BeginSpar(NOTABLE_SPAR_PLAIN);
 }
 
-// After the spar: TRUE if the player won. The party stays as the battle left it, except that after a loss each
-// fainted Pokémon gets up with 1 HP, so the player isn't left with no Pokémon able to move on.
+// After the spar: TRUE if the player won. The party stays as the battle left it, except that each fainted Pokémon
+// gets up with 1 HP, so the player isn't left with no Pokémon able to move on.
 u16 NotableInteractions_EndSpar(void)
 {
     u32 i;
@@ -341,7 +341,8 @@ u16 NotableInteractions_EndSpar(void)
     bool32 won = gBattleOutcome == B_OUTCOME_WON;
 
     NotableInteractions_ClearSpar();
-    for (i = 0; i < PARTY_SIZE && !won; i++)
+    // Won or lost: recoil or a Life Orb can faint a Pokémon on a win, and there is no whiteout either way.
+    for (i = 0; i < PARTY_SIZE; i++)
     {
         if (IsPartyMon(&gPlayerParty[i]) && GetMonData(&gPlayerParty[i], MON_DATA_HP) == 0)
             SetMonData(&gPlayerParty[i], MON_DATA_HP, &hp);

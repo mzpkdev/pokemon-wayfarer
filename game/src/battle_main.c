@@ -704,7 +704,7 @@ static void CB2_InitBattleInternal(void)
         {
 #if IS_WAYFARER && WAYFARER_V0_TRAINERS
             // A Swap battle keeps the copy of the player's pick that its set-up left in gEnemyParty[0]; a Handicap
-            // battle builds the trainer's lone ace there, and a One on one their lead ace.
+            // battle and a One on one build the trainer's lone ace there.
             u8 opponentCount = IS_SWAP_BATTLE() || IS_HANDICAP_BATTLE() || IS_ONE_ON_ONE()
                              ? CreateNotablePrebuiltEnemyParty(TRAINER_BATTLE_PARAM.opponentA)
                              : CreateNPCTrainerParty(&gEnemyParty[0], TRAINER_BATTLE_PARAM.opponentA, TRUE);
@@ -2980,10 +2980,10 @@ bool32 CreateNotableAce(u16 trainerNum, struct Pokemon *ace)
     return BuildNotableAce(trainerNum, ace, NULL, NULL);
 }
 
-// The trainer's side of a Swap or Handicap battle: one Pokémon in gEnemyParty[0], alone. A Swap battle fights with
-// the copy of the player's pick its set-up left there, with no gimmick. A Handicap battle builds the trainer's lone
-// ace there from their whole team, with the gimmick the team gives it, and the AI at its best
-// (ResolveNotableHandicapAi). Either way the trainer keeps their name, class, pictures and AI flags. 0 when the
+// The trainer's side of a Swap, Handicap or One on one battle: one Pokémon in gEnemyParty[0], alone. A Swap battle
+// fights with the copy of the player's pick its set-up left there, with no gimmick. A Handicap battle and a One on one
+// build the trainer's lone ace there from their whole team, with the gimmick the team gives it; a Handicap battle's
+// AI is at its best (ResolveNotableHandicapAi). Either way the trainer keeps their name, class, pictures and AI flags. 0 when the
 // battle can't be fought, which aborts it as an unprepared notable battle.
 static u8 CreateNotablePrebuiltEnemyParty(u16 trainerNum)
 {
@@ -2992,12 +2992,13 @@ static u8 CreateNotablePrebuiltEnemyParty(u16 trainerNum)
     u16 ownerId;
     u32 i, species;
     bool32 randomizedSpecies = FALSE, canDynamax = FALSE, canTera = FALSE, handicap = IS_HANDICAP_BATTLE();
+    bool32 buildAce = handicap || IS_ONE_ON_ONE();
 
     ResetNotableBattleSnapshot();
     if (gIsDebugBattle || !IsNotableBattleContext(gBattleTypeFlags) || (gBattleTypeFlags & BATTLE_TYPE_DOUBLE)
      || !ResolveNotableSwapOwner(trainerNum, &resolved, &ownerId))
         return 0;
-    if (handicap)
+    if (buildAce)
     {
         ace = Alloc(sizeof(*ace));
         if (ace == NULL)

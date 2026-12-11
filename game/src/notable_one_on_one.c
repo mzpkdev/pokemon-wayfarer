@@ -9,6 +9,7 @@
 #include "event_object_movement.h"
 #include "load_save.h"
 #include "main.h"
+#include "malloc.h"
 #include "notable_interactions.h"
 #include "notable_trainers.h"
 #include "overworld.h"
@@ -60,21 +61,23 @@ u16 NotableOneOnOne_SetUp(void)
     u8 slot = gSelectedOrderFromParty[0] - 1;
     u16 trainerId = GetNotableTrainerEncounterForCharacter(gSpecialVar_0x8004);
     const struct NotableTrainer *trainer = GetNotableTrainerForEncounter(trainerId);
-    struct Pokemon pick;
+    struct Pokemon pick, *ace;
+    bool32 built;
     u32 i;
 
     // A Nuzlocke run is never offered one (the talk gives QUIRK); this is the guard.
     if (NotableInteractions_IsNuzlockeRun() || NotableInteractions_IsSparBattle() || gSelectedOrderFromParty[0] == 0 || slot >= PARTY_SIZE
      || gSelectedOrderFromParty[1] != 0 || !IsAblePick(&gPlayerParty[slot]) || trainer == NULL || trainer->isDoubleBattle)
         return FALSE;
-    // The trainer's side: the lead ace alone, built before anything changes. The battle keeps it
-    // (CreateNotablePrebuiltEnemyParty).
-    ZeroEnemyPartyMons();
-    if (!CreateNotableAce(trainerId, &gEnemyParty[0]) || !NotableInteractions_BeginSpar(NOTABLE_SPAR_ONE_ON_ONE))
-    {
-        ZeroEnemyPartyMons();
+    // The trainer's side is built by the battle as it starts (CreateNotablePrebuiltEnemyParty), with the gimmick
+    // their whole team gives the ace; this only checks there is an ace to fight, before anything changes.
+    ace = Alloc(sizeof(*ace));
+    if (ace == NULL)
         return FALSE;
-    }
+    built = CreateNotableAce(trainerId, ace);
+    Free(ace);
+    if (!built || !NotableInteractions_BeginSpar(NOTABLE_SPAR_ONE_ON_ONE))
+        return FALSE;
 
     // The player's side: the party parked whole in the save block, then the pick alone in slot 0.
     SavePlayerParty();
@@ -99,6 +102,17 @@ void NotableOneOnOne_RestoreParty(void)
     if (slot < PARTY_SIZE && GetMonData(&gPlayerParty[0], MON_DATA_SPECIES) != SPECIES_NONE)
         SavePlayerPartyMon(slot, &gPlayerParty[0]);
     LoadPlayerParty();
+    // The battle counted the pick's level-ups and critical hits under slot 0; the evolution check that follows
+    // (TryEvolvePokemon) reads them by party slot, so they move to the pick's own slot.
+    if (slot < PARTY_SIZE)
+    {
+        bool32 leveledUp = gLeveledUpInBattle & 1;
+        u8 criticalHits = gPartyCriticalHits[0];
+
+        gLeveledUpInBattle = leveledUp ? 1u << slot : 0;
+        memset(gPartyCriticalHits, 0, sizeof(gPartyCriticalHits));
+        gPartyCriticalHits[slot] = criticalHits;
+    }
     NotableInteractions_SetSparKind(NOTABLE_SPAR_ONE_ON_ONE_RESTORED);
 }
 
@@ -111,8 +125,9 @@ u16 NotableOneOnOne_End(void)
         return FALSE;
     NotableOneOnOne_RestoreParty();
     slot = gSaveBlock2Ptr->frontier.selectedPartyMons[0] - 1;
-    // No whiteout: a fainted pick gets up with 1 HP, as after a spar, so the party never ends with no one able.
-    if (!won && slot < PARTY_SIZE && GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES) != SPECIES_NONE && GetMonData(&gPlayerParty[slot], MON_DATA_HP) == 0)
+    // No whiteout: a fainted pick gets up with 1 HP, as after a spar, won or lost (recoil or a Life Orb can faint it
+    // on a win), so the party never ends with no one able.
+    if (slot < PARTY_SIZE && GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES) != SPECIES_NONE && GetMonData(&gPlayerParty[slot], MON_DATA_HP) == 0)
         SetMonData(&gPlayerParty[slot], MON_DATA_HP, &hp);
     NotableInteractions_ClearSpar();
     ZeroEnemyPartyMons();

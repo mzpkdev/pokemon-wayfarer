@@ -199,7 +199,8 @@ team, with the defeat line "Good match! That was fun." During a spar:
 - the partner sits out.
 
 After it: a win says "You've gotten strong!"; a loss says "That was fun.
-Let's go again sometime.", and each fainted party Pokémon is set to 1 HP.
+Let's go again sometime.". Won or lost, each fainted party Pokémon is set to
+1 HP, since recoil or a Life Orb can faint one on a win.
 Either way the following Pokémon is refreshed for the party as it now
 stands. In a Nuzlocke run no spar is offered, and the spar's set-up
 refuses as a guard.
