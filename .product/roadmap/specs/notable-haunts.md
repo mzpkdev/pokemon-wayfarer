@@ -6157,6 +6157,10 @@ Prototype first: nothing yet puts a haunt's trainer and buddy on a map.
 - With a party limit of 1, a given egg goes to the PC, as `ScriptGiveEgg`
   already does ([script_pokemon_util.c](../../../game/src/script_pokemon_util.c)),
   and Trade can't run, since it never takes the last able member.
+- With the Mirror challenge on, a [Swap battle](#swap-battle-engine) leaves
+  it out: the swap already trades the sides, and the Mirror's party copy
+  would overwrite the parked party. The Nuzlocke deletion of a fainted
+  POKéMON sits it out too, since the fainted ace isn't the player's.
 
 ### Haunt data and saved state
 
@@ -6805,6 +6809,11 @@ The acceptance checks:
   player's POKéMON against the trainer's full team.
 - **Gossip about handicap wins:** other trainers, phone calls, and the
   trainer card reading the [handicap beaten](#saved-state) bit.
+- **Short OT names:** an optional per-trainer OT name for the few names
+  longer than the OT field's seven characters (GIOVANNI, LT.SURGE,
+  FLANNERY), added with [Trade](#trade), whose POKéMON keep the name for
+  good. Until then the name is cut, which a [Swap battle](#swap-battle-engine)'s
+  ace, living only in battle, barely shows.
 
 ## References
 
