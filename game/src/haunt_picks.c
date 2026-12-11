@@ -7,7 +7,7 @@
 #include "overworld.h"
 #include "string_util.h"
 #include "strings.h"
-#include "constants/haunt_item_kinds.h"
+#include "constants/notable_haunts.h"
 #include "constants/items.h"
 
 #if IS_WAYFARER

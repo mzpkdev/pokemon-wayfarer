@@ -10,7 +10,7 @@
 #include "test/overworld_script.h"
 #include "test/test.h"
 #include "constants/characters.h"
-#include "constants/haunt_item_kinds.h"
+#include "constants/notable_haunts.h"
 #include "constants/items.h"
 #include "constants/moves.h"
 #include "constants/notable_trainers.h"

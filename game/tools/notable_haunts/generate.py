@@ -467,8 +467,7 @@ def generate(data: dict) -> tuple:
     ids += defines("Settings.", "HAUNT_SETTING_", SETTINGS)
     ids += defines("Activities, as bits: a haunt carries one or two.", "HAUNT_ACTIVITY_", ACTIVITIES, bits=True)
     ids += defines("Quest types.", "HAUNT_QUEST_", QUESTS, start=1)
-    # The Bag kind screen's constants (include/constants/haunt_item_kinds.h, from 0); identical definitions, so
-    # either header may land first.
+    # The Bag kind screen's kinds (src/haunt_picks.c), from 0.
     ids += defines("Bring me kinds.", "HAUNT_ITEM_KIND_", KINDS)[:-1] + [f"#define HAUNT_ITEM_KIND_COUNT {len(KINDS)}", ""]
     ids += ["#define HAUNT_HOMETOWN_NONE 0"] + defines("Hometowns: Gym cities.", "HAUNT_HOMETOWN_", HOMETOWNS, 1)
     ids += ["// A walk's exit on a whole map edge; HAUNT_EDGE_NONE is the warp at the exit's tile.",

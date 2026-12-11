@@ -1,4 +1,4 @@
-#include "constants/haunt_item_kinds.h"
+#include "constants/notable_haunts.h"
 
 @ Haunt pick screens (Wayfarer only): notable-haunts.md "Bag kind screen" and "Storage-screen modes".
 @ C side: src/haunt_picks.c (the Bag kind screen) and src/chooseboxmon.c (the storage-screen modes).

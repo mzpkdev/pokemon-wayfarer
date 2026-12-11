@@ -5728,7 +5728,7 @@ tutor does.
 Built and tested, not yet called from any haunt
 ([haunt_picks.c](../../../game/src/haunt_picks.c)). The kinds are
 `HAUNT_ITEM_KIND_*` in
-[haunt_item_kinds.h](../../../game/include/constants/haunt_item_kinds.h),
+[notable_haunts.h](../../../game/include/constants/notable_haunts.h),
 the rows of the [kind table](#bring-me).
 
 - **`specialvar VAR_RESULT, HasItemOfKind`** answers the none-owned case
