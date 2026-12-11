@@ -88,7 +88,10 @@ class CatalogTagTest(unittest.TestCase):
         self.assertTrue(errors_with(lambda h: h.update(lines={"done": "word " * 30 + "end"})))
         self.assertTrue(errors_with(lambda h: h.update(lines={"done": "Hi {BUDDY}."})))
         self.assertTrue(errors_with(lambda h: h.update(lines={"loss": "Lost."})))   # Bring me can't be lost
-        self.assertEqual(errors_with(lambda h: h.update(lines={"proposal": "Your best against {ACE}?"})), [])
+        # {ACE} only in the proposal of a quest fought against or with the ace.
+        self.assertTrue(errors_with(lambda h: h.update(lines={"proposal": "Your best against {ACE}?"})))
+        self.assertEqual(errors_with(lambda h: h.update(lines={"proposal": "Your best against {ACE}?"}),
+                                     "seafoam_islands"), [])
 
 
 @unittest.skipUnless(MAPS_BUILT or REQUIRE_MAPS, "needs the Wayfarer map outputs (make BUILD=wayfarer generated)")
@@ -100,6 +103,20 @@ class CatalogMapTest(unittest.TestCase):
         # (0, 0) of Route 1 is a tree; the Dojo back room's tile is Sabrina's seat unless the haunt replaces it.
         self.assertTrue(errors_with(lambda h: h["stand"].update(x=0, y=0), maps=True))
         self.assertTrue(errors_with(lambda h: h.pop("standReplaces"), "dojo_back_room", maps=True))
+
+    def test_water_is_never_a_standing_tile(self):
+        # Open sea off Cinnabar, the water east of the cape, and the harbour water by the pier.
+        self.assertTrue(errors_with(lambda h: h["stand"].update(x=2, y=0), "cinnabar_shore", maps=True))
+        self.assertTrue(errors_with(lambda h: h["stand"].update(x=108, y=15), "cerulean_cape", maps=True))
+        self.assertTrue(errors_with(lambda h: h["stand"].update(x=3, y=0), "vermilion_harbour", maps=True))
+
+    def test_tiles_must_be_reached_on_foot(self):
+        # Mt. Moon's top-left corner is open ground on a level no path climbs to.
+        self.assertTrue(errors_with(lambda h: h["quest"]["spots"][0].update(x=0, y=0), "mt_moon_outside", maps=True))
+
+    def test_stand_replaces_the_object_on_its_tile(self):
+        self.assertTrue(errors_with(lambda h: h.update(standReplaces="DiglettsCave_EntranceNorth_EventScript_Nobody"),
+                                    "digletts_cave", maps=True))
 
     def test_every_way_out_of_a_walk_is_an_exit(self):
         self.assertTrue(errors_with(lambda h: h["quest"].update(wrongExits=[]), "digletts_cave", maps=True))

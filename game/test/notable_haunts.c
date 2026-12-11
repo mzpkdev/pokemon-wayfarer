@@ -195,7 +195,7 @@ TEST("Load validation accepts placements with their per-placement bits")
     EXPECT(Haunts()->courier.active);
 }
 
-TEST("Load validation clears the quest in progress, and a swap's experience flag")
+TEST("Load validation clears the quest in progress, and a swap's experience and whiteout flags")
 {
     ResetHaunts();
     Haunts()->questInProgress.haunt = NOTABLE_HAUNT_DIGLETTS_CAVE;
@@ -208,8 +208,10 @@ TEST("Load validation clears the quest in progress, and a swap's experience flag
     Haunts()->questInProgress.haunt = NOTABLE_HAUNT_FIGHTING_DOJO;
     Haunts()->questInProgress.kind = HAUNT_IN_PROGRESS_SWAP_BATTLE;
     FlagSet(FLAG_DISABLE_EXP_GAIN);
+    FlagSet(FLAG_NO_WHITEOUT);
     EXPECT(NotableHaunts_OnLoad());
     EXPECT(!FlagGet(FLAG_DISABLE_EXP_GAIN));
+    EXPECT(!FlagGet(FLAG_NO_WHITEOUT));
     EXPECT_EQ((u32)Haunts()->questInProgress.kind, HAUNT_IN_PROGRESS_NONE);
 }
 
@@ -220,9 +222,6 @@ TEST("Load validation prunes what the catalog and the registry no longer hold")
     ResetHaunts();
     // A haunt number past the catalog frees its slot.
     slot = Place(0, NOTABLE_HAUNT_COUNT + 1, NOTABLE_TRAINER_BROCK);
-    slot->claimed = TRUE;
-    // A character past the registry leaves the haunt empty.
-    slot = Place(1, NOTABLE_HAUNT_ROUTE_1, NOTABLE_HAUNT_TRAINER_COUNT + 1);
     slot->claimed = TRUE;
     // Bits the haunt's quest doesn't use are cleared.
     slot = Place(2, NOTABLE_HAUNT_PEWTER_MUSEUM, NOTABLE_TRAINER_MISTY);
@@ -242,9 +241,6 @@ TEST("Load validation prunes what the catalog and the registry no longer hold")
     EXPECT(NotableHaunts_OnLoad());
     EXPECT_EQ((u32)Haunts()->slots[0].haunt, 0);
     EXPECT_EQ((u32)Haunts()->slots[0].claimed, 0);
-    EXPECT_EQ((u32)Haunts()->slots[1].haunt, NOTABLE_HAUNT_ROUTE_1);
-    EXPECT_EQ((u32)Haunts()->slots[1].characterId, 0);
-    EXPECT_EQ((u32)Haunts()->slots[1].claimed, 0);
     EXPECT_EQ((u32)Haunts()->slots[2].characterId, NOTABLE_TRAINER_MISTY);
     EXPECT_EQ((u32)Haunts()->slots[2].search, HAUNT_SEARCH_NONE);
     EXPECT(!Haunts()->slots[2].asked);
@@ -256,7 +252,7 @@ TEST("Load validation prunes what the catalog and the registry no longer hold")
     EXPECT_EQ((u32)Haunts()->courier.trail, 0);
 }
 
-TEST("Load validation refuses a duplicated haunt or placed character")
+TEST("Load validation refuses a duplicated haunt, a duplicated or unknown placed character")
 {
     ResetHaunts();
     Place(0, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK);
@@ -266,6 +262,11 @@ TEST("Load validation refuses a duplicated haunt or placed character")
     ResetHaunts();
     Place(0, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK);
     Place(5, NOTABLE_HAUNT_PEWTER_MUSEUM, NOTABLE_TRAINER_BROCK);
+    EXPECT(!NotableHaunts_OnLoad());
+
+    // A placement naming a character outside the registry.
+    ResetHaunts();
+    Place(0, NOTABLE_HAUNT_ROUTE_1, NOTABLE_HAUNT_TRAINER_COUNT + 1);
     EXPECT(!NotableHaunts_OnLoad());
 
     // Two empty haunts are fine.

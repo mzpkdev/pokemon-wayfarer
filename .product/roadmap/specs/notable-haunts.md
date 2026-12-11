@@ -6155,10 +6155,12 @@ Built, and not yet read by anything the player sees:
   [cameos'](#cameos-and-the-dojo) retirement to remove.
 - **Validator.** `generate.py --check --maps`, run by `make check`, covers the
   haunt half of [acceptance](#acceptance) item 1: tags from the closed lists,
-  capacity 1, names of at most 20 characters, existing maps, a walkable
-  standing tile clear of objects, warps, and triggers, a walk's exit and every
+  capacity 1, names of at most 20 characters, existing maps, a standing tile
+  reached on foot from the map's warps and open edges (never water, a ledge,
+  or a warp) and clear of objects and triggers, a walk's exit and every
   other warp or edge out of its quest maps as a wrong exit, two or three lost
-  spots each walkable or faced from a walkable tile, a catch species on a
+  spots each reached on foot or faced from such a tile and never in water, a
+  catch species on a
   land table of the haunt's maps, a Bring me kind from the kind table, and
   haunt lines that fit one message box. The trainer half (buddy slots and
   reward pools) is the trainer catalog's.
@@ -6167,7 +6169,8 @@ Built, and not yet read by anything the player sees:
   save.c. New Game clears it.
 - **Load validation.** Every load runs steps 1 to 3 of
   [load validation](#load-validation) after the world simulation's: it clears
-  the quest in progress (a Swap battle's clears `FLAG_DISABLE_EXP_GAIN`),
+  the quest in progress (a Swap battle's clears `FLAG_DISABLE_EXP_GAIN` and
+  the swap's `FLAG_NO_WHITEOUT`),
   prunes, then checks, and a failed check is a corrupt save. Not yet done,
   since what they act on doesn't exist: removing a walk's follower, lowering a
   reward counter to its pool's length, keeping the PARCEL in step with the

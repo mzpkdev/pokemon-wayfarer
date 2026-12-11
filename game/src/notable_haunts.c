@@ -177,13 +177,17 @@ static bool8 QuestUsesOwed(u8 quest)
 }
 
 // Load validation step 1. A walk's follower is the walk's to remove once walks exist; a Swap battle saved
-// mid-swap keeps the parked party as it is and gives the experience flag back, leaving the quest unfought.
+// mid-swap keeps the parked party as it is and gives back the two flags the swap sets (no experience, no
+// whiteout), leaving the quest unfought.
 static void ClearQuestInProgress(void)
 {
     struct NotableHauntQuestInProgress *quest = &State()->questInProgress;
 
     if (quest->kind == HAUNT_IN_PROGRESS_SWAP_BATTLE)
+    {
         FlagClear(FLAG_DISABLE_EXP_GAIN);
+        FlagClear(FLAG_NO_WHITEOUT);
+    }
     memset(quest, 0, sizeof(*quest));
 }
 
@@ -206,13 +210,7 @@ static void Prune(void)
             memset(slot, 0, sizeof(*slot));
             continue;
         }
-        if (slot->characterId != 0 && !IsCharacterId(slot->characterId))
-        {
-            // A character no longer in the registry leaves the haunt empty, with nothing of its placement.
-            memset(slot, 0, sizeof(*slot));
-            slot->haunt = haunt->number;
-            continue;
-        }
+        // A placement naming a character outside the registry is left for the checks: an invalid save.
         if (!QuestUsesSearch(haunt->quest))
             slot->search = HAUNT_SEARCH_NONE;
         if (!QuestUsesAsked(haunt->quest))

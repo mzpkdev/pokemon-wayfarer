@@ -58,6 +58,8 @@ CONNECTION_EDGE = {"up": "north", "down": "south", "left": "west", "right": "eas
 # type's own, a done line, and a loss line where the quest can be lost.
 LINES = ("proposal", "done", "loss")
 LOSS_QUESTS = ("one_on_one", "quiz", "swap_battle", "handicap")
+# Quests whose proposal names the trainer's {ACE}: the ones fought against or with it.
+ACE_QUESTS = ("one_on_one", "swap_battle", "handicap")
 MAX_NAME = 20
 MAX_NUMBER = 127          # the save's 7-bit haunt number; 0 is a free slot
 CAPACITY_V0 = 1
@@ -241,7 +243,7 @@ def validate(data: dict, root: Path = ROOT) -> list:
             errors.append(f"{where}: a {kind} quest has no loss line")
         for key, text in lines.items():
             check_text(errors, f"{where} {key} line", text, widths,
-                       ("PLAYER", "ACE") if key == "proposal" else ("PLAYER",))
+                       ("PLAYER", "ACE") if key == "proposal" and kind in ACE_QUESTS else ("PLAYER",))
             if isinstance(text, str) and not any(e.startswith(f"{where} {key} line") for e in errors) \
                     and len(wrap_voice(measure(text, widths), widths)) != 1:
                 errors.append(f"{where}: {key} line does not fit one message box")
@@ -277,18 +279,77 @@ def land_species(map_const: str) -> set:
 def validate_maps(data: dict, root: Path = ROOT) -> list:
     sys.path.insert(0, str(TOOL.parent / "wayfarer_world"))
     import maps as world_maps  # noqa: E402
+    import graph as world_graph  # noqa: E402
 
     ids = map_ids(root)
     wanted = {ids[m] for h in data["haunts"] for m in h["maps"] if m in ids}
+    # The maps across each quest map's edges too, to see where an edge can be crossed on foot.
+    for name in list(wanted):
+        text = (root / "data/maps" / name / "connections.inc")
+        if text.exists():
+            wanted |= {ids[c["map"]] for c in world_maps.parse_connections(text.read_text()) if c["map"] in ids}
     world = world_maps.World(root, only=wanted)
+    walk = world_graph.Walk(world)
+    # Tiles nobody stands on: water (surfable or fishable), ledges, and warp tiles.
+    not_standing = walk.solid_behaviours | walk.fishable | walk.fireable
+    entry_blocked = [walk.blocked[side] for side in ("North", "South", "East", "West")]
     errors = []
 
     def info_of(const):
         return world.by_const.get(const)
 
     def walkable(info, x, y):
+        """A tile the player can stand on: no collision, a walking behaviour, and enterable from some side."""
         grid = world.grid(info)
-        return grid.inside(x, y) and grid.col[y * grid.w + x] == 0
+        if not grid.inside(x, y) or grid.col[y * grid.w + x] != 0:
+            return False
+        behaviour = grid.b(x, y)
+        return behaviour not in not_standing and not all(behaviour in blocked for blocked in entry_blocked)
+
+    def water(info, x, y):
+        grid = world.grid(info)
+        return grid.inside(x, y) and grid.b(x, y) in walk.consts.surfable | walk.fishable
+
+    flood_cache = {}
+
+    def flood(info):
+        """The walker's flood of one map (wayfarer_world graph.MapFlood: elevation, ledges and stairs as the engine
+        moves), and the components a player arrives in: those touching a warp or a connected edge."""
+        if info.name not in flood_cache:
+            grid = world.grid(info)
+            result = world_graph.MapFlood(info, grid, set(), walk)
+            entries = [(w["x"] + dx, w["y"] + dy) for w in info.events["warps"]
+                       for dx, dy in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0))]
+            # An edge tile is an entrance where the connected map's tile across it is open ground. The connected
+            # map's origin sits at `offset` along the shared edge.
+            for c in info.connections:
+                other = world.by_const.get(c["map"])
+                edge = CONNECTION_EDGE.get(c["direction"])
+                if other is None or getattr(other, "header", None) is None or edge is None:
+                    continue
+                og = world.grid(other)
+                if edge in ("north", "south"):
+                    y, oy = (0, og.h - 1) if edge == "north" else (grid.h - 1, 0)
+                    pairs = [((x, y), (x - c["offset"], oy)) for x in range(grid.w)]
+                else:
+                    x, ox = (0, og.w - 1) if edge == "west" else (grid.w - 1, 0)
+                    pairs = [((x, y), (ox, y - c["offset"])) for y in range(grid.h)]
+                entries += [here for here, there in pairs
+                            if og.inside(*there) and og.col[there[1] * og.w + there[0]] == 0
+                            and og.b(*there) not in walk.consts.surfable | walk.fishable]
+            reached = set()
+            for x, y in entries:
+                if result.in_any(x, y):
+                    reached |= {k for _, k in result.states_of(x, y)}
+            flood_cache[info.name] = (result, reached)
+        return flood_cache[info.name]
+
+    def reached(info, x, y):
+        result, comps = flood(info)
+        return result.in_any(x, y) and any(k in comps for _, k in result.states_of(x, y))
+
+    def standable(info, x, y):
+        return walkable(info, x, y) and reached(info, x, y)
 
     def objects_at(info, x, y):
         return [o for o in info.events["objects"] if (o["x"], o["y"]) == (x, y)]
@@ -307,10 +368,12 @@ def validate_maps(data: dict, root: Path = ROOT) -> list:
             if tile is None:
                 continue
             info, x, y = infos[tile["map"]], tile["x"], tile["y"]
-            if not walkable(info, x, y):
-                errors.append(f"{where}: {label} ({x}, {y}) is not a walkable tile of {tile['map']}")
+            if not standable(info, x, y):
+                errors.append(f"{where}: {label} ({x}, {y}) is not a walkable tile of {tile['map']} reached on foot")
             replaced = h.get("standReplaces") if label == "stand" else None
-            if [o["script"] for o in objects_at(info, x, y)] not in ([], [replaced]):
+            if replaced and [o["script"] for o in objects_at(info, x, y)] != [replaced]:
+                errors.append(f"{where}: standReplaces {replaced} is not the object on ({x}, {y})")
+            elif [o["script"] for o in objects_at(info, x, y)] not in ([], [replaced]):
                 errors.append(f"{where}: {label} ({x}, {y}) has an object on it")
             if any((w["x"], w["y"]) == (x, y) for w in info.events["warps"]):
                 errors.append(f"{where}: {label} ({x}, {y}) is a warp")
@@ -323,9 +386,10 @@ def validate_maps(data: dict, root: Path = ROOT) -> list:
                 if not grid.inside(x, y):
                     errors.append(f"{where}: lost spot {n} ({x}, {y}) is off {spot['map']}")
                     continue
-                # Walkable, or faced from a walkable tile beside it.
-                if not walkable(info, x, y) and not any(walkable(info, x + dx, y + dy)
-                                                        for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))):
+                # Walkable, or a dry tile faced from a walkable tile beside it: never water, which needs Surf.
+                if water(info, x, y) or (not standable(info, x, y)
+                                         and not any(standable(info, x + dx, y + dy)
+                                                     for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)))):
                     errors.append(f"{where}: lost spot {n} ({x}, {y}) can't be reached or faced")
                 if objects_at(info, x, y) or any((b["x"], b["y"]) == (x, y) for b in info.events["bgs"]):
                     errors.append(f"{where}: lost spot {n} ({x}, {y}) already has an object or a background event")

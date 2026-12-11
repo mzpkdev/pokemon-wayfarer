@@ -35,7 +35,7 @@ struct NotableHauntExit
 struct NotableHaunt
 {
     const u8 *name;                             // {PLACE}, at most 20 characters
-    const u16 *maps;                            // the quest maps, the standing tile's first
+    const u16 *maps;                            // the quest maps, in the spec's order (stand.map is among them)
     const struct NotableHauntLostSpot *lostSpots;
     const struct NotableHauntExit *exit;        // Walk with me: the exit (NULL by sea: the ship's next port)
     const struct NotableHauntExit *wrongExits;  // Walk with me: every other way out of the quest maps
