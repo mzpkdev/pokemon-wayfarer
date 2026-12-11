@@ -2,6 +2,7 @@
 #include "battle_main.h"
 #include "data.h"
 #include "event_data.h"
+#include "generational_changes.h"
 #include "list_menu.h"
 #include "malloc.h"
 #include "notable_quiz.h"
@@ -9,7 +10,9 @@
 #include "pokemon.h"
 #include "script_menu.h"
 #include "string_util.h"
+#include "trainer_party_scaling.h"
 #include "trainer_rating.h"
+#include "constants/abilities.h"
 #include "constants/trainers.h"
 
 #if IS_WAYFARER
@@ -40,7 +43,36 @@ static const u8 *const sQuizTemplateTexts[NOTABLE_QUIZ_TEMPLATE_COUNT] =
     [NOTABLE_QUIZ_IMMUNITY] = sText_QuizImmunity,
 };
 
-uq4_12_t GetNotableQuizMultiplier(u16 species, enum Type attackType)
+// Abilities that make a POKéMON immune to every move of one type, as CanAbilityAbsorbMove and the
+// grounding check (Levitate) apply them in battle.
+static bool32 DoesAbilityBlockType(u16 ability, enum Type type)
+{
+    switch (ability)
+    {
+    case ABILITY_LEVITATE:
+    case ABILITY_EARTH_EATER:
+        return type == TYPE_GROUND;
+    case ABILITY_VOLT_ABSORB:
+    case ABILITY_MOTOR_DRIVE:
+        return type == TYPE_ELECTRIC;
+    case ABILITY_LIGHTNING_ROD:
+        return type == TYPE_ELECTRIC && GetConfig(B_REDIRECT_ABILITY_IMMUNITY) >= GEN_5;
+    case ABILITY_WATER_ABSORB:
+    case ABILITY_DRY_SKIN:
+        return type == TYPE_WATER;
+    case ABILITY_STORM_DRAIN:
+        return type == TYPE_WATER && GetConfig(B_REDIRECT_ABILITY_IMMUNITY) >= GEN_5;
+    case ABILITY_SAP_SIPPER:
+        return type == TYPE_GRASS;
+    case ABILITY_FLASH_FIRE:
+    case ABILITY_WELL_BAKED_BODY:
+        return type == TYPE_FIRE;
+    default:
+        return FALSE;
+    }
+}
+
+uq4_12_t GetNotableQuizMultiplier(u16 species, u16 ability, enum Type attackType)
 {
     enum Type type1 = GetSpeciesType(species, 0);
     enum Type type2 = GetSpeciesType(species, 1);
@@ -48,7 +80,19 @@ uq4_12_t GetNotableQuizMultiplier(u16 species, enum Type attackType)
 
     if (type2 != type1)
         multiplier = uq4_12_multiply(multiplier, gTypeEffectivenessTable[attackType][type2]);
+    if (DoesAbilityBlockType(ability, attackType))
+        return 0;
+    // Wonder Guard: only a super-effective move lands.
+    if (ability == ABILITY_WONDER_GUARD && multiplier < UQ_4_12(2.0))
+        return 0;
     return multiplier;
+}
+
+u16 GetNotableQuizAceAbility(u16 species, u16 authoredAbility)
+{
+    // The ability a notable battle gives the POKéMON (the scaled party path in battle_main.c):
+    // the authored one when the species can have it, otherwise its first ability.
+    return gSpeciesInfo[species].abilities[GetTrainerScalingAbility(species, authoredAbility, 0)];
 }
 
 static bool32 IsQuizAnswer(uq4_12_t multiplier, u32 template)
@@ -75,32 +119,38 @@ static bool32 IsClearlyWrongOption(uq4_12_t multiplier, u32 template)
 }
 
 // The first qualifying type in chart order whose bit isn't in usedMask; TYPE_NONE if none.
-static u8 GetFirstQuizAnswer(u16 species, u32 template, u32 usedMask)
+static u8 GetFirstQuizAnswer(const struct NotableQuizAce *ace, u32 template, u32 usedMask)
 {
     u32 i;
 
     for (i = 0; i < ARRAY_COUNT(sQuizTypes); i++)
-        if (IsQuizTypeInPlay(sQuizTypes[i]) && !(usedMask & (1u << sQuizTypes[i])) && IsQuizAnswer(GetNotableQuizMultiplier(species, sQuizTypes[i]), template))
+        if (IsQuizTypeInPlay(sQuizTypes[i]) && !(usedMask & (1u << sQuizTypes[i]))
+         && IsQuizAnswer(GetNotableQuizMultiplier(ace->species, ace->ability, sQuizTypes[i]), template))
             return sQuizTypes[i];
     return TYPE_NONE;
 }
 
-static bool32 WasAskedAbout(const struct NotableQuiz *quiz, u32 count, u16 species, u32 template)
+static bool32 IsSameAce(const struct NotableQuizQuestion *question, const struct NotableQuizAce *ace)
+{
+    return question->species == ace->species && question->ability == ace->ability;
+}
+
+static bool32 WasAskedAbout(const struct NotableQuiz *quiz, u32 count, const struct NotableQuizAce *ace, u32 template)
 {
     u32 i;
 
     for (i = 0; i < count; i++)
-        if (quiz->questions[i].species == species && quiz->questions[i].template == template)
+        if (IsSameAce(&quiz->questions[i], ace) && quiz->questions[i].template == template)
             return TRUE;
     return FALSE;
 }
 
-static u32 GetUsedAnswers(const struct NotableQuiz *quiz, u32 count, u16 species, u32 template)
+static u32 GetUsedAnswers(const struct NotableQuiz *quiz, u32 count, const struct NotableQuizAce *ace, u32 template)
 {
     u32 i, mask = 0;
 
     for (i = 0; i < count; i++)
-        if (quiz->questions[i].species == species && quiz->questions[i].template == template)
+        if (IsSameAce(&quiz->questions[i], ace) && quiz->questions[i].template == template)
             mask |= 1u << quiz->questions[i].answer;
     return mask;
 }
@@ -114,7 +164,7 @@ static void FillQuizOptions(struct NotableQuizQuestion *question)
     for (i = 0; i < ARRAY_COUNT(sQuizTypes) && wrong < NOTABLE_QUIZ_OPTIONS - 1; i++)
     {
         if (IsQuizTypeInPlay(sQuizTypes[i])
-         && IsClearlyWrongOption(GetNotableQuizMultiplier(question->species, sQuizTypes[i]), question->template))
+         && IsClearlyWrongOption(GetNotableQuizMultiplier(question->species, question->ability, sQuizTypes[i]), question->template))
         {
             chosen |= 1u << sQuizTypes[i];
             wrong++;
@@ -123,7 +173,7 @@ static void FillQuizOptions(struct NotableQuizQuestion *question)
     for (i = 0; i < ARRAY_COUNT(sQuizTypes) && wrong < NOTABLE_QUIZ_OPTIONS - 1; i++)
     {
         if (IsQuizTypeInPlay(sQuizTypes[i]) && !(chosen & (1u << sQuizTypes[i]))
-         && GetNotableQuizMultiplier(question->species, sQuizTypes[i]) == UQ_4_12(1.0))
+         && GetNotableQuizMultiplier(question->species, question->ability, sQuizTypes[i]) == UQ_4_12(1.0))
         {
             chosen |= 1u << sQuizTypes[i];
             wrong++;
@@ -140,7 +190,7 @@ static void FillQuizOptions(struct NotableQuizQuestion *question)
     }
 }
 
-bool32 BuildNotableQuizFromAces(const u16 aces[NOTABLE_QUIZ_QUESTIONS], struct NotableQuiz *quiz)
+bool32 BuildNotableQuizFromAces(const struct NotableQuizAce aces[NOTABLE_QUIZ_QUESTIONS], struct NotableQuiz *quiz)
 {
     u32 i, j;
 
@@ -150,23 +200,24 @@ bool32 BuildNotableQuizFromAces(const u16 aces[NOTABLE_QUIZ_QUESTIONS], struct N
     for (i = 0; i < NOTABLE_QUIZ_QUESTIONS; i++)
     {
         struct NotableQuizQuestion *question = &quiz->questions[i];
-        u16 species = aces[i];
+        const struct NotableQuizAce *ace = &aces[i];
         u8 order[NOTABLE_QUIZ_TEMPLATE_COUNT];
         u32 count = 0;
         bool32 found = FALSE;
 
-        if (species == SPECIES_NONE || species >= NUM_SPECIES)
+        if (ace->species == SPECIES_NONE || ace->species >= NUM_SPECIES)
             return FALSE;
         // Step 3: the preferred template, then the others in the order 1, 2, 3.
         order[count++] = i;
         for (j = 0; j < NOTABLE_QUIZ_TEMPLATE_COUNT; j++)
             if (j != i)
                 order[count++] = j;
-        question->species = species;
+        question->species = ace->species;
+        question->ability = ace->ability;
         for (j = 0; j < NOTABLE_QUIZ_TEMPLATE_COUNT && !found; j++)
         {
-            u8 answer = GetFirstQuizAnswer(species, order[j], 0);
-            if (answer != TYPE_NONE && !WasAskedAbout(quiz, i, species, order[j]))
+            u8 answer = GetFirstQuizAnswer(ace, order[j], 0);
+            if (answer != TYPE_NONE && !WasAskedAbout(quiz, i, ace, order[j]))
             {
                 question->template = order[j];
                 question->answer = answer;
@@ -177,7 +228,7 @@ bool32 BuildNotableQuizFromAces(const u16 aces[NOTABLE_QUIZ_QUESTIONS], struct N
         // order with an answer not used yet.
         for (j = 0; j < NOTABLE_QUIZ_TEMPLATE_COUNT && !found; j++)
         {
-            u8 answer = GetFirstQuizAnswer(species, order[j], GetUsedAnswers(quiz, i, species, order[j]));
+            u8 answer = GetFirstQuizAnswer(ace, order[j], GetUsedAnswers(quiz, i, ace, order[j]));
             if (answer != TYPE_NONE)
             {
                 question->template = order[j];
@@ -187,7 +238,8 @@ bool32 BuildNotableQuizFromAces(const u16 aces[NOTABLE_QUIZ_QUESTIONS], struct N
         }
         if (!found)
         {
-            // Only a lone pure Normal-type ace gets here: the question repeats question 1.
+            // Only a lone ace with one weakness, one immunity and no resistance (a pure Normal type)
+            // gets here: the question repeats question 1.
             if (i == 0)
                 return FALSE;
             *question = quiz->questions[0];
@@ -198,10 +250,10 @@ bool32 BuildNotableQuizFromAces(const u16 aces[NOTABLE_QUIZ_QUESTIONS], struct N
     return TRUE;
 }
 
-bool32 GetNotableQuizAces(const struct NotableTrainer *trainer, u32 worldProgress, u16 aces[NOTABLE_QUIZ_QUESTIONS])
+bool32 GetNotableQuizAces(const struct NotableTrainer *trainer, u32 worldProgress, struct NotableQuizAce aces[NOTABLE_QUIZ_QUESTIONS])
 {
     struct NotableTrainerSnapshot snapshot;
-    u16 list[PARTY_SIZE];
+    u8 list[PARTY_SIZE];
     u32 i, count = 0;
 
     if (!ResolveNotableTrainerSnapshot(trainer, worldProgress, TRUE, &snapshot))
@@ -210,18 +262,22 @@ bool32 GetNotableQuizAces(const struct NotableTrainer *trainer, u32 worldProgres
     {
         u32 slot = snapshot.battleOrder[i];
         if (trainer->aceMask & (1 << slot))
-            list[count++] = snapshot.members[slot].species;
+            list[count++] = slot;
     }
     if (count == 0)
-        list[count++] = snapshot.members[0].species;
+        list[count++] = 0;
     for (i = 0; i < NOTABLE_QUIZ_QUESTIONS; i++)
-        aces[i] = list[i % count];
+    {
+        const struct TrainerMon *member = &snapshot.members[list[i % count]];
+        aces[i].species = member->species;
+        aces[i].ability = GetNotableQuizAceAbility(member->species, member->ability);
+    }
     return TRUE;
 }
 
 bool32 BuildNotableQuiz(const struct NotableTrainer *trainer, u32 worldProgress, struct NotableQuiz *quiz)
 {
-    u16 aces[NOTABLE_QUIZ_QUESTIONS];
+    struct NotableQuizAce aces[NOTABLE_QUIZ_QUESTIONS];
 
     if (!GetNotableQuizAces(trainer, worldProgress, aces))
         return FALSE;
@@ -252,7 +308,7 @@ u32 NotableHaunts_GetPrizeMoney(const struct NotableTrainer *trainer, u32 worldP
     encounter = GetNotableTrainerEncounterForCharacter(trainer->characterId);
     rate = encounter != TRAINER_NONE ? gTrainerClasses[GetTrainerClassFromId(encounter)].money : 0;
     if (rate == 0)
-        rate = 5; // GetTrainerMoneyToGive's default rate
+        rate = 5; // the engine's default for a class with no rate
     return 4 * level * rate * (trainer->isDoubleBattle ? 2 : 1);
 }
 
@@ -265,25 +321,35 @@ void NotableQuiz_PrepareQuestion(void)
 {
     struct NotableQuiz quiz;
     const struct NotableQuizQuestion *question;
+    u8 *names[NOTABLE_QUIZ_OPTIONS];
     u32 i;
 
     gStringVar4[0] = EOS;
+    gSpecialVar_Result = FALSE;
     if (gSpecialVar_0x8005 >= NOTABLE_QUIZ_QUESTIONS || !BuildScriptQuiz(&quiz))
         return;
     question = &quiz.questions[gSpecialVar_0x8005];
-    StringCopy(gStringVar3, GetSpeciesName(question->species));
-    StringExpandPlaceholders(gStringVar4, sQuizTemplateTexts[question->template]);
-    // The menu frees each name once it closes, so each is a heap copy, as dynmultipush makes.
+    // The menu frees each name once it closes, so each is a heap copy, as dynmultipush makes. All
+    // four or none: a short menu would shift the answer's place.
     for (i = 0; i < NOTABLE_QUIZ_OPTIONS; i++)
     {
-        u8 *name = Alloc(TYPE_NAME_LENGTH + 1);
-        struct ListMenuItem item = {.name = name, .id = i};
-
-        if (name == NULL)
-            continue;
-        StringCopy(name, gTypesInfo[question->options[i]].name);
+        names[i] = Alloc(TYPE_NAME_LENGTH + 1);
+        if (names[i] == NULL)
+        {
+            while (i-- > 0)
+                Free(names[i]);
+            return;
+        }
+        StringCopy(names[i], gTypesInfo[question->options[i]].name);
+    }
+    for (i = 0; i < NOTABLE_QUIZ_OPTIONS; i++)
+    {
+        struct ListMenuItem item = {.name = names[i], .id = i};
         MultichoiceDynamic_PushElement(item);
     }
+    StringCopy(gStringVar3, GetSpeciesName(question->species));
+    StringExpandPlaceholders(gStringVar4, sQuizTemplateTexts[question->template]);
+    gSpecialVar_Result = TRUE;
 }
 
 bool8 NotableQuiz_IsAnswerCorrect(void)

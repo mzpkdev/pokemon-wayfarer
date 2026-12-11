@@ -808,8 +808,9 @@ haunt line; `{ACE}` names the question's ace:
 **Generating the questions:**
 
 1. **Aces.** List the aces on the trainer's current team at their current
-   species, in battle order; with no ace on the team, use the signature
-   POKéMON's current species. Repeat the list until it has three entries:
+   species, in battle order, each with the ability the battle gives it
+   (the roster's authored ability when the species can have it, else its
+   first); with no ace on the team, use the signature POKéMON. Repeat the list until it has three entries:
    question `i` asks about entry `i`.
 2. **Multiplier.** An attacking type's multiplier against a species is the
    product of the chart's entries for each of the species' types, so a
@@ -818,7 +819,16 @@ haunt line; `{ACE}` names the question's ace:
    chart's order (Normal, Fighting, Flying, Poison, Ground, Rock, Bug,
    Ghost, Steel, Fire, Water, Grass, Electric, Psychic, Ice, Dragon, Dark,
    Fairy); `TYPE_NONE`, `TYPE_MYSTERY`, and `TYPE_STELLAR` never appear.
-   Abilities, held items, and moves with special matchups play no part.
+   Questions must be true in battle, so the ace's ability counts where it
+   makes the ace immune to a type: Levitate and Earth Eater (Ground),
+   Flash Fire and Well-Baked Body (Fire), Volt Absorb, Motor Drive and
+   Lightning Rod (Electric), Water Absorb, Dry Skin and Storm Drain
+   (Water), and Sap Sipper (Grass) make that type's multiplier 0, and
+   Wonder Guard makes 0 every type below 2. Such a type is then never a
+   weakness or resistance answer, and is an immunity answer: a Levitate
+   HAUNTER's weakness is Ghost, not Ground, and Ground is one of its
+   immunities. Abilities that only weaken a type (Thick Fat), held items,
+   and moves with special matchups play no part.
    The species' types are its in-game ones: with the Fairy type turned off
    in the challenge settings, the pre-Fairy typings apply (GARDEVOIR is
    pure Psychic) and Fairy is never an answer or an option.
@@ -844,8 +854,9 @@ haunt line; `{ACE}` names the question's ace:
 6. **Options.** The correct answer and the three wrong options, four in
    all, shown in chart order, so the correct one's place varies.
 
-Every type combination in the current chart has at least one weakness, so
-every question has an answer.
+Every ace has a weakness, a resistance, or an immunity (Levitate leaves
+EELEKTROSS no weakness, but it resists three types), so every question has
+an answer.
 
 ### One on one
 
@@ -6148,12 +6159,16 @@ questions ([Quiz](#quiz)).
   character in `VAR_0x8004` at the player's world progress and readies
   question `VAR_0x8005` (0 to 2): its template in `gStringVar4` with
   `{ACE}` as `STR_VAR_3`, and its four type names pushed, with ids 0 to 3,
-  for `dynmultistack`.
+  for `dynmultistack`, and sets `VAR_RESULT` `TRUE`. It sets `FALSE`, with
+  nothing pushed and no line, for an unknown trainer or question or when
+  the options can't be allocated; the script then ends the quiz as a
+  `NO` would.
 - **`specialvar VAR_RESULT, NotableQuiz_IsAnswerCorrect`** answers whether
   option `VAR_0x8006` is question `VAR_0x8005`'s answer.
 
 A question in a haunt script, then, is: `setvar VAR_0x8005, i`,
-`special NotableQuiz_PrepareQuestion`, the line from `gStringVar4`,
+`special NotableQuiz_PrepareQuestion`, a branch on `VAR_RESULT` `FALSE`,
+the line from `gStringVar4`,
 `dynmultistack` with B ignored and `shouldSort` `FALSE` (the menu frees the names), `copyvar VAR_0x8006, VAR_RESULT`, and
 `specialvar VAR_RESULT, NotableQuiz_IsAnswerCorrect`. The proposal, done,
 and loss lines are the quest's haunt lines, written with the haunt
@@ -6172,9 +6187,10 @@ rematches are not carried over.
 Built, not yet called from any haunt: `NotableHaunts_GetPrizeMoney(trainer,
 worldProgress)` in [notable_quiz.c](../../../game/src/notable_quiz.c) pays
 4 × the signature POKéMON's level (`teamLevel` at their current TR) × the
-money rate of their encounter's trainer class (5 when the class has none),
-doubled for a double-battle trainer (Tate & Liza), as
-`GetTrainerMoneyToGive` pays a win. `special NotableHaunts_BufferPrizeMoney`
+money rate of their own League encounter's trainer class (their first
+encounter alias; 5 when the class has none), doubled for a double-battle
+trainer (Tate & Liza), on the snapshot basis. Brock at world progress 20
+(Lv 22) pays 4 × 22 × 25 = 2200. `special NotableHaunts_BufferPrizeMoney`
 puts it, for the character in `VAR_0x8004` at the player's world progress,
 into `STR_VAR_1` as digits for the system line.
 
