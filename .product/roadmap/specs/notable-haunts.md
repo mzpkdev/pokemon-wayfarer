@@ -6703,7 +6703,7 @@ quests that go on past the talk.
   [test/notable_haunt_walk.c](../../../game/test/notable_haunt_walk.c): the
   offer, `NOT_READY`, the partner, both walks' exits, giving up, a whiteout,
   a reload, a save and load mid-walk, and the search. The journey
-  [wayfarer-notable-haunt-quests.e2e.ts](../../../e2e/src/journeys/wayfarer-notable-haunt-quests.e2e.ts)
+  [wayfarer-notable-haunts-walk.e2e.ts](../../../e2e/src/journeys/wayfarer-notable-haunts-walk.e2e.ts)
   walks Rock Tunnel with Brock (day 7), gives up and reloads, sails from the
   Vermilion harbour with Misty (day 13) to Slateport, and finds Brock's
   keepsake outside Mt. Moon (day 8).
