@@ -183,7 +183,8 @@ and without `setrespawn`:
   she boards with no menu.
 - **During a haunt walk by sea.** While a
   [haunt walk by sea](../roadmap/specs/notable-haunts.md#by-sea) lasts, the
-  Vermilion sailor's menu leaves out "Sevii Islands" and every Lilycove
+  Vermilion sailor's menu leaves out "Sevii Islands" and "Board S.S. Anne",
+  and every Lilycove
   charter is unavailable, so the walk can only take the ship. The exit sailor
   (and the Anne's gangway) asks the walk before the player goes ashore.
 - **Slateport during the Aqua escape.** While the harbor scene is waiting to

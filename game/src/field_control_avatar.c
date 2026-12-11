@@ -272,13 +272,15 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
 
     if (input->checkStandardWildEncounter && CheckStandardWildEncounter(metatileBehavior) == TRUE)
         return TRUE;
+#if IS_WAYFARER
+    // Stepping off the map at a haunt walk's wrong-exit edge asks first. Running or walking on, a press turns the
+    // player and steps at once, so the held direction is the step's way, not the facing.
+    if (input->heldDirection && input->dpadDirection != DIR_NONE
+     && NotableHaunt_TryWalkEdge(position.x, position.y, input->dpadDirection))
+        return TRUE;
+#endif
     if (input->heldDirection && input->dpadDirection == playerDirection)
     {
-#if IS_WAYFARER
-        // Stepping off the map at a haunt walk's wrong-exit edge asks first.
-        if (NotableHaunt_TryWalkEdge(position.x, position.y, playerDirection))
-            return TRUE;
-#endif
         if (TryArrowWarp(&position, metatileBehavior, playerDirection) == TRUE)
             return TRUE;
     }

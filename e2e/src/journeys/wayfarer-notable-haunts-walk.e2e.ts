@@ -24,7 +24,14 @@ const rockTunnel = {
   north: { x: 17, y: 2 },
   south: { x: 18, y: 37 },
 }
-const harbour = { haunt: 10, stand: { x: 16, y: 8 } }
+const harbour = {
+  haunt: 10,
+  stand: { x: 16, y: 8 },
+  // The top row joins Vermilion City, a wrong exit; across these tiles stands a city wall.
+  walled: [3, 4, 42],
+  // Walking right from here and pressing Up mid-step reaches a crossable tile.
+  edgeFrom: { x: 5, y: 0 },
+}
 const mtMoon = {
   haunt: 5,
   stand: { x: 26, y: 15 },
@@ -217,8 +224,10 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect((await object(followerLocalId))?.visible).toBe(true)
     await capture(game, "walk-3-following")
 
-    // The north door is a wrong exit: NO steps the player back, and the walk goes on.
-    await warp("rock-tunnel-b1f", rockTunnel.north.x, rockTunnel.north.y + 2)
+    // The north door is a wrong exit: NO steps the player back, and the walk goes on. Brock walks right behind, so
+    // he takes the player's tile as the player steps back.
+    await warp("rock-tunnel-b1f", rockTunnel.north.x, rockTunnel.north.y + 3)
+    await step("up")
     await step("up")
     expect(await walkInProgress()).toBe(rockTunnel.haunt)
     expect((await game.state.read()).player).toMatchObject({
@@ -232,7 +241,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect(back.map.name).toBe("rock-tunnel-b1f")
     expect(back.player.y).toBe(rockTunnel.north.y + 1)
     expect(await walkInProgress()).toBe(rockTunnel.haunt)
-    expect(await object(followerLocalId)).toBeDefined()
+    expect(await object(followerLocalId)).toMatchObject(rockTunnel.north)
 
     // The south door: the done line, PRAISE, the reward, BYE; the follower leaves and the player steps out.
     const before = await score(brock)
@@ -310,12 +319,12 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect(start).toContain(harbourLines.proposal)
     expect(await walkInProgress()).toBe(harbour.haunt)
 
-    // Boarding: the Seagallop row is gone while the walk lasts.
+    // Boarding: the Seagallop and S.S. Anne rows are gone while the walk lasts.
     await warp("vermilion-port-inside", 8, 9, "down")
     expect(await object(followerLocalId)).toBeDefined()
     await game.player.interact()
     await game.wait.frames(40)
-    expect((await game.state.read()).choice.optionCount).toBe(rowsBefore - 1)
+    expect((await game.state.read()).choice.optionCount).toBe(rowsBefore - 2)
     await game.controls.press("a")
     await waitAboard(game, "ss-aqua-1f")
     await game.wait.frames(30)
@@ -361,6 +370,48 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     await game.dailySlots.pin({ day: 13, worldProgress: 0 })
     await warp("vermilion-port-outside", harbour.stand.x, harbour.stand.y + 1)
     expect(await claimed(harbour.haunt)).toBe(true)
+  })
+
+  it("asks at the harbour's top edge even mid-step, and never under a wall", async () => {
+    await arrange("vermilion-port-outside", harbour.stand.x, harbour.stand.y + 1)
+    await game.dailySlots.pin({ day: 13, worldProgress: 0 })
+    await game.ferry.pinHosts({ host: 4, param: 1 }, { host: 2 })
+    await game.clock.setTimeOfDay({ hour: 9, minute: 0, second: 0 })
+    await warp("vermilion-port-outside", harbour.stand.x, harbour.stand.y + 1)
+    await talk(game, "edge-1-start", ["yes"])
+    expect(await walkInProgress()).toBe(harbour.haunt)
+
+    // Under a wall nothing crosses, so nothing asks and the player stays.
+    for (const x of harbour.walled) {
+      await warp("vermilion-port-outside", x, 0, "up")
+      const before = (await game.state.read()).dialogue.fullText
+      await game.controls.press("up", { holdFrames: 16, releaseFrames: 4 })
+      await game.wait.frames(12)
+      const state = await game.state.read()
+      expect(state.choice.kind).toBe("none")
+      expect(state.dialogue.fullText).toBe(before)
+      expect(state.map.name).toBe("vermilion-port-outside")
+      expect(state.player).toMatchObject({ x, y: 0 })
+    }
+
+    // Moving along the top row (water: the player surfs), Up turns and steps at once. The crossing still
+    // asks, NO steps back, and the player and Misty stand on different tiles.
+    await warp("vermilion-port-outside", harbour.edgeFrom.x, harbour.edgeFrom.y, "right")
+    await client.input({ Right: 1, B: 1 })
+    await game.wait.frames(20)
+    await client.input({ Right: 0, Up: 1 })
+    await game.wait.frames(20)
+    await client.input({ Up: 0, B: 0 })
+    const stay = await readThrough(game, "edge-2-running", ["no"])
+    expect(stay).toContain(giveUp)
+    const back = await game.state.read()
+    expect(back.map.name).toBe("vermilion-port-outside")
+    expect(back.player.y).toBe(1)
+    expect(await walkInProgress()).toBe(harbour.haunt)
+    const follower = (await object(followerLocalId))!
+    expect(follower).toBeDefined()
+    expect({ x: follower.x, y: follower.y }).not.toEqual({ x: back.player.x, y: back.player.y })
+    await capture(game, "edge-3-stepped-back")
   })
 
   it("finds Brock's keepsake outside Mt. Moon, and the next talk completes the quest", async () => {

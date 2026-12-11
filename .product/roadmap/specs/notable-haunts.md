@@ -6664,21 +6664,33 @@ quests that go on past the talk.
   haunt.
 - **Exits.** Each of the field's warp checks (a step-on, arrow, stair or door
   warp) asks the walk first, at its top, and so does a step across a map
-  edge into a connected map. An exit on an arrow warp asks as the player
-  steps onto it. The exit plays the haunt's done line, `PRAISE`, the
+  edge into a connected map, only where the tile across can be entered (a
+  wall across the edge never asks). The edge check reads the held
+  direction, not the facing, since running or walking on, a press turns and
+  steps at once; the player then faces the edge. An exit on an arrow warp
+  asks as the player steps onto it. The exit plays the haunt's done line, `PRAISE`, the
   reward, and `BYE` on the exit's tile; then the follower leaves and the
   player takes the warp. A wrong exit asks "Giving up on the walk?": `YES`
   is the trainer's `NO`, the walk ends, and the player takes the warp (at an
   edge, walks on); `NO` steps the player one tile back, away from where they
-  face. Talking to the follower asks the same, and `YES` ends the walk there.
+  face. A follower standing on that tile steps onto the player's at the same
+  time, so the two swap tiles and never share one. Talking to the follower
+  asks the same, and `YES` ends the walk there.
 - **Unfinished.** A whiteout ends the walk after the follower flag has
   cleared the follower; a reload ends it at load validation step 1, which
   clears the follower's data and removes its object from the save and from
-  the objects the load has already copied out for Continue. Any end
-  runs the placement update the walk held back, so the trainer is back at
-  their haunt, or a new day's draw takes it.
+  the objects the load has already copied out for Continue. The walk is on
+  only while its own follower is (`PARTNER_NOTABLE` with the walker's talk
+  script): when the engine drops the follower (no free object slot on a warp
+  or a reload), no exit, edge or partner check sees a walk, and the next
+  warp's object spawn ends it unpaid with the claim bit clear; placement
+  stops waiting from the next map load. A Notable interactions walk started
+  meanwhile is never taken for the walker. Every other end runs the
+  placement update the walk held back, so the trainer is back at their
+  haunt, or a new day's draw takes it.
 - **By sea.** The walk's port is the berth among the haunt's quest maps.
-  While it lasts, Vermilion's sailor leaves out the Seagallop row, and every
+  While it lasts, Vermilion's sailor leaves out the Seagallop and "Board
+  S.S. Anne" rows, and every
   Lilycove charter is unavailable, so the attendant boards the ship directly.
   Aboard at sea, talking to the trainer asks the bed's question
   (`Ferry_EventScript_SleepAsk`). Stepping off, by the exit sailor or by
@@ -6702,7 +6714,7 @@ quests that go on past the talk.
 - **Tests.** The mechanics tests are prefixed "Haunt quests" in
   [test/notable_haunt_walk.c](../../../game/test/notable_haunt_walk.c): the
   offer, `NOT_READY`, the partner, both walks' exits, giving up, a whiteout,
-  a reload, a save and load mid-walk, and the search. The journey
+  a dropped follower, a reload, a save and load mid-walk, and the search. The journey
   [wayfarer-notable-haunts-walk.e2e.ts](../../../e2e/src/journeys/wayfarer-notable-haunts-walk.e2e.ts)
   walks Rock Tunnel with Brock (day 7), gives up and reloads, sails from the
   Vermilion harbour with Misty (day 13) to Slateport, and finds Brock's

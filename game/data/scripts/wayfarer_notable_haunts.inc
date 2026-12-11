@@ -104,9 +104,15 @@ NotableHaunt_EventScript_TakeWalkWarp:
 	waitstate
 	end
 
+@ The follower behind the player steps onto the player's tile as the player steps back (VAR_0x8006, DIR_NONE when it
+@ stands elsewhere), so the two swap tiles.
 NotableHaunt_EventScript_StepBack:
 	closemessage
 	specialvar VAR_RESULT, NotableHaunt_GetStepBack
+	call_if_eq VAR_0x8006, DIR_NORTH, NotableHaunt_EventScript_FollowerUp
+	call_if_eq VAR_0x8006, DIR_SOUTH, NotableHaunt_EventScript_FollowerDown
+	call_if_eq VAR_0x8006, DIR_WEST, NotableHaunt_EventScript_FollowerLeft
+	call_if_eq VAR_0x8006, DIR_EAST, NotableHaunt_EventScript_FollowerRight
 	switch VAR_RESULT
 	case DIR_NORTH, NotableHaunt_EventScript_StepBackUp
 	case DIR_SOUTH, NotableHaunt_EventScript_StepBackDown
@@ -118,27 +124,41 @@ NotableHaunt_EventScript_WalkReleaseAll:
 
 NotableHaunt_EventScript_StepBackUp:
 	applymovement LOCALID_PLAYER, Common_Movement_WalkUp
-	waitmovement 0
-	releaseall
-	end
+	goto NotableHaunt_EventScript_StepBackDone
 
 NotableHaunt_EventScript_StepBackDown:
 	applymovement LOCALID_PLAYER, Common_Movement_WalkDown
-	waitmovement 0
-	releaseall
-	end
+	goto NotableHaunt_EventScript_StepBackDone
 
 NotableHaunt_EventScript_StepBackLeft:
 	applymovement LOCALID_PLAYER, Common_Movement_WalkLeft
-	waitmovement 0
-	releaseall
-	end
+	goto NotableHaunt_EventScript_StepBackDone
 
 NotableHaunt_EventScript_StepBackRight:
 	applymovement LOCALID_PLAYER, Common_Movement_WalkRight
-	waitmovement 0
+NotableHaunt_EventScript_StepBackDone:
+	waitmovement LOCALID_PLAYER
+	goto_if_eq VAR_0x8006, DIR_NONE, NotableHaunt_EventScript_StepBackReleased
+	waitmovement OBJ_EVENT_ID_NPC_FOLLOWER
+NotableHaunt_EventScript_StepBackReleased:
 	releaseall
 	end
+
+NotableHaunt_EventScript_FollowerUp:
+	applymovement OBJ_EVENT_ID_NPC_FOLLOWER, Common_Movement_WalkUp
+	return
+
+NotableHaunt_EventScript_FollowerDown:
+	applymovement OBJ_EVENT_ID_NPC_FOLLOWER, Common_Movement_WalkDown
+	return
+
+NotableHaunt_EventScript_FollowerLeft:
+	applymovement OBJ_EVENT_ID_NPC_FOLLOWER, Common_Movement_WalkLeft
+	return
+
+NotableHaunt_EventScript_FollowerRight:
+	applymovement OBJ_EVENT_ID_NPC_FOLLOWER, Common_Movement_WalkRight
+	return
 
 @ Talking to the walk's follower: "Giving up on the walk?" (YES: the trainer's NO, and the walk ends unpaid), or
 @ aboard at sea the bed's question, the trainer's cabin standing in for one the player hasn't earned.

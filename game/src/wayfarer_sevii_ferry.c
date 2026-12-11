@@ -71,7 +71,8 @@ void DrawWayfarerVermilionPortMenu(void)
         labels[count] = sTextSeviiIslands;
         destinations[count++] = WAYFARER_VERMILION_PORT_SEVII;
     }
-    if (!FlagGet(FLAG_WAYFARER_SS_ANNE_CAPTAIN_REWARDED))
+    // The S.S. Anne adventure's boarding leaves a walk by sea's quest maps as well.
+    if (!FlagGet(FLAG_WAYFARER_SS_ANNE_CAPTAIN_REWARDED) && !NotableHaunts_IsWalkingBySea())
     {
         labels[count] = sTextBoardSSAnne;
         destinations[count++] = WAYFARER_VERMILION_PORT_SS_ANNE;

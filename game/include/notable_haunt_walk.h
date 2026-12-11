@@ -88,10 +88,15 @@ void NotableHaunt_BeginWalk(void);
 void NotableHaunt_EndWalk(void);
 // The exit sailor aboard: HAUNT_ASHORE_* for the walk in progress, with VAR_0x8004 and VAR_0x8005 set.
 u32 NotableHaunt_GetWalkAshore(void);
-// The direction (DIR_*) one tile back from a wrong exit: away from the way the player faces.
+// The direction (DIR_*) one tile back from a wrong exit: away from the way the player faces. VAR_0x8006 is the way
+// the follower steps to take the player's tile (the facing), or DIR_NONE when it doesn't stand behind the player.
 u32 NotableHaunt_GetStepBack(void);
 // The lost spot in front of the player is found: the search state becomes found.
 void NotableHaunt_FindKeepsake(void);
+
+// A walk whose follower the engine dropped (full object slots on a warp or reload) ends unfinished; the map's object
+// spawn calls it after placing the follower.
+void NotableHaunts_DropLostWalk(void);
 
 // For field_control_avatar.c.
 extern const u8 NotableHaunt_EventScript_WalkerTalk[];

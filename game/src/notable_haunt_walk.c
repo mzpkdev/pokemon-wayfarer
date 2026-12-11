@@ -43,16 +43,34 @@ static u16 CurrentMap(void)
     return gSaveBlock1Ptr->location.mapNum | (gSaveBlock1Ptr->location.mapGroup << 8);
 }
 
-static bool8 FollowerIsNotable(void)
+// The haunt walk's own follower. A Notable interactions walk's follower is PARTNER_NOTABLE too; the walker's talk
+// script tells them apart.
+static bool8 FollowerIsWalker(void)
 {
-    return PlayerHasFollowerNPC() && GetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER) == PARTNER_NOTABLE;
+    return PlayerHasFollowerNPC() && GetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER) == PARTNER_NOTABLE
+        && GetFollowerNPCScriptPointer() == NotableHaunt_EventScript_WalkerTalk;
 }
 
 // --- The walk in progress -------------------------------------------------------------------------------------
 
-u8 NotableHaunts_GetWalkHaunt(void)
+// The haunt the quest-in-progress mark names as walked, whether or not its follower is still there.
+static u8 MarkedWalkHaunt(void)
 {
     return Quest()->kind == HAUNT_IN_PROGRESS_WALK ? Quest()->haunt : 0;
+}
+
+// A walk is on only while its follower is: the engine drops a follower when the object slots are full on a warp or
+// a reload, and the walk then ends at the spawn (NotableHaunts_DropLostWalk); until then no check sees a walk.
+u8 NotableHaunts_GetWalkHaunt(void)
+{
+    return FollowerIsWalker() ? MarkedWalkHaunt() : 0;
+}
+
+void NotableHaunts_DropLostWalk(void)
+{
+    // Unfinished and unpaid, as a reload ends it: the claim stays clear and the trainer is back at their haunt.
+    if (MarkedWalkHaunt() != 0 && !FollowerIsWalker())
+        NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
 }
 
 u8 NotableHaunts_GetWalkCharacter(void)
@@ -122,9 +140,9 @@ bool8 NotableHaunts_StartWalk(u8 haunt, u8 characterId)
 
 void NotableHaunts_EndWalk(void)
 {
-    if (NotableHaunts_GetWalkHaunt() == 0)
+    if (MarkedWalkHaunt() == 0)
         return;
-    if (FollowerIsNotable())
+    if (FollowerIsWalker())
         DestroyFollowerNPC();
     NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
     // Placement waited while the walk lasted (a walk by sea can cross midnight); the trainer is back at their
@@ -135,10 +153,10 @@ void NotableHaunts_EndWalk(void)
 
 void NotableHaunts_OnWhiteOut(void)
 {
-    if (NotableHaunts_GetWalkHaunt() == 0)
+    if (MarkedWalkHaunt() == 0)
         return;
     // FOLLOWER_NPC_FLAG_CLEAR_ON_WHITE_OUT has cleared it already; a follower that somehow stayed goes too.
-    if (FollowerIsNotable())
+    if (FollowerIsWalker())
         ClearFollowerNPCData();
     NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
 }
@@ -147,7 +165,10 @@ void NotableHaunts_ClearWalkFollower(void)
 {
     u32 i;
 
-    if (NotableHaunts_GetWalkHaunt() == 0 || !FollowerIsNotable())
+    // At load a saved script pointer may come from another build, so the mark and a notable follower name the walker:
+    // no other notable partner starts while a walk is on.
+    if (MarkedWalkHaunt() == 0 || !PlayerHasFollowerNPC()
+     || GetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER) != PARTNER_NOTABLE)
         return;
     ClearFollowerNPCData();
     // The save holds the follower's object too, and the load has already copied the objects out for Continue to
@@ -265,8 +286,9 @@ bool8 NotableHaunt_TryWalkEdge(s16 x, s16 y, u8 direction)
     if (haunt == NULL)
         return FALSE;
     MoveCoords(direction, &toX, &toY);
-    // Only a step that crosses into a connected map leaves by the edge.
-    if (GetMapConnectionAtPos(toX, toY) == NULL)
+    // Only a step that crosses into a connected map, onto a tile the player can enter, leaves by the edge.
+    if (GetMapConnectionAtPos(toX, toY) == NULL
+     || GetCollisionAtCoords(&gObjectEvents[gPlayerAvatar.objectEventId], toX, toY, direction) != COLLISION_NONE)
         return FALSE;
     switch (direction)
     {
@@ -285,7 +307,11 @@ bool8 NotableHaunt_TryWalkEdge(s16 x, s16 y, u8 direction)
     default:
         return FALSE;
     }
-    return StartExitScript(NotableHaunt_WalkExitAt(haunt, CurrentMap(), 0, 0, edge));
+    if (!StartExitScript(NotableHaunt_WalkExitAt(haunt, CurrentMap(), 0, 0, edge)))
+        return FALSE;
+    // The press may not have turned the player yet; they face the edge they were stepping over.
+    ObjectEventTurn(&gObjectEvents[gPlayerAvatar.objectEventId], direction);
+    return TRUE;
 }
 
 void NotableHaunts_OnVoyageAdvanced(void)
@@ -433,7 +459,23 @@ u32 NotableHaunt_GetWalkAshore(void)
 
 u32 NotableHaunt_GetStepBack(void)
 {
-    return GetOppositeDirection(GetPlayerFacingDirection());
+    u8 facing = GetPlayerFacingDirection();
+    u8 back = GetOppositeDirection(facing);
+    s16 x, y;
+
+    // The follower stands on the tile behind the player after a step (even while it is still hidden after a warp): it
+    // takes the player's tile as the player steps back, so the two swap and never share one.
+    gSpecialVar_0x8006 = DIR_NONE;
+    if (PlayerHasFollowerNPC())
+    {
+        const struct ObjectEvent *follower = &gObjectEvents[GetFollowerNPCObjectId()];
+
+        PlayerGetDestCoords(&x, &y);
+        MoveCoords(back, &x, &y);
+        if (follower->currentCoords.x == x && follower->currentCoords.y == y)
+            gSpecialVar_0x8006 = facing;
+    }
+    return back;
 }
 
 void NotableHaunt_FindKeepsake(void)

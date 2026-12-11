@@ -2944,6 +2944,10 @@ static void InitObjectEventsLocal(void)
     ResetInitialPlayerAvatarState();
     TrySpawnObjectEvents(0, 0);
     FollowerNPC_HandleSprite();
+#if IS_WAYFARER
+    // Spawning may have dropped a haunt walk's follower (no free object slot): the walk ends with it.
+    NotableHaunts_DropLostWalk();
+#endif
     UpdateFollowingPokemon();
     TryRunOnWarpIntoMapScript();
 }

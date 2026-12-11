@@ -77,6 +77,7 @@ static void Walking(u8 haunt, u8 characterId)
 {
     NotableHaunts_SetQuestInProgress(haunt, HAUNT_IN_PROGRESS_WALK);
     FollowerIs(characterId);
+    gSaveBlock3Ptr->NPCfollower.script = NotableHaunt_EventScript_WalkerTalk;
 }
 
 static void Party(u16 hp)
@@ -287,6 +288,34 @@ TEST("Haunt quests: Giving up or a whiteout ends the walk unpaid, the trainer ba
     FollowerIs(NOTABLE_TRAINER_MISTY);
     NotableHaunts_OnWhiteOut();
     EXPECT(PlayerHasFollowerNPC());
+    ResetHaunts();
+}
+
+TEST("Haunt quests: A walk whose follower the engine dropped is over: unpaid, and an interactions walk is never its walker")
+{
+    ResetHaunts();
+    PlaceDay7();
+    Walking(NOTABLE_HAUNT_ROCK_TUNNEL, NOTABLE_TRAINER_BROCK);
+    EXPECT_EQ(NotableHaunts_GetWalkHaunt(), NOTABLE_HAUNT_ROCK_TUNNEL);
+    // No free object slot on a warp: the engine clears the follower and the walk goes with it.
+    ClearFollowerNPCData();
+    EXPECT_EQ(NotableHaunts_GetWalkHaunt(), 0);
+    EXPECT_EQ(NotableHaunts_GetWalkCharacter(), NOTABLE_TRAINER_NONE);
+    // A Notable interactions walk started before the map loads again is its own partner, not the haunt's walker.
+    FollowerIs(NOTABLE_TRAINER_MISTY);
+    EXPECT_EQ(NotableHaunts_GetWalkHaunt(), 0);
+    EXPECT_EQ(NotableInteractions_PartnerSlot(), WorldSim_SlotForCharacter(NOTABLE_TRAINER_MISTY));
+    // The next spawn drops the mark, unpaid: the claim is clear and the walk is offered again.
+    NotableHaunts_DropLostWalk();
+    EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_NONE);
+    EXPECT(PlayerHasFollowerNPC());
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_ROCK_TUNNEL));
+    FollowerIs(NOTABLE_TRAINER_NONE);
+    EXPECT(NotableHaunt_CanOfferWalk(NOTABLE_HAUNT_ROCK_TUNNEL, NOTABLE_TRAINER_BROCK));
+    // A walk with its follower is left alone.
+    Walking(NOTABLE_HAUNT_ROCK_TUNNEL, NOTABLE_TRAINER_BROCK);
+    NotableHaunts_DropLostWalk();
+    EXPECT_EQ(NotableHaunts_GetWalkHaunt(), NOTABLE_HAUNT_ROCK_TUNNEL);
     ResetHaunts();
 }
 
