@@ -5,6 +5,8 @@
 #include "money.h"
 #include "notable_friendship.h"
 #include "notable_haunt_talk.h"
+#include "notable_courier.h"
+#include "notable_egg.h"
 #include "notable_handicap_battle.h"
 #include "notable_haunts.h"
 #include "notable_interactions.h"
@@ -29,7 +31,7 @@
 #if IS_WAYFARER
 
 // Haunt quests and their rewards (notable haunts spec: "Quests", "Catch me one", "Quiz", "One on one", "Bring me",
-// "Swap battle", "Handicap", "Rewards and claims").
+// "Swap battle", "Handicap", "Egg sitting", "Rewards and claims").
 
 #define MESSAGE_LINE_PIXELS 208
 
@@ -562,6 +564,147 @@ TEST("Swap battle's reveal names the trainer's ace and fits the message box")
         VarSet(VAR_HAUNT_CHARACTER, characterId);
         NotableHaunt_BufferSwapReveal();
         EXPECT_NE(gStringVar3[0], EOS);
+        EXPECT(FitsMessageBoxes(gStringVar4));
+    }
+}
+
+// A party of one GEODUDE, empty boxes, and no egg outstanding for anyone.
+static void ResetEggs(void)
+{
+    u32 characterId, box, position;
+
+    for (characterId = 1; characterId <= NOTABLE_TRAINER_COUNT; characterId++)
+        NotableHaunts_SetEggsGiven(characterId, 0);
+    ZeroPlayerPartyMons();
+    for (box = 0; box < TOTAL_BOXES_COUNT; box++)
+        for (position = 0; position < IN_BOX_COUNT; position++)
+            ZeroBoxMonAt(box, position);
+    CreateMon(&gPlayerParty[0], SPECIES_GEODUDE, 10, 0, OTID_STRUCT_PLAYER_ID);
+    CalculatePlayerPartyCount();
+    FlagSet(FLAG_SYS_POKEMON_GET);
+}
+
+TEST("Egg sitting's YES gives the egg and claims the haunt, and that meeting never asks after it")
+{
+    ResetHaunts(20);
+    ResetEggs();
+    Place(0, NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, NOTABLE_TRAINER_BROCK);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, NOTABLE_TRAINER_BROCK), HAUNT_TALK_PROPOSAL);
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_BROCK;
+    EXPECT_EQ(NotableEgg_Give(), MON_GIVEN_TO_PARTY);
+    VarSet(VAR_HAUNT_NUMBER, NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE);
+    NotableHaunt_EggGiven();
+    EXPECT(NotableHaunts_IsClaimed(NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE));
+    EXPECT(NotableHaunts_IsFollowUp(NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE));
+    // No reward and no friendship until the hatched follow-up.
+    EXPECT_EQ(NotableHaunts_GetRewardCounter(NOTABLE_TRAINER_BROCK), 0);
+    EXPECT_EQ(NotableFriendship_GetScore(NOTABLE_TRAINER_BROCK), 0);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, NOTABLE_TRAINER_BROCK), HAUNT_TALK_QUIRK);
+    EndHaunts();
+}
+
+TEST("Egg sitting's follow-up takes the talk once per meeting, at any haunt, or as soon as the egg hatches")
+{
+    bool8 isEgg = FALSE;
+
+    ResetHaunts(20);
+    ResetEggs();
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_BROCK;
+    EXPECT_EQ(NotableEgg_Give(), MON_GIVEN_TO_PARTY);
+    // A later meeting at Route 1, whose Bring me is open: the follow-up comes first, ahead of the proposal.
+    Place(0, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_TALK_FOLLOW_UP);
+    gSpecialVar_0x8005 = NOTABLE_HAUNT_ROUTE_1;
+    EXPECT_EQ(NotableHaunt_GetFollowUp(), HAUNT_FOLLOW_UP_EGG);
+    NotableHaunt_SetFollowUpPlayed();
+    // Played this meeting: the next talk returns to the haunt's own quest, which the follow-up left open.
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_TALK_PROPOSAL);
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_ROUTE_1));
+    // Hatched: the follow-up plays again at once, ahead of a claim.
+    SetMonData(&gPlayerParty[1], MON_DATA_IS_EGG, &isEgg);
+    NotableHaunts_SetClaimed(NOTABLE_HAUNT_ROUTE_1);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_TALK_FOLLOW_UP);
+    EndHaunts();
+}
+
+TEST("Egg sitting's hatched follow-up pays the trainer with no claim, and settling it ends the follow-ups")
+{
+    bool8 isEgg = FALSE;
+
+    ResetHaunts(20);
+    ResetEggs();
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_BROCK;
+    EXPECT_EQ(NotableEgg_Give(), MON_GIVEN_TO_PARTY);
+    SetMonData(&gPlayerParty[1], MON_DATA_IS_EGG, &isEgg);
+    Place(0, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_TALK_FOLLOW_UP);
+    // The reward with no haunt: the counter and +10, and Route 1's quest stays open.
+    VarSet(VAR_HAUNT_CHARACTER, NOTABLE_TRAINER_BROCK);
+    VarSet(VAR_HAUNT_NUMBER, 0);
+    NotableHaunt_ClaimReward();
+    EXPECT_EQ(NotableHaunts_GetRewardCounter(NOTABLE_TRAINER_BROCK), 1);
+    EXPECT_EQ(NotableFriendship_GetScore(NOTABLE_TRAINER_BROCK), NOTABLE_FRIENDSHIP_QUEST_POINTS);
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_ROUTE_1));
+    NotableEgg_Settle();
+    EXPECT(!NotableHaunts_IsEggOutstanding(NOTABLE_TRAINER_BROCK));
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_TALK_PROPOSAL);
+    EndHaunts();
+}
+
+TEST("Courier's trail takes the sender's talk once, after an Egg sitting follow-up, and then the quest returns")
+{
+    ResetHaunts(20);
+    ResetEggs();
+    Place(0, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK);
+    EXPECT(NotableHaunts_StartCourier(NOTABLE_TRAINER_BROCK, NOTABLE_TRAINER_MISTY));
+    // The gift tells the trail; a recompute that moves either of them clears its bit.
+    EXPECT_EQ(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_FOLLOW_UP_NONE);
+    gSaveBlock3Ptr->notableHaunts.courier.trail = FALSE;
+    // An outstanding egg goes first; the trail waits for the next talk.
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_BROCK;
+    EXPECT_EQ(NotableEgg_Give(), MON_GIVEN_TO_PARTY);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_TALK_FOLLOW_UP);
+    EXPECT_EQ(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_FOLLOW_UP_EGG);
+    NotableHaunts_SetFollowUp(NOTABLE_HAUNT_ROUTE_1, TRUE);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_TALK_FOLLOW_UP);
+    EXPECT_EQ(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_FOLLOW_UP_TRAIL);
+    // Telling it sets the trail bit, and the talk after is the haunt's own quest. The recipient has no trail.
+    EXPECT(NotableCourier_BufferTrail());
+    EXPECT(FitsMessageBoxes(gStringVar4));
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_TALK_PROPOSAL);
+    EXPECT_EQ(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_MISTY), HAUNT_FOLLOW_UP_NONE);
+    NotableHaunts_ClearCourier();
+    EndHaunts();
+}
+
+TEST("Egg sitting isn't offered in a Nuzlocke run: the haunt gives QUIRK")
+{
+    struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
+
+    ResetHaunts(20);
+    ResetEggs();
+    Place(0, NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, NOTABLE_TRAINER_BROCK);
+    FlagSet(FLAG_START_NUZLOCKE);
+    FlagClear(FLAG_END_NUZLOCKE);
+    cs->tx_Challenges_Nuzlocke = TRUE;
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, NOTABLE_TRAINER_BROCK), HAUNT_TALK_QUIRK);
+    FlagClear(FLAG_START_NUZLOCKE);
+    cs->tx_Challenges_Nuzlocke = FALSE;
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, NOTABLE_TRAINER_BROCK), HAUNT_TALK_PROPOSAL);
+    EndHaunts();
+}
+
+TEST("Egg sitting's lines fit the message box")
+{
+    u32 line;
+
+    // The widest name the player can have.
+    StringCopy(gSaveBlock2Ptr->playerName, COMPOUND_STRING("WWWWWWW"));
+    for (line = 0; line < HAUNT_EGG_LINE_COUNT; line++)
+    {
+        gSpecialVar_0x8006 = line;
+        NotableHaunt_BufferEggLine();
+        EXPECT_NE(gStringVar4[0], EOS);
         EXPECT(FitsMessageBoxes(gStringVar4));
     }
 }

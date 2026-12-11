@@ -927,6 +927,10 @@ gSpecials::
     def_special NotableHaunt_BufferHandicapOutcome
     def_special NotableHaunt_SetOwed
     def_special NotableHaunt_HandicapCallback
+    def_special NotableHaunt_GetFollowUp
+    def_special NotableHaunt_EggGiven
+    def_special NotableHaunt_SetFollowUpPlayed
+    def_special NotableHaunt_BufferEggLine
     def_special NotableInteractions_AceOut
     def_special NotableInteractions_AceEmote
     def_special NotableInteractions_FollowerEmote

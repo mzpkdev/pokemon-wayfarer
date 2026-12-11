@@ -11,10 +11,10 @@ import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
 // Notable haunt quests through to their reward (the notable haunts spec: "Quests", "Catch me one", "Quiz", "One on
-// one", "Bring me", "Swap battle", "Handicap", "Rewards and claims"). Each journey pins a day and world progress (0
-// unless the haunt says otherwise) that places a trainer at the haunt (game/tools/notable_haunts/placement.py gives
-// the same days), stands the player in front of them, and plays the quest. Each trainer's first reward-pool entry,
-// an item, is open.
+// one", "Bring me", "Swap battle", "Handicap", "Egg sitting", "Rewards and claims"). Each journey pins a day and
+// world progress (0 unless the haunt says otherwise) that places a trainer at the haunt
+// (game/tools/notable_haunts/placement.py gives the same days), stands the player in front of them, and plays the
+// quest. Each trainer's first reward-pool entry, an item, is open.
 const trainerLocalId = 0xfb // LOCALID_NOTABLE_HAUNT_TRAINER
 const openSlots = 16 // NOTABLE_HAUNT_OPEN_SLOTS
 const hauntSlotBytes = 3 // struct NotableHauntSlot
@@ -22,12 +22,17 @@ const hauntMask = 0x7f // NotableHauntSlot.haunt
 const claimedBit = 0x80 // NotableHauntSlot.claimed
 const askedBit = 0x01 // NotableHauntSlot.asked, the third byte's lowest bit
 const owedBit = 0x02 // NotableHauntSlot.owed, the third byte's next bit
+const followUpBit = 0x04 // NotableHauntSlot.followUp, after it
 const questHandicap = 12 // HAUNT_QUEST_HANDICAP
 const rewardCountersOffset = openSlots * hauntSlotBytes // NotableHauntState.rewardCounters, after the slots
 const trainerBytes = 5 // (NOTABLE_HAUNT_TRAINER_COUNT + 7) / 8
 // The slots and the per-trainer state after them: reward counters and eggs given (19 bytes each), then the
-// outstanding egg, handicap attempted and handicap beaten bits (5 bytes each).
-const hauntStateBytes = openSlots * hauntSlotBytes + 19 + 19 + 3 * trainerBytes
+// outstanding egg, handicap attempted and handicap beaten bits (5 bytes each), then the Courier parcel (2 bytes).
+const eggOutstandingOffset = openSlots * hauntSlotBytes + 19 + 19 // NotableHauntState.eggOutstanding
+const courierOffset = eggOutstandingOffset + 3 * trainerBytes // NotableHauntState.courier
+const hauntStateBytes = courierOffset + 2
+const courierActive = 0x40 // NotableHauntCourier.active, after the 6-bit sender
+const courierTrail = 0x80 // NotableHauntCourier.trail
 const questPoints = 10 // NOTABLE_FRIENDSHIP_QUEST_POINTS
 
 const brock = 1
@@ -38,6 +43,7 @@ const brawly = 26
 const koga = 13
 const lance = 14
 const steven = 38
+const janine = 5
 
 type Haunt = {
   haunt: number
@@ -83,6 +89,13 @@ const leaguePlaza: Haunt = {
   worldProgress: 80,
 }
 const leaguePlazaLance: Haunt = { ...leaguePlaza, trainer: lance, worldProgress: 130 }
+const soulHouse: Haunt = {
+  haunt: 9,
+  map: "lavender-soul-house",
+  stand: { x: 14, y: 9 },
+  day: 7,
+  trainer: janine,
+}
 const seafoam: Haunt = {
   haunt: 17,
   map: "seafoam-islands-1f-frlg",
@@ -125,6 +138,16 @@ const lines = {
   lancePraise: "Remarkable. You have the heart of a dragon master.",
   lanceGift: "Take this DRAGON FANG. Use it well, as I know you will.",
   lanceBye: "Until next time. DRAGONITE, let’s go!",
+  eggProposal: "Could you hold on to this egg for a while?",
+  eggReceived: "received an EGG.",
+  eggToPc: "There’s no room in the party. The EGG was sent to the PC.",
+  eggAsk: "Still holding on to my egg?",
+  eggStill: "Thanks for keeping it safe. Could you hold on to it a little longer?",
+  eggTakenBack: "Of course. Thanks for looking after it.",
+  eggExplained: "explained what happened…",
+  eggWhat: "…You WHAT?!",
+  eggGoodHands: "…Well. I hope it’s in good hands, wherever it is.",
+  courierTrail: "Still got my parcel?",
 }
 
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR
@@ -156,6 +179,10 @@ const talk = async (game: GameSession, name: string, drive: Drive = {}): Promise
   let prompts = 0
   let battled = false
   let picked = false
+  // A page break (\p) inside one message waits in the text printer, which awaitingButton doesn't report: printed
+  // text that stays the same with no prompt is such a page, and takes A.
+  let printed = ""
+  let still = 0
   await game.player.interact()
   await game.wait.frames(10)
   for (let attempt = 0; attempt < 1200; attempt++) {
@@ -177,6 +204,10 @@ const talk = async (game: GameSession, name: string, drive: Drive = {}): Promise
       await game.controls.press("a")
       await game.wait.frames(20)
       continue
+    }
+    if (state.dialogue.text !== printed) {
+      printed = state.dialogue.text
+      still = 0
     }
     const text = state.dialogue.fullText?.replace(/\s+/g, " ")
     if (text && seen.at(-1) !== text) {
@@ -205,6 +236,10 @@ const talk = async (game: GameSession, name: string, drive: Drive = {}): Promise
       await game.wait.frames(20)
     } else if (state.dialogue.awaitingButton) {
       // Only a message that waits for a button takes A, so no press runs on into the next line.
+      await game.controls.press("a")
+      await game.wait.frames(12)
+    } else if (mode === "dialogue" && state.dialogueOpen && ++still >= 10) {
+      still = 0
       await game.controls.press("a")
       await game.wait.frames(12)
     } else if (mode === "storage" || mode === "party-menu") {
@@ -245,7 +280,13 @@ describe.sequential("Wayfarer notable haunt quests", () => {
       new Uint8Array([on ? questHandicap : 0]),
     )
   }
-  const arrange = async (haunt: Haunt, overrides: Partial<ArrangeGame> = {}): Promise<void> => {
+  // keepHaunts: the haunt state is put back as it was before the new game, as when the player comes back later.
+  const arrange = async (
+    haunt: Haunt,
+    overrides: Partial<ArrangeGame> = {},
+    { keepHaunts = false }: { keepHaunts?: boolean } = {},
+  ): Promise<void> => {
+    const kept = keepHaunts ? await client.readBytes(hauntsAddress, hauntStateBytes) : undefined
     await game.arrange({
       checkpoint: "new-bark-after-intro",
       player: {
@@ -272,7 +313,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     await client.writeBytes(numberShownAddress, new Uint8Array(trainerBytes).fill(0xff))
     // Each journey starts from fresh haunts: an earlier journey's claim or spent attempt doesn't carry over, and
     // placement draws from the catalog.
-    await client.writeBytes(hauntsAddress, new Uint8Array(hauntStateBytes))
+    await client.writeBytes(hauntsAddress, kept ?? new Uint8Array(hauntStateBytes))
     await forceHandicap(false)
     await game.dailySlots.pin({ day: haunt.day, worldProgress: haunt.worldProgress ?? 0 })
     await game.player.warp(haunt.map, haunt.stand.x, haunt.stand.y + 1, "up")
@@ -335,6 +376,25 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     const state = await game.state.read()
     expect(state.objects.find((object) => object.localId === trainerLocalId)?.visible).toBe(true)
     expect((await slotOf(fightingDojo.haunt))?.characterId).toBe(koga)
+  }
+
+  // A trainer's outstanding egg bit, by characterId.
+  const eggOutstanding = async (characterId: number): Promise<boolean> => {
+    const byte = (
+      await client.readBytes(hauntsAddress + eggOutstandingOffset + ((characterId - 1) >> 3), 1)
+    )[0]!
+    return (byte & (1 << ((characterId - 1) & 7))) !== 0
+  }
+  // A later meeting at the haunt: its follow-up bit clears, as a new placement clears it.
+  const nextMeeting = async (haunt: number): Promise<void> => {
+    const slots = await client.readBytes(hauntsAddress, openSlots * hauntSlotBytes)
+    for (let i = 0; i < openSlots; i++) {
+      if ((slots[i * hauntSlotBytes]! & hauntMask) !== haunt) continue
+      await client.writeBytes(
+        hauntsAddress + i * hauntSlotBytes + 2,
+        new Uint8Array([slots[i * hauntSlotBytes + 2]! & ~followUpBit]),
+      )
+    }
   }
 
   // A new placement for the same trainer: the claim and the owed bit clear, as placement clears them.
@@ -625,5 +685,92 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect((await slotOf(leaguePlaza.haunt))?.claimed).toBe(true)
     expect(await game.inventory.count("dragonFang")).toBe(1)
     expect(await score(lance)).toBe(before + questPoints)
+  })
+
+  it("gives Janine's egg at the Lavender Soul House, asks after it at the next meeting, and takes it back on NO", async () => {
+    await arrange(soulHouse)
+    const before = await score(janine)
+    const given = await talk(game, "egg-give", { answer: "yes" })
+    expect(given.text).toContain(lines.eggProposal)
+    expect(given.text).toContain(lines.eggReceived)
+    expect(given.text).not.toContain(lines.eggToPc)
+    let state = await game.state.read()
+    expect(state.party.map((mon) => mon.egg)).toEqual([false, true])
+    // Giving claims the haunt with no reward: the reward waits for the hatchling.
+    expect((await slotOf(soulHouse.haunt))?.claimed).toBe(true)
+    expect(await eggOutstanding(janine)).toBe(true)
+    expect(await rewardCounter(janine)).toBe(0)
+    expect(await score(janine)).toBe(before)
+    // The same meeting never asks after it.
+    expect((await talk(game, "egg-same-meeting")).text).not.toContain(lines.eggAsk)
+
+    // The next meeting: still an egg, and YES keeps it.
+    await nextMeeting(soulHouse.haunt)
+    const kept = await talk(game, "egg-keep", { answer: "yes" })
+    expect(kept.text).toContain(lines.eggAsk)
+    expect(kept.text).toContain(lines.eggStill)
+    expect(kept.text).not.toContain(lines.eggTakenBack)
+    expect((await game.state.read()).party.length).toBe(2)
+    expect(await eggOutstanding(janine)).toBe(true)
+    // Once per meeting.
+    expect((await talk(game, "egg-keep-again")).text).not.toContain(lines.eggAsk)
+
+    // The meeting after: NO gives it back.
+    await nextMeeting(soulHouse.haunt)
+    const back = await talk(game, "egg-back", { answer: "no" })
+    expect(back.text).toContain(lines.eggStill)
+    expect(back.text).toContain(lines.eggTakenBack)
+    state = await game.state.read()
+    expect(state.party.map((mon) => mon.egg)).toEqual([false])
+    expect(await eggOutstanding(janine)).toBe(false)
+    expect(await rewardCounter(janine)).toBe(0)
+    expect(await score(janine)).toBe(before)
+  })
+
+  it("sends Janine's egg to the PC with a full party, and settles it with no reward once it is gone", async () => {
+    const fullParty = Array.from({ length: 6 }, () => ({ species: "lapras" as const, level: 100 }))
+    await arrange(soulHouse, { party: fullParty })
+    const before = await score(janine)
+    const given = await talk(game, "egg-pc", { answer: "yes" })
+    expect(given.text).toContain(lines.eggReceived)
+    expect(given.text).toContain(lines.eggToPc)
+    expect((await game.state.read()).party.length).toBe(6)
+    expect(await eggOutstanding(janine)).toBe(true)
+
+    // Back later with a new game's boxes: the egg is gone, and the haunt state is as it was.
+    await arrange(soulHouse, {}, { keepHaunts: true })
+    await nextMeeting(soulHouse.haunt)
+    const gone = await talk(game, "egg-gone")
+    expect(gone.text).toContain(lines.eggAsk)
+    expect(gone.text).toContain(lines.eggExplained)
+    expect(gone.text).toContain(lines.eggWhat)
+    expect(gone.text).toContain(lines.eggGoodHands)
+    expect(await eggOutstanding(janine)).toBe(false)
+    expect(await rewardCounter(janine)).toBe(0)
+    expect(await score(janine)).toBe(before)
+    // Settled: the next meeting has nothing to ask after.
+    await nextMeeting(soulHouse.haunt)
+    expect((await talk(game, "egg-settled")).text).not.toContain(lines.eggAsk)
+  })
+
+  it("has Janine tell her parcel's trail once, then return to her Egg sitting proposal", async () => {
+    await arrange(soulHouse)
+    // Janine sent the player to Misty, and a recompute has cleared the trail bit since.
+    await client.writeBytes(
+      hauntsAddress + courierOffset,
+      new Uint8Array([janine | courierActive, misty]),
+    )
+    const trail = await talk(game, "courier-trail")
+    expect(trail.text).toContain(lines.courierTrail)
+    expect(trail.text).toContain("MISTY")
+    expect(trail.text).not.toContain(lines.eggProposal)
+    expect(trail.prompts).toBe(0)
+    const courier = await client.readBytes(hauntsAddress + courierOffset, 2)
+    expect(courier[0]! & courierTrail).not.toBe(0)
+    // Told: the next talk is the haunt's own quest.
+    const next = await talk(game, "courier-trail-after", { answer: "no" })
+    expect(next.text).not.toContain(lines.courierTrail)
+    expect(next.text).toContain(lines.eggProposal)
+    expect((await slotOf(soulHouse.haunt))?.claimed).toBe(false)
   })
 })

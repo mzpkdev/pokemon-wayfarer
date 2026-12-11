@@ -12,6 +12,8 @@
 #include "league_selection.h"
 #include "notable_haunt_walk.h"
 #include "notable_haunts.h"
+#include "notable_courier.h"
+#include "notable_egg.h"
 #include "notable_handicap_battle.h"
 #include "notable_interactions.h"
 #include "notable_trainers.h"
@@ -255,13 +257,28 @@ bool8 NotableHaunt_PairFits(u8 freeSlots, u8 freePalettes, u8 palettesNeeded, bo
     return palettesNeeded == 0 || freePalettes >= palettesNeeded + HAUNT_SPARE_PALETTES;
 }
 
+u8 NotableHaunt_FollowUp(u8 haunt, u8 characterId)
+{
+    // A Courier delivery comes first; it joins with Courier's YES.
+    if (NotableHaunts_IsEggOutstanding(characterId)
+     && (!NotableHaunts_IsFollowUp(haunt) || FindNotableEgg(characterId, NULL) == NOTABLE_EGG_HATCHLING))
+        return HAUNT_FOLLOW_UP_EGG;
+    // The trail only informs, so it comes last.
+    if (GetNotableCourierFollowUp(characterId) == COURIER_FOLLOWUP_TRAIL)
+        return HAUNT_FOLLOW_UP_TRAIL;
+    return HAUNT_FOLLOW_UP_NONE;
+}
+
 u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
 {
     const struct NotableHaunt *data = NotableHaunt_Get(haunt);
 
     if (data == NULL || characterId == NOTABLE_TRAINER_NONE || NotableHaunts_GetPlacedCharacter(haunt) != characterId)
         return HAUNT_TALK_NONE;
-    // A reward that waited comes first, ahead of the claim (spec "The handicap outcome"), for a quest whose owed
+    // A follow-up from an earlier meeting takes the talk first, whatever the haunt's own quest (spec "Talk flow").
+    if (NotableHaunt_FollowUp(haunt, characterId) != HAUNT_FOLLOW_UP_NONE)
+        return HAUNT_TALK_FOLLOW_UP;
+    // A reward that waited comes next, ahead of the claim (spec "The handicap outcome"), for a quest whose owed
     // completion is built; any other goes on to the claim and the quest as usual.
     if (NotableHaunts_IsOwed(haunt) && data->quest == HAUNT_QUEST_HANDICAP)
         return HAUNT_TALK_OWED;
@@ -270,8 +287,9 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
     switch (data->quest)
     {
     case HAUNT_QUEST_EGG_SITTING:
-        // One egg outstanding per trainer, at most fifteen ever (spec "Egg limits").
-        if (NotableHaunts_IsEggOutstanding(characterId) || NotableHaunts_GetEggsGiven(characterId) >= NOTABLE_HAUNT_COUNTER_MAX)
+        // One egg outstanding per trainer, at most fifteen ever, an egg species, and no Nuzlocke or One-Type run
+        // (spec "Egg limits").
+        if (!CanNotableTrainerGiveEgg(characterId))
             return HAUNT_TALK_QUIRK;
         break;
     case HAUNT_QUEST_COURIER:

@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Eight quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle and Handicap, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Trade, Egg sitting and Courier propose, but `YES` only answers; Wanted gives `QUIRK`. No follow-up, traded slot, Courier delivery at a haunt or Egg sitting runs yet, and the HNS cameos still stand; a recipient's Gym object delivers a parcel ([Courier engine](#courier-engine)), once Courier's `YES` gives one. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine) and the fallback's [prize money](#prize-money). Built as engine pieces, not yet called by the talk: the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s PARCEL, trail, and delivery.
+Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Nine quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle, Handicap and Egg sitting, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Trade and Courier propose, but `YES` only answers; Wanted gives `QUIRK`. Of the follow-ups, Egg sitting's and the Courier trail play; no Courier delivery at a haunt or traded slot runs yet, and the HNS cameos still stand; a recipient's Gym object delivers a parcel ([Courier engine](#courier-engine)), once Courier's `YES` gives one. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine), the fallback's [prize money](#prize-money), the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s trail. Built as engine pieces, not yet called by the talk at a haunt: the Courier engine's PARCEL and delivery.
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -6276,8 +6276,9 @@ the rows of the [kind table](#bring-me).
   `gSpecialVar_MonBoxPos` (or `ZeroBoxMonAt`), and from the party with
   `ZeroMonData` and `CompactPartySlots`.
 
-Built and tested, not yet called from any haunt
-([notable_egg.c](../../../game/src/notable_egg.c)). Nothing per egg is
+Built and tested, and called by the haunt talk's Egg sitting
+([quests and rewards](#quests-and-rewards);
+[notable_egg.c](../../../game/src/notable_egg.c)). Nothing per egg is
 stored: the species, the egg move, and the personality are derived from
 the trainer and their eggs-given count, so the outstanding egg is the one
 at the current count. `CreateEggWithPersonality` and
@@ -6341,7 +6342,8 @@ rules. Each special takes the character in `VAR_0x8004`:
   sets.
 
 Built and tested ([notable_courier.c](../../../game/src/notable_courier.c));
-at a haunt, nothing calls it beyond the proposal yet, and the Gym
+at a haunt, the talk plays the proposal and the sender's trail
+([quests and rewards](#quests-and-rewards)), not yet the gift or the delivery, and the Gym
 object's delivery plays (below). The PARCEL is `ITEM_COURIER_PARCEL`
 (903, after `ITEM_SILPH_CARD_KEY`), as recommended above; the saved
 first-time item flags keep their 113 bytes. The courier state's getters
@@ -6632,12 +6634,13 @@ haunt's trainer and buddy on the map and runs the talk.
   `NotableHaunt_EventScript_Talk`
   ([wayfarer_notable_haunts.inc](../../../game/data/scripts/wayfarer_notable_haunts.inc)),
   reusing the spots' greeting and farewell. `YES` starts Catch me one,
-  Quiz, One on one, Bring me, Swap battle and Handicap
+  Quiz, One on one, Bring me, Swap battle, Handicap and Egg sitting
   ([quests and rewards](#quests-and-rewards)), a walk, or Lost something's
   search ([haunt walks and Lost something](#haunt-walks-and-lost-something));
   for the other quests `YES` and `NO` only answer: nothing starts, and the
-  next talk proposes again. No follow-up plays yet. A Wanted haunt gives
-  `QUIRK`, as no catalog haunt uses it yet.
+  next talk proposes again. Of the follow-ups, Egg sitting's and the
+  Courier trail play. A Wanted haunt gives `QUIRK`, as no catalog haunt
+  uses it yet.
 - **Dialogue.** The haunt line and the voice bits are buffered into the
   same three string variables: a voice bit's `{BUDDY}` is `STR_VAR_1`,
   `{ITEM}` `STR_VAR_2`, and `{ACE}` `STR_VAR_3`; a haunt line's `{OTHER}`
@@ -6721,6 +6724,32 @@ the proposal's `YES`, and pay the reward.
   only for a quest whose owed completion is built (Handicap); at any other
   the owed bit leaves the talk to the claim and the quest, so Trade and
   Wanted add their own completion when they are wired.
+- **Follow-ups.** `NotableHaunt_FollowUp` (the special
+  `NotableHaunt_GetFollowUp`) is checked first, ahead of the owed bit and
+  the claim, and returns `HAUNT_TALK_FOLLOW_UP` 8 with which one plays:
+  `HAUNT_FOLLOW_UP_EGG` while the trainer's egg is outstanding and the
+  haunt's follow-up bit is clear, or as soon as the hatchling is found;
+  else `HAUNT_FOLLOW_UP_TRAIL` while Courier's engine reports the trail
+  (`GetNotableCourierFollowUp`). `HAUNT_FOLLOW_UP_DELIVERY` comes first
+  once Courier's gift and delivery are wired. The trail is
+  `NotableCourier_BufferTrail`'s line, then `BYE`; it sets the trail bit.
+- **Egg sitting.** The talk step gives `QUIRK` when
+  `CanNotableTrainerGiveEgg` is false (an outstanding egg, fifteen given,
+  no egg species, a Nuzlocke or One-Type run). `YES` runs
+  `NotableEgg_Give`: `MON_CANT_GIVE` is `NOT_READY` and the quest stays
+  open; otherwise `NotableHaunt_EggGiven` sets the claim and follow-up
+  bits, with no reward, and the system line "{PLAYER} received an EGG."
+  plays with the item fanfare, followed by the PC line when it went there.
+  The follow-up sets the haunt's follow-up bit, asks "Still holding on to
+  my egg?", and branches on `NotableEgg_Find`: the hatchling plays the
+  hatched line, `PRAISE` and the reward with `VAR_0x8005` 0 (no haunt, so
+  `NotableHaunts_PayTrainer` pays the counter and +10 and no claim moves),
+  then `NotableEgg_Settle` once it is given; an egg asks to keep it
+  (`YES`: the trainer's `YES`; `NO`: `NotableEgg_TakeBack` and "Of course.
+  Thanks for looking after it."); gone plays the system line and the two
+  trainer lines, then settles. The lines are C strings
+  (`NotableHaunt_BufferEggLine`, `HAUNT_EGG_LINE_*`), so the width test
+  covers them.
 - **Bring me.** `HasItemOfKind` for `NOT_READY`, then the
   [Bag kind screen](#bag-kind-screen). The item is removed only once the
   reward is given, so a reward that waits leaves it in the Bag.
@@ -6746,7 +6775,9 @@ the proposal's `YES`, and pay the reward.
   waiting reward, the lesson's `NOT_READY`, the line widths, the One on
   one setup, restore and refusals, Swap battle's reveal, and every
   Handicap talk step: the proposal, the gate, Nuzlocke, the owed outcome
-  and the callback. A journey
+  and the callback, Egg sitting's give, follow-up order and hatched
+  reward with no claim, and the Courier trail after an egg follow-up. A
+  journey
   ([wayfarer-notable-haunts-quests.e2e.ts](../../../e2e/src/journeys/wayfarer-notable-haunts-quests.e2e.ts))
   plays each quest through to the reward: the Pewter Museum's Quiz with
   Giovanni, Bring me on Route 1 with Bugsy (and a full Bag), Catch me one in
@@ -6760,7 +6791,12 @@ the proposal's `YES`, and pay the reward.
   placed from the catalog on day 5, it plays both
   [worked scenes](#worked-example-league-plaza): Steven at 8 badges, lost
   (HEARD, then HARD STONE), and Lance at 18, won (PRAISE, DRAGON FANG,
-  then the beaten callback, which pays nothing).
+  then the beaten callback, which pays nothing). Egg sitting plays at the
+  Lavender Soul House with Janine: given to the party, kept on `YES` at the
+  next meeting and given back on `NO` at the one after, and given to the
+  PC with a full party, then gone after a new game and settled with no
+  reward. The hatched follow-up is covered by the mechanics test only, as
+  the harness can't hatch an egg.
 
 ### Voice bits and catalog fields
 
