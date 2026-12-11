@@ -19,6 +19,8 @@
 #include "constants/party_menu.h"
 #include "constants/songs.h"
 #include "nuzlocke.h"
+#include "notable_moves.h"
+#include "notable_trainers.h"
 
 #define VALID_MON 0
 #define INVALID_MON 1
@@ -42,6 +44,10 @@ static u32 CanMonDeleteMove(struct BoxPokemon *boxmon);
 static u32 CanMonLearnMove(struct BoxPokemon *boxmon);
 static u32 CanMonLearnPLAMove(struct BoxPokemon *boxmon);
 static u32 CanRelearnMoves(struct BoxPokemon *boxmon);
+#if IS_WAYFARER
+static u32 IsMatchingSpeciesAnyForm(struct BoxPokemon *boxmon);
+static u32 CanMonLearnHauntLesson(struct BoxPokemon *boxmon);
+#endif
 
 static const struct PcMonSelection sPcMonSelectionTypes[] =
 {
@@ -52,6 +58,12 @@ static const struct PcMonSelection sPcMonSelectionTypes[] =
     [SELECT_PC_MON_MOVE_DELETER] = {ChoosePartyMon, CanMonDeleteMove, NULL, FALSE},
     [SELECT_PC_MON_MOVE_RELEARNER] = {ChooseMonForMoveRelearner, CanRelearnMoves, NULL, FALSE},
     [SELECT_PC_MON_PLA_TUTOR] = {ChooseMonForMoveTutor, CanMonLearnPLAMove, MoveTutor_AfterChooseBoxMon, FALSE},
+#if IS_WAYFARER
+    // notable-haunts.md "Storage-screen modes". Wayfarer chooses from the PC and the party
+    // (OW_CHOOSE_FROM_PC_AND_PARTY), so the party-only fallbacks never run.
+    [SELECT_PC_MON_SPECIES_ANY_FORM] = {ChoosePartyMon, IsMatchingSpeciesAnyForm, NULL, FALSE},
+    [SELECT_PC_MON_HAUNT_LESSON] = {ChoosePartyMon, CanMonLearnHauntLesson, Haunt_AfterChooseLessonMon, TRUE},
+#endif
 };
 
 static u32 NoFilter(struct BoxPokemon *boxmon)
@@ -83,6 +95,98 @@ static u32 IsMatchingSpecies(struct BoxPokemon *boxmon)
         return VALID_MON;
     return INVALID_MON;
 }
+
+#if IS_WAYFARER
+// Catch me one: any form of the species counts, an Egg never does. A species' forms share its
+// National Dex number; regional forms have their own (P_SEPARATE_REGIONAL_FORMS), so they don't.
+static u32 IsMatchingSpeciesAnyForm(struct BoxPokemon *boxmon)
+{
+    u32 species = GetBoxMonData(boxmon, MON_DATA_SPECIES_OR_EGG);
+
+    if (species == SPECIES_NONE || species == SPECIES_EGG || gSpecialVar_0x8009 == SPECIES_NONE)
+        return INVALID_MON;
+    if (SpeciesToNationalPokedexNum(species) == SpeciesToNationalPokedexNum(gSpecialVar_0x8009))
+        return VALID_MON;
+    return INVALID_MON;
+}
+
+static u16 GetBoxMonHauntLessonMove(struct BoxPokemon *boxmon)
+{
+    u16 knownMoves[MAX_MON_MOVES];
+    u32 i;
+
+    for (i = 0; i < MAX_MON_MOVES; i++)
+        knownMoves[i] = GetBoxMonData(boxmon, MON_DATA_MOVE1 + i);
+    return GetNotableLessonMove(GetNotableTrainerById(gSpecialVar_0x8006),
+                                GetBoxMonData(boxmon, MON_DATA_SPECIES), knownMoves);
+}
+
+// A lesson: only a POKéMON that can learn a move of the trainer's pool it doesn't know yet.
+static u32 CanMonLearnHauntLesson(struct BoxPokemon *boxmon)
+{
+    if (GetBoxMonData(boxmon, MON_DATA_IS_EGG))
+        return CANNOT_LEARN_MOVE_IS_EGG;
+    if (GetBoxMonHauntLessonMove(boxmon) == MOVE_NONE)
+        return CANNOT_LEARN_MOVE;
+    return VALID_MON;
+}
+
+// After the lesson pick (Haunt_AfterChooseLessonMon): the move the picked POKéMON learns goes to
+// VAR_0x8005 for CanTeachMoveBoxMon. With no pick or no move, VAR_0x8004 says nothing was chosen.
+void Haunt_PrepareLessonMove(void)
+{
+    struct BoxPokemon *boxmon;
+    u16 move = MOVE_NONE;
+
+    if (gSpecialVar_0x8004 == PC_MON_CHOSEN)
+        boxmon = GetBoxedMonPtr(gSpecialVar_MonBoxId, gSpecialVar_MonBoxPos);
+    else if (gSpecialVar_0x8004 < PARTY_SIZE)
+        boxmon = &gPlayerParty[gSpecialVar_0x8004].box;
+    else
+        boxmon = NULL;
+    if (boxmon != NULL && !GetBoxMonData(boxmon, MON_DATA_IS_EGG))
+        move = GetBoxMonHauntLessonMove(boxmon);
+    gSpecialVar_0x8005 = move;
+    if (move == MOVE_NONE)
+    {
+        gSpecialVar_0x8004 = PARTY_NOTHING_CHOSEN;
+        gSpecialVar_Result = FALSE;
+    }
+}
+
+// Whether any POKéMON in the party or the boxes can be picked in a selection mode, so a script
+// can answer the none-to-show case before the storage screen opens.
+static bool32 HasSelectableMon(u32 selectionType)
+{
+    u32 savedType = sSelectionType;
+    bool32 found = FALSE;
+    u32 i, boxId;
+
+    sSelectionType = selectionType;
+    for (i = 0; i < PARTY_SIZE && !found; i++)
+        if (GetMonData(&gPlayerParty[i], MON_DATA_SPECIES) != SPECIES_NONE && !IsBoxMonExcluded(&gPlayerParty[i].box))
+            found = TRUE;
+    for (boxId = 0; boxId < TOTAL_BOXES_COUNT && !found; boxId++)
+    {
+        for (i = 0; i < IN_BOX_COUNT && !found; i++)
+        {
+            struct BoxPokemon *boxmon = GetBoxedMonPtr(boxId, i);
+            if (GetBoxMonData(boxmon, MON_DATA_SPECIES) != SPECIES_NONE && !IsBoxMonExcluded(boxmon))
+                found = TRUE;
+        }
+    }
+    sSelectionType = savedType;
+    return found;
+}
+
+// checkboxmonselectable SELECT_PC_MON_*: VAR_RESULT is TRUE if a POKéMON can be picked in that mode.
+void CheckBoxMonSelectable(struct ScriptContext *ctx)
+{
+    u32 selectionType = ScriptReadByte(ctx);
+
+    gSpecialVar_Result = selectionType < ARRAY_COUNT(sPcMonSelectionTypes) && HasSelectableMon(selectionType);
+}
+#endif
 
 static u32 CanMonDeleteMove(struct BoxPokemon *boxmon)
 {

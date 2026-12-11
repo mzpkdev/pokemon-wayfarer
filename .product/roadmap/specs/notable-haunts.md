@@ -3,7 +3,10 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Nothing of haunts is player-visible yet: no placement, talk, quest, reward, traded slot, Courier or Egg sitting runs, and the HNS cameos still stand. Built so far ([haunt data and saved state](#haunt-data-and-saved-state)): the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with load validation steps 1 to 3, and the world-progress test hook. Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints` (unused until quests exist), the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (unused until haunts exist).
+Nothing of haunts is player-visible yet: no placement, talk, quest, reward, traded slot, Courier or Egg sitting runs, and the HNS cameos still stand. Built so far ([haunt data and saved state](#haunt-data-and-saved-state)): the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with load validation steps 1 to 3, and the world-progress test hook. Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints` (unused until quests exist), the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (unused until haunts exist). Built as
+engine pieces no haunt calls yet: the Bag kind screen and the two
+storage-screen variants, Catch me one's any-form filter and the lesson pick
+([Bag kind screen](#bag-kind-screen), [storage-screen modes](#storage-screen-modes)).
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -758,8 +761,10 @@ bit** for this placement.
 - **Showing.** Once the asked bit is set, a talk is the greeting and then,
   in place of the proposal, the storage selection screen over the party and
   the boxes ([storage-screen modes](#storage-screen-modes)), with every
-  POKéMON that isn't that species dimmed. Any form of the species counts;
-  an Egg never does. Picking a match shows it: the haunt's done line "That's
+  POKéMON that isn't that species dimmed. Any form of the species counts
+  (they share its National Dex number); a regional form is its own species
+  and doesn't, as it follows its own line at [the value check](#the-value-check).
+  An Egg never counts. Picking a match shows it: the haunt's done line "That's
   a fine one. Thanks for showing me.", `PRAISE`, the
   [reward](#rewards-and-claims) (an item through `GIFT`), and `BYE`, +10
   friendship as a completed quest. The POKéMON stays where it was.
@@ -889,16 +894,19 @@ into the Items pocket (`POCKET_TREASURES` is `POCKET_ITEMS` in
 | --- | --- | --- | --- | --- |
 | berry | "BERRY" | `POCKET_BERRIES` | the whole pocket | the berries, `FIRST_BERRY_INDEX` to `LAST_BERRY_INDEX` |
 | healing | "healing item" | `POCKET_MEDICINE` | `ITEM_TYPE_HEALTH_RECOVERY` | 21, from POTION and FRESH WATER to REVIVE and SACRED ASH |
-| fossil | "fossil" | `POCKET_ITEMS` | `ITEM_TYPE_FOSSIL` | 15, HELIX FOSSIL to FOSSILIZED DINO |
+| fossil | "fossil" | `POCKET_ITEMS` | `ITEM_TYPE_FOSSIL` | 12, HELIX FOSSIL, DOME FOSSIL, and ARMOR FOSSIL to FOSSILIZED DINO |
 | stone | "stone" | `POCKET_ITEMS` | `ITEM_TYPE_EVOLUTION_STONE`, `ITEM_TYPE_SHARD` | the ten evolution stones and the four shards |
 | pearl | "pearl or shell" | `POCKET_ITEMS` | list: `ITEM_PEARL`, `ITEM_BIG_PEARL`, `ITEM_PEARL_STRING`, `ITEM_SHOAL_SHELL` | those four |
 | drink | "drink" | `POCKET_MEDICINE` | list: `ITEM_FRESH_WATER`, `ITEM_SODA_POP`, `ITEM_LEMONADE`, `ITEM_MOOMOO_MILK`, `ITEM_BERRY_JUICE` | those five |
 
 The pearl kind is a list because its items share `ITEM_TYPE_SELLABLE`
 with nuggets, mushrooms, and stardust, and the drink kind is a list
-because drinks share `ITEM_TYPE_HEALTH_RECOVERY` with the potions. Fossils are ordinary items in
-Wayfarer (`I_KEY_FOSSILS >= GEN_4 || IS_WAYFARER` in
-[items.h](../../../game/src/data/items.h)), so they are not key items. Each
+because drinks share `ITEM_TYPE_HEALTH_RECOVERY` with the potions. HELIX
+FOSSIL and DOME FOSSIL are ordinary items in Wayfarer, for the Mt. Moon
+adventure (`I_KEY_FOSSILS >= GEN_4 || IS_WAYFARER` in
+[items.h](../../../game/src/data/items.h)), and so are the fossils from ARMOR
+FOSSIL on; OLD AMBER, ROOT FOSSIL, and CLAW FOSSIL are still key items, so
+the kind leaves them out. Each
 `{KIND}` text starts with a consonant, so "a {KIND}" reads right. A new
 kind is a new row, under the same rules.
 
@@ -5679,49 +5687,64 @@ battle snapshot, roster slots 1 to 3 in battle order. Nothing from
 
 The storage-screen selection modes are the `sPcMonSelectionTypes` table in
 [chooseboxmon.c](../../../game/src/chooseboxmon.c), named by `SELECT_PC_MON_*`
-in [party_menu.h](../../../game/include/constants/party_menu.h). Catch me one
-reuses `SELECT_PC_MON_TRADE`, the mode Jasmine's Steelix trade uses today
-([Olivine Gym](../../../game/data/maps/OlivineCity_Gym_hns/scripts.inc)),
-only to pick and show; nothing is traded. Its filter, `IsMatchingSpecies`,
-matches the species in `gSpecialVar_0x8009` by `MON_DATA_SPECIES_OR_EGG`,
-so Eggs never match; the storage screen draws every excluded POKéMON
-transparent (`ShouldBoxmonSpriteBeTransparent` in
+in [party_menu.h](../../../game/include/constants/party_menu.h). The storage
+screen draws every excluded POKéMON transparent
+(`ShouldBoxmonSpriteBeTransparent` in
 [pokemon_storage_system.c](../../../game/src/pokemon_storage_system.c)), which
-is the dimming, and picking one returns `VAR_RESULT` `FALSE`. The filter
-compares exact species, so "any form" needs a variant that compares the
-base species. `SELECT_PC_MON_MOVE_TUTOR` filters by one move
-(`gSpecialVar_0x8005`), using the species' teachable list
-(`CanMonLearnMove`). A lesson needs a filter over the whole move pool with
-the [lesson](#rewards-and-claims) eligibility, so it needs a variant of
-that mode that also picks the move.
+is the dimming. `SELECT_PC_MON_TRADE` compares exact species and
+`SELECT_PC_MON_MOVE_TUTOR` filters by one move (`gSpecialVar_0x8005`), so
+haunts have two Wayfarer-only variants of their own, built and tested but not
+yet called from any haunt:
+
+- **`SELECT_PC_MON_SPECIES_ANY_FORM`** (Catch me one). Matches the species
+  in `VAR_0x8009` by National Dex number, so cosmetic and battle forms count
+  and a regional form, its own dex entry under `P_SEPARATE_REGIONAL_FORMS`,
+  doesn't; an Egg never matches. Not strict: picking a dimmed POKéMON closes
+  the screen with `VAR_RESULT` `FALSE`, as a cancel does (`VAR_0x8004`
+  `PARTY_NOTHING_CHOSEN`). A match leaves `VAR_RESULT` `TRUE`, and the
+  POKéMON stays where it was.
+- **`SELECT_PC_MON_HAUNT_LESSON`** (a lesson). Reads the notable trainer
+  from `VAR_0x8006` and passes a POKéMON only when their move pool holds a
+  move it can learn and doesn't know, by the
+  [lesson](#rewards-and-claims) eligibility
+  (`CanSpeciesLearnNotableLessonMove` in
+  [notable_moves.c](../../../game/src/notable_moves.c)). Strict: a dimmed
+  POKéMON can't be picked. After the pick, `Haunt_AfterChooseLessonMon`
+  ([wayfarer_haunt_picks.inc](../../../game/data/scripts/wayfarer_haunt_picks.inc))
+  puts the first such move in `VAR_0x8005` (`GetNotableLessonMove`) and runs
+  the move tutor's learn-move prompts (`CanTeachMoveBoxMon`). `VAR_RESULT`
+  is `TRUE` once the move is learned, `FALSE` on a cancel or a refused move.
+- **`checkboxmonselectable SELECT_PC_MON_*`** sets `VAR_RESULT` to whether
+  any POKéMON in the party or the boxes can be picked in that mode, so a
+  script answers `NOT_READY` (none to show, nothing to learn) before the
+  screen opens.
+
+The calling script follows `chooseboxmon` with `waitstate`, as the move
+tutor does.
 
 ### Bag kind screen
 
-- **Today.** `special Bag_ChooseBerry` (`Bag_ChooseBerry` in
-  [berry.c](../../../game/src/berry.c)) opens `CB2_ChooseBerry` in
-  [item_menu.c](../../../game/src/item_menu.c):
-  `GoToBagMenu(ITEMMENULOCATION_BERRY_TREE, POCKET_BERRIES, ...)`. For that
-  location, and for `ITEMMENULOCATION_BERRY_BLENDER_CRUSH` and
-  `ITEMMENULOCATION_BERRY_TREE_MULCH`, `GoToBagMenu` sets
-  `pocketSwitchDisabled`. The locations are the `ITEMMENULOCATION_*` enum
-  in [item_menu.h](../../../game/include/item_menu.h). A pick leaves the item
-  in `gSpecialVar_ItemId` (`VAR_ITEM_ID`); cancelling sets it to
-  `ITEM_NONE`. The Route 14 Pidgeotto
-  ([scripts](../../../game/data/maps/Route14_hns/scripts.inc)) runs
-  `special Bag_ChooseBerry`, `waitstate`, then `removeitem VAR_ITEM_ID, 1`
-  before it checks the berry, so a wrong berry is lost there.
-- **Refusing in place.** The mulch location already refuses a wrong item
-  without closing: `Task_FadeAndCloseBagMenuIfMulch` closes the Bag only
-  for the eight mulches and otherwise prints a can't-use message
-  (`DisplayDadsAdviceCannotUseItemMessage`), leaving the list open.
-- **Needed.** A new location, `ITEMMENULOCATION_HAUNT_KIND`, and a special
-  `Bag_ChooseItemOfKind` that reads the kind from a script variable, opens
-  the Bag on that kind's pocket with pocket switching off, and closes on a
-  pick only if the item belongs to the kind (the mulch pattern with the
-  kind table as the test), printing "That's not a {KIND}." otherwise. A
-  check `HasItemOfKind` answers the none-owned case before the screen
-  opens. The script removes the item with `removeitem VAR_ITEM_ID, 1` only
-  after the pick passed, never before as Route 14 does.
+Built and tested, not yet called from any haunt
+([haunt_picks.c](../../../game/src/haunt_picks.c)). The kinds are
+`HAUNT_ITEM_KIND_*` in
+[haunt_item_kinds.h](../../../game/include/constants/haunt_item_kinds.h),
+the rows of the [kind table](#bring-me).
+
+- **`specialvar VAR_RESULT, HasItemOfKind`** answers the none-owned case
+  for the kind in `VAR_0x8005` before the screen opens.
+- **`special Bag_ChooseItemOfKind`**, then `waitstate`, opens the Bag
+  (`ITEMMENULOCATION_HAUNT_KIND` in
+  [item_menu.h](../../../game/include/item_menu.h)) on the kind's pocket
+  with pocket switching off. A pick closes the Bag only if the item belongs
+  to the kind, leaving it in `VAR_ITEM_ID`; any other pick is refused in
+  place with the system line "That's not a {KIND}." and the list stays open,
+  the mulch location's pattern (`Task_FadeAndCloseBagMenuIfMulch` in
+  [item_menu.c](../../../game/src/item_menu.c)). Cancelling closes it with
+  `VAR_ITEM_ID` `ITEM_NONE`.
+- The script removes the item with `removeitem VAR_ITEM_ID, 1` only after
+  the pick passed and the reward is given, never before, as the Route 14
+  Pidgeotto ([scripts](../../../game/data/maps/Route14_hns/scripts.inc))
+  does with `special Bag_ChooseBerry`.
 
 ### Swap battle engine
 

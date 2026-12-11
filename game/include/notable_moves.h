@@ -22,4 +22,12 @@ bool32 ResolveNotableTrainerMoves(struct TrainerMon *members, u8 count, u8 aceMa
                                   const struct NotableMovePoolEntry *pool, u32 poolCount,
                                   bool32 skipPool);
 
+// A haunt lesson's eligibility (notable-haunts.md "Rewards and claims"): the move pool's rule for an
+// entry with a from level, at any level. A level-up move of the species or an earlier form, a
+// TM/tutor move of the species, or an egg move of the line's base species.
+bool32 CanSpeciesLearnNotableLessonMove(u16 species, u16 move);
+// The first move in the trainer's move pool that the species can learn and isn't among knownMoves
+// (MAX_MON_MOVES entries); MOVE_NONE if none.
+u16 GetNotableLessonMove(const struct NotableTrainer *trainer, u16 species, const u16 *knownMoves);
+
 #endif
