@@ -121,6 +121,14 @@ u16 NotableSwap_End(void)
     return gBattleOutcome == B_OUTCOME_WON;
 }
 
+void NotableSwap_OnBattleAborted(void)
+{
+    if (!NotableInteractions_IsSparBattle())
+        return;
+    NotableSwap_RestoreParty();
+    NotableInteractions_ClearSpar();
+}
+
 void NotableSwap_RecoverOnLoad(void)
 {
     FlagClear(FLAG_DISABLE_EXP_GAIN);

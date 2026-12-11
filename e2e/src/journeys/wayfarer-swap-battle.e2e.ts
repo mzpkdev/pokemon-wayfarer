@@ -97,6 +97,8 @@ describe.sequential("Wayfarer swap battle engine", () => {
     const during = (await game.state.read()).party
     expect(during).toHaveLength(1)
     expect(during[0]!.species).toBe("onix")
+    // Brock fights with a copy of the Lapras.
+    expect((await game.state.read()).battle.enemy).toMatchObject({ species: "lapras", level: 30 })
     await capture(game, "swap-1-battle")
     await game.battle.win()
     expect((await settle(game)).join("\n")).toContain("Swap battle won.")

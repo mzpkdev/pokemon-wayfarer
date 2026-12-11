@@ -5743,8 +5743,13 @@ that mode that also picks the move.
   check and skips that check and the Pokérus roll; End puts it back too if
   the battle never ran. A Swap battle also turns off the Mirror challenge
   and the Nuzlocke deletion of a fainted Pokémon (the ace isn't the
-  player's). `NotableSwap_RecoverOnLoad` clears the two flags for
-  [load validation](#load-validation). The overworld debug menu's
+  player's). If the battle is aborted before it starts
+  (`AbortUnpreparedNotableBattle`, which drops the script before End),
+  the abort puts the party back and clears the spar.
+  `NotableSwap_RecoverOnLoad` clears the two flags for
+  [load validation](#load-validation); nothing calls it yet, since the
+  haunts' load validation (`NotableHaunts_OnLoad`) clears both flags
+  itself, and wave 4 wires it in. The overworld debug menu's
   "Swap battle" entry runs one against Brock with the party's first
   Pokémon.
 - **Parking.** `SavePlayerParty` in

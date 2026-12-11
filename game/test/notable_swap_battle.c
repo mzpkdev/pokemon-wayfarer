@@ -13,6 +13,7 @@
 #include "main.h"
 #include "malloc.h"
 #include "notable_interactions.h"
+#include "nuzlocke.h"
 #include "notable_swap_battle.h"
 #include "notable_trainers.h"
 #include "overworld.h"
@@ -35,6 +36,9 @@
 
 extern MainCallback Test_EndTrainerBattleCallback(void);
 extern u8 Test_CreateNotableSwapEnemyParty(u16 trainerNum);
+extern bool32 Test_IsMirrorChallengeBattle(void);
+extern bool32 Test_RestorePartyAndCheckEvolution(void);
+extern bool32 Test_ShouldSpreadPokerusAfterBattle(void);
 
 static void GiveSwapParty(void)
 {
@@ -125,10 +129,13 @@ static void CheckRestore(u32 outcome)
     SetMonData(&gPlayerParty[0], MON_DATA_HELD_ITEM, &noItem);
     SetMonData(&gEnemyParty[0], MON_DATA_HELD_ITEM, &noItem);
     gBattleOutcome = outcome;
-    // The battle's end puts the party back before its evolution check; End doesn't do it twice.
-    NotableSwap_RestoreParty();
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    // The battle's end (FreeResetData_ReturnToOvOrDoEvolutions) puts the party back and skips the evolution check,
+    // then returning to the field rolls no Pokérus; End doesn't put the party back twice.
+    EXPECT(!Test_RestorePartyAndCheckEvolution());
     EXPECT(!NotableSwap_IsPartySwapped());
     EXPECT(NotableSwap_IsSwapBattle());
+    EXPECT(!Test_ShouldSpreadPokerusAfterBattle());
     EXPECT_EQ(NotableSwap_End(), outcome == B_OUTCOME_WON);
 
     EXPECT(!NotableSwap_IsSwapBattle());
@@ -142,6 +149,9 @@ static void CheckRestore(u32 outcome)
     EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_STATUS), STATUS1_POISON);
     EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_HELD_ITEM), ITEM_ORAN_BERRY);
     EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES), SPECIES_NONE);
+    // Any other battle that ends this way runs the evolution check and the Pokérus roll.
+    EXPECT_EQ(Test_RestorePartyAndCheckEvolution(), outcome == B_OUTCOME_WON || B_EVOLUTION_AFTER_WHITEOUT >= GEN_6);
+    EXPECT(Test_ShouldSpreadPokerusAfterBattle());
 }
 
 TEST("Swap battle restores the parked party untouched, won or lost, and clears its flags")
@@ -241,12 +251,56 @@ TEST("Swap battle keeps the trainer's identity and AI, with the pick's copy as t
     EXPECT_NE(flags, 0);
     EXPECT_EQ((u32)gBattleStruct->opponentMonCanTera, 0);
     EXPECT_EQ((u32)gBattleStruct->opponentMonCanDynamax, 0);
-    // No copy to fight with (as after a reset): the battle can't be prepared.
+    // No copy to fight with (as after a reset): the battle can't be prepared, and the abort that follows
+    // (AbortUnpreparedNotableBattle, which discards the script before End) puts the party back and clears the spar.
     ZeroEnemyPartyMons();
     EXPECT_EQ(Test_CreateNotableSwapEnemyParty(trainerId), 0);
     FreeBattleResources();
     ResetTrainerScalingSnapshot();
+    NotableSwap_OnBattleAborted();
+    EXPECT(!NotableInteractions_IsSparBattle());
+    EXPECT(!FlagGet(FLAG_NO_WHITEOUT));
+    EXPECT(!FlagGet(FLAG_DISABLE_EXP_GAIN));
+    EXPECT_EQ(gPlayerPartyCount, 2);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_SPECIES), SPECIES_PIKACHU);
+    EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_SPECIES), SPECIES_MACHAMP);
+    EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_HP), 5);
+    EXPECT(!NotableSwap_End());
+}
+
+TEST("Swap battle sits out the Mirror challenge")
+{
+    bool8 mirror = gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror;
+
+    ResetSwap(40);
+    gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror = TRUE;
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    EXPECT(Test_IsMirrorChallengeBattle());
+    EXPECT(NotableSwap_SetUp());
+    EXPECT(!Test_IsMirrorChallengeBattle());
     NotableSwap_End();
+    EXPECT(Test_IsMirrorChallengeBattle());
+    gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror = mirror;
+}
+
+TEST("Swap battle sits out the Nuzlocke deletion: the fainted ace isn't the player's")
+{
+    u16 zero = 0;
+
+    ResetSwap(40);
+    EXPECT(NotableSwap_SetUp());
+    SetMonData(&gPlayerParty[0], MON_DATA_HP, &zero);
+    NuzlockeDeleteFaintedPartyPokemon();
+    EXPECT_EQ(gPlayerPartyCount, 1);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_SPECIES), SPECIES_ONIX);
+    NotableSwap_End();
+    EXPECT_EQ(gPlayerPartyCount, 2);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_SPECIES), SPECIES_PIKACHU);
+    // Outside a swap the same deletion takes a fainted Pokémon from the party.
+    SetMonData(&gPlayerParty[1], MON_DATA_HP, &zero);
+    NuzlockeDeleteFaintedPartyPokemon();
+    CalculatePlayerPartyCount();
+    EXPECT_EQ(gPlayerPartyCount, 1);
 }
 
 TEST("Swap battle loss doesn't white out and a win doesn't count as beating the trainer")
@@ -383,8 +437,9 @@ TEST("Swap battle load recovery clears the battle's flags")
     EXPECT(!FlagGet(FLAG_NO_WHITEOUT));
 }
 
-// FLAG_DISABLE_EXP_GAIN, which the Swap battle sets, keeps the ace from gaining experience.
-SINGLE_BATTLE_TEST("Swap battle: the borrowed ace gains no experience while FLAG_DISABLE_EXP_GAIN is set")
+// The ace's battle gives no experience through FLAG_DISABLE_EXP_GAIN, which SetUp sets (the set-up test checks the
+// flag): this shows what the flag does in a battle.
+SINGLE_BATTLE_TEST("Swap battle's FLAG_DISABLE_EXP_GAIN gives a battle no experience")
 {
     GIVEN {
         FLAG_SET(FLAG_DISABLE_EXP_GAIN);

@@ -31,8 +31,12 @@ bool8 NotableSwap_IsSwapBattle(void);
 bool8 NotableSwap_IsPartySwapped(void);
 // Puts the parked party back (LoadPlayerParty) if it is still parked. The battle runs it as it ends.
 void NotableSwap_RestoreParty(void);
+// When a notable battle is aborted before it starts (AbortUnpreparedNotableBattle discards the script, so End never
+// runs): puts a Swap battle's party back and clears any spar, its kind and both flags.
+void NotableSwap_OnBattleAborted(void);
 // For load validation, when a save says a Swap battle was in progress: clears FLAG_DISABLE_EXP_GAIN and
-// FLAG_NO_WHITEOUT. The saved party is the whole one, since no save runs while it is parked.
+// FLAG_NO_WHITEOUT. The saved party is the whole one, since no save runs while it is parked. Nothing calls it yet:
+// the haunts' load validation (NotableHaunts_OnLoad) clears both flags itself today, and wave 4 wires this in.
 void NotableSwap_RecoverOnLoad(void);
 
 // The ace as the player's: the trainer's name as OT (cut to PLAYER_NAME_LENGTH), their gender, and a fixed OT ID per

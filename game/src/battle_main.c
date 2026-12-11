@@ -121,6 +121,9 @@ static EWRAM_DATA struct NotableChallengeSnapshot sNotableChallengeSnapshot;
 #else
 #define IS_SWAP_BATTLE() FALSE
 #endif
+static bool32 IsMirrorChallengeBattle(void);
+static bool32 RestorePartyAndCheckEvolution(void);
+static bool32 ShouldSpreadPokerusAfterBattle(void);
 static void CB2_PreInitMultiBattle(void);
 static void CB2_PreInitIngamePlayerPartnerBattle(void);
 static void CB2_HandleStartMultiPartnerBattle(void);
@@ -712,9 +715,7 @@ static void CB2_InitBattleInternal(void)
             SetWildMonHeldItem();
             CalculateEnemyPartyCount();
 
-            // A Swap battle already trades the sides, so the Mirror challenge sits it out.
-            if (gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror && !IS_SWAP_BATTLE()
-             && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE)))
+            if (IsMirrorChallengeBattle())
             {
                 if (!gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror_Thief)
                 {
@@ -2019,6 +2020,10 @@ static void AbortUnpreparedNotableBattle(void)
     // callback when cleanup runs this early.
     gMain.callback1 = callback1;
     FreeAllWindowBuffers();
+#if IS_WAYFARER
+    // The discarded script never reaches a spar's end: put a Swap battle's party back and clear the spar here.
+    NotableSwap_OnBattleAborted();
+#endif
     ScriptContext_Init();
     gFieldCallback = FieldCB_ReturnToFieldNoScriptCheckMusic;
     SetMainCallback2(CB2_ReturnToField);
@@ -6868,9 +6873,7 @@ static void HandleEndTurn_FinishBattle(void)
                 CalculateMonStats(&gPlayerParty[i]);
         }
 
-        if (gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror
-         && !gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror_Thief && !IS_SWAP_BATTLE()
-         && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE)))
+        if (IsMirrorChallengeBattle() && !gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror_Thief)
         {
             for (u32 j = 0; j < PARTY_SIZE; j++)
                 gPlayerParty[j] = gPlayerPartyBackup[j];
@@ -7041,23 +7044,7 @@ static void FreeResetData_ReturnToOvOrDoEvolutions(void)
         ClearCurrentTrainerWantRematchVsSeeker();
         gDexNavSpecies = SPECIES_NONE;
         ResetSpriteData();
-#if IS_WAYFARER
-        // A Swap battle puts the parked party back here, before the evolution check, and skips that check: the
-        // ace's battle (its critical hits, a level-up) must not evolve the player's own Pokémon in its slot.
-        NotableSwap_RestoreParty();
-#endif
-        if (!IS_SWAP_BATTLE()
-            && !(gBattleTypeFlags & (BATTLE_TYPE_LINK
-                                  | BATTLE_TYPE_RECORDED_LINK
-                                  | BATTLE_TYPE_FIRST_BATTLE
-                                  | BATTLE_TYPE_SAFARI
-                                  | BATTLE_TYPE_FRONTIER
-                                  | BATTLE_TYPE_EREADER_TRAINER
-                                  | BATTLE_TYPE_CATCH_TUTORIAL))
-            && !IsTrainerOnlyEncounter()
-            && (B_EVOLUTION_AFTER_WHITEOUT >= GEN_6
-                || gBattleOutcome == B_OUTCOME_WON
-                || gBattleOutcome == B_OUTCOME_CAUGHT))
+        if (RestorePartyAndCheckEvolution())
         {
             gBattleMainFunc = TryEvolvePokemon;
         }
@@ -7083,6 +7070,58 @@ static void FreeResetData_ReturnToOvOrDoEvolutions(void)
         FreeBattleSpritesData();
     }
 }
+
+// The Mirror challenge hands the player the opponent's team. A Swap battle already trades the sides, and the
+// Mirror's copy would overwrite its parked party, so the challenge sits it out.
+static bool32 IsMirrorChallengeBattle(void)
+{
+    return gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror && !IS_SWAP_BATTLE()
+        && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE));
+}
+
+// Puts a Swap battle's parked party back, then says whether the evolution check runs. A Swap battle skips it:
+// the ace's battle (its critical hits, a level-up) must not evolve the player's own Pokémon in its slot.
+static bool32 RestorePartyAndCheckEvolution(void)
+{
+#if IS_WAYFARER
+    NotableSwap_RestoreParty();
+#endif
+    return !IS_SWAP_BATTLE()
+        && !(gBattleTypeFlags & (BATTLE_TYPE_LINK
+                              | BATTLE_TYPE_RECORDED_LINK
+                              | BATTLE_TYPE_FIRST_BATTLE
+                              | BATTLE_TYPE_SAFARI
+                              | BATTLE_TYPE_FRONTIER
+                              | BATTLE_TYPE_EREADER_TRAINER
+                              | BATTLE_TYPE_CATCH_TUTORIAL))
+        && !IsTrainerOnlyEncounter()
+        && (B_EVOLUTION_AFTER_WHITEOUT >= GEN_6
+            || gBattleOutcome == B_OUTCOME_WON
+            || gBattleOutcome == B_OUTCOME_CAUGHT);
+}
+
+// A Swap battle's party comes back exactly as it was parked, so it rolls no Pokérus.
+static bool32 ShouldSpreadPokerusAfterBattle(void)
+{
+    return !IS_SWAP_BATTLE();
+}
+
+#if TESTING
+bool32 Test_IsMirrorChallengeBattle(void)
+{
+    return IsMirrorChallengeBattle();
+}
+
+bool32 Test_RestorePartyAndCheckEvolution(void)
+{
+    return RestorePartyAndCheckEvolution();
+}
+
+bool32 Test_ShouldSpreadPokerusAfterBattle(void)
+{
+    return ShouldSpreadPokerusAfterBattle();
+}
+#endif
 
 static void TryEvolvePokemon(void)
 {
@@ -7132,8 +7171,7 @@ static void ReturnFromBattleToOverworld(void)
     if (!(gBattleTypeFlags & BATTLE_TYPE_LINK))
     {
         CalculatePlayerPartyCount();
-        // A Swap battle's party comes back exactly as it was parked.
-        if (!IS_SWAP_BATTLE())
+        if (ShouldSpreadPokerusAfterBattle())
         {
             RandomlyGivePartyPokerus();
             PartySpreadPokerus();
