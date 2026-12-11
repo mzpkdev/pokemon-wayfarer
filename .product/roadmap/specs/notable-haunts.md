@@ -1789,7 +1789,9 @@ singles trainer battle against the placed trainer.
   switching, and items, with experience, level-ups, and evolution as in
   any trainer battle.
 - **No prize money and no blackout**, by the route One on one uses. After
-  a win the party stays as the battle left it, as after any battle. After
+  a win the party stays as the battle left it, except that each fainted
+  POKéMON gets up with 1 HP, as after a spar: recoil or a Life Orb can
+  faint even the last able one, and no whiteout follows. After
   a loss the whole party is fainted and no whiteout heals it, so the party
   is fully healed (`HealPlayerParty`) before the loss line.
 
@@ -6098,7 +6100,8 @@ the rows of the [kind table](#bring-me).
   route) and writes the AI below into the snapshot's flags. End spends the
   attempt once the battle ran (`NotableHaunts_RecordHandicap`, beaten on a
   win; a battle that never ran spends nothing), clears the spar and the
-  quest in progress, heals the party after a loss, and brings the
+  quest in progress, heals the party after a loss, gives each fainted
+  POKéMON 1 HP after a win, and brings the
   following POKéMON back (`UpdateFollowingPokemon`). An aborted battle
   drops the queued boost and the mark. `NotableHandicap_IsGateOpen`
   checks the [gate](#the-gate) with `HANDICAP_MARGIN` (40), reading the
@@ -6960,7 +6963,7 @@ The acceptance checks:
     trainer TR and with or without the boss flag, written to the opponent
     and the prediction slots; the player uses the full party and Bag; no
     prize money is paid and a loss never blacks out, leaving the party
-    fully healed. A win plays "…Six against one, and you actually did
+    fully healed, while a win leaves each fainted POKéMON at 1 HP. A win plays "…Six against one, and you actually did
     it.", `PRAISE`, the next reward-pool entry, and `BYE`, sets the
     attempted and beaten bits, and adds +10, never as a first win; a loss plays "Not
     bad for being outnumbered. Take this anyway.", the reward with no

@@ -134,6 +134,19 @@ u16 NotableHandicap_BufferRefusal(void)
     return reason;
 }
 
+static void ReviveFaintedParty(void)
+{
+    u16 hp = 1;
+    u32 i;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        u32 species = GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG);
+        if (species != SPECIES_NONE && species != SPECIES_EGG && GetMonData(&gPlayerParty[i], MON_DATA_HP) == 0)
+            SetMonData(&gPlayerParty[i], MON_DATA_HP, &hp);
+    }
+}
+
 u16 NotableHandicap_End(void)
 {
     const struct NotableTrainer *trainer;
@@ -150,9 +163,12 @@ u16 NotableHandicap_End(void)
     NotableInteractions_ClearSpar();
     NotableHandicap_ClearTotemBoost();
     NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
-    // A loss faints the whole party, and with no whiteout nothing healed it.
+    // A loss faints the whole party, and with no whiteout nothing healed it. A win can faint one too (recoil, a Life
+    // Orb), even the last able one: it gets up with 1 HP, as after a spar, so the party is never left unable to move on.
     if (ran && !won)
         HealPlayerParty();
+    else if (won)
+        ReviveFaintedParty();
     UpdateFollowingPokemon();
     return won;
 }
