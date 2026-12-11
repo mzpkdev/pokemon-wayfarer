@@ -402,11 +402,11 @@ Debug_EventScript_TradeMailboxFull:
 	end
 
 Debug_Text_TradeProposal:
-	.string "I'd trade {STR_VAR_1} for one of yours.\n"
+	.string "I'd trade {STR_VAR_2} for one of yours.\n"
 	.string "Interested?$"
 
 Debug_Text_TradeBackProposal:
-	.string "I'd trade {STR_VAR_1} back for the one\n"
+	.string "I'd trade {STR_VAR_2} back for the one\n"
 	.string "you got from me. Interested?$"
 
 Debug_Text_TradeNoOffer:

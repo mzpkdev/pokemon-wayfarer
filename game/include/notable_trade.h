@@ -8,7 +8,7 @@
 //
 // A script runs, with the character in VAR_0x8006 (VAR_0x8004 is the picked party slot and VAR_0x8005 the trade
 // scene's, so the character can't go there as in Swap and Handicap):
-//   specialvar VAR_RESULT, NotableTrade_GetOffer      @ NOTABLE_TRADE_OFFER_*; STR_VAR_1 is {FILLER} or {TRADED}
+//   specialvar VAR_RESULT, NotableTrade_GetOffer      @ NOTABLE_TRADE_OFFER_*; STR_VAR_2 is {FILLER} or {TRADED}
 //   specialvar VAR_RESULT, NotableTrade_SetUp         @ after YES: NOTABLE_TRADE_REFUSAL_*
 //   chooseboxmon SELECT_PC_MON_NOTABLE_TRADE          @ the party only; VAR_0x8004 = the slot or PARTY_NOTHING_CHOSEN
 //   waitstate

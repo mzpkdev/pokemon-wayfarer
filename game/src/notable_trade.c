@@ -11,6 +11,7 @@
 #include "event_data.h"
 #include "item.h"
 #include "mail.h"
+#include "notable_haunt_talk.h"
 #include "notable_haunts.h"
 #include "notable_interactions.h"
 #include "notable_moves.h"
@@ -93,16 +94,8 @@ static const struct NotableTrainer *TradeTrainer(u8 characterId)
 u8 NotableTrade_OfferSlot(u8 characterId)
 {
     const struct NotableTrainer *trainer = TradeTrainer(characterId);
-    s32 slot;
 
-    if (trainer == NULL)
-        return 0;
-    for (slot = PARTY_SIZE - 1; slot > 0; slot--)
-    {
-        if (!(trainer->aceMask & (1 << slot)))
-            return slot;
-    }
-    return 0;
+    return trainer != NULL ? NotableHaunt_FillerSlot(trainer) : 0;
 }
 
 u16 NotableTrade_OfferSpecies(u8 characterId)
@@ -112,8 +105,8 @@ u16 NotableTrade_OfferSpecies(u8 characterId)
 
     if (trainer == NULL || slot == 0)
         return SPECIES_NONE;
-    return StepDownSpeciesToLevel(trainer->roster[slot].species,
-                                  GetNotableTrainerSlotLevel(trainer, slot, NotableHaunts_GetWorldProgress()));
+    // As the talk flow's proposal names it.
+    return GetNotableTrainerSlotSpecies(trainer, slot, NotableHaunts_GetWorldProgress());
 }
 
 u32 NotableTrade_FillerPersonality(u8 characterId, u8 slot)
@@ -571,10 +564,10 @@ u16 NotableTrade_GetOffer(void)
     record = NotableTrade_FindRecord(characterId);
     if (record != NULL)
     {
-        CopyNameFromRecord(gStringVar1, record->nickname, POKEMON_NAME_LENGTH);
+        CopyNameFromRecord(gStringVar2, record->nickname, POKEMON_NAME_LENGTH);
         return NOTABLE_TRADE_OFFER_TRADE_BACK;
     }
-    StringCopy(gStringVar1, GetSpeciesName(NotableTrade_OfferSpecies(characterId)));
+    StringCopy(gStringVar2, GetSpeciesName(NotableTrade_OfferSpecies(characterId)));
     return NOTABLE_TRADE_OFFER_TRADE;
 }
 

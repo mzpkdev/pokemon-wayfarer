@@ -5,8 +5,8 @@
 
 // NotableTrade_GetOffer: what the trainer in VAR_0x8006 proposes.
 #define NOTABLE_TRADE_OFFER_NONE        0   // no trade: an unknown or double-battle trainer, a Nuzlocke or One-Type run
-#define NOTABLE_TRADE_OFFER_TRADE       1   // a filler for one of the player's POKéMON; STR_VAR_1 is {FILLER}
-#define NOTABLE_TRADE_OFFER_TRADE_BACK  2   // the player's POKéMON back for the filler; STR_VAR_1 is {TRADED}
+#define NOTABLE_TRADE_OFFER_TRADE       1   // a filler for one of the player's POKéMON; STR_VAR_2 is {FILLER}
+#define NOTABLE_TRADE_OFFER_TRADE_BACK  2   // the player's POKéMON back for the filler; STR_VAR_2 is {TRADED}
 
 // NotableTrade_SetUp, after YES: why the selection screen doesn't open.
 #define NOTABLE_TRADE_REFUSAL_NONE      0

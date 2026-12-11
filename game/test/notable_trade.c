@@ -300,11 +300,11 @@ TEST("Nuzlocke and One-Type runs get no trade, and neither does an unknown train
     EndTrade();
 }
 
-TEST("The offer names the filler: STR_VAR_1 is {FILLER}")
+TEST("The offer names the filler: STR_VAR_2 is {FILLER}, as in the talk flow")
 {
     ResetTrade();
     EXPECT_EQ(NotableTrade_GetOffer(), NOTABLE_TRADE_OFFER_TRADE);
-    EXPECT_EQ(StringCompare(gStringVar1, GetSpeciesName(SPECIES_OMANYTE)), 0);
+    EXPECT_EQ(StringCompare(gStringVar2, GetSpeciesName(SPECIES_OMANYTE)), 0);
     EndTrade();
 }
 
@@ -660,7 +660,7 @@ TEST("A trade records the player's POKéMON, and the trade-back returns it with 
     // The filler grows to Lv 30; the trade-back is offered for it, and only it can be picked.
     SetLevel(&gPlayerParty[0], 30);
     EXPECT_EQ(NotableTrade_GetOffer(), NOTABLE_TRADE_OFFER_TRADE_BACK);
-    EXPECT_EQ(StringCompare(gStringVar1, COMPOUND_STRING("ROCKY")), 0);
+    EXPECT_EQ(StringCompare(gStringVar2, COMPOUND_STRING("ROCKY")), 0);
     EXPECT(NotableTrade_CanPick(&gPlayerParty[0].box, NOTABLE_TRAINER_BROCK));
     EXPECT(!NotableTrade_CanPick(&gPlayerParty[1].box, NOTABLE_TRAINER_BROCK));
     RunTrade();

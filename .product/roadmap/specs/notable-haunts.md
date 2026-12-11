@@ -5968,7 +5968,7 @@ the rows of the [kind table](#bring-me).
   script sets `VAR_0x8006` to the character and runs, with no save point
   between them: `specialvar NotableTrade_GetOffer` (`NOTABLE_TRADE_OFFER_*`
   in [constants/notable_trade.h](../../../game/include/constants/notable_trade.h);
-  it buffers `{FILLER}` or `{TRADED}` in `STR_VAR_1`), the proposal, then
+  it buffers `{FILLER}` or `{TRADED}` in `STR_VAR_2`, as the talk flow does), the proposal, then
   `specialvar NotableTrade_SetUp` (`NOTABLE_TRADE_REFUSAL_*`: no offer, a
   full record pool, or nothing to pick, all before the screen opens),
   `chooseboxmon SELECT_PC_MON_NOTABLE_TRADE`,
