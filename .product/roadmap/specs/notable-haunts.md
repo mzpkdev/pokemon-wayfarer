@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Four quests run through to the reward: Catch me one, Quiz, One on one and Bring me, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Walk with me, Lost something, Swap battle, Trade, Egg sitting and Courier propose, but `YES` only answers; Wanted and Handicap give `QUIRK`. No follow-up, traded slot, Courier delivery or Egg sitting runs yet, and the HNS cameos still stand. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine) and the fallback's [prize money](#prize-money).
+Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Four quests run through to the reward: Catch me one, Quiz, One on one and Bring me, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Walk with me, Lost something, Swap battle, Trade, Egg sitting and Courier propose, but `YES` only answers; Wanted and Handicap give `QUIRK`. No follow-up, traded slot, Courier delivery or Egg sitting runs yet, and the HNS cameos still stand. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine) and the fallback's [prize money](#prize-money). Built as engine pieces, not yet called by the talk: the [Egg engine](#egg-engine).
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -1424,7 +1424,8 @@ save point, as at a trade.
 
 - **Species.** The **egg species** comes from the filler slot that
   Trade's [offer](#the-offer) names: the highest-numbered slot that isn't an
-  ace, so never an ace line. It is **the species breeding would produce**
+  ace. It is never an ace's slot, though it can share an ace's line: Erika's
+  filler Bellossom gives an ODDISH egg, the line of her ace Vileplume. It is **the species breeding would produce**
   from that slot's authored species, by the Day Care's own rules: its
   pre-evolutions walked all the way back (`GetEggSpecies`,
   [daycare.c](../../../game/src/daycare.c)), then an incense baby turned back
@@ -1438,7 +1439,10 @@ save point, as at a trade.
   baby" is about trainers' teams and doesn't apply to eggs. The authored
   species is read, never a
   [traded slot](#the-trainers-team-after-a-trade)'s POKéMON, and world
-  progress plays no part, so the species is fixed per trainer.
+  progress plays no part, so the species is fixed per trainer. It is read
+  as the battle snapshot reads the slot, with no randomization of its own:
+  the randomizer's trainer option doesn't change the snapshot (it rebuilds
+  the battle party instead), so it doesn't change the egg either.
 - **The trainer's touch.** The egg knows the egg species' level-up moveset
   at the hatch level, plus the first move in the trainer's
   [move pool](../../specs/notable-trainers.md#move-pools), in pool order and whatever
@@ -6042,6 +6046,37 @@ the rows of the [kind table](#bring-me).
   `gSpecialVar_MonBoxPos` (or `ZeroBoxMonAt`), and from the party with
   `ZeroMonData` and `CompactPartySlots`.
 
+Built and tested, not yet called from any haunt
+([notable_egg.c](../../../game/src/notable_egg.c)). Nothing per egg is
+stored: the species, the egg move, and the personality are derived from
+the trainer and their eggs-given count, so the outstanding egg is the one
+at the current count. `CreateEggWithPersonality` and
+`GetBreedingOffspringSpecies` in daycare.c build it by the Day Care's own
+rules. Each special takes the character in `VAR_0x8004`:
+
+- **`specialvar VAR_RESULT, NotableEgg_CanPropose`**: `FALSE` while the
+  trainer has an outstanding egg or has given fifteen, in a Nuzlocke (either
+  mode) or One-Type run, or for a trainer with no filler slot; the haunt then
+  behaves as completed for that trainer.
+- **`specialvar VAR_RESULT, NotableEgg_Give`** gives the next egg and
+  returns `MON_GIVEN_TO_PARTY`, `MON_GIVEN_TO_PC` (a full party, or a party
+  limit of 1), or `MON_CANT_GIVE` (the PC full too, or `CanPropose` false).
+  On a give it raises the eggs-given count and sets the outstanding bit in
+  the same call; on `MON_CANT_GIVE` nothing changes. It owns only the
+  trainer's state: the script sets the haunt's claim and follow-up bits
+  right after it, in the same script, with no save point between.
+- **`specialvar VAR_RESULT, NotableEgg_Find`** returns `NOTABLE_EGG_GONE`,
+  `NOTABLE_EGG_EGG`, or `NOTABLE_EGG_HATCHLING`
+  ([constants/notable_egg.h](../../../game/include/constants/notable_egg.h),
+  which a haunt script includes), by [recognition](#the-egg). It reads only
+  the unencrypted personality and OT ID of each slot until one matches, so
+  a full PC costs little.
+- **`specialvar VAR_RESULT, NotableEgg_TakeBack`** removes the found egg
+  from the party (compacting it) or its box and settles it; `FALSE`, with
+  nothing changed, when no unhatched egg is found.
+- **`special NotableEgg_Settle`** clears the outstanding bit and keeps the
+  count: after the hatched follow-up's reward is given, or on Gone.
+
 ### Courier engine
 
 - **The item.** FRLG's `ITEM_OAKS_PARCEL` is an alias of `ITEM_PARCEL`
@@ -6421,7 +6456,8 @@ quests play, and the reward pools they pay from.
   Notable interactions walk (`notable_interactions.c`), and neither are
   Trade, Wanted, and Egg sitting, which hand the player a POKéMON the run
   didn't choose. The haunt behaves as if its quest were completed for that
-  talk; the other quests run as usual.
+  talk; the other quests run as usual. For Egg sitting, as for spars, a
+  Nuzlocke run is either mode, Easy included.
 - In a Nuzlocke run, either mode, [Handicap](#handicap) isn't offered:
   a loss faints the whole team, the run would delete all of it, and with
   no whiteout the player would stand in the field with no party. The

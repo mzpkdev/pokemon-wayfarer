@@ -22,6 +22,10 @@ u8 GetNumLevelsGainedFromDaycare(void);
 void TriggerPendingDaycareEgg(void);
 void RejectEggFromDayCare(void);
 void CreateEgg(struct Pokemon *mon, u16 species, bool8 setHotSpringsLocation);
+#if IS_WAYFARER
+void CreateEggWithPersonality(struct Pokemon *mon, u16 species, u32 personality);
+u16 GetBreedingOffspringSpecies(u16 species);
+#endif
 void GiveEggFromDaycare(void);
 bool8 ShouldEggHatch(void);
 u16 GetSelectedMonNicknameAndSpecies(void);
