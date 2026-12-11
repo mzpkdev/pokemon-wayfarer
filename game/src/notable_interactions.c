@@ -169,7 +169,7 @@ NotableOfferId NotableInteractions_OfferFor(const struct NotableOfferInputs *in)
         return NOTABLE_OFFER_WALK;
     if (in->place == NOTABLE_PLACE_SHOP_SPOT && friend && !in->giftGivenToday)
         return NOTABLE_OFFER_GIFT;
-    if (in->place == NOTABLE_PLACE_TRAIN_SPOT && in->stage >= NOTABLE_STAGE_MET)
+    if (in->place == NOTABLE_PLACE_TRAIN_SPOT && in->stage >= NOTABLE_STAGE_MET && !in->noSpar)
         return NOTABLE_OFFER_SPAR;
     return NOTABLE_OFFER_NONE;
 }
@@ -250,6 +250,7 @@ u16 NotableInteractions_PickOffer(void)
     // A partner's team would break a Nuzlocke or One-Type run's rules, so those runs never get the walk.
     inputs.canWalk = !PlayerHasFollowerNPC() && WayfarerCanStartOrdinaryBattleForScript()
                   && !IsNuzlockeActive() && !IsOneTypeChallengeActive();
+    inputs.noSpar = NotableInteractions_IsNuzlockeRun();
     offer = NotableInteractions_OfferFor(&inputs);
     // A double-battle duo has no single battle to spar in.
     if (offer == NOTABLE_OFFER_SPAR
@@ -317,8 +318,16 @@ void NotableInteractions_ClearSpar(void)
     sSparKind = NOTABLE_SPAR_NONE;
 }
 
+bool8 NotableInteractions_IsNuzlockeRun(void)
+{
+    return IsNuzlockeActive() || IsNuzlockeEasyActive();
+}
+
+// FALSE, with nothing set up, in a Nuzlocke run, which never offers a spar.
 u16 NotableInteractions_SetUpSpar(void)
 {
+    if (NotableInteractions_IsNuzlockeRun())
+        return FALSE;
     return NotableInteractions_BeginSpar(NOTABLE_SPAR_PLAIN);
 }
 
@@ -328,16 +337,17 @@ u16 NotableInteractions_EndSpar(void)
 {
     u32 i;
     u16 hp = 1;
+    bool32 won = gBattleOutcome == B_OUTCOME_WON;
 
     NotableInteractions_ClearSpar();
-    if (gBattleOutcome == B_OUTCOME_WON)
-        return TRUE;
-    for (i = 0; i < PARTY_SIZE; i++)
+    for (i = 0; i < PARTY_SIZE && !won; i++)
     {
         if (IsPartyMon(&gPlayerParty[i]) && GetMonData(&gPlayerParty[i], MON_DATA_HP) == 0)
             SetMonData(&gPlayerParty[i], MON_DATA_HP, &hp);
     }
-    return FALSE;
+    // The battle may have fainted the lead, won or lost; the following Pokémon follows the party as it now stands.
+    UpdateFollowingPokemon();
+    return won;
 }
 
 // ---------- Walk with me ----------

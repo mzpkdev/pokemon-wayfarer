@@ -2,8 +2,10 @@
 #include "notable_friendship.h"
 #include "notable_interactions.h"
 #include "notable_trainers.h"
+#include "event_data.h"
 #include "wayfarer_world_data.h"
 #include "test/test.h"
+#include "constants/flags.h"
 #include "constants/items.h"
 #include "constants/notable_trainers.h"
 #include "constants/opponents.h"
@@ -53,6 +55,37 @@ TEST("A trainer the player has met spars at a train spot")
     EXPECT_EQ(Offer(NOTABLE_STAGE_CLOSE, NOTABLE_PLACE_TRAIN_SPOT, FALSE, FALSE, TRUE), NOTABLE_OFFER_SPAR);
     EXPECT_EQ(Offer(NOTABLE_STAGE_STRANGER, NOTABLE_PLACE_TRAIN_SPOT, FALSE, FALSE, TRUE), NOTABLE_OFFER_NONE);
     EXPECT_EQ(Offer(NOTABLE_STAGE_MET, NOTABLE_PLACE_SPOT, FALSE, FALSE, TRUE), NOTABLE_OFFER_NONE);
+}
+
+TEST("A Nuzlocke run, either mode, is offered no spar, and a spar won't set up in one")
+{
+    struct NotableOfferInputs inputs = {
+        .stage = NOTABLE_STAGE_MET, .place = NOTABLE_PLACE_TRAIN_SPOT, .canWalk = TRUE, .noSpar = TRUE,
+    };
+    struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
+    u32 easy;
+
+    EXPECT_EQ(NotableInteractions_OfferFor(&inputs), NOTABLE_OFFER_NONE);
+    inputs.noSpar = FALSE;
+    EXPECT_EQ(NotableInteractions_OfferFor(&inputs), NOTABLE_OFFER_SPAR);
+
+    for (easy = 0; easy < 2; easy++)
+    {
+        FlagSet(FLAG_SYS_POKEMON_GET);
+        FlagSet(FLAG_START_NUZLOCKE);
+        FlagClear(FLAG_END_NUZLOCKE);
+        cs->tx_Challenges_Nuzlocke = !easy;
+        cs->tx_Nuzlocke_EasyMode = easy;
+        EXPECT(NotableInteractions_IsNuzlockeRun());
+        gSpecialVar_0x8004 = NOTABLE_TRAINER_BROCK;
+        EXPECT(!NotableInteractions_SetUpSpar());
+        EXPECT(!NotableInteractions_IsSparBattle());
+        EXPECT(!FlagGet(FLAG_NO_WHITEOUT));
+    }
+    FlagClear(FLAG_START_NUZLOCKE);
+    cs->tx_Challenges_Nuzlocke = FALSE;
+    cs->tx_Nuzlocke_EasyMode = FALSE;
+    EXPECT(!NotableInteractions_IsNuzlockeRun());
 }
 
 TEST("Gifts come from the Friend or the Close list by character and day")

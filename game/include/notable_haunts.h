@@ -161,6 +161,12 @@ bool8 NotableHaunts_HandicapBeaten(u8 characterId);
 // Records the one handicap attempt (attempted, and beaten on a win). The bits never clear.
 void NotableHaunts_RecordHandicap(u8 characterId, bool8 beaten);
 
+// The quest in progress (HAUNT_IN_PROGRESS_*). A Swap or Handicap battle marks itself from its set-up to its end, so a
+// save written in between comes back undone (load validation step 1). The haunt must be a known one; kind
+// HAUNT_IN_PROGRESS_NONE clears the mark.
+u8 NotableHaunts_GetQuestInProgress(void);
+void NotableHaunts_SetQuestInProgress(u8 haunt, u8 kind);
+
 #endif // IS_WAYFARER
 
 #endif // GUARD_NOTABLE_HAUNTS_H

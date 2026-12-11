@@ -9,6 +9,7 @@
 // A script runs SetUp, the battle and End with no save point between them:
 //     setvar VAR_0x8004, <character>       @ the notable character
 //     setvar VAR_0x8005, <party slot>      @ the player's pick (an able, non-Egg Pokémon)
+//     setvar VAR_0x8006, <haunt>           @ marked as the quest in progress until End
 //     specialvar VAR_RESULT, NotableSwap_SetUp
 //     goto_if_eq VAR_RESULT, FALSE, ...    @ nothing changed
 //     dotrainerbattle
@@ -20,8 +21,10 @@
 #if IS_WAYFARER
 
 // Specials. SetUp: FALSE, with nothing changed, when the pick isn't an able non-Egg party Pokémon, the trainer has
-// no single-battle encounter or snapshot, or a spar is already running. End: puts the party back if the battle
-// didn't, clears the spar and its flags, refreshes the following Pokémon; TRUE if the player won.
+// no single-battle encounter or snapshot, VAR_0x8006 names no haunt, or a spar or haunt quest is already in progress;
+// otherwise the haunt's quest in progress is HAUNT_IN_PROGRESS_SWAP_BATTLE until End. End: puts the party back if the
+// battle didn't, clears the spar, its flags and the quest in progress, refreshes the following Pokémon; TRUE if the
+// player won.
 u16 NotableSwap_SetUp(void);
 u16 NotableSwap_End(void);
 
@@ -32,8 +35,8 @@ bool8 NotableSwap_IsPartySwapped(void);
 // Puts the parked party back (LoadPlayerParty) if it is still parked. The battle runs it as it ends.
 void NotableSwap_RestoreParty(void);
 // When a notable battle is aborted before it starts (AbortUnpreparedNotableBattle discards the script, so End never
-// runs): puts a Swap battle's party back, drops a Handicap battle's queued totem boost, and clears any spar, its kind
-// and both flags.
+// runs): puts a Swap battle's party back, drops a Handicap battle's queued totem boost, and clears any spar, its kind,
+// both flags and the quest in progress.
 void NotableSwap_OnBattleAborted(void);
 // For load validation, when a save says a Swap battle was in progress: clears FLAG_DISABLE_EXP_GAIN and
 // FLAG_NO_WHITEOUT. The saved party is the whole one, since no save runs while it is parked. Nothing calls it yet:

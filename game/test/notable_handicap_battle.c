@@ -11,13 +11,17 @@
 #include "notable_interactions.h"
 #include "notable_swap_battle.h"
 #include "notable_trainers.h"
+#include "nuzlocke.h"
 #include "overworld.h"
 #include "pokemon.h"
 #include "trainer_party_scaling.h"
 #include "trainer_rating.h"
+#include "test/battle.h"
 #include "test/test.h"
 #include "constants/battle.h"
 #include "constants/battle_ai.h"
+#include "constants/flags.h"
+#include "constants/notable_haunts.h"
 #include "constants/notable_trainers.h"
 #include "constants/species.h"
 
@@ -28,6 +32,7 @@
 extern MainCallback Test_EndTrainerBattleCallback(void);
 extern u8 Test_CreateNotablePrebuiltEnemyParty(u16 trainerNum);
 extern bool32 Test_IsMirrorChallengeBattle(void);
+extern u32 Test_GetNotableBattleTrainerRating(void);
 
 static void ResetHandicap(u32 rating)
 {
@@ -49,6 +54,26 @@ static void ResetHandicap(u32 rating)
     CalculateMonStats(&gPlayerParty[1]);
     CalculatePlayerPartyCount();
     gSpecialVar_0x8004 = NOTABLE_TRAINER_BROCK;
+    gSpecialVar_0x8006 = NOTABLE_HAUNT_FIGHTING_DOJO;
+}
+
+// Starts or ends a Nuzlocke run: the normal mode, or easy mode.
+static void SetNuzlocke(bool32 on, bool32 easy)
+{
+    struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
+
+    if (on)
+    {
+        FlagSet(FLAG_SYS_POKEMON_GET);
+        FlagSet(FLAG_START_NUZLOCKE);
+        FlagClear(FLAG_END_NUZLOCKE);
+    }
+    else
+    {
+        FlagClear(FLAG_START_NUZLOCKE);
+    }
+    cs->tx_Challenges_Nuzlocke = on && !easy;
+    cs->tx_Nuzlocke_EasyMode = on && easy;
 }
 
 static bool32 PartyAtFullHp(void)
@@ -245,8 +270,10 @@ TEST("Handicap battle aborted before it starts drops the aura and spends nothing
 {
     ResetHandicap(40);
     EXPECT(NotableHandicap_SetUp());
+    EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_HANDICAP);
     NotableSwap_OnBattleAborted();
     EXPECT(!NotableInteractions_IsSparBattle());
+    EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_NONE);
     EXPECT_EQ(gQueuedStatBoosts[B_POSITION_OPPONENT_LEFT].stats, 0);
     EXPECT(!FlagGet(FLAG_NO_WHITEOUT));
     EXPECT(!NotableHaunts_HandicapAttempted(NOTABLE_TRAINER_BROCK));
@@ -266,35 +293,144 @@ TEST("Handicap battle sits out the Mirror challenge")
     gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror = mirror;
 }
 
-TEST("Handicap battle gate: the trainer's TR at least the player's plus the margin")
+TEST("Handicap battle gate: the trainer's TR as their battle resolves it, at least the player's plus the margin")
 {
-    u32 characterId, rating, open = 0, closed = 0;
-    static const u8 ratings[] = {0, 40, 80};
+    u32 characterId, rating, trainerTR, open = 0, closed = 0;
 
-    for (rating = 0; rating < ARRAY_COUNT(ratings); rating++)
+    for (rating = 0; rating <= 200; rating += 20)
     {
-        SetTrainerRating(ratings[rating]);
-        for (characterId = 1; characterId <= NOTABLE_TRAINER_COUNT; characterId++)
+        ResetHandicap(rating);
+        for (characterId = 0; characterId <= NOTABLE_TRAINER_COUNT + 1; characterId++)
         {
-            const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
-            bool32 expected;
+            bool32 expected = GetNotableEncounterTrainerRating(GetNotableTrainerEncounterForCharacter(characterId), &trainerTR)
+                           && trainerTR >= rating + HANDICAP_MARGIN;
 
-            if (trainer == NULL)
-            {
-                EXPECT(!NotableHandicap_IsGateOpen(characterId));
-                continue;
-            }
-            expected = GetNotableTrainerRating(trainer, ratings[rating]) >= ratings[rating] + HANDICAP_MARGIN;
             EXPECT_EQ(NotableHandicap_IsGateOpen(characterId), expected);
             if (expected)
                 open++;
             else
                 closed++;
         }
+        // Brock's gate reads the TR his battle's snapshot resolves.
+        EXPECT(GetNotableEncounterTrainerRating(GetNotableTrainerEncounterForCharacter(NOTABLE_TRAINER_BROCK), &trainerTR));
+        EXPECT_EQ(trainerTR, GetNotableTrainerRating(GetNotableTrainerById(NOTABLE_TRAINER_BROCK), rating));
+        EXPECT(NotableHandicap_SetUp());
+        AllocateBattleResources();
+        gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+        EXPECT_EQ(Test_CreateNotablePrebuiltEnemyParty(TRAINER_BATTLE_PARAM.opponentA), 1);
+        EXPECT_EQ(Test_GetNotableBattleTrainerRating(), trainerTR);
+        FreeBattleResources();
+        ResetTrainerScalingSnapshot();
+        NotableHandicap_End();
     }
     EXPECT_GT(open, 0);
     EXPECT_GT(closed, 0);
-    EXPECT(!NotableHandicap_IsGateOpen(0));
+}
+
+TEST("Handicap battle isn't offered in a Nuzlocke run, either mode, and says why")
+{
+    u32 easy;
+
+    for (easy = 0; easy < 2; easy++)
+    {
+        ResetHandicap(40);
+        SetNuzlocke(TRUE, easy);
+        EXPECT(NotableInteractions_IsNuzlockeRun());
+        EXPECT(!NotableHandicap_SetUp());
+        EXPECT_EQ(NotableHandicap_BufferRefusal(), HANDICAP_REFUSAL_NUZLOCKE);
+        EXPECT(!NotableInteractions_IsSparBattle());
+        EXPECT_EQ(gQueuedStatBoosts[B_POSITION_OPPONENT_LEFT].stats, 0);
+        EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_NONE);
+        SetNuzlocke(FALSE, FALSE);
+    }
+    // Control: outside a run it sets up.
+    ResetHandicap(40);
+    EXPECT_EQ(NotableHandicap_BufferRefusal(), HANDICAP_REFUSAL_NONE);
+    EXPECT(NotableHandicap_SetUp());
+    NotableHandicap_End();
+}
+
+TEST("Handicap battle refuses a double-battle trainer, no haunt and a busy quest, and says why")
+{
+    ResetHandicap(40);
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_TATE_LIZA;
+    EXPECT(GetNotableTrainerById(NOTABLE_TRAINER_TATE_LIZA)->isDoubleBattle);
+    EXPECT(!NotableHandicap_SetUp());
+    EXPECT_EQ(NotableHandicap_BufferRefusal(), HANDICAP_REFUSAL_DOUBLE_BATTLE);
+    EXPECT(!NotableInteractions_IsSparBattle());
+    EXPECT_EQ(gQueuedStatBoosts[B_POSITION_OPPONENT_LEFT].stats, 0);
+
+    ResetHandicap(40);
+    gSpecialVar_0x8006 = 0;
+    EXPECT(!NotableHandicap_SetUp());
+    EXPECT_EQ(NotableHandicap_BufferRefusal(), HANDICAP_REFUSAL_NO_HAUNT);
+
+    ResetHandicap(40);
+    NotableHaunts_SetQuestInProgress(NOTABLE_HAUNT_DIGLETTS_CAVE, HAUNT_IN_PROGRESS_WALK);
+    EXPECT(!NotableHandicap_SetUp());
+    EXPECT_EQ(NotableHandicap_BufferRefusal(), HANDICAP_REFUSAL_BUSY);
+    EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_WALK);
+
+    ResetHandicap(40);
+    gSpecialVar_0x8004 = 0;
+    EXPECT_EQ(NotableHandicap_BufferRefusal(), HANDICAP_REFUSAL_UNKNOWN_TRAINER);
+}
+
+TEST("Handicap battle is the quest in progress from set-up to end, and a load mid-battle undoes it")
+{
+    ResetHandicap(40);
+    EXPECT(NotableHandicap_SetUp());
+    EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_HANDICAP);
+    EXPECT_EQ((u32)gSaveBlock3Ptr->notableHaunts.questInProgress.haunt, NOTABLE_HAUNT_FIGHTING_DOJO);
+    gBattleOutcome = B_OUTCOME_WON;
+    NotableHandicap_End();
+    EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_NONE);
+
+    // A save written after the set-up holds the mark and the whiteout flag; loading it runs load validation.
+    ResetHandicap(40);
+    EXPECT(NotableHandicap_SetUp());
+    EXPECT(FlagGet(FLAG_NO_WHITEOUT));
+    EXPECT(NotableHaunts_IsValid());
+    NotableInteractions_ClearSpar(); // a reload starts with no spar: its kind isn't saved
+    FlagSet(FLAG_NO_WHITEOUT);       // but the flag is
+    EXPECT(NotableHaunts_OnLoad());
+    EXPECT(!FlagGet(FLAG_NO_WHITEOUT));
+    EXPECT(!FlagGet(FLAG_DISABLE_EXP_GAIN));
+    EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_NONE);
+    EXPECT(!NotableHaunts_HandicapAttempted(NOTABLE_TRAINER_BROCK));
+    NotableHandicap_ClearTotemBoost();
+    // The attempt is still there to take.
+    EXPECT(NotableHandicap_SetUp());
+    NotableHandicap_End();
+}
+
+SINGLE_BATTLE_TEST("Handicap battle's totem aura raises the ace's five stats by one before the first turn")
+{
+    GIVEN {
+        // What NotableHandicap_SetUp queues for the opponent's battler.
+        NotableHandicap_QueueTotemBoost();
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_ONIX);
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE); MOVE(opponent, MOVE_CELEBRATE); }
+    } SCENE {
+        MESSAGE("The opposing ONIX's aura flared to life!");
+        MESSAGE("The opposing ONIX's ATTACK rose!");
+        MESSAGE("The opposing ONIX's DEFENSE rose!");
+        MESSAGE("The opposing ONIX's SPEED rose!");
+        MESSAGE("The opposing ONIX's SP. ATK rose!");
+        MESSAGE("The opposing ONIX's SP. DEF rose!");
+        MESSAGE("WOBBUFFET used CELEBRATE!");
+    } THEN {
+        EXPECT_EQ(opponent->statStages[STAT_ATK], DEFAULT_STAT_STAGE + 1);
+        EXPECT_EQ(opponent->statStages[STAT_DEF], DEFAULT_STAT_STAGE + 1);
+        EXPECT_EQ(opponent->statStages[STAT_SPEED], DEFAULT_STAT_STAGE + 1);
+        EXPECT_EQ(opponent->statStages[STAT_SPATK], DEFAULT_STAT_STAGE + 1);
+        EXPECT_EQ(opponent->statStages[STAT_SPDEF], DEFAULT_STAT_STAGE + 1);
+        EXPECT_EQ(opponent->statStages[STAT_ACC], DEFAULT_STAT_STAGE);
+        EXPECT_EQ(opponent->statStages[STAT_EVASION], DEFAULT_STAT_STAGE);
+        EXPECT_EQ(player->statStages[STAT_ATK], DEFAULT_STAT_STAGE);
+    }
 }
 
 #endif // IS_WAYFARER

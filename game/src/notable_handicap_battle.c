@@ -7,24 +7,27 @@
 #include "battle_main.h"
 #include "battle_setup.h"
 #include "event_data.h"
+#include "event_object_movement.h"
 #include "malloc.h"
 #include "notable_haunts.h"
 #include "notable_interactions.h"
 #include "notable_trainers.h"
 #include "pokemon.h"
 #include "script_pokemon_util.h"
+#include "string_util.h"
 #include "trainer_rating.h"
+#include "wayfarer_celadon_hideout.h"
 #include "constants/battle.h"
 
 // Handicap battle (the Notable haunts roadmap spec: Handicap, and Engine notes "Handicap engine"). The state is the
-// spar kind (notable_interactions.c) and the queued totem boost; the one saved bit pair is the haunts' handicap
-// attempted and beaten bits.
+// spar kind (notable_interactions.c), the queued totem boost and the haunts' quest in progress; the one saved bit pair
+// is the haunts' handicap attempted and beaten bits.
 
 // The five stats a totem's "all stats" boost raises, in settotemboost's order: Attack, Defense, Speed, Sp. Atk and
 // Sp. Def. Accuracy and evasion stay at 0.
 #define TOTEM_BOOSTED_STATS 5
 
-static void QueueTotemBoost(void)
+void NotableHandicap_QueueTotemBoost(void)
 {
     struct QueuedStatBoost *boost = &gQueuedStatBoosts[B_POSITION_OPPONENT_LEFT];
     u32 i;
@@ -50,13 +53,15 @@ bool8 NotableHandicap_IsHandicapBattle(void)
 
 bool8 NotableHandicap_IsGateOpen(u8 characterId)
 {
-    const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
-    u32 playerTR = GetTrainerRating();
+    u32 trainerTR;
 
-    return trainer != NULL && GetNotableTrainerRating(trainer, playerTR) >= playerTR + HANDICAP_MARGIN;
+    return GetNotableEncounterTrainerRating(GetNotableTrainerEncounterForCharacter(characterId), &trainerTR)
+        && trainerTR >= GetTrainerRating() + HANDICAP_MARGIN;
 }
 
-u16 NotableHandicap_SetUp(void)
+// Why the battle in VAR_0x8004 (character) and VAR_0x8006 (haunt) can't be set up, or HANDICAP_REFUSAL_NONE. Nothing
+// is changed.
+static u8 GetRefusal(void)
 {
     u8 characterId = gSpecialVar_0x8004;
     u16 trainerId = GetNotableTrainerEncounterForCharacter(characterId);
@@ -64,20 +69,69 @@ u16 NotableHandicap_SetUp(void)
     struct Pokemon *ace;
     bool32 built;
 
-    if (NotableInteractions_IsSparBattle() || trainer == NULL || trainer->isDoubleBattle
-     || NotableHaunts_HandicapAttempted(characterId))
-        return FALSE;
+    if (NotableInteractions_IsSparBattle() || NotableHaunts_GetQuestInProgress() != HAUNT_IN_PROGRESS_NONE)
+        return HANDICAP_REFUSAL_BUSY;
+    if (NotableHaunt_Get(gSpecialVar_0x8006) == NULL)
+        return HANDICAP_REFUSAL_NO_HAUNT;
+    if (trainer == NULL)
+        return HANDICAP_REFUSAL_UNKNOWN_TRAINER;
+    if (trainer->isDoubleBattle)
+        return HANDICAP_REFUSAL_DOUBLE_BATTLE;
+    // A loss faints the whole team, which a Nuzlocke run would then delete, leaving no party at all.
+    if (NotableInteractions_IsNuzlockeRun())
+        return HANDICAP_REFUSAL_NUZLOCKE;
+    if (NotableHaunts_HandicapAttempted(characterId))
+        return HANDICAP_REFUSAL_ATTEMPT_SPENT;
+    if (!WayfarerCanStartOrdinaryBattleForScript())
+        return HANDICAP_REFUSAL_NO_ABLE_PARTY;
     // The battle builds the ace again as it starts; this only checks the trainer has one to fight with.
     ace = Alloc(sizeof(*ace));
     if (ace == NULL)
-        return FALSE;
+        return HANDICAP_REFUSAL_NO_ACE;
     built = CreateNotableAce(trainerId, ace);
     Free(ace);
-    if (!built || !NotableInteractions_BeginSpar(NOTABLE_SPAR_HANDICAP))
+    return built ? HANDICAP_REFUSAL_NONE : HANDICAP_REFUSAL_NO_ACE;
+}
+
+u16 NotableHandicap_SetUp(void)
+{
+    if (GetRefusal() != HANDICAP_REFUSAL_NONE || !NotableInteractions_BeginSpar(NOTABLE_SPAR_HANDICAP))
         return FALSE;
+    NotableHaunts_SetQuestInProgress(gSpecialVar_0x8006, HAUNT_IN_PROGRESS_HANDICAP);
     gBattleOutcome = 0;
-    QueueTotemBoost();
+    NotableHandicap_QueueTotemBoost();
     return TRUE;
+}
+
+static const u8 sText_RefusalNone[] = _("nothing stops it.");
+static const u8 sText_RefusalBusy[] = _("a battle or quest is\nalready set up.");
+static const u8 sText_RefusalNoHaunt[] = _("no haunt is given.");
+static const u8 sText_RefusalUnknownTrainer[] = _("the trainer is unknown.");
+static const u8 sText_RefusalDoubleBattle[] = _("the trainer battles\nonly doubles.");
+static const u8 sText_RefusalNuzlocke[] = _("this is a Nuzlocke run.");
+static const u8 sText_RefusalAttemptSpent[] = _("the one attempt is\nspent.");
+static const u8 sText_RefusalNoAbleParty[] = _("no POKéMON can battle.");
+static const u8 sText_RefusalNoAce[] = _("the trainer has no ace.");
+
+static const u8 *const sRefusalTexts[] =
+{
+    [HANDICAP_REFUSAL_NONE] = sText_RefusalNone,
+    [HANDICAP_REFUSAL_BUSY] = sText_RefusalBusy,
+    [HANDICAP_REFUSAL_NO_HAUNT] = sText_RefusalNoHaunt,
+    [HANDICAP_REFUSAL_UNKNOWN_TRAINER] = sText_RefusalUnknownTrainer,
+    [HANDICAP_REFUSAL_DOUBLE_BATTLE] = sText_RefusalDoubleBattle,
+    [HANDICAP_REFUSAL_NUZLOCKE] = sText_RefusalNuzlocke,
+    [HANDICAP_REFUSAL_ATTEMPT_SPENT] = sText_RefusalAttemptSpent,
+    [HANDICAP_REFUSAL_NO_ABLE_PARTY] = sText_RefusalNoAbleParty,
+    [HANDICAP_REFUSAL_NO_ACE] = sText_RefusalNoAce,
+};
+
+u16 NotableHandicap_BufferRefusal(void)
+{
+    u8 reason = GetRefusal();
+
+    StringCopy(gStringVar1, sRefusalTexts[reason]);
+    return reason;
 }
 
 u16 NotableHandicap_End(void)
@@ -95,9 +149,11 @@ u16 NotableHandicap_End(void)
         NotableHaunts_RecordHandicap(trainer->characterId, won);
     NotableInteractions_ClearSpar();
     NotableHandicap_ClearTotemBoost();
+    NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
     // A loss faints the whole party, and with no whiteout nothing healed it.
     if (ran && !won)
         HealPlayerParty();
+    UpdateFollowingPokemon();
     return won;
 }
 

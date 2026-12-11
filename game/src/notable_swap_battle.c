@@ -10,6 +10,7 @@
 #include "load_save.h"
 #include "malloc.h"
 #include "notable_handicap_battle.h"
+#include "notable_haunts.h"
 #include "notable_interactions.h"
 #include "notable_trainers.h"
 #include "pokemon.h"
@@ -75,7 +76,8 @@ u16 NotableSwap_SetUp(void)
     const struct NotableTrainer *trainer = GetNotableTrainerForEncounter(trainerId);
     struct Pokemon *ace;
 
-    if (NotableInteractions_IsSparBattle() || slot >= PARTY_SIZE || !IsAblePick(&gPlayerParty[slot])
+    if (NotableInteractions_IsSparBattle() || NotableHaunts_GetQuestInProgress() != HAUNT_IN_PROGRESS_NONE
+     || NotableHaunt_Get(gSpecialVar_0x8006) == NULL || slot >= PARTY_SIZE || !IsAblePick(&gPlayerParty[slot])
      || trainer == NULL || trainer->isDoubleBattle)
         return FALSE;
     // Build the ace before touching anything, so a failure leaves the party as it was.
@@ -88,6 +90,7 @@ u16 NotableSwap_SetUp(void)
         return FALSE;
     }
     NotableSwap_SetAceOwner(ace, trainerId, characterId);
+    NotableHaunts_SetQuestInProgress(gSpecialVar_0x8006, HAUNT_IN_PROGRESS_SWAP_BATTLE);
 
     // The trainer's side: a healed copy of the pick, alone. The battle keeps it (CreateNotablePrebuiltEnemyParty).
     ZeroEnemyPartyMons();
@@ -117,6 +120,7 @@ u16 NotableSwap_End(void)
         return FALSE;
     NotableSwap_RestoreParty();
     NotableInteractions_ClearSpar();
+    NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
     ZeroEnemyPartyMons();
     UpdateFollowingPokemon();
     return gBattleOutcome == B_OUTCOME_WON;
@@ -130,6 +134,7 @@ void NotableSwap_OnBattleAborted(void)
     if (NotableHandicap_IsHandicapBattle())
         NotableHandicap_ClearTotemBoost();
     NotableInteractions_ClearSpar();
+    NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
 }
 
 void NotableSwap_RecoverOnLoad(void)

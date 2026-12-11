@@ -71,6 +71,7 @@
 #include "notable_ai.h"
 #include "notable_swap_battle.h"
 #include "notable_handicap_battle.h"
+#include "trainer_rating.h"
 #include "config/notable_trainers.h"
 #include "league_circuit.h"
 #include "league_events.h"
@@ -2819,6 +2820,35 @@ static bool32 IsNotableBattleContext(u32 flags)
                     | BATTLE_TYPE_MULTI | BATTLE_TYPE_TWO_OPPONENTS));
 }
 
+// The world progress a notable battle resolves its team at: the circuit's battle rating for a league-scaled trainer,
+// else the player's TR (playerTR: the battle's scaling snapshot in battle, the live TR outside one).
+static bool32 GetNotableWorldProgress(u16 trainerNum, u16 ownerId, u32 playerTR, u32 *worldProgress)
+{
+    if (GetTrainerScalingPolicy(trainerNum) == TRAINER_SCALING_LEAGUE)
+    {
+        const struct LeagueScalingRoster *league = GetLeagueScalingRoster(trainerNum, ownerId);
+        return league != NULL && GetCircuitRunBattleRating(league->stage, league->encounterIndex, worldProgress);
+    }
+    *worldProgress = playerTR;
+    return TRUE;
+}
+
+static bool32 ResolveNotableSwapOwner(u16 trainerNum, struct Trainer *resolved, u16 *ownerId);
+
+bool32 GetNotableEncounterTrainerRating(u16 trainerNum, u32 *trainerTR)
+{
+    const struct NotableTrainer *definition = GetNotableTrainerForEncounter(trainerNum);
+    struct Trainer resolved;
+    u16 ownerId;
+    u32 worldProgress;
+
+    if (definition == NULL || !ResolveNotableSwapOwner(trainerNum, &resolved, &ownerId)
+     || !GetNotableWorldProgress(trainerNum, ownerId, GetTrainerRating(), &worldProgress))
+        return FALSE;
+    *trainerTR = GetNotableTrainerRating(definition, worldProgress);
+    return TRUE;
+}
+
 static bool32 PrepareNotableBattleSnapshot(u16 trainerNum, u16 ownerId, u32 battleTypeFlags, bool32 *randomizedSpecies)
 {
     const struct NotableTrainer *definition = GetNotableTrainerForEncounter(trainerNum);
@@ -2832,16 +2862,8 @@ static bool32 PrepareNotableBattleSnapshot(u16 trainerNum, u16 ownerId, u32 batt
         return sNotableBattleEncounter == trainerNum;
     }
 
-    if (GetTrainerScalingPolicy(trainerNum) == TRAINER_SCALING_LEAGUE)
-    {
-        const struct LeagueScalingRoster *league = GetLeagueScalingRoster(trainerNum, ownerId);
-        if (league == NULL || !GetCircuitRunBattleRating(league->stage, league->encounterIndex, &worldProgress))
-            return FALSE;
-    }
-    else
-    {
-        worldProgress = GetTrainerScalingSnapshot();
-    }
+    if (!GetNotableWorldProgress(trainerNum, ownerId, GetTrainerScalingSnapshot(), &worldProgress))
+        return FALSE;
 
     if (!ResolveNotableTrainerSnapshot(definition, worldProgress, *randomizedSpecies, &sNotableBattleSnapshot))
         return FALSE;
@@ -3005,6 +3027,12 @@ static u8 CreateNotablePrebuiltEnemyParty(u16 trainerNum)
 u8 Test_CreateNotablePrebuiltEnemyParty(u16 trainerNum)
 {
     return CreateNotablePrebuiltEnemyParty(trainerNum);
+}
+
+// The trainer's TR the prepared battle snapshot resolved, or 0 with none.
+u32 Test_GetNotableBattleTrainerRating(void)
+{
+    return sHasNotableBattleSnapshot ? sNotableBattleSnapshot.trainerTR : 0;
 }
 #endif
 #endif
