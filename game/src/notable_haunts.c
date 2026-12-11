@@ -4,6 +4,7 @@
 #if IS_WAYFARER
 #include "event_data.h"
 #include "item.h"
+#include "notable_haunt_walk.h"
 #include "notable_trainers.h"
 #include "trainer_rating.h"
 #include "wayfarer_daily_slots.h"
@@ -260,6 +261,9 @@ static void ClearQuestInProgress(void)
 {
     struct NotableHauntQuestInProgress *quest = &State()->questInProgress;
 
+    // A walk interrupted by a reload is unfinished: its follower goes (a Notable interactions walk's stays).
+    if (quest->kind == HAUNT_IN_PROGRESS_WALK)
+        NotableHaunts_ClearWalkFollower();
     if (quest->kind == HAUNT_IN_PROGRESS_SWAP_BATTLE)
     {
         FlagClear(FLAG_DISABLE_EXP_GAIN);

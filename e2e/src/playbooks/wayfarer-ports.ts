@@ -72,7 +72,7 @@ const addMinutes = async (
  * Waits for the PA script a changed clock starts (it plays once the field is free) and reads it through.
  * Returning before the script has started would let the next step press its buttons into the message.
  */
-const readAnnouncement = async (game: GameSession, description: string): Promise<void> => {
+export const readAnnouncement = async (game: GameSession, description: string): Promise<void> => {
   let seen = false
   for (let attempt = 0; attempt < 60; attempt++) {
     await game.wait.frames(30)

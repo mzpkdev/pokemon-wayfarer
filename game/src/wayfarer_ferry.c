@@ -6,6 +6,7 @@
 
 #include "global.h"
 #include "wayfarer_ferry.h"
+#include "notable_haunt_walk.h"
 
 #if IS_WAYFARER
 
@@ -429,11 +430,15 @@ u16 Ferry_GetBerthPort(void)
 // What the sailor offers: the ship in. Before the Anne's first departure Vermilion offers her whatever the table says.
 u16 Ferry_GetBerthShip(void)
 {
-    u8 port = GetBerthPort();
+    return Ferry_GetPortShip(GetBerthPort());
+}
 
+// The ship the sailor at this port's berth offers now, wherever the player is.
+u16 Ferry_GetPortShip(u8 port)
+{
     if (port == FERRY_PORT_NONE || IsBerthClosed(port))
         return FERRY_SHIP_NONE;
-    if (Ferry_IsAnnePendingAtVermilion())
+    if (port == FERRY_PORT_VERMILION && Voyage()->annePending && Voyage()->ship == FERRY_SHIP_NONE)
         return FERRY_SHIP_ANNE;
     return GetShownShip(port);
 }
@@ -596,6 +601,8 @@ bool8 Ferry_TryStartFieldEvent(void)
     announce = Ferry_Advance(Ferry_GetNow());
     if (announce == FERRY_ANNOUNCE_NONE)
         return FALSE;
+    // A haunt walk by sea ends, unfinished, when the ship casts off again from its next port.
+    NotableHaunts_OnVoyageAdvanced();
     if (voyage->ship == FERRY_SHIP_ANNE)
         Ferry_RefreshAnneWarp();
     port = Ferry_GetLoopPort(voyage->ship, voyage->stop);

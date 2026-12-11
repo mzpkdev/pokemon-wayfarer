@@ -6,6 +6,7 @@
 #include "league_phone.h"
 #include "notable_interactions.h"
 #include "notable_haunt_talk.h"
+#include "notable_haunt_walk.h"
 #include "notable_talk.h"
 #include "wayfarer_walkers.h"
 #endif
@@ -80,6 +81,9 @@ static bool8 TryArrowWarp(struct MapPosition *, u16, enum Direction);
 static bool8 IsWarpMetatileBehavior(u16);
 static bool8 IsArrowWarpMetatileBehavior(u16, enum Direction);
 static s8 GetWarpEventAtMapPosition(struct MapHeader *, struct MapPosition *);
+#if IS_WAYFARER
+static bool8 TryWalkWarp(struct MapPosition *, s32);
+#endif
 static void SetupWarp(struct MapHeader *, s8, struct MapPosition *);
 static bool8 TryDoorWarp(struct MapPosition *, u16, enum Direction);
 static s8 GetWarpEventAtPosition(struct MapHeader *, u16, u16, u8);
@@ -270,6 +274,11 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
         return TRUE;
     if (input->heldDirection && input->dpadDirection == playerDirection)
     {
+#if IS_WAYFARER
+        // Stepping off the map at a haunt walk's wrong-exit edge asks first.
+        if (NotableHaunt_TryWalkEdge(position.x, position.y, playerDirection))
+            return TRUE;
+#endif
         if (TryArrowWarp(&position, metatileBehavior, playerDirection) == TRUE)
             return TRUE;
     }
@@ -508,7 +517,8 @@ static const u8 *GetInteractedObjectEventScript(struct MapPosition *position, u8
 #if IS_WAYFARER
         // The saved script pointer may come from an older ROM: a notable partner always talks with this build's.
         if (GetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER) == PARTNER_NOTABLE)
-            script = NotableInteractions_EventScript_PartnerTalk;
+            script = NotableHaunts_GetWalkHaunt() != 0 ? NotableHaunt_EventScript_WalkerTalk
+                                                       : NotableInteractions_EventScript_PartnerTalk;
         else
 #endif
             script = GetFollowerNPCScriptPointer();
@@ -532,7 +542,15 @@ static const u8 *GetInteractedObjectEventScript(struct MapPosition *position, u8
 
 static const u8 *GetInteractedBackgroundEventScript(struct MapPosition *position, u8 metatileBehavior, enum Direction direction)
 {
-    const struct BgEvent *bgEvent = GetBackgroundEventAtPosition(&gMapHeader, position->x - MAP_OFFSET, position->y - MAP_OFFSET, position->elevation);
+    const struct BgEvent *bgEvent;
+
+#if IS_WAYFARER
+    // A Lost something haunt's active spot, while its search is open: a scripted background event of no map's.
+    if (NotableHaunt_SearchableSpotAt(gSaveBlock1Ptr->location.mapNum | (gSaveBlock1Ptr->location.mapGroup << 8),
+                                      position->x - MAP_OFFSET, position->y - MAP_OFFSET))
+        return NotableHaunt_EventScript_FoundKeepsake;
+#endif
+    bgEvent = GetBackgroundEventAtPosition(&gMapHeader, position->x - MAP_OFFSET, position->y - MAP_OFFSET, position->elevation);
 
     if (bgEvent == NULL)
         return NULL;
@@ -1071,6 +1089,11 @@ static bool8 TryArrowWarp(struct MapPosition *position, u16 metatileBehavior, en
 
     if (warpEventId == WARP_ID_NONE)
         return FALSE;
+#if IS_WAYFARER
+    if ((IsArrowWarpMetatileBehavior(metatileBehavior, direction) || IsDirectionalStairWarpMetatileBehavior(metatileBehavior, direction))
+     && TryWalkWarp(position, warpEventId))
+        return TRUE;
+#endif
 
     if (IsArrowWarpMetatileBehavior(metatileBehavior, direction) == TRUE)
     {
@@ -1104,6 +1127,13 @@ static bool8 TryArrowWarp(struct MapPosition *position, u16 metatileBehavior, en
 static bool8 TryStartWarpEventScript(struct MapPosition *position, u16 metatileBehavior, enum Direction direction)
 {
     s8 warpEventId = GetWarpEventAtMapPosition(&gMapHeader, position);
+
+#if IS_WAYFARER
+    // Every way a warp is taken on stepping onto its tile (the engine's and the imported layouts' fallbacks below)
+    // first asks a haunt walk.
+    if (warpEventId != WARP_ID_NONE && TryWalkWarp(position, warpEventId))
+        return TRUE;
+#endif
 
     if (warpEventId != WARP_ID_NONE && IsWarpMetatileBehavior(metatileBehavior) == TRUE)
     {
@@ -1289,6 +1319,38 @@ static s8 GetWarpEventAtMapPosition(struct MapHeader *mapHeader, struct MapPosit
     return GetWarpEventAtPosition(mapHeader, position->x - MAP_OFFSET, position->y - MAP_OFFSET, position->elevation);
 }
 
+#if IS_WAYFARER
+// A haunt walk's exit or wrong exit runs its script before the warp (notable haunts spec, "Walk with me").
+static bool8 TryWalkWarp(struct MapPosition *position, s32 warpEventId)
+{
+    return NotableHaunt_TryWalkWarp(position->x - MAP_OFFSET, position->y - MAP_OFFSET, &gMapHeader.events->warps[warpEventId]);
+}
+
+// After a haunt walk's exit script (notable haunts spec, "Walk with me"): the warp the player stopped at, on their tile
+// (a step-on or arrow warp) or the one in front (a door), is taken. FALSE when there is none, as at a map edge, where
+// the player simply walks on. The script then waits for the warp.
+u32 NotableHaunt_TakeWalkWarp(void)
+{
+    struct MapPosition position;
+    s8 warpEventId;
+
+    GetPlayerPosition(&position);
+    warpEventId = GetWarpEventAtMapPosition(&gMapHeader, &position);
+    if (warpEventId == WARP_ID_NONE)
+    {
+        GetInFrontOfPlayerPosition(&position);
+        warpEventId = GetWarpEventAtMapPosition(&gMapHeader, &position);
+    }
+    if (warpEventId == WARP_ID_NONE)
+        return FALSE;
+    StoreInitialPlayerAvatarState();
+    SetupWarp(&gMapHeader, warpEventId, &position);
+    DoWarp();
+    ResetInitialPlayerAvatarState();
+    return TRUE;
+}
+#endif
+
 static void SetupWarp(struct MapHeader *unused, s8 warpEventId, struct MapPosition *position)
 {
     const struct WarpEvent *warpEvent;
@@ -1353,6 +1415,10 @@ static bool8 TryDoorWarp(struct MapPosition *position, u16 metatileBehavior, enu
             warpEventId = GetWarpEventAtMapPosition(&gMapHeader, position);
             if (warpEventId != WARP_ID_NONE && IsWarpMetatileBehavior(metatileBehavior) == TRUE)
             {
+#if IS_WAYFARER
+                if (TryWalkWarp(position, warpEventId))
+                    return TRUE;
+#endif
 #if IS_WAYFARER
                 if (WayfarerTrainerTowerShouldConfirmExit(gMapHeader.mapLayoutId, warpEventId))
                 {

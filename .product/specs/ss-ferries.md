@@ -181,6 +181,11 @@ and without `setrespawn`:
   When a charter is available, talking to her opens a menu: the ship in port
   (if any), each available charter, and Cancel. With no charter available,
   she boards with no menu.
+- **During a haunt walk by sea.** While a
+  [haunt walk by sea](../roadmap/specs/notable-haunts.md#by-sea) lasts, the
+  Vermilion sailor's menu leaves out "Sevii Islands" and every Lilycove
+  charter is unavailable, so the walk can only take the ship. The exit sailor
+  (and the Anne's gangway) asks the walk before the player goes ashore.
 - **Slateport during the Aqua escape.** While the harbor scene is waiting to
   play (`VAR_SLATEPORT_HARBOR_STATE` 1, from Magma Hideout until the scene
   ends), the attendant is hidden and the berth is closed: the ship object

@@ -4,9 +4,10 @@
 @ objects in field_control_avatar.c.
 
 @ The talk: the greeting by friendship stage, then the quest proposal (ASK, the proposal line, YES / NO, then the
-@ trainer's YES or NO) while the quest is open this placement, or QUIRK once it has paid out, then BYE. YES runs the
-@ haunt's quest. At a Catch me one haunt whose species was asked for, the showing takes the proposal's place. The
-@ trainer's name shows in the namebox. Talking adds no friendship.
+@ trainer's YES or NO) while the quest is open this placement, the done flow once a found keepsake waits, or QUIRK once
+@ it has paid out, then BYE. YES runs the haunt's quest: a walk starts (no BYE: the trainer follows the player), a
+@ search opens, and the quests below run. At a Catch me one haunt whose species was asked for, the showing takes the
+@ proposal's place. The trainer's name shows in the namebox. Talking adds no friendship.
 NotableHaunt_EventScript_Talk::
 	lock
 	faceplayer
@@ -17,6 +18,7 @@ NotableHaunt_EventScript_Talk::
 	call NotableTalk_EventScript_Greeting
 	goto_if_eq VAR_0x8007, HAUNT_TALK_PROPOSAL, NotableHaunt_EventScript_Proposal
 	goto_if_eq VAR_0x8007, HAUNT_TALK_SHOW, NotableHaunt_EventScript_CatchMeOneShow
+	goto_if_eq VAR_0x8007, HAUNT_TALK_DONE, NotableHaunt_EventScript_TalkDone
 	setvar VAR_0x8006, HAUNT_VOICE_QUIRK
 	call NotableHaunt_EventScript_Voice
 NotableHaunt_EventScript_Farewell:
@@ -33,22 +35,172 @@ NotableHaunt_EventScript_Proposal:
 	special NotableHaunt_BufferProposal
 	msgbox gStringVar4, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, NotableHaunt_EventScript_No
+	call NotableHaunt_EventScript_KeepTalk
+	@ A walk starts, or Lost something's search opens; a walk with no able POKéMON is NOT_READY.
+	specialvar VAR_0x8007, NotableHaunt_AcceptQuest
+	goto_if_eq VAR_0x8007, HAUNT_ACCEPT_NOT_READY, NotableHaunt_EventScript_NotReady
 	setvar VAR_0x8006, HAUNT_VOICE_YES
 	call NotableHaunt_EventScript_Voice
-	call NotableHaunt_EventScript_KeepTalk
+	goto_if_eq VAR_0x8007, HAUNT_ACCEPT_WALK, NotableHaunt_EventScript_StartWalk
 	specialvar VAR_RESULT, NotableHaunt_GetQuest
 	switch VAR_RESULT
 	case HAUNT_QUEST_CATCH_ME_ONE, NotableHaunt_EventScript_CatchMeOneAsk
 	case HAUNT_QUEST_QUIZ, NotableHaunt_EventScript_Quiz
 	case HAUNT_QUEST_ONE_ON_ONE, NotableHaunt_EventScript_OneOnOne
 	case HAUNT_QUEST_BRING_ME, NotableHaunt_EventScript_BringMe
-	@ The other quests aren't built yet: YES only answers, and the next talk proposes again.
+	@ Lost something's search is open, and the other quests aren't built yet: YES only answers.
 	goto NotableHaunt_EventScript_Farewell
 
 NotableHaunt_EventScript_No:
 	setvar VAR_0x8006, HAUNT_VOICE_NO
 	call NotableHaunt_EventScript_Voice
 	goto NotableHaunt_EventScript_Farewell
+
+@ YES to a walk: the trainer's YES, then they follow the player.
+NotableHaunt_EventScript_StartWalk:
+	closemessage
+	special NotableHaunt_BeginWalk
+	release
+	end
+
+@ A found keepsake waits: the done flow, then BYE.
+NotableHaunt_EventScript_TalkDone:
+	call NotableHaunt_EventScript_QuestDone
+	goto NotableHaunt_EventScript_Farewell
+
+@ A completed quest, for the trainer in VAR_0x8004 at the haunt in VAR_0x8005 (from the talk, or from the field at a
+@ walk's exit): the done line, PRAISE and the reward (NotableHaunt_EventScript_Complete). The caller says BYE. A
+@ reward that waits leaves the claim clear, so the trainer proposes again.
+NotableHaunt_EventScript_QuestDone:
+	call NotableHaunt_EventScript_KeepTalk
+	call NotableHaunt_EventScript_Complete
+	return
+
+@ ---- Walk with me ----
+
+@ The walk's exit, before its warp (VAR_0x8004 and VAR_0x8005 set by the field): the done flow and BYE, the follower
+@ leaves (the trainer is back at their haunt), then the player steps through.
+NotableHaunt_EventScript_WalkExit::
+	lockall
+	call NotableHaunt_EventScript_QuestDone
+	special NotableHaunt_SetSpeaker
+	call NotableTalk_EventScript_Farewell
+	special NotableHaunt_EndWalk
+	goto NotableHaunt_EventScript_TakeWalkWarp
+
+@ A wrong exit: YES gives up (the trainer's NO, the walk ends unpaid, and the player leaves); NO steps the player
+@ back one tile and the walk goes on.
+NotableHaunt_EventScript_WrongExit::
+	lockall
+	msgbox NotableHaunt_Text_GiveUp, MSGBOX_YESNO
+	goto_if_ne VAR_RESULT, YES, NotableHaunt_EventScript_StepBack
+	setvar VAR_0x8006, HAUNT_VOICE_NO
+	call NotableHaunt_EventScript_Voice
+	closemessage
+	special NotableHaunt_EndWalk
+NotableHaunt_EventScript_TakeWalkWarp:
+	specialvar VAR_RESULT, NotableHaunt_TakeWalkWarp
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_WalkReleaseAll
+	waitstate
+	end
+
+NotableHaunt_EventScript_StepBack:
+	closemessage
+	specialvar VAR_RESULT, NotableHaunt_GetStepBack
+	switch VAR_RESULT
+	case DIR_NORTH, NotableHaunt_EventScript_StepBackUp
+	case DIR_SOUTH, NotableHaunt_EventScript_StepBackDown
+	case DIR_WEST, NotableHaunt_EventScript_StepBackLeft
+	case DIR_EAST, NotableHaunt_EventScript_StepBackRight
+NotableHaunt_EventScript_WalkReleaseAll:
+	releaseall
+	end
+
+NotableHaunt_EventScript_StepBackUp:
+	applymovement LOCALID_PLAYER, Common_Movement_WalkUp
+	waitmovement 0
+	releaseall
+	end
+
+NotableHaunt_EventScript_StepBackDown:
+	applymovement LOCALID_PLAYER, Common_Movement_WalkDown
+	waitmovement 0
+	releaseall
+	end
+
+NotableHaunt_EventScript_StepBackLeft:
+	applymovement LOCALID_PLAYER, Common_Movement_WalkLeft
+	waitmovement 0
+	releaseall
+	end
+
+NotableHaunt_EventScript_StepBackRight:
+	applymovement LOCALID_PLAYER, Common_Movement_WalkRight
+	waitmovement 0
+	releaseall
+	end
+
+@ Talking to the walk's follower: "Giving up on the walk?" (YES: the trainer's NO, and the walk ends unpaid), or
+@ aboard at sea the bed's question, the trainer's cabin standing in for one the player hasn't earned.
+NotableHaunt_EventScript_WalkerTalk::
+	lock
+	specialvar VAR_RESULT, NotableHaunt_PrepareWalkerTalk
+	goto_if_eq VAR_RESULT, HAUNT_WALKER_NONE, NotableHaunt_EventScript_WalkRelease
+	goto_if_eq VAR_RESULT, HAUNT_WALKER_SLEEP, Ferry_EventScript_SleepAsk
+	msgbox NotableHaunt_Text_GiveUp, MSGBOX_YESNO
+	goto_if_ne VAR_RESULT, YES, NotableHaunt_EventScript_WalkRelease
+	setvar VAR_0x8006, HAUNT_VOICE_NO
+	call NotableHaunt_EventScript_Voice
+	closemessage
+	special NotableHaunt_EndWalk
+NotableHaunt_EventScript_WalkRelease:
+	release
+	end
+
+@ By sea, the exit sailor aboard, called before going ashore: at the ship's next port the walk completes (the done flow
+@ and BYE, and the follower leaves); at the port it started from, "Giving up on the walk?" (NO stays aboard).
+NotableHaunt_EventScript_WalkAshore::
+	specialvar VAR_RESULT, NotableHaunt_GetWalkAshore
+	goto_if_eq VAR_RESULT, HAUNT_ASHORE_DONE, NotableHaunt_EventScript_WalkAshoreDone
+	goto_if_eq VAR_RESULT, HAUNT_ASHORE_GIVE_UP, NotableHaunt_EventScript_WalkAshoreGiveUp
+	return
+
+NotableHaunt_EventScript_WalkAshoreDone:
+	call NotableHaunt_EventScript_QuestDone
+	special NotableHaunt_SetSpeaker
+	call NotableTalk_EventScript_Farewell
+	special NotableHaunt_EndWalk
+	return
+
+NotableHaunt_EventScript_WalkAshoreGiveUp:
+	msgbox NotableHaunt_Text_GiveUp, MSGBOX_YESNO
+	goto_if_ne VAR_RESULT, YES, NotableHaunt_EventScript_WalkRelease
+	setvar VAR_0x8006, HAUNT_VOICE_NO
+	call NotableHaunt_EventScript_Voice
+	closemessage
+	special NotableHaunt_EndWalk
+	return
+
+NotableHaunt_Text_GiveUp:
+	.string "Giving up on the walk?$"
+
+@ ---- Lost something ----
+
+@ The active lost spot, faced while its search is open: the keepsake is found, and the next talk completes the quest.
+NotableHaunt_EventScript_FoundKeepsake::
+	lockall
+	special NotableHaunt_FindKeepsake
+	playfanfare MUS_OBTAIN_ITEM
+	message NotableHaunt_Text_FoundKeepsake
+	waitmessage
+	waitfanfare
+	waitbuttonpress
+	closemessage
+	releaseall
+	end
+
+NotableHaunt_Text_FoundKeepsake:
+	.string "{PLAYER} found the lost keepsake!$"
 
 @ The voice bit in VAR_0x8006, spoken by the trainer in VAR_0x8004.
 NotableHaunt_EventScript_Voice:

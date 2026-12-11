@@ -12,6 +12,7 @@
 #include "follower_npc.h"
 #include "league_event_battle.h"
 #include "notable_friendship.h"
+#include "notable_haunt_walk.h"
 #include "notable_trainers.h"
 #include "nuzlocke.h"
 #include "pokemon.h"
@@ -354,7 +355,8 @@ u16 NotableInteractions_EndSpar(void)
 
 // ---------- Walk with me ----------
 
-u8 NotableInteractions_PartnerSlot(void)
+// The world trainer the notable follower is, from either walk: the battle partner.
+static u8 FollowerSlot(void)
 {
     u16 graphicsId;
     u8 slot;
@@ -370,6 +372,16 @@ u8 NotableInteractions_PartnerSlot(void)
             return slot;
     }
     return SLOT_NONE;
+}
+
+// A haunt walk's trainer stays Pinned at their haunt (notable haunts spec, Engine notes "Follower NPCs"): they are the
+// battle partner, but not this walk's partner, so neither the world context, placement nor the phone treats them as
+// walking with the player.
+u8 NotableInteractions_PartnerSlot(void)
+{
+    if (NotableHaunts_GetWalkHaunt() != 0)
+        return SLOT_NONE;
+    return FollowerSlot();
 }
 
 // The talked-to walker leaves the map and follows the player. The world simulation keeps them Away: partner
@@ -463,7 +475,7 @@ bool8 NotableInteractions_PartnerUsesFrontPic(void)
 
 const struct Trainer *NotableInteractions_PartnerTrainer(void)
 {
-    u8 slot = NotableInteractions_PartnerSlot();
+    u8 slot = FollowerSlot();
     u8 characterId = slot < WORLD_SIM_TRAINER_COUNT ? gWayfarerWorldTrainers[slot].characterId : 0;
     u16 trainerId = GetNotableTrainerEncounterForCharacter(characterId);
     const struct TrainerMon *party = sPartnerTrainer.party;
@@ -502,7 +514,7 @@ const struct Trainer *NotableInteractions_PartnerTrainer(void)
 // (the signature ace and the next two), fillers leading.
 void NotableInteractions_FillPartnerParty(void)
 {
-    u8 slot = NotableInteractions_PartnerSlot();
+    u8 slot = FollowerSlot();
     const struct NotableTrainer *trainer = slot < WORLD_SIM_TRAINER_COUNT
                                          ? GetNotableTrainerById(gWayfarerWorldTrainers[slot].characterId) : NULL;
     u8 i, count = 0;

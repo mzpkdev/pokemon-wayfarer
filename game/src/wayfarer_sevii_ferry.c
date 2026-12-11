@@ -4,6 +4,7 @@
 
 #include "event_data.h"
 #include "item.h"
+#include "notable_haunt_walk.h"
 #include "malloc.h"
 #include "script_menu.h"
 #include "string_util.h"
@@ -64,8 +65,12 @@ void DrawWayfarerVermilionPortMenu(void)
         labels[count] = Ferry_GetShipName(ship);
         destinations[count++] = WAYFARER_VERMILION_PORT_FERRY;
     }
-    labels[count] = sTextSeviiIslands;
-    destinations[count++] = WAYFARER_VERMILION_PORT_SEVII;
+    // A haunt walk by sea goes by the ship alone: the Seagallop would leave its quest maps.
+    if (!NotableHaunts_IsWalkingBySea())
+    {
+        labels[count] = sTextSeviiIslands;
+        destinations[count++] = WAYFARER_VERMILION_PORT_SEVII;
+    }
     if (!FlagGet(FLAG_WAYFARER_SS_ANNE_CAPTAIN_REWARDED))
     {
         labels[count] = sTextBoardSSAnne;
@@ -88,6 +93,9 @@ u16 GetWayfarerVermilionPortChoice(void)
 // Scott has invited the player (no game-clear gate and no FLAG_ENABLE_SHIP_* flags).
 static bool8 IsCharterAvailable(u8 charter)
 {
+    // A haunt walk by sea goes by the ship alone: the charters would leave its quest maps or stay in Hoenn.
+    if (NotableHaunts_IsWalkingBySea())
+        return FALSE;
     switch (charter)
     {
     case FERRY_CHARTER_SOUTHERN_ISLAND:

@@ -2,6 +2,7 @@
 #include "item_use.h"
 #if IS_WAYFARER
 #include "wayfarer_daily_slots.h"
+#include "notable_haunt_walk.h"
 #endif
 #include "region_map.h"
 #include "battle.h"
@@ -478,6 +479,22 @@ bool8 ItemfinderCheckForHiddenItems(const struct MapEvents *events, u8 taskId)
         }
     }
 
+#if IS_WAYFARER
+    // A Lost something haunt's active spot beeps as a hidden item does while its search is open.
+    {
+        s16 spotX[NOTABLE_HAUNT_OPEN_SLOTS], spotY[NOTABLE_HAUNT_OPEN_SLOTS];
+        u8 count = NotableHaunt_GetSearchableSpots(gSaveBlock1Ptr->location.mapNum | (gSaveBlock1Ptr->location.mapGroup << 8),
+                                                   spotX, spotY, NOTABLE_HAUNT_OPEN_SLOTS);
+
+        for (i = 0; i < count; i++)
+        {
+            distanceX = spotX[i] + MAP_OFFSET - playerX;
+            distanceY = spotY[i] + MAP_OFFSET - playerY;
+            if (distanceX >= -7 && distanceX <= 7 && distanceY >= -5 && distanceY <= 5)
+                SetDistanceOfClosestHiddenItem(taskId, distanceX, distanceY);
+        }
+    }
+#endif
     CheckForHiddenItemsInMapConnection(taskId);
     // Only one of the two storage locations is valid, depending on whether the ORAS
     // Dowsing Machine is enabled. Reading the other one would read a stale/garbage
