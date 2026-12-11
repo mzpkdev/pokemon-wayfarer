@@ -100,6 +100,7 @@
 #define HAUNT_HOMETOWN_FORTREE 22
 #define HAUNT_HOMETOWN_MOSSDEEP 23
 #define HAUNT_HOMETOWN_SOOTOPOLIS 24
+#define HAUNT_HOMETOWN_COUNT 25
 
 // A walk's exit on a whole map edge; HAUNT_EDGE_NONE is the warp at the exit's tile.
 #define HAUNT_EDGE_NONE 0

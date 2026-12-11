@@ -1205,6 +1205,8 @@ u8 LoadGameSave(u8 saveType)
             gSaveFileStatus = SAVE_STATUS_CORRUPT;
             return SAVE_STATUS_CORRUPT;
         }
+        // Load validation step 4: today's placement from the current inputs.
+        NotableHaunts_UpdatePlacement();
     }
     return status;
 #endif

@@ -8,6 +8,7 @@
 #include "wayfarer_daily_slots.h"
 #include "constants/flags.h"
 #include "constants/maps.h"
+#include "constants/regions.h"
 #include "constants/notable_trainers.h"
 #include "constants/pokemon.h"
 #include "constants/species.h"
@@ -323,6 +324,216 @@ bool8 NotableHaunts_OnLoad(void)
     ClearQuestInProgress();
     Prune();
     return NotableHaunts_IsValid();
+}
+
+// --- Today's placement, as saved ----------------------------------------------------------------------------
+
+// The open slot of a haunt open today, or NULL.
+static struct NotableHauntSlot *FindSlot(u8 haunt)
+{
+    u32 i;
+
+    if (haunt == 0)
+        return NULL;
+    for (i = 0; i < NOTABLE_HAUNT_OPEN_SLOTS; i++)
+    {
+        if (State()->slots[i].haunt == haunt)
+            return &State()->slots[i];
+    }
+    return NULL;
+}
+
+bool8 NotableHaunts_IsOpen(u8 haunt)
+{
+    return FindSlot(haunt) != NULL;
+}
+
+u8 NotableHaunts_GetPlacedCharacter(u8 haunt)
+{
+    const struct NotableHauntSlot *slot = FindSlot(haunt);
+
+    return slot != NULL ? slot->characterId : 0;
+}
+
+u8 NotableHaunts_GetCharacterHaunt(u8 characterId)
+{
+    u32 i;
+
+    if (!IsCharacterId(characterId))
+        return 0;
+    for (i = 0; i < NOTABLE_HAUNT_OPEN_SLOTS; i++)
+    {
+        if (State()->slots[i].haunt != 0 && State()->slots[i].characterId == characterId)
+            return State()->slots[i].haunt;
+    }
+    return 0;
+}
+
+u8 NotableHaunts_GetOpenHauntOnMap(u16 map)
+{
+    u32 i;
+
+    for (i = 0; i < NOTABLE_HAUNT_OPEN_SLOTS; i++)
+    {
+        const struct NotableHaunt *haunt = NotableHaunt_Get(State()->slots[i].haunt);
+
+        if (haunt != NULL && haunt->stand.map == map)
+            return haunt->number;
+    }
+    return 0;
+}
+
+u8 NotableHaunts_GetOpenHaunts(u8 *haunts)
+{
+    u32 i;
+    u8 count = 0;
+
+    // The slots hold today's open haunts in fill order, packed from the first.
+    for (i = 0; i < NOTABLE_HAUNT_OPEN_SLOTS; i++)
+    {
+        if (State()->slots[i].haunt != 0)
+            haunts[count++] = State()->slots[i].haunt;
+    }
+    return count;
+}
+
+bool8 NotableHaunts_IsClaimed(u8 haunt)
+{
+    const struct NotableHauntSlot *slot = FindSlot(haunt);
+
+    return slot != NULL && slot->claimed;
+}
+
+// A claimed placement has nothing left to search for or ask about (load validation's checks).
+void NotableHaunts_SetClaimed(u8 haunt)
+{
+    struct NotableHauntSlot *slot = FindSlot(haunt);
+
+    if (slot == NULL || slot->characterId == 0)
+        return;
+    slot->claimed = TRUE;
+    slot->search = HAUNT_SEARCH_NONE;
+    slot->asked = FALSE;
+}
+
+u8 NotableHaunts_GetSearch(u8 haunt)
+{
+    const struct NotableHauntSlot *slot = FindSlot(haunt);
+
+    return slot != NULL ? slot->search : HAUNT_SEARCH_NONE;
+}
+
+void NotableHaunts_SetSearch(u8 haunt, u8 search)
+{
+    struct NotableHauntSlot *slot = FindSlot(haunt);
+
+    if (slot != NULL && slot->characterId != 0 && !slot->claimed && search <= HAUNT_SEARCH_FOUND
+     && QuestUsesSearch(NotableHaunt_Get(haunt)->quest))
+        slot->search = search;
+}
+
+bool8 NotableHaunts_IsAsked(u8 haunt)
+{
+    const struct NotableHauntSlot *slot = FindSlot(haunt);
+
+    return slot != NULL && slot->asked;
+}
+
+void NotableHaunts_SetAsked(u8 haunt, bool8 asked)
+{
+    struct NotableHauntSlot *slot = FindSlot(haunt);
+
+    if (slot != NULL && slot->characterId != 0 && !slot->claimed && QuestUsesAsked(NotableHaunt_Get(haunt)->quest))
+        slot->asked = asked ? TRUE : FALSE;
+}
+
+bool8 NotableHaunts_IsOwed(u8 haunt)
+{
+    const struct NotableHauntSlot *slot = FindSlot(haunt);
+
+    return slot != NULL && slot->owed;
+}
+
+void NotableHaunts_SetOwed(u8 haunt, bool8 owed)
+{
+    struct NotableHauntSlot *slot = FindSlot(haunt);
+
+    if (slot == NULL || slot->characterId == 0 || !QuestUsesOwed(NotableHaunt_Get(haunt)->quest))
+        return;
+    // A Handicap reward is owed only for the trainer's one attempt.
+    if (owed && NotableHaunt_Get(haunt)->quest == HAUNT_QUEST_HANDICAP && !NotableHaunts_HandicapAttempted(slot->characterId))
+        return;
+    slot->owed = owed ? TRUE : FALSE;
+}
+
+bool8 NotableHaunts_IsFollowUp(u8 haunt)
+{
+    const struct NotableHauntSlot *slot = FindSlot(haunt);
+
+    return slot != NULL && slot->followUp;
+}
+
+void NotableHaunts_SetFollowUp(u8 haunt, bool8 followUp)
+{
+    struct NotableHauntSlot *slot = FindSlot(haunt);
+
+    if (slot != NULL && slot->characterId != 0)
+        slot->followUp = followUp ? TRUE : FALSE;
+}
+
+// --- Recompute and sync ----------------------------------------------------------------------------------------
+
+// Whether a placement's change touches the active parcel: the haunt held, or now holds, its sender or recipient.
+static bool8 TouchesParcel(u8 before, u8 after)
+{
+    const struct NotableHauntCourier *courier = &State()->courier;
+
+    if (!courier->active)
+        return FALSE;
+    return (before != 0 && (before == courier->sender || before == courier->recipient))
+        || (after != 0 && (after == courier->sender || after == courier->recipient));
+}
+
+void NotableHaunts_UpdatePlacement(void)
+{
+    struct NotableHauntPlacement placement;
+    struct NotableHauntSlot before[NOTABLE_HAUNT_OPEN_SLOTS];
+    struct NotableHauntSlot *slots = State()->slots;
+    u32 i, j;
+
+    // A walk keeps its trainer at their haunt until it ends.
+    if (State()->questInProgress.kind == HAUNT_IN_PROGRESS_WALK)
+        return;
+    NotableHaunts_ComputePlacement(DailySlots_GetStampedDay(), NotableHaunts_GetWorldProgress(), &placement);
+    memcpy(before, slots, sizeof(before));
+    memset(slots, 0, sizeof(before));
+    for (i = 0; i < placement.count; i++)
+    {
+        const struct NotableHauntSlot *old = NULL;
+
+        for (j = 0; j < NOTABLE_HAUNT_OPEN_SLOTS; j++)
+        {
+            if (before[j].haunt == placement.haunt[i])
+                old = &before[j];
+        }
+        if (old != NULL && old->characterId == placement.characterId[i])
+        {
+            // The same trainer, open again today: the placement goes on, with its claim and bits.
+            slots[i] = *old;
+            continue;
+        }
+        // A new placement starts with every per-placement bit clear.
+        slots[i].haunt = placement.haunt[i];
+        slots[i].characterId = placement.characterId[i];
+        if (TouchesParcel(old != NULL ? old->characterId : 0, placement.characterId[i]))
+            State()->courier.trail = FALSE;
+    }
+    // A haunt that closed lost its trainer too.
+    for (j = 0; j < NOTABLE_HAUNT_OPEN_SLOTS; j++)
+    {
+        if (before[j].haunt != 0 && !NotableHaunts_IsOpen(before[j].haunt) && TouchesParcel(before[j].characterId, 0))
+            State()->courier.trail = FALSE;
+    }
 }
 
 #endif // IS_WAYFARER

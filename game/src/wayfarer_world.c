@@ -11,6 +11,7 @@
 #include "league_events.h"
 #include "league_selection.h"
 #include "malloc.h"
+#include "notable_haunts.h"
 #include "notable_interactions.h"
 #include "overworld.h"
 #include "palette.h"
@@ -162,6 +163,18 @@ static u32 ProvisionalMask(u32 worldProgress)
     return mask;
 }
 
+// The first world graph node on a map, or WORLD_NODE_NONE.
+static u16 FirstNodeOfMap(u16 map)
+{
+    u16 node;
+    for (node = 0; node < gWayfarerWorldNodeCount; node++)
+    {
+        if (gWayfarerWorldNodes[node].map == map)
+            return node;
+    }
+    return WORLD_NODE_NONE;
+}
+
 void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
 {
     u8 slot, match;
@@ -170,12 +183,14 @@ void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
     ctx->playerMap = CurrentMap();
     ctx->worldProgress = GetTrainerRating();
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
+    {
         ctx->derived[slot] = WORLD_DERIVED_NONE;
+        ctx->pinnedNode[slot] = WORLD_NODE_NONE;
+    }
 
     // First row that applies wins: Away: league, Away: partner, Pinned,
-    // Home-locked. No Masters partner or haunt placement exists yet; the
-    // trainer walking with the player is Away: partner
-    // (notable-interactions.md#walk-with-me).
+    // Home-locked. No Masters partner exists yet; the trainer walking with
+    // the player is Away: partner (notable-interactions.md#walk-with-me).
     for (match = 0; match < LEAGUE_EVENT_LINEUP_SIZE; match++)
     {
         if (GetAcceptedLeagueEventMember(match, &team))
@@ -184,6 +199,16 @@ void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
     slot = NotableInteractions_PartnerSlot();
     if (slot < WORLD_SIM_TRAINER_COUNT)
         MarkSlot(ctx, gWayfarerWorldTrainers[slot].characterId, WORLD_STATE_AWAY_PARTNER);
+    // Pinned at a haunt: today's haunt placement (notable haunts spec, "On the map").
+    for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
+    {
+        const struct NotableHaunt *haunt = NotableHaunt_Get(NotableHaunts_GetCharacterHaunt(gWayfarerWorldTrainers[slot].characterId));
+        if (haunt == NULL)
+            continue;
+        MarkSlot(ctx, gWayfarerWorldTrainers[slot].characterId, WORLD_STATE_PINNED);
+        if (ctx->derived[slot] == WORLD_STATE_PINNED)
+            ctx->pinnedNode[slot] = FirstNodeOfMap(haunt->stand.map);
+    }
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
     {
         const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[slot];

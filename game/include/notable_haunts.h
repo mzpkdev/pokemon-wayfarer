@@ -56,12 +56,22 @@ struct NotableHaunt
     u8 quest;                                   // HAUNT_QUEST_*
     u8 eliteTR;                                 // 0: always active; else the world progress it needs
     u8 hometown;                                // HAUNT_HOMETOWN_*
+    u32 nextDoor;                               // 1 << HAUNT_HOMETOWN_*: the Gym towns it is next door to
     u8 mapCount;
     u8 lostSpotCount;
     u8 wrongExitCount;
 };
 
+// A Gym's badge: REGION_* and its index there.
+struct NotableHauntBadge
+{
+    u8 region;
+    u8 index;
+};
+
 extern const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT];
+extern const u8 gNotableHauntTrainerHometowns[];                    // by characterId: HAUNT_HOMETOWN_*
+extern const struct NotableHauntBadge gNotableHauntHometownBadges[];  // by HAUNT_HOMETOWN_*
 
 // The haunt with this catalog number, or NULL for 0 or a number the catalog doesn't hold.
 const struct NotableHaunt *NotableHaunt_Get(u8 number);
@@ -112,6 +122,12 @@ u8 NotableHaunts_GetCharacterHaunt(u8 characterId);
 u8 NotableHaunts_GetOpenHauntOnMap(u16 map);
 // Today's open haunts, in fill order, into haunts[NOTABLE_HAUNT_OPEN_SLOTS]; returns how many.
 u8 NotableHaunts_GetOpenHaunts(u8 *haunts);
+
+// A trainer's hometown (HAUNT_HOMETOWN_*, NONE for all but Gym Leaders): the city of their badge encounter.
+u8 NotableHaunts_GetTrainerHometown(u8 characterId);
+// Whether a Gym Leader's own Gym object shows, as the story has it (its template's flag clear): Giovanni's stays
+// hidden until his finale. FALSE for anyone but a Gym Leader.
+bool8 NotableHaunts_IsGymObjectShown(u8 characterId);
 
 // Per-placement bits of an open haunt (spec "Saved state"). Each reads 0 at a closed haunt, and a write to a
 // closed haunt does nothing. They clear whenever the haunt's trainer changes or the haunt closes.

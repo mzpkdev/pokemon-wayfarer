@@ -3,7 +3,15 @@
 #include "notable_haunts.h"
 #include "trainer_rating.h"
 #include "wayfarer_daily_slots.h"
+#include "event_object_movement.h"
+#include "notable_phone.h"
+#include "pokemon_storage_system.h"
 #include "wayfarer_persistence.h"
+#include "wayfarer_world.h"
+#include "wayfarer_world_data.h"
+#include "wayfarer_world_sim.h"
+#include "constants/regions.h"
+#include "constants/wayfarer_world.h"
 #include "test/test.h"
 #include "constants/flags.h"
 #include "constants/maps.h"
@@ -358,6 +366,378 @@ TEST("World progress reads the player's TR unless the test hook pins it")
     EXPECT_EQ(NotableHaunts_GetWorldProgress(), 120);
     gDailySlotsDebugFlags &= ~DAILY_DEBUG_WORLD_PROGRESS;
     EXPECT_EQ(NotableHaunts_GetWorldProgress(), GetTrainerRating());
+}
+
+TEST("Placement: the saved placement answers who holds which open haunt")
+{
+    u8 open[NOTABLE_HAUNT_OPEN_SLOTS];
+
+    ResetHaunts();
+    Place(0, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_JANINE);
+    Place(1, NOTABLE_HAUNT_VIRIDIAN_FOREST, NOTABLE_TRAINER_BUGSY);
+    Place(2, NOTABLE_HAUNT_MT_MOON_OUTSIDE, 0);
+    EXPECT_EQ(NotableHaunts_GetOpenHaunts(open), 3);
+    EXPECT_EQ(open[0], NOTABLE_HAUNT_ROUTE_1);
+    EXPECT_EQ(open[2], NOTABLE_HAUNT_MT_MOON_OUTSIDE);
+    EXPECT(NotableHaunts_IsOpen(NOTABLE_HAUNT_MT_MOON_OUTSIDE));
+    EXPECT(!NotableHaunts_IsOpen(NOTABLE_HAUNT_VIRIDIAN_CITY));
+    EXPECT(!NotableHaunts_IsOpen(0));
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_ROUTE_1), NOTABLE_TRAINER_JANINE);
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_MT_MOON_OUTSIDE), 0);
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_VIRIDIAN_CITY), 0);
+    EXPECT_EQ(NotableHaunts_GetCharacterHaunt(NOTABLE_TRAINER_BUGSY), NOTABLE_HAUNT_VIRIDIAN_FOREST);
+    EXPECT_EQ(NotableHaunts_GetCharacterHaunt(NOTABLE_TRAINER_BROCK), 0);
+    EXPECT_EQ(NotableHaunts_GetCharacterHaunt(0), 0);
+    EXPECT_EQ(NotableHaunts_GetOpenHauntOnMap(MAP_ROUTE1_HNS), NOTABLE_HAUNT_ROUTE_1);
+    EXPECT_EQ(NotableHaunts_GetOpenHauntOnMap(MAP_VIRIDIAN_CITY_HNS), 0);
+}
+
+TEST("Placement: per-placement bits follow their quest, and a closed or empty haunt keeps none")
+{
+    ResetHaunts();
+    Place(0, NOTABLE_HAUNT_MT_MOON_OUTSIDE, NOTABLE_TRAINER_BROCK);     // Lost something
+    Place(1, NOTABLE_HAUNT_VIRIDIAN_FOREST, NOTABLE_TRAINER_BUGSY);     // Catch me one
+    Place(2, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);       // Trade
+    Place(3, NOTABLE_HAUNT_ROUTE_1, 0);                                 // empty today
+
+    NotableHaunts_SetSearch(NOTABLE_HAUNT_MT_MOON_OUTSIDE, HAUNT_SEARCH_SEARCHING);
+    EXPECT_EQ(NotableHaunts_GetSearch(NOTABLE_HAUNT_MT_MOON_OUTSIDE), HAUNT_SEARCH_SEARCHING);
+    NotableHaunts_SetSearch(NOTABLE_HAUNT_VIRIDIAN_FOREST, HAUNT_SEARCH_SEARCHING);
+    EXPECT_EQ(NotableHaunts_GetSearch(NOTABLE_HAUNT_VIRIDIAN_FOREST), HAUNT_SEARCH_NONE);
+    NotableHaunts_SetAsked(NOTABLE_HAUNT_VIRIDIAN_FOREST, TRUE);
+    EXPECT(NotableHaunts_IsAsked(NOTABLE_HAUNT_VIRIDIAN_FOREST));
+    NotableHaunts_SetOwed(NOTABLE_HAUNT_CINNABAR_SHORE, TRUE);
+    EXPECT(NotableHaunts_IsOwed(NOTABLE_HAUNT_CINNABAR_SHORE));
+    NotableHaunts_SetOwed(NOTABLE_HAUNT_MT_MOON_OUTSIDE, TRUE);
+    EXPECT(!NotableHaunts_IsOwed(NOTABLE_HAUNT_MT_MOON_OUTSIDE));
+    NotableHaunts_SetFollowUp(NOTABLE_HAUNT_ROUTE_1, TRUE);
+    EXPECT(!NotableHaunts_IsFollowUp(NOTABLE_HAUNT_ROUTE_1));
+    NotableHaunts_SetClaimed(NOTABLE_HAUNT_ROUTE_1);
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_ROUTE_1));
+    NotableHaunts_SetClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY);
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY));
+
+    // Claiming ends a search and an ask, and nothing restarts them on this placement.
+    NotableHaunts_SetClaimed(NOTABLE_HAUNT_MT_MOON_OUTSIDE);
+    NotableHaunts_SetClaimed(NOTABLE_HAUNT_VIRIDIAN_FOREST);
+    EXPECT(NotableHaunts_IsClaimed(NOTABLE_HAUNT_MT_MOON_OUTSIDE));
+    EXPECT_EQ(NotableHaunts_GetSearch(NOTABLE_HAUNT_MT_MOON_OUTSIDE), HAUNT_SEARCH_NONE);
+    EXPECT(!NotableHaunts_IsAsked(NOTABLE_HAUNT_VIRIDIAN_FOREST));
+    NotableHaunts_SetSearch(NOTABLE_HAUNT_MT_MOON_OUTSIDE, HAUNT_SEARCH_SEARCHING);
+    EXPECT_EQ(NotableHaunts_GetSearch(NOTABLE_HAUNT_MT_MOON_OUTSIDE), HAUNT_SEARCH_NONE);
+    EXPECT(NotableHaunts_IsValid());
+}
+
+// --- Placement against the worked examples ----------------------------------------------------------------------
+
+// Kanto's badges in story order, as the worked examples count them.
+static const u8 sKantoBadgeOrder[] =
+{
+    NOTABLE_TRAINER_BROCK, NOTABLE_TRAINER_MISTY, NOTABLE_TRAINER_LT_SURGE, NOTABLE_TRAINER_ERIKA,
+    NOTABLE_TRAINER_JANINE, NOTABLE_TRAINER_SABRINA, NOTABLE_TRAINER_BLAINE, NOTABLE_TRAINER_GIOVANNI,
+};
+
+static u16 BadgeFlag(u8 characterId)
+{
+    const struct NotableHauntBadge *badge = &gNotableHauntHometownBadges[NotableHaunts_GetTrainerHometown(characterId)];
+
+    return (badge->region == REGION_JOHTO ? FLAG_BADGE01_GET : FLAG_BADGE09_GET) + badge->index;
+}
+
+static u16 GymObjectFlag(u8 characterId)
+{
+    const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[WorldSim_SlotForCharacter(characterId)];
+    u16 map = WorldSim_NodeMap(trainer->gymNode);
+
+    return GetObjectEventFlagIdByLocalIdAndMap(trainer->leaderLocalId, map & 0xFF, map >> 8);
+}
+
+// A save at a badge count of the worked examples: Kanto's first badges won in story order, and Giovanni's Gym
+// object hidden until his finale (as on a new save).
+static void SetKantoBadges(u32 count)
+{
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sKantoBadgeOrder); i++)
+    {
+        if (i < count)
+            FlagSet(BadgeFlag(sKantoBadgeOrder[i]));
+        else
+            FlagClear(BadgeFlag(sKantoBadgeOrder[i]));
+    }
+    FlagSet(GymObjectFlag(NOTABLE_TRAINER_GIOVANNI));
+}
+
+static u32 WorldProgressAt(u32 badges)
+{
+    return badges <= 8 ? badges * 10 : 80 + (badges - 8) * 5;
+}
+
+// Today's placement as computed, at a haunt: its trainer, 0 when open and empty, or 0xFF when closed.
+static u8 HeldAt(const struct NotableHauntPlacement *placement, u8 haunt)
+{
+    u32 i;
+
+    for (i = 0; i < placement->count; i++)
+    {
+        if (placement->haunt[i] == haunt)
+            return placement->characterId[i];
+    }
+    return 0xFF;
+}
+
+#define CLOSED 0xFF
+
+struct HauntScene
+{
+    u16 day;
+    u8 badges;
+    u8 haunt;
+    u8 characterId;
+};
+
+// The scenes the Kanto worked examples quote: the day, the badges, and who holds the haunt (tools/notable_haunts/
+// test_placement.py checks the same scenes, and their weights, against the host mirror).
+static const struct HauntScene sHauntScenes[] =
+{
+    {10, 2, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_JANINE},
+    {11, 2, NOTABLE_HAUNT_ROUTE_1, CLOSED},
+    {11, 2, NOTABLE_HAUNT_VIRIDIAN_FOREST, NOTABLE_TRAINER_BUGSY},
+    {11, 2, NOTABLE_HAUNT_VIRIDIAN_CITY, NOTABLE_TRAINER_BROCK},
+    {12, 2, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_JANINE},
+    {22, 5, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_DRAKE},
+    {6, 1, NOTABLE_HAUNT_VIRIDIAN_CITY, NOTABLE_TRAINER_MISTY},
+    {6, 1, NOTABLE_HAUNT_SAFARI_ZONE, NOTABLE_TRAINER_BROCK},
+    {6, 1, NOTABLE_HAUNT_MT_MOON_OUTSIDE, NOTABLE_TRAINER_GIOVANNI},
+    {21, 3, NOTABLE_HAUNT_VIRIDIAN_CITY, NOTABLE_TRAINER_BROCK},
+    {21, 3, NOTABLE_HAUNT_VERMILION_HARBOUR, NOTABLE_TRAINER_MISTY},
+    {21, 3, NOTABLE_HAUNT_CELADON_GAME_CORNER, NOTABLE_TRAINER_BLAINE},
+    {22, 3, NOTABLE_HAUNT_VERMILION_HARBOUR, NOTABLE_TRAINER_LT_SURGE},
+    {23, 3, NOTABLE_HAUNT_CERULEAN_CAPE, NOTABLE_TRAINER_MISTY},
+    {23, 3, NOTABLE_HAUNT_CELADON_ROOFTOP, NOTABLE_TRAINER_BROCK},
+    {36, 5, NOTABLE_HAUNT_VIRIDIAN_CITY, NOTABLE_TRAINER_DRAKE},
+    {8, 2, NOTABLE_HAUNT_MT_MOON_OUTSIDE, NOTABLE_TRAINER_GIOVANNI},
+    {26, 2, NOTABLE_HAUNT_MT_MOON_OUTSIDE, NOTABLE_TRAINER_BROCK},
+    {7, 2, NOTABLE_HAUNT_ROCK_TUNNEL, NOTABLE_TRAINER_BRAWLY},
+    {8, 5, NOTABLE_HAUNT_ROCK_TUNNEL, NOTABLE_TRAINER_BRUNO},
+    {37, 3, NOTABLE_HAUNT_POWER_PLANT, NOTABLE_TRAINER_LT_SURGE},
+    {38, 3, NOTABLE_HAUNT_POWER_PLANT, CLOSED},
+    {39, 3, NOTABLE_HAUNT_POWER_PLANT, CLOSED},
+    {40, 3, NOTABLE_HAUNT_POWER_PLANT, NOTABLE_TRAINER_LT_SURGE},
+    {37, 3, NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, NOTABLE_TRAINER_ERIKA},
+    {43, 3, NOTABLE_HAUNT_VIRIDIAN_FOREST, NOTABLE_TRAINER_ERIKA},
+    {47, 3, NOTABLE_HAUNT_SAFARI_ZONE, NOTABLE_TRAINER_ERIKA},
+    {49, 3, NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, NOTABLE_TRAINER_JANINE},
+    {13, 3, NOTABLE_HAUNT_VERMILION_HARBOUR, NOTABLE_TRAINER_LT_SURGE},
+    {4, 1, NOTABLE_HAUNT_CELADON_ROOFTOP, NOTABLE_TRAINER_BROCK},
+    {16, 4, NOTABLE_HAUNT_CELADON_ROOFTOP, NOTABLE_TRAINER_ERIKA},
+    {9, 1, NOTABLE_HAUNT_FIGHTING_DOJO, NOTABLE_TRAINER_BRAWLY},
+    {50, 4, NOTABLE_HAUNT_FIGHTING_DOJO, NOTABLE_TRAINER_BRUNO},
+    {7, 8, NOTABLE_HAUNT_DOJO_BACK_ROOM, NOTABLE_TRAINER_SABRINA},
+    {25, 8, NOTABLE_HAUNT_DOJO_BACK_ROOM, NOTABLE_TRAINER_WILL},
+    {46, 4, NOTABLE_HAUNT_SAFARI_ZONE, NOTABLE_TRAINER_ERIKA},
+    {54, 5, NOTABLE_HAUNT_SAFARI_ZONE, NOTABLE_TRAINER_JANINE},
+    {5, 5, NOTABLE_HAUNT_SEAFOAM_ISLANDS, NOTABLE_TRAINER_LORELEI},
+    {30, 5, NOTABLE_HAUNT_SEAFOAM_ISLANDS, NOTABLE_TRAINER_DRAKE},
+    {9, 5, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE},
+    {26, 6, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE},
+    {57, 8, NOTABLE_HAUNT_VICTORY_ROAD, NOTABLE_TRAINER_BRAWLY},
+    {70, 8, NOTABLE_HAUNT_VICTORY_ROAD, NOTABLE_TRAINER_BRUNO},
+    {13, 12, NOTABLE_HAUNT_CERULEAN_CAVE, NOTABLE_TRAINER_SABRINA},
+    {23, 12, NOTABLE_HAUNT_CERULEAN_CAVE, NOTABLE_TRAINER_STEVEN},
+    {8, 8, NOTABLE_HAUNT_INDIGO_PLATEAU, NOTABLE_TRAINER_MISTY},
+    {36, 8, NOTABLE_HAUNT_INDIGO_PLATEAU, NOTABLE_TRAINER_BLUE},
+    {36, 8, NOTABLE_HAUNT_MT_MOON_OUTSIDE, NOTABLE_TRAINER_BROCK},
+};
+
+TEST("Placement reproduces the Kanto worked examples' scenes")
+{
+    struct NotableHauntPlacement placement;
+    u32 i;
+
+    ResetHaunts();
+    for (i = 0; i < ARRAY_COUNT(sHauntScenes); i++)
+    {
+        const struct HauntScene *scene = &sHauntScenes[i];
+
+        SetKantoBadges(scene->badges > 8 ? 8 : scene->badges);
+        NotableHaunts_ComputePlacement(scene->day, WorldProgressAt(scene->badges), &placement);
+        EXPECT_EQ(HeldAt(&placement, scene->haunt), scene->characterId);
+    }
+}
+
+TEST("Placement opens one Kanto haunt in six, and nothing on day 1")
+{
+    struct NotableHauntPlacement placement;
+    u32 day;
+    u8 open[12] = {0};
+
+    ResetHaunts();
+    SetKantoBadges(0);
+    NotableHaunts_ComputePlacement(1, 160, &placement);
+    EXPECT_EQ(placement.count, 0);
+    NotableHaunts_ComputePlacement(2, 0, &placement);
+    EXPECT_EQ(placement.count, 3);      // 3 of the 17 active below TR 80
+    NotableHaunts_ComputePlacement(2, 80, &placement);
+    EXPECT_EQ(placement.count, 4);      // 4 of 21 from 80
+    // Route 1's first open days.
+    for (day = 1; day <= 12; day++)
+    {
+        NotableHaunts_ComputePlacement(day, 0, &placement);
+        open[day - 1] = HeldAt(&placement, NOTABLE_HAUNT_ROUTE_1) != CLOSED;
+    }
+    for (day = 1; day <= 12; day++)
+        EXPECT_EQ(open[day - 1], day == 4 || day == 5 || day == 10 || day == 12);
+}
+
+TEST("Placement keeps an unbeaten leader off the haunts next door to their Gym")
+{
+    struct NotableHauntPlacement placement;
+    u32 day, found = 0;
+
+    // Brock never holds Diglett's Cave (off Route 2, which meets Pewter) before his badge, and does after it.
+    ResetHaunts();
+    for (day = 2; day <= 600; day++)
+    {
+        SetKantoBadges(0);
+        NotableHaunts_ComputePlacement(day, 10, &placement);
+        EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_DIGLETTS_CAVE), NOTABLE_TRAINER_BROCK);
+        SetKantoBadges(1);
+        NotableHaunts_ComputePlacement(day, 10, &placement);
+        found += HeldAt(&placement, NOTABLE_HAUNT_DIGLETTS_CAVE) == NOTABLE_TRAINER_BROCK;
+    }
+    EXPECT(found > 0);
+    EXPECT_EQ(NotableHaunts_GetTrainerHometown(NOTABLE_TRAINER_BROCK), HAUNT_HOMETOWN_PEWTER);
+    EXPECT_EQ(NotableHaunts_GetTrainerHometown(NOTABLE_TRAINER_LANCE), HAUNT_HOMETOWN_NONE);
+    EXPECT(NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_BROCK));
+    EXPECT(!NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_GIOVANNI));
+    EXPECT(!NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_LANCE));
+}
+
+TEST("Placement never seats Giovanni in Viridian City, nor Misty on her date's route")
+{
+    struct NotableHauntPlacement placement;
+    u32 day;
+
+    ResetHaunts();
+    SetKantoBadges(8);
+    FlagSet(FLAG_HIDE_CERULEAN_GYM_TRAINERS);
+    for (day = 2; day <= 600; day++)
+    {
+        NotableHaunts_ComputePlacement(day, 80, &placement);
+        EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_VIRIDIAN_CITY), NOTABLE_TRAINER_GIOVANNI);
+        EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_CERULEAN_CAPE), NOTABLE_TRAINER_MISTY);
+    }
+    FlagClear(FLAG_HIDE_CERULEAN_GYM_TRAINERS);
+}
+
+static void StampDay(u16 day)
+{
+    gPokemonStoragePtr->dailySlots.stampDay = day;
+}
+
+static void SetWorldProgress(u32 badges)
+{
+    SetKantoBadges(badges);
+    gDailySlotsDebugWorldProgress = WorldProgressAt(badges);
+    gDailySlotsDebugFlags |= DAILY_DEBUG_WORLD_PROGRESS;
+}
+
+TEST("Placement saves today's placement, and a placement that goes on keeps its claim")
+{
+    struct NotableHauntCourier *courier = &Haunts()->courier;
+
+    ResetHaunts();
+    SetWorldProgress(3);
+    // Day 21: Brock at Viridian City, Misty at the harbour, Blaine at the Game Corner.
+    StampDay(21);
+    NotableHaunts_UpdatePlacement();
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_VIRIDIAN_CITY), NOTABLE_TRAINER_BROCK);
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_VERMILION_HARBOUR), NOTABLE_TRAINER_MISTY);
+    EXPECT_EQ(NotableHaunts_GetCharacterHaunt(NOTABLE_TRAINER_BLAINE), NOTABLE_HAUNT_CELADON_GAME_CORNER);
+    NotableHaunts_SetClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY);
+    NotableHaunts_SetClaimed(NOTABLE_HAUNT_CELADON_GAME_CORNER);
+    // Brock's parcel for Misty, its trail refreshed.
+    courier->active = TRUE;
+    courier->sender = NOTABLE_TRAINER_BROCK;
+    courier->recipient = NOTABLE_TRAINER_MISTY;
+    courier->trail = TRUE;
+    EXPECT(NotableHaunts_IsValid());
+
+    // Day 22: Brock holds Viridian again (the claim stays); the harbour changed (the trail clears); the Game
+    // Corner closed.
+    StampDay(22);
+    NotableHaunts_UpdatePlacement();
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_VIRIDIAN_CITY), NOTABLE_TRAINER_BROCK);
+    EXPECT(NotableHaunts_IsClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY));
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_VERMILION_HARBOUR), NOTABLE_TRAINER_LT_SURGE);
+    EXPECT(!NotableHaunts_IsOpen(NOTABLE_HAUNT_CELADON_GAME_CORNER));
+    EXPECT(courier->active);
+    EXPECT(!courier->trail);
+    courier->trail = TRUE;
+
+    // Day 23: Viridian closes; Brock moves to the rooftop, a new placement with nothing claimed.
+    StampDay(23);
+    NotableHaunts_UpdatePlacement();
+    EXPECT(!NotableHaunts_IsOpen(NOTABLE_HAUNT_VIRIDIAN_CITY));
+    EXPECT_EQ(NotableHaunts_GetCharacterHaunt(NOTABLE_TRAINER_BROCK), NOTABLE_HAUNT_CELADON_ROOFTOP);
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_CELADON_ROOFTOP));
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_CERULEAN_CAPE), NOTABLE_TRAINER_MISTY);
+    EXPECT(!courier->trail);
+    EXPECT(NotableHaunts_IsValid());
+
+    // Day 21 again, closed and reopened: a new placement, its claim clear.
+    StampDay(21);
+    NotableHaunts_UpdatePlacement();
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY));
+    ResetHaunts();
+}
+
+TEST("Placement waits while a walk is in progress")
+{
+    ResetHaunts();
+    SetWorldProgress(3);
+    StampDay(21);
+    NotableHaunts_UpdatePlacement();
+    Haunts()->questInProgress.haunt = NOTABLE_HAUNT_VIRIDIAN_CITY;
+    Haunts()->questInProgress.kind = HAUNT_IN_PROGRESS_WALK;
+    StampDay(23);
+    NotableHaunts_UpdatePlacement();
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_VIRIDIAN_CITY), NOTABLE_TRAINER_BROCK);
+    Haunts()->questInProgress.kind = HAUNT_IN_PROGRESS_NONE;
+    Haunts()->questInProgress.haunt = 0;
+    NotableHaunts_UpdatePlacement();
+    EXPECT(!NotableHaunts_IsOpen(NOTABLE_HAUNT_VIRIDIAN_CITY));
+    ResetHaunts();
+}
+
+TEST("Placement pins a placed world trainer, and the phone finds them at the haunt")
+{
+    struct WayfarerWorldContext ctx;
+    struct NotablePhoneLocation location;
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_BROCK);
+    u16 node;
+
+    ResetHaunts();
+    SetWorldProgress(3);
+    StampDay(21);
+    NotableHaunts_UpdatePlacement();
+    WayfarerWorld_BuildContext(&ctx);
+    EXPECT_EQ(ctx.derived[slot], WORLD_STATE_PINNED);
+    node = ctx.pinnedNode[slot];
+    EXPECT(node < gWayfarerWorldNodeCount);
+    EXPECT_EQ(WorldSim_NodeMap(node), MAP_VIRIDIAN_CITY_HNS);
+    // Entering Pinned puts the record on the haunt's map.
+    WorldSim_ApplyDerived(WayfarerWorld_GetState(), &ctx, NULL, NULL);
+    EXPECT_EQ((u32)WayfarerWorld_GetState()->records[slot].state, WORLD_STATE_PINNED);
+    EXPECT_EQ((u32)WayfarerWorld_GetState()->records[slot].node, node);
+    NotablePhone_GetLocation(NOTABLE_TRAINER_BROCK, &location);
+    EXPECT_EQ(location.where, NOTABLE_WHERE_AROUND);
+    EXPECT_EQ(location.mapGroup, MAP_VIRIDIAN_CITY_HNS >> 8);
+    EXPECT_EQ(location.mapNum, MAP_VIRIDIAN_CITY_HNS & 0xFF);
+    // A trainer at no haunt is not pinned.
+    EXPECT_NE(ctx.derived[WorldSim_SlotForCharacter(NOTABLE_TRAINER_ERIKA)], WORLD_STATE_PINNED);
+    ResetHaunts();
 }
 
 #endif // IS_WAYFARER

@@ -5,6 +5,7 @@
 #include "league_events.h"
 #include "league_selection.h"
 #include "notable_friendship.h"
+#include "notable_haunts.h"
 #include "notable_talk.h"
 #include "notable_trainers.h"
 #include "region_map.h"
@@ -178,6 +179,7 @@ static void LocateSimulated(u8 slot, struct NotablePhoneLocation *location)
 void NotablePhone_GetLocation(u8 characterId, struct NotablePhoneLocation *location)
 {
     const struct NotableFixedPlace *fixed;
+    const struct NotableHaunt *haunt;
     u8 slot;
 
     location->where = NOTABLE_WHERE_UNKNOWN;
@@ -190,6 +192,13 @@ void NotablePhone_GetLocation(u8 characterId, struct NotablePhoneLocation *locat
     if (InAcceptedLineup(characterId))
     {
         location->where = NOTABLE_WHERE_LEAGUE;
+        return;
+    }
+    // Pinned at a haunt today, simulated or not: they stand at the haunt.
+    haunt = NotableHaunt_Get(NotableHaunts_GetCharacterHaunt(characterId));
+    if (haunt != NULL)
+    {
+        SetMap(location, NOTABLE_WHERE_AROUND, haunt->stand.map);
         return;
     }
     slot = WorldSim_SlotForCharacter(characterId);

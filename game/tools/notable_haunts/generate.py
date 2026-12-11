@@ -85,6 +85,80 @@ def map_ids(root: Path = ROOT) -> dict:
     return out
 
 
+# A trainer's hometown is the city of their badge encounter: Gym Leaders only (notable haunts spec, "Trainer
+# values"). Keyed by the trainer catalog's slug.
+TRAINER_HOMETOWNS = {
+    "brock": "pewter", "misty": "cerulean", "lt-surge": "vermilion", "erika": "celadon", "janine": "fuchsia",
+    "sabrina": "saffron", "blaine": "cinnabar", "giovanni": "viridian",
+    "falkner": "violet", "bugsy": "azalea", "whitney": "goldenrod", "morty": "ecruteak", "chuck": "cianwood",
+    "jasmine": "olivine", "pryce": "mahogany", "clair": "blackthorn",
+    "roxanne": "rustboro", "brawly": "dewford", "wattson": "mauville", "flannery": "lavaridge",
+    "norman": "petalburg", "winona": "fortree", "tate-liza": "mossdeep", "juan": "sootopolis",
+}
+TRAINERS_CATALOG = TOOL.parent / "notable_trainers/catalog.json"
+ROUTINES = TOOL.parent / "wayfarer_world/routines.json"
+# Badges the routines don't author (Tate & Liza have no world record): (region, index).
+EXTRA_BADGES = {"tate-liza": ("Hoenn", 6)}
+
+
+def hometown_badges() -> dict:
+    """Hometown -> (region, badge index) of its Gym's badge, from the world routines' Gym Leaders."""
+    out = {}
+    badges = {t["slug"]: (t["badge"]["region"], t["badge"]["index"])
+              for t in json.loads(ROUTINES.read_text())["trainers"] if t.get("badge")}
+    badges.update(EXTRA_BADGES)
+    for slug, town in TRAINER_HOMETOWNS.items():
+        if slug not in badges:
+            raise SystemExit(f"hometown {town}: {slug} has no badge in {ROUTINES.name}")
+        out[town] = badges[slug]
+    return out
+OUTDOOR = ("MAP_TYPE_CITY", "MAP_TYPE_TOWN", "MAP_TYPE_ROUTE", "MAP_TYPE_OCEAN_ROUTE")
+
+
+def next_door(root: Path = ROOT) -> dict:
+    """Gym town -> the maps next door to it (notable haunts spec, "Candidates", qualifier 5): the town's own maps
+    (its map section: the town and every building in it), the maps connected to the town by an edge, and the
+    buildings and caves entered by a warp from the town or from such a map, with their own floors (warps to maps
+    of the same section and map type). A gate's far side is not next door. From each map.json, so no build is
+    needed."""
+    maps = {}
+    for path in (root / "data/maps").glob("*/map.json"):
+        d = json.loads(path.read_text())
+        if "id" in d:
+            maps[d["id"]] = d
+
+    def warps(m):
+        return {w["dest_map"] for w in maps[m].get("warp_events") or [] if w["dest_map"] in maps}
+
+    def floors(start):
+        sec, kind = maps[start]["region_map_section"], maps[start]["map_type"]
+        seen, queue = {start}, [start]
+        while queue:
+            for d in warps(queue.pop()):
+                if d not in seen and maps[d]["region_map_section"] == sec and maps[d]["map_type"] == kind:
+                    seen.add(d)
+                    queue.append(d)
+        return seen
+
+    out = {}
+    for town in HOMETOWNS:
+        secs = {d["region_map_section"] for d in maps.values() if d.get("map_type") in OUTDOOR[:2]
+                and d["region_map_section"].startswith(f"MAPSEC_{town.upper()}_")}
+        if len(secs) != 1:
+            raise SystemExit(f"hometown {town}: expected one town map section, found {sorted(secs) or 'none'}")
+        (sec,) = secs
+        own = {m for m, d in maps.items() if d["region_map_section"] == sec}
+        towns = {m for m in own if maps[m]["map_type"] in OUTDOOR[:2]}
+        edges = {c["map"] for t in towns for c in maps[t].get("connections") or [] if c["map"] in maps}
+        entered = set()
+        for m in towns | edges:
+            for d in warps(m):
+                if maps[d]["map_type"] not in OUTDOOR:
+                    entered |= floors(d)
+        out[town] = own | edges | entered
+    return out
+
+
 def known_species(root: Path = ROOT) -> set:
     return set(re.findall(r"\bSPECIES_[A-Z0-9_]+", (root / "include/constants/species.h").read_text()))
 
@@ -167,8 +241,13 @@ def validate(data: dict, root: Path = ROOT) -> list:
             if m not in ids:
                 errors.append(f"{where}: map {m} does not exist")
         tiles = [("stand", h.get("stand"))]
-        if "buddy" in h:
+        # Every haunt has a buddy tile: authored, or derived from the maps (generate.py --maps --derive-buddies).
+        if "buddy" not in h:
+            errors.append(f"{where}: no buddy tile; run generate.py --maps --derive-buddies")
+        else:
             tiles.append(("buddy", h["buddy"]))
+        if "buddyDerived" in h and (h["buddyDerived"] is not True or "buddy" not in h):
+            errors.append(f"{where}: buddyDerived marks a derived buddy tile (true), or is absent")
         for label, tile in tiles:
             if not isinstance(tile, dict) or tile.get("map") not in maps \
                     or any(type(tile.get(k)) is not int or not 0 <= tile[k] <= 255 for k in ("x", "y")):
@@ -252,7 +331,8 @@ def validate(data: dict, root: Path = ROOT) -> list:
             errors.append(f"{where}: standReplaces names the script of the object (an HNS cameo or rematch seat,"
                           f" retired with the cameos) whose tile the haunt takes")
         extra = set(h) - {"number", "slug", "name", "region", "themes", "eliteTR", "hometown", "activities",
-                          "setting", "capacity", "maps", "stand", "buddy", "quest", "lines", "standReplaces"}
+                          "setting", "capacity", "maps", "stand", "buddy", "buddyDerived", "quest", "lines",
+                          "standReplaces"}
         if extra:
             errors.append(f"{where}: unknown field {', '.join(sorted(extra))}")
     return errors
@@ -276,7 +356,12 @@ def land_species(map_const: str) -> set:
     return out
 
 
-def validate_maps(data: dict, root: Path = ROOT) -> list:
+BUDDY_ORDER = ((1, 0), (-1, 0), (0, 1), (0, -1))   # E, W, S, N of the standing tile
+
+
+def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
+    """The map checks. With derive (a dict), a haunt with no buddy tile gets the first good one beside its
+    standing tile, recorded in derive[slug] rather than reported."""
     sys.path.insert(0, str(TOOL.parent / "wayfarer_world"))
     import maps as world_maps  # noqa: E402
     import graph as world_graph  # noqa: E402
@@ -354,6 +439,58 @@ def validate_maps(data: dict, root: Path = ROOT) -> list:
     def objects_at(info, x, y):
         return [o for o in info.events["objects"] if (o["x"], o["y"]) == (x, y)]
 
+    def entrance_groups(info, blocked):
+        """The map's warps grouped by which can reach which on foot with the blocked tiles solid (elevation
+        ignored: this only asks whether two objects close a way through)."""
+        grid = world.grid(info)
+
+        def passable(x, y):
+            return (grid.inside(x, y) and (x, y) not in blocked and grid.col[y * grid.w + x] == 0
+                    and not water(info, x, y))
+
+        label = {}
+        for n, w in enumerate(info.events["warps"]):
+            start = (w["x"], w["y"])
+            if start in label or not grid.inside(*start):
+                continue
+            label[start] = n
+            queue = [start]
+            while queue:
+                x, y = queue.pop()
+                for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                    nxt = (x + dx, y + dy)
+                    if nxt not in label and passable(*nxt):
+                        label[nxt] = n
+                        queue.append(nxt)
+        return sorted(sorted(n for n, w in enumerate(info.events["warps"]) if label.get((w["x"], w["y"])) == g)
+                      for g in set(label.get((w["x"], w["y"])) for w in info.events["warps"]))
+
+    def tile_problem(h, label, info, x, y):
+        """Why a standing or buddy tile can't be used, or None."""
+        if not standable(info, x, y):
+            return f"{label} ({x}, {y}) is not a walkable tile reached on foot"
+        replaced = h.get("standReplaces") if label == "stand" else None
+        if replaced and [o["script"] for o in objects_at(info, x, y)] != [replaced]:
+            return f"standReplaces {replaced} is not the object on ({x}, {y})"
+        if [o["script"] for o in objects_at(info, x, y)] not in ([], [replaced]):
+            return f"{label} ({x}, {y}) has an object on it"
+        if any((w["x"], w["y"]) == (x, y) for w in info.events["warps"]):
+            return f"{label} ({x}, {y}) is a warp"
+        if any((c["x"], c["y"]) == (x, y) for c in info.events["coords"]):
+            return f"{label} ({x}, {y}) is a trigger"
+        if label == "buddy":
+            stand = (h["stand"]["x"], h["stand"]["y"])
+            if entrance_groups(info, {stand, (x, y)}) != entrance_groups(info, {stand}):
+                return f"buddy ({x}, {y}) closes the only way between the map's warps"
+        return None
+
+    def first_buddy(h, info):
+        sx, sy = h["stand"]["x"], h["stand"]["y"]
+        for dx, dy in BUDDY_ORDER:
+            if tile_problem(h, "buddy", info, sx + dx, sy + dy) is None:
+                return {"map": h["stand"]["map"], "x": sx + dx, "y": sy + dy}
+        return None
+
     for h in data["haunts"]:
         where = f"haunt {h['number']} ({h['slug']})"
         quest = h["quest"]
@@ -362,23 +499,25 @@ def validate_maps(data: dict, root: Path = ROOT) -> list:
         if missing:
             errors.append(f"{where}: {', '.join(missing)} not compiled in the Wayfarer build")
             continue
-        # The standing and buddy tiles: walkable, and clear of the map's objects, warps, and triggers.
-        for label in ("stand", "buddy"):
-            tile = h.get(label)
-            if tile is None:
-                continue
-            info, x, y = infos[tile["map"]], tile["x"], tile["y"]
-            if not standable(info, x, y):
-                errors.append(f"{where}: {label} ({x}, {y}) is not a walkable tile of {tile['map']} reached on foot")
-            replaced = h.get("standReplaces") if label == "stand" else None
-            if replaced and [o["script"] for o in objects_at(info, x, y)] != [replaced]:
-                errors.append(f"{where}: standReplaces {replaced} is not the object on ({x}, {y})")
-            elif [o["script"] for o in objects_at(info, x, y)] not in ([], [replaced]):
-                errors.append(f"{where}: {label} ({x}, {y}) has an object on it")
-            if any((w["x"], w["y"]) == (x, y) for w in info.events["warps"]):
-                errors.append(f"{where}: {label} ({x}, {y}) is a warp")
-            if any((c["x"], c["y"]) == (x, y) for c in info.events["coords"]):
-                errors.append(f"{where}: {label} ({x}, {y}) is a trigger")
+        # The standing and buddy tiles: walkable, reached on foot, and clear of the map's objects, warps, and
+        # triggers; the buddy also leaves every way between the map's warps open. A buddy tile is authored, or
+        # derived: the first good tile beside the standing tile, east, west, south, then north.
+        stand_info = infos[h["stand"]["map"]]
+        problem = tile_problem(h, "stand", stand_info, h["stand"]["x"], h["stand"]["y"])
+        if problem:
+            errors.append(f"{where}: {problem} on {h['stand']['map']}")
+        if derive is not None and "buddy" not in h:
+            derive[h["slug"]] = first_buddy(h, stand_info)
+            if derive[h["slug"]] is None:
+                errors.append(f"{where}: no tile beside the standing tile can hold the buddy")
+        elif "buddy" in h:
+            tile = h["buddy"]
+            problem = tile_problem(h, "buddy", infos[tile["map"]], tile["x"], tile["y"])
+            if problem:
+                errors.append(f"{where}: {problem} on {tile['map']}")
+            if h.get("buddyDerived") and tile != first_buddy(h, stand_info):
+                errors.append(f"{where}: the derived buddy tile is no longer the first good one; rerun"
+                              f" generate.py --maps --derive-buddies")
         if quest["type"] == "lost_something":
             for n, spot in enumerate(quest["spots"]):
                 info, x, y = infos[spot["map"]], spot["x"], spot["y"]
@@ -447,8 +586,14 @@ def c_text(text: str, widths: dict) -> str:
     return PLACEHOLDER.sub(lambda m: PLACEHOLDER_TOKEN[m.group(1)], joined).replace('"', '\\"')
 
 
-def generate(data: dict) -> tuple:
+def generate(data: dict, root: Path = ROOT) -> tuple:
     haunts = data["haunts"]
+    near = next_door(root)
+    trainers = sorted(json.loads(TRAINERS_CATALOG.read_text())["trainers"], key=lambda t: t["characterId"])
+    unknown = set(TRAINER_HOMETOWNS) - {t["slug"] for t in trainers}
+    if unknown:
+        raise SystemExit(f"hometowns name trainers the catalog doesn't hold: {', '.join(sorted(unknown))}")
+    badges = hometown_badges()
     widths = glyph_widths()
     ids = ["// Generated from game/tools/notable_haunts/catalog.json. Do not edit by hand.",
            "#ifndef GUARD_CONSTANTS_NOTABLE_HAUNTS_H", "#define GUARD_CONSTANTS_NOTABLE_HAUNTS_H", "",
@@ -469,7 +614,8 @@ def generate(data: dict) -> tuple:
     ids += defines("Quest types.", "HAUNT_QUEST_", QUESTS, start=1)
     # The Bag kind screen's kinds (src/haunt_picks.c), from 0.
     ids += defines("Bring me kinds.", "HAUNT_ITEM_KIND_", KINDS)[:-1] + [f"#define HAUNT_ITEM_KIND_COUNT {len(KINDS)}", ""]
-    ids += ["#define HAUNT_HOMETOWN_NONE 0"] + defines("Hometowns: Gym cities.", "HAUNT_HOMETOWN_", HOMETOWNS, 1)
+    ids += ["#define HAUNT_HOMETOWN_NONE 0"] + defines("Hometowns: Gym cities.", "HAUNT_HOMETOWN_", HOMETOWNS, 1)[:-1]
+    ids += [f"#define HAUNT_HOMETOWN_COUNT {len(HOMETOWNS) + 1}", ""]
     ids += ["// A walk's exit on a whole map edge; HAUNT_EDGE_NONE is the warp at the exit's tile.",
             "#define HAUNT_EDGE_NONE 0"] + defines("Edges.", "HAUNT_EDGE_", EDGES, start=1)
     ids += ["// Saved state values (notable-haunts.md#saved-state).",
@@ -541,12 +687,23 @@ def generate(data: dict) -> tuple:
                  f"        .quest = {symbol('HAUNT_QUEST_', quest['type'])},",
                  f"        .eliteTR = {h['eliteTR'] or 0},",
                  f"        .hometown = {symbol('HAUNT_HOMETOWN_', h['hometown'] or 'none')},",
+                 "        .nextDoor = " + (" | ".join(f"(1 << {symbol('HAUNT_HOMETOWN_', t)})" for t in HOMETOWNS
+                                                      if set(h["maps"]) & near[t]) or "0") + ",",
                  f"        .mapCount = ARRAY_COUNT(sHauntMaps_{key}),"]
         if quest["type"] == "lost_something":
             body.append(f"        .lostSpotCount = ARRAY_COUNT(sHauntLostSpots_{key}),")
         if quest["type"] == "walk_with_me":
             body.append(f"        .wrongExitCount = ARRAY_COUNT(sHauntWrongExits_{key}),")
         lines += [f"    [{symbol('NOTABLE_HAUNT_', h['slug'])} - 1] =", "    {"] + body + ["    },"]
+    lines += ["};", "",
+              "// Each trainer's hometown, by characterId: the city of their badge encounter (Gym Leaders only).",
+              "const u8 gNotableHauntTrainerHometowns[NOTABLE_TRAINER_COUNT + 1] =", "{"]
+    lines += [f"    [{symbol('NOTABLE_TRAINER_', t['slug'])}] = {symbol('HAUNT_HOMETOWN_', TRAINER_HOMETOWNS[t['slug']])},"
+              for t in trainers if t["slug"] in TRAINER_HOMETOWNS]
+    lines += ["};", "", "// Each hometown's Gym badge.",
+              "const struct NotableHauntBadge gNotableHauntHometownBadges[HAUNT_HOMETOWN_COUNT] =", "{"]
+    lines += [f"    [{symbol('HAUNT_HOMETOWN_', t)}] = {{{symbol('REGION_', badges[t][0])}, {badges[t][1]}}},"
+              for t in HOMETOWNS]
     lines += ["};", ""]
     return "\n".join(ids), "\n".join(lines)
 
@@ -555,8 +712,27 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="compare the committed outputs without writing")
     parser.add_argument("--maps", action="store_true", help="also check tiles, exits and species against the maps")
+    parser.add_argument("--derive-buddies", action="store_true",
+                        help="with --maps: give each haunt with no buddy tile the first good one, in catalog.json")
     args = parser.parse_args()
     data = json.loads(CATALOG.read_text())
+    if args.derive_buddies:
+        if not args.maps:
+            raise SystemExit("--derive-buddies reads the maps: add --maps")
+        derived = {}
+        errors = validate_maps(data, derive=derived)
+        if errors:
+            raise SystemExit("notable haunt catalog is invalid:\n  " + "\n  ".join(errors))
+        for h in data["haunts"]:
+            if h["slug"] in derived:
+                # Keep the catalog's key order: the buddy follows the standing tile.
+                items = list(h.items())
+                at = [k for k, _ in items].index("stand") + 1
+                items[at:at] = [("buddy", derived[h["slug"]]), ("buddyDerived", True)]
+                h.clear()
+                h.update(items)
+        CATALOG.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        print(f"derived {len(derived)} buddy tiles")
     errors = validate(data)
     if not errors and args.maps:
         errors = validate_maps(data)

@@ -46,6 +46,7 @@ enum DailyRollKind
     DAILY_ROLL_PHONE_PICK,      // which contact a region's steps make ready
     DAILY_ROLL_PHONE_GIFT,      // whether the picked contact finds a gift instead
     DAILY_ROLL_PHONE_ITEM,      // which of its gifts
+    DAILY_ROLL_HAUNT,           // which haunts open, and who holds each (notable haunts)
 };
 
 // Shape of a spot row's attrs.
@@ -150,6 +151,7 @@ struct WorldTrainerFixedHome
 u32 Hash32(u32 seed, u32 day, u32 kind, u32 a, u32 b);
 u32 DailySlots_GetDay(void);
 u32 DailySlots_GetSeed(void);
+u32 DailySlots_GetStampedDay(void);
 u32 DailySlots_Roll(enum DailyRollKind kind, u32 a, u32 b);
 void DailySlots_InitNewGame(void);
 void DailySlots_OnMapLoad(void);
