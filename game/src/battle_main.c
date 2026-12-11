@@ -69,6 +69,7 @@
 #include "trainer_party_scaling.h"
 #include "notable_trainers.h"
 #include "notable_ai.h"
+#include "notable_swap_battle.h"
 #include "config/notable_trainers.h"
 #include "league_circuit.h"
 #include "league_events.h"
@@ -112,7 +113,13 @@ struct NotableChallengeSnapshot
 #if IS_WAYFARER && WAYFARER_V0_TRAINERS
 static bool32 IsNotableBattleContext(u32 flags);
 static void AbortUnpreparedNotableBattle(void);
+static u8 CreateNotableSwapEnemyParty(u16 trainerNum);
 static EWRAM_DATA struct NotableChallengeSnapshot sNotableChallengeSnapshot;
+#endif
+#if IS_WAYFARER
+#define IS_SWAP_BATTLE() NotableSwap_IsSwapBattle()
+#else
+#define IS_SWAP_BATTLE() FALSE
 #endif
 static void CB2_PreInitMultiBattle(void);
 static void CB2_PreInitIngamePlayerPartnerBattle(void);
@@ -686,7 +693,10 @@ static void CB2_InitBattleInternal(void)
         if (!(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED)))
         {
 #if IS_WAYFARER && WAYFARER_V0_TRAINERS
-            u8 opponentCount = CreateNPCTrainerParty(&gEnemyParty[0], TRAINER_BATTLE_PARAM.opponentA, TRUE);
+            // A Swap battle keeps the copy of the player's pick that its set-up left in gEnemyParty[0].
+            u8 opponentCount = IS_SWAP_BATTLE()
+                             ? CreateNotableSwapEnemyParty(TRAINER_BATTLE_PARAM.opponentA)
+                             : CreateNPCTrainerParty(&gEnemyParty[0], TRAINER_BATTLE_PARAM.opponentA, TRUE);
             if (opponentCount == 0 && !gIsDebugBattle && IsNotableBattleContext(gBattleTypeFlags)
              && (IsLeagueEventBattleInProgress()
               || GetNotableTrainerForEncounter(TRAINER_BATTLE_PARAM.opponentA) != NULL))
@@ -702,7 +712,8 @@ static void CB2_InitBattleInternal(void)
             SetWildMonHeldItem();
             CalculateEnemyPartyCount();
 
-            if (gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror
+            // A Swap battle already trades the sides, so the Mirror challenge sits it out.
+            if (gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror && !IS_SWAP_BATTLE()
              && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE)))
             {
                 if (!gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror_Thief)
@@ -2838,6 +2849,121 @@ static bool32 PrepareNotableBattleSnapshot(u16 trainerNum, u16 ownerId, u32 batt
     sHasNotableBattleSnapshot = TRUE;
     return TRUE;
 }
+
+// The encounter's Trainer with its roster aliases followed, as CreateNPCTrainerPartyForOpponent does.
+static bool32 ResolveNotableSwapOwner(u16 trainerNum, struct Trainer *resolved, u16 *ownerId)
+{
+    const struct Trainer *owner;
+    u32 depth;
+
+    if (trainerNum >= TRAINERS_COUNT || IsPartnerTrainerId(trainerNum) || GetNotableTrainerForEncounter(trainerNum) == NULL)
+        return FALSE;
+    owner = GetTrainerStructFromId(trainerNum);
+    *resolved = *owner;
+    *ownerId = trainerNum;
+    for (depth = 0; owner->overrideTrainer && depth < TRAINERS_COUNT; depth++)
+    {
+        *ownerId = owner->overrideTrainer;
+        if (*ownerId >= TRAINERS_COUNT || IsPartnerTrainerId(*ownerId))
+            return FALSE;
+        owner = GetTrainerStructFromId(*ownerId);
+        if (resolved->partySize == 0)
+            resolved->partySize = owner->partySize;
+    }
+    if (owner->overrideTrainer)
+        return FALSE;
+    resolved->party = owner->party;
+    resolved->poolSize = owner->poolSize;
+    return resolved->party != NULL && resolved->partySize != 0;
+}
+
+// The Swap battle's ace (notable-haunts.md#swap-battle): the trainer's signature Pokémon, roster slot 1, built as
+// their battle would build it now (snapshot at the current rating, moves, IVs, EVs, ability, held item), outside a
+// battle. Gimmick slots are dropped: neither side uses a gimmick in a Swap battle.
+bool32 CreateNotableSwapAce(u16 trainerNum, struct Pokemon *ace)
+{
+    struct Trainer resolved;
+    struct TrainerPartyGimmicks gimmicks = {0};
+    struct Pokemon *party;
+    u8 sourceIndices[PARTY_SIZE] = {0};
+    u16 ownerId;
+    u32 i, count;
+    bool32 randomizedSpecies = FALSE, built = FALSE;
+
+    if (ace == NULL || gIsDebugBattle || !ResolveNotableSwapOwner(trainerNum, &resolved, &ownerId))
+        return FALSE;
+#if RANDOMIZER_AVAILABLE
+    randomizedSpecies = RandomizerFeatureEnabled(RANDOMIZE_TRAINER_MON);
+#endif
+    // The battle resolves the same snapshot again as it starts (CB2_InitBattle resets it), for the AI flags.
+    ResetTrainerScalingSnapshot();
+    party = AllocZeroed(PARTY_SIZE * sizeof(*party));
+    if (party == NULL)
+        return FALSE;
+    if (PrepareNotableBattleSnapshot(trainerNum, ownerId, BATTLE_TYPE_TRAINER, &randomizedSpecies))
+    {
+        if (!randomizedSpecies)
+        {
+            resolved.party = sNotableBattleSnapshot.members;
+            resolved.partySize = PARTY_SIZE;
+            resolved.poolSize = 0;
+            count = CreateNPCTrainerPartyInternal(party, &resolved, TRUE, BATTLE_TYPE_TRAINER,
+                                                  TRAINER_SCALING_EXCLUDED, 0, ownerId, TRUE, NULL, NULL, NULL,
+                                                  &sNotableBattleSnapshot, &sNotableChallengeSnapshot, &gimmicks, sourceIndices);
+        }
+        else
+        {
+            count = CreateNPCTrainerPartyInternal(party, &resolved, TRUE, BATTLE_TYPE_TRAINER,
+                                                  TRAINER_SCALING_EXCLUDED, 0, ownerId, TRUE, NULL, NULL, NULL,
+                                                  NULL, &sNotableChallengeSnapshot, &gimmicks, sourceIndices);
+        }
+        // Source index 0 is roster slot 1; the battle order sends it out last.
+        for (i = 0; i < count && i < PARTY_SIZE && !built; i++)
+        {
+            if (sourceIndices[i] == 0 && GetMonData(&party[i], MON_DATA_SPECIES) != SPECIES_NONE)
+            {
+                *ace = party[i];
+                built = TRUE;
+            }
+        }
+    }
+    Free(party);
+    ResetTrainerScalingSnapshot();
+    return built;
+}
+
+// The trainer's side of a Swap battle: the copy of the player's pick already in gEnemyParty[0], alone. The trainer
+// keeps their name, class, pictures and AI flags (the snapshot is resolved only for those); no gimmick is enabled.
+// 0 when the battle can't be fought, which aborts it as an unprepared notable battle.
+static u8 CreateNotableSwapEnemyParty(u16 trainerNum)
+{
+    struct Trainer resolved;
+    u16 ownerId;
+    u32 i, species = GetMonData(&gEnemyParty[0], MON_DATA_SPECIES_OR_EGG);
+    bool32 randomizedSpecies = FALSE;
+
+    ResetNotableBattleSnapshot();
+    if (gIsDebugBattle || !IsNotableBattleContext(gBattleTypeFlags) || (gBattleTypeFlags & BATTLE_TYPE_DOUBLE)
+     || species == SPECIES_NONE || species == SPECIES_EGG || !ResolveNotableSwapOwner(trainerNum, &resolved, &ownerId))
+        return 0;
+#if RANDOMIZER_AVAILABLE
+    randomizedSpecies = RandomizerFeatureEnabled(RANDOMIZE_TRAINER_MON);
+#endif
+    if (!PrepareNotableBattleSnapshot(trainerNum, ownerId, gBattleTypeFlags, &randomizedSpecies))
+        return 0;
+    gBattleStruct->opponentMonCanDynamax = 0;
+    gBattleStruct->opponentMonCanTera = 0;
+    for (i = 1; i < PARTY_SIZE; i++)
+        ZeroMonData(&gEnemyParty[i]);
+    return 1;
+}
+
+#if TESTING
+u8 Test_CreateNotableSwapEnemyParty(u16 trainerNum)
+{
+    return CreateNotableSwapEnemyParty(trainerNum);
+}
+#endif
 #endif
 
 void ResetNotableBattleSnapshot(void)
@@ -6743,7 +6869,7 @@ static void HandleEndTurn_FinishBattle(void)
         }
 
         if (gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror
-         && !gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror_Thief
+         && !gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror_Thief && !IS_SWAP_BATTLE()
          && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE)))
         {
             for (u32 j = 0; j < PARTY_SIZE; j++)
@@ -6915,7 +7041,13 @@ static void FreeResetData_ReturnToOvOrDoEvolutions(void)
         ClearCurrentTrainerWantRematchVsSeeker();
         gDexNavSpecies = SPECIES_NONE;
         ResetSpriteData();
-        if (!(gBattleTypeFlags & (BATTLE_TYPE_LINK
+#if IS_WAYFARER
+        // A Swap battle puts the parked party back here, before the evolution check, and skips that check: the
+        // ace's battle (its critical hits, a level-up) must not evolve the player's own Pokémon in its slot.
+        NotableSwap_RestoreParty();
+#endif
+        if (!IS_SWAP_BATTLE()
+            && !(gBattleTypeFlags & (BATTLE_TYPE_LINK
                                   | BATTLE_TYPE_RECORDED_LINK
                                   | BATTLE_TYPE_FIRST_BATTLE
                                   | BATTLE_TYPE_SAFARI
@@ -7000,8 +7132,12 @@ static void ReturnFromBattleToOverworld(void)
     if (!(gBattleTypeFlags & BATTLE_TYPE_LINK))
     {
         CalculatePlayerPartyCount();
-        RandomlyGivePartyPokerus();
-        PartySpreadPokerus();
+        // A Swap battle's party comes back exactly as it was parked.
+        if (!IS_SWAP_BATTLE())
+        {
+            RandomlyGivePartyPokerus();
+            PartySpreadPokerus();
+        }
     }
 
     if (gBattleTypeFlags & BATTLE_TYPE_LINK && gReceivedRemoteLinkPlayers)

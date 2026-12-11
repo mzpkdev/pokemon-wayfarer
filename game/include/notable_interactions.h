@@ -43,8 +43,24 @@ bool8 NotableInteractions_IsPartyHurt(void);
 
 // The world-sim slot of the trainer walking with the player, or 0xFF.
 u8 NotableInteractions_PartnerSlot(void);
-// Whether a spar is running: no money, no experience, no friendship, no whiteout.
+// A battle with a notable trainer that is practice: no money, no experience, no friendship, no whiteout. A Swap
+// battle (notable_swap_battle.h) is one too, with the parties swapped.
+enum NotableSparKind
+{
+    NOTABLE_SPAR_NONE,
+    NOTABLE_SPAR_PLAIN,
+    NOTABLE_SPAR_SWAP,          // the party is parked and the player fights with the trainer's ace
+    NOTABLE_SPAR_SWAP_RESTORED, // the battle ended and the parked party is back
+};
+
+// Whether a spar of any kind is running.
 bool8 NotableInteractions_IsSparBattle(void);
+u8 NotableInteractions_GetSparKind(void);
+void NotableInteractions_SetSparKind(u8 kind);
+// Sets up the battle against the character in VAR_0x8004 and sets FLAG_NO_WHITEOUT and FLAG_DISABLE_EXP_GAIN;
+// FALSE, with nothing changed, if it can't. ClearSpar clears the flags and the kind, and leaves the party alone.
+bool32 NotableInteractions_BeginSpar(u8 kind);
+void NotableInteractions_ClearSpar(void);
 // Whether a battle against this trainer leaves the walking partner out (notable trainers and league battles).
 bool8 NotableInteractions_PartnerSitsOut(u16 opponentTrainerId);
 // The partner's trainer data (name, class, pictures) for TRAINER_PARTNER(PARTNER_NOTABLE).
