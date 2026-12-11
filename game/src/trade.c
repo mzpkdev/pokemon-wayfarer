@@ -4602,7 +4602,14 @@ static void BufferInGameTradeMonName(void)
 {
     u8 nickname[max(32, POKEMON_NAME_BUFFER_SIZE)];
     const struct InGameTrade *inGameTrade = &sIngameTrades[gSpecialVar_0x8005];
+#if IS_WAYFARER
+    // The POKéMON received: the picked party slot is VAR_0x8004 (VAR_0x8005 is the trade's index), and one traded
+    // from the PC came back through gEnemyParty.
+    struct Pokemon *received = gSpecialVar_0x8004 == PC_MON_CHOSEN ? &gEnemyParty[TRADEMON_FROM_PC] : &gPlayerParty[gSpecialVar_0x8004];
+    GetMonData(received, MON_DATA_NICKNAME, nickname);
+#else
     GetMonData(&gPlayerParty[gSpecialVar_0x8005], MON_DATA_NICKNAME, nickname);
+#endif
     StringCopy_Nickname(gStringVar1, nickname);
     StringCopy(gStringVar2, GetSpeciesName(inGameTrade->species));
 }

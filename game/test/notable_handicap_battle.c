@@ -219,6 +219,35 @@ TEST("Handicap battle keeps experience, pays no money, and doesn't white out; a 
     EXPECT(NotableHandicap_End());
 }
 
+TEST("Handicap battle won with the party fainted by recoil leaves each fainted POKéMON at 1 HP, and keeps the rest")
+{
+    u16 zero = 0, hp;
+
+    ResetHandicap(40);
+    EXPECT(NotableHandicap_SetUp());
+    // The last able POKéMON fainted to recoil or a Life Orb as the ace went down: the battle is still won.
+    FaintParty();
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    gBattleOutcome = B_OUTCOME_WON;
+    Test_EndTrainerBattleCallback();
+    EXPECT(NotableHandicap_End());
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_HP), 1);
+    EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_HP), 1);
+
+    // A POKéMON still standing after a win keeps its damage; there is no heal.
+    ResetHandicap(40);
+    EXPECT(NotableHandicap_SetUp());
+    hp = 7;
+    SetMonData(&gPlayerParty[0], MON_DATA_HP, &hp);
+    SetMonData(&gPlayerParty[1], MON_DATA_HP, &zero);
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    gBattleOutcome = B_OUTCOME_WON;
+    Test_EndTrainerBattleCallback();
+    EXPECT(NotableHandicap_End());
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_HP), 7);
+    EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_HP), 1);
+}
+
 TEST("Handicap battle spends the one attempt, won or lost, and is refused after it")
 {
     // A loss spends it, and isn't a beat.
