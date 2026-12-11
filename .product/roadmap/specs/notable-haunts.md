@@ -1734,13 +1734,17 @@ the trainer never offers it again.
 
 #### The gate
 
-The trainer offers a Handicap only while their **current TR** (from their
-[battle snapshot](../../specs/notable-trainers.md#battle-snapshot), at the same world
-progress the battle resolves: the circuit's battle rating for a
-league-scaled trainer, else the player's TR) is at least the
-player's TR (`GetTrainerRating()`) plus the **handicap margin**, a
-placeholder **40**. It is checked at every talk that would propose the
-quest, and nothing about it is saved.
+The trainer offers a Handicap only while their **haunt TR** is at least
+world progress (the player's TR, `GetTrainerRating()`) plus the **handicap
+margin**, a placeholder **40**. The haunt TR is the trainer's
+[growth](../../specs/notable-trainers.md#growth-with-world-progress) TR at
+world progress, `TR(wp)`: the TR placement's [reach band](#candidates)
+reads, and the TR the handicap battle resolves its ace at. It is the same
+for every character. A league-scaled trainer (Blue, the Elite Four, Lance)
+isn't in a circuit at a haunt, so the circuit's battle rating, which their
+League battles use, plays no part, and Bruno or Lance placed at a Handicap
+haunt is offered the battle at once. The gate is checked at every talk that
+would propose the quest, and nothing about it is saved.
 
 The talk checks, in order, after any [follow-up](#talk-flow):
 
@@ -1772,8 +1776,8 @@ placed trainer is 40 to 70 TR ahead when the quest is offered.
 singles trainer battle against the placed trainer.
 
 - **The trainer's team** is the signature ace (roster slot 1) alone,
-  exactly as their battle snapshot resolves it at current TR, as
-  One on one's lead ace is: its stage by the
+  exactly as their battle snapshot resolves it at their haunt TR (the TR
+  [the gate](#the-gate) compared), as One on one's lead ace is: its stage by the
   [downward rule](../../specs/player-trainer-rating.md#evolution-stages) at
   `teamLevel(tr)` (slot 1's offset is 0), capped at Lv 100, the moves it has
   in the full resolved team, and its normal held item, ability, nature, and
@@ -6144,8 +6148,14 @@ rules. Each special takes the character in `VAR_0x8004`:
   following POKéMON back (`UpdateFollowingPokemon`). An aborted battle
   drops the queued boost and the mark. `NotableHandicap_IsGateOpen`
   checks the [gate](#the-gate) with `HANDICAP_MARGIN` (40), reading the
-  trainer's TR through `GetNotableEncounterTrainerRating`, the helper the
-  battle snapshot's world progress shares. The overworld debug menu's
+  trainer's haunt TR through `NotableHaunts_GetTrainerRating` against
+  `NotableHaunts_GetWorldProgress`, so the world-progress test hook moves both
+  sides. Placement's reach band reads the same helper
+  (`NotableHaunts_GetTrainerRatingAt`), and a Swap, Handicap or One on one
+  battle resolves its snapshot at haunt world progress, never a circuit's
+  battle rating, so the ace fielded is the one the gate compared. A test
+  places Bruno and Lance at haunt world progress from 0 to 250: the gate
+  opens across the Handicap band, and the ace's TR and level match. The overworld debug menu's
   "Handicap battle" entry runs one against Brock at the Fighting Dojo
   haunt, and says why when it is refused.
 - **Gimmicks.** A handicap battle is an ordinary notable battle here: the

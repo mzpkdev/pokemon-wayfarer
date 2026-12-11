@@ -53,10 +53,10 @@ bool8 NotableHandicap_IsHandicapBattle(void)
 
 bool8 NotableHandicap_IsGateOpen(u8 characterId)
 {
-    u32 trainerTR;
+    const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
 
-    return GetNotableEncounterTrainerRating(GetNotableTrainerEncounterForCharacter(characterId), &trainerTR)
-        && trainerTR >= GetTrainerRating() + HANDICAP_MARGIN;
+    // Both sides as placement reads them, so a trainer placed by the Handicap band is open here.
+    return trainer != NULL && NotableHaunts_GetTrainerRating(trainer) >= NotableHaunts_GetWorldProgress() + HANDICAP_MARGIN;
 }
 
 // Why the battle in VAR_0x8004 (character) and VAR_0x8006 (haunt) can't be set up, or HANDICAP_REFUSAL_NONE. Nothing
