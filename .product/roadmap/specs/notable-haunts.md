@@ -487,15 +487,19 @@ Every talk runs three steps:
       ([delivery](#delivery)).
    2. **Egg sitting follow-up**, while the trainer has an outstanding egg
       from [Egg sitting](#egg-sitting): once per meeting, or whenever the
-      hatchling is found ([follow-up](#the-follow-up)).
+      hatchling is found and its reward can be given now
+      ([follow-up](#the-follow-up)).
    3. **Courier trail**, while the trainer is the sender of the active
       parcel and its trail bit is clear
       ([refreshing the trail](#refreshing-the-trail)).
 
    A delivery comes first because it settles the one parcel and pays; an
    egg follow-up before the trail because it may pay, while the trail only
-   informs. Each keeps its own bit, so one never uses up another: the one
-   that waits plays at the next talk. Otherwise, while the haunt's
+   informs. Each keeps its own state, so one never uses up another: the
+   one that waits plays at a later talk. One whose reward can't be given
+   now (a hatchling's) doesn't take the step at all, so it never blocks the
+   haunt: the next in order, or the haunt's own talk, plays instead, and it
+   waits for a talk where its reward can be given. Otherwise, while the haunt's
    claim bit is clear (the quest is still open during this placement), the
    [quest](#quests) proposal: `ASK`,
    the haunt's proposal line, and [YES / NO]. `YES` gives the trainer's
@@ -1508,14 +1512,18 @@ since the species is never checked.
 #### The follow-up
 
 At a talk with a trainer who has an outstanding egg, the follow-up takes
-the place of the proposal or `QUIRK` when the hatchling is found, or when
-the haunt's **follow-up bit** is clear. The bit is set when the egg is
+the place of the proposal or `QUIRK` when the hatchling is found and its
+reward can be given now, or, while no hatchling is found, when the haunt's
+**follow-up bit** is clear. The bit is set when the egg is
 given or an Egg sitting follow-up plays at the haunt (a Courier follow-up
 never sets it), and clears with the claim bit when
 the haunt's placement changes. So the meeting that gave the egg never asks
 after it unhatched, the other follow-ups play once per meeting and the next
 talk returns to the haunt's own quest, and a hatched follow-up plays as
-soon as the hatchling exists.
+soon as the hatchling exists and its reward can be given. While it can't
+(no room for the item, nobody able to learn the lesson), the hatched
+follow-up doesn't take the talk: the haunt's own talk plays, and the
+hatchling waits, as a Courier [delivery](#delivery) does.
 
 The trainer asks "Still holding on to my egg?", and then:
 
@@ -1524,9 +1532,8 @@ The trainer asks "Still holding on to my egg?", and then:
   now." Then `PRAISE`, the [reward](#rewards-and-claims) (the next
   reward-pool entry through `GIFT`), and `BYE`, +10 friendship as a
   completed quest. This is the first line to say the player keeps it. The
-  egg is settled when the reward is given; a reward that waits (a full Bag,
-  a cancelled lesson, no POKéMON able to learn) leaves it outstanding, and
-  the next talk follows up again.
+  egg is settled when the reward is given; a cancelled lesson leaves it
+  outstanding, and the next talk follows up again.
 - **Still an egg:** the egg is found unhatched. "Thanks for keeping it
   safe. Could you hold on to it a little longer?" and [YES / NO].
   - **YES:** the trainer's `YES`, then `BYE`. It stays outstanding.
@@ -6727,8 +6734,9 @@ the proposal's `YES`, and pay the reward.
 - **Follow-ups.** `NotableHaunt_FollowUp` (the special
   `NotableHaunt_GetFollowUp`) is checked first, ahead of the owed bit and
   the claim, and returns `HAUNT_TALK_FOLLOW_UP` 8 with which one plays:
-  `HAUNT_FOLLOW_UP_EGG` while the trainer's egg is outstanding and the
-  haunt's follow-up bit is clear, or as soon as the hatchling is found;
+  `HAUNT_FOLLOW_UP_EGG` while the trainer's egg is outstanding: for a
+  hatchling while `CanGiveNotableRewardNow` holds for the trainer, else
+  while the haunt's follow-up bit is clear;
   else `HAUNT_FOLLOW_UP_TRAIL` while Courier's engine reports the trail
   (`GetNotableCourierFollowUp`). `HAUNT_FOLLOW_UP_DELIVERY` comes first
   once Courier's gift and delivery are wired. The trail is
@@ -6775,8 +6783,9 @@ the proposal's `YES`, and pay the reward.
   waiting reward, the lesson's `NOT_READY`, the line widths, the One on
   one setup, restore and refusals, Swap battle's reveal, and every
   Handicap talk step: the proposal, the gate, Nuzlocke, the owed outcome
-  and the callback, Egg sitting's give, follow-up order and hatched
-  reward with no claim, and the Courier trail after an egg follow-up. A
+  and the callback, Egg sitting's give, follow-up order, hatched reward
+  with no claim and the hatched follow-up waiting while the reward can't
+  be given now, and the Courier trail after an egg follow-up. A
   journey
   ([wayfarer-notable-haunts-quests.e2e.ts](../../../e2e/src/journeys/wayfarer-notable-haunts-quests.e2e.ts))
   plays each quest through to the reward: the Pewter Museum's Quiz with
@@ -6795,8 +6804,13 @@ the proposal's `YES`, and pay the reward.
   Lavender Soul House with Janine: given to the party, kept on `YES` at the
   next meeting and given back on `NO` at the one after, and given to the
   PC with a full party, then gone after a new game and settled with no
-  reward. The hatched follow-up is covered by the mechanics test only, as
-  the harness can't hatch an egg.
+  reward, and hatched in place in the party (the egg flag cleared and the
+  checksum taken again): with her POISON BARB's pocket full her own talk
+  plays, and once a slot frees the next talk asks after it, pays her with no
+  claim, settles it, and ends on her `BYE`. Its next meeting is a new
+  placement, the claim and the per-placement bits cleared. The haunt
+  journeys fail on a script that waits for a button twice on one message,
+  and turn a page only for a message's own page breaks.
 
 ### Voice bits and catalog fields
 
@@ -7531,8 +7545,10 @@ The acceptance checks:
     quest, whose claim bit the follow-up never touches. A hatchling, found
     by personality, the player's OT ID, not an Egg, and met level 0, in the
     party, a box, or the Day Care, plays the surprised reveal, `PRAISE`,
-    the next reward-pool entry, and `BYE` for +10, and settles the egg; a
-    waiting reward leaves it outstanding. An unhatched egg, in the party or
+    the next reward-pool entry, and `BYE` for +10, and settles the egg; while
+    the reward can't be given now the haunt's own talk plays and the
+    hatchling waits, and a cancelled lesson leaves it outstanding. An
+    unhatched egg, in the party or
     a box, plays the still-an-egg line and [YES / NO]: `YES` keeps it
     outstanding, and `NO` removes exactly that egg and settles it with no
     reward. With neither found, the explanation, "…You WHAT?!", the calmer

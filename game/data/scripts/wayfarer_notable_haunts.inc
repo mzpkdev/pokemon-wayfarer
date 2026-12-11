@@ -460,16 +460,16 @@ NotableHaunt_EventScript_EggSitting:
 	message gStringVar4
 	waitmessage
 	waitfanfare
-	goto_if_ne VAR_0x8007, MON_GIVEN_TO_PC, NotableHaunt_EventScript_EggGivenEnd
+	waitbuttonpress
+	goto_if_ne VAR_0x8007, MON_GIVEN_TO_PC, NotableHaunt_EventScript_Farewell
 	setvar VAR_0x8006, HAUNT_EGG_LINE_TO_PC
 	special NotableHaunt_BufferEggLine
 	msgbox gStringVar4, MSGBOX_DEFAULT
-NotableHaunt_EventScript_EggGivenEnd:
-	waitbuttonpress
 	goto NotableHaunt_EventScript_Farewell
 
 @ "Still holding on to my egg?", then by what the player has: the hatchling pays the reward with no claim, an egg may
-@ be kept or given back, and one that is gone is explained. It plays once per meeting, or as soon as it has hatched.
+@ be kept or given back, and one that is gone is explained. It plays once per meeting, or as soon as it has hatched
+@ and the reward can be given now.
 NotableHaunt_EventScript_EggFollowUp:
 	special NotableHaunt_SetFollowUpPlayed
 	setvar VAR_0x8006, HAUNT_EGG_LINE_ASK

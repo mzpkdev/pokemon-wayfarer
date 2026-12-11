@@ -260,9 +260,17 @@ bool8 NotableHaunt_PairFits(u8 freeSlots, u8 freePalettes, u8 palettesNeeded, bo
 u8 NotableHaunt_FollowUp(u8 haunt, u8 characterId)
 {
     // A Courier delivery comes first; it joins with Courier's YES.
-    if (NotableHaunts_IsEggOutstanding(characterId)
-     && (!NotableHaunts_IsFollowUp(haunt) || FindNotableEgg(characterId, NULL) == NOTABLE_EGG_HATCHLING))
-        return HAUNT_FOLLOW_UP_EGG;
+    // An egg is asked after once per meeting. A hatchling is asked after as soon as its reward can be given now,
+    // and not while it would wait: the haunt's own talk plays meanwhile, as for a Courier delivery.
+    if (NotableHaunts_IsEggOutstanding(characterId))
+    {
+        bool32 asks = FindNotableEgg(characterId, NULL) == NOTABLE_EGG_HATCHLING
+                    ? CanGiveNotableRewardNow(characterId)
+                    : !NotableHaunts_IsFollowUp(haunt);
+
+        if (asks)
+            return HAUNT_FOLLOW_UP_EGG;
+    }
     // The trail only informs, so it comes last.
     if (GetNotableCourierFollowUp(characterId) == COURIER_FOLLOWUP_TRAIL)
         return HAUNT_FOLLOW_UP_TRAIL;

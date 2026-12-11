@@ -584,6 +584,18 @@ static void ResetEggs(void)
     FlagSet(FLAG_SYS_POKEMON_GET);
 }
 
+// Fills the Bag pocket of the given item with other items, until the item has no room.
+static void FillPocketOf(u16 wanted)
+{
+    u16 item;
+
+    for (item = ITEM_NONE + 1; item < ITEMS_COUNT && CheckBagHasSpace(wanted, 1); item++)
+    {
+        if (item != wanted && GetItemPocket(item) == GetItemPocket(wanted))
+            AddBagItem(item, 1);
+    }
+}
+
 TEST("Egg sitting's YES gives the egg and claims the haunt, and that meeting never asks after it")
 {
     ResetHaunts(20);
@@ -648,6 +660,35 @@ TEST("Egg sitting's hatched follow-up pays the trainer with no claim, and settli
     NotableEgg_Settle();
     EXPECT(!NotableHaunts_IsEggOutstanding(NOTABLE_TRAINER_BROCK));
     EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_TALK_PROPOSAL);
+    EndHaunts();
+}
+
+TEST("Egg sitting's hatched follow-up waits while the reward can't be given now, and the haunt's own talk plays")
+{
+    bool8 isEgg = FALSE;
+    u16 item;
+
+    ResetHaunts(20);
+    ResetEggs();
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_JANINE;
+    EXPECT_EQ(NotableEgg_Give(), MON_GIVEN_TO_PARTY);
+    SetMonData(&gPlayerParty[1], MON_DATA_IS_EGG, &isEgg);
+    Place(0, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_JANINE);
+    // Her reward is an item, and its pocket is full: no follow-up, though it hasn't played this meeting, and Route
+    // 1's own Bring me plays; once claimed, QUIRK.
+    EXPECT_EQ(NotableHaunt_NextReward(NOTABLE_TRAINER_JANINE, 20, &item), HAUNT_REWARD_ITEM);
+    FillPocketOf(item);
+    EXPECT(!CanGiveNotableRewardNow(NOTABLE_TRAINER_JANINE));
+    EXPECT_EQ(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_JANINE), HAUNT_FOLLOW_UP_NONE);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_JANINE), HAUNT_TALK_PROPOSAL);
+    NotableHaunts_SetClaimed(NOTABLE_HAUNT_ROUTE_1);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_JANINE), HAUNT_TALK_QUIRK);
+    EXPECT(NotableHaunts_IsEggOutstanding(NOTABLE_TRAINER_JANINE));
+    // Room again: the hatched follow-up takes the next talk, ahead of the claim, even once played this meeting.
+    ClearBag();
+    NotableHaunts_SetFollowUp(NOTABLE_HAUNT_ROUTE_1, TRUE);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_JANINE), HAUNT_TALK_FOLLOW_UP);
+    EXPECT_EQ(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_JANINE), HAUNT_FOLLOW_UP_EGG);
     EndHaunts();
 }
 

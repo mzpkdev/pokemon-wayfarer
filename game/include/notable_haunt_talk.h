@@ -94,8 +94,8 @@ void NotableHaunts_PayTrainer(u8 characterId, bool8 poolEntry);
 // The haunt's done line (its own, else its quest type's shared one), or NULL when it has none.
 const u8 *NotableHaunt_DoneLine(u8 haunt);
 // The follow-up that takes the talk's second step for the trainer at the haunt, HAUNT_FOLLOW_UP_*: Egg sitting's while
-// their egg is outstanding, once per meeting or as soon as it has hatched, else Courier's trail while they sent the
-// active parcel and its trail is unsaid. Courier's delivery joins it, first.
+// their egg is outstanding, once per meeting or as soon as it has hatched and its reward can be given now, else
+// Courier's trail while they sent the active parcel and its trail is unsaid. Courier's delivery joins it, first.
 u8 NotableHaunt_FollowUp(u8 haunt, u8 characterId);
 // {ACE} for a trainer into STR_VAR_3: their signature POKéMON at its current species; empty for none.
 void NotableHaunt_BufferAce(u8 characterId);
