@@ -54,6 +54,10 @@ runs:
           -o Acquire::http::Timeout=30
           -o Acquire::https::Timeout=30
         )
+        # The runner image lists Microsoft's APT repository, which none of these packages (nor libmgba-dev, installed
+        # after this in smoke.yml) come from. When it answers 403 or its InRelease goes unsigned, `apt-get update`
+        # fails the whole job, so it is dropped before the first update.
+        sudo rm -f /etc/apt/sources.list.d/*microsoft*
         sudo apt-get "${apt_options[@]}" update
 
         archive_directory="/tmp/pokemon-wayfarer-apt-archives/$PACKAGE_SET"

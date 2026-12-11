@@ -108,7 +108,11 @@ jobs:
       - name: Install Chromium
         if: steps.changes.outcome != 'success' || steps.changes.outputs.light != 'true'
         working-directory: devtools
-        run: pnpm dlx playwright@1.58.2 install --with-deps chromium
+        # --with-deps runs its own `apt-get update`; Chromium's dependencies come from Ubuntu, so Microsoft's APT
+        # repository, which can fail that update (403, unsigned InRelease), is dropped first.
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/*microsoft*
+          pnpm dlx playwright@1.58.2 install --with-deps chromium
 
       - name: Run browser regression
         if: steps.changes.outcome != 'success' || steps.changes.outputs.light != 'true'
