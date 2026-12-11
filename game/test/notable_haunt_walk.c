@@ -108,6 +108,12 @@ TEST("Haunt quests: A walk is offered only where a follower can start: no follow
     EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_ROCK_TUNNEL));
     FollowerIs(NOTABLE_TRAINER_NONE);
 
+    // Another haunt's quest is in progress (a Swap battle parked across its return to the field).
+    gSaveBlock3Ptr->notableHaunts.questInProgress.haunt = NOTABLE_HAUNT_MT_MOON_OUTSIDE;
+    gSaveBlock3Ptr->notableHaunts.questInProgress.kind = HAUNT_IN_PROGRESS_SWAP_BATTLE;
+    EXPECT(!NotableHaunt_CanOfferWalk(NOTABLE_HAUNT_ROCK_TUNNEL, NOTABLE_TRAINER_BROCK));
+    memset(&gSaveBlock3Ptr->notableHaunts.questInProgress, 0, sizeof(gSaveBlock3Ptr->notableHaunts.questInProgress));
+
     // A face-only trainer stands at the haunt but can't walk.
     Place(0, NOTABLE_HAUNT_ROCK_TUNNEL, NOTABLE_TRAINER_KOGA);
     EXPECT_EQ(WorldSim_SlotForCharacter(NOTABLE_TRAINER_KOGA), 0xFF);

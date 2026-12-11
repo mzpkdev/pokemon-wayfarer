@@ -6651,7 +6651,7 @@ quests that go on past the talk.
 
 - **Offered.** A Walk with me haunt's talk gives `QUIRK`, with the claim bit
   clear, while the walk can't start: the engine holds a follower (either
-  walk's), a Nuzlocke or One-Type run is on, the trainer has no world record
+  walk's), another quest is in progress, a Nuzlocke or One-Type run is on, the trainer has no world record
   (the thirteen face-only trainers), or, by sea, no ship is at the port's
   berth (`Ferry_GetPortShip`) or the S.S. Ticket isn't in the Bag. A party
   with no able POKéMON still gets the proposal: `YES` answers with the

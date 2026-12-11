@@ -85,9 +85,10 @@ bool8 NotableHaunt_CanOfferWalk(u8 haunt, u8 characterId)
 
     if (data == NULL || data->quest != HAUNT_QUEST_WALK_WITH_ME || characterId == NOTABLE_TRAINER_NONE)
         return FALSE;
-    // One follower at a time, and a partner's team would break a Nuzlocke or One-Type run's rules. A party with no
-    // able POKéMON still gets the proposal: YES answers NOT_READY (NotableHaunt_AcceptQuest).
-    if (PlayerHasFollowerNPC() || NotableHaunts_GetWalkHaunt() != 0 || IsNuzlockeActive() || IsOneTypeChallengeActive())
+    // One follower and one quest in progress at a time, and a partner's team would break a Nuzlocke or One-Type
+    // run's rules. A party with no able POKéMON still gets the proposal: YES answers NOT_READY
+    // (NotableHaunt_AcceptQuest).
+    if (PlayerHasFollowerNPC() || Quest()->kind != HAUNT_IN_PROGRESS_NONE || IsNuzlockeActive() || IsOneTypeChallengeActive())
         return FALSE;
     // A follower needs walking frames: the world trainers have them, the face-only thirteen don't.
     if (WorldSim_SlotForCharacter(characterId) >= WORLD_SIM_TRAINER_COUNT)
