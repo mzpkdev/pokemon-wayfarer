@@ -413,8 +413,17 @@ revision on matchups before the door. The
 [specification](../specs/notable-haunts.md#worked-example-indigo-plateau-pokémon-center)
 works it through.
 
-The twenty-one worked haunts, every Kanto haunt, cover ten quest types;
-Wanted and Handicap have no worked haunt yet.
+A twenty-second, the League plaza, is the statue plaza on Route 23 below
+the Plateau, and Kanto's Handicap: a trainer 40 to 70 TR ahead offers
+their lone ace against the player's whole team, once ever. Only aloof
+trainers are that far ahead after the first badges, so the remote elite
+plaza draws one late-game host per stretch of the journey: Steven at 8
+badges, Wallace from 9, and Lance from 18. The
+[specification](../specs/notable-haunts.md#worked-example-league-plaza)
+works it through.
+
+The twenty-two worked haunts, every Kanto haunt, cover eleven quest types;
+Wanted has no worked haunt yet.
 
 Johto has a draft list of nineteen haunts, from Cherrygrove City to Mt.
 Silver, covering all twelve quest types. Wanted gets its first place at

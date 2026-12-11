@@ -63,6 +63,12 @@ SCENES = [
     (8, 8, "indigo_plateau", "Misty", (4, 16)),
     (36, 8, "indigo_plateau", "Blue", (4, 12)),
     (36, 8, "mt_moon_outside", "Brock", None),
+    (5, 8, "league_plaza", "Steven", (9, 9)),
+    (7, 8, "league_plaza", None, None),
+    (12, 12, "league_plaza", "Wallace", (25, 25)),
+    (5, 18, "league_plaza", "Lance", (25, 50)),
+    (6, 18, "league_plaza", "Wallace", (25, 50)),
+    (5, 21, "league_plaza", "Lance", (25, 25)),
 ]
 
 # Qualifier 5's Kanto list in the spec, and what the map data adds to it.
@@ -111,7 +117,7 @@ class PlacementSceneTest(unittest.TestCase):
         self.assertEqual(PLACEMENT.open_haunts(1, 160), [])
 
     def test_open_haunts_per_region(self):
-        # One in six: 3 of Kanto's 17 below TR 80, 4 of 21 from 80.
+        # One in six: 3 of Kanto's 17 below TR 80, 4 of 22 from 80.
         self.assertEqual(len(PLACEMENT.open_haunts(2, 0)), 3)
         self.assertEqual(len(PLACEMENT.open_haunts(2, 80)), 4)
 
@@ -137,6 +143,33 @@ class PlacementRateTest(unittest.TestCase):
         self.assertTrue(0.38 <= one["Giovanni"] < 0.445 and 0.175 <= one["Brock"] < 0.265)
         _, five = self.shares(5)
         self.assertTrue(0.105 <= five["Drake"] < 0.195)
+
+
+class LeaguePlazaTest(unittest.TestCase):
+    """The League plaza's quoted open rate and hosts: one Handicap host per badge band, never empty."""
+
+    def shares(self, badges):
+        held, open_days = {}, 0
+        for day in range(2, 3001):
+            for h, t, _ in PLACEMENT.place(day, P.world_progress(badges), scene_world(badges)):
+                if h["slug"] == "league_plaza":
+                    open_days += 1
+                    held[t["name"] if t else None] = held.get(t["name"] if t else None, 0) + 1
+        return open_days / 2999, {n: c / open_days for n, c in held.items()}
+
+    def test_inactive_before_eight_badges(self):
+        rate, _ = self.shares(7)
+        self.assertEqual(rate, 0)
+
+    def test_hosts_by_badges(self):
+        for badges, hosts in ((8, {"Steven"}), (9, {"Wallace"}), (17, {"Wallace"}), (18, {"Wallace", "Lance"}),
+                              (20, {"Wallace", "Lance"}), (21, {"Lance"}), (24, {"Lance"})):
+            with self.subTest(badges=badges):
+                rate, held = self.shares(badges)
+                self.assertAlmostEqual(rate, 0.17, delta=0.01)
+                self.assertEqual(set(held), hosts)
+        _, both = self.shares(18)
+        self.assertTrue(0.45 <= both["Lance"] <= 0.55)
 
 
 class NextDoorTest(unittest.TestCase):
