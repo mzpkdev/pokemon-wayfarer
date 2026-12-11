@@ -6426,10 +6426,12 @@ haunt's trainer and buddy on the map and runs the talk.
   `NotableHaunt_EventScript_Talk`
   ([wayfarer_notable_haunts.inc](../../../game/data/scripts/wayfarer_notable_haunts.inc)),
   reusing the spots' greeting and farewell. `YES` starts Catch me one,
-  Quiz, One on one and Bring me ([quests and rewards](#quests-and-rewards));
+  Quiz, One on one, Bring me, Swap battle and Handicap
+  ([quests and rewards](#quests-and-rewards)), a walk, or Lost something's
+  search ([haunt walks and Lost something](#haunt-walks-and-lost-something));
   for the other quests `YES` and `NO` only answer: nothing starts, and the
-  next talk proposes again. No follow-up plays yet. A Wanted or Handicap
-  haunt gives `QUIRK`, as no catalog haunt uses either yet.
+  next talk proposes again. No follow-up plays yet. A Wanted haunt gives
+  `QUIRK`, as no catalog haunt uses it yet.
 - **Dialogue.** The haunt line and the voice bits are buffered into the
   same three string variables: a voice bit's `{BUDDY}` is `STR_VAR_1`,
   `{ITEM}` `STR_VAR_2`, and `{ACE}` `STR_VAR_3`; a haunt line's `{OTHER}`

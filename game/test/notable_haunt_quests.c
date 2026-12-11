@@ -15,7 +15,6 @@
 #include "script.h"
 #include "string_util.h"
 #include "text.h"
-#include "trainer_rating.h"
 #include "wayfarer_daily_slots.h"
 #include "test/test.h"
 #include "constants/characters.h"
@@ -382,32 +381,32 @@ static void EndHandicap(void)
 {
     gNotableHauntsDebugHaunt = 0;
     gNotableHauntsDebugQuest = 0;
-    SetTrainerRating(0);
     EndHaunts();
 }
 
-// A trainer whose gate is open at the player's TR 0, and a player TR at which it is closed.
-static u8 FindHandicapTrainer(u32 *closedRating)
+// A trainer whose gate is open at world progress 0, and a world progress at which it is closed. The gate compares the
+// trainer's haunt TR with the world progress, as placement's Handicap band does.
+static u8 FindHandicapTrainer(u32 *closedProgress)
 {
-    u32 characterId, rating;
+    u32 characterId, progress;
 
     for (characterId = 1; characterId <= NOTABLE_TRAINER_COUNT; characterId++)
     {
-        SetTrainerRating(0);
+        gDailySlotsDebugWorldProgress = 0;
         if (!NotableHandicap_IsGateOpen(characterId))
             continue;
-        for (rating = 10; rating <= 250; rating += 10)
+        for (progress = 10; progress <= 250; progress += 10)
         {
-            SetTrainerRating(rating);
+            gDailySlotsDebugWorldProgress = progress;
             if (!NotableHandicap_IsGateOpen(characterId))
             {
-                *closedRating = rating;
-                SetTrainerRating(0);
+                *closedProgress = progress;
+                gDailySlotsDebugWorldProgress = 0;
                 return characterId;
             }
         }
     }
-    SetTrainerRating(0);
+    gDailySlotsDebugWorldProgress = 0;
     return NOTABLE_TRAINER_NONE;
 }
 
@@ -428,13 +427,13 @@ TEST("The quest test hook gives one haunt another quest with that quest's own li
 
 TEST("Handicap's talk: the proposal while the gate holds, the gate line once it doesn't, and nothing spent")
 {
-    u32 closedRating = 0;
+    u32 closedProgress = 0;
     u8 characterId;
     const u8 *proposal;
 
     ResetHaunts(0);
     ForceHandicap();
-    characterId = FindHandicapTrainer(&closedRating);
+    characterId = FindHandicapTrainer(&closedProgress);
     EXPECT_NE(characterId, NOTABLE_TRAINER_NONE);
     Place(0, NOTABLE_HAUNT_FIGHTING_DOJO, characterId);
     EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_PROPOSAL);
@@ -444,14 +443,14 @@ TEST("Handicap's talk: the proposal while the gate holds, the gate line once it 
     EXPECT_NE(gStringVar3[0], EOS);
     StringExpandPlaceholders(gStringVar4, proposal);
     EXPECT(FitsMessageBoxes(gStringVar4));
-    // The player catches up: the gate line, and the proposal returns once the gate holds again.
-    SetTrainerRating(closedRating);
+    // The world catches up: the gate line, and the proposal returns once the gate holds again.
+    gDailySlotsDebugWorldProgress = closedProgress;
     EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_GATE);
     NotableHaunt_BufferHandicapGate();
     EXPECT(FitsMessageBoxes(gStringVar4));
     EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_FIGHTING_DOJO));
     EXPECT(!NotableHaunts_HandicapAttempted(characterId));
-    SetTrainerRating(0);
+    gDailySlotsDebugWorldProgress = 0;
     EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_PROPOSAL);
     EndHandicap();
 }
@@ -459,12 +458,12 @@ TEST("Handicap's talk: the proposal while the gate holds, the gate line once it 
 TEST("Handicap isn't offered in a Nuzlocke run: the haunt gives QUIRK")
 {
     struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
-    u32 closedRating = 0;
+    u32 closedProgress = 0;
     u8 characterId;
 
     ResetHaunts(0);
     ForceHandicap();
-    characterId = FindHandicapTrainer(&closedRating);
+    characterId = FindHandicapTrainer(&closedProgress);
     Place(0, NOTABLE_HAUNT_FIGHTING_DOJO, characterId);
     FlagSet(FLAG_SYS_POKEMON_GET);
     FlagSet(FLAG_START_NUZLOCKE);
@@ -479,14 +478,14 @@ TEST("Handicap isn't offered in a Nuzlocke run: the haunt gives QUIRK")
 
 TEST("Handicap's outcome is owed until its reward is given, ahead of the claim, and plays again")
 {
-    u32 closedRating = 0, beaten;
+    u32 closedProgress = 0, beaten;
     u8 characterId;
 
     for (beaten = 0; beaten < 2; beaten++)
     {
         ResetHaunts(0);
         ForceHandicap();
-        characterId = FindHandicapTrainer(&closedRating);
+        characterId = FindHandicapTrainer(&closedProgress);
         Place(0, NOTABLE_HAUNT_FIGHTING_DOJO, characterId);
         VarSet(VAR_HAUNT_CHARACTER, characterId);
         VarSet(VAR_HAUNT_NUMBER, NOTABLE_HAUNT_FIGHTING_DOJO);
@@ -524,7 +523,7 @@ TEST("An owed bit at a quest whose owed completion isn't built yet leaves the ta
 
 TEST("Handicap's callback follows the one attempt, by win or loss, sets the claim with no reward, and plays once")
 {
-    u32 closedRating = 0, beaten;
+    u32 closedProgress = 0, beaten;
     u8 characterId;
     u8 lines[2][64];
 
@@ -532,11 +531,11 @@ TEST("Handicap's callback follows the one attempt, by win or loss, sets the clai
     {
         ResetHaunts(0);
         ForceHandicap();
-        characterId = FindHandicapTrainer(&closedRating);
+        characterId = FindHandicapTrainer(&closedProgress);
         Place(0, NOTABLE_HAUNT_FIGHTING_DOJO, characterId);
         NotableHaunts_RecordHandicap(characterId, beaten);
-        // At any Handicap haunt of theirs, whatever the TRs.
-        SetTrainerRating(closedRating);
+        // At any Handicap haunt of theirs, open gate or not.
+        gDailySlotsDebugWorldProgress = closedProgress;
         EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_CALLBACK);
         gSpecialVar_0x8004 = characterId;
         gSpecialVar_0x8005 = NOTABLE_HAUNT_FIGHTING_DOJO;

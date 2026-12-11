@@ -65,8 +65,8 @@ const fightingDojo: Haunt = {
   day: 9,
   trainer: brawly,
 }
-// The Fighting Dojo as a Handicap haunt, through the quest test hook, with Koga placed there by hand: at the player's
-// TR 0 he is far enough ahead to pass the gate, and placement at world progress 0 puts nobody who is there.
+// The Fighting Dojo as a Handicap haunt, through the quest test hook, with Koga placed there by hand: at world
+// progress 0 his haunt TR is far enough ahead to pass the gate, and placement puts nobody who is there.
 const dojoHandicap: Haunt = { ...fightingDojo, trainer: koga }
 const seafoam: Haunt = {
   haunt: 17,
@@ -288,11 +288,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
 
   // Makes the Fighting Dojo a Handicap haunt with Koga placed there, and reloads the map so he stands at it.
   const arrangeHandicap = async (overrides: Partial<ArrangeGame>): Promise<void> => {
-    // The gate compares his battle's TR with the player's, which is 0 here.
-    await arrange(fightingDojo, {
-      story: { flags: { disableTrainers: true }, vars: { trainerRating: 0 } },
-      ...overrides,
-    })
+    await arrange(fightingDojo, overrides)
     const slots = await client.readBytes(hauntsAddress, openSlots * hauntSlotBytes)
     for (let i = 0; i < openSlots; i++) {
       if ((slots[i * hauntSlotBytes]! & hauntMask) !== fightingDojo.haunt) continue
