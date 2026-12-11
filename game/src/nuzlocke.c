@@ -1,4 +1,5 @@
 #include "global.h"
+#include "notable_one_on_one.h"
 #include "notable_swap_battle.h"
 #include "nuzlocke.h"
 #include "challenge_menu.h"
@@ -418,6 +419,9 @@ void NuzlockeDeleteFaintedPartyPokemon(void)
 #if IS_WAYFARER
     // A Swap battle lends the player the trainer's ace and parks the real party, so the ace fainting is no death.
     if (NotableSwap_IsPartySwapped())
+        return;
+    // A One on one is a friendly match with no whiteout: its pick fainting is no death either.
+    if (NotableOneOnOne_IsPartyReduced())
         return;
 #endif
 

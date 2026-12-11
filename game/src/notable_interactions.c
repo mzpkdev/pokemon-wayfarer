@@ -303,8 +303,9 @@ bool32 NotableInteractions_BeginSpar(u8 kind)
     TRAINER_BATTLE_PARAM.opponentA = trainerId;
     TRAINER_BATTLE_PARAM.defeatTextA = (u8 *)sSparDefeatText;
     FlagSet(FLAG_NO_WHITEOUT);
-    // A Handicap battle is fought with the player's own team at full stakes: it keeps its experience.
-    if (kind != NOTABLE_SPAR_HANDICAP)
+    // A Handicap battle is fought with the player's own team at full stakes, and a One on one's pick keeps what it
+    // earns: both keep their experience.
+    if (kind != NOTABLE_SPAR_HANDICAP && kind != NOTABLE_SPAR_ONE_ON_ONE)
         FlagSet(FLAG_DISABLE_EXP_GAIN);
     sSparKind = kind;
     return TRUE;

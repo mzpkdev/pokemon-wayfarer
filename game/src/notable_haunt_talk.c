@@ -246,6 +246,11 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
         if (gSaveBlock3Ptr->notableHaunts.courier.active || CourierRecipient(haunt, characterId) == NOTABLE_TRAINER_NONE)
             return HAUNT_TALK_QUIRK;
         break;
+    case HAUNT_QUEST_CATCH_ME_ONE:
+        // Asked: the showing takes the proposal's place (spec "Catch me one").
+        if (NotableHaunts_IsAsked(haunt))
+            return HAUNT_TALK_SHOW;
+        break;
     case HAUNT_QUEST_WANTED:
     case HAUNT_QUEST_HANDICAP:
         // Not built yet: no haunt in the catalog uses them.
@@ -350,6 +355,7 @@ static const u8 *VoiceBit(const struct NotableVoice *voice, u8 bit)
     case HAUNT_VOICE_NOT_READY: return voice->notReady;
     case HAUNT_VOICE_PRAISE: return voice->praise;
     case HAUNT_VOICE_QUIRK: return voice->quirk;
+    case HAUNT_VOICE_GIFT: return voice->gift;
     default: return NULL;
     }
 }
@@ -369,6 +375,13 @@ void NotableHaunt_BufferVoiceText(u8 characterId, u8 bit)
     if (trainer->buddySlot >= 1 && trainer->buddySlot <= PARTY_SIZE)
         BufferSpecies(gStringVar1, SlotSpecies(trainer, trainer->buddySlot - 1));
     BufferAce(trainer);
+    // {ITEM}: the item the next reward gives, when it is one.
+    if (bit == HAUNT_VOICE_GIFT)
+    {
+        u16 item = ITEM_NONE;
+        if (NotableHaunt_NextReward(characterId, HauntWorldProgress(), &item) == HAUNT_REWARD_ITEM)
+            CopyItemName(item, gStringVar2);
+    }
     StringExpandPlaceholders(gStringVar4, text);
 }
 

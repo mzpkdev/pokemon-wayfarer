@@ -69,6 +69,7 @@
 #include "trainer_party_scaling.h"
 #include "notable_trainers.h"
 #include "notable_ai.h"
+#include "notable_one_on_one.h"
 #include "notable_swap_battle.h"
 #include "notable_handicap_battle.h"
 #include "trainer_rating.h"
@@ -121,9 +122,11 @@ static EWRAM_DATA struct NotableChallengeSnapshot sNotableChallengeSnapshot;
 #if IS_WAYFARER
 #define IS_SWAP_BATTLE() NotableSwap_IsSwapBattle()
 #define IS_HANDICAP_BATTLE() NotableHandicap_IsHandicapBattle()
+#define IS_ONE_ON_ONE() NotableOneOnOne_IsBattle()
 #else
 #define IS_SWAP_BATTLE() FALSE
 #define IS_HANDICAP_BATTLE() FALSE
+#define IS_ONE_ON_ONE() FALSE
 #endif
 static bool32 IsMirrorChallengeBattle(void);
 static bool32 RestorePartyAndCheckEvolution(void);
@@ -701,8 +704,8 @@ static void CB2_InitBattleInternal(void)
         {
 #if IS_WAYFARER && WAYFARER_V0_TRAINERS
             // A Swap battle keeps the copy of the player's pick that its set-up left in gEnemyParty[0]; a Handicap
-            // battle builds the trainer's lone ace there.
-            u8 opponentCount = IS_SWAP_BATTLE() || IS_HANDICAP_BATTLE()
+            // battle builds the trainer's lone ace there, and a One on one their lead ace.
+            u8 opponentCount = IS_SWAP_BATTLE() || IS_HANDICAP_BATTLE() || IS_ONE_ON_ONE()
                              ? CreateNotablePrebuiltEnemyParty(TRAINER_BATTLE_PARAM.opponentA)
                              : CreateNPCTrainerParty(&gEnemyParty[0], TRAINER_BATTLE_PARAM.opponentA, TRUE);
             if (opponentCount == 0 && !gIsDebugBattle && IsNotableBattleContext(gBattleTypeFlags)
@@ -2026,7 +2029,9 @@ static void AbortUnpreparedNotableBattle(void)
     gMain.callback1 = callback1;
     FreeAllWindowBuffers();
 #if IS_WAYFARER
-    // The discarded script never reaches a spar's end: put a Swap battle's party back and clear the spar here.
+    // The discarded script never reaches a spar's end: put a Swap battle's or a One on one's party back and clear
+    // the spar here.
+    NotableOneOnOne_OnBattleAborted();
     NotableSwap_OnBattleAborted();
 #endif
     ScriptContext_Init();
@@ -7138,11 +7143,12 @@ static void FreeResetData_ReturnToOvOrDoEvolutions(void)
 }
 
 // The Mirror challenge hands the player the opponent's team. A Swap battle already trades the sides, and the
-// Mirror's copy would overwrite its parked party; a Handicap battle's point is the player's whole team against the
-// lone ace. The challenge sits both out.
+// Mirror's copy would overwrite its parked party, as it would a One on one's; a Handicap battle's point is the
+// player's whole team against the lone ace. The challenge sits all three out.
 static bool32 IsMirrorChallengeBattle(void)
 {
     return gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror && !IS_SWAP_BATTLE() && !IS_HANDICAP_BATTLE()
+        && !IS_ONE_ON_ONE()
         && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE));
 }
 
@@ -7152,6 +7158,7 @@ static bool32 RestorePartyAndCheckEvolution(void)
 {
 #if IS_WAYFARER
     NotableSwap_RestoreParty();
+    NotableOneOnOne_RestoreParty();
 #endif
     return !IS_SWAP_BATTLE()
         && !(gBattleTypeFlags & (BATTLE_TYPE_LINK
