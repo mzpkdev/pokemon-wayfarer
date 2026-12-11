@@ -21,6 +21,7 @@
 #include "nuzlocke.h"
 #include "notable_moves.h"
 #include "notable_trainers.h"
+#include "notable_trade.h"
 
 #define VALID_MON 0
 #define INVALID_MON 1
@@ -47,6 +48,7 @@ static u32 CanRelearnMoves(struct BoxPokemon *boxmon);
 #if IS_WAYFARER
 static u32 IsMatchingSpeciesAnyForm(struct BoxPokemon *boxmon);
 static u32 CanMonLearnHauntLesson(struct BoxPokemon *boxmon);
+static u32 CanMonBeTradedToNotable(struct BoxPokemon *boxmon);
 #endif
 
 static const struct PcMonSelection sPcMonSelectionTypes[] =
@@ -63,6 +65,8 @@ static const struct PcMonSelection sPcMonSelectionTypes[] =
     // (OW_CHOOSE_FROM_PC_AND_PARTY), so the party-only fallbacks never run.
     [SELECT_PC_MON_SPECIES_ANY_FORM] = {ChoosePartyMon, IsMatchingSpeciesAnyForm, NULL, FALSE},
     [SELECT_PC_MON_HAUNT_LESSON] = {ChoosePartyMon, CanMonLearnHauntLesson, Haunt_AfterChooseLessonMon, TRUE},
+    // A trade is a commitment: boxed POKéMON never count, so the filter takes the party only, and strictly.
+    [SELECT_PC_MON_NOTABLE_TRADE] = {ChoosePartyMon, CanMonBeTradedToNotable, NULL, TRUE},
 #endif
 };
 
@@ -108,6 +112,12 @@ static u32 IsMatchingSpeciesAnyForm(struct BoxPokemon *boxmon)
     if (SpeciesToNationalPokedexNum(species) == SpeciesToNationalPokedexNum(gSpecialVar_0x8009))
         return VALID_MON;
     return INVALID_MON;
+}
+
+// A trade or trade-back with the notable trainer in VAR_0x8006 (notable_trade.c has the rules).
+static u32 CanMonBeTradedToNotable(struct BoxPokemon *boxmon)
+{
+    return NotableTrade_CanPick(boxmon, gSpecialVar_0x8006) ? VALID_MON : INVALID_MON;
 }
 
 static u16 GetBoxMonHauntLessonMove(struct BoxPokemon *boxmon)

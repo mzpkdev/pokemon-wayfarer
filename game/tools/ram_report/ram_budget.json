@@ -3,11 +3,11 @@
   "notes": "Ceilings in bytes, checked by ram_report.py on every build. Raise one only as a deliberate, reviewed change in the PR that needs it. null makes a measure report-only. The release build's 4 KB stack and 4 KB EWRAM free floors live in ram_report.py, not here.",
   "builds": {
     "release": {
-      "ewram_used": 252416,
+      "ewram_used": 253056,
       "iwram_static": 25952
     },
     "e2e": {
-      "ewram_used": 258512,
+      "ewram_used": 259152,
       "iwram_static": 25956
     },
     "test": {

@@ -6,6 +6,7 @@
 #include "heal_location.h"
 #include "notable_friendship.h"
 #include "notable_haunts.h"
+#include "notable_trade.h"
 #include "map_layout.h"
 #include "overworld.h"
 #include "regions.h"
@@ -167,6 +168,7 @@ void WayfarerInitPersistentState(void)
     gSaveBlock3Ptr->wayfarerTowerTrainerDefeats = 0;
     NotableFriendship_Reset();
     NotableHaunts_Reset();
+    NotableTrade_ResetRecords();
     FlagSet(FLAG_WAYFARER_SS_ANNE_HIDE_BLUE);
 #endif
 }

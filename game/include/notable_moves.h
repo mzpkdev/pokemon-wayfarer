@@ -9,6 +9,11 @@ struct TrainerMon;
 
 // Apply the shared evolution-level table's downward rule to the authored species.
 u16 StepDownSpeciesToLevel(u16 species, u8 level);
+// The haunts spec's forward rule for a traded POKéMON: from the species it was traded as, follow each next
+// evolution whose evolution level (the game's, or the shared table's) is at most the level. At a branch it takes
+// the first evolution whose gender condition the personality's gender meets, ignoring every other condition; an
+// evolution with no level never happens. It never steps down.
+u16 EvolveSpeciesForwardToLevel(u16 species, u8 level, u32 personality);
 
 // The edge into a species for the wild stage rules: its non-baby predecessor and the
 // level that edge evolves at (0 if the shared table has none). SPECIES_NONE for a line's first stage.
