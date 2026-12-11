@@ -1,14 +1,18 @@
 #include "global.h"
+#include "battle.h"
+#include "pokemon.h"
 #include "notable_friendship.h"
 #include "notable_interactions.h"
 #include "notable_trainers.h"
 #include "event_data.h"
 #include "wayfarer_world_data.h"
 #include "test/test.h"
+#include "constants/battle.h"
 #include "constants/flags.h"
 #include "constants/items.h"
 #include "constants/notable_trainers.h"
 #include "constants/opponents.h"
+#include "constants/species.h"
 
 #if IS_WAYFARER
 
@@ -86,6 +90,30 @@ TEST("A Nuzlocke run, either mode, is offered no spar, and a spar won't set up i
     cs->tx_Challenges_Nuzlocke = FALSE;
     cs->tx_Nuzlocke_EasyMode = FALSE;
     EXPECT(!NotableInteractions_IsNuzlockeRun());
+}
+
+TEST("After a spar, won or lost, each fainted party Pokémon gets up with 1 HP")
+{
+    u32 outcome;
+    u16 zero = 0, hp = 9;
+
+    for (outcome = B_OUTCOME_WON; outcome <= B_OUTCOME_LOST; outcome++)
+    {
+        ZeroPlayerPartyMons();
+        CreateMon(&gPlayerParty[0], SPECIES_PIKACHU, 20, 0, OTID_STRUCT_PLAYER_ID);
+        CreateMon(&gPlayerParty[1], SPECIES_ODDISH, 12, 0, OTID_STRUCT_PLAYER_ID);
+        CalculateMonStats(&gPlayerParty[0]);
+        CalculateMonStats(&gPlayerParty[1]);
+        CalculatePlayerPartyCount();
+        // Recoil or a Life Orb can faint the lead on a win.
+        SetMonData(&gPlayerParty[0], MON_DATA_HP, &zero);
+        SetMonData(&gPlayerParty[1], MON_DATA_HP, &hp);
+        gBattleOutcome = outcome;
+        EXPECT_EQ(NotableInteractions_EndSpar(), outcome == B_OUTCOME_WON);
+        EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_HP), 1);
+        EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_HP), 9);
+        EXPECT(!NotableInteractions_IsSparBattle());
+    }
 }
 
 TEST("Gifts come from the Friend or the Close list by character and day")

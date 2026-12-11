@@ -69,6 +69,24 @@ void NotableHaunt_BufferProposalText(u8 haunt, u8 characterId);
 // The trainer's name, as the namebox shows it.
 const u8 *NotableHaunt_TrainerName(u8 characterId);
 
+// --- Quests and rewards (notable_haunt_quests.c; spec "Quests", "Rewards and claims") ---------------------------
+
+// What the trainer's next reward is now (HAUNT_REWARD_*): the pool entry after their reward counter if it exists
+// and its gate is at most worldProgress, else the fallback. *item is the entry's item (ITEM_NONE for a lesson or
+// the fallback). Entries come strictly in order: a gated entry is never skipped.
+u8 NotableHaunt_NextReward(u8 characterId, u32 worldProgress, u16 *item);
+// The fallback's prize money for the trainer now (NotableHaunts_GetPrizeMoney at haunt world progress).
+u32 NotableHaunt_FallbackMoney(u8 characterId);
+// The quest at this haunt is completed and its reward given: moves the placed trainer's reward counter when the
+// reward was a pool entry (never past the pool), sets the claim bit, adds the completed quest's friendship (+10),
+// and resets the haunt's quest state (Catch me one's asked bit, Lost something's search). Every haunt quest's
+// completion runs it, through NotableHaunt_EventScript_Reward.
+void NotableHaunts_OnQuestCompleted(u8 haunt, bool8 poolEntry);
+// The haunt's done line (its own, else its quest type's shared one), or NULL when it has none.
+const u8 *NotableHaunt_DoneLine(u8 haunt);
+// The haunt's loss line (its own, else the Quiz's shared one), or NULL: NOT_READY.
+const u8 *NotableHaunt_LossLine(u8 haunt);
+
 // --- Objects ---------------------------------------------------------------------------------------------------
 
 // Spawns the current map's haunt trainer and buddy where both fit and the standing tile is in view. Called after
@@ -94,6 +112,32 @@ void NotableHaunt_SetSpeaker(void);
 void NotableHaunt_BufferVoice(void);
 // The proposal of the haunt in VAR_0x8005 for the trainer in VAR_0x8004.
 void NotableHaunt_BufferProposal(void);
+// Clears the namebox before a system line.
+void NotableHaunt_ClearSpeaker(void);
+// The quest type (HAUNT_QUEST_*) of the haunt in VAR_0x8005.
+u32 NotableHaunt_GetQuest(void);
+// The quest's argument for its pick screen: Catch me one's species in VAR_0x8009, Bring me's kind in VAR_0x8005.
+void NotableHaunt_PrepareQuestArg(void);
+// Catch me one's YES: the asked bit of the haunt in VAR_0x8005.
+void NotableHaunt_SetAsked(void);
+// The haunt's done line (VAR_0x8005) into gStringVar4; FALSE when it has none.
+u32 NotableHaunt_BufferDoneLine(void);
+// The haunt's loss line into gStringVar4; FALSE when it has none (NOT_READY plays instead).
+u32 NotableHaunt_BufferLossLine(void);
+// The reward for the trainer in VAR_HAUNT_CHARACTER: returns HAUNT_REWARD_*. An item goes in VAR_0x8008, a lesson's
+// trainer in VAR_0x8006 (the storage screen's lesson mode reads it), the fallback's amount in STR_VAR_1.
+u32 NotableHaunt_PrepareReward(void);
+// The fallback: adds the prize money for the trainer in VAR_HAUNT_CHARACTER, its amount in STR_VAR_1.
+void NotableHaunt_GiveFallbackMoney(void);
+// The reward was given: NotableHaunts_OnQuestCompleted for VAR_HAUNT_NUMBER, the counter moving unless it was the
+// fallback.
+void NotableHaunt_ClaimReward(void);
+
+// The completed quest's reward, called with VAR_0x8004 = character and VAR_0x8005 = haunt after the done line and
+// PRAISE: GIFT and the item, a lesson, or the fallback's money. VAR_RESULT TRUE once given (the claim is set and
+// NotableHaunts_OnQuestCompleted has run); FALSE when it waits (a full Bag, a cancelled lesson, nobody able to
+// learn), with nothing changed. VAR_0x8004 and VAR_0x8005 hold the talk again on return.
+extern const u8 NotableHaunt_EventScript_Reward[];
 
 // For field_control_avatar.c.
 extern const u8 NotableHaunt_EventScript_Talk[];

@@ -1,10 +1,12 @@
-@ A haunt's placed trainer and buddy (Wayfarer only). Spec: notable haunts, "Talk flow" and "Presentation".
-@ C side: src/notable_haunt_talk.c. Both scripts are attached to the haunt's runtime objects in field_control_avatar.c.
+@ A haunt's placed trainer and buddy (Wayfarer only). Spec: notable haunts, "Talk flow", "Quests", "Rewards and claims"
+@ and "Presentation". C side: src/notable_haunt_talk.c (the talk), src/notable_haunt_quests.c (quests and rewards),
+@ src/notable_one_on_one.c and src/notable_quiz.c. The talk and the buddy scripts are attached to the haunt's runtime
+@ objects in field_control_avatar.c.
 
 @ The talk: the greeting by friendship stage, then the quest proposal (ASK, the proposal line, YES / NO, then the
-@ trainer's YES or NO) while the quest is open this placement, or QUIRK once it has paid out, then BYE. The trainer's
-@ name shows in the namebox. Talking adds no friendship. Quests don't start yet: YES and NO only answer, and the next
-@ talk proposes again.
+@ trainer's YES or NO) while the quest is open this placement, or QUIRK once it has paid out, then BYE. YES runs the
+@ haunt's quest. At a Catch me one haunt whose species was asked for, the showing takes the proposal's place. The
+@ trainer's name shows in the namebox. Talking adds no friendship.
 NotableHaunt_EventScript_Talk::
 	lock
 	faceplayer
@@ -14,6 +16,7 @@ NotableHaunt_EventScript_Talk::
 	special NotableHaunt_SetSpeaker
 	call NotableTalk_EventScript_Greeting
 	goto_if_eq VAR_0x8007, HAUNT_TALK_PROPOSAL, NotableHaunt_EventScript_Proposal
+	goto_if_eq VAR_0x8007, HAUNT_TALK_SHOW, NotableHaunt_EventScript_CatchMeOneShow
 	setvar VAR_0x8006, HAUNT_VOICE_QUIRK
 	call NotableHaunt_EventScript_Voice
 NotableHaunt_EventScript_Farewell:
@@ -29,10 +32,21 @@ NotableHaunt_EventScript_Proposal:
 	special NotableHaunt_SetSpeaker
 	special NotableHaunt_BufferProposal
 	msgbox gStringVar4, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, NotableHaunt_EventScript_No
 	setvar VAR_0x8006, HAUNT_VOICE_YES
-	goto_if_eq VAR_RESULT, YES, NotableHaunt_EventScript_Answer
+	call NotableHaunt_EventScript_Voice
+	call NotableHaunt_EventScript_KeepTalk
+	specialvar VAR_RESULT, NotableHaunt_GetQuest
+	switch VAR_RESULT
+	case HAUNT_QUEST_CATCH_ME_ONE, NotableHaunt_EventScript_CatchMeOneAsk
+	case HAUNT_QUEST_QUIZ, NotableHaunt_EventScript_Quiz
+	case HAUNT_QUEST_ONE_ON_ONE, NotableHaunt_EventScript_OneOnOne
+	case HAUNT_QUEST_BRING_ME, NotableHaunt_EventScript_BringMe
+	@ The other quests aren't built yet: YES only answers, and the next talk proposes again.
+	goto NotableHaunt_EventScript_Farewell
+
+NotableHaunt_EventScript_No:
 	setvar VAR_0x8006, HAUNT_VOICE_NO
-NotableHaunt_EventScript_Answer:
 	call NotableHaunt_EventScript_Voice
 	goto NotableHaunt_EventScript_Farewell
 
@@ -42,6 +56,182 @@ NotableHaunt_EventScript_Voice:
 	special NotableHaunt_BufferVoice
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	return
+
+@ The talk's trainer and haunt, kept while a pick screen, a battle or the reward borrows VAR_0x8004 and VAR_0x8005.
+NotableHaunt_EventScript_KeepTalk:
+	copyvar VAR_HAUNT_CHARACTER, VAR_0x8004
+	copyvar VAR_HAUNT_NUMBER, VAR_0x8005
+	return
+
+NotableHaunt_EventScript_RestoreTalk:
+	copyvar VAR_0x8004, VAR_HAUNT_CHARACTER
+	copyvar VAR_0x8005, VAR_HAUNT_NUMBER
+	return
+
+NotableHaunt_EventScript_NotReady:
+	call NotableHaunt_EventScript_RestoreTalk
+	setvar VAR_0x8006, HAUNT_VOICE_NOT_READY
+	call NotableHaunt_EventScript_Voice
+	goto NotableHaunt_EventScript_Farewell
+
+@ A failed attempt: the haunt's loss line, else NOT_READY, then BYE. The quest stays open.
+NotableHaunt_EventScript_Lost:
+	call NotableHaunt_EventScript_RestoreTalk
+	specialvar VAR_RESULT, NotableHaunt_BufferLossLine
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
+	special NotableHaunt_SetSpeaker
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	goto NotableHaunt_EventScript_Farewell
+
+@ The quest is done: the haunt's done line (if it has one), PRAISE, then the reward. VAR_RESULT TRUE once the reward
+@ is given; FALSE when it waits, which leaves the quest open.
+NotableHaunt_EventScript_Complete:
+	call NotableHaunt_EventScript_RestoreTalk
+	specialvar VAR_RESULT, NotableHaunt_BufferDoneLine
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Praise
+	special NotableHaunt_SetSpeaker
+	msgbox gStringVar4, MSGBOX_DEFAULT
+NotableHaunt_EventScript_Praise:
+	setvar VAR_0x8006, HAUNT_VOICE_PRAISE
+	call NotableHaunt_EventScript_Voice
+	call NotableHaunt_EventScript_Reward
+	return
+
+@ --- Catch me one (spec "Catch me one") ---------------------------------------------------------------------------
+
+@ YES: the asked bit; the showing comes at a later talk.
+NotableHaunt_EventScript_CatchMeOneAsk:
+	special NotableHaunt_SetAsked
+	goto NotableHaunt_EventScript_Farewell
+
+@ The showing: the storage screen over the party and the boxes, every POKéMON but the species dimmed. A match is
+@ shown, never handed over. A cancel or a dimmed pick changes nothing.
+NotableHaunt_EventScript_CatchMeOneShow:
+	call NotableHaunt_EventScript_KeepTalk
+	special NotableHaunt_PrepareQuestArg
+	checkboxmonselectable SELECT_PC_MON_SPECIES_ANY_FORM
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
+	closemessage
+	chooseboxmon SELECT_PC_MON_SPECIES_ANY_FORM
+	waitstate
+	call NotableHaunt_EventScript_RestoreTalk
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
+	call NotableHaunt_EventScript_Complete
+	goto NotableHaunt_EventScript_Farewell
+
+@ --- Quiz (spec "Quiz") -------------------------------------------------------------------------------------------
+
+@ Three questions, one at a time, from the trainer's aces now. A wrong answer ends the attempt at once.
+NotableHaunt_EventScript_Quiz:
+	setvar VAR_0x8005, 0
+NotableHaunt_EventScript_QuizQuestion:
+	special NotableQuiz_PrepareQuestion
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_QuizEnd
+	special NotableHaunt_SetSpeaker
+	message gStringVar4
+	waitmessage
+	dynmultistack 0, 0, TRUE, 4, FALSE, 0, DYN_MULTICHOICE_CB_NONE
+	copyvar VAR_0x8006, VAR_RESULT
+	specialvar VAR_RESULT, NotableQuiz_IsAnswerCorrect
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Lost
+	addvar VAR_0x8005, 1
+	goto_if_lt VAR_0x8005, HAUNT_QUIZ_QUESTIONS, NotableHaunt_EventScript_QuizQuestion
+	call NotableHaunt_EventScript_Complete
+NotableHaunt_EventScript_QuizEnd:
+	call NotableHaunt_EventScript_RestoreTalk
+	goto NotableHaunt_EventScript_Farewell
+
+@ --- One on one (spec "One on one") -------------------------------------------------------------------------------
+
+@ One able POKéMON on the choose-party screen against the trainer's lead ace: no prize money, no whiteout. A cancel
+@ starts nothing. A loss plays the haunt's loss line (or NOT_READY) and leaves the quest open.
+NotableHaunt_EventScript_OneOnOne:
+	closemessage
+	fadescreen FADE_TO_BLACK
+	special NotableOneOnOne_ChooseMon
+	waitstate
+	call NotableHaunt_EventScript_RestoreTalk
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
+	specialvar VAR_RESULT, NotableOneOnOne_SetUp
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
+	special PlayTrainerEncounterMusic
+	dotrainerbattle
+	specialvar VAR_RESULT, NotableOneOnOne_End
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Lost
+	call NotableHaunt_EventScript_Complete
+	goto NotableHaunt_EventScript_Farewell
+
+@ --- Bring me (spec "Bring me") -----------------------------------------------------------------------------------
+
+@ The Bag on the kind's pocket. A pick of the kind is handed over once the reward is given; a reward that waits
+@ leaves it in the Bag. With none of the kind, NOT_READY and the Bag doesn't open.
+NotableHaunt_EventScript_BringMe:
+	special NotableHaunt_PrepareQuestArg
+	specialvar VAR_RESULT, HasItemOfKind
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
+	closemessage
+	fadescreen FADE_TO_BLACK
+	special Bag_ChooseItemOfKind
+	waitstate
+	call NotableHaunt_EventScript_RestoreTalk
+	goto_if_eq VAR_ITEM_ID, ITEM_NONE, NotableHaunt_EventScript_Farewell
+	copyvar VAR_0x8009, VAR_ITEM_ID
+	call NotableHaunt_EventScript_Complete
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
+	removeitem VAR_0x8009, 1
+	goto NotableHaunt_EventScript_Farewell
+
+@ --- The reward (spec "Rewards and claims") -----------------------------------------------------------------------
+
+@ Called with VAR_0x8004 = character and VAR_0x8005 = haunt, after the done line and PRAISE. The next reward-pool
+@ entry: an item through GIFT (a full Bag waits) or a lesson (a cancel waits; nobody able to learn: NOT_READY);
+@ else the fallback's prize money. Once given, NotableHaunt_ClaimReward sets the claim, moves the counter for a pool
+@ entry, and adds the quest's friendship. VAR_RESULT TRUE once given, FALSE when it waits.
+NotableHaunt_EventScript_Reward::
+	call NotableHaunt_EventScript_KeepTalk
+	specialvar VAR_RESULT, NotableHaunt_PrepareReward
+	goto_if_eq VAR_RESULT, HAUNT_REWARD_ITEM, NotableHaunt_EventScript_RewardItem
+	goto_if_eq VAR_RESULT, HAUNT_REWARD_LESSON, NotableHaunt_EventScript_RewardLesson
+	special NotableHaunt_GiveFallbackMoney
+	closemessage
+	special NotableHaunt_ClearSpeaker
+	playse SE_SHOP
+	msgbox NotableHaunt_Text_ReceivedMoney, MSGBOX_DEFAULT
+	goto NotableHaunt_EventScript_RewardGiven
+
+NotableHaunt_EventScript_RewardItem:
+	setvar VAR_0x8006, HAUNT_VOICE_GIFT
+	call NotableHaunt_EventScript_Voice
+	closemessage
+	special NotableHaunt_ClearSpeaker
+	giveitem VAR_0x8008
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_RewardWaits
+	goto NotableHaunt_EventScript_RewardGiven
+
+NotableHaunt_EventScript_RewardLesson:
+	checkboxmonselectable SELECT_PC_MON_HAUNT_LESSON
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_RewardNotReady
+	closemessage
+	chooseboxmon SELECT_PC_MON_HAUNT_LESSON
+	waitstate
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_RewardWaits
+NotableHaunt_EventScript_RewardGiven:
+	call NotableHaunt_EventScript_RestoreTalk
+	special NotableHaunt_ClaimReward
+	setvar VAR_RESULT, TRUE
+	return
+
+NotableHaunt_EventScript_RewardNotReady:
+	call NotableHaunt_EventScript_RestoreTalk
+	setvar VAR_0x8006, HAUNT_VOICE_NOT_READY
+	call NotableHaunt_EventScript_Voice
+NotableHaunt_EventScript_RewardWaits:
+	call NotableHaunt_EventScript_RestoreTalk
+	setvar VAR_RESULT, FALSE
+	return
+
+NotableHaunt_Text_ReceivedMoney:
+	.string "{PLAYER} received ¥{STR_VAR_1}.$"
 
 @ The buddy POKéMON: its cry, as the Dojo's rematch room POKéMON do.
 NotableHaunt_EventScript_Buddy::

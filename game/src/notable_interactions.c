@@ -303,8 +303,9 @@ bool32 NotableInteractions_BeginSpar(u8 kind)
     TRAINER_BATTLE_PARAM.opponentA = trainerId;
     TRAINER_BATTLE_PARAM.defeatTextA = (u8 *)sSparDefeatText;
     FlagSet(FLAG_NO_WHITEOUT);
-    // A Handicap battle is fought with the player's own team at full stakes: it keeps its experience.
-    if (kind != NOTABLE_SPAR_HANDICAP)
+    // A Handicap battle is fought with the player's own team at full stakes, and a One on one's pick keeps what it
+    // earns: both keep their experience.
+    if (kind != NOTABLE_SPAR_HANDICAP && kind != NOTABLE_SPAR_ONE_ON_ONE)
         FlagSet(FLAG_DISABLE_EXP_GAIN);
     sSparKind = kind;
     return TRUE;
@@ -331,8 +332,8 @@ u16 NotableInteractions_SetUpSpar(void)
     return NotableInteractions_BeginSpar(NOTABLE_SPAR_PLAIN);
 }
 
-// After the spar: TRUE if the player won. The party stays as the battle left it, except that after a loss each
-// fainted Pokémon gets up with 1 HP, so the player isn't left with no Pokémon able to move on.
+// After the spar: TRUE if the player won. The party stays as the battle left it, except that each fainted Pokémon
+// gets up with 1 HP, so the player isn't left with no Pokémon able to move on.
 u16 NotableInteractions_EndSpar(void)
 {
     u32 i;
@@ -340,7 +341,8 @@ u16 NotableInteractions_EndSpar(void)
     bool32 won = gBattleOutcome == B_OUTCOME_WON;
 
     NotableInteractions_ClearSpar();
-    for (i = 0; i < PARTY_SIZE && !won; i++)
+    // Won or lost: recoil or a Life Orb can faint a Pokémon on a win, and there is no whiteout either way.
+    for (i = 0; i < PARTY_SIZE; i++)
     {
         if (IsPartyMon(&gPlayerParty[i]) && GetMonData(&gPlayerParty[i], MON_DATA_HP) == 0)
             SetMonData(&gPlayerParty[i], MON_DATA_HP, &hp);

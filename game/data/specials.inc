@@ -900,6 +900,18 @@ gSpecials::
     def_special NotableHaunt_SetSpeaker
     def_special NotableHaunt_BufferVoice
     def_special NotableHaunt_BufferProposal
+    def_special NotableHaunt_ClearSpeaker
+    def_special NotableHaunt_GetQuest
+    def_special NotableHaunt_PrepareQuestArg
+    def_special NotableHaunt_SetAsked
+    def_special NotableHaunt_BufferDoneLine
+    def_special NotableHaunt_BufferLossLine
+    def_special NotableHaunt_PrepareReward
+    def_special NotableHaunt_GiveFallbackMoney
+    def_special NotableHaunt_ClaimReward
+    def_special NotableOneOnOne_ChooseMon
+    def_special NotableOneOnOne_SetUp
+    def_special NotableOneOnOne_End
     def_special NotableInteractions_AceOut
     def_special NotableInteractions_AceEmote
     def_special NotableInteractions_FollowerEmote

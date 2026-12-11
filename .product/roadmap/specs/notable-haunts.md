@@ -3,10 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Nothing of haunts is player-visible yet: placement runs, but nothing shows a placed trainer on the map, and no talk, quest, reward, traded slot, Courier or Egg sitting runs; the HNS cameos still stand. Built so far ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)): the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are. Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints` (unused until quests exist), the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as
-engine pieces no haunt calls yet: the Bag kind screen and the two
-storage-screen variants, Catch me one's any-form filter and the lesson pick
-([Bag kind screen](#bag-kind-screen), [storage-screen modes](#storage-screen-modes)). Built for haunts but not yet called from any: the [Quiz engine](#quiz-engine) and the quest fallback's [prize money](#prize-money).
+Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Four quests run through to the reward: Catch me one, Quiz, One on one and Bring me, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Walk with me, Lost something, Swap battle, Trade, Egg sitting and Courier propose, but `YES` only answers; Wanted and Handicap give `QUIRK`. No follow-up, traded slot, Courier delivery or Egg sitting runs yet, and the HNS cameos still stand. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine) and the fallback's [prize money](#prize-money).
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -862,10 +859,10 @@ an answer.
 ### One on one
 
 The player chooses one able party POKéMON on the existing choose-party
-screen limited to one (`ChooseHalfPartyForBattle` in
-[script_pokemon_util.c](../../../game/src/script_pokemon_util.c), whose
-Battle Frontier mode takes its count from `gSpecialVar_0x8005` in
-[party_menu.c](../../../game/src/party_menu.c)), and it
+screen limited to one (the choose-half-party screen of
+[party_menu.c](../../../game/src/party_menu.c) in a Wayfarer facility mode
+of its own, `FACILITY_HAUNT_ONE_ON_ONE`, which takes exactly one POKéMON
+with HP at any level; [quests and rewards](#quests-and-rewards)), and it
 fights the trainer's **lead ace**: their signature POKéMON (roster slot 1)
 exactly as their battle snapshot resolves it at current TR, alone, so
 `{ACE}` names the stage it fights at. It is a singles battle with no prize
@@ -881,6 +878,10 @@ Cancelling the choice starts nothing.
 - **Loss:** the haunt's loss line, or `NOT_READY` if it authors none, then
   `BYE`. There is no penalty; the claim bit stays clear, so the quest stays
   open this placement and the next talk proposes it again.
+- **After it,** won or lost, a chosen POKéMON that fainted comes back with
+  1 HP, as the spar's do: recoil or a Life Orb can faint it on a win.
+- **Nuzlocke.** One on one is a spar, so a Nuzlocke run, either mode, isn't
+  offered it ([challenge modes](#challenge-modes)).
 
 ### Bring me
 
@@ -5719,8 +5720,8 @@ screen draws every excluded POKéMON transparent
 [pokemon_storage_system.c](../../../game/src/pokemon_storage_system.c)), which
 is the dimming. `SELECT_PC_MON_TRADE` compares exact species and
 `SELECT_PC_MON_MOVE_TUTOR` filters by one move (`gSpecialVar_0x8005`), so
-haunts have two Wayfarer-only variants of their own, built and tested but not
-yet called from any haunt:
+haunts have two Wayfarer-only variants of their own, called by Catch me one
+and the lesson ([quests and rewards](#quests-and-rewards)):
 
 - **`SELECT_PC_MON_SPECIES_ANY_FORM`** (Catch me one). Matches the species
   in `VAR_0x8009` by National Dex number, so cosmetic and battle forms count
@@ -5751,7 +5752,7 @@ tutor does.
 
 ### Bag kind screen
 
-Built and tested, not yet called from any haunt
+Built and tested, and called by Bring me
 ([haunt_picks.c](../../../game/src/haunt_picks.c)). The kinds are
 `HAUNT_ITEM_KIND_*` in
 [notable_haunts.h](../../../game/include/constants/notable_haunts.h),
@@ -6199,7 +6200,7 @@ the rows of the [kind table](#bring-me).
 
 ### Quiz engine
 
-Built and tested, not yet called from any haunt
+Built and tested, and called by the Quiz
 ([notable_quiz.c](../../../game/src/notable_quiz.c)). It is pure: the
 questions are rebuilt from the trainer's battle snapshot on every call, so
 nothing is kept between talks, and the same aces always give the same
@@ -6238,7 +6239,7 @@ one the planned [tag match](sevii-masters.md#tag-matches) uses): the level
 of the last member the trainer brings, with their class's rate. Battle Points from Dojo
 rematches are not carried over.
 
-Built, not yet called from any haunt: `NotableHaunts_GetPrizeMoney(trainer,
+Built, and paid by the reward's fallback: `NotableHaunts_GetPrizeMoney(trainer,
 worldProgress)` in [notable_quiz.c](../../../game/src/notable_quiz.c) pays
 4 × the signature POKéMON's level (`teamLevel` at their current TR) × the
 money rate of their own League encounter's trainer class (their first
@@ -6284,10 +6285,11 @@ haunt's trainer and buddy on the map and runs the talk.
 - **Talk.** [Talk flow](#talk-flow) runs as
   `NotableHaunt_EventScript_Talk`
   ([wayfarer_notable_haunts.inc](../../../game/data/scripts/wayfarer_notable_haunts.inc)),
-  reusing the spots' greeting and farewell. Until the quests are built,
-  `YES` and `NO` only answer: nothing starts, and the next talk proposes
-  again. No follow-up plays yet. A Wanted or Handicap haunt gives `QUIRK`,
-  as no catalog haunt uses either yet.
+  reusing the spots' greeting and farewell. `YES` starts Catch me one,
+  Quiz, One on one and Bring me ([quests and rewards](#quests-and-rewards));
+  for the other quests `YES` and `NO` only answer: nothing starts, and the
+  next talk proposes again. No follow-up plays yet. A Wanted or Handicap
+  haunt gives `QUIRK`, as no catalog haunt uses either yet.
 - **Dialogue.** The haunt line and the voice bits are buffered into the
   same three string variables: a voice bit's `{BUDDY}` is `STR_VAR_1`,
   `{ITEM}` `STR_VAR_2`, and `{ACE}` `STR_VAR_3`; a haunt line's `{OTHER}`
@@ -6304,10 +6306,78 @@ haunt's trainer and buddy on the map and runs the talk.
   against the map's own objects, its warps, and the daily world slots'
   objects.
 
+### Quests and rewards
+
+[notable_haunt_quests.c](../../../game/src/notable_haunt_quests.c) and the
+quest scripts in
+[wayfarer_notable_haunts.inc](../../../game/data/scripts/wayfarer_notable_haunts.inc)
+run Catch me one, Quiz, One on one and Bring me after the proposal's `YES`,
+and pay the reward.
+
+- **The talk's own vars.** On `YES` the character and the haunt are copied
+  from `VAR_0x8004` and `VAR_0x8005` into `VAR_0x800A` and `VAR_0x800B`
+  (`VAR_HAUNT_CHARACTER` and `VAR_HAUNT_NUMBER`), which no pick screen
+  writes; after each screen or battle the script copies them back.
+- **Catch me one.** `YES` sets the asked bit, and the talk becomes `SHOW`:
+  `checkboxmonselectable SELECT_PC_MON_SPECIES_ANY_FORM` for `NOT_READY`,
+  then `chooseboxmon` on the storage screen.
+- **Quiz.** The three questions run through the
+  [Quiz engine](#quiz-engine): a wrong answer plays the loss line (a haunt's
+  own, else the shared one) and ends the talk.
+- **One on one** ([notable_one_on_one.c](../../../game/src/notable_one_on_one.c)).
+  `NotableOneOnOne_ChooseMon` opens the choose-party screen in
+  `FACILITY_HAUNT_ONE_ON_ONE`. `NotableOneOnOne_SetUp` checks the trainer
+  has a lead ace (`CreateNotableAce`), starts the spar
+  (`NOTABLE_SPAR_ONE_ON_ONE`: no prize money, no blackout, no trainer flag,
+  no Mirror challenge, experience on, as Handicap's), and makes the pick the
+  whole party after `SavePlayerParty`. The battle builds the ace alone as a
+  Handicap battle does (`CreateNotablePrebuiltEnemyParty`), with the
+  Dynamax or Tera the trainer's whole team gives it, and the trainer's own
+  AI. The battle's restore (`RestorePartyAndCheckEvolution`, or
+  `AbortUnpreparedNotableBattle` if it never starts) puts the pick back in
+  its slot, reloads the party, and moves the level-ups and critical hits
+  the battle counted under slot 0 to the pick's slot, so the evolution
+  check that follows evolves the pick and no one else;
+  `NotableOneOnOne_End` gives a fainted pick 1 HP, won or lost, clears the
+  spar, and answers whether it won.
+  In a Nuzlocke run, either mode, the talk gives `QUIRK` in place of the
+  proposal, and `NotableOneOnOne_SetUp` refuses as a guard. It starts the
+  spar through `NotableInteractions_BeginSpar`, so the plain spar's
+  `NotableInteractions_SetUpSpar` and its Nuzlocke check never run for it.
+- **Bring me.** `HasItemOfKind` for `NOT_READY`, then the
+  [Bag kind screen](#bag-kind-screen). The item is removed only once the
+  reward is given, so a reward that waits leaves it in the Bag.
+- **Done.** The haunt's done line (its own, else the quest's default),
+  `PRAISE`, then `NotableHaunt_EventScript_Reward`, which every quest
+  calls, Walk with me and Lost something included. It answers `VAR_RESULT`
+  `TRUE` once the reward is given and `FALSE` when it waits.
+- **The reward.** `NotableHaunt_NextReward` picks the next pool entry by
+  the counter and the world-progress gate, else the fallback. An item goes
+  through `GIFT` and `giveitem` (a full Bag waits); a lesson through
+  `checkboxmonselectable` (nobody able: `NOT_READY`) and the
+  [lesson pick](#storage-screen-modes) (a cancel waits); the fallback's
+  [prize money](#prize-money) through a system line, "{PLAYER} received
+  ¥{AMOUNT}.". Once given, `NotableHaunts_OnQuestCompleted(haunt,
+  poolEntry)` sets the claim bit, moves the counter for a pool entry (never
+  past the pool's length), adds the quest's friendship
+  (`NotableFriendship_AddQuestPoints`), and clears the asked bit and the
+  Lost something search.
+- **Tests.** Mechanics tests
+  ([notable_haunt_quests.c](../../../game/test/notable_haunt_quests.c),
+  [notable_one_on_one.c](../../../game/test/notable_one_on_one.c)) cover
+  the gate order for every trainer, the counter cap, the fallback, a
+  waiting reward, the lesson's `NOT_READY`, the line widths, and the One on
+  one setup, restore and refusals. A journey
+  ([wayfarer-notable-haunts-quests.e2e.ts](../../../e2e/src/journeys/wayfarer-notable-haunts-quests.e2e.ts))
+  plays each quest through to the reward: the Pewter Museum's Quiz with
+  Giovanni, Bring me on Route 1 with Bugsy (and a full Bag), Catch me one in
+  Viridian Forest with Brock, and One on one at the Seafoam Islands with
+  Misty, lost and then won.
+
 ### Voice bits and catalog fields
 
-Implemented: the catalog data. Nothing plays the nine haunt bits or pays from
-a reward pool yet.
+Implemented: the catalog data, the nine haunt bits the talk and the four
+quests play, and the reward pools they pay from.
 
 - The catalog
   ([catalog.json](../../../game/tools/notable_trainers/catalog.json)) holds
@@ -6358,7 +6428,9 @@ a reward pool yet.
   haunt behaves as if its quest were completed for that talk, as above,
   and `NotableHandicap_SetUp` refuses as a guard. A One-Type run keeps
   it: the player fights with their own team. The plain
-  [spar](../../specs/notable-interactions.md#spar) follows the same rule.
+  [spar](../../specs/notable-interactions.md#spar) follows the same rule,
+  and so does [One on one](#one-on-one), which is a spar too
+  (`NotableOneOnOne_SetUp` is its guard).
 - The Mirror challenge sits out a [Handicap](#handicap) battle as it does
   a Swap battle: the point is the player's whole team against the lone
   ace.
