@@ -6129,8 +6129,9 @@ a reward pool yet.
   box and at most 70 characters, with slots counted at their worst case
   (`{PLAYER}` 7, `{ACE}` and `{BUDDY}` 10, and `{ITEM}` as the longest item
   name in that trainer's reward pool). Voice bits may use only `{PLAYER}`,
-  `{BUDDY}`, `{ACE}`, and `{ITEM}`; `HEARD` always holds `{PLAYER}`, `GIFT`
-  always holds `{ITEM}`, and no other bit does. Every Tate & Liza bit
+  `{BUDDY}`, `{ACE}`, and `{ITEM}`, and the six talk-flow bits only
+  `{PLAYER}` and `{BUDDY}`, the slots the talk flow fills; `HEARD` always
+  holds `{PLAYER}`, `GIFT` always holds `{ITEM}`, and no other bit does. Every Tate & Liza bit
   alternates halves ("TATE: … LIZA: …").
 - The code that prints a bit fills the string variables first: `{BUDDY}` is
   `{STR_VAR_1}` (the talk flow already does this), `{ITEM}` is

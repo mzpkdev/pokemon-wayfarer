@@ -109,7 +109,7 @@ class CatalogValidationTests(unittest.TestCase):
             generate.validate(self.with_voice(heard="Hello there."))
         with self.assertRaisesRegex(ValueError, "only"):
             generate.validate(self.with_voice(meet="I'm from {LOCAL}!"))
-        generate.validate(self.with_voice(meet="I'm BROCK, and this is {ACE}!", quirk="{BUDDY} and {ACE}!"))
+        generate.validate(self.with_voice(ask="Hey! {ACE} wants a word.", quirk="{BUDDY} and {ACE}!"))
         with self.assertRaisesRegex(ValueError, "charmap"):
             generate.validate(self.with_voice(meet="*Poof!*"))
 
@@ -215,6 +215,17 @@ class CatalogValidationTests(unittest.TestCase):
         self.assertIn(".notReady = sNotableVoice_BROCK_NOT_READY,", voices)
         self.assertNotIn("{ITEM}", voices)
         self.assertNotIn("{ACE}", voices)
+
+    def test_ace_is_only_in_haunt_bits(self):
+        # The talk flow prints these six and fills only {BUDDY}, so {ACE} there would print a stale string.
+        self.assertEqual(generate.TALK_FLOW_BITS, ("meet", "heard", "again", "hello", "close", "bye"))
+        for bit in generate.TALK_FLOW_BITS:
+            with self.subTest(bit=bit), self.assertRaisesRegex(ValueError, f"voice {bit} may use only"):
+                generate.validate(self.with_voice(**{bit: "{PLAYER}! This is {ACE}."}))
+        for bit in ("notYet", "news", "ask", "yes", "no", "notReady", "praise", "quirk"):
+            with self.subTest(bit=bit):
+                generate.validate(self.with_voice(**{bit: "Look at {ACE}!"}))
+        generate.validate(self.with_voice(gift="{ACE} found this {ITEM}."))
 
     def test_tate_liza_alternate_halves_in_every_bit(self):
         catalog = copy.deepcopy(self.catalog)

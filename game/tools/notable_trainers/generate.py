@@ -64,8 +64,11 @@ PLACEHOLDER_CHARS = {"PLAYER": 7, "BUDDY": 10, "ACE": 10, "ITEM": 16}
 # The string variables the talk code fills before a line prints: {BUDDY} is the buddy slot's current species, {ITEM}
 # the reward item, and {ACE} the signature POKéMON's current species.
 PLACEHOLDER_TOKEN = {"PLAYER": "{PLAYER}", "BUDDY": "{STR_VAR_1}", "ITEM": "{STR_VAR_2}", "ACE": "{STR_VAR_3}"}
-# Slots each kind of line may use. {ITEM} is only in GIFT, which always names it.
+# Slots each kind of line may use. {ITEM} is only in GIFT, which always names it. The talk flow prints the first six
+# bits and fills only {BUDDY} (notable_talk.c), so {ACE} is for the haunt bits alone.
 VOICE_SLOTS = {"PLAYER", "BUDDY", "ACE", "ITEM"}
+TALK_FLOW_BITS = VOICE_BITS[:6]
+TALK_FLOW_SLOTS = {"PLAYER", "BUDDY"}
 PHONE_SLOTS = {"PLAYER", "BUDDY"}
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
@@ -141,8 +144,8 @@ def validate_voice(name: str, voice: dict, widths: dict[str, int], bits=VOICE_BI
     """Check a trainer's voice (or phone) lines. item_slot is GIFT's {ITEM} width as (characters, pixels)."""
     if set(voice) != set(bits):
         raise ValueError(f"{name}: {kind} needs exactly {', '.join(bits)}")
-    slots = VOICE_SLOTS if kind == "voice" else PHONE_SLOTS
     for bit, text in voice.items():
+        slots = PHONE_SLOTS if kind != "voice" else TALK_FLOW_SLOTS if bit in TALK_FLOW_BITS else VOICE_SLOTS
         if not isinstance(text, str) or not text.strip() or text != text.strip() or "  " in text:
             raise ValueError(f"{name}: {kind} {bit} must be plain text with single spaces")
         used = PLACEHOLDER.findall(text)
