@@ -1,0 +1,374 @@
+#include "global.h"
+#include "event_data.h"
+#include "follower_npc.h"
+#include "item.h"
+#include "league_events.h"
+#include "league_selection.h"
+#include "notable_courier.h"
+#include "notable_friendship.h"
+#include "notable_haunt_talk.h"
+#include "notable_haunts.h"
+#include "notable_trainers.h"
+#include "pokemon_storage_system.h"
+#include "string_util.h"
+#include "text.h"
+#include "wayfarer_daily_slots.h"
+#include "wayfarer_world_data.h"
+#include "wayfarer_world_sim.h"
+#include "test/overworld_script.h"
+#include "test/test.h"
+#include "constants/battle_partner.h"
+#include "constants/characters.h"
+#include "constants/items.h"
+#include "constants/notable_haunt_talk.h"
+#include "constants/notable_haunts.h"
+#include "constants/notable_trainers.h"
+
+#if IS_WAYFARER
+
+// Notable haunts spec, Courier: giving the parcel, away lines, refreshing the trail, delivery, and limits.
+
+#define MESSAGE_LINE_PIXELS 208
+
+static void ResetCourier(u32 worldProgress)
+{
+    NotableHaunts_Reset();
+    ClearBag();
+    memset(&gSaveBlock3Ptr->NPCfollower, 0, sizeof(gSaveBlock3Ptr->NPCfollower));
+    gSaveBlock3Ptr->leagueEvent.invitationState = 0;
+    gDailySlotsDebugWorldProgress = worldProgress;
+    gDailySlotsDebugFlags |= DAILY_DEBUG_WORLD_PROGRESS;
+}
+
+static void EndCourier(void)
+{
+    gDailySlotsDebugFlags &= ~DAILY_DEBUG_WORLD_PROGRESS;
+    memset(&gSaveBlock3Ptr->NPCfollower, 0, sizeof(gSaveBlock3Ptr->NPCfollower));
+    gSaveBlock3Ptr->leagueEvent.invitationState = 0;
+}
+
+static void Place(u32 i, u8 haunt, u8 characterId)
+{
+    struct NotableHauntSlot *slot = &gSaveBlock3Ptr->notableHaunts.slots[i];
+
+    memset(slot, 0, sizeof(*slot));
+    slot->haunt = haunt;
+    slot->characterId = characterId;
+}
+
+// The trainer walking with the player (the Notable interactions walk), as test/notable_haunts.c sets it.
+static void WalkWith(u8 characterId)
+{
+    memset(&gSaveBlock3Ptr->NPCfollower, 0, sizeof(gSaveBlock3Ptr->NPCfollower));
+    SetFollowerNPCData(FNPC_DATA_IN_PROGRESS, TRUE);
+    SetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER, PARTNER_NOTABLE);
+    SetFollowerNPCData(FNPC_DATA_GFX_ID, gWayfarerWorldTrainers[WorldSim_SlotForCharacter(characterId)].graphicsId);
+}
+
+static void AcceptLineup(enum LeagueId league, u8 characterId)
+{
+    gSaveBlock3Ptr->leagueEvent.invitationState = LEAGUE_INVITATION_ACCEPTED;
+    gSaveBlock3Ptr->leagueEvent.eventId = 1;
+    gSaveBlock3Ptr->leagueEvent.acceptedLeague = league;
+    memset(&gPokemonStoragePtr->leagueEventTeams.lineup, 0, sizeof(gPokemonStoragePtr->leagueEventTeams.lineup));
+    gPokemonStoragePtr->leagueEventTeams.lineup[2].characterId = characterId;
+}
+
+static bool32 Contains(const u8 *text, const u8 *part)
+{
+    u32 n = StringLength(part);
+    for (; *text != EOS; text++)
+    {
+        if (StringCompareN(text, part, n) == 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// Every line of an expanded message fits the field message box, and every box holds at most two lines.
+static bool32 FitsMessageBoxes(const u8 *text)
+{
+    u8 line[128];
+    u32 length = 0, lines = 1;
+
+    for (;; text++)
+    {
+        if (*text == CHAR_NEWLINE || *text == CHAR_PROMPT_SCROLL || *text == CHAR_PROMPT_CLEAR || *text == EOS)
+        {
+            line[length] = EOS;
+            if (GetStringWidth(FONT_NORMAL, line, 0) > MESSAGE_LINE_PIXELS)
+                return FALSE;
+            if (*text == EOS)
+                return TRUE;
+            if (*text == CHAR_NEWLINE && ++lines > 2)
+                return FALSE;
+            if (*text == CHAR_PROMPT_CLEAR)
+                lines = 1;
+            length = 0;
+            continue;
+        }
+        if (length >= ARRAY_COUNT(line) - 1)
+            return FALSE;
+        line[length++] = *text;
+    }
+}
+
+static bool8 Give(u8 sender, u8 haunt)
+{
+    gSpecialVar_0x8004 = sender;
+    gSpecialVar_0x8005 = haunt;
+    return NotableCourier_Give();
+}
+
+// Brock at Viridian City (a Courier haunt) sends to Misty at Cerulean Cape, his only Kanto neighbour.
+static void GiveBrockToMisty(void)
+{
+    Place(0, NOTABLE_HAUNT_VIRIDIAN_CITY, NOTABLE_TRAINER_BROCK);
+    Place(1, NOTABLE_HAUNT_CERULEAN_CAPE, NOTABLE_TRAINER_MISTY);
+    EXPECT(Give(NOTABLE_TRAINER_BROCK, NOTABLE_HAUNT_VIRIDIAN_CITY));
+}
+
+TEST("Courier: the PARCEL is its own key item, apart from Oak's")
+{
+    EXPECT_NE(ITEM_COURIER_PARCEL, ITEM_OAKS_PARCEL);
+    EXPECT_EQ(GetItemPocket(ITEM_COURIER_PARCEL), POCKET_KEY_ITEMS);
+    EXPECT_NE(GetItemImportance(ITEM_COURIER_PARCEL), 0);
+    EXPECT_EQ(GetItemPrice(ITEM_COURIER_PARCEL), 0);
+    // The saved first-time item flags keep their size.
+    EXPECT_EQ(ITEM_FLAGS_COUNT, 113);
+}
+
+TEST("Courier: YES gives the PARCEL and saves the parcel, its trail already told")
+{
+    ResetCourier(20);
+    GiveBrockToMisty();
+    EXPECT(CheckBagHasItem(ITEM_COURIER_PARCEL, 1));
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_COURIER_PARCEL), 1);
+    EXPECT(!CheckBagHasItem(ITEM_OAKS_PARCEL, 1));
+    EXPECT(NotableHaunts_IsCourierActive());
+    EXPECT_EQ(NotableHaunts_GetCourierSender(), NOTABLE_TRAINER_BROCK);
+    EXPECT_EQ(NotableHaunts_GetCourierRecipient(), NOTABLE_TRAINER_MISTY);
+    EXPECT(NotableHaunts_IsCourierTrailSaid());
+    // The giving meeting never retells the trail; the recipient is due a delivery; anyone else, nothing.
+    EXPECT_EQ(GetNotableCourierFollowUp(NOTABLE_TRAINER_BROCK), COURIER_FOLLOWUP_NONE);
+    EXPECT_EQ(GetNotableCourierFollowUp(NOTABLE_TRAINER_MISTY), COURIER_FOLLOWUP_DELIVERY);
+    EXPECT_EQ(GetNotableCourierFollowUp(NOTABLE_TRAINER_ERIKA), COURIER_FOLLOWUP_NONE);
+    // One parcel at a time.
+    EXPECT(!Give(NOTABLE_TRAINER_BROCK, NOTABLE_HAUNT_VIRIDIAN_CITY));
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_COURIER_PARCEL), 1);
+    EndCourier();
+}
+
+TEST("Courier: with no one to name, or no room in Key Items, nothing is given")
+{
+    u16 item;
+
+    ResetCourier(20);
+    Place(0, NOTABLE_HAUNT_VIRIDIAN_CITY, NOTABLE_TRAINER_BROCK);
+    EXPECT(!Give(NOTABLE_TRAINER_BROCK, NOTABLE_HAUNT_VIRIDIAN_CITY));
+    EXPECT(!NotableHaunts_IsCourierActive());
+    EXPECT(!CheckBagHasItem(ITEM_COURIER_PARCEL, 1));
+
+    Place(1, NOTABLE_HAUNT_CERULEAN_CAPE, NOTABLE_TRAINER_MISTY);
+    for (item = ITEM_NONE + 1; item < ITEMS_COUNT && CheckBagHasSpace(ITEM_COURIER_PARCEL, 1); item++)
+    {
+        if (item != ITEM_COURIER_PARCEL && GetItemPocket(item) == POCKET_KEY_ITEMS)
+            AddBagItem(item, 1);
+    }
+    EXPECT(!CheckBagHasSpace(ITEM_COURIER_PARCEL, 1));
+    EXPECT(!Give(NOTABLE_TRAINER_BROCK, NOTABLE_HAUNT_VIRIDIAN_CITY));
+    EXPECT(!NotableHaunts_IsCourierActive());
+    EndCourier();
+}
+
+TEST("Courier: the trail names the recipient's haunt once, until a recompute moves them")
+{
+    ResetCourier(20);
+    GiveBrockToMisty();
+    // Placement clears the trail bit when the sender's or the recipient's haunt changes.
+    gSaveBlock3Ptr->notableHaunts.courier.trail = FALSE;
+    EXPECT_EQ(GetNotableCourierFollowUp(NOTABLE_TRAINER_BROCK), COURIER_FOLLOWUP_TRAIL);
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_BROCK;
+    EXPECT(NotableCourier_BufferTrail());
+    EXPECT(Contains(gStringVar4, NotableHaunt_TrainerName(NOTABLE_TRAINER_MISTY)));
+    EXPECT(Contains(gStringVar4, NotableHaunt_Get(NOTABLE_HAUNT_CERULEAN_CAPE)->name));
+    EXPECT(NotableHaunts_IsCourierTrailSaid());
+    EXPECT_EQ(GetNotableCourierFollowUp(NOTABLE_TRAINER_BROCK), COURIER_FOLLOWUP_NONE);
+    // Only the sender tells it.
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_MISTY;
+    EXPECT(!NotableCourier_BufferTrail());
+    EndCourier();
+}
+
+TEST("Courier: an unplaced recipient is named by their Gym's town, or by why they are away")
+{
+    ResetCourier(20);
+    GiveBrockToMisty();
+
+    // Misty leaves her haunt: her Gym's object still shows, so the trail names her town.
+    Place(1, NOTABLE_HAUNT_CERULEAN_CAPE, NOTABLE_TRAINER_NONE);
+    EXPECT(NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_MISTY));
+    EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
+    EXPECT(Contains(gStringVar4, COMPOUND_STRING("CERULEAN CITY")));
+
+    // A recipient with no Gym: in the accepted lineup, walking with the player, or nowhere known.
+    gSaveBlock3Ptr->notableHaunts.courier.recipient = NOTABLE_TRAINER_LANCE;
+    AcceptLineup(LEAGUE_ID_HOENN, NOTABLE_TRAINER_LANCE);
+    EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
+    EXPECT(Contains(gStringVar4, COMPOUND_STRING("HOENN LEAGUE")));
+    AcceptLineup(LEAGUE_ID_MASTERS, NOTABLE_TRAINER_LANCE);
+    EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
+    EXPECT(Contains(gStringVar4, COMPOUND_STRING("SEVII ISLANDS")));
+    gSaveBlock3Ptr->leagueEvent.invitationState = 0;
+
+    WalkWith(NOTABLE_TRAINER_LANCE);
+    EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
+    EXPECT(Contains(gStringVar4, COMPOUND_STRING("travelling with you!")));
+    memset(&gSaveBlock3Ptr->NPCfollower, 0, sizeof(gSaveBlock3Ptr->NPCfollower));
+
+    EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
+    EXPECT(Contains(gStringVar4, COMPOUND_STRING("Nobody")));
+    EXPECT(Contains(gStringVar4, NotableHaunt_TrainerName(NOTABLE_TRAINER_LANCE)));
+    EndCourier();
+}
+
+TEST("Courier: the recipient's delivery names the sender; settling removes the PARCEL and pays the sender +10")
+{
+    u8 brock, misty;
+
+    ResetCourier(20);
+    GiveBrockToMisty();
+    brock = NotableFriendship_GetScore(NOTABLE_TRAINER_BROCK);
+    misty = NotableFriendship_GetScore(NOTABLE_TRAINER_MISTY);
+
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_BROCK;
+    EXPECT(!NotableCourier_BufferDelivery());
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_MISTY;
+    EXPECT(NotableCourier_BufferDelivery());
+    EXPECT(Contains(gStringVar4, NotableHaunt_TrainerName(NOTABLE_TRAINER_BROCK)));
+
+    NotableCourier_Settle();
+    EXPECT(!NotableHaunts_IsCourierActive());
+    EXPECT(!CheckBagHasItem(ITEM_COURIER_PARCEL, 1));
+    EXPECT_EQ(NotableFriendship_GetScore(NOTABLE_TRAINER_BROCK), brock + 10);
+    // The recipient's +10 and reward come from the reward script, not from settling.
+    EXPECT_EQ(NotableFriendship_GetScore(NOTABLE_TRAINER_MISTY), misty);
+    EXPECT_EQ(NotableHaunts_GetRewardCounter(NOTABLE_TRAINER_BROCK), 0);
+    EXPECT_EQ(GetNotableCourierFollowUp(NOTABLE_TRAINER_MISTY), COURIER_FOLLOWUP_NONE);
+    // A settled parcel lets the haunt give another.
+    EXPECT(Give(NOTABLE_TRAINER_BROCK, NOTABLE_HAUNT_VIRIDIAN_CITY));
+    EndCourier();
+}
+
+TEST("Courier: a reward with no haunt pays the recipient and claims no haunt")
+{
+    u8 misty;
+
+    ResetCourier(100);
+    GiveBrockToMisty();
+    misty = NotableFriendship_GetScore(NOTABLE_TRAINER_MISTY);
+    VarSet(VAR_HAUNT_CHARACTER, NOTABLE_TRAINER_MISTY);
+    VarSet(VAR_HAUNT_NUMBER, 0);
+    NotableHaunt_ClaimReward();
+    EXPECT_EQ(NotableHaunts_GetRewardCounter(NOTABLE_TRAINER_MISTY), 1);
+    EXPECT_EQ(NotableFriendship_GetScore(NOTABLE_TRAINER_MISTY), misty + 10);
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_CERULEAN_CAPE));
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY));
+
+    // With a haunt, the placed trainer is paid and the haunt is claimed, as before.
+    VarSet(VAR_HAUNT_CHARACTER, NOTABLE_TRAINER_MISTY);
+    VarSet(VAR_HAUNT_NUMBER, NOTABLE_HAUNT_CERULEAN_CAPE);
+    NotableHaunt_ClaimReward();
+    EXPECT_EQ(NotableHaunts_GetRewardCounter(NOTABLE_TRAINER_MISTY), 2);
+    EXPECT(NotableHaunts_IsClaimed(NOTABLE_HAUNT_CERULEAN_CAPE));
+    EndCourier();
+}
+
+TEST("Courier: on load the Bag follows the courier state")
+{
+    ResetCourier(20);
+    GiveBrockToMisty();
+    // An active parcel whose PARCEL went missing gets it back.
+    RemoveBagItem(ITEM_COURIER_PARCEL, 1);
+    EXPECT(NotableHaunts_OnLoad());
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_COURIER_PARCEL), 1);
+    // A PARCEL with no active parcel is removed.
+    NotableHaunts_ClearCourier();
+    EXPECT(NotableHaunts_OnLoad());
+    EXPECT(!CheckBagHasItem(ITEM_COURIER_PARCEL, 1));
+    // A parcel whose recipient can't be placed is settled, its PARCEL removed and nothing paid.
+    GiveBrockToMisty();
+    gSaveBlock3Ptr->notableHaunts.courier.recipient = NOTABLE_TRAINER_TATE_LIZA;
+    EXPECT(NotableHaunts_OnLoad());
+    EXPECT(!NotableHaunts_IsCourierActive());
+    EXPECT(!CheckBagHasItem(ITEM_COURIER_PARCEL, 1));
+    EndCourier();
+}
+
+TEST("Courier: every trail and delivery line fits the message box")
+{
+    u32 sender, recipient, haunt, longest = 0, width = 0;
+
+    ResetCourier(20);
+    for (haunt = 1; NotableHaunt_Get(haunt) != NULL; haunt++)
+    {
+        u32 w = GetStringWidth(FONT_NORMAL, NotableHaunt_Get(haunt)->name, 0);
+        if (w > width)
+        {
+            width = w;
+            longest = haunt;
+        }
+    }
+    for (recipient = 1; recipient <= NOTABLE_TRAINER_COUNT; recipient++)
+    {
+        if (recipient == NOTABLE_TRAINER_TATE_LIZA)
+            continue;
+        sender = recipient == NOTABLE_TRAINER_BROCK ? NOTABLE_TRAINER_MISTY : NOTABLE_TRAINER_BROCK;
+        NotableHaunts_ClearCourier();
+        EXPECT(NotableHaunts_StartCourier(sender, recipient));
+        Place(0, longest, recipient);
+        EXPECT(BufferNotableCourierTrail(sender));
+        EXPECT(FitsMessageBoxes(gStringVar4));
+        Place(0, longest, NOTABLE_TRAINER_NONE);
+        EXPECT(BufferNotableCourierTrail(sender));
+        EXPECT(FitsMessageBoxes(gStringVar4));
+        AcceptLineup(LEAGUE_ID_INDIGO, recipient);
+        EXPECT(BufferNotableCourierTrail(sender));
+        EXPECT(FitsMessageBoxes(gStringVar4));
+        gSaveBlock3Ptr->leagueEvent.invitationState = 0;
+        // The recipient's delivery, naming each sender in turn.
+        gSpecialVar_0x8004 = recipient;
+        EXPECT(NotableCourier_BufferDelivery());
+        EXPECT(FitsMessageBoxes(gStringVar4));
+    }
+    EndCourier();
+}
+
+TEST("Courier: the specials run from a script")
+{
+    ResetCourier(20);
+    Place(0, NOTABLE_HAUNT_VIRIDIAN_CITY, NOTABLE_TRAINER_BROCK);
+    Place(1, NOTABLE_HAUNT_CERULEAN_CAPE, NOTABLE_TRAINER_MISTY);
+    RUN_OVERWORLD_SCRIPT(
+        setvar VAR_0x8004, NOTABLE_TRAINER_BROCK;
+        setvar VAR_0x8005, NOTABLE_HAUNT_VIRIDIAN_CITY;
+        specialvar VAR_RESULT, NotableCourier_Give;
+    );
+    EXPECT_EQ(gSpecialVar_Result, TRUE);
+    RUN_OVERWORLD_SCRIPT(
+        setvar VAR_0x8004, NOTABLE_TRAINER_MISTY;
+        specialvar VAR_RESULT, NotableCourier_FollowUp;
+    );
+    EXPECT_EQ(gSpecialVar_Result, COURIER_FOLLOWUP_DELIVERY);
+    RUN_OVERWORLD_SCRIPT(
+        setvar VAR_0x8004, NOTABLE_TRAINER_MISTY;
+        specialvar VAR_RESULT, NotableCourier_BufferDelivery;
+        special NotableCourier_Settle;
+        specialvar VAR_RESULT, NotableCourier_FollowUp;
+    );
+    EXPECT_EQ(gSpecialVar_Result, COURIER_FOLLOWUP_NONE);
+    EXPECT(!CheckBagHasItem(ITEM_COURIER_PARCEL, 1));
+    EndCourier();
+}
+
+#endif // IS_WAYFARER

@@ -53,21 +53,28 @@ u32 NotableHaunt_FallbackMoney(u8 characterId)
     return NotableHaunts_GetPrizeMoney(GetNotableTrainerById(characterId), NotableHaunts_GetWorldProgress());
 }
 
+void NotableHaunts_PayTrainer(u8 characterId, bool8 poolEntry)
+{
+    const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
+    u8 counter;
+
+    if (trainer == NULL)
+        return;
+    counter = NotableHaunts_GetRewardCounter(characterId);
+    // The counter records pool entries received, so it never passes the pool (nor the 4 bits it is saved in).
+    if (poolEntry && counter < trainer->rewardPoolCount && counter < NOTABLE_HAUNT_COUNTER_MAX)
+        NotableHaunts_SetRewardCounter(characterId, counter + 1);
+    NotableFriendship_AddQuestPoints(characterId);
+}
+
 void NotableHaunts_OnQuestCompleted(u8 haunt, bool8 poolEntry)
 {
-    const struct NotableTrainer *trainer;
     u8 characterId = NotableHaunts_GetPlacedCharacter(haunt);
-    u8 counter;
 
     if (characterId == NOTABLE_TRAINER_NONE)
         return;
-    trainer = GetNotableTrainerById(characterId);
-    counter = NotableHaunts_GetRewardCounter(characterId);
-    // The counter records pool entries received, so it never passes the pool (nor the 4 bits it is saved in).
-    if (poolEntry && trainer != NULL && counter < trainer->rewardPoolCount && counter < NOTABLE_HAUNT_COUNTER_MAX)
-        NotableHaunts_SetRewardCounter(characterId, counter + 1);
+    NotableHaunts_PayTrainer(characterId, poolEntry);
     NotableHaunts_SetClaimed(haunt);
-    NotableFriendship_AddQuestPoints(characterId);
     NotableHaunts_SetAsked(haunt, FALSE);
     NotableHaunts_SetSearch(haunt, HAUNT_SEARCH_NONE);
 }
@@ -184,9 +191,15 @@ void NotableHaunt_GiveFallbackMoney(void)
 void NotableHaunt_ClaimReward(void)
 {
     u16 item;
-    u8 reward = NotableHaunt_NextReward(VarGet(VAR_HAUNT_CHARACTER), NotableHaunts_GetWorldProgress(), &item);
+    u8 characterId = VarGet(VAR_HAUNT_CHARACTER);
+    u8 reward = NotableHaunt_NextReward(characterId, NotableHaunts_GetWorldProgress(), &item);
+    u8 haunt = VarGet(VAR_HAUNT_NUMBER);
 
-    NotableHaunts_OnQuestCompleted(VarGet(VAR_HAUNT_NUMBER), reward != HAUNT_REWARD_MONEY);
+    // No haunt: a reward that belongs to no placement (a Courier delivery), paid to the trainer with no claim.
+    if (haunt == 0)
+        NotableHaunts_PayTrainer(characterId, reward != HAUNT_REWARD_MONEY);
+    else
+        NotableHaunts_OnQuestCompleted(haunt, reward != HAUNT_REWARD_MONEY);
 }
 
 #endif // IS_WAYFARER

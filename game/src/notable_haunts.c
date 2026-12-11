@@ -3,6 +3,7 @@
 
 #if IS_WAYFARER
 #include "event_data.h"
+#include "item.h"
 #include "notable_trainers.h"
 #include "trainer_rating.h"
 #include "wayfarer_daily_slots.h"
@@ -162,6 +163,62 @@ static bool8 IsPlaceableCharacter(u8 characterId)
     return IsCharacterId(characterId) && characterId != NOTABLE_TRAINER_TATE_LIZA;
 }
 
+bool8 NotableHaunts_IsCourierActive(void)
+{
+    return State()->courier.active;
+}
+
+u8 NotableHaunts_GetCourierSender(void)
+{
+    return State()->courier.active ? State()->courier.sender : NOTABLE_TRAINER_NONE;
+}
+
+u8 NotableHaunts_GetCourierRecipient(void)
+{
+    return State()->courier.active ? State()->courier.recipient : NOTABLE_TRAINER_NONE;
+}
+
+bool8 NotableHaunts_IsCourierTrailSaid(void)
+{
+    return State()->courier.active && State()->courier.trail;
+}
+
+bool8 NotableHaunts_StartCourier(u8 sender, u8 recipient)
+{
+    struct NotableHauntCourier *courier = &State()->courier;
+
+    if (courier->active || !IsPlaceableCharacter(sender) || !IsPlaceableCharacter(recipient) || sender == recipient)
+        return FALSE;
+    courier->sender = sender;
+    courier->recipient = recipient;
+    courier->active = TRUE;
+    courier->trail = TRUE;
+    return TRUE;
+}
+
+void NotableHaunts_SetCourierTrailSaid(void)
+{
+    if (State()->courier.active)
+        State()->courier.trail = TRUE;
+}
+
+void NotableHaunts_ClearCourier(void)
+{
+    memset(&State()->courier, 0, sizeof(State()->courier));
+}
+
+// The Bag follows the courier state: one PARCEL while a parcel is active, none otherwise.
+static void SyncCourierParcel(void)
+{
+    u16 held = CountTotalItemQuantityInBag(ITEM_COURIER_PARCEL);
+    u16 wanted = State()->courier.active ? 1 : 0;
+
+    if (held > wanted)
+        RemoveBagItem(ITEM_COURIER_PARCEL, held - wanted);
+    else if (held < wanted)
+        AddBagItem(ITEM_COURIER_PARCEL, wanted - held);
+}
+
 static bool8 QuestUsesSearch(u8 quest)
 {
     return quest == HAUNT_QUEST_LOST_SOMETHING;
@@ -247,10 +304,10 @@ static void Prune(void)
     ClearBitPadding(state->eggOutstanding, sizeof(state->eggOutstanding));
     ClearBitPadding(state->handicapAttempted, sizeof(state->handicapAttempted));
     ClearBitPadding(state->handicapBeaten, sizeof(state->handicapBeaten));
-    // A parcel whose sender or recipient is gone, or can't be placed, is settled: nothing is paid. (The PARCEL
-    // in the Bag follows the courier state once Courier exists.)
+    // A parcel whose sender or recipient is gone, or can't be placed, is settled: nothing is paid.
     if (state->courier.active && (!IsPlaceableCharacter(state->courier.sender) || !IsPlaceableCharacter(state->courier.recipient)))
         memset(&state->courier, 0, sizeof(state->courier));
+    SyncCourierParcel();
 }
 
 static bool8 IsSlotValid(const struct NotableHauntSlot *slot)

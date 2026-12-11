@@ -156,6 +156,17 @@ u8 NotableHaunts_GetEggsGiven(u8 characterId);
 void NotableHaunts_SetEggsGiven(u8 characterId, u8 count);
 bool8 NotableHaunts_IsEggOutstanding(u8 characterId);
 void NotableHaunts_SetEggOutstanding(u8 characterId, bool8 outstanding);
+
+// The one Courier parcel (spec "Courier"). The getters read NOTABLE_TRAINER_NONE / FALSE with no active parcel.
+bool8 NotableHaunts_IsCourierActive(void);
+u8 NotableHaunts_GetCourierSender(void);
+u8 NotableHaunts_GetCourierRecipient(void);
+bool8 NotableHaunts_IsCourierTrailSaid(void);   // the trail bit: set at the gift and when the trail plays
+// Saves a new active parcel with its trail bit set; FALSE, with nothing changed, while one is active or for an
+// end that can't be placed. The PARCEL itself is the caller's.
+bool8 NotableHaunts_StartCourier(u8 sender, u8 recipient);
+void NotableHaunts_SetCourierTrailSaid(void);
+void NotableHaunts_ClearCourier(void);
 bool8 NotableHaunts_HandicapAttempted(u8 characterId);
 bool8 NotableHaunts_HandicapBeaten(u8 characterId);
 // Records the one handicap attempt (attempted, and beaten on a win). The bits never clear.
