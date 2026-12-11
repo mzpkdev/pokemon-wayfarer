@@ -75,7 +75,7 @@ extern const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT];
 // A test's stand-in quest: while gNotableHauntsDebugQuest is a HAUNT_QUEST_*, NotableHaunt_Get gives haunt
 // gNotableHauntsDebugHaunt that quest, with the quest type's own lines. Everything that reads the haunt through
 // NotableHaunt_Get sees it, placement's draw included, so a test sets it after placement to keep the trainer placed
-// there. For quest types no catalog haunt uses yet (Handicap).
+// there. For a quest type no catalog haunt uses yet, or one played at a haunt other than its own.
 extern u8 gNotableHauntsDebugHaunt;
 extern u8 gNotableHauntsDebugQuest;
 #endif

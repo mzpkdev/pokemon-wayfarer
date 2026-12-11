@@ -114,6 +114,9 @@ static const u16 sHauntMaps_CeruleanCave[] = {MAP_CERULEAN_CAVE_1F_HNS, MAP_CERU
 static const u8 sHauntName_IndigoPlateau[] = _("INDIGO PLATEAU");
 static const u16 sHauntMaps_IndigoPlateau[] = {MAP_INDIGO_PLATEAU_POKEMON_CENTER_HNS};
 
+static const u8 sHauntName_LeaguePlaza[] = _("LEAGUE PLAZA");
+static const u16 sHauntMaps_LeaguePlaza[] = {MAP_ROUTE23_HNS};
+
 const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT] =
 {
     [NOTABLE_HAUNT_ROUTE_1 - 1] =
@@ -565,6 +568,26 @@ const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT] =
         .hometown = HAUNT_HOMETOWN_NONE,
         .nextDoor = 0,
         .mapCount = ARRAY_COUNT(sHauntMaps_IndigoPlateau),
+    },
+    [NOTABLE_HAUNT_LEAGUE_PLAZA - 1] =
+    {
+        .name = sHauntName_LeaguePlaza,
+        .maps = sHauntMaps_LeaguePlaza,
+        .themeMask = (1 << TYPE_DRAGON) | (1 << TYPE_WATER),
+        .stand = {MAP_ROUTE23_HNS, 6, 10},
+        .buddy = {MAP_ROUTE23_HNS, 7, 10},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_TRAIN | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_LEAGUE_PLAZA,
+        .region = HAUNT_REGION_KANTO,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_HANDICAP,
+        .eliteTR = 80,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_LeaguePlaza),
     },
 };
 

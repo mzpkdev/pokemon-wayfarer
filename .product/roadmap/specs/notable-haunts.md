@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Eight quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle and Handicap, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap has no catalog haunt yet, so only a test plays it. Trade, Egg sitting and Courier propose, but `YES` only answers; Wanted gives `QUIRK`. No follow-up, traded slot, Courier delivery at a haunt or Egg sitting runs yet, and the HNS cameos still stand; a recipient's Gym object delivers a parcel ([Courier engine](#courier-engine)), once Courier's `YES` gives one. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine) and the fallback's [prize money](#prize-money). Built as engine pieces, not yet called by the talk: the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s PARCEL, trail, and delivery.
+Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Eight quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle and Handicap, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Trade, Egg sitting and Courier propose, but `YES` only answers; Wanted gives `QUIRK`. No follow-up, traded slot, Courier delivery at a haunt or Egg sitting runs yet, and the HNS cameos still stand; a recipient's Gym object delivers a parcel ([Courier engine](#courier-engine)), once Courier's `YES` gives one. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine) and the fallback's [prize money](#prize-money). Built as engine pieces, not yet called by the talk: the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s PARCEL, trail, and delivery.
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -380,7 +380,7 @@ each jump. At world progress 0 everyone is settled.
 
 Each day only some active haunts are **open**, chosen region by region: in
 each region, `k = ceil(n / 6)` of its `n` active haunts, one in six rounded
-up (3 of Kanto's 17 below TR 80, 4 of 21 from 80; 3 of Johto's 18 below TR
+up (3 of Kanto's 17 below TR 80, 4 of 22 from 80; 3 of Johto's 18 below TR
 120, and 4 of 19 from 120; 3 of Hoenn's 16 below TR 80, and 3 of 18 from
 80; 2 of the islands' 8). Sevii and Alola, both reached by ship, open as
 one group. With `i` a haunt's catalog position, a region's
@@ -447,7 +447,7 @@ changes with world progress, which in v0 comes only from badges: +10 for
 each of the first eight, then +5 for each up to 24
 ([formula](../../specs/player-trainer-rating.md#formula-v0)), so 25 values
 from 0 to 160. In Kanto, below TR 80 the 17 non-elite haunts are active;
-from 80, all 21. Each region's elite haunts follow their own gate.
+from 80, all 22. Each region's elite haunts follow their own gate.
 
 A haunt that stays open into the next day with the same trainer keeps its
 claim; one that closes and reopens, or changes trainer, starts fresh
@@ -1753,9 +1753,9 @@ number at once, with the one system line
 A trainer far ahead of the player offers to fight the player's whole team
 with their signature ace alone. It reuses [One on one](#one-on-one)'s ace
 and its no-blackout route, but the player brings everything: the full party
-and the Bag. Handicap has no worked haunt yet: the talk below is built
-and tested at a haunt given the quest by the
-[test hook](#test-hooks-and-budgets).
+and the Bag. Its worked haunt is the
+[League plaza](#worked-example-league-plaza); the
+[test hook](#test-hooks-and-budgets) also gives the quest to other haunts.
 
 **Not retryable.** Handicap is the only quest type that isn't retryable:
 each trainer gives **one attempt, ever**, at any of their Handicap haunts,
@@ -2089,7 +2089,7 @@ open on about 18% of days, one in six
   ([qualifier 5](#candidates)). Then about a quarter of the time (18% to
   26%) through 4 badges, and 14% to 23% later.
 - **Drake**, a Hoenn traveller, joins at 5 badges, once within reach, and
-  holds it on 11% to 19% of its open days from then on.
+  holds it on 12% to 19% of its open days from then on.
 - **The rest:** Erika, Janine, Brawly, and Bugsy, and from 4 badges
   Bruno, at 2% to 13% each.
 
@@ -2855,7 +2855,7 @@ too little to be drawn. The forest is open on about 18% of days
 - **Erika** has Grass aces (Vileplume and Victreebel) and is from Kanto.
   She holds it on 17% to 26%.
 - **Janine**'s Venomoth scores the same as Erika, and she holds it on 22%
-  to 35%.
+  to 36%.
 - **Misty, Brock, and Blue** take the rest, 3% to 14% each, and Will
   joins at 6 badges.
 
@@ -2972,7 +2972,7 @@ with me (Diglett's Cave), One on one (Celadon Game Corner), Lost something
 (Cerulean Cape), Quiz (Pewter Museum), and Catch me one (Viridian Forest);
 Route 1 adds Bring me, Viridian City Courier, and the Lavender Soul House
 Egg sitting, the Saffron Fighting Dojo Swap battle, and the Cinnabar shore
-Trade. Wanted and Handicap have no worked haunt yet.
+Trade. The League plaza adds Handicap; Wanted has no worked haunt yet.
 
 ## Worked example: Route 1
 
@@ -3027,7 +3027,7 @@ It is open on about 17% of days, one in six
 - **Janine, Brock, Bugsy, Brawly, and Misty** share the rest, 5% to 21%
   each, and Bruno joins at 4 badges.
 - **Drake** takes over at 5 badges, once within reach, with 27% to 39%,
-  and **Will** joins at 6 with 11% to 19%. Giovanni stays at 10% to 18%.
+  and **Will** joins at 6 with 11% to 20%. Giovanni stays at 10% to 18%.
 
 No haunt opens on day 1 ([days](#days-badges-and-placement)), so no one
 waits here for a player just leaving Pallet; the route's first open days
@@ -3185,7 +3185,7 @@ placeholder weights):
 Bugsy and Brawly score 1 on a settled trainer's sightsee, under the 2 a
 draw takes. Pewter is two maps away, past Route 2, so Brock isn't kept from
 Viridian before his badge ([candidates](#candidates)). The town is open on
-about 17% of days (19% from 8 badges); on its open days:
+about 17% of days (18% from 8 badges); on its open days:
 
 - **Brock** holds it most often: his signature Steelix gives the Ground
   theme, and a Field marshal sightsees. 72% on a new save, 64% to 72%
@@ -3405,7 +3405,7 @@ placeholder weights):
 | Misty | 0 | 2 (Field marshal) | 1 (settled) | 3 | 9 |
 | Will | 2 (Gardevoir, Fairy) | 2 (Field marshal) | 0 (rising) | 4 | out of reach |
 
-Everyone else scores 0 or 1. The summit is open on about 18% of days
+Everyone else scores 0 or 1. The summit is open on about 17% of days
 ([days](#days-badges-and-placement)); on its open days:
 
 - **Giovanni** holds it most often: 46% on a new save, 38% to 55% from 1
@@ -3567,7 +3567,7 @@ days ([days](#days-badges-and-placement)); on its open days:
 - **Giovanni** holds it on 32% to 35% through 4 badges, 21% to 28% after.
 - **Bruno** joins at 4 badges, once within reach, with 18% to 30%: the
   Kanto Elite Four's own fighter, training in the dark.
-- **Bugsy** takes 8% to 19%, **Brock** 3% to 9%, and from 5 badges
+- **Bugsy** takes 8% to 19%, **Brock** 3% to 8%, and from 5 badges
   **Drake** and **Lorelei** up to 7%.
 
 The scenes below follow one save.
@@ -3812,9 +3812,9 @@ placeholder weights):
 
 The Ghost theme pulls no one: Agatha is aloof and never visits a public
 haunt, and Morty doesn't travel. Lying low is the Hexer's activity, so the
-chapel is Erika's and Janine's. It is open on about 18% of days
+chapel is Erika's and Janine's. It is open on about 17% of days
 ([days](#days-badges-and-placement)), and on its open days Erika holds it
-on 50% to 54% and Janine on 44% to 50%; on under 1% both were drawn
+on 50% to 55% and Janine on 44% to 50%; on under 1% both were drawn
 earlier that day and it stands empty. Neither's Gym is near Lavender, so
 both come before their badges.
 
@@ -3954,7 +3954,7 @@ placeholder weights):
 | Will | 2 (Slowbro, Water) | 2 (Field marshal) | 0 (rising) | 0 | 4 | out of reach |
 | Brock | 0 | 2 (Field marshal) | 0 (rising) | 0 | 2 | 4 |
 
-The harbour is open on 18% to 20% of days
+The harbour is open on 18% to 19% of days
 ([days](#days-badges-and-placement)); on its open days:
 
 - **Misty** holds it on 70% to 76% before 3 badges, 39% to 41% at 3 and 4,
@@ -4097,12 +4097,12 @@ placeholder weights):
 | Brock | 0 | 2 (Field marshal) | 0 (rising) | 0 | 2 | 4 |
 | Will | 0 | 2 (Field marshal) | 0 (rising) | 0 | 2 | out of reach |
 
-The roof is open on 19% to 21% of days
+The roof is open on 19% to 20% of days
 ([days](#days-badges-and-placement)); on its open days:
 
 - **Erika** is kept off her own town's roof until her badge
   ([qualifier 5](#candidates)), then holds it on 77% to 83% at 4 to 6
-  badges and 67% to 79% after: the roof is hers once she is beaten.
+  badges and 66% to 80% after: the roof is hers once she is beaten.
 - **Misty** (50% to 61%) and **Brock** (34% to 46%) share it before
   then, and stay on at 4% to 14% each after.
 - **Will** joins at 6 badges (7% to 16%).
@@ -4230,13 +4230,13 @@ Training is the Brawler's and the Sweeper's activity, and rising momentum
 points at it too; the Dojo's Fighting theme pulls the two Fighting
 specialists ahead. Sabrina, whose hometown this is, is aloof, so she
 never comes to a public haunt ([candidates](#candidates)). The Dojo is open
-on 18% to 19% of days ([days](#days-badges-and-placement)); on its open
+on 18% of days ([days](#days-badges-and-placement)); on its open
 days:
 
 - **Brawly**, a Hoenn traveller, holds it on 64% to 65% before 4 badges,
   then 32% to 43%.
-- **Bruno** joins at 4 badges, once within reach, and holds it on 27% to
-  43%.
+- **Bruno** joins at 4 badges, once within reach, and holds it on 28% to
+  44%.
 - **Bugsy** takes 29% to 31% early and 12% to 27% after.
 - **Giovanni** comes on 2% to 7%, and **Drake** and **Lorelei** join at 5
   badges with up to 8% each.
@@ -4354,15 +4354,15 @@ placeholder weights):
 | Brock | 0 | 2 (Field marshal) | 0 | 2 | 4 |
 | Brawly | 2 (Medicham, Psychic) | 0 (Brawler) | 0 | 2 | 4 |
 
-The room opens only from world progress 80, and then on 19% of days
+The room opens only from world progress 80, and then on 18% of days
 ([days](#days-badges-and-placement)). It is remote, so the aloof may come:
 it is the one Kanto haunt Sabrina can reach that is hers
 ([candidates](#candidates)). On its open days:
 
-- **Sabrina** holds it on 36% at 8 to 10 badges and 23% to 35% after.
-- **Misty** takes 15% to 24%, **Will** 17% to 25%, and **Blue** 9% to
+- **Sabrina** holds it on 35% at 8 to 10 badges and 23% to 35% after.
+- **Misty** takes 16% to 24%, **Will** 17% to 25%, and **Blue** 9% to
   14%.
-- **Steven**, aloof too, joins at 11 badges with up to 25%.
+- **Steven**, aloof too, joins at 11 badges with up to 24%.
 - **Brock** and **Brawly** come on 2% to 4% each.
 
 **Scene 1: Sabrina, a quiz on her own** (8 badges, world progress 80, day
@@ -4498,11 +4498,11 @@ placeholder weights):
 | Giovanni | 2 (Persian, Normal) | 0 (Brawler) | 0 | 2 | 4 |
 | Will | 0 | 2 (Field marshal) | 0 | 2 | out of reach |
 
-The Safari is open on 17% to 19% of days
+The Safari is open on 17% to 18% of days
 ([days](#days-badges-and-placement)); on its open days:
 
 - **Janine** is kept off her own town's Safari until her badge
-  ([qualifier 5](#candidates)), then holds it on 55% to 66%.
+  ([qualifier 5](#candidates)), then holds it on 55% to 65%.
 - **Erika**, whose Grass aces are half Poison, holds it on 43% to 51%
   before then and 14% to 22% after.
 - **Giovanni** takes 11% to 27% early and 4% to 11% later, **Misty** 15% to
@@ -4642,10 +4642,10 @@ Training is the Brawler's and the Sweeper's activity, so the bout-seekers
 spread the rest evenly. The cave is open on 17% to 19% of days
 ([days](#days-badges-and-placement)); on its open days:
 
-- **Misty** holds it on about half before 4 badges, 31% at 4, and 15% to
+- **Misty** holds it on about half before 4 badges, 31% at 4, and 16% to
   26% after.
-- **Lorelei** joins at 5 badges, once within reach, and holds it on 37% to
-  45%.
+- **Lorelei** joins at 5 badges, once within reach, and holds it on 36% to
+  44%.
 - **Brawly**, **Giovanni**, and **Bugsy** take 15% to 20% each early, and
   **Bruno** 22% at 4 badges; all fall to 3% to 11% once Lorelei comes.
 - **Drake** and **Will** join at 5 and 6 badges, with up to 10% each.
@@ -4755,7 +4755,7 @@ holiday island should, spreads it among the sightseers. Scores at 5 badges
 
 Blaine is Cinnabar's Gym Leader, so he is kept out until the player beats
 him ([qualifier 5](#candidates)); after that he scores 7, or 8 while
-settled. The shore is open on 18% to 20% of days
+settled. The shore is open on 18% to 19% of days
 ([days](#days-badges-and-placement)); on its open days:
 
 - **Misty** (27% to 45%), **Blue** (27% to 38%), and **Brock** (21% to
@@ -4907,13 +4907,13 @@ placeholder weights):
 
 Lance and Steven are aloof, and this is a remote elite haunt, so both are
 candidates ([qualifier 3](#candidates)); Lance, at TR 200, is far out of
-reach, and Steven (TR 123) comes within reach at 11 badges. The cave is open on about 20% of
+reach, and Steven (TR 123) comes within reach at 11 badges. The cave is open on about 19% of
 days from 8 badges ([days](#days-badges-and-placement)); on its open days:
 
-- **Brawly**, **Bruno**, **Giovanni**, and **Drake** share it, at 16% to
-  24% each: the fighters and the dragon tamer.
+- **Brawly**, **Bruno**, **Giovanni**, and **Drake** share it, at 15% to
+  25% each: the fighters and the dragon tamer.
 - **Bugsy** takes 7% to 14% on his Heracross.
-- **Brock**, **Misty**, and **Lorelei** take 1% to 5% each, and
+- **Brock**, **Misty**, and **Lorelei** take 1% to 6% each, and
   **Steven** up to 6% from 11 badges.
 
 At the gate the player's TR is 80, at or above every fame threshold
@@ -5050,11 +5050,11 @@ Sabrina and Steven are aloof, and this is a remote elite haunt, so both are
 candidates ([qualifier 3](#candidates)); Steven (TR 123) comes within reach
 at 11 badges. Misty is kept from the cave until her badge, since it opens
 off her Gym's town ([qualifier 5](#candidates)). The cave is open on about
-20% of days from 8 badges ([days](#days-badges-and-placement)); on its
+19% of days from 8 badges ([days](#days-badges-and-placement)); on its
 open days:
 
 - **Sabrina** (16% to 24%), **Misty** (12% to 18%), **Brawly** (13% to
-  21%), and **Will** (9% to 19%) share most of it, and **Steven** takes
+  20%), and **Will** (9% to 19%) share most of it, and **Steven** takes
   12% to 18% from 11 badges.
 - **Blue, Giovanni, Bugsy, Drake, Lorelei, and Bruno** take 1% to 10%
   each.
@@ -5189,7 +5189,7 @@ never placed in Kanto (Falkner, Tate & Liza, Wattson the Bomber), and a
 settled trainer's relax adds 1, too little alone. A trainer in an
 accepted League lineup is never placed ([candidates](#candidates)), so
 nobody waits in the lobby for a battle they are already in. The lobby is
-open on about 19% of days from 8 badges
+open on about 18% of days from 8 badges
 ([days](#days-badges-and-placement)); on its open days **Will** holds it
 on 25% to 40%, **Misty** on 20% to 33%, **Blue** on 19% to 29%, and
 **Brock** on 13% to 23%.
@@ -5286,6 +5286,151 @@ worked Quiz fits a third place of its own, after the
 [Dojo back room](#worked-example-dojo-back-room)'s test: a last revision
 at the League's door, on the drawn trainer's own aces.
 
+## Worked example: League plaza
+
+**Tags.** Region Kanto; themes Dragon and Water; elite, gate TR 80; no
+hometown; activities train and sightsee (trainers who have nothing left to
+prove in Kanto's League train beneath it, and take in the view down Route
+23); setting remote; capacity 1; quest Handicap. Map `Route23_hns`, whose
+only reachable part is the top: the Victory Road door at (18, 20), the
+corridor north of it, the statue plaza, and the path up to the Indigo
+Plateau. The map has no objects or scripts, only four statue signs at
+(2, 8), (5, 8), (18, 8) and (21, 8), none blocked, and its long southern
+part is sealed off. The standing tile is (6, 10) on the statue plaza, and the
+buddy's, derived, is (7, 10), both clear of the way from the Victory Road
+door to the Plateau. The themes are the route's own: Dratini to Dragonair
+by fishing, Goldeen, Poliwag and Gyarados.
+
+**Name.** The map's popup says INDIGO PLATEAU, which haunt 21 already uses,
+so the haunt is "LEAGUE PLAZA".
+
+**Quest.** "Your whole team against my {ACE}. Think that's enough?" The
+[Handicap](#handicap) is the haunt's whole reason: a trainer 40 to 70 TR
+ahead offers the player one humbling battle, at the foot of the League
+([design rule 1](#design-rules)). Its hosts are set by
+[the gate](#the-gate), not the place: from 2 badges only aloof trainers
+are ever 40 TR ahead, and aloof trainers stand only at remote elite
+haunts, so a Kanto Handicap haunt has to be both. Elite and remote, the
+plaza draws one host per badge band:
+
+| Badges | World progress | Passes the gate here |
+| ---: | ---: | --- |
+| 0 to 7 | – | inactive below TR 80 |
+| 8 | 80 | Steven (TR 123; Wallace, at 119, is one short) |
+| 9 to 17 | 85 to 125 | Wallace (TR 126 to 177) |
+| 18 to 20 | 130 to 140 | Wallace (TR 180 to 183) and Lance (TR 200) |
+| 21 to 24 | 145 to 160 | Lance (TR 200) |
+
+**Who's likely, and why.** Scores of the three who can ever be placed
+here (placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Steven | – | 2 (Field marshal: sightsee) | 1 (rising: train) | 3 | 9 |
+| Wallace | 4 (Water) | – (Turtle) | 1 (rising: train) | 5 | 25 |
+| Lance | 4 (Dragon) | – (Tactician) | 1 (settled: sightsee) | 5 | 25 |
+
+No one else is 40 to 70 TR ahead at any badge count from 8, so the pool
+holds one trainer, or two from 18 to 20. The plaza is open on about 17% of
+days from 8 badges ([days](#days-badges-and-placement)) and is never
+empty when open: **Steven** holds it on every open day at 8 badges,
+**Wallace** from 9 to 17, Wallace on 51% and **Lance** on 49% from 18 to
+20, and Lance alone from 21. Below 8 badges every placement is unchanged;
+from 8 the plaza takes one of Kanto's four open slots on about 1 day in 6,
+and each other haunt loses about 1 open day in 100.
+
+**Story.** League rooms seat only an accepted event's lineup, and a
+lineup member is never placed ([candidates](#candidates)), so no host
+waits outside for a battle they are in. The circuit makes Blue the story's
+Indigo Champion, and the Handicap lines never call anyone Champion.
+Steven's Space Center copy, Wallace's Cave of Origin copy and Lance's Lake
+of Rage copy all stand in other regions ([design rule 2](#design-rules)).
+
+**Rules checked.**
+
+- **Rule 1.** A trainer far ahead offering a handicap is a test and an
+  invitation, never a plea, and it reads the same from Steven, Wallace
+  or Lance.
+- **Rule 3.** The gate and band keep every host 40 to 70 TR ahead, and one
+  attempt per trainer, ever, keeps it a moment rather than a grind. The
+  reward is the next entry of the host's pool, as at any quest.
+- **Rule 4, bent by the quest type.** Within a badge band the host is one
+  trainer: that comes from the Handicap gate, which any Kanto Handicap
+  haunt shares. Over a journey the plaza has three hosts, opens on about
+  1 day in 6, and each host's attempt is spent once, so it is still
+  occasional; after the attempt the host gives the callback, then
+  `QUIRK`.
+- **Rule 5.** A Handicap needs only the player's party and Bag, and the
+  plaza is reached as the Indigo Plateau is, so it is doable whenever it
+  opens.
+- **Rule 6.** The Handicap lines name only the battle and the ace, so they
+  read true for each host at every stage.
+- **Rule 7.** The shares and open rate are from the host mirror over the
+  live catalog; the aces and levels from the trainer catalog's snapshot,
+  which the C tests check.
+
+**Scene 1: Steven, the first host** (8 badges, world progress 80, day 5).
+The plaza is open, and its draw falls on Steven (9 of 9), at TR 123. The
+player hasn't met him, and from TR 80 every stranger has heard of them, so
+he greets with `HEARD`. His ace is METAGROSS at Lv 52, slot 1 resolved at
+his haunt TR, against a level cap of 35:
+
+```text
+STEVEN: You're {PLAYER}? I've heard of you! Like a rare gem!   HEARD
+STEVEN: Oh, pardon me. Something just occurred to me.          ASK
+STEVEN: Your whole team against my METAGROSS. Think that's     proposal
+        enough?
+> Yes
+STEVEN: Splendid. I'm glad you're in.                          YES
+  (the battle: METAGROSS alone, Lv 52)
+The opposing METAGROSS's aura flared to life!                  totem aura
+  (the player's party falls)
+STEVEN: Not bad for being outnumbered. Take this anyway.       loss line
+STEVEN: Take this HARD STONE. Think of it as a token of        GIFT
+        friendship.
+STEVEN: I'll see you around. Take care.                        BYE
+```
+
+The loss pays all the same, with no `PRAISE`
+([the handicap outcome](#the-handicap-outcome)), and the party is healed
+before the loss line. HARD STONE is the first entry of his
+[pool](notable-haunt-reward-pools.md#steven), and the completed quest
+makes him Met (10). His attempt is spent: wherever he is placed at a
+Handicap haunt again, he gives the callback.
+
+**Scene 2: Lance, beaten six to one** (18 badges, world progress 130, day
+5). The draw falls on Lance (25 of 50; on day 6 it falls on Wallace). Lance
+is league-scaled, but at a haunt his TR is his growth TR, 200, 70 above
+the player: the top of the band, and through the gate. His ace is
+DRAGONITE at Lv 75, against a level cap of 56. The player hasn't met him
+on his Johto journey, so he too greets with `HEARD`:
+
+```text
+LANCE: So you're {PLAYER}. Your name has reached even me.      HEARD
+LANCE: You. Child. Pay attention.                              ASK
+LANCE: Your whole team against my DRAGONITE. Think that's      proposal
+       enough?
+> Yes
+LANCE: A fine answer.                                          YES
+  (the battle: DRAGONITE alone, Lv 75, at +1 to all five stats)
+LANCE: …Six against one, and you actually did it.              win line
+LANCE: Remarkable. You have the heart of a dragon master.      PRAISE
+LANCE: Take this DRAGON FANG. Use it well, as I know you will. GIFT
+LANCE: Until next time. DRAGONITE, let's go!                   BYE
+```
+
+DRAGON FANG is the first entry of his
+[pool](notable-haunt-reward-pools.md#lance). On day 17 he holds the plaza
+again; his attempted and beaten bits are set, so the talk is the greeting,
+"Still thinking about our six-on-one?" and `BYE`, which sets the claim
+bit with no reward ([after a handicap](#after-a-handicap)).
+
+**What this example shows.** A Handicap haunt is defined by its gate: the
+place only decides which of the few trainers who are far enough ahead can
+reach it. Elite and remote, the plaza gets Kanto's late-game hosts in turn,
+each once, with no new rule for league-scaled trainers: at a haunt Lance
+is rated like everyone else.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order. It is a draft: the tags, quests, and
@@ -5321,23 +5466,26 @@ Every haunt has capacity 1.
 | 19 | Victory Road | `VictoryRoadKanto_1F_hns`, `VictoryRoadKanto_B1F_hns`, `VictoryRoadKanto_B2F_hns` | Rock, Fighting, Dragon | TR 80 | – | train | remote | Walk with me: from the Reception Gate entrance to the Route 23 exit |
 | 20 | Cerulean Cave | `CeruleanCave_1F_hns`, `CeruleanCave_B1F_hns`, `CeruleanCave_B2F_hns` | Psychic | TR 80 | – | train | remote | Catch me one: Ditto |
 | 21 | Indigo Plateau Pokémon Center | `IndigoPlateau_PokemonCenter_hns` | – | TR 80 | – | relax, study | public | Quiz |
+| 22 | League plaza | `Route23_hns` | Dragon, Water | TR 80 | – | train, sightsee | remote | Handicap |
 
 Notes:
 
 - **Names.** The Haunt column is each haunt's `Name` tag, in capitals in
   game ("CERULEAN CAPE"). Two exceed 20 characters and shorten: Saffron
   Fighting Dojo to "FIGHTING DOJO", and Indigo Plateau Pokémon Center to
-  "INDIGO PLATEAU".
+  "INDIGO PLATEAU". The League plaza is "LEAGUE PLAZA", since the
+  Plateau's name is taken.
 - **Sabrina's haunt.** Sabrina is aloof, so she can only be placed at a
   remote elite haunt. The Dojo back room (the Dojo's rematch room today) is
   Saffron's: its Psychic theme and Saffron hometown make her its best fit
   from TR 80, and it absorbs the rematch room.
 - **Aloof trainers in Kanto** can only reach the Dojo back room, Victory
-  Road, and Cerulean Cave. Cerulean Cave's Catch me one is open to all of
-  them (Agatha, Sabrina, Lance, Glacia, Wallace, and Steven), though only
-  Sabrina and Steven score enough to be drawn there, and the Indigo Plateau
-  Pokémon Center
-  is public, so no aloof trainer goes there.
+  Road, Cerulean Cave, and the League plaza. Cerulean Cave's Catch me one
+  is open to all of them (Agatha, Sabrina, Lance, Glacia, Wallace, and
+  Steven), though only Sabrina and Steven score enough to be drawn there,
+  and the Indigo Plateau Pokémon Center is public, so no aloof trainer
+  goes there. The League plaza's Handicap gate admits only Steven,
+  Wallace, and Lance ([worked example](#worked-example-league-plaza)).
 - **Catch species** come from each haunt's v2 wild table: Pikachu,
   Voltorb (the old generating hall), Furfrou, and Ditto.
   Under [wild encounters v2](../../prds/wild-encounters-v2.md) the Kanto Safari
@@ -6608,7 +6756,11 @@ the proposal's `YES`, and pay the reward.
   Handicap there through the quest test hook, with Koga placed by hand
   (placement at world progress 0 puts no one who passes the gate), lost
   (paid, the party healed, then the callback at his next placement) and
-  won with a full Bag (owed, and the outcome again).
+  won with a full Bag (owed, and the outcome again). At the League plaza,
+  placed from the catalog on day 5, it plays both
+  [worked scenes](#worked-example-league-plaza): Steven at 8 badges, lost
+  (HEARD, then HARD STONE), and Lance at 18, won (PRAISE, DRAGON FANG,
+  then the beaten callback, which pays nothing).
 
 ### Voice bits and catalog fields
 
@@ -6688,7 +6840,7 @@ quests play, and the reward pools they pay from.
 Built, and not yet read by anything the player sees:
 
 - **Catalog.** [catalog.json](../../../game/tools/notable_haunts/catalog.json)
-  holds the 21 [Kanto haunts](#kanto-haunts) in catalog order, with every tag,
+  holds the 22 [Kanto haunts](#kanto-haunts) in catalog order, with every tag,
   the standing tile and the buddy tile (authored where a worked example names
   one, otherwise derived: the first good tile beside the standing tile, east,
   west, south, then north, by `generate.py --maps --derive-buddies`, and
@@ -6778,7 +6930,9 @@ with the API the map objects and the talk flow read in
   keeps a haunt's slot when the same trainer holds it again, and otherwise
   starts it clear, clearing the courier's trail bit when the haunt held or
   now holds the parcel's sender or recipient (a haunt that closed included).
-  While a walk is in progress it waits.
+  While a walk is in progress it waits. The catalog isn't among the inputs,
+  so a haunt the catalog adds (such as the League plaza) reaches an old save
+  at its next day: until then the saved placement stands.
 - **Pinned.** `WayfarerWorld_BuildContext` marks each placed world trainer
   Pinned, after the league and partner rows, and entering Pinned puts the
   record on the haunt's map and drops where it was heading. A heartbeat
@@ -6893,7 +7047,8 @@ quests that go on past the talk.
   [acceptance](#acceptance) fixtures come from a host mirror of `Hash32`,
   the TR growth curves, and `EvaluateTrainerScaler`'s rounding (half up,
   [trainer_scaler.c](../../../game/src/trainer_scaler.c)).
-- **Quest.** For a quest type no catalog haunt uses yet (Handicap), tests
+- **Quest.** For a quest type no catalog haunt uses yet (Wanted), or one
+  played at a haunt other than its own (Handicap at the Fighting Dojo), tests
   set `gNotableHauntsDebugHaunt` and `gNotableHauntsDebugQuest` (under
   `TESTING` and `E2E_TESTING`, in
   [notable_haunts.c](../../../game/src/notable_haunts.c)):
@@ -7476,17 +7631,12 @@ The acceptance checks:
 - **Explorer support** for the [balance report](#balance-report).
 - **Favourite species for Wanted:** a per-trainer override of the derived
   wanted species for canon moments, such as Brock's existing Rhyhorn trade.
-- **Worked Wanted and Handicap haunts**, and their places in the
-  [Kanto list](#kanto-haunts). Johto's draft has a place for each, the
-  National Park and Sprout Tower ([Johto haunts](#johto-haunts)), and
-  Hoenn's Safari Zone and Trainer Hill ([Hoenn haunts](#hoenn-haunts)). Wanted
-  needs an outdoor haunt with wild tables. A Handicap's gate (a trainer at least 40 TR ahead) holds in
-  Kanto for non-aloof trainers only in the first two badges, for Lorelei,
-  Bruno, Will, and Drake. Later it holds only for the aloof, who stand only
-  at remote elite haunts: Steven at 8 badges, Wallace from 9 to 20, and
-  Lance from 18, and Wallace scores nothing at the three in Kanto. So a
-  Kanto Handicap haunt either opens early and draws the first four, or is
-  a remote elite haunt that draws Lance late in the game.
+- **A worked Wanted haunt**, and its place in the
+  [Kanto list](#kanto-haunts). Johto's draft has a place for it, the
+  National Park ([Johto haunts](#johto-haunts)), and Hoenn's the Safari
+  Zone ([Hoenn haunts](#hoenn-haunts)). Wanted needs an outdoor haunt with
+  wild tables. Kanto's Handicap haunt is the
+  [League plaza](#worked-example-league-plaza).
 - **Lesson learnability through every predecessor:** a lesson follows the
   move pool's predecessor table, which leaves out some baby links (Pichu
   before Pikachu) and some forms, so a move only a missing predecessor

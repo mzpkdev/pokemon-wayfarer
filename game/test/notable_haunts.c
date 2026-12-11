@@ -1,6 +1,8 @@
 #include "global.h"
 #include "event_data.h"
 #include "notable_haunts.h"
+#include "notable_handicap_battle.h"
+#include "notable_trainers.h"
 #include "trainer_rating.h"
 #include "wayfarer_daily_slots.h"
 #include "event_object_movement.h"
@@ -59,7 +61,7 @@ TEST("The Kanto haunt catalog is numbered in catalog order and tagged")
     u32 i;
     const struct NotableHaunt *haunt;
 
-    EXPECT_EQ(NOTABLE_HAUNT_COUNT, 21);
+    EXPECT_EQ(NOTABLE_HAUNT_COUNT, 22);
     for (i = 1; i <= NOTABLE_HAUNT_COUNT; i++)
     {
         haunt = NotableHaunt_Get(i);
@@ -74,6 +76,17 @@ TEST("The Kanto haunt catalog is numbered in catalog order and tagged")
     }
     EXPECT(NotableHaunt_Get(0) == NULL);
     EXPECT(NotableHaunt_Get(NOTABLE_HAUNT_COUNT + 1) == NULL);
+
+    // Kanto's Handicap haunt: remote and elite, so the aloof trainers far enough ahead can reach it.
+    haunt = NotableHaunt_Get(NOTABLE_HAUNT_LEAGUE_PLAZA);
+    EXPECT_EQ((u32)haunt->quest, HAUNT_QUEST_HANDICAP);
+    EXPECT_EQ((u32)haunt->eliteTR, 80);
+    EXPECT_EQ((u32)haunt->setting, HAUNT_SETTING_REMOTE);
+    EXPECT_EQ((u32)haunt->themeMask, (1u << TYPE_DRAGON) | (1u << TYPE_WATER));
+    EXPECT_EQ((u32)haunt->activities, HAUNT_ACTIVITY_TRAIN | HAUNT_ACTIVITY_SIGHTSEE);
+    EXPECT_EQ((u32)haunt->stand.map, MAP_ROUTE23_HNS);
+    EXPECT_EQ((u32)haunt->stand.x, 6);
+    EXPECT_EQ((u32)haunt->stand.y, 10);
 
     haunt = NotableHaunt_Get(NOTABLE_HAUNT_CERULEAN_CAPE);
     EXPECT_EQ((u32)haunt->quest, HAUNT_QUEST_LOST_SOMETHING);
@@ -587,6 +600,12 @@ static const struct HauntScene sHauntScenes[] =
     {8, 8, NOTABLE_HAUNT_INDIGO_PLATEAU, NOTABLE_TRAINER_MISTY},
     {36, 8, NOTABLE_HAUNT_INDIGO_PLATEAU, NOTABLE_TRAINER_BLUE},
     {36, 8, NOTABLE_HAUNT_MT_MOON_OUTSIDE, NOTABLE_TRAINER_BROCK},
+    {5, 8, NOTABLE_HAUNT_LEAGUE_PLAZA, NOTABLE_TRAINER_STEVEN},
+    {7, 8, NOTABLE_HAUNT_LEAGUE_PLAZA, CLOSED},
+    {12, 12, NOTABLE_HAUNT_LEAGUE_PLAZA, NOTABLE_TRAINER_WALLACE},
+    {5, 18, NOTABLE_HAUNT_LEAGUE_PLAZA, NOTABLE_TRAINER_LANCE},
+    {6, 18, NOTABLE_HAUNT_LEAGUE_PLAZA, NOTABLE_TRAINER_WALLACE},
+    {5, 21, NOTABLE_HAUNT_LEAGUE_PLAZA, NOTABLE_TRAINER_LANCE},
 };
 
 TEST("Placement reproduces the Kanto worked examples' scenes")
@@ -618,7 +637,7 @@ TEST("Placement opens one Kanto haunt in six, and nothing on day 1")
     NotableHaunts_ComputePlacement(2, 0, &placement);
     EXPECT_EQ(placement.count, 3);      // 3 of the 17 active below TR 80
     NotableHaunts_ComputePlacement(2, 80, &placement);
-    EXPECT_EQ(placement.count, 4);      // 4 of 21 from 80
+    EXPECT_EQ(placement.count, 4);      // 4 of 22 from 80
     // Route 1's first open days.
     for (day = 1; day <= 12; day++)
     {
@@ -711,6 +730,61 @@ static void SetWorldProgress(u32 badges)
     SetKantoBadges(badges);
     gDailySlotsDebugWorldProgress = WorldProgressAt(badges);
     gDailySlotsDebugFlags |= DAILY_DEBUG_WORLD_PROGRESS;
+}
+
+TEST("Placement seats league-scaled Lance at the League plaza, and his Handicap gate is open there")
+{
+    struct NotableHauntPlacement placement;
+    const struct NotableTrainer *lance = GetNotableTrainerById(NOTABLE_TRAINER_LANCE);
+    u32 worldProgress = WorldProgressAt(18);
+    u32 tr;
+
+    ResetHaunts();
+    SetWorldProgress(18);
+    EXPECT_EQ(NotableHaunts_GetWorldProgress(), worldProgress);
+    NotableHaunts_ComputePlacement(5, worldProgress, &placement);
+    EXPECT_EQ(HeldAt(&placement, NOTABLE_HAUNT_LEAGUE_PLAZA), NOTABLE_TRAINER_LANCE);
+    // His haunt TR sits in the Handicap band placement drew him from, so the gate the talk checks is open.
+    tr = NotableHaunts_GetTrainerRatingAt(lance, worldProgress);
+    EXPECT_GE(tr, worldProgress + HANDICAP_MARGIN);
+    EXPECT_LE(tr, worldProgress + HANDICAP_BAND);
+    EXPECT_EQ(NotableHaunts_GetTrainerRating(lance), tr);
+    EXPECT(NotableHandicap_IsGateOpen(NOTABLE_TRAINER_LANCE));
+    gDailySlotsDebugFlags &= ~DAILY_DEBUG_WORLD_PROGRESS;
+    ResetHaunts();
+}
+
+struct PlazaAce
+{
+    u8 characterId;
+    u8 badges;
+    u16 species;
+    u8 level;
+};
+
+// The aces the League plaza's worked example quotes: each host's slot 1, resolved at the haunt TR the gate compares.
+static const struct PlazaAce sPlazaAces[] =
+{
+    {NOTABLE_TRAINER_STEVEN, 8, SPECIES_METAGROSS, 52},
+    {NOTABLE_TRAINER_WALLACE, 12, SPECIES_MILOTIC, 67},
+    {NOTABLE_TRAINER_LANCE, 18, SPECIES_DRAGONITE, 75},
+};
+
+TEST("The League plaza's hosts field the aces its worked example quotes")
+{
+    struct NotableTrainerSnapshot snapshot;
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sPlazaAces); i++)
+    {
+        const struct NotableTrainer *trainer = GetNotableTrainerById(sPlazaAces[i].characterId);
+        u32 worldProgress = WorldProgressAt(sPlazaAces[i].badges);
+
+        EXPECT(ResolveNotableTrainerSnapshot(trainer, worldProgress, FALSE, &snapshot));
+        EXPECT_EQ(snapshot.trainerTR, NotableHaunts_GetTrainerRatingAt(trainer, worldProgress));
+        EXPECT_EQ(snapshot.members[0].species, sPlazaAces[i].species);
+        EXPECT_EQ(snapshot.members[0].lvl, sPlazaAces[i].level);
+    }
 }
 
 TEST("Placement saves today's placement, and a placement that goes on keeps its claim")

@@ -835,6 +835,41 @@
       "quest": {
         "type": "quiz"
       }
+    },
+    {
+      "number": 22,
+      "slug": "league_plaza",
+      "name": "LEAGUE PLAZA",
+      "region": "kanto",
+      "themes": [
+        "dragon",
+        "water"
+      ],
+      "eliteTR": 80,
+      "hometown": null,
+      "activities": [
+        "train",
+        "sightsee"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_ROUTE23_HNS"
+      ],
+      "stand": {
+        "map": "MAP_ROUTE23_HNS",
+        "x": 6,
+        "y": 10
+      },
+      "buddy": {
+        "map": "MAP_ROUTE23_HNS",
+        "x": 7,
+        "y": 10
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "handicap"
+      }
     }
   ]
 }

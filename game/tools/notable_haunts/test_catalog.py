@@ -31,8 +31,8 @@ class CatalogTagTest(unittest.TestCase):
     def test_catalog_is_valid(self):
         self.assertEqual(G.validate(CATALOG), [])
 
-    def test_kanto_is_numbered_one_to_twenty_one_in_catalog_order(self):
-        self.assertEqual([h["number"] for h in CATALOG["haunts"]], list(range(1, 22)))
+    def test_kanto_is_numbered_one_to_twenty_two_in_catalog_order(self):
+        self.assertEqual([h["number"] for h in CATALOG["haunts"]], list(range(1, 23)))
         self.assertTrue(all(h["region"] == "kanto" for h in CATALOG["haunts"]))
 
     def test_generated_output_is_current(self):
@@ -64,7 +64,7 @@ class CatalogTagTest(unittest.TestCase):
 
     def test_elite_gates(self):
         self.assertEqual({h["slug"] for h in CATALOG["haunts"] if h["eliteTR"]},
-                         {"dojo_back_room", "victory_road", "cerulean_cave", "indigo_plateau"})
+                         {"dojo_back_room", "victory_road", "cerulean_cave", "indigo_plateau", "league_plaza"})
         self.assertTrue(all(h["eliteTR"] in (None, 80) for h in CATALOG["haunts"]))
 
     def test_walks_author_an_exit_and_wrong_exits(self):
