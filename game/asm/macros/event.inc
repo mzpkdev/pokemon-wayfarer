@@ -2759,6 +2759,13 @@
 	.byte \selectionType
 	.endm
 
+	@ Sets VAR_RESULT to TRUE if a POKéMON in the party or the boxes can be picked in the selection
+	@ mode (Wayfarer only), so a script can answer the none-to-show case before the storage screen opens.
+	.macro checkboxmonselectable selectionType:req
+	callnative CheckBoxMonSelectable
+	.byte \selectionType
+	.endm
+
 @ Follower NPCs
 
 	@ Sets an existing NPC up to follow the player.

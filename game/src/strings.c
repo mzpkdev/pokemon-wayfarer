@@ -196,6 +196,9 @@ const u8 *const gBagMenu_ReturnToStrings[] =
     [ITEMMENULOCATION_WALLY]               = gText_TheBattle,
     [ITEMMENULOCATION_PCBOX]               = gText_ThePC,
     [ITEMMENULOCATION_BERRY_TREE_MULCH]    = gText_TheField,
+#if IS_WAYFARER
+    [ITEMMENULOCATION_HAUNT_KIND]          = gText_TheField,
+#endif
 };
 
 const u8 *const gPyramidBagMenu_ReturnToStrings[] =

@@ -707,6 +707,7 @@ extern const u8 EventScript_TooDark[];
 extern const u8 EventScript_MovedTooFast[];
 
 extern const u8 MoveTutor_AfterChooseBoxMon[];
+extern const u8 Haunt_AfterChooseLessonMon[];
 
 extern const u8 gOtherText_NewName[];
 extern const u8 gNameChoice_Green[];

@@ -16,4 +16,10 @@ s32 LearnMove(const struct MoveLearnUI *ui, u8 taskId);
 s32 GetLearnMoveStartState(void);
 s32 GetLearnMoveResumeAfterSummaryScreenState(void);
 
+#if IS_WAYFARER
+struct ScriptContext;
+void Haunt_PrepareLessonMove(void);
+void CheckBoxMonSelectable(struct ScriptContext *ctx);
+#endif
+
 #endif // GUARD_CHOOSEBOXMON_H

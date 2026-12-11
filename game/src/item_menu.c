@@ -53,6 +53,7 @@
 #include "apprentice.h"
 #include "battle_pike.h"
 #include "constants/items.h"
+#include "haunt_picks.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
 
@@ -225,6 +226,9 @@ static void CancelToss(u8);
 static void ConfirmSell(u8);
 static void CancelSell(u8);
 static void Task_FadeAndCloseBagMenuIfMulch(u8 taskId);
+#if IS_WAYFARER
+static void Task_FadeAndCloseBagMenuIfHauntKind(u8 taskId);
+#endif
 
 static const u8 sText_Var1CantBeHeldHere[] = _("The {STR_VAR_1} can't be held\nhere.");
 static const u8 sText_DepositHowManyVar1[] = _("Deposit how many\n{STR_VAR_1}?");
@@ -417,6 +421,9 @@ static const TaskFunc sContextMenuFuncs[] = {
     [ITEMMENULOCATION_WALLY] =                  NULL,
     [ITEMMENULOCATION_PCBOX] =                  Task_ItemContext_GiveToPC,
     [ITEMMENULOCATION_BERRY_TREE_MULCH] =       Task_FadeAndCloseBagMenuIfMulch,
+#if IS_WAYFARER
+    [ITEMMENULOCATION_HAUNT_KIND] =             Task_FadeAndCloseBagMenuIfHauntKind,
+#endif
 };
 
 static const struct YesNoFuncTable sYesNoTossFunctions = {ConfirmToss, CancelToss};
@@ -702,7 +709,11 @@ void GoToBagMenu(u8 location, u8 pocket, MainCallback exitCallback)
             gBagPosition.pocket = pocket;
         if (gBagPosition.location == ITEMMENULOCATION_BERRY_TREE ||
             gBagPosition.location == ITEMMENULOCATION_BERRY_BLENDER_CRUSH ||
-            gBagPosition.location == ITEMMENULOCATION_BERRY_TREE_MULCH)
+            gBagPosition.location == ITEMMENULOCATION_BERRY_TREE_MULCH
+#if IS_WAYFARER
+         || gBagPosition.location == ITEMMENULOCATION_HAUNT_KIND
+#endif
+            )
             gBagMenu->pocketSwitchDisabled = TRUE;
         gBagMenu->newScreenCallback = NULL;
         gBagMenu->toSwapPos = NOT_SWAPPING;
@@ -1171,6 +1182,21 @@ static void Task_FadeAndCloseBagMenuIfMulch(u8 taskId)
     }
     DisplayDadsAdviceCannotUseItemMessage(taskId, FALSE);
 }
+
+#if IS_WAYFARER
+// The mulch pattern with the haunt kind table as the test (notable-haunts.md "Bag kind screen"):
+// a wrong pick is refused in place and the list stays open.
+static void Task_FadeAndCloseBagMenuIfHauntKind(u8 taskId)
+{
+    if (IsItemOfHauntKind(gSpecialVar_ItemId, gSpecialVar_0x8005))
+    {
+        Task_FadeAndCloseBagMenu(taskId);
+        return;
+    }
+    BufferHauntItemKindRefusal(gSpecialVar_0x8005);
+    DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, CloseItemMessage);
+}
+#endif
 
 static void Task_CloseBagMenu(u8 taskId)
 {

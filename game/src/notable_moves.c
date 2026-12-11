@@ -196,9 +196,38 @@ static bool32 IsPoolEntryEligible(const struct TrainerMon *member, const struct 
         return natural && naturalLevel <= member->lvl;
     if (entry->fromLevel > member->lvl)
         return FALSE;
-    return natural
-        || HasMove(GetSpeciesTeachableLearnset(member->species), entry->move)
-        || HasMove(GetSpeciesEggMoves(GetLineBase(member->species)), entry->move);
+    return natural || CanSpeciesLearnNotableLessonMove(member->species, entry->move);
+}
+
+bool32 CanSpeciesLearnNotableLessonMove(u16 species, u16 move)
+{
+    u16 naturalLevel;
+
+    if (species == SPECIES_NONE || species >= NUM_SPECIES || move == MOVE_NONE)
+        return FALSE;
+    return NaturalLearnLevel(species, move, &naturalLevel)
+        || HasMove(GetSpeciesTeachableLearnset(species), move)
+        || HasMove(GetSpeciesEggMoves(GetLineBase(species)), move);
+}
+
+u16 GetNotableLessonMove(const struct NotableTrainer *trainer, u16 species, const u16 *knownMoves)
+{
+    u32 i, j;
+
+    if (trainer == NULL || trainer->movePool == NULL)
+        return MOVE_NONE;
+    for (i = 0; i < trainer->movePoolCount; i++)
+    {
+        u16 move = trainer->movePool[i].move;
+        bool32 known = FALSE;
+
+        for (j = 0; j < MAX_MON_MOVES; j++)
+            if (knownMoves[j] == move)
+                known = TRUE;
+        if (!known && CanSpeciesLearnNotableLessonMove(species, move))
+            return move;
+    }
+    return MOVE_NONE;
 }
 
 static void FillDefaultMoves(struct TrainerMon *member)

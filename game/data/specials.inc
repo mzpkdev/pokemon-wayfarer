@@ -922,4 +922,7 @@ gSpecials::
     def_special StarterGift_Give
     def_special StarterGift_BufferMention
     def_special IsPartyMonHatched
+    def_special HasItemOfKind
+    def_special Bag_ChooseItemOfKind
+    def_special Haunt_PrepareLessonMove
 #endif

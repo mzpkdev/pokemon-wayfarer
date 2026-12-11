@@ -214,3 +214,6 @@ NotableFriendship_EventScript_NumberRegistered::
 NotableFriendship_Text_NumberRegistered:
 	.string "Registered {STR_VAR_1}'s number\n"
 	.string "in the POKéGEAR.$"
+
+@ The haunt pick screens: VAR conventions and the lesson post-selection script.
+	.include "data/scripts/wayfarer_haunt_picks.inc"
