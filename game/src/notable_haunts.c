@@ -605,8 +605,9 @@ static void UpdatePlacement(bool8 always)
     u32 i, j, day = DailySlots_GetStampedDay(), worldProgress = NotableHaunts_GetWorldProgress();
     u32 stamp;
 
-    // A walk keeps its trainer at their haunt until it ends.
-    if (State()->questInProgress.kind == HAUNT_IN_PROGRESS_WALK)
+    // A quest in progress keeps its trainer at their haunt until it ends: a walk, and a battle whose return to the
+    // field loads the map (its experience can move world progress) before the quest's end reads the slot.
+    if (State()->questInProgress.kind != HAUNT_IN_PROGRESS_NONE)
         return;
     // Most map loads change nothing placement reads: the saved placement stands (a recompute takes most of a
     // frame).

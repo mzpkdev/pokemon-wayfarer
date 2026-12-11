@@ -242,6 +242,22 @@ static void PlaceDay7(void)
     NotableHaunts_UpdatePlacement();
 }
 
+TEST("Haunt quests: Any quest in progress holds the placement, and its end lets the next update draw again")
+{
+    ResetHaunts();
+    PlaceDay7();
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_ROCK_TUNNEL), NOTABLE_TRAINER_BROCK);
+    gSaveBlock3Ptr->notableHaunts.questInProgress.haunt = NOTABLE_HAUNT_ROCK_TUNNEL;
+    gSaveBlock3Ptr->notableHaunts.questInProgress.kind = HAUNT_IN_PROGRESS_SWAP_BATTLE;
+    gPokemonStoragePtr->dailySlots.stampDay = 8;
+    NotableHaunts_UpdatePlacement();
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_ROCK_TUNNEL), NOTABLE_TRAINER_BROCK);
+    memset(&gSaveBlock3Ptr->notableHaunts.questInProgress, 0, sizeof(gSaveBlock3Ptr->notableHaunts.questInProgress));
+    NotableHaunts_UpdatePlacement();
+    EXPECT_NE(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_ROCK_TUNNEL), NOTABLE_TRAINER_BROCK);
+    ResetHaunts();
+}
+
 TEST("Haunt quests: Giving up or a whiteout ends the walk unpaid, the trainer back at their haunt")
 {
     ResetHaunts();

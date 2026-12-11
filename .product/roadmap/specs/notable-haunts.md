@@ -6636,6 +6636,10 @@ with the API the map objects and the talk flow read in
   every scene the worked examples quote (day, world progress, the trainer
   drawn, and the weights), Route 1's first open days, and Diglett's Cave's
   rates.
+- **Held.** While any quest is in progress (a walk, or a battle that parks
+  the quest across its return to the field), placement keeps the saved
+  slots, so the trainer is still at the haunt when the quest ends; the next
+  map load after it draws again.
 - **Not yet built.** The resolved Masters partner (qualifier 1) waits for the
   partner. Placement recomputes on map loads and loads only: a badge won,
   an event accepted or ended mid-map reaches the haunts at the next map load.
