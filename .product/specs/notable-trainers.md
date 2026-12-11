@@ -171,7 +171,11 @@ Each entry also authors a **buddy** (one roster slot, 1-6): the trainer's
 anime companion, their later-game companion, or else their iconic ace. The
 voice bits' `{BUDDY}` slot resolves at runtime to that slot's current species
 after the [downward rule](player-trainer-rating.md#evolution-stages), even
-before the slot has joined the team. Each entry also carries a **home base**, the map a
+before the slot has joined the team. Each entry also authors a **reward
+pool**, the ordered items and lessons a haunt quest pays from, and all fifteen
+voice bits; the [haunts spec](../roadmap/specs/notable-haunts.md#voice-bits-and-catalog-fields)
+owns both, and nothing reads the pool or the nine haunt bits until haunts
+exist. Each entry also carries a **home base**, the map a
 trainer's routine measures from;
 [Notable spots](notable-spots.md#home-base) owns what it means and lists
 each trainer's. The [world simulation](notable-world-simulation.md) moves

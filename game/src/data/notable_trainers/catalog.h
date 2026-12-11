@@ -15,6 +15,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_BROCK[] =
     {MOVE_EXPLOSION, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_BROCK[] =
+{
+    {ITEM_PEWTER_CRUNCHIES, 0},
+    {ITEM_HARD_STONE, 0},
+    {ITEM_NONE, 40},
+    {ITEM_OVAL_STONE, 50},
+    {ITEM_LEFTOVERS, 80},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_MISTY[] =
 {
     {MOVE_RAIN_DANCE, 20},
@@ -27,6 +36,16 @@ static const struct NotableMovePoolEntry sNotableMovePool_MISTY[] =
     {MOVE_ICE_BEAM, 0},
     {MOVE_DRAGON_DANCE, 0},
     {MOVE_DISABLE, 0},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_MISTY[] =
+{
+    {ITEM_MYSTIC_WATER, 0},
+    {ITEM_PEARL, 0},
+    {ITEM_NONE, 40},
+    {ITEM_DAMP_ROCK, 50},
+    {ITEM_WATER_STONE, 80},
+    {ITEM_DRAGON_SCALE, 90},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_LT_SURGE[] =
@@ -44,6 +63,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_LT_SURGE[] =
     {MOVE_FLASH_CANNON, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_LT_SURGE[] =
+{
+    {ITEM_MAGNET, 0},
+    {ITEM_NONE, 40},
+    {ITEM_THUNDER_STONE, 50},
+    {ITEM_ELECTIRIZER, 80},
+    {ITEM_EXPERT_BELT, 90},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_ERIKA[] =
 {
     {MOVE_SLEEP_POWDER, 0},
@@ -56,6 +84,16 @@ static const struct NotableMovePoolEntry sNotableMovePool_ERIKA[] =
     {MOVE_SYNTHESIS, 0},
     {MOVE_PETAL_DANCE, 0},
     {MOVE_TOXIC, 0},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_ERIKA[] =
+{
+    {ITEM_ROSE_INCENSE, 0},
+    {ITEM_MIRACLE_SEED, 0},
+    {ITEM_NONE, 40},
+    {ITEM_LEAF_STONE, 50},
+    {ITEM_HEAT_ROCK, 60},
+    {ITEM_NONE, 90},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_JANINE[] =
@@ -73,6 +111,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_JANINE[] =
     {MOVE_MINIMIZE, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_JANINE[] =
+{
+    {ITEM_POISON_BARB, 0},
+    {ITEM_SMOKE_BALL, 0},
+    {ITEM_NONE, 40},
+    {ITEM_BRIGHT_POWDER, 50},
+    {ITEM_LEFTOVERS, 80},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_SABRINA[] =
 {
     {MOVE_CALM_MIND, 0},
@@ -85,6 +132,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_SABRINA[] =
     {MOVE_BARRIER, 0},
     {MOVE_PSYSHOCK, 0},
     {MOVE_DAZZLING_GLEAM, 0},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_SABRINA[] =
+{
+    {ITEM_TWISTED_SPOON, 0},
+    {ITEM_POKE_DOLL, 0},
+    {ITEM_NONE, 40},
+    {ITEM_LIGHT_CLAY, 50},
+    {ITEM_CHOICE_SPECS, 100},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_BLAINE[] =
@@ -101,6 +157,16 @@ static const struct NotableMovePoolEntry sNotableMovePool_BLAINE[] =
     {MOVE_MORNING_SUN, 20},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_BLAINE[] =
+{
+    {ITEM_BURN_HEAL, 0},
+    {ITEM_CHARCOAL, 0},
+    {ITEM_NONE, 40},
+    {ITEM_HEAT_ROCK, 50},
+    {ITEM_FIRE_STONE, 80},
+    {ITEM_MAGMARIZER, 90},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_GIOVANNI[] =
 {
     {MOVE_EARTHQUAKE, 0},
@@ -113,6 +179,16 @@ static const struct NotableMovePoolEntry sNotableMovePool_GIOVANNI[] =
     {MOVE_SUCKER_PUNCH, 0},
     {MOVE_EARTH_POWER, 0},
     {MOVE_SLUDGE_WAVE, 38},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_GIOVANNI[] =
+{
+    {ITEM_NUGGET, 0},
+    {ITEM_SOFT_SAND, 0},
+    {ITEM_AMULET_COIN, 50},
+    {ITEM_NONE, 60},
+    {ITEM_PROTECTOR, 95},
+    {ITEM_BIG_NUGGET, 120},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_BLUE[] =
@@ -131,6 +207,16 @@ static const struct NotableMovePoolEntry sNotableMovePool_BLUE[] =
     {MOVE_ROOST, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_BLUE[] =
+{
+    {ITEM_SILK_SCARF, 0},
+    {ITEM_BLACK_GLASSES, 20},
+    {ITEM_NONE, 40},
+    {ITEM_FIRE_STONE, 80},
+    {ITEM_METAL_COAT, 100},
+    {ITEM_CHOICE_SCARF, 130},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_LORELEI[] =
 {
     {MOVE_SHELL_SMASH, 0},
@@ -143,6 +229,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_LORELEI[] =
     {MOVE_SLACK_OFF, 0},
     {MOVE_AURORA_VEIL, 20},
     {MOVE_REST, 0},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_LORELEI[] =
+{
+    {ITEM_NEVER_MELT_ICE, 0},
+    {ITEM_NONE, 45},
+    {ITEM_ICE_STONE, 50},
+    {ITEM_WHITE_HERB, 60},
+    {ITEM_FOCUS_SASH, 85},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_BRUNO[] =
@@ -159,6 +254,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_BRUNO[] =
     {MOVE_EARTHQUAKE, 38},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_BRUNO[] =
+{
+    {ITEM_BLACK_BELT, 0},
+    {ITEM_MACHO_BRACE, 0},
+    {ITEM_NONE, 45},
+    {ITEM_MUSCLE_BAND, 50},
+    {ITEM_CHOICE_BAND, 85},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_AGATHA[] =
 {
     {MOVE_MEAN_LOOK, 0},
@@ -172,6 +276,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_AGATHA[] =
     {MOVE_HAZE, 0},
     {MOVE_LEECH_LIFE, 0},
     {MOVE_BONEMERANG, 0},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_AGATHA[] =
+{
+    {ITEM_SPELL_TAG, 0},
+    {ITEM_NONE, 50},
+    {ITEM_DUSK_STONE, 80},
+    {ITEM_REAPER_CLOTH, 85},
+    {ITEM_LIFE_ORB, 95},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_KOGA[] =
@@ -190,6 +303,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_KOGA[] =
     {MOVE_STICKY_WEB, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_KOGA[] =
+{
+    {ITEM_POISON_BARB, 0},
+    {ITEM_NONE, 45},
+    {ITEM_KINGS_ROCK, 50},
+    {ITEM_BLACK_SLUDGE, 80},
+    {ITEM_ROCKY_HELMET, 100},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_LANCE[] =
 {
     {MOVE_HYPER_BEAM, 0},
@@ -202,6 +324,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_LANCE[] =
     {MOVE_EARTHQUAKE, 38},
     {MOVE_WATERFALL, 0},
     {MOVE_ROOST, 0},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_LANCE[] =
+{
+    {ITEM_DRAGON_FANG, 0},
+    {ITEM_NONE, 50},
+    {ITEM_DRAGON_SCALE, 80},
+    {ITEM_LUM_BERRY, 90},
+    {ITEM_NONE, 120},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_FALKNER[] =
@@ -218,6 +349,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_FALKNER[] =
     {MOVE_DEFOG, 20},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_FALKNER[] =
+{
+    {ITEM_SHARP_BEAK, 0},
+    {ITEM_PRETTY_FEATHER, 0},
+    {ITEM_NONE, 40},
+    {ITEM_DUSK_STONE, 60},
+    {ITEM_HEAVY_DUTY_BOOTS, 80},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_BUGSY[] =
 {
     {MOVE_FURY_CUTTER, 0},
@@ -232,6 +372,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_BUGSY[] =
     {MOVE_STICKY_WEB, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_BUGSY[] =
+{
+    {ITEM_SILVER_POWDER, 0},
+    {ITEM_SPORT_BALL, 0},
+    {ITEM_NONE, 40},
+    {ITEM_SCOPE_LENS, 50},
+    {ITEM_METAL_COAT, 80},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_WHITNEY[] =
 {
     {MOVE_ROLLOUT, 0},
@@ -244,6 +393,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_WHITNEY[] =
     {MOVE_MOONBLAST, 0},
     {MOVE_HYPER_VOICE, 0},
     {MOVE_HEAL_BELL, 0},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_WHITNEY[] =
+{
+    {ITEM_MOOMOO_MILK, 0},
+    {ITEM_SILK_SCARF, 0},
+    {ITEM_NONE, 40},
+    {ITEM_MOON_STONE, 50},
+    {ITEM_LUCKY_EGG, 80},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_MORTY[] =
@@ -262,6 +420,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_MORTY[] =
     {MOVE_NIGHT_SHADE, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_MORTY[] =
+{
+    {ITEM_SPELL_TAG, 0},
+    {ITEM_NONE, 40},
+    {ITEM_WIDE_LENS, 50},
+    {ITEM_DUSK_STONE, 80},
+    {ITEM_SACRED_ASH, 120},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_CHUCK[] =
 {
     {MOVE_DYNAMIC_PUNCH, 0},
@@ -274,6 +441,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_CHUCK[] =
     {MOVE_TRIPLE_KICK, 0},
     {MOVE_CROSS_CHOP, 0},
     {MOVE_AURA_SPHERE, 0},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_CHUCK[] =
+{
+    {ITEM_BLACK_BELT, 0},
+    {ITEM_NONE, 40},
+    {ITEM_WATER_STONE, 50},
+    {ITEM_FOCUS_BAND, 60},
+    {ITEM_PUNCHING_GLOVE, 80},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_JASMINE[] =
@@ -291,6 +467,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_JASMINE[] =
     {MOVE_HEAVY_SLAM, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_JASMINE[] =
+{
+    {ITEM_MAGNET, 0},
+    {ITEM_NONE, 40},
+    {ITEM_METAL_COAT, 50},
+    {ITEM_LEFTOVERS, 80},
+    {ITEM_NONE, 110},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_PRYCE[] =
 {
     {MOVE_HAIL, 0},
@@ -303,6 +488,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_PRYCE[] =
     {MOVE_SLEEP_TALK, 20},
     {MOVE_ICE_BEAM, 0},
     {MOVE_FREEZE_DRY, 30},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_PRYCE[] =
+{
+    {ITEM_RAGE_CANDY_BAR, 0},
+    {ITEM_NEVER_MELT_ICE, 0},
+    {ITEM_NONE, 45},
+    {ITEM_ICY_ROCK, 50},
+    {ITEM_RAZOR_CLAW, 80},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_CLAIR[] =
@@ -321,6 +515,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_CLAIR[] =
     {MOVE_SWORDS_DANCE, 30},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_CLAIR[] =
+{
+    {ITEM_DRAGON_FANG, 0},
+    {ITEM_NONE, 40},
+    {ITEM_DRAGON_SCALE, 80},
+    {ITEM_WEAKNESS_POLICY, 100},
+    {ITEM_NONE, 140},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_WILL[] =
 {
     {MOVE_TRICK_ROOM, 20},
@@ -335,6 +538,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_WILL[] =
     {MOVE_MOONBLAST, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_WILL[] =
+{
+    {ITEM_STRANGE_SOUVENIR, 0},
+    {ITEM_TWISTED_SPOON, 0},
+    {ITEM_NONE, 45},
+    {ITEM_MENTAL_HERB, 50},
+    {ITEM_ROOM_SERVICE, 70},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_KAREN[] =
 {
     {MOVE_FOUL_PLAY, 0},
@@ -347,6 +559,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_KAREN[] =
     {MOVE_SLEEP_POWDER, 0},
     {MOVE_SHADOW_BALL, 0},
     {MOVE_BRAVE_BIRD, 45},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_KAREN[] =
+{
+    {ITEM_BLACK_GLASSES, 0},
+    {ITEM_SOOTHE_BELL, 0},
+    {ITEM_NONE, 50},
+    {ITEM_DUSK_STONE, 80},
+    {ITEM_LEFTOVERS, 100},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_ROXANNE[] =
@@ -365,6 +586,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_ROXANNE[] =
     {MOVE_ANCIENT_POWER, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_ROXANNE[] =
+{
+    {ITEM_HARD_STONE, 0},
+    {ITEM_NONE, 40},
+    {ITEM_QUICK_CLAW, 50},
+    {ITEM_THUNDER_STONE, 70},
+    {ITEM_NONE, 90},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_BRAWLY[] =
 {
     {MOVE_FAKE_OUT, 0},
@@ -377,6 +607,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_BRAWLY[] =
     {MOVE_ICE_PUNCH, 0},
     {MOVE_KNOCK_OFF, 0},
     {MOVE_SURF, 38},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_BRAWLY[] =
+{
+    {ITEM_BLACK_BELT, 0},
+    {ITEM_WAVE_INCENSE, 0},
+    {ITEM_NONE, 40},
+    {ITEM_SHELL_BELL, 50},
+    {ITEM_ASSAULT_VEST, 80},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_WATTSON[] =
@@ -393,6 +632,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_WATTSON[] =
     {MOVE_CHARGE, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_WATTSON[] =
+{
+    {ITEM_MAGNET, 0},
+    {ITEM_CELL_BATTERY, 0},
+    {ITEM_NONE, 40},
+    {ITEM_AIR_BALLOON, 50},
+    {ITEM_THUNDER_STONE, 75},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_FLANNERY[] =
 {
     {MOVE_SUNNY_DAY, 20},
@@ -405,6 +653,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_FLANNERY[] =
     {MOVE_EARTH_POWER, 0},
     {MOVE_HEAT_WAVE, 0},
     {MOVE_RAPID_SPIN, 0},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_FLANNERY[] =
+{
+    {ITEM_LAVA_COOKIE, 0},
+    {ITEM_CHARCOAL, 0},
+    {ITEM_NONE, 40},
+    {ITEM_WHITE_HERB, 50},
+    {ITEM_CHOICE_SPECS, 80},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_NORMAN[] =
@@ -422,6 +679,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_NORMAN[] =
     {MOVE_REST, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_NORMAN[] =
+{
+    {ITEM_SILK_SCARF, 0},
+    {ITEM_NONE, 40},
+    {ITEM_FLAME_ORB, 70},
+    {ITEM_LEFTOVERS, 90},
+    {ITEM_CHOICE_BAND, 120},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_WINONA[] =
 {
     {MOVE_AERIAL_ACE, 30},
@@ -436,6 +702,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_WINONA[] =
     {MOVE_SKY_ATTACK, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_WINONA[] =
+{
+    {ITEM_SHARP_BEAK, 0},
+    {ITEM_NONE, 40},
+    {ITEM_METAL_COAT, 60},
+    {ITEM_ROCKY_HELMET, 80},
+    {ITEM_NONE, 120},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_TATE_LIZA[] =
 {
     {MOVE_CALM_MIND, 30},
@@ -448,6 +723,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_TATE_LIZA[] =
     {MOVE_REFLECT, 20},
     {MOVE_LIGHT_SCREEN, 20},
     {MOVE_COSMIC_POWER, 0},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_TATE_LIZA[] =
+{
+    {ITEM_STARDUST, 0},
+    {ITEM_NONE, 40},
+    {ITEM_LIGHT_CLAY, 50},
+    {ITEM_STAR_PIECE, 70},
+    {ITEM_COMET_SHARD, 100},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_JUAN[] =
@@ -466,6 +750,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_JUAN[] =
     {MOVE_AQUA_JET, 30},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_JUAN[] =
+{
+    {ITEM_MYSTIC_WATER, 0},
+    {ITEM_NONE, 40},
+    {ITEM_PEARL_STRING, 50},
+    {ITEM_DRAGON_SCALE, 80},
+    {ITEM_NONE, 120},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_SIDNEY[] =
 {
     {MOVE_SUCKER_PUNCH, 0},
@@ -479,6 +772,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_SIDNEY[] =
     {MOVE_AQUA_JET, 30},
     {MOVE_SUPERPOWER, 45},
     {MOVE_LEAF_BLADE, 0},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_SIDNEY[] =
+{
+    {ITEM_BLACK_GLASSES, 0},
+    {ITEM_NONE, 45},
+    {ITEM_SCOPE_LENS, 50},
+    {ITEM_LIFE_ORB, 90},
+    {ITEM_NONE, 100},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_PHOEBE[] =
@@ -495,6 +797,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_PHOEBE[] =
     {MOVE_CURSE, 0},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_PHOEBE[] =
+{
+    {ITEM_SPELL_TAG, 0},
+    {ITEM_CLEANSE_TAG, 0},
+    {ITEM_NONE, 45},
+    {ITEM_REAPER_CLOTH, 80},
+    {ITEM_NONE, 110},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_GLACIA[] =
 {
     {MOVE_HAIL, 0},
@@ -509,6 +820,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_GLACIA[] =
     {MOVE_EXPLOSION, 45},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_GLACIA[] =
+{
+    {ITEM_NEVER_MELT_ICE, 0},
+    {ITEM_NONE, 45},
+    {ITEM_ICY_ROCK, 50},
+    {ITEM_DAWN_STONE, 60},
+    {ITEM_LEFTOVERS, 85},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_DRAKE[] =
 {
     {MOVE_DRAGON_CLAW, 0},
@@ -521,6 +841,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_DRAKE[] =
     {MOVE_DRAGON_PULSE, 0},
     {MOVE_ROOST, 20},
     {MOVE_HYDRO_PUMP, 0},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_DRAKE[] =
+{
+    {ITEM_DRAGON_FANG, 0},
+    {ITEM_BIG_PEARL, 0},
+    {ITEM_NONE, 45},
+    {ITEM_LUM_BERRY, 80},
+    {ITEM_EXPERT_BELT, 90},
 };
 
 static const struct NotableMovePoolEntry sNotableMovePool_WALLACE[] =
@@ -538,6 +867,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_WALLACE[] =
     {MOVE_ICE_BEAM, 38},
 };
 
+static const struct NotableRewardEntry sNotableRewardPool_WALLACE[] =
+{
+    {ITEM_BLUE_SCARF, 0},
+    {ITEM_MYSTIC_WATER, 0},
+    {ITEM_NONE, 50},
+    {ITEM_PRISM_SCALE, 80},
+    {ITEM_LEFTOVERS, 120},
+};
+
 static const struct NotableMovePoolEntry sNotableMovePool_STEVEN[] =
 {
     {MOVE_METEOR_MASH, 0},
@@ -550,6 +888,15 @@ static const struct NotableMovePoolEntry sNotableMovePool_STEVEN[] =
     {MOVE_RAPID_SPIN, 0},
     {MOVE_RECOVER, 20},
     {MOVE_SWORDS_DANCE, 30},
+};
+
+static const struct NotableRewardEntry sNotableRewardPool_STEVEN[] =
+{
+    {ITEM_HARD_STONE, 0},
+    {ITEM_EVERSTONE, 0},
+    {ITEM_NONE, 50},
+    {ITEM_DAWN_STONE, 80},
+    {ITEM_SHINY_STONE, 100},
 };
 
 const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
@@ -579,6 +926,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_BROCK,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_BROCK),
+        .rewardPool = sNotableRewardPool_BROCK,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_BROCK),
     },
     {
         .characterId = NOTABLE_TRAINER_MISTY,
@@ -605,6 +954,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 2,
         .movePool = sNotableMovePool_MISTY,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_MISTY),
+        .rewardPool = sNotableRewardPool_MISTY,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_MISTY),
     },
     {
         .characterId = NOTABLE_TRAINER_LT_SURGE,
@@ -631,6 +982,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_LT_SURGE,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_LT_SURGE),
+        .rewardPool = sNotableRewardPool_LT_SURGE,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_LT_SURGE),
     },
     {
         .characterId = NOTABLE_TRAINER_ERIKA,
@@ -657,6 +1010,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_ERIKA,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_ERIKA),
+        .rewardPool = sNotableRewardPool_ERIKA,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_ERIKA),
     },
     {
         .characterId = NOTABLE_TRAINER_JANINE,
@@ -683,6 +1038,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_JANINE,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_JANINE),
+        .rewardPool = sNotableRewardPool_JANINE,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_JANINE),
     },
     {
         .characterId = NOTABLE_TRAINER_SABRINA,
@@ -709,6 +1066,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 4,
         .movePool = sNotableMovePool_SABRINA,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_SABRINA),
+        .rewardPool = sNotableRewardPool_SABRINA,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_SABRINA),
     },
     {
         .characterId = NOTABLE_TRAINER_BLAINE,
@@ -735,6 +1094,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_BLAINE,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_BLAINE),
+        .rewardPool = sNotableRewardPool_BLAINE,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_BLAINE),
     },
     {
         .characterId = NOTABLE_TRAINER_GIOVANNI,
@@ -761,6 +1122,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 4,
         .movePool = sNotableMovePool_GIOVANNI,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_GIOVANNI),
+        .rewardPool = sNotableRewardPool_GIOVANNI,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_GIOVANNI),
     },
     {
         .characterId = NOTABLE_TRAINER_BLUE,
@@ -787,6 +1150,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_BLUE,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_BLUE),
+        .rewardPool = sNotableRewardPool_BLUE,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_BLUE),
     },
     {
         .characterId = NOTABLE_TRAINER_LORELEI,
@@ -813,6 +1178,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_LORELEI,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_LORELEI),
+        .rewardPool = sNotableRewardPool_LORELEI,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_LORELEI),
     },
     {
         .characterId = NOTABLE_TRAINER_BRUNO,
@@ -839,6 +1206,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_BRUNO,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_BRUNO),
+        .rewardPool = sNotableRewardPool_BRUNO,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_BRUNO),
     },
     {
         .characterId = NOTABLE_TRAINER_AGATHA,
@@ -865,6 +1234,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_AGATHA,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_AGATHA),
+        .rewardPool = sNotableRewardPool_AGATHA,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_AGATHA),
     },
     {
         .characterId = NOTABLE_TRAINER_KOGA,
@@ -891,6 +1262,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_KOGA,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_KOGA),
+        .rewardPool = sNotableRewardPool_KOGA,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_KOGA),
     },
     {
         .characterId = NOTABLE_TRAINER_LANCE,
@@ -917,6 +1290,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_LANCE,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_LANCE),
+        .rewardPool = sNotableRewardPool_LANCE,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_LANCE),
     },
     {
         .characterId = NOTABLE_TRAINER_FALKNER,
@@ -943,6 +1318,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_FALKNER,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_FALKNER),
+        .rewardPool = sNotableRewardPool_FALKNER,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_FALKNER),
     },
     {
         .characterId = NOTABLE_TRAINER_BUGSY,
@@ -969,6 +1346,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_BUGSY,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_BUGSY),
+        .rewardPool = sNotableRewardPool_BUGSY,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_BUGSY),
     },
     {
         .characterId = NOTABLE_TRAINER_WHITNEY,
@@ -995,6 +1374,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_WHITNEY,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_WHITNEY),
+        .rewardPool = sNotableRewardPool_WHITNEY,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_WHITNEY),
     },
     {
         .characterId = NOTABLE_TRAINER_MORTY,
@@ -1021,6 +1402,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_MORTY,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_MORTY),
+        .rewardPool = sNotableRewardPool_MORTY,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_MORTY),
     },
     {
         .characterId = NOTABLE_TRAINER_CHUCK,
@@ -1047,6 +1430,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_CHUCK,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_CHUCK),
+        .rewardPool = sNotableRewardPool_CHUCK,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_CHUCK),
     },
     {
         .characterId = NOTABLE_TRAINER_JASMINE,
@@ -1073,6 +1458,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 3,
         .movePool = sNotableMovePool_JASMINE,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_JASMINE),
+        .rewardPool = sNotableRewardPool_JASMINE,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_JASMINE),
     },
     {
         .characterId = NOTABLE_TRAINER_PRYCE,
@@ -1099,6 +1486,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_PRYCE,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_PRYCE),
+        .rewardPool = sNotableRewardPool_PRYCE,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_PRYCE),
     },
     {
         .characterId = NOTABLE_TRAINER_CLAIR,
@@ -1125,6 +1514,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 2,
         .movePool = sNotableMovePool_CLAIR,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_CLAIR),
+        .rewardPool = sNotableRewardPool_CLAIR,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_CLAIR),
     },
     {
         .characterId = NOTABLE_TRAINER_WILL,
@@ -1151,6 +1542,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_WILL,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_WILL),
+        .rewardPool = sNotableRewardPool_WILL,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_WILL),
     },
     {
         .characterId = NOTABLE_TRAINER_KAREN,
@@ -1177,6 +1570,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_KAREN,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_KAREN),
+        .rewardPool = sNotableRewardPool_KAREN,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_KAREN),
     },
     {
         .characterId = NOTABLE_TRAINER_ROXANNE,
@@ -1203,6 +1598,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_ROXANNE,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_ROXANNE),
+        .rewardPool = sNotableRewardPool_ROXANNE,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_ROXANNE),
     },
     {
         .characterId = NOTABLE_TRAINER_BRAWLY,
@@ -1229,6 +1626,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_BRAWLY,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_BRAWLY),
+        .rewardPool = sNotableRewardPool_BRAWLY,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_BRAWLY),
     },
     {
         .characterId = NOTABLE_TRAINER_WATTSON,
@@ -1255,6 +1654,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_WATTSON,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_WATTSON),
+        .rewardPool = sNotableRewardPool_WATTSON,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_WATTSON),
     },
     {
         .characterId = NOTABLE_TRAINER_FLANNERY,
@@ -1281,6 +1682,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_FLANNERY,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_FLANNERY),
+        .rewardPool = sNotableRewardPool_FLANNERY,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_FLANNERY),
     },
     {
         .characterId = NOTABLE_TRAINER_NORMAN,
@@ -1307,6 +1710,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_NORMAN,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_NORMAN),
+        .rewardPool = sNotableRewardPool_NORMAN,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_NORMAN),
     },
     {
         .characterId = NOTABLE_TRAINER_WINONA,
@@ -1333,6 +1738,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_WINONA,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_WINONA),
+        .rewardPool = sNotableRewardPool_WINONA,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_WINONA),
     },
     {
         .characterId = NOTABLE_TRAINER_TATE_LIZA,
@@ -1359,6 +1766,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_TATE_LIZA,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_TATE_LIZA),
+        .rewardPool = sNotableRewardPool_TATE_LIZA,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_TATE_LIZA),
     },
     {
         .characterId = NOTABLE_TRAINER_JUAN,
@@ -1385,6 +1794,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_JUAN,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_JUAN),
+        .rewardPool = sNotableRewardPool_JUAN,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_JUAN),
     },
     {
         .characterId = NOTABLE_TRAINER_SIDNEY,
@@ -1411,6 +1822,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_SIDNEY,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_SIDNEY),
+        .rewardPool = sNotableRewardPool_SIDNEY,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_SIDNEY),
     },
     {
         .characterId = NOTABLE_TRAINER_PHOEBE,
@@ -1437,6 +1850,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_PHOEBE,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_PHOEBE),
+        .rewardPool = sNotableRewardPool_PHOEBE,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_PHOEBE),
     },
     {
         .characterId = NOTABLE_TRAINER_GLACIA,
@@ -1463,6 +1878,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_GLACIA,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_GLACIA),
+        .rewardPool = sNotableRewardPool_GLACIA,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_GLACIA),
     },
     {
         .characterId = NOTABLE_TRAINER_DRAKE,
@@ -1489,6 +1906,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_DRAKE,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_DRAKE),
+        .rewardPool = sNotableRewardPool_DRAKE,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_DRAKE),
     },
     {
         .characterId = NOTABLE_TRAINER_WALLACE,
@@ -1515,6 +1934,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_WALLACE,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_WALLACE),
+        .rewardPool = sNotableRewardPool_WALLACE,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_WALLACE),
     },
     {
         .characterId = NOTABLE_TRAINER_STEVEN,
@@ -1541,6 +1962,8 @@ const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =
         .buddySlot = 1,
         .movePool = sNotableMovePool_STEVEN,
         .movePoolCount = ARRAY_COUNT(sNotableMovePool_STEVEN),
+        .rewardPool = sNotableRewardPool_STEVEN,
+        .rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_STEVEN),
     },
 };
 

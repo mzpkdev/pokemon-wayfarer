@@ -37,8 +37,9 @@ enum NotableTrainerPlayStyle
     NOTABLE_STYLE_BOMBER,
 };
 
-// The voice bits the talk flow speaks (notable-spots.md#talk-flow), as message text with line breaks.
-// {PLAYER} is the player's name; {STR_VAR_1} is the buddy slot's species, set by the talk code.
+// A trainer's voice bits, as message text with line breaks. The talk flow speaks the first six
+// (notable-spots.md#talk-flow). {PLAYER} is the player's name; the code that prints a line sets {STR_VAR_1} to the
+// buddy slot's species, {STR_VAR_2} to the reward item ({ITEM}, gift only), and {STR_VAR_3} to the ace ({ACE}).
 struct NotableVoice
 {
     const u8 *meet;
@@ -47,6 +48,17 @@ struct NotableVoice
     const u8 *hello;
     const u8 *close;
     const u8 *bye;
+    // Haunt bits (notable-haunt-voice-bits roadmap spec).
+    // NOT_YET and NEWS are reserved: haunts don't play them in v0.
+    const u8 *notYet;
+    const u8 *news;
+    const u8 *ask;
+    const u8 *yes;
+    const u8 *no;
+    const u8 *notReady;
+    const u8 *praise;
+    const u8 *gift;
+    const u8 *quirk;
     // Phone lines (notable-trainers.md#phone-contacts): the greeting at Friend and at Close, and the farewell.
     // NULL for Tate & Liza, who give no number.
     const u8 *callHello;
@@ -58,6 +70,15 @@ struct NotableMovePoolEntry
 {
     u16 move;
     u8 fromLevel; // 0: natural level-up schedule
+};
+
+// A reward pool's most entries: what a 4-bit reward counter records (notable-haunts.md#rewards-and-claims).
+#define MAX_NOTABLE_REWARD_POOL 15
+
+struct NotableRewardEntry
+{
+    u16 item; // ITEM_NONE: a lesson from the trainer's move pool
+    u16 fromProgress; // the world progress (player TR) the entry opens at
 };
 
 struct NotableTrainer
@@ -77,7 +98,9 @@ struct NotableTrainer
     u8 aceMask;
     u8 buddySlot; // 1-6: the roster slot {BUDDY} names in voice lines
     const struct NotableMovePoolEntry *movePool;
+    const struct NotableRewardEntry *rewardPool; // ordered; gates never decrease
     u8 movePoolCount;
+    u8 rewardPoolCount;
 };
 
 struct NotableTrainerSnapshot

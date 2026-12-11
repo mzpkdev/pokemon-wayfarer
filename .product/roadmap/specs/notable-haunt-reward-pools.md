@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Specification: [Notable haunts](notable-haunts.md#rewards-and-claims). Nothing here is in the catalog.
+Specification: [Notable haunts](notable-haunts.md#rewards-and-claims). Every pool here is in the catalog as `rewardPool`, checked by its generator against the pool rules ([engine notes](notable-haunts.md#voice-bits-and-catalog-fields)), but no quest pays from it until haunts exist. Change an entry in the catalog and here together.
 
 Starting **reward pools** for the 38 notable trainers. A friend at a
 [haunt](notable-haunts.md#rewards-and-claims) pays for a finished quest from

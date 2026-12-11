@@ -9,6 +9,8 @@
 #include "constants/wayfarer_viridian_trainers.h"
 #include "constants/species.h"
 #include "constants/moves.h"
+#include "constants/items.h"
+#include "constants/characters.h"
 
 #if IS_WAYFARER
 
@@ -26,6 +28,63 @@ TEST("Notable trainer catalog has 38 valid identities and explicit encounter ali
     EXPECT_EQ(GetNotableTrainerForEncounter(TRAINER_TATE_AND_LIZA_1)->characterId, NOTABLE_TRAINER_TATE_LIZA);
     EXPECT(GetNotableTrainerForEncounter(TRAINER_BLUE_HNS) == NULL);
     EXPECT(GetNotableTrainerForEncounter(TRAINER_NONE) == NULL);
+}
+
+static bool32 VoiceHasStringVar(const u8 *text, u8 var)
+{
+    for (; *text != EOS; text++)
+        if (text[0] == PLACEHOLDER_BEGIN && text[1] == var)
+            return TRUE;
+    return FALSE;
+}
+
+TEST("Every notable trainer has all fifteen voice bits, and only gift names the reward item")
+{
+    u32 i, j;
+    for (i = 0; i < NOTABLE_TRAINER_COUNT; i++)
+    {
+        const struct NotableVoice *voice = &gNotableVoices[i];
+        const u8 *bits[] = {
+            voice->meet, voice->heard, voice->again, voice->hello, voice->close, voice->bye,
+            voice->notYet, voice->news, voice->ask, voice->yes, voice->no, voice->notReady,
+            voice->praise, voice->gift, voice->quirk,
+        };
+        for (j = 0; j < ARRAY_COUNT(bits); j++)
+        {
+            EXPECT(bits[j] != NULL);
+            EXPECT(bits[j][0] != EOS);
+            EXPECT_EQ(VoiceHasStringVar(bits[j], PLACEHOLDER_ID_STRING_VAR_2), bits[j] == voice->gift);
+        }
+    }
+}
+
+TEST("Notable reward pools are ordered item and lesson entries")
+{
+    const struct NotableTrainer *brock = GetNotableTrainerById(NOTABLE_TRAINER_BROCK);
+    const struct NotableTrainer *lance = GetNotableTrainerById(NOTABLE_TRAINER_LANCE);
+    u32 i, j;
+
+    EXPECT_EQ(brock->rewardPoolCount, 5);
+    EXPECT_EQ(brock->rewardPool[0].item, ITEM_PEWTER_CRUNCHIES);
+    EXPECT_EQ(brock->rewardPool[0].fromProgress, 0);
+    EXPECT_EQ(brock->rewardPool[2].item, ITEM_NONE);
+    EXPECT_EQ(brock->rewardPool[2].fromProgress, 40);
+    EXPECT_EQ(brock->rewardPool[4].item, ITEM_LEFTOVERS);
+    EXPECT_EQ(brock->rewardPool[4].fromProgress, 80);
+    // A Legend's rating never changes, but their pool still opens with world progress.
+    EXPECT_EQ(lance->rewardPool[0].fromProgress, 0);
+    EXPECT(lance->rewardPool[lance->rewardPoolCount - 1].fromProgress > 0);
+    for (i = 1; i <= NOTABLE_TRAINER_COUNT; i++)
+    {
+        const struct NotableTrainer *trainer = GetNotableTrainerById(i);
+        EXPECT(trainer->rewardPoolCount >= 1 && trainer->rewardPoolCount <= MAX_NOTABLE_REWARD_POOL);
+        for (j = 0; j < trainer->rewardPoolCount; j++)
+        {
+            EXPECT(trainer->rewardPool[j].item < ITEMS_COUNT);
+            if (j > 0)
+                EXPECT(trainer->rewardPool[j].fromProgress >= trainer->rewardPool[j - 1].fromProgress);
+        }
+    }
 }
 
 TEST("Notable growth stays deterministic and respects archetype endpoints")
