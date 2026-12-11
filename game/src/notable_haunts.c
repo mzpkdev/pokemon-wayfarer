@@ -424,9 +424,10 @@ u8 NotableHaunts_GetSearch(u8 haunt)
 void NotableHaunts_SetSearch(u8 haunt, u8 search)
 {
     struct NotableHauntSlot *slot = FindSlot(haunt);
+    const struct NotableHaunt *data = NotableHaunt_Get(haunt);
 
-    if (slot != NULL && slot->characterId != 0 && !slot->claimed && search <= HAUNT_SEARCH_FOUND
-     && QuestUsesSearch(NotableHaunt_Get(haunt)->quest))
+    if (slot != NULL && data != NULL && slot->characterId != 0 && !slot->claimed && search <= HAUNT_SEARCH_FOUND
+     && QuestUsesSearch(data->quest))
         slot->search = search;
 }
 
@@ -440,8 +441,9 @@ bool8 NotableHaunts_IsAsked(u8 haunt)
 void NotableHaunts_SetAsked(u8 haunt, bool8 asked)
 {
     struct NotableHauntSlot *slot = FindSlot(haunt);
+    const struct NotableHaunt *data = NotableHaunt_Get(haunt);
 
-    if (slot != NULL && slot->characterId != 0 && !slot->claimed && QuestUsesAsked(NotableHaunt_Get(haunt)->quest))
+    if (slot != NULL && data != NULL && slot->characterId != 0 && !slot->claimed && QuestUsesAsked(data->quest))
         slot->asked = asked ? TRUE : FALSE;
 }
 
@@ -455,11 +457,12 @@ bool8 NotableHaunts_IsOwed(u8 haunt)
 void NotableHaunts_SetOwed(u8 haunt, bool8 owed)
 {
     struct NotableHauntSlot *slot = FindSlot(haunt);
+    const struct NotableHaunt *data = NotableHaunt_Get(haunt);
 
-    if (slot == NULL || slot->characterId == 0 || !QuestUsesOwed(NotableHaunt_Get(haunt)->quest))
+    if (slot == NULL || data == NULL || slot->characterId == 0 || !QuestUsesOwed(data->quest))
         return;
     // A Handicap reward is owed only for the trainer's one attempt.
-    if (owed && NotableHaunt_Get(haunt)->quest == HAUNT_QUEST_HANDICAP && !NotableHaunts_HandicapAttempted(slot->characterId))
+    if (owed && data->quest == HAUNT_QUEST_HANDICAP && !NotableHaunts_HandicapAttempted(slot->characterId))
         return;
     slot->owed = owed ? TRUE : FALSE;
 }
