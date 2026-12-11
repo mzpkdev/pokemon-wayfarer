@@ -709,11 +709,45 @@ TEST("Courier's trail takes the sender's talk once, after an Egg sitting follow-
     NotableHaunts_SetFollowUp(NOTABLE_HAUNT_ROUTE_1, TRUE);
     EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_TALK_FOLLOW_UP);
     EXPECT_EQ(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_FOLLOW_UP_TRAIL);
-    // Telling it sets the trail bit, and the talk after is the haunt's own quest. The recipient has no trail.
+    // Telling it sets the trail bit, and the talk after is the haunt's own quest. The recipient has no trail: theirs is
+    // the delivery.
     EXPECT(NotableCourier_BufferTrail());
     EXPECT(FitsMessageBoxes(gStringVar4));
     EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_TALK_PROPOSAL);
-    EXPECT_EQ(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_MISTY), HAUNT_FOLLOW_UP_NONE);
+    EXPECT_EQ(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_MISTY), HAUNT_FOLLOW_UP_DELIVERY);
+    NotableHaunts_ClearCourier();
+    EndHaunts();
+}
+
+TEST("Courier's delivery takes the recipient's talk first, only while their reward can be given now")
+{
+    u16 item;
+
+    ResetHaunts(20);
+    ResetEggs();
+    ClearBag();
+    Place(0, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_MISTY);
+    EXPECT(NotableHaunts_StartCourier(NOTABLE_TRAINER_BROCK, NOTABLE_TRAINER_MISTY));
+    // Misty's egg is outstanding too: the delivery goes first.
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_MISTY;
+    EXPECT_EQ(NotableEgg_Give(), MON_GIVEN_TO_PARTY);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_MISTY), HAUNT_TALK_FOLLOW_UP);
+    EXPECT_EQ(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_MISTY), HAUNT_FOLLOW_UP_DELIVERY);
+    // Her reward is an item, and its pocket is full: no delivery, and the parcel waits. The egg follow-up plays,
+    // then the haunt's own quest.
+    EXPECT_EQ(NotableHaunt_NextReward(NOTABLE_TRAINER_MISTY, 20, &item), HAUNT_REWARD_ITEM);
+    FillPocketOf(item);
+    EXPECT(!CanGiveNotableRewardNow(NOTABLE_TRAINER_MISTY));
+    EXPECT_EQ(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_MISTY), HAUNT_FOLLOW_UP_EGG);
+    NotableHaunts_SetFollowUp(NOTABLE_HAUNT_ROUTE_1, TRUE);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_MISTY), HAUNT_TALK_PROPOSAL);
+    EXPECT(NotableHaunts_IsCourierActive());
+    // Room again: the next talk delivers.
+    ClearBag();
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_MISTY), HAUNT_TALK_FOLLOW_UP);
+    EXPECT_EQ(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_MISTY), HAUNT_FOLLOW_UP_DELIVERY);
+    // The sender has nothing to deliver.
+    EXPECT_NE(NotableHaunt_FollowUp(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_BROCK), HAUNT_FOLLOW_UP_DELIVERY);
     NotableHaunts_ClearCourier();
     EndHaunts();
 }

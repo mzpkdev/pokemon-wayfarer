@@ -11,8 +11,8 @@ import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
 // Notable haunt quests through to their reward (the notable haunts spec: "Quests", "Catch me one", "Quiz", "One on
-// one", "Bring me", "Swap battle", "Handicap", "Egg sitting", "Rewards and claims"). Each journey pins a day and
-// world progress (0 unless the haunt says otherwise) that places a trainer at the haunt
+// one", "Bring me", "Swap battle", "Handicap", "Egg sitting", "Courier", "Rewards and claims"). Each journey pins a
+// day and world progress (0 unless the haunt says otherwise) that places a trainer at the haunt
 // (game/tools/notable_haunts/placement.py gives the same days), stands the player in front of them, and plays the
 // quest. Each trainer's first reward-pool entry, an item, is open.
 const trainerLocalId = 0xfb // LOCALID_NOTABLE_HAUNT_TRAINER
@@ -108,6 +108,13 @@ const soulHouse: Haunt = {
   day: 7,
   trainer: janine,
 }
+const viridianCity: Haunt = {
+  haunt: 2,
+  map: "viridian-city",
+  stand: { x: 22, y: 28 },
+  day: 6,
+  trainer: misty,
+}
 const seafoam: Haunt = {
   haunt: 17,
   map: "seafoam-islands-1f-frlg",
@@ -164,6 +171,8 @@ const lines = {
   janineQuirk: "Sorry to disappoint you",
   janineBye: "Farewell! (Poof!)",
   courierTrail: "Still got my parcel?",
+  courierReceived: "received the PARCEL.",
+  courierDelivery: "A parcel from BROCK? For me? Thank you!",
 }
 
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR
@@ -883,5 +892,63 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect(next.text).not.toContain(lines.courierTrail)
     expect(next.text).toContain(lines.eggProposal)
     expect((await slotOf(soulHouse.haunt))?.claimed).toBe(false)
+  })
+
+  it("gives Misty's PARCEL at Viridian City: the courier state and the claim, with no reward", async () => {
+    await arrange(viridianCity)
+    const before = await score(misty)
+    const given = await talk(game, "courier-give", { answer: "yes" })
+    expect(given.text).toContain(lines.courierReceived)
+    const courier = await client.readBytes(hauntsAddress + courierOffset, 2)
+    // Misty sent it, it is active, and its trail is told; the recipient is someone else.
+    expect(courier[0]! & 0x3f).toBe(misty)
+    expect(courier[0]! & courierActive).not.toBe(0)
+    expect(courier[0]! & courierTrail).not.toBe(0)
+    expect(courier[1]! & 0x3f).not.toBe(0)
+    expect(courier[1]! & 0x3f).not.toBe(misty)
+    expect((await slotOf(viridianCity.haunt))?.claimed).toBe(true)
+    expect(await rewardCounter(misty)).toBe(0)
+    expect(await score(misty)).toBe(before)
+    // Claimed and told: the next talk is QUIRK, with no second parcel.
+    const again = await talk(game, "courier-give-again")
+    expect(again.text).not.toContain(lines.courierReceived)
+    expect(again.prompts).toBe(0)
+  })
+
+  it("delivers Brock's PARCEL to Janine only while her reward can be given, and pays both with no claim", async () => {
+    // Her reward is a POISON BARB, and the Items pocket is full: the parcel waits, and her own proposal plays.
+    await arrange(soulHouse, { bag: { items: { potion: 2 }, fullPockets: ["items"] } })
+    await client.writeBytes(
+      hauntsAddress + courierOffset,
+      new Uint8Array([brock | courierActive | courierTrail, janine]),
+    )
+    const waits = await talk(game, "courier-delivery-waits", { answer: "no" })
+    expect(waits.text).not.toContain(lines.courierDelivery)
+    expect(waits.text).toContain(lines.eggProposal)
+    expect((await client.readBytes(hauntsAddress + courierOffset, 1))[0]! & courierActive).not.toBe(
+      0,
+    )
+
+    // Room again: the delivery, PRAISE and her reward, then the parcel settles.
+    await arrange(soulHouse)
+    await client.writeBytes(
+      hauntsAddress + courierOffset,
+      new Uint8Array([brock | courierActive | courierTrail, janine]),
+    )
+    const janineBefore = await score(janine)
+    const brockBefore = await score(brock)
+    const delivered = await talk(game, "courier-delivery")
+    expect(delivered.text).toContain(lines.courierDelivery)
+    expect(delivered.text).not.toContain(lines.eggProposal)
+    expect(await game.inventory.count("poisonBarb")).toBe(1)
+    expect(Array.from(await client.readBytes(hauntsAddress + courierOffset, 2))).toEqual([0, 0])
+    expect(await rewardCounter(janine)).toBe(1)
+    expect(await score(janine)).toBe(janineBefore + questPoints)
+    expect(await score(brock)).toBe(brockBefore + questPoints)
+    // No haunt is claimed: her Egg sitting is still open.
+    expect((await slotOf(soulHouse.haunt))?.claimed).toBe(false)
+    expect((await talk(game, "courier-delivery-after", { answer: "no" })).text).toContain(
+      lines.eggProposal,
+    )
   })
 })
