@@ -253,7 +253,7 @@ void NotableHaunts_SetQuestInProgress(u8 haunt, u8 kind)
     }
 }
 
-// Load validation step 1. A walk's follower is the walk's to remove once walks exist; a Swap battle saved
+// Load validation step 1. A walk's follower goes (NotableHaunts_ClearWalkFollower); a Swap battle saved
 // mid-swap keeps the parked party as it is and gives back the two flags the swap sets (no experience, no
 // whiteout), leaving the quest unfought. A Handicap battle sets only the whiteout flag; its attempt is spent only
 // when its battle ends (NotableHandicap_End), so one saved mid-battle comes back unspent.
@@ -607,7 +607,7 @@ static void UpdatePlacement(bool8 always)
 
     // A quest in progress keeps its trainer at their haunt until it ends: a walk, and a battle whose return to the
     // field loads the map (its experience can move world progress) before the quest's end reads the slot.
-    if (State()->questInProgress.kind != HAUNT_IN_PROGRESS_NONE)
+    if (NotableHaunts_GetQuestInProgress() != HAUNT_IN_PROGRESS_NONE)
         return;
     // Most map loads change nothing placement reads: the saved placement stands (a recompute takes most of a
     // frame).

@@ -75,8 +75,7 @@ static void FollowerIs(u8 characterId)
 // A haunt walk in progress, as NotableHaunts_StartWalk leaves it (without the field object).
 static void Walking(u8 haunt, u8 characterId)
 {
-    Haunts()->questInProgress.haunt = haunt;
-    Haunts()->questInProgress.kind = HAUNT_IN_PROGRESS_WALK;
+    NotableHaunts_SetQuestInProgress(haunt, HAUNT_IN_PROGRESS_WALK);
     FollowerIs(characterId);
 }
 
@@ -109,10 +108,9 @@ TEST("Haunt quests: A walk is offered only where a follower can start: no follow
     FollowerIs(NOTABLE_TRAINER_NONE);
 
     // Another haunt's quest is in progress (a Swap battle parked across its return to the field).
-    gSaveBlock3Ptr->notableHaunts.questInProgress.haunt = NOTABLE_HAUNT_MT_MOON_OUTSIDE;
-    gSaveBlock3Ptr->notableHaunts.questInProgress.kind = HAUNT_IN_PROGRESS_SWAP_BATTLE;
+    NotableHaunts_SetQuestInProgress(NOTABLE_HAUNT_MT_MOON_OUTSIDE, HAUNT_IN_PROGRESS_SWAP_BATTLE);
     EXPECT(!NotableHaunt_CanOfferWalk(NOTABLE_HAUNT_ROCK_TUNNEL, NOTABLE_TRAINER_BROCK));
-    memset(&gSaveBlock3Ptr->notableHaunts.questInProgress, 0, sizeof(gSaveBlock3Ptr->notableHaunts.questInProgress));
+    NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
 
     // A face-only trainer stands at the haunt but can't walk.
     Place(0, NOTABLE_HAUNT_ROCK_TUNNEL, NOTABLE_TRAINER_KOGA);
@@ -188,7 +186,7 @@ TEST("Haunt quests: A haunt walk's trainer stays at their haunt: no walk partner
     EXPECT(!(HAUNT_WALK_FOLLOWER_FLAGS & FOLLOWER_NPC_FLAG_CAN_LEAVE_ROUTE));
     EXPECT(HAUNT_WALK_FOLLOWER_FLAGS & FOLLOWER_NPC_FLAG_CLEAR_ON_WHITE_OUT);
     // The Notable interactions walk's follower is still a partner.
-    Haunts()->questInProgress.kind = HAUNT_IN_PROGRESS_NONE;
+    NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
     EXPECT_EQ(NotableInteractions_PartnerSlot(), WorldSim_SlotForCharacter(NOTABLE_TRAINER_BROCK));
     ResetHaunts();
 }
@@ -253,12 +251,11 @@ TEST("Haunt quests: Any quest in progress holds the placement, and its end lets 
     ResetHaunts();
     PlaceDay7();
     EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_ROCK_TUNNEL), NOTABLE_TRAINER_BROCK);
-    gSaveBlock3Ptr->notableHaunts.questInProgress.haunt = NOTABLE_HAUNT_ROCK_TUNNEL;
-    gSaveBlock3Ptr->notableHaunts.questInProgress.kind = HAUNT_IN_PROGRESS_SWAP_BATTLE;
+    NotableHaunts_SetQuestInProgress(NOTABLE_HAUNT_ROCK_TUNNEL, HAUNT_IN_PROGRESS_SWAP_BATTLE);
     gPokemonStoragePtr->dailySlots.stampDay = 8;
     NotableHaunts_UpdatePlacement();
     EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_ROCK_TUNNEL), NOTABLE_TRAINER_BROCK);
-    memset(&gSaveBlock3Ptr->notableHaunts.questInProgress, 0, sizeof(gSaveBlock3Ptr->notableHaunts.questInProgress));
+    NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
     NotableHaunts_UpdatePlacement();
     EXPECT_NE(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_ROCK_TUNNEL), NOTABLE_TRAINER_BROCK);
     ResetHaunts();

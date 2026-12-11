@@ -32,7 +32,8 @@
 extern const u8 NotableHaunt_EventScript_WalkExit[];
 extern const u8 NotableHaunt_EventScript_WrongExit[];
 
-static struct NotableHauntQuestInProgress *Quest(void)
+// Read only: the mark is written through NotableHaunts_SetQuestInProgress.
+static const struct NotableHauntQuestInProgress *Quest(void)
 {
     return &gSaveBlock3Ptr->notableHaunts.questInProgress;
 }
@@ -88,7 +89,7 @@ bool8 NotableHaunt_CanOfferWalk(u8 haunt, u8 characterId)
     // One follower and one quest in progress at a time, and a partner's team would break a Nuzlocke or One-Type
     // run's rules. A party with no able POKéMON still gets the proposal: YES answers NOT_READY
     // (NotableHaunt_AcceptQuest).
-    if (PlayerHasFollowerNPC() || Quest()->kind != HAUNT_IN_PROGRESS_NONE || IsNuzlockeActive() || IsOneTypeChallengeActive())
+    if (PlayerHasFollowerNPC() || NotableHaunts_GetQuestInProgress() != HAUNT_IN_PROGRESS_NONE || IsNuzlockeActive() || IsOneTypeChallengeActive())
         return FALSE;
     // A follower needs walking frames: the world trainers have them, the face-only thirteen don't.
     if (WorldSim_SlotForCharacter(characterId) >= WORLD_SIM_TRAINER_COUNT)
@@ -109,8 +110,7 @@ bool8 NotableHaunts_StartWalk(u8 haunt, u8 characterId)
     if (NotableHaunts_GetPlacedCharacter(haunt) != characterId || !NotableHaunt_CanOfferWalk(haunt, characterId))
         return FALSE;
     slot = WorldSim_SlotForCharacter(characterId);
-    Quest()->haunt = haunt;
-    Quest()->kind = HAUNT_IN_PROGRESS_WALK;
+    NotableHaunts_SetQuestInProgress(haunt, HAUNT_IN_PROGRESS_WALK);
     SetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER, PARTNER_NOTABLE);
     CreateFollowerNPC(gWayfarerWorldTrainers[slot].graphicsId, HAUNT_WALK_FOLLOWER_FLAGS, NotableHaunt_EventScript_WalkerTalk);
     // Creating the follower doesn't put the following POKéMON away; this does (DestroyFollowerNPC brings it back).
@@ -126,7 +126,7 @@ void NotableHaunts_EndWalk(void)
         return;
     if (FollowerIsNotable())
         DestroyFollowerNPC();
-    memset(Quest(), 0, sizeof(*Quest()));
+    NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
     // Placement waited while the walk lasted (a walk by sea can cross midnight); the trainer is back at their
     // haunt, or a new day's draw takes the haunt now.
     NotableHaunts_UpdatePlacement();
@@ -140,7 +140,7 @@ void NotableHaunts_OnWhiteOut(void)
     // FOLLOWER_NPC_FLAG_CLEAR_ON_WHITE_OUT has cleared it already; a follower that somehow stayed goes too.
     if (FollowerIsNotable())
         ClearFollowerNPCData();
-    memset(Quest(), 0, sizeof(*Quest()));
+    NotableHaunts_SetQuestInProgress(0, HAUNT_IN_PROGRESS_NONE);
 }
 
 void NotableHaunts_ClearWalkFollower(void)
