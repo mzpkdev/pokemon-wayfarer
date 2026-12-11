@@ -215,8 +215,9 @@ static void SyncCourierParcel(void)
 
     if (held > wanted)
         RemoveBagItem(ITEM_COURIER_PARCEL, held - wanted);
-    else if (held < wanted)
-        AddBagItem(ITEM_COURIER_PARCEL, wanted - held);
+    // A PARCEL that can't come back (Key Items full) settles the parcel unpaid, as an unplaceable end does.
+    else if (held < wanted && !AddBagItem(ITEM_COURIER_PARCEL, wanted - held))
+        memset(&State()->courier, 0, sizeof(State()->courier));
 }
 
 static bool8 QuestUsesSearch(u8 quest)

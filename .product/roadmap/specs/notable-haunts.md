@@ -1653,14 +1653,16 @@ neutral, and each replaces the whole "Last I heard…" sentence:
 
 | Recipient | Line |
 | --- | --- |
-| In the accepted event lineup | "{OTHER}'s off at the {LEAGUE} right now." |
 | The resolved [partner](sevii-masters.md#partner) | "Last I heard, {OTHER} was travelling with you!" |
+| In the accepted event lineup | "{OTHER}'s off at the {LEAGUE} right now." |
 | Not placed for any other reason | "Nobody's seen {OTHER} around lately." |
 
 `{LEAGUE}` names the accepted event's league: "INDIGO LEAGUE", "HOENN
 LEAGUE", or, since the Masters stays off the record
 ([identity](../../specs/sevii-masters.md#identity)), "SEVII ISLANDS". The checks go in
-the table's order. In v0 only the [trail](#refreshing-the-trail) uses them,
+the table's order, and before the recipient's Gym town or haunt, so a Gym
+leader walking with the player or in the lineup is never named by their
+town. In v0 only the [trail](#refreshing-the-trail) uses them,
 since the proposal always names a placed recipient. Until the Masters
 partner exists, the trainer walking with the player on a
 [Notable interactions walk](../../specs/notable-interactions.md) counts as
@@ -1670,10 +1672,11 @@ the partner here, as placement already leaves them out.
 
 At a talk with the sender while the parcel is active and its **trail
 bit** is clear, the trail follow-up takes the place of the proposal or
-`QUIRK`: "Still got my parcel? Last I heard, {OTHER} was around {PLACE}."
-with the recipient's current haunt (or, unplaced, their Gym's town while
-their Gym object is shown), or "Still got my parcel?" and the
-[away line](#away-lines), then `BYE`. It sets the trail bit, so it plays
+`QUIRK`: "Still got my parcel?" and where the recipient is, checked in
+this order: travelling with the player or in the accepted lineup (the
+[away line](#away-lines)); their Gym's town while their Gym object is
+shown, or their current haunt ("Last I heard, {OTHER} was around
+{PLACE}."); else "Nobody's seen {OTHER} around lately." Then `BYE`. It sets the trail bit, so it plays
 once and the next talk returns to the haunt's own quest.
 
 The trail bit is set when the parcel is given or the trail plays, and
@@ -6122,14 +6125,18 @@ object's delivery is a later step. The PARCEL is `ITEM_COURIER_PARCEL`
 (903, after `ITEM_SILPH_CARD_KEY`), as recommended above; the saved
 first-time item flags keep their 113 bytes. The courier state's getters
 and setters are in notable_haunts.c, and load validation step 2 makes the
-Bag hold one PARCEL while a parcel is active and none otherwise. Each
+Bag hold one PARCEL while a parcel is active and none otherwise; a
+PARCEL that can't come back to a full Key Items pocket settles the parcel
+unpaid, as an unplaceable sender or recipient does. Each
 special takes the talked-to character in `VAR_0x8004`:
 
 - **`specialvar VAR_RESULT, NotableCourier_Give`** (`VAR_0x8005` the
-  haunt): re-derives the recipient and gives the PARCEL with the courier
-  state saved, trail bit set. `FALSE`, with nothing changed, while a parcel
-  is active, with no recipient, or with no room in Key Items (`NOT_READY`).
-  The script sets the haunt's claim bit right after it, in the same script.
+  haunt): re-derives the recipient and, together, gives the PARCEL, saves
+  the courier state with the trail bit set, and sets the haunt's claim bit,
+  so a placement gives one parcel and only the next placement there can
+  give another. `FALSE`, with nothing changed, while a parcel is active,
+  when the haunt is claimed or isn't the sender's, with no recipient, or
+  with no room in Key Items (`NOT_READY`).
 - **`specialvar VAR_RESULT, NotableCourier_FollowUp`**: which Courier
   follow-up the talk plays, without changing anything:
   `COURIER_FOLLOWUP_DELIVERY` for the recipient, `COURIER_FOLLOWUP_TRAIL`
@@ -6138,8 +6145,9 @@ special takes the talked-to character in `VAR_0x8004`:
   which a haunt script includes). The talk flow's follow-up step orders it:
   a delivery, then an Egg sitting follow-up, then the trail.
 - **`special NotableCourier_BufferTrail`**: the trail into `gStringVar4`
-  (the recipient's haunt, their Gym's town while the Gym object shows, or
-  the away line), and sets the trail bit.
+  (the away line for the partner or the lineup, else their Gym's town while
+  the Gym object shows, else their haunt, else "Nobody's seen"), and sets
+  the trail bit.
 - **`special NotableCourier_BufferDelivery`**: "A parcel from {SENDER}? For
   me? Thank you!" into `gStringVar4`.
 - **`special NotableCourier_Settle`**, once the recipient's reward is

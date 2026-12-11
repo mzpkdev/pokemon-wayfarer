@@ -210,25 +210,30 @@ static u64 HomeGyms(const struct NotableHauntPlacement *placement)
     return mask;
 }
 
-bool8 NotableHaunt_BufferRecipientPlace(u8 *dest, u8 recipient, bool8 onlyWhileGymShown)
+bool8 NotableHaunt_BufferHometown(u8 *dest, u8 characterId)
 {
-    u8 haunt = NotableHaunts_GetCharacterHaunt(recipient);
-    u8 hometown;
+    u8 hometown = NotableHaunts_GetTrainerHometown(characterId);
 
-    if (haunt != 0 && NotableHaunt_Get(haunt) != NULL)
+    if (hometown == HAUNT_HOMETOWN_NONE || hometown >= ARRAY_COUNT(sHometownSections))
     {
-        StringCopy(dest, NotableHaunt_Get(haunt)->name);
-        return TRUE;
+        dest[0] = EOS;
+        return FALSE;
     }
-    hometown = NotableHaunts_GetTrainerHometown(recipient);
-    if (hometown != HAUNT_HOMETOWN_NONE && hometown < ARRAY_COUNT(sHometownSections)
-     && (!onlyWhileGymShown || NotableHaunts_IsGymObjectShown(recipient)))
+    GetMapName(dest, sHometownSections[hometown], 0);
+    return TRUE;
+}
+
+bool8 NotableHaunt_BufferHauntName(u8 *dest, u8 characterId)
+{
+    u8 haunt = NotableHaunts_GetCharacterHaunt(characterId);
+
+    if (haunt == 0 || NotableHaunt_Get(haunt) == NULL)
     {
-        GetMapName(dest, sHometownSections[hometown], 0);
-        return TRUE;
+        dest[0] = EOS;
+        return FALSE;
     }
-    dest[0] = EOS;
-    return FALSE;
+    StringCopy(dest, NotableHaunt_Get(haunt)->name);
+    return TRUE;
 }
 
 u8 NotableHaunt_CourierRecipient(u8 haunt, u8 sender)
@@ -353,7 +358,8 @@ const u8 *NotableHaunt_PrepareProposal(u8 haunt, u8 characterId)
             return NULL;
         StringCopy(gStringVar1, NotableHaunt_TrainerName(recipient));
         // A recipient not placed is at home in their Gym, so the Gym's town is always right here.
-        NotableHaunt_BufferRecipientPlace(gStringVar2, recipient, FALSE);
+        if (!NotableHaunt_BufferHauntName(gStringVar2, recipient))
+            NotableHaunt_BufferHometown(gStringVar2, recipient);
         return line != NULL ? line : sProposal_Courier;
     case HAUNT_QUEST_WALK_WITH_ME:
         // Every walk names its own destination, so the haunt always authors the line.

@@ -77,19 +77,24 @@ bool8 BufferNotableCourierTrail(u8 characterId)
 
     if (recipient == NOTABLE_TRAINER_NONE || characterId != NotableHaunts_GetCourierSender())
         return FALSE;
+    // Where the recipient is now, most direct first: with the player, away at the league, in their Gym, at a haunt.
     StringCopy(gStringVar1, NotableHaunt_TrainerName(recipient));
-    if (NotableHaunt_BufferRecipientPlace(gStringVar2, recipient, TRUE))
+    if (IsTravellingWithPlayer(recipient))
     {
-        line = sTrail_Place;
+        line = sTrail_Partner;
     }
     else if (IsInAcceptedLineup(recipient))
     {
         StringCopy(gStringVar2, GetLeagueName());
         line = sTrail_League;
     }
-    else if (IsTravellingWithPlayer(recipient))
+    else if (NotableHaunts_IsGymObjectShown(recipient) && NotableHaunt_BufferHometown(gStringVar2, recipient))
     {
-        line = sTrail_Partner;
+        line = sTrail_Place;
+    }
+    else if (NotableHaunt_BufferHauntName(gStringVar2, recipient))
+    {
+        line = sTrail_Place;
     }
     else
     {
@@ -99,15 +104,18 @@ bool8 BufferNotableCourierTrail(u8 characterId)
     return TRUE;
 }
 
-// The proposal's YES (spec "Giving the parcel"): the PARCEL and the saved courier state together, or nothing.
+// The proposal's YES (spec "Giving the parcel"): the PARCEL, the saved courier state and the haunt's claim bit
+// together, or nothing. The claim holds this placement to one parcel; the next placement may give another.
 bool8 NotableCourier_Give(void)
 {
     u8 sender = gSpecialVar_0x8004;
+    u8 haunt = gSpecialVar_0x8005;
     u8 recipient;
 
-    if (NotableHaunts_IsCourierActive() || !CheckBagHasSpace(ITEM_COURIER_PARCEL, 1))
+    if (NotableHaunts_IsCourierActive() || NotableHaunts_IsClaimed(haunt)
+     || NotableHaunts_GetCharacterHaunt(sender) != haunt || !CheckBagHasSpace(ITEM_COURIER_PARCEL, 1))
         return FALSE;
-    recipient = NotableHaunt_CourierRecipient(gSpecialVar_0x8005, sender);
+    recipient = NotableHaunt_CourierRecipient(haunt, sender);
     if (recipient == NOTABLE_TRAINER_NONE || !NotableHaunts_StartCourier(sender, recipient))
         return FALSE;
     if (!AddBagItem(ITEM_COURIER_PARCEL, 1))
@@ -115,6 +123,7 @@ bool8 NotableCourier_Give(void)
         NotableHaunts_ClearCourier();
         return FALSE;
     }
+    NotableHaunts_SetClaimed(haunt);
     return TRUE;
 }
 

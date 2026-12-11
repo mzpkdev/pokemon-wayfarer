@@ -1,5 +1,6 @@
 #include "global.h"
 #include "event_data.h"
+#include "event_object_movement.h"
 #include "follower_npc.h"
 #include "item.h"
 #include "league_events.h"
@@ -30,18 +31,33 @@
 
 #define MESSAGE_LINE_PIXELS 208
 
+// The world simulation hides a Gym's leader object while they are pinned elsewhere; a test sets that flag itself.
+static void ShowGymObject(u8 characterId, bool32 shown)
+{
+    const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[WorldSim_SlotForCharacter(characterId)];
+    u16 map = WorldSim_NodeMap(trainer->gymNode);
+    u16 flag = GetObjectEventFlagIdByLocalIdAndMap(trainer->leaderLocalId, map & 0xFF, map >> 8);
+
+    if (shown)
+        FlagClear(flag);
+    else
+        FlagSet(flag);
+}
+
 static void ResetCourier(u32 worldProgress)
 {
     NotableHaunts_Reset();
     ClearBag();
     memset(&gSaveBlock3Ptr->NPCfollower, 0, sizeof(gSaveBlock3Ptr->NPCfollower));
     gSaveBlock3Ptr->leagueEvent.invitationState = 0;
+    ShowGymObject(NOTABLE_TRAINER_MISTY, TRUE);
     gDailySlotsDebugWorldProgress = worldProgress;
     gDailySlotsDebugFlags |= DAILY_DEBUG_WORLD_PROGRESS;
 }
 
 static void EndCourier(void)
 {
+    ShowGymObject(NOTABLE_TRAINER_MISTY, TRUE);
     gDailySlotsDebugFlags &= ~DAILY_DEBUG_WORLD_PROGRESS;
     memset(&gSaveBlock3Ptr->NPCfollower, 0, sizeof(gSaveBlock3Ptr->NPCfollower));
     gSaveBlock3Ptr->leagueEvent.invitationState = 0;
@@ -125,6 +141,7 @@ static void GiveBrockToMisty(void)
 {
     Place(0, NOTABLE_HAUNT_VIRIDIAN_CITY, NOTABLE_TRAINER_BROCK);
     Place(1, NOTABLE_HAUNT_CERULEAN_CAPE, NOTABLE_TRAINER_MISTY);
+    ShowGymObject(NOTABLE_TRAINER_MISTY, FALSE);
     EXPECT(Give(NOTABLE_TRAINER_BROCK, NOTABLE_HAUNT_VIRIDIAN_CITY));
 }
 
@@ -149,6 +166,8 @@ TEST("Courier: YES gives the PARCEL and saves the parcel, its trail already told
     EXPECT_EQ(NotableHaunts_GetCourierSender(), NOTABLE_TRAINER_BROCK);
     EXPECT_EQ(NotableHaunts_GetCourierRecipient(), NOTABLE_TRAINER_MISTY);
     EXPECT(NotableHaunts_IsCourierTrailSaid());
+    // The claim is set with the parcel, so this placement gives no second one.
+    EXPECT(NotableHaunts_IsClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY));
     // The giving meeting never retells the trail; the recipient is due a delivery; anyone else, nothing.
     EXPECT_EQ(GetNotableCourierFollowUp(NOTABLE_TRAINER_BROCK), COURIER_FOLLOWUP_NONE);
     EXPECT_EQ(GetNotableCourierFollowUp(NOTABLE_TRAINER_MISTY), COURIER_FOLLOWUP_DELIVERY);
@@ -205,8 +224,9 @@ TEST("Courier: an unplaced recipient is named by their Gym's town, or by why the
     ResetCourier(20);
     GiveBrockToMisty();
 
-    // Misty leaves her haunt: her Gym's object still shows, so the trail names her town.
+    // Misty leaves her haunt and is back in her Gym: the trail names her town.
     Place(1, NOTABLE_HAUNT_CERULEAN_CAPE, NOTABLE_TRAINER_NONE);
+    ShowGymObject(NOTABLE_TRAINER_MISTY, TRUE);
     EXPECT(NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_MISTY));
     EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
     EXPECT(Contains(gStringVar4, COMPOUND_STRING("CERULEAN CITY")));
@@ -229,6 +249,50 @@ TEST("Courier: an unplaced recipient is named by their Gym's town, or by why the
     EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
     EXPECT(Contains(gStringVar4, COMPOUND_STRING("Nobody")));
     EXPECT(Contains(gStringVar4, NotableHaunt_TrainerName(NOTABLE_TRAINER_LANCE)));
+    EndCourier();
+}
+
+TEST("Courier: the away lines go first: a Gym leader with the player or at the league isn't named by their town")
+{
+    ResetCourier(20);
+    GiveBrockToMisty();
+    // Placed at a haunt with her Gym's object still showing, the partner and league lines still win.
+    ShowGymObject(NOTABLE_TRAINER_MISTY, TRUE);
+    EXPECT(NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_MISTY));
+
+    WalkWith(NOTABLE_TRAINER_MISTY);
+    EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
+    EXPECT(Contains(gStringVar4, COMPOUND_STRING("travelling with you!")));
+    EXPECT(!Contains(gStringVar4, COMPOUND_STRING("CERULEAN")));
+    memset(&gSaveBlock3Ptr->NPCfollower, 0, sizeof(gSaveBlock3Ptr->NPCfollower));
+
+    AcceptLineup(LEAGUE_ID_INDIGO, NOTABLE_TRAINER_MISTY);
+    EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
+    EXPECT(Contains(gStringVar4, COMPOUND_STRING("off at the")));
+    EXPECT(Contains(gStringVar4, COMPOUND_STRING("INDIGO LEAGUE")));
+    EXPECT(!Contains(gStringVar4, COMPOUND_STRING("CERULEAN")));
+    gSaveBlock3Ptr->leagueEvent.invitationState = 0;
+
+    // Then her Gym's town while its object shows, and her haunt once it doesn't.
+    EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
+    EXPECT(Contains(gStringVar4, COMPOUND_STRING("CERULEAN CITY")));
+    ShowGymObject(NOTABLE_TRAINER_MISTY, FALSE);
+    EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
+    EXPECT(Contains(gStringVar4, NotableHaunt_Get(NOTABLE_HAUNT_CERULEAN_CAPE)->name));
+    EndCourier();
+}
+
+TEST("Courier: the haunt is checked: a wrong or claimed haunt gives nothing")
+{
+    ResetCourier(20);
+    Place(0, NOTABLE_HAUNT_VIRIDIAN_CITY, NOTABLE_TRAINER_BROCK);
+    Place(1, NOTABLE_HAUNT_CERULEAN_CAPE, NOTABLE_TRAINER_MISTY);
+    // Brock isn't at Cerulean Cape.
+    EXPECT(!Give(NOTABLE_TRAINER_BROCK, NOTABLE_HAUNT_CERULEAN_CAPE));
+    NotableHaunts_SetClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY);
+    EXPECT(!Give(NOTABLE_TRAINER_BROCK, NOTABLE_HAUNT_VIRIDIAN_CITY));
+    EXPECT(!NotableHaunts_IsCourierActive());
+    EXPECT(!CheckBagHasItem(ITEM_COURIER_PARCEL, 1));
     EndCourier();
 }
 
@@ -255,7 +319,13 @@ TEST("Courier: the recipient's delivery names the sender; settling removes the P
     EXPECT_EQ(NotableFriendship_GetScore(NOTABLE_TRAINER_MISTY), misty);
     EXPECT_EQ(NotableHaunts_GetRewardCounter(NOTABLE_TRAINER_BROCK), 0);
     EXPECT_EQ(GetNotableCourierFollowUp(NOTABLE_TRAINER_MISTY), COURIER_FOLLOWUP_NONE);
-    // A settled parcel lets the haunt give another.
+    // One parcel per placement: the settled haunt stays claimed and gives no other.
+    EXPECT(NotableHaunts_IsClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY));
+    EXPECT(!Give(NOTABLE_TRAINER_BROCK, NOTABLE_HAUNT_VIRIDIAN_CITY));
+    EXPECT(!NotableHaunts_IsCourierActive());
+    EXPECT(!CheckBagHasItem(ITEM_COURIER_PARCEL, 1));
+    // A new placement there clears the claim, and may give another.
+    Place(0, NOTABLE_HAUNT_VIRIDIAN_CITY, NOTABLE_TRAINER_BROCK);
     EXPECT(Give(NOTABLE_TRAINER_BROCK, NOTABLE_HAUNT_VIRIDIAN_CITY));
     EndCourier();
 }
@@ -273,7 +343,8 @@ TEST("Courier: a reward with no haunt pays the recipient and claims no haunt")
     EXPECT_EQ(NotableHaunts_GetRewardCounter(NOTABLE_TRAINER_MISTY), 1);
     EXPECT_EQ(NotableFriendship_GetScore(NOTABLE_TRAINER_MISTY), misty + 10);
     EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_CERULEAN_CAPE));
-    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY));
+    // The sender's haunt was claimed when the parcel was given, not by this reward.
+    EXPECT(NotableHaunts_IsClaimed(NOTABLE_HAUNT_VIRIDIAN_CITY));
 
     // With a haunt, the placed trainer is paid and the haunt is claimed, as before.
     VarSet(VAR_HAUNT_CHARACTER, NOTABLE_TRAINER_MISTY);
@@ -302,6 +373,31 @@ TEST("Courier: on load the Bag follows the courier state")
     EXPECT(NotableHaunts_OnLoad());
     EXPECT(!NotableHaunts_IsCourierActive());
     EXPECT(!CheckBagHasItem(ITEM_COURIER_PARCEL, 1));
+    EndCourier();
+}
+
+TEST("Courier: on load a PARCEL that can't come back to a full Key Items pocket settles the parcel unpaid")
+{
+    u16 item;
+    u8 brock, misty;
+
+    ResetCourier(20);
+    GiveBrockToMisty();
+    brock = NotableFriendship_GetScore(NOTABLE_TRAINER_BROCK);
+    misty = NotableFriendship_GetScore(NOTABLE_TRAINER_MISTY);
+    RemoveBagItem(ITEM_COURIER_PARCEL, 1);
+    for (item = ITEM_NONE + 1; item < ITEMS_COUNT && CheckBagHasSpace(ITEM_COURIER_PARCEL, 1); item++)
+    {
+        if (item != ITEM_COURIER_PARCEL && GetItemPocket(item) == POCKET_KEY_ITEMS)
+            AddBagItem(item, 1);
+    }
+    EXPECT(!CheckBagHasSpace(ITEM_COURIER_PARCEL, 1));
+    EXPECT(NotableHaunts_OnLoad());
+    EXPECT(!NotableHaunts_IsCourierActive());
+    EXPECT(!CheckBagHasItem(ITEM_COURIER_PARCEL, 1));
+    EXPECT_EQ(NotableFriendship_GetScore(NOTABLE_TRAINER_BROCK), brock);
+    EXPECT_EQ(NotableFriendship_GetScore(NOTABLE_TRAINER_MISTY), misty);
+    EXPECT_EQ(NotableHaunts_GetRewardCounter(NOTABLE_TRAINER_MISTY), 0);
     EndCourier();
 }
 

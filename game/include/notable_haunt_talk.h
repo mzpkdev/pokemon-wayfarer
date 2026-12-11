@@ -44,9 +44,10 @@ u8 NotableHaunt_PickRecipient(u8 sender, const struct NotableHaunt *haunt, const
                               u32 worldProgress, bool8 hasTicket, u64 homeGyms);
 // The recipient a Courier sender at this haunt would name now, from the saved placement; 0: no one.
 u8 NotableHaunt_CourierRecipient(u8 haunt, u8 sender);
-// Courier's {PLACE} for a recipient into dest: their haunt's name, else their Gym's town (with onlyWhileGymShown,
-// only while their Gym object shows). FALSE, with dest empty, for neither: an away line names them instead.
-bool8 NotableHaunt_BufferRecipientPlace(u8 *dest, u8 recipient, bool8 onlyWhileGymShown);
+// A trainer's Gym town (their hometown's map name) into dest; FALSE, with dest empty, for a trainer with none.
+bool8 NotableHaunt_BufferHometown(u8 *dest, u8 characterId);
+// The name of the haunt a trainer is placed at into dest; FALSE, with dest empty, when they are at none.
+bool8 NotableHaunt_BufferHauntName(u8 *dest, u8 characterId);
 // Sprite palettes kept free besides the pair's own, as the walkers' companion keeps one.
 #define HAUNT_SPARE_PALETTES 1
 
