@@ -261,8 +261,9 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
 
     if (data == NULL || characterId == NOTABLE_TRAINER_NONE || NotableHaunts_GetPlacedCharacter(haunt) != characterId)
         return HAUNT_TALK_NONE;
-    // A reward that waited comes first, ahead of the claim (spec "The handicap outcome").
-    if (NotableHaunts_IsOwed(haunt))
+    // A reward that waited comes first, ahead of the claim (spec "The handicap outcome"), for a quest whose owed
+    // completion is built; any other goes on to the claim and the quest as usual.
+    if (NotableHaunts_IsOwed(haunt) && data->quest == HAUNT_QUEST_HANDICAP)
         return HAUNT_TALK_OWED;
     if (NotableHaunts_IsClaimed(haunt))
         return HAUNT_TALK_QUIRK;

@@ -152,8 +152,9 @@ void NotableHaunt_BufferHandicapGate(void);
 // Handicap's outcome line, won or lost by the trainer in VAR_HAUNT_CHARACTER's beaten bit, into gStringVar4;
 // TRUE after a win.
 u32 NotableHaunt_BufferHandicapOutcome(void);
-// After the Handicap battle: VAR_HAUNT_NUMBER's reward is owed until it is given.
-void NotableHaunt_SetOwed(void);
+// After the Handicap battle: VAR_HAUNT_NUMBER's reward is owed until it is given. FALSE when nothing is owed: the
+// battle never ran, so the trainer's attempt wasn't spent.
+u32 NotableHaunt_SetOwed(void);
 // Handicap's callback for the trainer in VAR_0x8004 into gStringVar4, and the claim of the haunt in VAR_0x8005.
 void NotableHaunt_HandicapCallback(void);
 // The reward was given: NotableHaunts_OnQuestCompleted for VAR_HAUNT_NUMBER, the counter moving unless it was the

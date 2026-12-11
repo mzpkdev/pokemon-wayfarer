@@ -6485,13 +6485,16 @@ the proposal's `YES`, and pay the reward.
   spar through `NotableInteractions_BeginSpar`, so the plain spar's
   `NotableInteractions_SetUpSpar` and its Nuzlocke check never run for it.
   With no able, non-Egg POKéMON in the party (`NotableHaunt_HasAblePick`),
-  `NOT_READY` and the screen doesn't open.
+  `NOT_READY` and the screen doesn't open. A refused set-up gives
+  `NOT_READY`.
 - **Swap battle.** `NotableHaunt_HasAblePick` for `NOT_READY`, then One on
   one's choose-one screen (`NotableOneOnOne_ChooseMon`; a cancel ends the
-  talk), the reveal (`NotableHaunt_BufferSwapReveal`, `{ACE}` for the
-  trainer), and `NotableHaunt_PrepareSwap`, which sets the character, the
-  pick's party slot and the haunt for `NotableSwap_SetUp`. The battle and
-  `NotableSwap_End` follow with no save point; a win plays the done line
+  talk), then `NotableHaunt_PrepareSwap`, which sets the character, the
+  pick's party slot and the haunt for `NotableSwap_SetUp` (a refusal:
+  `NOT_READY`), and only then the reveal
+  (`NotableHaunt_BufferSwapReveal`, `{ACE}` for the trainer), so it never
+  promises a battle that can't run. The battle and `NotableSwap_End`
+  follow with no save point; a win plays the done line
   ("You made it listen. Not bad at all."), a loss the loss line ("It had a
   mind of its own. Try again?") and leaves the quest open.
 - **Handicap.** The talk step checks, after the owed bit and the claim, the
@@ -6499,12 +6502,17 @@ the proposal's `YES`, and pay the reward.
   gate (`NotableHandicap_IsGateOpen`; closed: `GATE`, the gate line then
   `QUIRK`). `YES` runs `NotableHandicap_SetUp` with the haunt in
   `VAR_0x8006` (a refusal: `NOT_READY`), the battle and
-  `NotableHandicap_End`, then `NotableHaunt_SetOwed` sets the owed bit. The
+  `NotableHandicap_End`, then `NotableHaunt_SetOwed` sets the owed bit,
+  and answers whether the battle spent the attempt: one that never ran
+  owes nothing, and the talk ends with `BYE`. The
   outcome (`NotableHaunt_BufferHandicapOutcome`, by the beaten bit) plays
   the win or loss line, `PRAISE` after a win only, then the reward. A
   reward that waits leaves the bit set, and the next talk is `OWED`: the
   outcome again and the reward. `NotableHaunt_HandicapCallback` buffers the
-  callback and sets the claim, with no reward.
+  callback and sets the claim, with no reward. The talk step returns `OWED`
+  only for a quest whose owed completion is built (Handicap); at any other
+  the owed bit leaves the talk to the claim and the quest, so Trade and
+  Wanted add their own completion when they are wired.
 - **Bring me.** `HasItemOfKind` for `NOT_READY`, then the
   [Bag kind screen](#bag-kind-screen). The item is removed only once the
   reward is given, so a reward that waits leaves it in the Bag.
@@ -6819,7 +6827,9 @@ quests that go on past the talk.
   `NotableHaunt_Get` then gives that haunt the quest, with the quest
   type's own lines. Placement's draw reads it too, so a journey sets it
   after the haunt is placed. Its copy of the haunt is in IWRAM, since
-  EWRAM has no room (below).
+  EWRAM has no room (below). No save clear touches IWRAM, so the test
+  runner clears the hook before every test and a journey's `arrange`
+  clears it too: a failing test can't leave it on for the next.
 - **ROM.** The accepted Wayfarer baseline is 32,865,136 of 33,554,432
   bytes, about 689 KB free
   ([accepted_wayfarer_baseline.json](../../../game/tools/rom_report/accepted_wayfarer_baseline.json)).

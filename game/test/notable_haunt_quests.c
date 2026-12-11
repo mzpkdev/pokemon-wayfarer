@@ -490,11 +490,11 @@ TEST("Handicap's outcome is owed until its reward is given, ahead of the claim, 
         Place(0, NOTABLE_HAUNT_FIGHTING_DOJO, characterId);
         VarSet(VAR_HAUNT_CHARACTER, characterId);
         VarSet(VAR_HAUNT_NUMBER, NOTABLE_HAUNT_FIGHTING_DOJO);
-        // Nothing is owed before the attempt is spent.
-        NotableHaunt_SetOwed();
+        // Nothing is owed before the attempt is spent: a battle that never ran pays nothing.
+        EXPECT_EQ(NotableHaunt_SetOwed(), FALSE);
         EXPECT(!NotableHaunts_IsOwed(NOTABLE_HAUNT_FIGHTING_DOJO));
         NotableHaunts_RecordHandicap(characterId, beaten);
-        NotableHaunt_SetOwed();
+        EXPECT_EQ(NotableHaunt_SetOwed(), TRUE);
         EXPECT(NotableHaunts_IsOwed(NOTABLE_HAUNT_FIGHTING_DOJO));
         // A reward that waited: the next talk is the outcome again, the win or loss line by the beaten bit.
         EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_OWED);
@@ -507,6 +507,19 @@ TEST("Handicap's outcome is owed until its reward is given, ahead of the claim, 
         EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_FIGHTING_DOJO, characterId), HAUNT_TALK_QUIRK);
         EndHandicap();
     }
+}
+
+TEST("An owed bit at a quest whose owed completion isn't built yet leaves the talk to the claim and the quest")
+{
+    ResetHaunts(20);
+    Place(0, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    NotableHaunts_SetOwed(NOTABLE_HAUNT_CINNABAR_SHORE, TRUE);
+    EXPECT(NotableHaunts_IsOwed(NOTABLE_HAUNT_CINNABAR_SHORE));
+    // Trade: the proposal, not an owed completion that would end in QUIRK every talk.
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_PROPOSAL);
+    NotableHaunts_SetClaimed(NOTABLE_HAUNT_CINNABAR_SHORE);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_QUIRK);
+    EndHaunts();
 }
 
 TEST("Handicap's callback follows the one attempt, by win or loss, sets the claim with no reward, and plays once")

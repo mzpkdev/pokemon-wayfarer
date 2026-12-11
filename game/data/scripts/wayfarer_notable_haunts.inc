@@ -333,7 +333,7 @@ NotableHaunt_EventScript_OneOnOne:
 	call NotableHaunt_EventScript_RestoreTalk
 	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
 	specialvar VAR_RESULT, NotableOneOnOne_SetUp
-	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
 	special PlayTrainerEncounterMusic
 	dotrainerbattle
 	specialvar VAR_RESULT, NotableOneOnOne_End
@@ -343,9 +343,10 @@ NotableHaunt_EventScript_OneOnOne:
 
 @ --- Swap battle (spec "Swap battle") -------------------------------------------------------------------------------
 
-@ The pick on One on one's choose-one screen, then the reveal, then the battle with the sides swapped: the player
-@ fights with the trainer's ace, the trainer with a healed copy of the pick. SetUp, the battle and End run with no
-@ save point between them, and the party comes back untouched. Cancelling the pick ends the talk with nothing lost.
+@ The pick on One on one's choose-one screen, then the set-up and the reveal, then the battle with the sides
+@ swapped: the player fights with the trainer's ace, the trainer with a healed copy of the pick. SetUp, the battle
+@ and End run with no save point between them, and the party comes back untouched. Cancelling the pick ends the
+@ talk with nothing lost; a refused set-up gives NOT_READY before any reveal.
 NotableHaunt_EventScript_SwapBattle:
 	specialvar VAR_RESULT, NotableHaunt_HasAblePick
 	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
@@ -355,14 +356,15 @@ NotableHaunt_EventScript_SwapBattle:
 	waitstate
 	call NotableHaunt_EventScript_RestoreTalk
 	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
+	@ Set up before the reveal, so the twist never promises a battle that can't run.
+	special NotableHaunt_PrepareSwap
+	specialvar VAR_RESULT, NotableSwap_SetUp
+	call NotableHaunt_EventScript_RestoreTalk
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
 	special NotableHaunt_SetSpeaker
 	special NotableHaunt_BufferSwapReveal
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	closemessage
-	special NotableHaunt_PrepareSwap
-	specialvar VAR_RESULT, NotableSwap_SetUp
-	call NotableHaunt_EventScript_RestoreTalk
-	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
 	special PlayTrainerEncounterMusic
 	dotrainerbattle
 	specialvar VAR_RESULT, NotableSwap_End
@@ -383,7 +385,10 @@ NotableHaunt_EventScript_Handicap:
 	special PlayTrainerEncounterMusic
 	dotrainerbattle
 	specialvar VAR_RESULT, NotableHandicap_End
-	special NotableHaunt_SetOwed
+	@ Owed only once the battle has spent the attempt; a battle that never ran pays nothing.
+	specialvar VAR_RESULT, NotableHaunt_SetOwed
+	call NotableHaunt_EventScript_RestoreTalk
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
 NotableHaunt_EventScript_HandicapOutcome:
 	call NotableHaunt_EventScript_RestoreTalk
 	specialvar VAR_RESULT, NotableHaunt_BufferHandicapOutcome
@@ -411,12 +416,13 @@ NotableHaunt_EventScript_HandicapGate:
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	goto NotableHaunt_EventScript_Quirk
 
-@ A reward that waited after an outcome: the outcome again, then the reward.
+@ A reward that waited after an outcome: the outcome again, then the reward. The talk step sends only quests whose
+@ owed completion is built (Handicap); Trade and Wanted add theirs here.
 NotableHaunt_EventScript_Owed:
 	call NotableHaunt_EventScript_KeepTalk
 	specialvar VAR_RESULT, NotableHaunt_GetQuest
 	goto_if_eq VAR_RESULT, HAUNT_QUEST_HANDICAP, NotableHaunt_EventScript_HandicapOutcome
-	goto NotableHaunt_EventScript_Quirk
+	goto NotableHaunt_EventScript_Farewell
 
 @ --- Bring me (spec "Bring me") -----------------------------------------------------------------------------------
 

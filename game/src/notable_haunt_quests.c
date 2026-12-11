@@ -249,9 +249,12 @@ u32 NotableHaunt_BufferHandicapOutcome(void)
     return beaten;
 }
 
-void NotableHaunt_SetOwed(void)
+u32 NotableHaunt_SetOwed(void)
 {
-    NotableHaunts_SetOwed(VarGet(VAR_HAUNT_NUMBER), TRUE);
+    u8 haunt = VarGet(VAR_HAUNT_NUMBER);
+
+    NotableHaunts_SetOwed(haunt, TRUE);
+    return NotableHaunts_IsOwed(haunt);
 }
 
 void NotableHaunt_HandicapCallback(void)
