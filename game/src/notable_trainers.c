@@ -121,13 +121,23 @@ bool32 IsNotableTrainerCatalogValid(void)
     return TRUE;
 }
 
-u32 GetNotableTrainerRating(const struct NotableTrainer *trainer, u32 worldProgress)
+u16 GetNotableTrainerGrowthPercent(u8 archetype, u32 worldProgress)
 {
-    u32 fraction;
+    return GetGrowthPercent(archetype, worldProgress);
+}
+
+u32 GetNotableTrainerRatingAt(const struct NotableTrainer *trainer, u16 growthPercent)
+{
     if (trainer == NULL || trainer->peakTR < trainer->startTR || trainer->archetype > NOTABLE_ARCHETYPE_BURST)
         return 0;
-    fraction = GetGrowthPercent(trainer->archetype, worldProgress);
-    return trainer->startTR + ((trainer->peakTR - trainer->startTR) * fraction + 50) / 100;
+    return trainer->startTR + ((trainer->peakTR - trainer->startTR) * growthPercent + 50) / 100;
+}
+
+u32 GetNotableTrainerRating(const struct NotableTrainer *trainer, u32 worldProgress)
+{
+    if (trainer == NULL || trainer->archetype > NOTABLE_ARCHETYPE_BURST)
+        return 0;
+    return GetNotableTrainerRatingAt(trainer, GetGrowthPercent(trainer->archetype, worldProgress));
 }
 
 u8 GetNotableTrainerTeamLevel(u32 trainerTR)
@@ -206,6 +216,16 @@ u16 GetNotableTrainerEncounterForCharacter(u32 characterId)
 }
 
 u32 GetNotableTrainerRating(const struct NotableTrainer *trainer, u32 worldProgress)
+{
+    return 0;
+}
+
+u16 GetNotableTrainerGrowthPercent(u8 archetype, u32 worldProgress)
+{
+    return 0;
+}
+
+u32 GetNotableTrainerRatingAt(const struct NotableTrainer *trainer, u16 growthPercent)
 {
     return 0;
 }

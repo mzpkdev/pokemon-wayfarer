@@ -13,6 +13,7 @@
 #define GUARD_GLOBAL_H
 #define GUARD_LEAGUE_EVENTS_H
 #define GUARD_LEAGUE_SELECTION_H
+#define GUARD_NOTABLE_HAUNTS_H
 #define GUARD_ALLOC_H
 #define GUARD_OVERWORLD_H
 #define GUARD_PALETTE_H
@@ -49,6 +50,8 @@ struct PokemonStorage { struct WayfarerWorldState wayfarerWorld; };
 struct MapLayout { s32 width, height; };
 struct MapHeader { const struct MapLayout *mapLayout; };
 struct PaletteFadeControl { bool8 active; };
+struct NotableHauntTile { u16 map; u8 x, y; };
+struct NotableHaunt { struct NotableHauntTile stand; };
 
 extern struct SaveBlock1 *gSaveBlock1Ptr;
 extern struct SaveBlock3 *gSaveBlock3Ptr;
@@ -58,6 +61,8 @@ extern u16 gHostVcount;
 #define REG_VCOUNT gHostVcount
 
 bool32 GetAcceptedLeagueEventMember(u8 match, const struct LeagueSavedTeam **team);
+const struct NotableHaunt *NotableHaunt_Get(u8 number);
+u8 NotableHaunts_GetCharacterHaunt(u8 characterId);
 bool32 SelectLeagueLineup(u8 leagueId, u32 worldProgress, const u32 recentIds[LEAGUE_LINEUP_SIZE],
                           u64 reignedIndigoMask, u64 reignedHoennMask, struct LeagueLineupSelection *out);
 bool8 GetBadgeStateForRegion(u8 region, u8 badgeIndex);

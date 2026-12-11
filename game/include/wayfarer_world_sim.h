@@ -17,6 +17,7 @@ struct WayfarerWorldContext
     u16 playerMap;                          // MAP_* the player is on (or MAP_UNDEFINED)
     u32 worldProgress;                      // GetTrainerRating()
     u8 derived[WORLD_SIM_TRAINER_COUNT];    // WORLD_STATE_AWAY_*/PINNED/HOME_LOCKED or WORLD_DERIVED_NONE
+    u16 pinnedNode[WORLD_SIM_TRAINER_COUNT]; // Pinned: a node on the haunt's map, or WORLD_NODE_NONE
     u32 provisionalMask;                    // in the provisional lineup of a waiting invitation
     u32 risingMask;                         // momentum rising
     u32 frozenMask;                         // has a local actor or is visible in a connection strip

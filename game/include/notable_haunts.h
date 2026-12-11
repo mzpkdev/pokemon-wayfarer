@@ -3,7 +3,8 @@
 
 // Notable haunts: the haunt catalog and the haunts' saved state.
 // Spec: the notable-haunts roadmap spec ("Haunts", "Saved state", "Load validation", "Test hooks and budgets").
-// The catalog is generated from tools/notable_haunts/catalog.json; nothing places a trainer at a haunt yet.
+// The catalog is generated from tools/notable_haunts/catalog.json. Placement decides who holds which haunt; the
+// map objects and the talk flow read it through the placement API below.
 
 #include "global.h"
 #include "constants/notable_haunts.h"
@@ -55,12 +56,22 @@ struct NotableHaunt
     u8 quest;                                   // HAUNT_QUEST_*
     u8 eliteTR;                                 // 0: always active; else the world progress it needs
     u8 hometown;                                // HAUNT_HOMETOWN_*
+    u32 nextDoor;                               // 1 << HAUNT_HOMETOWN_*: the Gym towns it is next door to
     u8 mapCount;
     u8 lostSpotCount;
     u8 wrongExitCount;
 };
 
+// A Gym's badge: REGION_* and its index there.
+struct NotableHauntBadge
+{
+    u8 region;
+    u8 index;
+};
+
 extern const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT];
+extern const u8 gNotableHauntTrainerHometowns[];                    // by characterId: HAUNT_HOMETOWN_*
+extern const struct NotableHauntBadge gNotableHauntHometownBadges[];  // by HAUNT_HOMETOWN_*
 
 // The haunt with this catalog number, or NULL for 0 or a number the catalog doesn't hold.
 const struct NotableHaunt *NotableHaunt_Get(u8 number);
@@ -77,6 +88,66 @@ void NotableHaunts_Reset(void);
 bool8 NotableHaunts_OnLoad(void);
 // Load validation step 3 alone: the checks, without changing anything.
 bool8 NotableHaunts_IsValid(void);
+
+// --- Placement (spec "Placement") ---------------------------------------------------------------------------
+// Each day some active haunts open, region by region, and each open haunt draws at most one trainer. The
+// placement is a pure function of the day, world progress, the accepted league event, the resolved partner and
+// the catalogs; the saved open slots hold today's placement and its per-placement bits.
+
+// A computed placement: the open haunts in fill order, and the trainer each holds (0: empty today).
+struct NotableHauntPlacement
+{
+    u8 haunt[NOTABLE_HAUNT_OPEN_SLOTS];         // catalog numbers, in fill order
+    u8 characterId[NOTABLE_HAUNT_OPEN_SLOTS];   // 0: the haunt is open but nobody qualifies
+    u8 count;                                   // open haunts today
+};
+
+// The placement for a day and world progress, from the current event lineup and partner. Pure: reads no saved
+// haunt state, writes nothing. Day 1 opens nothing.
+void NotableHaunts_ComputePlacement(u32 day, u32 worldProgress, struct NotableHauntPlacement *placement);
+#if TESTING
+void NotableHaunts_ComputePlacementOpening(u32 day, u32 worldProgress, u8 open, struct NotableHauntPlacement *placement);
+#endif
+// Recompute today's placement (the daily slots' stamped day, NotableHaunts_GetWorldProgress) and sync the saved
+// open slots: a haunt whose trainer changed, or that closed and reopened, starts with every per-placement bit
+// clear, and the courier's trail bit clears when such a haunt held or now holds its sender or recipient. Waits
+// while a walk is in progress. Called on each map load (after DailySlots_OnMapLoad), after a load's checks, and
+// whenever an input changes (world progress, league event, partner).
+void NotableHaunts_UpdatePlacement(void);
+// The same, even when the inputs' stamp says nothing changed (load validation step 4).
+void NotableHaunts_RecomputePlacement(void);
+// A fingerprint of placement's inputs (beyond the catalogs), kept in the open slots' stamp bits.
+u32 NotableHaunts_PlacementStamp(u32 day, u32 worldProgress);
+
+// Today's saved placement. A haunt that is closed today reads as not open and holds no one.
+bool8 NotableHaunts_IsOpen(u8 haunt);
+// The trainer placed at an open haunt today, or 0 (closed, empty, or not a haunt).
+u8 NotableHaunts_GetPlacedCharacter(u8 haunt);
+// The haunt this trainer holds today, or 0. Placement pins a world trainer there (WayfarerWorld_BuildContext).
+u8 NotableHaunts_GetCharacterHaunt(u8 characterId);
+// The open haunt whose standing tile is on this map (MAP_*), or 0. No two haunts share a map.
+u8 NotableHaunts_GetOpenHauntOnMap(u16 map);
+// Today's open haunts, in fill order, into haunts[NOTABLE_HAUNT_OPEN_SLOTS]; returns how many.
+u8 NotableHaunts_GetOpenHaunts(u8 *haunts);
+
+// A trainer's hometown (HAUNT_HOMETOWN_*, NONE for all but Gym Leaders): the city of their badge encounter.
+u8 NotableHaunts_GetTrainerHometown(u8 characterId);
+// Whether a Gym Leader's own Gym object shows, as the story has it (its template's flag clear): Giovanni's stays
+// hidden until his finale. FALSE for anyone but a Gym Leader.
+bool8 NotableHaunts_IsGymObjectShown(u8 characterId);
+
+// Per-placement bits of an open haunt (spec "Saved state"). Each reads 0 at a closed haunt, and a write to a
+// closed haunt does nothing. They clear whenever the haunt's trainer changes or the haunt closes.
+bool8 NotableHaunts_IsClaimed(u8 haunt);                    // this placement's quest has paid out
+void NotableHaunts_SetClaimed(u8 haunt);
+u8 NotableHaunts_GetSearch(u8 haunt);                       // Lost something: HAUNT_SEARCH_*
+void NotableHaunts_SetSearch(u8 haunt, u8 search);
+bool8 NotableHaunts_IsAsked(u8 haunt);                      // Catch me one: the species has been asked for
+void NotableHaunts_SetAsked(u8 haunt, bool8 asked);
+bool8 NotableHaunts_IsOwed(u8 haunt);                       // Trade, Wanted, Handicap: a reward is owed
+void NotableHaunts_SetOwed(u8 haunt, bool8 owed);
+bool8 NotableHaunts_IsFollowUp(u8 haunt);                   // Egg sitting's follow-up has been said
+void NotableHaunts_SetFollowUp(u8 haunt, bool8 followUp);
 
 // Per-trainer state, by characterId (1-38). Out-of-range ids read 0 and are never written.
 u8 NotableHaunts_GetRewardCounter(u8 characterId);

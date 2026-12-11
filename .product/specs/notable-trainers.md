@@ -641,7 +641,8 @@ lines). Tate & Liza have none. Placeholders for review.
 | Where | Applies when | Line (placeholder) |
 | --- | --- | --- |
 | League | They are in the accepted league event's [lineup](leagues.md#event-lineup), from acceptance until the event ends. Read live, for every trainer. | "I'm at the POKéMON LEAGUE, getting ready for you!" |
-| Partner | Their record is Away: partner ([Sevii Masters](../roadmap/specs/sevii-masters.md#partner); the partner is not built, so no record is in this state). | "I'm right here with you, remember?" |
+| Partner | They walk with the player ([walk with me](notable-interactions.md#walk-with-me), read live), or their record is Away: partner (the [Sevii Masters](../roadmap/specs/sevii-masters.md#partner) partner, not built yet). | "I'm right here with you, remember?" |
+| At a haunt | [Haunt placement](../roadmap/specs/notable-haunts.md#placement) placed them at a haunt today (any trainer, with or without a world record): the haunt's standing map. | "I'm around {PLACE} right now." |
 | Own Gym | A Gym Leader whose record is Home-locked, or Dwelling at home in their Gym; or a face-only Hoenn Gym Leader (below). | "I'm at my GYM in {PLACE} right now." |
 | League hall | A face-only Elite Four member (below). | "I'm at the POKéMON LEAGUE in {PLACE}." |
 | Travelling | Their record is Travelling: the map of their current node. | "I'm on the road right now, passing through {PLACE}." |

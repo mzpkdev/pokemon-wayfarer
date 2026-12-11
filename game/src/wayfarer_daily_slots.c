@@ -118,6 +118,15 @@ u32 DailySlots_Roll(enum DailyRollKind kind, u32 a, u32 b)
     return Hash32(DailySlots_GetSeed(), Daily()->stampDay, kind, a, b);
 }
 
+// The day today's draws belong to: the one the last map load stamped (0 before any). Haunt placement reads it,
+// so a new day reaches the haunts on the same map load as the slots.
+u32 DailySlots_GetStampedDay(void)
+{
+    u16 day = Daily()->stampDay;
+
+    return day == DAILY_STAMP_NONE ? 0 : day;
+}
+
 // New Game doesn't clear PokemonStorage beyond the boxes, so the state clears
 // itself. The first map load sees a stamp no real day equals and starts a day.
 void DailySlots_InitNewGame(void)

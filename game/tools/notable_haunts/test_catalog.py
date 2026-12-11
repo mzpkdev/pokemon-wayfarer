@@ -114,6 +114,28 @@ class CatalogMapTest(unittest.TestCase):
         # Mt. Moon's top-left corner is open ground on a level no path climbs to.
         self.assertTrue(errors_with(lambda h: h["quest"]["spots"][0].update(x=0, y=0), "mt_moon_outside", maps=True))
 
+    def test_every_haunt_has_a_buddy_tile(self):
+        self.assertTrue(errors_with(lambda h: (h.pop("buddy"), h.pop("buddyDerived"))))
+        derived = {}
+        data = copy.deepcopy(CATALOG)
+        for h in data["haunts"]:
+            if h.get("buddyDerived"):
+                del h["buddy"], h["buddyDerived"]
+        self.assertEqual(G.validate_maps(data, derive=derived), [])
+        # Deriving again gives the tiles the catalog holds.
+        self.assertEqual(derived, {h["slug"]: h["buddy"] for h in CATALOG["haunts"] if h.get("buddyDerived")})
+
+    def test_a_derived_buddy_is_the_first_good_tile(self):
+        # Route 1's derived buddy is east of the standing tile; west is a good tile too, but not the first.
+        self.assertTrue(errors_with(lambda h: h["buddy"].update(x=h["stand"]["x"] - 1), maps=True))
+        self.assertEqual(errors_with(lambda h: (h["buddy"].update(x=h["stand"]["x"] - 1), h.pop("buddyDerived")),
+                                     maps=True), [])
+
+    def test_a_buddy_never_stands_on_a_warp(self):
+        # Rock Tunnel B1F's warp at (17, 2), beside a standing tile moved next to it.
+        self.assertTrue(errors_with(lambda h: (h["stand"].update(x=18, y=2), h["buddy"].update(x=17, y=2),
+                                               h.pop("buddyDerived")), "rock_tunnel", maps=True))
+
     def test_stand_replaces_the_object_on_its_tile(self):
         self.assertTrue(errors_with(lambda h: h.update(standReplaces="DiglettsCave_EntranceNorth_EventScript_Nobody"),
                                     "digletts_cave", maps=True))

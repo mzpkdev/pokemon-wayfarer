@@ -25,6 +25,12 @@
         "x": 26,
         "y": 34
       },
+      "buddy": {
+        "map": "MAP_ROUTE1_HNS",
+        "x": 27,
+        "y": 34
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "bring_me",
         "kind": "healing"
@@ -56,6 +62,12 @@
         "x": 22,
         "y": 28
       },
+      "buddy": {
+        "map": "MAP_VIRIDIAN_CITY_HNS",
+        "x": 23,
+        "y": 28
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "courier"
       }
@@ -152,6 +164,12 @@
         "x": 26,
         "y": 15
       },
+      "buddy": {
+        "map": "MAP_MT_MOON_OUTSIDE_HNS",
+        "x": 27,
+        "y": 15
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "lost_something",
         "spots": [
@@ -254,6 +272,12 @@
         "x": 19,
         "y": 3
       },
+      "buddy": {
+        "map": "MAP_ROCK_TUNNEL_B1F_HNS",
+        "x": 20,
+        "y": 3
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "walk_with_me",
         "bySea": false,
@@ -299,6 +323,12 @@
         "x": 8,
         "y": 36
       },
+      "buddy": {
+        "map": "MAP_POWER_PLANT",
+        "x": 7,
+        "y": 36
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "catch_me_one",
         "species": "SPECIES_VOLTORB"
@@ -327,6 +357,12 @@
         "x": 14,
         "y": 9
       },
+      "buddy": {
+        "map": "MAP_LAVENDER_TOWN_SOUL_HOUSE_HNS",
+        "x": 13,
+        "y": 9
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "egg_sitting"
       }
@@ -356,6 +392,12 @@
         "x": 16,
         "y": 8
       },
+      "buddy": {
+        "map": "MAP_VERMILION_CITY_PORT_OUTSIDE_HNS",
+        "x": 15,
+        "y": 8
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "walk_with_me",
         "bySea": true,
@@ -430,6 +472,12 @@
         "x": 9,
         "y": 8
       },
+      "buddy": {
+        "map": "MAP_CELADON_CITY_DEPARTMENT_STORE_ROOF_DAY_HNS",
+        "x": 10,
+        "y": 8
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "bring_me",
         "kind": "drink"
@@ -461,6 +509,12 @@
         "x": 12,
         "y": 10
       },
+      "buddy": {
+        "map": "MAP_SAFFRON_CITY_FIGHTING_DOJO_HNS",
+        "x": 13,
+        "y": 10
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "swap_battle"
       }
@@ -488,6 +542,12 @@
         "x": 5,
         "y": 37
       },
+      "buddy": {
+        "map": "MAP_SAFFRON_CITY_FIGHTING_DOJO_VIP_HNS",
+        "x": 4,
+        "y": 37
+      },
+      "buddyDerived": true,
       "standReplaces": "SaffronCity_FightingDojoVIP_EventScript_Sabrina",
       "quest": {
         "type": "quiz"
@@ -519,6 +579,12 @@
         "x": 2,
         "y": 3
       },
+      "buddy": {
+        "map": "MAP_DIGLETTS_CAVE_ENTRANCE_NORTH_HNS",
+        "x": 3,
+        "y": 3
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "walk_with_me",
         "bySea": false,
@@ -569,6 +635,12 @@
         "x": 8,
         "y": 8
       },
+      "buddy": {
+        "map": "MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE_HNS",
+        "x": 9,
+        "y": 8
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "catch_me_one",
         "species": "SPECIES_FURFROU"
@@ -598,6 +670,12 @@
         "x": 8,
         "y": 18
       },
+      "buddy": {
+        "map": "MAP_SEAFOAM_ISLANDS_1F",
+        "x": 9,
+        "y": 18
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "one_on_one"
       }
@@ -626,6 +704,12 @@
         "x": 16,
         "y": 14
       },
+      "buddy": {
+        "map": "MAP_CINNABAR_ISLAND",
+        "x": 17,
+        "y": 14
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "trade"
       }
@@ -657,6 +741,12 @@
         "x": 31,
         "y": 45
       },
+      "buddy": {
+        "map": "MAP_VICTORY_ROAD_KANTO_B2F_HNS",
+        "x": 30,
+        "y": 45
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "walk_with_me",
         "bySea": false,
@@ -703,6 +793,12 @@
         "x": 36,
         "y": 21
       },
+      "buddy": {
+        "map": "MAP_CERULEAN_CAVE_1F_HNS",
+        "x": 35,
+        "y": 21
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "catch_me_one",
         "species": "SPECIES_DITTO"
@@ -730,6 +826,12 @@
         "x": 24,
         "y": 14
       },
+      "buddy": {
+        "map": "MAP_INDIGO_PLATEAU_POKEMON_CENTER_HNS",
+        "x": 23,
+        "y": 14
+      },
+      "buddyDerived": true,
       "quest": {
         "type": "quiz"
       }

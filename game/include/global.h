@@ -427,8 +427,8 @@ struct NotableFriendshipState
 
 // Notable haunts' saved state (roadmap notable-haunts.md#saved-state); src/notable_haunts.c owns it. Packed: the
 // build's ABI (apcs-gnu) would otherwise round each struct up to a whole word.
-// One open slot per haunt open today: 19 bits in 3 bytes. Every per-placement bit clears when the slot's
-// haunt or trainer changes.
+// One open slot per haunt open today: 19 bits in 3 bytes, and 5 bits of the stamp of the inputs it was placed
+// from (spread over the open slots). Every per-placement bit clears when the slot's haunt or trainer changes.
 #define NOTABLE_HAUNT_OPEN_SLOTS 16
 #define NOTABLE_HAUNT_TRAINER_COUNT 38
 struct __attribute__((packed)) NotableHauntSlot
@@ -440,7 +440,7 @@ struct __attribute__((packed)) NotableHauntSlot
     u8 asked:1;         // Catch me one: YES was said
     u8 owed:1;          // Trade, Wanted, Handicap: a reward waits
     u8 followUp:1;      // an egg was given, or an Egg sitting follow-up played, here
-    u8 unused:5;
+    u8 stamp:5;         // 5 bits of NotableHaunts_PlacementStamp: slot i holds bits 5i to 5i + 4
 };
 
 // The one Courier parcel (14 bits): both ends by characterId, the active flag and the trail bit.

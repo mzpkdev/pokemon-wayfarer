@@ -2,6 +2,7 @@
 #include "wayfarer_world.h"
 #include "wayfarer_walkers.h"
 #include "wayfarer_daily_slots.h"
+#include "notable_haunts.h"
 #include "wayfarer_ferry.h"
 #include "wayfarer_berry_ground.h"
 #include "trainer_only_encounter.h"
@@ -618,6 +619,8 @@ void LoadObjEventTemplatesFromHeader(void)
     // Daily world slots: a new day takes effect here, then the item balls take
     // today's state before anything spawns.
     DailySlots_OnMapLoad();
+    // Haunt placement follows the day (and world progress) before anything spawns.
+    NotableHaunts_UpdatePlacement();
     DailyItems_RewriteTemplates();
     DailyTrainers_RewriteTemplates();
 #endif
