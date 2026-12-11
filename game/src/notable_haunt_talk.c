@@ -11,9 +11,11 @@
 #include "item.h"
 #include "league_selection.h"
 #include "notable_haunts.h"
+#include "notable_interactions.h"
 #include "notable_trainers.h"
 #include "pokemon.h"
 #include "region_map.h"
+#include "sprite.h"
 #include "string_util.h"
 #include "wayfarer_walkers.h"
 #include "wayfarer_world_data.h"
@@ -141,8 +143,15 @@ u8 NotableHaunt_PickRecipient(u8 sender, const struct NotableHaunt *haunt, const
 
     if (from == NULL || haunt == NULL || placement == NULL)
         return NOTABLE_TRAINER_NONE;
-    // HAUNT_REGION_* and NOTABLE_REGION_* agree for Kanto, Johto and Hoenn; the islands are nobody's home.
-    away = haunt->region != from->homeRegion;
+    // A Sevii haunt counts as Kanto, as for the candidates; Alola is nobody's home.
+    switch (haunt->region)
+    {
+    case HAUNT_REGION_KANTO:
+    case HAUNT_REGION_SEVII: away = from->homeRegion != NOTABLE_REGION_KANTO; break;
+    case HAUNT_REGION_JOHTO: away = from->homeRegion != NOTABLE_REGION_JOHTO; break;
+    case HAUNT_REGION_HOENN: away = from->homeRegion != NOTABLE_REGION_HOENN; break;
+    default: away = TRUE; break;
+    }
     for (pass = 0; pass < 2; pass++)
     {
         count = 0;
@@ -185,7 +194,8 @@ static void GetSavedPlacement(struct NotableHauntPlacement *placement)
         placement->characterId[i] = i < placement->count ? NotableHaunts_GetPlacedCharacter(placement->haunt[i]) : 0;
 }
 
-// The Gym Leaders at home in their Gym right now, unplaced, bit characterId - 1.
+// The Gym Leaders really at home in their Gym right now (the world simulation's state), unplaced, bit
+// characterId - 1.
 static u64 HomeGyms(const struct NotableHauntPlacement *placement)
 {
     u64 mask = 0;
@@ -194,7 +204,7 @@ static u64 HomeGyms(const struct NotableHauntPlacement *placement)
     for (id = 1; id <= NOTABLE_TRAINER_COUNT; id++)
     {
         if (NotableHaunts_GetTrainerHometown(id) != HAUNT_HOMETOWN_NONE && !IsPlaced(placement, id)
-         && NotableHaunts_IsGymObjectShown(id))
+         && WayfarerWalkers_IsLeaderAtHome(id))
             mask |= 1ull << (id - 1);
     }
     return mask;
@@ -209,9 +219,11 @@ static u8 CourierRecipient(u8 haunt, u8 sender)
                                       CheckBagHasItem(ITEM_SS_TICKET, 1), HomeGyms(&placement));
 }
 
-bool8 NotableHaunt_PairFits(u8 freeSlots, u8 freePalettes, bool8 withBuddy)
+bool8 NotableHaunt_PairFits(u8 freeSlots, u8 freePalettes, u8 palettesNeeded, bool8 withBuddy)
 {
-    return freeSlots >= (withBuddy ? 2 : 1) + WALKER_SPAWN_FREE_SLOTS && (!withBuddy || freePalettes >= 1);
+    if (freeSlots < (withBuddy ? 2 : 1) + WALKER_SPAWN_FREE_SLOTS)
+        return FALSE;
+    return palettesNeeded == 0 || freePalettes >= palettesNeeded + HAUNT_SPARE_PALETTES;
 }
 
 u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
@@ -376,26 +388,43 @@ static u16 CurrentMap(void)
     return gSaveBlock1Ptr->location.mapNum | (gSaveBlock1Ptr->location.mapGroup << 8);
 }
 
-// The haunt on this map and its placed trainer, or 0.
-static u8 CurrentHaunt(u8 *characterId)
+static u16 ObjectMap(const struct ObjectEvent *objectEvent)
 {
-    u8 haunt = NotableHaunts_GetOpenHauntOnMap(CurrentMap());
+    return objectEvent->mapNum | (objectEvent->mapGroup << 8);
+}
+
+static bool8 IsWalkPartner(u8 characterId)
+{
+    u8 slot = NotableInteractions_PartnerSlot();
+    return slot < WORLD_SIM_TRAINER_COUNT && gWayfarerWorldTrainers[slot].characterId == characterId;
+}
+
+// The open haunt standing on this map and its placed trainer, or 0. The trainer walking with the player stays
+// with the player, never at the haunt.
+static u8 HauntOnMap(u16 map, u8 *characterId)
+{
+    u8 haunt = NotableHaunts_GetOpenHauntOnMap(map);
     const struct NotableHaunt *data = NotableHaunt_Get(haunt);
 
     *characterId = NOTABLE_TRAINER_NONE;
-    if (data == NULL || data->stand.map != CurrentMap())
+    if (data == NULL || data->stand.map != map)
         return 0;
     *characterId = NotableHaunts_GetPlacedCharacter(haunt);
-    return *characterId != NOTABLE_TRAINER_NONE ? haunt : 0;
+    if (*characterId == NOTABLE_TRAINER_NONE || IsWalkPartner(*characterId))
+    {
+        *characterId = NOTABLE_TRAINER_NONE;
+        return 0;
+    }
+    return haunt;
 }
 
 static bool8 HasBuddyTile(const struct NotableHaunt *haunt)
 {
-    return haunt->buddy.map == CurrentMap();
+    return haunt->buddy.map == haunt->stand.map;
 }
 
 // A world trainer stands as their walker sprite; a face-only trainer as their league object.
-static u16 TrainerGraphics(u8 characterId)
+u16 NotableHaunt_TrainerGraphics(u8 characterId)
 {
     const struct LeagueTrainer *league = GetLeagueTrainer(characterId);
     u32 slot;
@@ -408,13 +437,31 @@ static u16 TrainerGraphics(u8 characterId)
     return league != NULL ? league->objectGraphicsId : OBJ_EVENT_GFX_BOY_1;
 }
 
-static u16 BuddyGraphics(u8 characterId)
+u16 NotableHaunt_BuddyGraphics(u8 characterId)
 {
     const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
 
     if (trainer == NULL || trainer->buddySlot < 1 || trainer->buddySlot > PARTY_SIZE)
         return OBJ_EVENT_GFX_BOY_1;
     return SlotSpecies(trainer, trainer->buddySlot - 1) + OBJ_EVENT_MON;
+}
+
+// A palette tag the object would load that isn't loaded yet. A POKéMON object's tag is its graphics id.
+static bool8 NeedsPalette(u16 graphicsId)
+{
+    u16 tag = (graphicsId & OBJ_EVENT_MON) ? graphicsId : GetObjectEventGraphicsInfo(graphicsId)->paletteTag;
+
+    if (tag == TAG_NONE || tag == OBJ_EVENT_PAL_TAG_DYNAMIC)
+        return FALSE;
+    return IndexOfSpritePaletteTag(tag) == 0xFF;
+}
+
+u8 NotableHaunt_PalettesNeeded(u8 characterId, bool8 withBuddy)
+{
+    u16 trainer = NotableHaunt_TrainerGraphics(characterId);
+    u16 buddy = NotableHaunt_BuddyGraphics(characterId);
+
+    return NeedsPalette(trainer) + (withBuddy && NeedsPalette(buddy));
 }
 
 static struct ObjectEvent *FindObject(u8 localId)
@@ -470,30 +517,44 @@ static void RemovePair(void)
         RemoveObjectEvent(obj);
 }
 
+// Spawning this object loads no palette, or one is free for it: the engine is never handed palette 0xFF.
+static bool8 HasPaletteFor(u16 graphicsId)
+{
+    return !NeedsPalette(graphicsId) || WayfarerWalkers_FreeSpritePalettes() > 0;
+}
+
 void NotableHaunt_TrySpawnObjects(void)
 {
     const struct NotableHaunt *haunt;
     u8 characterId, trainerId;
+    u16 trainerGfx, buddyGfx;
     bool8 buddy;
 
     if (gSaveBlock1Ptr == NULL || gMapHeader.events == NULL)
         return;
-    haunt = NotableHaunt_Get(CurrentHaunt(&characterId));
+    haunt = NotableHaunt_Get(HauntOnMap(CurrentMap(), &characterId));
+    // One pair at a time: across a seam the old map's pair keeps the ids until it leaves view.
     if (haunt == NULL || FindObject(LOCALID_NOTABLE_HAUNT_TRAINER) != NULL || FindObject(LOCALID_NOTABLE_HAUNT_BUDDY) != NULL)
         return;
     buddy = HasBuddyTile(haunt);
     if (!IsInView(haunt->stand.x, haunt->stand.y) || (buddy && !IsInView(haunt->buddy.x, haunt->buddy.y)))
         return;
-    // Both or neither, leaving the slots the walkers keep for the map's own objects coming into view.
-    if (!NotableHaunt_PairFits(WayfarerWalkers_FreeObjectSlots(), WayfarerWalkers_FreeSpritePalettes(), buddy))
+    // Both or neither, leaving the slots the walkers keep for the map's own objects coming into view and a spare
+    // palette.
+    if (!NotableHaunt_PairFits(WayfarerWalkers_FreeObjectSlots(), WayfarerWalkers_FreeSpritePalettes(),
+                               NotableHaunt_PalettesNeeded(characterId, buddy), buddy))
         return;
     if (GetObjectEventIdByXY(haunt->stand.x + MAP_OFFSET, haunt->stand.y + MAP_OFFSET) != OBJECT_EVENTS_COUNT
      || (buddy && GetObjectEventIdByXY(haunt->buddy.x + MAP_OFFSET, haunt->buddy.y + MAP_OFFSET) != OBJECT_EVENTS_COUNT))
         return;
-    trainerId = SpawnAt(TrainerGraphics(characterId), LOCALID_NOTABLE_HAUNT_TRAINER, haunt->stand.x, haunt->stand.y);
-    if (trainerId >= OBJECT_EVENTS_COUNT)
+    trainerGfx = NotableHaunt_TrainerGraphics(characterId);
+    buddyGfx = NotableHaunt_BuddyGraphics(characterId);
+    if (!HasPaletteFor(trainerGfx))
         return;
-    if (buddy && SpawnAt(BuddyGraphics(characterId), LOCALID_NOTABLE_HAUNT_BUDDY, haunt->buddy.x, haunt->buddy.y) >= OBJECT_EVENTS_COUNT)
+    trainerId = SpawnAt(trainerGfx, LOCALID_NOTABLE_HAUNT_TRAINER, haunt->stand.x, haunt->stand.y);
+    if (trainerId >= OBJECT_EVENTS_COUNT || !buddy)
+        return;
+    if (!HasPaletteFor(buddyGfx) || SpawnAt(buddyGfx, LOCALID_NOTABLE_HAUNT_BUDDY, haunt->buddy.x, haunt->buddy.y) >= OBJECT_EVENTS_COUNT)
         RemoveObjectEvent(&gObjectEvents[trainerId]);
 }
 
@@ -506,13 +567,18 @@ void NotableHaunt_UpdateObjects(void)
 
     if (gSaveBlock1Ptr == NULL || gMapHeader.events == NULL)
         return;
-    haunt = NotableHaunt_Get(CurrentHaunt(&characterId));
     if (trainer != NULL || buddy != NULL)
     {
-        bool8 wantBuddy = haunt != NULL && HasBuddyTile(haunt);
-        // Today's trainer and buddy, both or neither (the engine culls each on its own at the view's edge).
-        if (haunt == NULL || trainer == NULL || trainer->graphicsId != TrainerGraphics(characterId)
-         || (wantBuddy && (buddy == NULL || buddy->graphicsId != BuddyGraphics(characterId)))
+        // The pair belongs to the map it spawned on, which across a seam may not be the current map. It stays
+        // while it is that map's trainer and buddy today, both or neither (the engine culls each on its own at
+        // the view's edge).
+        u16 map = ObjectMap(trainer != NULL ? trainer : buddy);
+        bool8 wantBuddy;
+
+        haunt = NotableHaunt_Get(HauntOnMap(map, &characterId));
+        wantBuddy = haunt != NULL && HasBuddyTile(haunt);
+        if (haunt == NULL || trainer == NULL || trainer->graphicsId != NotableHaunt_TrainerGraphics(characterId)
+         || (wantBuddy && (buddy == NULL || ObjectMap(buddy) != map || buddy->graphicsId != NotableHaunt_BuddyGraphics(characterId)))
          || (!wantBuddy && buddy != NULL))
             RemovePair();
         else
@@ -529,7 +595,8 @@ u32 NotableHaunt_PrepareTalk(void)
 
     if (gSelectedObjectEvent >= OBJECT_EVENTS_COUNT || !NotableHaunt_IsTrainerObject(&gObjectEvents[gSelectedObjectEvent]))
         return HAUNT_TALK_NONE;
-    haunt = CurrentHaunt(&characterId);
+    // The haunt of the map the object stands for, which across a seam may be the neighbouring map's.
+    haunt = HauntOnMap(ObjectMap(&gObjectEvents[gSelectedObjectEvent]), &characterId);
     if (haunt == 0)
         return HAUNT_TALK_NONE;
     gSpecialVar_0x8004 = characterId;
@@ -543,7 +610,7 @@ u32 NotableHaunt_PrepareBuddy(void)
     u8 characterId;
 
     if (gSelectedObjectEvent >= OBJECT_EVENTS_COUNT || !NotableHaunt_IsBuddyObject(&gObjectEvents[gSelectedObjectEvent])
-     || CurrentHaunt(&characterId) == 0)
+     || HauntOnMap(ObjectMap(&gObjectEvents[gSelectedObjectEvent]), &characterId) == 0)
         return FALSE;
     trainer = GetNotableTrainerById(characterId);
     if (trainer == NULL || trainer->buddySlot < 1 || trainer->buddySlot > PARTY_SIZE)

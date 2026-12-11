@@ -3,7 +3,9 @@
 #include "notable_haunts.h"
 #include "notable_trainers.h"
 #include "pokemon.h"
+#include "sprite.h"
 #include "string_util.h"
+#include "wayfarer_walkers.h"
 #include "text.h"
 #include "wayfarer_daily_slots.h"
 #include "test/test.h"
@@ -88,14 +90,48 @@ static bool32 FitsMessageBoxes(const u8 *text)
 TEST("A haunt's trainer and buddy spawn together or not at all, leaving the walkers' reserve")
 {
     // Two objects plus the reserve of three.
-    EXPECT(NotableHaunt_PairFits(5, 1, TRUE));
-    EXPECT(!NotableHaunt_PairFits(4, 1, TRUE));
-    // The buddy needs a palette of its own; without one, neither spawns.
-    EXPECT(!NotableHaunt_PairFits(5, 0, TRUE));
+    EXPECT(NotableHaunt_PairFits(5, 3, 2, TRUE));
+    EXPECT(!NotableHaunt_PairFits(4, 3, 2, TRUE));
+    // Each palette the pair loads must be free, with one to spare; without them, neither spawns.
+    EXPECT(!NotableHaunt_PairFits(5, 2, 2, TRUE));
+    EXPECT(!NotableHaunt_PairFits(5, 1, 1, TRUE));
+    EXPECT(NotableHaunt_PairFits(5, 2, 1, TRUE));
+    // Palettes already loaded cost nothing.
+    EXPECT(NotableHaunt_PairFits(5, 0, 0, TRUE));
     // A haunt without a buddy tile shows the trainer alone.
-    EXPECT(NotableHaunt_PairFits(4, 0, FALSE));
-    EXPECT(!NotableHaunt_PairFits(3, 0, FALSE));
-    EXPECT(!NotableHaunt_PairFits(0, 0, FALSE));
+    EXPECT(NotableHaunt_PairFits(4, 0, 0, FALSE));
+    EXPECT(!NotableHaunt_PairFits(3, 0, 0, FALSE));
+    EXPECT(!NotableHaunt_PairFits(0, 0, 0, FALSE));
+}
+
+TEST("A full sprite palette table spawns no haunt pair")
+{
+    static const u16 sPalette[16] = {0};
+    u32 i;
+
+    ResetHaunts(0);
+    FreeAllSpritePalettes();
+    // Neither Giovanni's sprite palette nor his buddy's is loaded: the pair needs two.
+    EXPECT_EQ(NotableHaunt_PalettesNeeded(NOTABLE_TRAINER_GIOVANNI, TRUE), 2);
+    EXPECT_EQ(NotableHaunt_PalettesNeeded(NOTABLE_TRAINER_GIOVANNI, FALSE), 1);
+    // Fill every free palette with other tags.
+    for (i = 0; WayfarerWalkers_FreeSpritePalettes() > 0 && i < 16; i++)
+    {
+        struct SpritePalette palette = {sPalette, 0x7F00 + i};
+        LoadSpritePalette(&palette);
+    }
+    EXPECT_EQ(WayfarerWalkers_FreeSpritePalettes(), 0);
+    EXPECT(!NotableHaunt_PairFits(OBJECT_EVENTS_COUNT, WayfarerWalkers_FreeSpritePalettes(),
+                                  NotableHaunt_PalettesNeeded(NOTABLE_TRAINER_GIOVANNI, TRUE), TRUE));
+    // With the buddy's palette loaded already, only the trainer's counts.
+    FreeAllSpritePalettes();
+    {
+        struct SpritePalette buddy = {sPalette, NotableHaunt_BuddyGraphics(NOTABLE_TRAINER_GIOVANNI)};
+        LoadSpritePalette(&buddy);
+    }
+    EXPECT_EQ(NotableHaunt_PalettesNeeded(NOTABLE_TRAINER_GIOVANNI, TRUE), 1);
+    FreeAllSpritePalettes();
+    EndHaunts();
 }
 
 TEST("A haunt talk proposes the open quest, then gives QUIRK once it has paid out")
@@ -241,6 +277,20 @@ TEST("Courier's recipient: the sender's region first, then anyone placed, rotati
     // Without it, the home Gyms don't count.
     EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_FALKNER, kanto, &placement, 0, FALSE,
                                          1ull << (NOTABLE_TRAINER_BUGSY - 1)), NOTABLE_TRAINER_BROCK);
+    // A Sevii haunt counts as Kanto: a Kanto sender there is home, so the home Gyms don't count.
+    {
+        struct NotableHaunt sevii = *kanto, alola = *kanto;
+        sevii.region = HAUNT_REGION_SEVII;
+        alola.region = HAUNT_REGION_ALOLA;
+        // Only Brock and Misty placed; Erika is at home in her Gym.
+        placement.count = 2;
+        EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_LT_SURGE, &sevii, &placement, 0, TRUE,
+                                             1ull << (NOTABLE_TRAINER_ERIKA - 1)), NOTABLE_TRAINER_BROCK);
+        // Alola is nobody's home: there the sender is away and, with the ticket, the home Gyms count.
+        EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_LT_SURGE, &alola, &placement, 0, TRUE,
+                                             1ull << (NOTABLE_TRAINER_ERIKA - 1)), NOTABLE_TRAINER_ERIKA);
+        placement.count = 4;
+    }
     // No one else placed: no recipient.
     placement.count = 1;
     EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_BROCK, kanto, &placement, 0, FALSE, 0), NOTABLE_TRAINER_NONE);

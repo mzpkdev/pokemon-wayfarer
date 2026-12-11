@@ -1565,12 +1565,16 @@ placement only:
    placed, so never them.
 
    **Home Gyms.** When the sender is away from home (the haunt's region
-   isn't theirs) and the player holds the S.S. Ticket, which every ship
+   isn't theirs; a Sevii haunt counts as Kanto, as it does for the
+   [candidates](#candidates), and Alola is nobody's home) and the player
+   holds the S.S. Ticket, which every ship
    takes to every region ([ferries](../../specs/ss-ferries.md#service)), the
    region list also takes in their home region's Gym Leaders who aren't
-   placed and whose Gym object is shown
-   ([own Gym](../../specs/notable-world-simulation.md#who-is-simulated)): they
-   are at home in their Gym. Tate & Liza never. So a traveller can send a
+   placed and are really at home in their Gym: Home-locked, or dwelling at
+   home there
+   ([own Gym](../../specs/notable-world-simulation.md#who-is-simulated)). An
+   unbeaten leader who is away or pinned still has their Gym object shown,
+   but isn't home, so doesn't count. Tate & Liza never. So a traveller can send a
    parcel home, and the player has a reason to go abroad. Without the
    Ticket the abroad part could not be done, so it isn't offered
    ([design rule 5](#design-rules)).
@@ -6266,13 +6270,17 @@ haunt's trainer and buddy on the map and runs the talk.
   plays its cry.
 - **Both or neither.** The pair spawns only while both tiles are in view
   and free, two object slots are free beyond the three the walkers keep
-  for the map's own objects coming into view, and a sprite palette is free
-  for the buddy. Otherwise neither spawns, and the haunt shows no one
+  for the map's own objects coming into view, and every sprite palette the
+  pair would load (the trainer's and the buddy's, each unless already
+  loaded) is free with one more to spare, as the walkers' companion keeps. Otherwise neither spawns, and the haunt shows no one
   until slots free up; its saved state is untouched. The pair spawns with
   the map's own objects (on the map load and as the camera brings its
   tiles into view), and the walkers' spawn period checks it again, so a
   pair whose trainer or buddy no longer matches the placement is removed
-  whole.
+  whole. The trainer walking with the player is never shown at their haunt.
+- **Seams.** A pair belongs to the map it spawned on. Across a map seam the
+  old map's pair stays, and talks as that map's haunt, until it leaves the
+  view; the new map's pair spawns once it has.
 - **Talk.** [Talk flow](#talk-flow) runs as
   `NotableHaunt_EventScript_Talk`
   ([wayfarer_notable_haunts.inc](../../../game/data/scripts/wayfarer_notable_haunts.inc)),

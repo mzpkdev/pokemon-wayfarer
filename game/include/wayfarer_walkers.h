@@ -142,6 +142,9 @@ bool8 WayfarerWalkers_IsActorObject(const struct ObjectEvent *objectEvent);
 // Free object slots and sprite palettes now, for the other runtime spawns (a haunt's trainer and buddy).
 u8 WayfarerWalkers_FreeObjectSlots(void);
 u8 WayfarerWalkers_FreeSpritePalettes(void);
+// A Gym Leader really at home in their Gym now: home-locked, or dwelling at home there (the world simulation's
+// Gym-object rule without its unbeaten-while-away case). FALSE for anyone else.
+bool8 WayfarerWalkers_IsLeaderAtHome(u8 characterId);
 bool8 WayfarerWalkers_HideTemplate(const struct ObjectEventTemplate *template);
 bool8 WayfarerWalkers_HideFollower(void);
 // Profiling: the heartbeat's cost, measured by wayfarer_world.c.

@@ -4768,4 +4768,19 @@ u8 WayfarerWalkers_FreeSpritePalettes(void)
     return FreeSpritePalettes();
 }
 
+bool8 WayfarerWalkers_IsLeaderAtHome(u8 characterId)
+{
+    u8 slot = WorldSim_SlotForCharacter(characterId);
+    const struct WayfarerWorldRecord *record;
+
+    if (slot >= WORLD_SIM_TRAINER_COUNT || !(Trainer(slot)->flags & WORLD_TRAINER_FLAG_GYM_LEADER))
+        return FALSE;
+    record = &State()->records[slot];
+    // The Gym-object rule's at-home half: home-locked, or dwelling at home in the Gym. Away or pinned is not at
+    // home, even while the Gym still shows the unbeaten leader's object.
+    if (record->state == WORLD_STATE_HOME_LOCKED)
+        return TRUE;
+    return WorldSim_IsSimulated(record) && record->state == WORLD_STATE_DWELLING && IsLeaderHomeInGym(slot);
+}
+
 #endif // IS_WAYFARER

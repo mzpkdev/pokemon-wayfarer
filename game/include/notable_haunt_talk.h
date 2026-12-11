@@ -38,12 +38,23 @@ const struct NotableHauntLostSpot *NotableHaunt_ActiveLostSpot(const struct Nota
 // Courier's recipient for a sender at a haunt (spec "The recipient"): the region list (placed trainers of the
 // sender's home region, plus, when the sender is away and holds the S.S. Ticket, that region's Gym Leaders at home
 // in their Gym, given as homeGyms, bit characterId - 1), else every other placed trainer; ordered from the one after
-// the sender in catalog order, wrapping; entry worldProgress mod m. 0: no one.
+// the sender in catalog order, wrapping; entry worldProgress mod m. 0: no one. A Sevii haunt counts as Kanto for
+// "away", as it does for the candidates.
 u8 NotableHaunt_PickRecipient(u8 sender, const struct NotableHaunt *haunt, const struct NotableHauntPlacement *placement,
                               u32 worldProgress, bool8 hasTicket, u64 homeGyms);
+// Sprite palettes kept free besides the pair's own, as the walkers' companion keeps one.
+#define HAUNT_SPARE_PALETTES 1
+
 // The slot budget: the trainer (and the buddy, with a buddy tile) fit only together, leaving the walkers' reserve
-// of object slots free (WALKER_SPAWN_FREE_SLOTS), and the buddy needs a free sprite palette.
-bool8 NotableHaunt_PairFits(u8 freeSlots, u8 freePalettes, bool8 withBuddy);
+// of object slots free (WALKER_SPAWN_FREE_SLOTS); the palettes the pair would load (palettesNeeded) must be free,
+// with HAUNT_SPARE_PALETTES to spare.
+bool8 NotableHaunt_PairFits(u8 freeSlots, u8 freePalettes, u8 palettesNeeded, bool8 withBuddy);
+// The trainer's object graphics at a haunt: a world trainer's own sprite, else their league object.
+u16 NotableHaunt_TrainerGraphics(u8 characterId);
+// The buddy's object graphics: the buddy slot at its current species.
+u16 NotableHaunt_BuddyGraphics(u8 characterId);
+// The sprite palettes spawning this trainer (and buddy) would load: one for each palette tag not loaded yet.
+u8 NotableHaunt_PalettesNeeded(u8 characterId, bool8 withBuddy);
 // The talk's second step for this trainer at this haunt now (HAUNT_TALK_*).
 u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId);
 // The proposal line with its string variables filled for this trainer, unexpanded; NULL when the haunt has none.
@@ -61,9 +72,11 @@ const u8 *NotableHaunt_TrainerName(u8 characterId);
 // --- Objects ---------------------------------------------------------------------------------------------------
 
 // Spawns the current map's haunt trainer and buddy where both fit and the standing tile is in view. Called after
-// the map's own objects spawn (TrySpawnObjectEvents).
+// the map's own objects spawn (TrySpawnObjectEvents). A pair is keyed by the map it spawned on: across a seam the
+// old map's pair stays that map's haunt until it leaves view, and the new map's pair spawns once the ids are free.
+// The trainer walking with the player is never shown at a haunt.
 void NotableHaunt_TrySpawnObjects(void);
-// Removes a pair that no longer matches today's placement, or half of a pair, then tries to spawn again. Called
+// Removes a pair that no longer matches its map's placement, or half of a pair, then tries to spawn again. Called
 // from the walkers' update while the field controls are free.
 void NotableHaunt_UpdateObjects(void);
 bool8 NotableHaunt_IsTrainerObject(const struct ObjectEvent *objectEvent);

@@ -17,9 +17,10 @@ import { requireSymbolsPath } from "../harness/skyemu/utils"
 const trainerLocalId = 0xfb // LOCALID_NOTABLE_HAUNT_TRAINER
 const buddyLocalId = 0xfc // LOCALID_NOTABLE_HAUNT_BUDDY
 const giovanni = 8 // NOTABLE_TRAINER_GIOVANNI
+const bugsy = 16 // NOTABLE_TRAINER_BUGSY
 const pewterMuseum = { haunt: 4, stand: { x: 7, y: 4 }, buddy: { x: 8, y: 4 } } // NOTABLE_HAUNT_PEWTER_MUSEUM
 const route1 = { haunt: 1, stand: { x: 26, y: 34 } } // NOTABLE_HAUNT_ROUTE_1
-// Day 4 at no badges: Giovanni at the Pewter Museum, and Route 1 open. Day 5: the museum is closed.
+// Day 4 at no badges: Giovanni at the Pewter Museum, Bugsy on Route 1. Day 5: the museum is closed.
 const placedDay = 4
 const closedMuseumDay = 5
 const met = 10 // NOTABLE_FRIENDSHIP_MET
@@ -222,11 +223,10 @@ describe.sequential("Wayfarer notable haunts on the map", () => {
     expect((await game.state.read()).dialogueOpen).toBe(false)
   })
 
-  it("shows Route 1's placed trainer and buddy and proposes the Bring me quest", async () => {
+  it("shows Bugsy and his buddy on Route 1 and proposes the Bring me quest", async () => {
     await warp("route-1", route1.stand.x, route1.stand.y + 1)
 
-    const placed = (await slotOf(route1.haunt))?.characterId ?? 0
-    expect(placed).toBeGreaterThan(0)
+    expect((await slotOf(route1.haunt))?.characterId).toBe(bugsy)
     expect(await objectAt("route-1", trainerLocalId)).toMatchObject({
       ...route1.stand,
       visible: true,
