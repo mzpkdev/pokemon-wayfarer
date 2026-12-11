@@ -38,6 +38,8 @@ static void ResetOneOnOne(u32 rating, u8 pick)
     gSaveBlock3Ptr->challengeSettings.tx_Challenges_TrainerScalingIVs = FALSE;
     gSaveBlock3Ptr->challengeSettings.tx_Challenges_TrainerScalingEVs = FALSE;
     gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror = FALSE;
+    // Earlier tests in the same run may leave an enemy party: start from none.
+    ZeroEnemyPartyMons();
     ZeroPlayerPartyMons();
     CreateMon(&gPlayerParty[0], SPECIES_PIKACHU, 20, 0, OTID_STRUCT_PLAYER_ID);
     CreateMon(&gPlayerParty[1], SPECIES_MACHAMP, 40, 0, OTID_STRUCT_PLAYER_ID);
