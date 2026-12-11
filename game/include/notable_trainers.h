@@ -122,6 +122,11 @@ const struct NotableTrainer *GetNotableTrainerForEncounter(u16 trainerId);
 // The character's first encounter alias (a trainer id whose battle uses their current team), or TRAINER_NONE.
 u16 GetNotableTrainerEncounterForCharacter(u32 characterId);
 u32 GetNotableTrainerRating(const struct NotableTrainer *trainer, u32 worldProgress);
+// How far (percent) from start to peak TR an archetype's curve has come at this world progress: the same for every
+// trainer of the archetype, so a caller rating many trainers works it out once per archetype.
+u16 GetNotableTrainerGrowthPercent(u8 archetype, u32 worldProgress);
+// A trainer's TR at a growth percent of their archetype's: GetNotableTrainerRating at that world progress.
+u32 GetNotableTrainerRatingAt(const struct NotableTrainer *trainer, u16 growthPercent);
 u8 GetNotableTrainerTeamLevel(u32 trainerTR);
 bool32 ResolveNotableTrainerSnapshot(const struct NotableTrainer *trainer, u32 worldProgress, bool32 skipMovePool, struct NotableTrainerSnapshot *snapshot);
 bool32 IsNotableTrainerCatalogValid(void);

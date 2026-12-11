@@ -62,6 +62,33 @@ static EWRAM_DATA u8 sDeferredCount = 0;
 static EWRAM_DATA u8 sWorkspaceWaitFrames = 0;
 #define sDeferredBegin (sDeferredCount != 0)
 
+// The first world graph node on a map, or WORLD_NODE_NONE.
+static u16 FirstNodeOfMap(u16 map)
+{
+    u16 node;
+    for (node = 0; node < gWayfarerWorldNodeCount; node++)
+    {
+        if (gWayfarerWorldNodes[node].map == map)
+            return node;
+    }
+    return WORLD_NODE_NONE;
+}
+
+// Where each Pinned trainer stands: a node on their haunt's map, from today's saved placement (WORLD_NODE_NONE
+// for the rest, and for a pin whose haunt has no node). Not packed in a deferred context: derived again when
+// it is unpacked, so a queued heartbeat pins at today's haunts.
+static void SetPinnedNodes(struct WayfarerWorldContext *ctx)
+{
+    u8 slot;
+    for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
+    {
+        const struct NotableHaunt *haunt = NULL;
+        if (ctx->derived[slot] == WORLD_STATE_PINNED)
+            haunt = NotableHaunt_Get(NotableHaunts_GetCharacterHaunt(gWayfarerWorldTrainers[slot].characterId));
+        ctx->pinnedNode[slot] = haunt != NULL ? FirstNodeOfMap(haunt->stand.map) : WORLD_NODE_NONE;
+    }
+}
+
 static void PackContext(struct DeferredContext *packed, const struct WayfarerWorldContext *ctx)
 {
     u8 slot;
@@ -92,6 +119,7 @@ static void UnpackContext(struct WayfarerWorldContext *ctx, const struct Deferre
         u8 value = (packed->derived[slot / 2] >> ((slot & 1) * 4)) & 0xF;
         ctx->derived[slot] = value == DERIVED_PACKED_NONE ? WORLD_DERIVED_NONE : value;
     }
+    SetPinnedNodes(ctx);
 }
 
 // Per field frame, the walkers' update and the simulation's steps together
@@ -163,18 +191,6 @@ static u32 ProvisionalMask(u32 worldProgress)
     return mask;
 }
 
-// The first world graph node on a map, or WORLD_NODE_NONE.
-static u16 FirstNodeOfMap(u16 map)
-{
-    u16 node;
-    for (node = 0; node < gWayfarerWorldNodeCount; node++)
-    {
-        if (gWayfarerWorldNodes[node].map == map)
-            return node;
-    }
-    return WORLD_NODE_NONE;
-}
-
 void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
 {
     u8 slot, match;
@@ -183,10 +199,7 @@ void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
     ctx->playerMap = CurrentMap();
     ctx->worldProgress = GetTrainerRating();
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
-    {
         ctx->derived[slot] = WORLD_DERIVED_NONE;
-        ctx->pinnedNode[slot] = WORLD_NODE_NONE;
-    }
 
     // First row that applies wins: Away: league, Away: partner, Pinned,
     // Home-locked. No Masters partner exists yet; the trainer walking with
@@ -202,12 +215,8 @@ void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
     // Pinned at a haunt: today's haunt placement (notable haunts spec, "On the map").
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
     {
-        const struct NotableHaunt *haunt = NotableHaunt_Get(NotableHaunts_GetCharacterHaunt(gWayfarerWorldTrainers[slot].characterId));
-        if (haunt == NULL)
-            continue;
-        MarkSlot(ctx, gWayfarerWorldTrainers[slot].characterId, WORLD_STATE_PINNED);
-        if (ctx->derived[slot] == WORLD_STATE_PINNED)
-            ctx->pinnedNode[slot] = FirstNodeOfMap(haunt->stand.map);
+        if (NotableHaunts_GetCharacterHaunt(gWayfarerWorldTrainers[slot].characterId) != 0)
+            MarkSlot(ctx, gWayfarerWorldTrainers[slot].characterId, WORLD_STATE_PINNED);
     }
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
     {
@@ -217,6 +226,8 @@ void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
         if (!GetBadgeStateForRegion(sBadgeRegions[trainer->badgeRegion], trainer->badgeIndex))
             MarkSlot(ctx, trainer->characterId, WORLD_STATE_HOME_LOCKED);
     }
+
+    SetPinnedNodes(ctx);
 
     ctx->provisionalMask = ProvisionalMask(ctx->worldProgress);
     ctx->risingMask = 0;  // Momentum isn't implemented yet.

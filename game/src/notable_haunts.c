@@ -235,11 +235,9 @@ static bool8 IsSlotValid(const struct NotableHauntSlot *slot)
 {
     const struct NotableHaunt *haunt;
 
-    if (slot->unused != 0)
-        return FALSE;
     if (slot->haunt == 0)
         return slot->claimed == 0 && slot->characterId == 0 && slot->search == 0
-            && slot->asked == 0 && slot->owed == 0 && slot->followUp == 0;
+            && slot->asked == 0 && slot->owed == 0 && slot->followUp == 0 && slot->stamp == 0;
     haunt = NotableHaunt_Get(slot->haunt);
     if (haunt == NULL || slot->characterId > NOTABLE_HAUNT_TRAINER_COUNT)
         return FALSE;
@@ -494,17 +492,41 @@ static bool8 TouchesParcel(u8 before, u8 after)
         || (after != 0 && (after == courier->sender || after == courier->recipient));
 }
 
-void NotableHaunts_UpdatePlacement(void)
+// The stamp's bits, 5 to an open slot, as far as the open slots go. With none open (day 1) nothing is stamped.
+#define STAMP_SLOTS 6   // 30 bits
+
+static bool8 SlotsHoldStamp(u32 stamp)
+{
+    const struct NotableHauntSlot *slots = State()->slots;
+    u32 i;
+
+    if (slots[0].haunt == 0)
+        return FALSE;
+    for (i = 0; i < STAMP_SLOTS && slots[i].haunt != 0; i++)
+    {
+        if (slots[i].stamp != ((stamp >> (5 * i)) & 0x1F))
+            return FALSE;
+    }
+    return TRUE;
+}
+
+static void UpdatePlacement(bool8 always)
 {
     struct NotableHauntPlacement placement;
     struct NotableHauntSlot before[NOTABLE_HAUNT_OPEN_SLOTS];
     struct NotableHauntSlot *slots = State()->slots;
-    u32 i, j;
+    u32 i, j, day = DailySlots_GetStampedDay(), worldProgress = NotableHaunts_GetWorldProgress();
+    u32 stamp;
 
     // A walk keeps its trainer at their haunt until it ends.
     if (State()->questInProgress.kind == HAUNT_IN_PROGRESS_WALK)
         return;
-    NotableHaunts_ComputePlacement(DailySlots_GetStampedDay(), NotableHaunts_GetWorldProgress(), &placement);
+    // Most map loads change nothing placement reads: the saved placement stands (a recompute takes most of a
+    // frame).
+    stamp = NotableHaunts_PlacementStamp(day, worldProgress);
+    if (!always && SlotsHoldStamp(stamp))
+        return;
+    NotableHaunts_ComputePlacement(day, worldProgress, &placement);
     memcpy(before, slots, sizeof(before));
     memset(slots, 0, sizeof(before));
     for (i = 0; i < placement.count; i++)
@@ -528,12 +550,24 @@ void NotableHaunts_UpdatePlacement(void)
         if (TouchesParcel(old != NULL ? old->characterId : 0, placement.characterId[i]))
             State()->courier.trail = FALSE;
     }
+    for (i = 0; i < placement.count; i++)
+        slots[i].stamp = i < STAMP_SLOTS ? (stamp >> (5 * i)) & 0x1F : 0;
     // A haunt that closed lost its trainer too.
     for (j = 0; j < NOTABLE_HAUNT_OPEN_SLOTS; j++)
     {
         if (before[j].haunt != 0 && !NotableHaunts_IsOpen(before[j].haunt) && TouchesParcel(before[j].characterId, 0))
             State()->courier.trail = FALSE;
     }
+}
+
+void NotableHaunts_UpdatePlacement(void)
+{
+    UpdatePlacement(FALSE);
+}
+
+void NotableHaunts_RecomputePlacement(void)
+{
+    UpdatePlacement(TRUE);
 }
 
 #endif // IS_WAYFARER

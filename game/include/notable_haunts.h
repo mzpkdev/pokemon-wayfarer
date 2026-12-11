@@ -105,12 +105,19 @@ struct NotableHauntPlacement
 // The placement for a day and world progress, from the current event lineup and partner. Pure: reads no saved
 // haunt state, writes nothing. Day 1 opens nothing.
 void NotableHaunts_ComputePlacement(u32 day, u32 worldProgress, struct NotableHauntPlacement *placement);
+#if TESTING
+void NotableHaunts_ComputePlacementOpening(u32 day, u32 worldProgress, u8 open, struct NotableHauntPlacement *placement);
+#endif
 // Recompute today's placement (the daily slots' stamped day, NotableHaunts_GetWorldProgress) and sync the saved
 // open slots: a haunt whose trainer changed, or that closed and reopened, starts with every per-placement bit
 // clear, and the courier's trail bit clears when such a haunt held or now holds its sender or recipient. Waits
 // while a walk is in progress. Called on each map load (after DailySlots_OnMapLoad), after a load's checks, and
 // whenever an input changes (world progress, league event, partner).
 void NotableHaunts_UpdatePlacement(void);
+// The same, even when the inputs' stamp says nothing changed (load validation step 4).
+void NotableHaunts_RecomputePlacement(void);
+// A fingerprint of placement's inputs (beyond the catalogs), kept in the open slots' stamp bits.
+u32 NotableHaunts_PlacementStamp(u32 day, u32 worldProgress);
 
 // Today's saved placement. A haunt that is closed today reads as not open and holds no one.
 bool8 NotableHaunts_IsOpen(u8 haunt);

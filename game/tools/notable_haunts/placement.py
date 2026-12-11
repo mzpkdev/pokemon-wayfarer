@@ -151,6 +151,7 @@ class World:
     flags: set = field(default_factory=set)            # story flags set (FLAG_* names)
     lineup: set = field(default_factory=set)           # the accepted event lineup's slugs
     partner: str = None                                # the resolved Masters partner's slug
+    walking: str = None                                # the trainer walking with the player
     native_hoenn_household: bool = False
 
     @classmethod
@@ -179,7 +180,7 @@ class Placement:
     def qualifies(self, t, h, wp, world):
         slug = t["slug"]
         # 1. Placeable.
-        if slug == "tate-liza" or slug in world.lineup or slug == world.partner:
+        if slug == "tate-liza" or slug in world.lineup or slug in (world.partner, world.walking):
             return False
         # 2. Region (Sevii counts as Kanto; Alola is nobody's home).
         region = "kanto" if h["region"] == "sevii" else h["region"]
@@ -204,7 +205,8 @@ class Placement:
 
     def story_allows(self, t, h, world):
         slug, maps, near = t["slug"], set(h["maps"]), self.next_door.get(h["slug"], ())
-        if slug == "giovanni" and maps & {"MAP_VIRIDIAN_CITY_HNS", "MAP_TOHJO_FALLS"}:
+        if slug == "giovanni" and maps & {"MAP_VIRIDIAN_CITY_HNS", "MAP_TOHJO_FALLS_CAVERN_HNS",
+                                          "MAP_TOHJO_FALLS_GIOVANNI_ROOM_HNS"}:
             return False
         if slug == "misty" and "MAP_ROUTE25_HNS" in maps and "FLAG_HIDE_CERULEAN_GYM_TRAINERS" in world.flags:
             return False

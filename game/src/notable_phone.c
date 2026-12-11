@@ -6,6 +6,7 @@
 #include "league_selection.h"
 #include "notable_friendship.h"
 #include "notable_haunts.h"
+#include "notable_interactions.h"
 #include "notable_talk.h"
 #include "notable_trainers.h"
 #include "region_map.h"
@@ -194,6 +195,13 @@ void NotablePhone_GetLocation(u8 characterId, struct NotablePhoneLocation *locat
         location->where = NOTABLE_WHERE_LEAGUE;
         return;
     }
+    // Walking with the player, live (the record follows at the next heartbeat).
+    slot = WorldSim_SlotForCharacter(characterId);
+    if (slot < WORLD_SIM_TRAINER_COUNT && slot == NotableInteractions_PartnerSlot())
+    {
+        location->where = NOTABLE_WHERE_PARTNER;
+        return;
+    }
     // Pinned at a haunt today, simulated or not: they stand at the haunt.
     haunt = NotableHaunt_Get(NotableHaunts_GetCharacterHaunt(characterId));
     if (haunt != NULL)
@@ -201,7 +209,6 @@ void NotablePhone_GetLocation(u8 characterId, struct NotablePhoneLocation *locat
         SetMap(location, NOTABLE_WHERE_AROUND, haunt->stand.map);
         return;
     }
-    slot = WorldSim_SlotForCharacter(characterId);
     if (slot < WORLD_SIM_TRAINER_COUNT)
     {
         LocateSimulated(slot, location);

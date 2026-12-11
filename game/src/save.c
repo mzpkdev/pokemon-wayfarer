@@ -1200,13 +1200,19 @@ u8 LoadGameSave(u8 saveType)
         }
 #endif
         WayfarerValidatePersistentState();
-        if (!WayfarerWorld_OnLoad() || !NotableHaunts_OnLoad())
+        // Haunt load validation, then its step 4 (today's placement from the current inputs) before the world
+        // applies its derived states: a placed trainer is Pinned at today's haunt, not yesterday's.
+        if (!NotableHaunts_OnLoad())
         {
             gSaveFileStatus = SAVE_STATUS_CORRUPT;
             return SAVE_STATUS_CORRUPT;
         }
-        // Load validation step 4: today's placement from the current inputs.
-        NotableHaunts_UpdatePlacement();
+        NotableHaunts_RecomputePlacement();
+        if (!WayfarerWorld_OnLoad())
+        {
+            gSaveFileStatus = SAVE_STATUS_CORRUPT;
+            return SAVE_STATUS_CORRUPT;
+        }
     }
     return status;
 #endif

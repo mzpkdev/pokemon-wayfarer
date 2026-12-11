@@ -29,8 +29,11 @@ bool32 SelectLeagueLineup(u8 l, u32 w, const u32 r[LEAGUE_LINEUP_SIZE], u64 a, u
 bool8 GetBadgeStateForRegion(u8 region, u8 badgeIndex) { (void)region; (void)badgeIndex; return TRUE; }
 u32 GetTrainerRating(void) { return 40; }
 u8 NotableInteractions_PartnerSlot(void) { return 0xFF; }
-u8 NotableHaunts_GetCharacterHaunt(u8 characterId) { (void)characterId; return 0; }
-const struct NotableHaunt *NotableHaunt_Get(u8 number) { (void)number; return NULL; }
+// One trainer placed at haunt 1, standing on sPinHaunt's map (none while sPinnedCharacter is 0).
+static u8 sPinnedCharacter;
+static struct NotableHaunt sPinHaunt;
+u8 NotableHaunts_GetCharacterHaunt(u8 characterId) { return sPinnedCharacter != 0 && characterId == sPinnedCharacter; }
+const struct NotableHaunt *NotableHaunt_Get(u8 number) { return number == 1 ? &sPinHaunt : NULL; }
 void *Alloc(u32 size) { return sAllocFails ? NULL : malloc(size); }
 void Free(void *pointer) { free(pointer); }
 static const struct MapLayout sLayout = {40, 40};
@@ -133,6 +136,36 @@ static void TestFullQueueFinishesOne(void)
     printf("ok full queue finishes one\n");
 }
 
+// A heartbeat queued at a seam pins a placed trainer at their haunt's map too (the queue doesn't pack the pins:
+// they are derived again when it begins), not at node 0.
+static void TestQueuedHeartbeatKeepsPins(void)
+{
+    const struct WayfarerWorldRecord *record;
+    u16 node, expected;
+    u8 slot = 0;
+
+    // A map whose first node isn't node 0.
+    sPinHaunt.stand.map = gWayfarerWorldNodes[gWayfarerWorldNodeCount - 1].map;
+    for (expected = 0; gWayfarerWorldNodes[expected].map != sPinHaunt.stand.map; expected++)
+        ;
+    CHECK(expected != 0, "the haunt's map is not node 0's");
+    sPinnedCharacter = gWayfarerWorldTrainers[slot].characterId;
+    SetMap(sMaps[0]);
+    WayfarerWorld_InitNewGame();
+    WayfarerWorld_OnMapLoad(FALSE);
+    SetMap(sMaps[1]); WayfarerWorld_OnMapLoad(TRUE);    // active
+    SetMap(sMaps[0]); WayfarerWorld_OnMapLoad(TRUE);    // queued
+    SetMap(sMaps[1]); WayfarerWorld_OnMapLoad(TRUE);    // queued
+    CHECK(gWayfarerWorldDebug.pending, "heartbeats queued");
+    WayfarerWorld_FinishHeartbeat();
+    record = &WayfarerWorld_GetState()->records[slot];
+    node = record->node;
+    CHECK(record->state == WORLD_STATE_PINNED, "the placed trainer is pinned");
+    CHECK(node == expected, "pinned at the haunt's map after the queued heartbeats");
+    sPinnedCharacter = 0;
+    printf("ok queued heartbeat keeps pins\n");
+}
+
 // A forced finish without heap skips the active heartbeat and the queue.
 static void TestNoHeapForcedFinish(void)
 {
@@ -196,6 +229,7 @@ int main(void)
     gHostVcount = 0;     // early in the frame: a full budget
     TestQueueMatchesWhole();
     TestFullQueueFinishesOne();
+    TestQueuedHeartbeatKeepsPins();
     TestNoHeapForcedFinish();
     TestWorkspaceWaitCap();
     TestOnLoadLocalActors();

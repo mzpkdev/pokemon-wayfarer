@@ -1187,9 +1187,15 @@ static u32 ApplyDerived(struct WayfarerWorldState *state, const struct WayfarerW
             }
             else
             {
-                // Pinned at a haunt: on the haunt's map, which they leave from (dwelling there, dwell 0).
-                if (want == WORLD_STATE_PINNED && ctx->pinnedNode[slot] < gWayfarerWorldNodeCount)
-                    record->node = ctx->pinnedNode[slot];
+                // Pinned at a haunt: on the haunt's map, and no longer bound for where they were heading (it
+                // stops counting on that map).
+                if (want == WORLD_STATE_PINNED)
+                {
+                    if (ctx->pinnedNode[slot] < gWayfarerWorldNodeCount)
+                        record->node = ctx->pinnedNode[slot];
+                    record->destKind = WORLD_DEST_NONE;
+                    record->destId = 0;
+                }
                 record->state = want;
                 record->arrival = WORLD_ARRIVAL_NONE;
                 record->crossing = 0;

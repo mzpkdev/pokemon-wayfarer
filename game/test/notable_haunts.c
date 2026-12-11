@@ -4,7 +4,9 @@
 #include "trainer_rating.h"
 #include "wayfarer_daily_slots.h"
 #include "event_object_movement.h"
+#include "follower_npc.h"
 #include "notable_phone.h"
+#include "constants/battle_partner.h"
 #include "pokemon_storage_system.h"
 #include "wayfarer_persistence.h"
 #include "wayfarer_world.h"
@@ -727,8 +729,11 @@ TEST("Placement pins a placed world trainer, and the phone finds them at the hau
     node = ctx.pinnedNode[slot];
     EXPECT(node < gWayfarerWorldNodeCount);
     EXPECT_EQ(WorldSim_NodeMap(node), MAP_VIRIDIAN_CITY_HNS);
-    // Entering Pinned puts the record on the haunt's map.
+    // Entering Pinned puts the record on the haunt's map, no longer bound where it was heading.
+    WayfarerWorld_GetState()->records[slot].destKind = WORLD_DEST_SPOT;
+    WayfarerWorld_GetState()->records[slot].destId = 1;
     WorldSim_ApplyDerived(WayfarerWorld_GetState(), &ctx, NULL, NULL);
+    EXPECT_EQ((u32)WayfarerWorld_GetState()->records[slot].destKind, WORLD_DEST_NONE);
     EXPECT_EQ((u32)WayfarerWorld_GetState()->records[slot].state, WORLD_STATE_PINNED);
     EXPECT_EQ((u32)WayfarerWorld_GetState()->records[slot].node, node);
     NotablePhone_GetLocation(NOTABLE_TRAINER_BROCK, &location);
@@ -737,6 +742,93 @@ TEST("Placement pins a placed world trainer, and the phone finds them at the hau
     EXPECT_EQ(location.mapNum, MAP_VIRIDIAN_CITY_HNS & 0xFF);
     // A trainer at no haunt is not pinned.
     EXPECT_NE(ctx.derived[WorldSim_SlotForCharacter(NOTABLE_TRAINER_ERIKA)], WORLD_STATE_PINNED);
+    ResetHaunts();
+}
+
+// The trainer walking with the player (the Notable interactions walk).
+static void WalkWith(u8 characterId)
+{
+    memset(&gSaveBlock3Ptr->NPCfollower, 0, sizeof(gSaveBlock3Ptr->NPCfollower));
+    if (characterId == 0)
+        return;
+    SetFollowerNPCData(FNPC_DATA_IN_PROGRESS, TRUE);
+    SetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER, PARTNER_NOTABLE);
+    SetFollowerNPCData(FNPC_DATA_GFX_ID, gWayfarerWorldTrainers[WorldSim_SlotForCharacter(characterId)].graphicsId);
+}
+
+TEST("Placement never places the trainer walking with the player, and the phone has them with the player")
+{
+    struct NotablePhoneLocation location;
+
+    ResetHaunts();
+    SetWorldProgress(3);
+    StampDay(21);
+    WalkWith(NOTABLE_TRAINER_BROCK);
+    NotableHaunts_UpdatePlacement();
+    EXPECT_EQ(NotableHaunts_GetCharacterHaunt(NOTABLE_TRAINER_BROCK), 0);
+    EXPECT_NE(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_VIRIDIAN_CITY), NOTABLE_TRAINER_BROCK);
+    NotablePhone_GetLocation(NOTABLE_TRAINER_BROCK, &location);
+    EXPECT_EQ(location.where, NOTABLE_WHERE_PARTNER);
+    // The walk over, he is back at the haunt the day gives him.
+    WalkWith(0);
+    NotableHaunts_UpdatePlacement();
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_VIRIDIAN_CITY), NOTABLE_TRAINER_BROCK);
+    ResetHaunts();
+}
+
+// Reports what placement costs on a map load, in scanlines (1,232 cycles; 228 a frame): a load that changes none of
+// its inputs reuses the saved placement; a recompute (a new day, a badge, an event) works it out, here with
+// Kanto's 4 open haunts and with 13.
+#define TICKS_TO_SCANLINES(ticks) ((ticks) * 64 / 1232)
+
+TEST("Placement cost on a map load")
+{
+    struct NotableHauntPlacement placement;
+    struct Benchmark unchanged, update, open4, open13;
+
+    ResetHaunts();
+    SetWorldProgress(8);
+    StampDay(36);
+    BENCHMARK(&update) { NotableHaunts_UpdatePlacement(); }
+    BENCHMARK(&unchanged) { NotableHaunts_UpdatePlacement(); }
+    BENCHMARK(&open4) { NotableHaunts_ComputePlacement(36, 80, &placement); }
+    EXPECT_EQ(placement.count, 4);
+    BENCHMARK(&open13) { NotableHaunts_ComputePlacementOpening(36, 80, 13, &placement); }
+    EXPECT_EQ(placement.count, 13);
+    Test_MgbaPrintf("placement cost: unchanged load %d, update (new day) %d, compute (4 open) %d, compute (13 open) %d scanlines",
+                    TICKS_TO_SCANLINES(unchanged.ticks), TICKS_TO_SCANLINES(update.ticks),
+                    TICKS_TO_SCANLINES(open4.ticks), TICKS_TO_SCANLINES(open13.ticks));
+    EXPECT_LT(TICKS_TO_SCANLINES(unchanged.ticks), 23);   // a tenth of a frame
+    ResetHaunts();
+}
+
+TEST("Placement recomputes when an input changes, and reuses the saved placement when none did")
+{
+    ResetHaunts();
+    SetWorldProgress(3);
+    StampDay(21);
+    NotableHaunts_UpdatePlacement();
+    EXPECT_EQ(NotableHaunts_GetPlacedCharacter(NOTABLE_HAUNT_VIRIDIAN_CITY), NOTABLE_TRAINER_BROCK);
+    // Nothing changed: a hand edit of the saved placement stands.
+    Haunts()->slots[0].characterId = NOTABLE_TRAINER_LANCE;
+    NotableHaunts_UpdatePlacement();
+    EXPECT_EQ((u32)Haunts()->slots[0].characterId, NOTABLE_TRAINER_LANCE);
+    // A badge changes the inputs; so does the walk partner; load validation always recomputes.
+    FlagSet(BadgeFlag(NOTABLE_TRAINER_ERIKA));
+    NotableHaunts_UpdatePlacement();
+    EXPECT_NE((u32)Haunts()->slots[0].characterId, NOTABLE_TRAINER_LANCE);
+    FlagClear(BadgeFlag(NOTABLE_TRAINER_ERIKA));
+    NotableHaunts_UpdatePlacement();
+    Haunts()->slots[0].characterId = NOTABLE_TRAINER_LANCE;
+    WalkWith(NOTABLE_TRAINER_LT_SURGE);
+    NotableHaunts_UpdatePlacement();
+    EXPECT_NE((u32)Haunts()->slots[0].characterId, NOTABLE_TRAINER_LANCE);
+    WalkWith(0);
+    NotableHaunts_UpdatePlacement();
+    Haunts()->slots[0].characterId = NOTABLE_TRAINER_LANCE;
+    NotableHaunts_RecomputePlacement();
+    EXPECT_NE((u32)Haunts()->slots[0].characterId, NOTABLE_TRAINER_LANCE);
+    EXPECT(NotableHaunts_IsValid());
     ResetHaunts();
 }
 
