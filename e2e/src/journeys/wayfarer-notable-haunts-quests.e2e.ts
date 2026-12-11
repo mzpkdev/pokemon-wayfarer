@@ -11,7 +11,7 @@ import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
 // Notable haunt quests through to their reward (the notable haunts spec: "Quests", "Catch me one", "Quiz", "One on
-// one", "Bring me", "Rewards and claims"). Each journey pins a day and world progress 0 that places a trainer at
+// one", "Bring me", "Swap battle", "Handicap", "Rewards and claims"). Each journey pins a day and world progress 0 that places a trainer at
 // the haunt (game/tools/notable_haunts/placement.py gives the same days at no badges), stands the player in front
 // of them, and plays the quest. At world progress 0 each trainer's first reward-pool entry, an item, is open.
 const trainerLocalId = 0xfb // LOCALID_NOTABLE_HAUNT_TRAINER
@@ -20,14 +20,21 @@ const hauntSlotBytes = 3 // struct NotableHauntSlot
 const hauntMask = 0x7f // NotableHauntSlot.haunt
 const claimedBit = 0x80 // NotableHauntSlot.claimed
 const askedBit = 0x01 // NotableHauntSlot.asked, the third byte's lowest bit
+const owedBit = 0x02 // NotableHauntSlot.owed, the third byte's next bit
+const questHandicap = 12 // HAUNT_QUEST_HANDICAP
 const rewardCountersOffset = openSlots * hauntSlotBytes // NotableHauntState.rewardCounters, after the slots
 const trainerBytes = 5 // (NOTABLE_HAUNT_TRAINER_COUNT + 7) / 8
+// The slots and the per-trainer state after them: reward counters and eggs given (19 bytes each), then the
+// outstanding egg, handicap attempted and handicap beaten bits (5 bytes each).
+const hauntStateBytes = openSlots * hauntSlotBytes + 19 + 19 + 3 * trainerBytes
 const questPoints = 10 // NOTABLE_FRIENDSHIP_QUEST_POINTS
 
 const brock = 1
 const misty = 2
 const giovanni = 8
 const bugsy = 16
+const brawly = 26
+const koga = 13
 
 type Haunt = {
   haunt: number
@@ -51,6 +58,16 @@ const viridianForest: Haunt = {
   day: 2,
   trainer: brock,
 }
+const fightingDojo: Haunt = {
+  haunt: 13,
+  map: "saffron-fighting-dojo",
+  stand: { x: 12, y: 10 },
+  day: 9,
+  trainer: brawly,
+}
+// The Fighting Dojo as a Handicap haunt, through the quest test hook, with Koga placed there by hand: at the player's
+// TR 0 he is far enough ahead to pass the gate, and placement at world progress 0 puts nobody who is there.
+const dojoHandicap: Haunt = { ...fightingDojo, trainer: koga }
 const seafoam: Haunt = {
   haunt: 17,
   map: "seafoam-islands-1f-frlg",
@@ -70,6 +87,15 @@ const lines = {
   catchProposal: "A wild PIKACHU lives around here.",
   bringProposal: "Got a healing item on you? Bring me one.",
   oneOnOneProposal: "Your best POKéMON against",
+  swapProposal: "One POKéMON each. Pick your best?",
+  swapReveal: "Here’s the twist: you take",
+  swapDone: "You made it listen. Not bad at all.",
+  swapLoss: "It had a mind of its own. Try again?",
+  handicapProposal: "Your whole team against my",
+  handicapWon: "…Six against one, and you actually did it.",
+  handicapLost: "Not bad for being outnumbered. Take this anyway.",
+  handicapCallbackLost: "Come back when you can take me one-on-one.",
+  kogaPraise: "Fwahahaha! You have the makings of a ninja!",
 }
 
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR
@@ -177,6 +203,18 @@ describe.sequential("Wayfarer notable haunt quests", () => {
   let numberShownAddress: number
   let rewardCountersAddress: number
 
+  // Handicap has no catalog haunt yet: the test hook gives the Fighting Dojo the quest (gNotableHauntsDebugQuest).
+  const forceHandicap = async (on: boolean): Promise<void> => {
+    const symbols = await readSkyEmuSymbols(requireSymbolsPath())
+    await client.writeBytes(
+      symbols.address("gNotableHauntsDebugHaunt"),
+      new Uint8Array([on ? fightingDojo.haunt : 0]),
+    )
+    await client.writeBytes(
+      symbols.address("gNotableHauntsDebugQuest"),
+      new Uint8Array([on ? questHandicap : 0]),
+    )
+  }
   const arrange = async (haunt: Haunt, overrides: Partial<ArrangeGame> = {}): Promise<void> => {
     await game.arrange({
       checkpoint: "new-bark-after-intro",
@@ -202,6 +240,10 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     rewardCountersAddress = hauntsAddress + rewardCountersOffset
     // The number handover counts as shown, so a +10 that reaches Friend plays no extra line.
     await client.writeBytes(numberShownAddress, new Uint8Array(trainerBytes).fill(0xff))
+    // Each journey starts from fresh haunts: an earlier journey's claim or spent attempt doesn't carry over, and
+    // placement draws from the catalog.
+    await client.writeBytes(hauntsAddress, new Uint8Array(hauntStateBytes))
+    await forceHandicap(false)
     await game.dailySlots.pin({ day: haunt.day, worldProgress: 0 })
     await game.player.warp(haunt.map, haunt.stand.x, haunt.stand.y + 1, "up")
     await game.wait.frames(30)
@@ -220,7 +262,9 @@ describe.sequential("Wayfarer notable haunt quests", () => {
   }
   const slotOf = async (
     haunt: number,
-  ): Promise<{ claimed: boolean; asked: boolean; characterId: number } | undefined> => {
+  ): Promise<
+    { claimed: boolean; asked: boolean; owed: boolean; characterId: number } | undefined
+  > => {
     const slots = await client.readBytes(hauntsAddress, openSlots * hauntSlotBytes)
     for (let i = 0; i < openSlots; i++) {
       const first = slots[i * hauntSlotBytes]!
@@ -230,6 +274,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
         return {
           claimed: (first & claimedBit) !== 0,
           asked: (third & askedBit) !== 0,
+          owed: (third & owedBit) !== 0,
           characterId: second & 0x3f,
         }
     }
@@ -239,6 +284,45 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect((await slotOf(haunt.haunt))?.claimed).toBe(true)
     expect(await rewardCounter(haunt.trainer)).toBe(1)
     expect(await score(haunt.trainer)).toBe(scoreBefore + questPoints)
+  }
+
+  // Makes the Fighting Dojo a Handicap haunt with Koga placed there, and reloads the map so he stands at it.
+  const arrangeHandicap = async (overrides: Partial<ArrangeGame>): Promise<void> => {
+    // The gate compares his battle's TR with the player's, which is 0 here.
+    await arrange(fightingDojo, {
+      story: { flags: { disableTrainers: true }, vars: { trainerRating: 0 } },
+      ...overrides,
+    })
+    const slots = await client.readBytes(hauntsAddress, openSlots * hauntSlotBytes)
+    for (let i = 0; i < openSlots; i++) {
+      if ((slots[i * hauntSlotBytes]! & hauntMask) !== fightingDojo.haunt) continue
+      const second = slots[i * hauntSlotBytes + 1]!
+      await client.writeBytes(
+        hauntsAddress + i * hauntSlotBytes + 1,
+        new Uint8Array([(second & 0xc0) | koga]),
+      )
+    }
+    await forceHandicap(true)
+    const { map, stand } = fightingDojo
+    await game.player.warp(map, stand.x, stand.y + 1, "up")
+    await game.wait.frames(30)
+    const state = await game.state.read()
+    expect(state.objects.find((object) => object.localId === trainerLocalId)?.visible).toBe(true)
+    expect((await slotOf(fightingDojo.haunt))?.characterId).toBe(koga)
+  }
+
+  // A new placement for the same trainer: the claim and the owed bit clear, as placement clears them.
+  const clearClaim = async (haunt: number): Promise<void> => {
+    const slots = await client.readBytes(hauntsAddress, openSlots * hauntSlotBytes)
+    for (let i = 0; i < openSlots; i++) {
+      if ((slots[i * hauntSlotBytes]! & hauntMask) !== haunt) continue
+      await client.writeBytes(hauntsAddress + i * hauntSlotBytes, new Uint8Array([haunt]))
+      const third = slots[i * hauntSlotBytes + 2]!
+      await client.writeBytes(
+        hauntsAddress + i * hauntSlotBytes + 2,
+        new Uint8Array([third & ~owedBit]),
+      )
+    }
   }
 
   beforeAll(async () => {
@@ -355,5 +439,101 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     // The party is whole again.
     const state = await game.state.read()
     expect(state.party.length).toBe(2)
+  })
+
+  it("swaps sides with Brawly at the Fighting Dojo, gives the party back untouched, and pays a BLACK BELT for the win", async () => {
+    await arrange(fightingDojo, {
+      party: [
+        { species: "pikachu", level: 30 },
+        { species: "lapras", level: 100 },
+      ],
+    })
+    const before = await score(brawly)
+    const partyOf = async () => {
+      const state = await game.state.read()
+      return { party: state.party, vitals: state.partyVitals }
+    }
+    const partyBefore = await partyOf()
+    // A loss: the reveal, the battle with the sides swapped, then the loss line. The quest stays open.
+    const lost = await talk(game, "swap-loss", { battle: "lose" })
+    expect(lost.text).toContain(lines.swapProposal)
+    expect(lost.text).toContain(lines.swapReveal)
+    expect(lost.text).toContain(lines.swapLoss)
+    expect(lost.screens).toContain("party-menu")
+    expect(lost.screens).toContain("battle")
+    expect((await slotOf(fightingDojo.haunt))?.claimed).toBe(false)
+    expect(await score(brawly)).toBe(before)
+    expect(await partyOf()).toEqual(partyBefore)
+    // A win completes it, and the party comes back as it was parked.
+    const won = await talk(game, "swap-win", { battle: "win" })
+    expect(won.text).toContain(lines.swapDone)
+    expect(await game.inventory.count("blackBelt")).toBe(1)
+    await expectPaid(fightingDojo, before)
+    expect(await partyOf()).toEqual(partyBefore)
+  })
+
+  it("plays Koga's Handicap at the Fighting Dojo: a loss still pays, heals the party, and spends the one attempt", async () => {
+    await arrangeHandicap({
+      party: [
+        { species: "pikachu", level: 30 },
+        { species: "lapras", level: 100 },
+      ],
+    })
+    try {
+      const before = await score(koga)
+      const lost = await talk(game, "handicap-loss", { battle: "lose" })
+      expect(lost.text).toContain(lines.handicapProposal)
+      expect(lost.screens).toEqual(["battle"])
+      expect(lost.text).toContain(lines.handicapLost)
+      // No PRAISE after a loss, and the reward all the same.
+      expect(lost.text).not.toContain(lines.kogaPraise)
+      expect(await game.inventory.count("poisonBarb")).toBe(1)
+      await expectPaid(dojoHandicap, before)
+      expect((await slotOf(fightingDojo.haunt))?.owed).toBe(false)
+      // No whiteout heals a lost Handicap: the party is healed before the loss line.
+      expect((await game.state.read()).party.every((mon) => !mon.fainted)).toBe(true)
+      // At his next placement the callback takes the proposal's place, once.
+      await clearClaim(fightingDojo.haunt)
+      const callback = await talk(game, "handicap-callback")
+      expect(callback.text).toContain(lines.handicapCallbackLost)
+      expect(callback.text).not.toContain(lines.handicapProposal)
+      expect(callback.screens).toEqual([])
+      expect((await slotOf(fightingDojo.haunt))?.claimed).toBe(true)
+      expect(await score(koga)).toBe(before + questPoints)
+      expect(await game.inventory.count("poisonBarb")).toBe(1)
+    } finally {
+      await forceHandicap(false)
+    }
+  })
+
+  it("owes Koga's Handicap reward after a win while the Bag is full, and plays the outcome again", async () => {
+    await arrangeHandicap({
+      party: [
+        { species: "pikachu", level: 30 },
+        { species: "lapras", level: 100 },
+      ],
+      bag: { items: { potion: 2 }, fullPockets: ["items"] },
+    })
+    try {
+      const before = await score(koga)
+      const won = await talk(game, "handicap-win", { battle: "win" })
+      expect(won.text).toContain(lines.handicapProposal)
+      expect(won.text).toContain(lines.handicapWon)
+      expect(won.text).toContain(lines.kogaPraise)
+      // BLACK BELT waits: the reward is owed, nothing is claimed.
+      expect(await game.inventory.count("poisonBarb")).toBe(0)
+      expect((await slotOf(fightingDojo.haunt))?.owed).toBe(true)
+      expect((await slotOf(fightingDojo.haunt))?.claimed).toBe(false)
+      expect(await score(koga)).toBe(before)
+      // The next talk is the outcome again, with no proposal and no battle.
+      const owed = await talk(game, "handicap-owed")
+      expect(owed.text).not.toContain(lines.handicapProposal)
+      expect(owed.text).toContain(lines.handicapWon)
+      expect(owed.text).toContain(lines.kogaPraise)
+      expect(owed.screens).toEqual([])
+      expect((await slotOf(fightingDojo.haunt))?.owed).toBe(true)
+    } finally {
+      await forceHandicap(false)
+    }
   })
 })

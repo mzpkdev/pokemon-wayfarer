@@ -38,10 +38,8 @@ void NotableSwap_RestoreParty(void);
 // runs): puts a Swap battle's party back, drops a Handicap battle's queued totem boost, and clears any spar, its kind,
 // both flags and the quest in progress.
 void NotableSwap_OnBattleAborted(void);
-// For load validation, when a save says a Swap battle was in progress: clears FLAG_DISABLE_EXP_GAIN and
-// FLAG_NO_WHITEOUT. The saved party is the whole one, since no save runs while it is parked. Nothing calls it yet:
-// the haunts' load validation (NotableHaunts_OnLoad) clears both flags itself today, and wave 4 wires this in.
-void NotableSwap_RecoverOnLoad(void);
+// A save that says a Swap battle was in progress needs no recovery here: the saved party is the whole one, since no
+// save runs while it is parked, and the haunts' load validation (NotableHaunts_OnLoad) clears both flags.
 
 // The ace as the player's: the trainer's name as OT (cut to PLAYER_NAME_LENGTH), their gender, and a fixed OT ID per
 // character, one bit off if it would equal the player's. Shininess is kept.

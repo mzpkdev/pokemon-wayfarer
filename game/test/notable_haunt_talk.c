@@ -316,7 +316,7 @@ TEST("Every haunt's proposal fits its message boxes for every trainer")
                 Place(1, haunt == NOTABLE_HAUNT_CELADON_GAME_CORNER ? NOTABLE_HAUNT_INDIGO_PLATEAU : NOTABLE_HAUNT_CELADON_GAME_CORNER,
                       id == NOTABLE_TRAINER_LT_SURGE ? NOTABLE_TRAINER_BROCK : NOTABLE_TRAINER_LT_SURGE);
                 line = NotableHaunt_PrepareProposal(haunt, id);
-                if (NotableHaunt_Get(haunt)->quest == HAUNT_QUEST_WANTED || NotableHaunt_Get(haunt)->quest == HAUNT_QUEST_HANDICAP)
+                if (NotableHaunt_Get(haunt)->quest == HAUNT_QUEST_WANTED)
                     continue;
                 EXPECT(line != NULL);
                 NotableHaunt_BufferProposalText(haunt, id);

@@ -1243,6 +1243,8 @@ export const items = {
   potion: 28,
   pewterCrunchies: 57,
   mysticWater: 427,
+  blackBelt: 431,
+  poisonBarb: 432,
   silverPowder: 436,
   expShare: 461,
   bikeVoucher: 748,

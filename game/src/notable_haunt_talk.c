@@ -12,6 +12,7 @@
 #include "league_selection.h"
 #include "notable_haunt_walk.h"
 #include "notable_haunts.h"
+#include "notable_handicap_battle.h"
 #include "notable_interactions.h"
 #include "notable_trainers.h"
 #include "pokemon.h"
@@ -36,6 +37,7 @@ static const u8 sProposal_Quiz[] = _("Three questions on type matchups.\nThink y
 static const u8 sProposal_OneOnOne[] = _("Your best POKéMON against {STR_VAR_3}.\nUp for it?");
 static const u8 sProposal_BringMe[] = _("Got a {STR_VAR_2} on you?\nBring me one.");
 static const u8 sProposal_SwapBattle[] = _("One POKéMON each. Pick your best?");
+static const u8 sProposal_Handicap[] = _("Your whole team against my {STR_VAR_3}.\nThink that's enough?");
 static const u8 sProposal_Trade[] = _("I'd trade {STR_VAR_2} for one of yours.\nInterested?");
 static const u8 sProposal_EggSitting[] = _("Could you hold on to this egg for a\nwhile?");
 static const u8 sProposal_Courier[] = _("Could you take this to {STR_VAR_1}?\nLast I heard, they were around\l{STR_VAR_2}.");
@@ -259,6 +261,9 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
 
     if (data == NULL || characterId == NOTABLE_TRAINER_NONE || NotableHaunts_GetPlacedCharacter(haunt) != characterId)
         return HAUNT_TALK_NONE;
+    // A reward that waited comes first, ahead of the claim (spec "The handicap outcome").
+    if (NotableHaunts_IsOwed(haunt))
+        return HAUNT_TALK_OWED;
     if (NotableHaunts_IsClaimed(haunt))
         return HAUNT_TALK_QUIRK;
     switch (data->quest)
@@ -294,9 +299,18 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
         if (NotableHaunts_GetSearch(haunt) == HAUNT_SEARCH_FOUND)
             return HAUNT_TALK_DONE;
         break;
-    case HAUNT_QUEST_WANTED:
     case HAUNT_QUEST_HANDICAP:
-        // Not built yet: no haunt in the catalog uses them.
+        // One attempt per trainer, ever, then the callback; no spar in a Nuzlocke run; then the gate, checked at
+        // every talk (spec "The gate", "Challenge modes").
+        if (NotableHaunts_HandicapAttempted(characterId))
+            return HAUNT_TALK_CALLBACK;
+        if (NotableInteractions_IsNuzlockeRun())
+            return HAUNT_TALK_QUIRK;
+        if (!NotableHandicap_IsGateOpen(characterId))
+            return HAUNT_TALK_GATE;
+        break;
+    case HAUNT_QUEST_WANTED:
+        // Not built yet: no haunt in the catalog uses it.
         return HAUNT_TALK_QUIRK;
     }
     return NotableHaunt_PrepareProposal(haunt, characterId) != NULL ? HAUNT_TALK_PROPOSAL : HAUNT_TALK_QUIRK;
@@ -321,6 +335,15 @@ static void BufferSpecies(u8 *dest, u16 species)
 static void BufferAce(const struct NotableTrainer *trainer)
 {
     BufferSpecies(gStringVar3, SlotSpecies(trainer, 0));
+}
+
+void NotableHaunt_BufferAce(u8 characterId)
+{
+    const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
+
+    gStringVar3[0] = EOS;
+    if (trainer != NULL)
+        BufferAce(trainer);
 }
 
 const u8 *NotableHaunt_PrepareProposal(u8 haunt, u8 characterId)
@@ -358,6 +381,8 @@ const u8 *NotableHaunt_PrepareProposal(u8 haunt, u8 characterId)
         return line != NULL ? line : sProposal_BringMe;
     case HAUNT_QUEST_SWAP_BATTLE:
         return line != NULL ? line : sProposal_SwapBattle;
+    case HAUNT_QUEST_HANDICAP:
+        return line != NULL ? line : sProposal_Handicap;
     case HAUNT_QUEST_TRADE:
         BufferSpecies(gStringVar2, SlotSpecies(trainer, NotableHaunt_FillerSlot(trainer)));
         return line != NULL ? line : sProposal_Trade;

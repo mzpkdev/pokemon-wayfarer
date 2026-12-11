@@ -10,12 +10,15 @@
 #include "notable_haunts.h"
 #include "notable_quiz.h"
 #include "notable_trainers.h"
+#include "party_menu.h"
+#include "pokemon.h"
 #include "string_util.h"
 #include "constants/characters.h"
 #include "constants/items.h"
 #include "constants/notable_haunt_talk.h"
 #include "constants/notable_haunts.h"
 #include "constants/notable_trainers.h"
+#include "constants/species.h"
 
 // Haunt quests and their rewards (notable haunts spec, "Quests" and "Rewards and claims"). Every quest pays the same
 // way, from the trainer's reward pool: the scripts in wayfarer_notable_haunts.inc run each quest, and every
@@ -23,12 +26,22 @@
 
 STATIC_ASSERT(HAUNT_QUIZ_QUESTIONS == NOTABLE_QUIZ_QUESTIONS, HauntQuizQuestions);
 
-// --- Shared quest lines (spec "Catch me one", "Quiz", "Bring me") ----------------------------------------------
+// --- Shared quest lines (spec "Catch me one", "Quiz", "Bring me", "Swap battle") ----------------------------------
 
 static const u8 sDone_CatchMeOne[] = _("That's a fine one.\nThanks for showing me.");
 static const u8 sDone_Quiz[] = _("All correct.\nYou really know your stuff.");
 static const u8 sDone_BringMe[] = _("That's the one.\nJust what this place calls for.");
 static const u8 sLoss_Quiz[] = _("Not quite.\nBrush up and try again.");
+static const u8 sDone_SwapBattle[] = _("You made it listen.\nNot bad at all.");
+static const u8 sLoss_SwapBattle[] = _("It had a mind of its own.\nTry again?");
+// Handicap (spec "Handicap"): the gate, the outcome by win or loss, and the callback after the one attempt.
+static const u8 sHandicap_Gate[] = _("Heh. You don't need my handicap\nanymore.");
+static const u8 sHandicap_Won[] = _("…Six against one, and you actually\ndid it.");
+static const u8 sHandicap_Lost[] = _("Not bad for being outnumbered.\nTake this anyway.");
+static const u8 sHandicap_CallbackWon[] = _("Still thinking about our six-on-one?");
+static const u8 sHandicap_CallbackLost[] = _("Come back when you can take me\none-on-one.");
+// Swap battle's reveal, after the pick, before the battle; {ACE} is STR_VAR_3.
+static const u8 sReveal_SwapBattle[] = _("Here's the twist: you take {STR_VAR_3},\nand I'll take yours!");
 
 // --- Rewards -----------------------------------------------------------------------------------------------------
 
@@ -75,6 +88,7 @@ void NotableHaunts_OnQuestCompleted(u8 haunt, bool8 poolEntry)
         return;
     NotableHaunts_PayTrainer(characterId, poolEntry);
     NotableHaunts_SetClaimed(haunt);
+    NotableHaunts_SetOwed(haunt, FALSE);
     NotableHaunts_SetAsked(haunt, FALSE);
     NotableHaunts_SetSearch(haunt, HAUNT_SEARCH_NONE);
 }
@@ -94,6 +108,7 @@ const u8 *NotableHaunt_DoneLine(u8 haunt)
     case HAUNT_QUEST_CATCH_ME_ONE: return sDone_CatchMeOne;
     case HAUNT_QUEST_QUIZ: return sDone_Quiz;
     case HAUNT_QUEST_BRING_ME: return sDone_BringMe;
+    case HAUNT_QUEST_SWAP_BATTLE: return sDone_SwapBattle;
     default: return NULL;
     }
 }
@@ -106,7 +121,12 @@ const u8 *NotableHaunt_LossLine(u8 haunt)
         return NULL;
     if (data->lossLine != NULL)
         return data->lossLine;
-    return data->quest == HAUNT_QUEST_QUIZ ? sLoss_Quiz : NULL;
+    switch (data->quest)
+    {
+    case HAUNT_QUEST_QUIZ: return sLoss_Quiz;
+    case HAUNT_QUEST_SWAP_BATTLE: return sLoss_SwapBattle;
+    default: return NULL;
+    }
 }
 
 static u32 BufferLine(const u8 *line)
@@ -186,6 +206,59 @@ void NotableHaunt_GiveFallbackMoney(void)
 
     AddMoney(&gSaveBlock1Ptr->money, money);
     ConvertIntToDecimalStringN(gStringVar1, money, STR_CONV_MODE_LEFT_ALIGN, 7);
+}
+
+// One on one's and Swap battle's pick: an able, non-Egg party POKéMON.
+u32 NotableHaunt_HasAblePick(void)
+{
+    u32 i;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        u32 species = GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG);
+
+        if (species != SPECIES_NONE && species != SPECIES_EGG && GetMonData(&gPlayerParty[i], MON_DATA_HP) != 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+void NotableHaunt_BufferSwapReveal(void)
+{
+    NotableHaunt_BufferAce(VarGet(VAR_HAUNT_CHARACTER));
+    StringExpandPlaceholders(gStringVar4, sReveal_SwapBattle);
+}
+
+void NotableHaunt_PrepareSwap(void)
+{
+    gSpecialVar_0x8004 = VarGet(VAR_HAUNT_CHARACTER);
+    gSpecialVar_0x8005 = gSelectedOrderFromParty[0] != 0 ? gSelectedOrderFromParty[0] - 1 : PARTY_SIZE;
+    gSpecialVar_0x8006 = VarGet(VAR_HAUNT_NUMBER);
+}
+
+void NotableHaunt_BufferHandicapGate(void)
+{
+    BufferLine(sHandicap_Gate);
+}
+
+u32 NotableHaunt_BufferHandicapOutcome(void)
+{
+    bool32 beaten = NotableHaunts_HandicapBeaten(VarGet(VAR_HAUNT_CHARACTER));
+
+    BufferLine(beaten ? sHandicap_Won : sHandicap_Lost);
+    return beaten;
+}
+
+void NotableHaunt_SetOwed(void)
+{
+    NotableHaunts_SetOwed(VarGet(VAR_HAUNT_NUMBER), TRUE);
+}
+
+void NotableHaunt_HandicapCallback(void)
+{
+    BufferLine(NotableHaunts_HandicapBeaten(gSpecialVar_0x8004) ? sHandicap_CallbackWon : sHandicap_CallbackLost);
+    // The callback is the step's remark: the claim, with no reward and no friendship.
+    NotableHaunts_SetClaimed(gSpecialVar_0x8005);
 }
 
 void NotableHaunt_ClaimReward(void)
