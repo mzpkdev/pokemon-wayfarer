@@ -81,6 +81,12 @@ bool8 NotableHaunt_IsActive(const struct NotableHaunt *haunt, u32 worldProgress)
 // World progress as placement reads it: the player's TR, or the test hook's value when it is set.
 u32 NotableHaunts_GetWorldProgress(void);
 
+// The Handicap gate and a Handicap haunt's reach band (spec placeholders): a trainer's haunt TR from
+// HANDICAP_MARGIN to HANDICAP_BAND above world progress. Placement draws from the band; the gate
+// (NotableHandicap_IsGateOpen) needs only the margin.
+#define HANDICAP_MARGIN 40
+#define HANDICAP_BAND   70
+
 struct NotableTrainer;
 // A trainer's TR at the haunts: their growth TR at the world progress (GetNotableTrainerRating), for every character.
 // A league-scaled one (Blue, the Elite Four, Lance) isn't in a circuit at a haunt, so the circuit's battle rating

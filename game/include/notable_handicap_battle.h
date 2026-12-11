@@ -16,9 +16,6 @@
 // FLAG_NO_WHITEOUT. Unlike the other spars it keeps the player's experience, level-ups and evolution. From set-up to
 // end the haunt's quest in progress is HAUNT_IN_PROGRESS_HANDICAP, so a save written in between loads undone.
 
-// The gate: the trainer's TR, as their battle resolves it, is at least the player's TR (GetTrainerRating) plus this.
-#define HANDICAP_MARGIN 40
-
 // Why a Handicap battle can't be set up (NotableHandicap_BufferRefusal).
 enum
 {

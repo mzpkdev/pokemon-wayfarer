@@ -29,8 +29,6 @@ STATIC_ASSERT(DAILY_ROLL_HAUNT == 9, HauntRollKindMatchesTheHostMirror);
 
 // Placeholders the spec names.
 #define REACH_BAND          30  // a trainer's TR at most this far above world progress
-#define HANDICAP_MARGIN     40  // the Handicap gate: the trainer's TR at least this far above
-#define HANDICAP_BAND       70  // and a Handicap haunt's reach band
 #define MOMENTUM_WINDOW     20
 #define MOMENTUM_RISE       5
 #define MIN_SCORE           2   // a trainer needs a real fit to be drawn

@@ -354,9 +354,6 @@ TEST("Handicap battle gate: the trainer's haunt TR, at least the player's plus t
     EXPECT_GT(closed, 0);
 }
 
-// Placement's Handicap band (notable_haunts_placement.c): the haunt TR from the margin to this far above.
-#define HANDICAP_BAND 70
-
 // The ace's member level at a trainer TR: the team level plus roster slot 1's offset, 1 to 100.
 static u32 AceLevel(const struct NotableTrainer *trainer, u32 trainerTR)
 {
@@ -407,8 +404,6 @@ TEST("Handicap battle with a league-scaled trainer at a haunt: the gate opens in
         EXPECT_GT(inBand, 0);
     }
 }
-
-#undef HANDICAP_BAND
 
 TEST("Handicap battle isn't offered in a Nuzlocke run, either mode, and says why")
 {

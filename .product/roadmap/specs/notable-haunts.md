@@ -864,7 +864,8 @@ screen limited to one (the choose-half-party screen of
 of its own, `FACILITY_HAUNT_ONE_ON_ONE`, which takes exactly one POKéMON
 with HP at any level; [quests and rewards](#quests-and-rewards)), and it
 fights the trainer's **lead ace**: their signature POKéMON (roster slot 1)
-exactly as their battle snapshot resolves it at current TR, alone, so
+exactly as their battle snapshot resolves it at their haunt TR
+([the gate](#the-gate)), alone, so
 `{ACE}` names the stage it fights at. It is a singles battle with no prize
 money and no blackout: the chosen POKéMON keeps its damage, experience, and
 level-ups, and the party is restored around it, as
@@ -956,7 +957,8 @@ rarity.
 A sibling of [One on one](#one-on-one): the player and the trainer trade
 places for a singles battle. The player fights with the trainer's
 **signature ace**, their signature POKéMON (roster slot 1) exactly as
-their battle snapshot resolves it at current TR, so `{ACE}` names the
+their battle snapshot resolves it at their haunt TR
+([the gate](#the-gate)), so `{ACE}` names the
 stage it fights at; the trainer fights with a copy of the POKéMON the
 **player picks**.
 
@@ -7071,7 +7073,7 @@ The acceptance checks:
     that before the trail; none touches a claim bit, and the haunt's own
     quest returns at the next talk. No expiry or penalty applies.
 13. **Handicap.** The proposal, "Your whole team against my {ACE}. Think
-    that's enough?", plays only while the trainer's current TR is at least
+    that's enough?", plays only while the trainer's haunt TR is at least
     the player's TR plus the margin (40), checked at each talk: one TR
     below, the gate's line, `QUIRK`, and `BYE` play, the claim bit stays
     clear, and the attempt stays unused. `NO` changes nothing. `YES` starts
