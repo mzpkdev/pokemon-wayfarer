@@ -784,12 +784,21 @@ TEST("Placement pins a placed world trainer, and the phone finds them at the hau
     node = ctx.pinnedNode[slot];
     EXPECT(node < gWayfarerWorldNodeCount);
     EXPECT_EQ(WorldSim_NodeMap(node), MAP_VIRIDIAN_CITY_HNS);
-    // Entering Pinned puts the record on the haunt's map, no longer bound where it was heading.
+    // Entering Pinned puts the record on the haunt's map, no longer bound where it was heading (whatever an
+    // earlier test left in the record: it starts at home, on its way somewhere).
+    WayfarerWorld_GetState()->records[slot].state = WORLD_STATE_DWELLING;
+    WayfarerWorld_GetState()->records[slot].node = gWayfarerWorldTrainers[slot].homeNode;
     WayfarerWorld_GetState()->records[slot].destKind = WORLD_DEST_SPOT;
     WayfarerWorld_GetState()->records[slot].destId = 1;
     WorldSim_ApplyDerived(WayfarerWorld_GetState(), &ctx, NULL, NULL);
     EXPECT_EQ((u32)WayfarerWorld_GetState()->records[slot].destKind, WORLD_DEST_NONE);
     EXPECT_EQ((u32)WayfarerWorld_GetState()->records[slot].state, WORLD_STATE_PINNED);
+    EXPECT_EQ((u32)WayfarerWorld_GetState()->records[slot].node, node);
+    // Pinned again (still or once more): still at the haunt, still heading nowhere.
+    WayfarerWorld_GetState()->records[slot].destKind = WORLD_DEST_SPOT;
+    WayfarerWorld_GetState()->records[slot].destId = 1;
+    WorldSim_ApplyDerived(WayfarerWorld_GetState(), &ctx, NULL, NULL);
+    EXPECT_EQ((u32)WayfarerWorld_GetState()->records[slot].destKind, WORLD_DEST_NONE);
     EXPECT_EQ((u32)WayfarerWorld_GetState()->records[slot].node, node);
     NotablePhone_GetLocation(NOTABLE_TRAINER_BROCK, &location);
     EXPECT_EQ(location.where, NOTABLE_WHERE_AROUND);

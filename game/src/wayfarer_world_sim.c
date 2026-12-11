@@ -1163,12 +1163,20 @@ static u32 ApplyDerived(struct WayfarerWorldState *state, const struct WayfarerW
         u8 want = ctx->derived[slot];
         u8 current = WorldSim_IsSimulated(record) ? WORLD_DERIVED_NONE : record->state;
 
-        // Pinned again, at another haunt: the record moves to that haunt's map.
-        if (want == WORLD_STATE_PINNED && current == WORLD_STATE_PINNED
-         && ctx->pinnedNode[slot] < gWayfarerWorldNodeCount && record->node != ctx->pinnedNode[slot])
+        // Pinned again: on today's haunt's map (it may be another haunt), heading nowhere.
+        if (want == WORLD_STATE_PINNED && current == WORLD_STATE_PINNED)
         {
-            record->node = ctx->pinnedNode[slot];
-            changed |= 1u << slot;
+            if (ctx->pinnedNode[slot] < gWayfarerWorldNodeCount && record->node != ctx->pinnedNode[slot])
+            {
+                record->node = ctx->pinnedNode[slot];
+                changed |= 1u << slot;
+            }
+            if (record->destKind != WORLD_DEST_NONE)
+            {
+                record->destKind = WORLD_DEST_NONE;
+                record->destId = 0;
+                changed |= 1u << slot;
+            }
             continue;
         }
         if (want == current || (enterOnly && want == WORLD_DERIVED_NONE))
