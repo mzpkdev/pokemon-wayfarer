@@ -1203,8 +1203,10 @@ void CreateEggWithPersonality(struct Pokemon *mon, u16 species, u32 personality)
     SetMonData(mon, MON_DATA_IS_EGG, &isEgg);
 }
 
-// The species breeding the given species produces with no incense held: its pre-evolutions walked all
-// the way back, then an incense baby turned back into the regular offspring.
+// A species' line walked all the way back as the Day Care walks it, then an incense baby turned back into
+// its regular offspring. The incense step is a deliberate choice for a notable trainer's egg (the filler's
+// own line, notable haunts spec, The egg), not the Day Care's rule: this build breeds incense babies
+// without the incense (P_INCENSE_BREEDING).
 u16 GetBreedingOffspringSpecies(u16 species)
 {
     u32 i;

@@ -1425,16 +1425,20 @@ save point, as at a trade.
 - **Species.** The **egg species** comes from the filler slot that
   Trade's [offer](#the-offer) names: the highest-numbered slot that isn't an
   ace. It is never an ace's slot, though it can share an ace's line: Erika's
-  filler Bellossom gives an ODDISH egg, the line of her ace Vileplume. It is **the species breeding would produce**
-  from that slot's authored species, by the Day Care's own rules: its
-  pre-evolutions walked all the way back (`GetEggSpecies`,
-  [daycare.c](../../../game/src/daycare.c)), then an incense baby turned back
-  into the regular offspring, as breeding without the incense does
-  (`AlterEggSpeciesWithIncenseItem` and `sIncenseBabyTable` in the same
-  file). Babies that need no incense do hatch: a Raichu filler gives a
-  PICHU egg, a Clefable filler a CLEFFA. Incense babies don't: a Snorlax
-  filler gives SNORLAX, an Azumarill filler MARILL. Brock's slot 5
-  (Omastar) gives an OMANYTE egg. The
+  filler Bellossom gives an ODDISH egg, the line of her ace Vileplume. It is
+  the slot's authored species with its pre-evolutions walked all the way
+  back, by the Day Care's own walk (`GetEggSpecies`,
+  [daycare.c](../../../game/src/daycare.c)), then, by choice, an incense baby
+  turned back into its regular offspring (`sIncenseBabyTable` in the same
+  file), so the egg is the filler's own line rather than a baby it doesn't
+  show. This build's Day Care breeds incense babies without the incense
+  (`P_INCENSE_BREEDING` at `GEN_LATEST`); the egg deliberately doesn't.
+  Babies that need no incense do hatch: a Raichu filler gives a PICHU egg,
+  a Clefable filler a CLEFFA. Incense babies don't: a Snorlax filler gives
+  SNORLAX, an Azumarill filler MARILL. A filler that can't breed
+  (Undiscovered) still gives the egg its line walks back to: Phoebe's
+  Shedinja gives a NINCADA egg. Brock's slot 5 (Omastar) gives an OMANYTE
+  egg. The
   [downward rule](../../specs/player-trainer-rating.md#evolution-stages)'s "never into a
   baby" is about trainers' teams and doesn't apply to eggs. The authored
   species is read, never a

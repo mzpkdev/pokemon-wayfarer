@@ -126,7 +126,7 @@ TEST("Notable egg: Brock's egg is an OMANYTE with its level-up moveset only")
     EXPECT_EQ(GetMonData(&egg, MON_DATA_MOVE4), MOVE_NONE);
 }
 
-TEST("Notable egg: the egg species is what breeding the filler produces")
+TEST("Notable egg: the egg species is the filler's line walked back, never an incense baby")
 {
     static const u16 cases[][2] =
     {
@@ -137,6 +137,7 @@ TEST("Notable egg: the egg species is what breeding the filler produces")
         {SPECIES_OMASTAR, SPECIES_OMANYTE},
         {SPECIES_STEELIX, SPECIES_ONIX},
         {SPECIES_GEODUDE, SPECIES_GEODUDE},
+        {SPECIES_SHEDINJA, SPECIES_NINCADA}, // can't breed: the line it walks back to
     };
     u32 i;
 
