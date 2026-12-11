@@ -6293,12 +6293,17 @@ with the API the map objects and the talk flow read in
   Seafoam Islands for Blaine (entered from Route 20, which meets Cinnabar)
   and Diglett's Cave for Giovanni (off Route 2, which meets Viridian; it
   applies only while his Gym object shows). A Gym object counts as shown
-  while its template's flag is clear; a face-only leader's always is.
+  while its template's flag is clear; a face-only leader's always is. Two
+  Gyms stage their leader behind a temp flag on entry, which means nothing
+  on another map, so placement reads the story's rule instead: Giovanni's
+  copy shows from his finale's prerequisites until he departs, and
+  Whitney's while she isn't out at the Radio Tower.
 - **Saving.** `NotableHaunts_UpdatePlacement` runs on every map load, right
   after the daily slots stamp the day, and `NotableHaunts_RecomputePlacement`
   as load validation's step 4. A map load whose inputs match the saved stamp
   (the day, world progress, the accepted lineup, the trainer walking with
-  the player, the Gym badges and qualifier 4's story flags) keeps the saved
+  the player, the Gym badges, qualifier 4's story flags and Giovanni's Gym
+  copy) keeps the saved
   placement: about 7 scanlines, against about 120 for a recompute with
   Kanto's four open haunts and 200 with thirteen. A Gym object the story
   shows or hides reaches placement with the next change of those. It
