@@ -35,6 +35,7 @@ EWRAM_DATA u8 gDailySlotsDebugFlags = 0;
 EWRAM_DATA u8 gDailySlotsDebugAbsence = 0;
 EWRAM_DATA u16 gDailySlotsDebugFoundItem = 0;
 EWRAM_DATA u16 gDailySlotsDebugFoundCount = 0;
+EWRAM_DATA u16 gDailySlotsDebugWorldProgress = 0;
 #endif
 
 // The hidden item the player is picking up: its spot (plus one; zero is none), item

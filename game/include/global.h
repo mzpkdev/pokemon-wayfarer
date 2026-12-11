@@ -424,6 +424,57 @@ struct NotableFriendshipState
     // One bit per story beat (constants/notable_story_beats.h, id - 1): the beat has paid its points.
     u8 storyBeatDone[(NOTABLE_STORY_BEAT_COUNT + 7) / 8];
 };
+
+// Notable haunts' saved state (roadmap notable-haunts.md#saved-state); src/notable_haunts.c owns it. Packed: the
+// build's ABI (apcs-gnu) would otherwise round each struct up to a whole word.
+// One open slot per haunt open today: 19 bits in 3 bytes. Every per-placement bit clears when the slot's
+// haunt or trainer changes.
+#define NOTABLE_HAUNT_OPEN_SLOTS 16
+#define NOTABLE_HAUNT_TRAINER_COUNT 38
+struct __attribute__((packed)) NotableHauntSlot
+{
+    u8 haunt:7;         // catalog number; 0 is a free slot, which is all zero
+    u8 claimed:1;       // the quest has paid this placement
+    u8 characterId:6;   // the placed trainer; 0 is an empty haunt
+    u8 search:2;        // Lost something: HAUNT_SEARCH_*
+    u8 asked:1;         // Catch me one: YES was said
+    u8 owed:1;          // Trade, Wanted, Handicap: a reward waits
+    u8 followUp:1;      // an egg was given, or an Egg sitting follow-up played, here
+    u8 unused:5;
+};
+
+// The one Courier parcel (14 bits): both ends by characterId, the active flag and the trail bit.
+struct __attribute__((packed)) NotableHauntCourier
+{
+    u8 sender:6;
+    u8 active:1;
+    u8 trail:1;
+    u8 recipient:6;
+    u8 unused:2;
+};
+
+// The quest in progress: a walk or a Swap battle, at its haunt. Cleared on load.
+struct __attribute__((packed)) NotableHauntQuestInProgress
+{
+    u8 haunt:7;
+    u8 unused:1;
+    u8 kind:2;          // HAUNT_IN_PROGRESS_*
+    u8 unused2:6;
+};
+
+struct __attribute__((packed)) NotableHauntState
+{
+    struct NotableHauntSlot slots[NOTABLE_HAUNT_OPEN_SLOTS];
+    // Per trainer, indexed by characterId - 1: a 4-bit reward counter and a 4-bit eggs-given count (two per
+    // byte, low nibble first), and one bit each for an outstanding egg and the handicap attempted and beaten.
+    u8 rewardCounters[(NOTABLE_HAUNT_TRAINER_COUNT * 4 + 7) / 8];
+    u8 eggsGiven[(NOTABLE_HAUNT_TRAINER_COUNT * 4 + 7) / 8];
+    u8 eggOutstanding[(NOTABLE_HAUNT_TRAINER_COUNT + 7) / 8];
+    u8 handicapAttempted[(NOTABLE_HAUNT_TRAINER_COUNT + 7) / 8];
+    u8 handicapBeaten[(NOTABLE_HAUNT_TRAINER_COUNT + 7) / 8];
+    struct NotableHauntCourier courier;
+    struct NotableHauntQuestInProgress questInProgress;
+};
 #endif
 
 struct SaveBlock3
@@ -449,6 +500,7 @@ struct SaveBlock3
     u16 wayfarerTowerTrainerDefeats;
     struct LeagueEventState leagueEvent;
     struct NotableFriendshipState notableFriendship;
+    struct NotableHauntState notableHaunts;
 #endif
     // Last, so adding Johto's trees leaves every earlier field where it was.
 #if APRICORN_TREE_COUNT > 0

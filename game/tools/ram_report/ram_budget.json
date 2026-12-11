@@ -7,7 +7,7 @@
       "iwram_static": 25952
     },
     "e2e": {
-      "ewram_used": 258404,
+      "ewram_used": 258512,
       "iwram_static": 25956
     },
     "test": {

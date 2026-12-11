@@ -5,6 +5,7 @@
 #include "event_data.h"
 #include "heal_location.h"
 #include "notable_friendship.h"
+#include "notable_haunts.h"
 #include "map_layout.h"
 #include "overworld.h"
 #include "regions.h"
@@ -165,6 +166,7 @@ void WayfarerInitPersistentState(void)
     gSaveBlock3Ptr->wayfarerCoast.magic = WAYFARER_COAST_STATE_MAGIC;
     gSaveBlock3Ptr->wayfarerTowerTrainerDefeats = 0;
     NotableFriendship_Reset();
+    NotableHaunts_Reset();
     FlagSet(FLAG_WAYFARER_SS_ANNE_HIDE_BLUE);
 #endif
 }
