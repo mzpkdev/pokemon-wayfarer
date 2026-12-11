@@ -35,7 +35,7 @@
 #if IS_WAYFARER
 
 extern MainCallback Test_EndTrainerBattleCallback(void);
-extern u8 Test_CreateNotableSwapEnemyParty(u16 trainerNum);
+extern u8 Test_CreateNotablePrebuiltEnemyParty(u16 trainerNum);
 extern bool32 Test_IsMirrorChallengeBattle(void);
 extern bool32 Test_RestorePartyAndCheckEvolution(void);
 extern bool32 Test_ShouldSpreadPokerusAfterBattle(void);
@@ -244,7 +244,7 @@ TEST("Swap battle keeps the trainer's identity and AI, with the pick's copy as t
     EXPECT(NotableSwap_SetUp());
     AllocateBattleResources();
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
-    EXPECT_EQ(Test_CreateNotableSwapEnemyParty(trainerId), 1);
+    EXPECT_EQ(Test_CreateNotablePrebuiltEnemyParty(trainerId), 1);
     EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES), SPECIES_MACHAMP);
     EXPECT_EQ(GetMonData(&gEnemyParty[1], MON_DATA_SPECIES), SPECIES_NONE);
     EXPECT(GetNotableBattleAiFlags(trainerId, &flags));
@@ -254,7 +254,7 @@ TEST("Swap battle keeps the trainer's identity and AI, with the pick's copy as t
     // No copy to fight with (as after a reset): the battle can't be prepared, and the abort that follows
     // (AbortUnpreparedNotableBattle, which discards the script before End) puts the party back and clears the spar.
     ZeroEnemyPartyMons();
-    EXPECT_EQ(Test_CreateNotableSwapEnemyParty(trainerId), 0);
+    EXPECT_EQ(Test_CreateNotablePrebuiltEnemyParty(trainerId), 0);
     FreeBattleResources();
     ResetTrainerScalingSnapshot();
     NotableSwap_OnBattleAborted();

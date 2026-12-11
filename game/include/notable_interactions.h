@@ -51,6 +51,7 @@ enum NotableSparKind
     NOTABLE_SPAR_PLAIN,
     NOTABLE_SPAR_SWAP,          // the party is parked and the player fights with the trainer's ace
     NOTABLE_SPAR_SWAP_RESTORED, // the battle ended and the parked party is back
+    NOTABLE_SPAR_HANDICAP,      // the player's whole team against the trainer's lone ace; experience counts
 };
 
 // Whether a spar of any kind is running.

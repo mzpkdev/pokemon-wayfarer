@@ -32,7 +32,8 @@ bool8 NotableSwap_IsPartySwapped(void);
 // Puts the parked party back (LoadPlayerParty) if it is still parked. The battle runs it as it ends.
 void NotableSwap_RestoreParty(void);
 // When a notable battle is aborted before it starts (AbortUnpreparedNotableBattle discards the script, so End never
-// runs): puts a Swap battle's party back and clears any spar, its kind and both flags.
+// runs): puts a Swap battle's party back, drops a Handicap battle's queued totem boost, and clears any spar, its kind
+// and both flags.
 void NotableSwap_OnBattleAborted(void);
 // For load validation, when a save says a Swap battle was in progress: clears FLAG_DISABLE_EXP_GAIN and
 // FLAG_NO_WHITEOUT. The saved party is the whole one, since no save runs while it is parked. Nothing calls it yet:

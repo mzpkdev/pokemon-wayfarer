@@ -210,7 +210,7 @@ TEST("Load validation accepts placements with their per-placement bits")
     EXPECT(Haunts()->courier.active);
 }
 
-TEST("Load validation clears the quest in progress, and a swap's experience and whiteout flags")
+TEST("Load validation clears the quest in progress, and a swap's or a handicap's flags")
 {
     ResetHaunts();
     Haunts()->questInProgress.haunt = NOTABLE_HAUNT_DIGLETTS_CAVE;
@@ -228,6 +228,19 @@ TEST("Load validation clears the quest in progress, and a swap's experience and 
     EXPECT(!FlagGet(FLAG_DISABLE_EXP_GAIN));
     EXPECT(!FlagGet(FLAG_NO_WHITEOUT));
     EXPECT_EQ((u32)Haunts()->questInProgress.kind, HAUNT_IN_PROGRESS_NONE);
+
+    // A Handicap battle sets only the whiteout flag, and its attempt stays unspent.
+    Haunts()->questInProgress.haunt = NOTABLE_HAUNT_FIGHTING_DOJO;
+    Haunts()->questInProgress.kind = HAUNT_IN_PROGRESS_HANDICAP;
+    EXPECT(NotableHaunts_IsValid());
+    FlagSet(FLAG_DISABLE_EXP_GAIN);
+    FlagSet(FLAG_NO_WHITEOUT);
+    EXPECT(NotableHaunts_OnLoad());
+    EXPECT(FlagGet(FLAG_DISABLE_EXP_GAIN));
+    EXPECT(!FlagGet(FLAG_NO_WHITEOUT));
+    EXPECT_EQ((u32)Haunts()->questInProgress.kind, HAUNT_IN_PROGRESS_NONE);
+    EXPECT(!NotableHaunts_HandicapAttempted(NOTABLE_TRAINER_BROCK));
+    FlagClear(FLAG_DISABLE_EXP_GAIN);
 }
 
 TEST("Load validation prunes what the catalog and the registry no longer hold")

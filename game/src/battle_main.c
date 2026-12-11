@@ -70,6 +70,7 @@
 #include "notable_trainers.h"
 #include "notable_ai.h"
 #include "notable_swap_battle.h"
+#include "notable_handicap_battle.h"
 #include "config/notable_trainers.h"
 #include "league_circuit.h"
 #include "league_events.h"
@@ -113,13 +114,15 @@ struct NotableChallengeSnapshot
 #if IS_WAYFARER && WAYFARER_V0_TRAINERS
 static bool32 IsNotableBattleContext(u32 flags);
 static void AbortUnpreparedNotableBattle(void);
-static u8 CreateNotableSwapEnemyParty(u16 trainerNum);
+static u8 CreateNotablePrebuiltEnemyParty(u16 trainerNum);
 static EWRAM_DATA struct NotableChallengeSnapshot sNotableChallengeSnapshot;
 #endif
 #if IS_WAYFARER
 #define IS_SWAP_BATTLE() NotableSwap_IsSwapBattle()
+#define IS_HANDICAP_BATTLE() NotableHandicap_IsHandicapBattle()
 #else
 #define IS_SWAP_BATTLE() FALSE
+#define IS_HANDICAP_BATTLE() FALSE
 #endif
 static bool32 IsMirrorChallengeBattle(void);
 static bool32 RestorePartyAndCheckEvolution(void);
@@ -696,9 +699,10 @@ static void CB2_InitBattleInternal(void)
         if (!(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED)))
         {
 #if IS_WAYFARER && WAYFARER_V0_TRAINERS
-            // A Swap battle keeps the copy of the player's pick that its set-up left in gEnemyParty[0].
-            u8 opponentCount = IS_SWAP_BATTLE()
-                             ? CreateNotableSwapEnemyParty(TRAINER_BATTLE_PARAM.opponentA)
+            // A Swap battle keeps the copy of the player's pick that its set-up left in gEnemyParty[0]; a Handicap
+            // battle builds the trainer's lone ace there.
+            u8 opponentCount = IS_SWAP_BATTLE() || IS_HANDICAP_BATTLE()
+                             ? CreateNotablePrebuiltEnemyParty(TRAINER_BATTLE_PARAM.opponentA)
                              : CreateNPCTrainerParty(&gEnemyParty[0], TRAINER_BATTLE_PARAM.opponentA, TRUE);
             if (opponentCount == 0 && !gIsDebugBattle && IsNotableBattleContext(gBattleTypeFlags)
              && (IsLeagueEventBattleInProgress()
@@ -2882,10 +2886,10 @@ static bool32 ResolveNotableSwapOwner(u16 trainerNum, struct Trainer *resolved, 
     return resolved->party != NULL && resolved->partySize != 0;
 }
 
-// The Swap battle's ace (notable-haunts.md#swap-battle): the trainer's signature Pokémon, roster slot 1, built as
-// their battle would build it now (snapshot at the current rating, moves, IVs, EVs, ability, held item), outside a
-// battle. Gimmick slots are dropped: neither side uses a gimmick in a Swap battle.
-bool32 CreateNotableSwapAce(u16 trainerNum, struct Pokemon *ace)
+// The trainer's signature Pokémon, roster slot 1, built as their battle would build it now (snapshot at the current
+// rating, moves, IVs, EVs, ability, held item, stage), from their whole team. canDynamax and canTera, when given, say
+// whether the full team lets it use those gimmicks.
+static bool32 BuildNotableAce(u16 trainerNum, struct Pokemon *ace, bool32 *canDynamax, bool32 *canTera)
 {
     struct Trainer resolved;
     struct TrainerPartyGimmicks gimmicks = {0};
@@ -2928,6 +2932,10 @@ bool32 CreateNotableSwapAce(u16 trainerNum, struct Pokemon *ace)
             if (sourceIndices[i] == 0 && GetMonData(&party[i], MON_DATA_SPECIES) != SPECIES_NONE)
             {
                 *ace = party[i];
+                if (canDynamax != NULL)
+                    *canDynamax = (gimmicks.canDynamax >> i) & 1;
+                if (canTera != NULL)
+                    *canTera = (gimmicks.canTera >> i) & 1;
                 built = TRUE;
             }
         }
@@ -2937,36 +2945,66 @@ bool32 CreateNotableSwapAce(u16 trainerNum, struct Pokemon *ace)
     return built;
 }
 
-// The trainer's side of a Swap battle: the copy of the player's pick already in gEnemyParty[0], alone. The trainer
-// keeps their name, class, pictures and AI flags (the snapshot is resolved only for those); no gimmick is enabled.
-// 0 when the battle can't be fought, which aborts it as an unprepared notable battle.
-static u8 CreateNotableSwapEnemyParty(u16 trainerNum)
+// The trainer's ace, outside a battle: the Swap battle's ace for the player, and the Handicap battle's set-up check.
+// Gimmick slots are dropped: neither side uses a gimmick in a Swap battle, and a Handicap battle's ace gets its
+// gimmicks when the battle builds it again (CreateNotablePrebuiltEnemyParty).
+bool32 CreateNotableAce(u16 trainerNum, struct Pokemon *ace)
+{
+    return BuildNotableAce(trainerNum, ace, NULL, NULL);
+}
+
+// The trainer's side of a Swap or Handicap battle: one Pokémon in gEnemyParty[0], alone. A Swap battle fights with
+// the copy of the player's pick its set-up left there, with no gimmick. A Handicap battle builds the trainer's lone
+// ace there from their whole team, with the gimmick the team gives it, and the AI at its best
+// (ResolveNotableHandicapAi). Either way the trainer keeps their name, class, pictures and AI flags. 0 when the
+// battle can't be fought, which aborts it as an unprepared notable battle.
+static u8 CreateNotablePrebuiltEnemyParty(u16 trainerNum)
 {
     struct Trainer resolved;
+    struct Pokemon *ace = NULL;
     u16 ownerId;
-    u32 i, species = GetMonData(&gEnemyParty[0], MON_DATA_SPECIES_OR_EGG);
-    bool32 randomizedSpecies = FALSE;
+    u32 i, species;
+    bool32 randomizedSpecies = FALSE, canDynamax = FALSE, canTera = FALSE, handicap = IS_HANDICAP_BATTLE();
 
     ResetNotableBattleSnapshot();
     if (gIsDebugBattle || !IsNotableBattleContext(gBattleTypeFlags) || (gBattleTypeFlags & BATTLE_TYPE_DOUBLE)
-     || species == SPECIES_NONE || species == SPECIES_EGG || !ResolveNotableSwapOwner(trainerNum, &resolved, &ownerId))
+     || !ResolveNotableSwapOwner(trainerNum, &resolved, &ownerId))
+        return 0;
+    if (handicap)
+    {
+        ace = Alloc(sizeof(*ace));
+        if (ace == NULL)
+            return 0;
+        if (!BuildNotableAce(trainerNum, ace, &canDynamax, &canTera))
+        {
+            Free(ace);
+            return 0;
+        }
+        ZeroEnemyPartyMons();
+        gEnemyParty[0] = *ace;
+        Free(ace);
+    }
+    species = GetMonData(&gEnemyParty[0], MON_DATA_SPECIES_OR_EGG);
+    if (species == SPECIES_NONE || species == SPECIES_EGG)
         return 0;
 #if RANDOMIZER_AVAILABLE
     randomizedSpecies = RandomizerFeatureEnabled(RANDOMIZE_TRAINER_MON);
 #endif
     if (!PrepareNotableBattleSnapshot(trainerNum, ownerId, gBattleTypeFlags, &randomizedSpecies))
         return 0;
-    gBattleStruct->opponentMonCanDynamax = 0;
-    gBattleStruct->opponentMonCanTera = 0;
+    if (handicap)
+        sNotableBattleSnapshot.aiFlags = ResolveNotableHandicapAi(&sNotableBattleSnapshot, randomizedSpecies);
+    gBattleStruct->opponentMonCanDynamax = canDynamax ? 1 : 0;
+    gBattleStruct->opponentMonCanTera = canTera ? 1 : 0;
     for (i = 1; i < PARTY_SIZE; i++)
         ZeroMonData(&gEnemyParty[i]);
     return 1;
 }
 
 #if TESTING
-u8 Test_CreateNotableSwapEnemyParty(u16 trainerNum)
+u8 Test_CreateNotablePrebuiltEnemyParty(u16 trainerNum)
 {
-    return CreateNotableSwapEnemyParty(trainerNum);
+    return CreateNotablePrebuiltEnemyParty(trainerNum);
 }
 #endif
 #endif
@@ -7072,10 +7110,11 @@ static void FreeResetData_ReturnToOvOrDoEvolutions(void)
 }
 
 // The Mirror challenge hands the player the opponent's team. A Swap battle already trades the sides, and the
-// Mirror's copy would overwrite its parked party, so the challenge sits it out.
+// Mirror's copy would overwrite its parked party; a Handicap battle's point is the player's whole team against the
+// lone ace. The challenge sits both out.
 static bool32 IsMirrorChallengeBattle(void)
 {
-    return gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror && !IS_SWAP_BATTLE()
+    return gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror && !IS_SWAP_BATTLE() && !IS_HANDICAP_BATTLE()
         && (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE));
 }
 

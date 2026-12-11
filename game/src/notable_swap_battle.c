@@ -9,6 +9,7 @@
 #include "event_object_movement.h"
 #include "load_save.h"
 #include "malloc.h"
+#include "notable_handicap_battle.h"
 #include "notable_interactions.h"
 #include "notable_trainers.h"
 #include "pokemon.h"
@@ -81,14 +82,14 @@ u16 NotableSwap_SetUp(void)
     ace = Alloc(sizeof(*ace));
     if (ace == NULL)
         return FALSE;
-    if (!CreateNotableSwapAce(trainerId, ace) || !NotableInteractions_BeginSpar(NOTABLE_SPAR_SWAP))
+    if (!CreateNotableAce(trainerId, ace) || !NotableInteractions_BeginSpar(NOTABLE_SPAR_SWAP))
     {
         Free(ace);
         return FALSE;
     }
     NotableSwap_SetAceOwner(ace, trainerId, characterId);
 
-    // The trainer's side: a healed copy of the pick, alone. The battle keeps it (CreateNotableSwapEnemyParty).
+    // The trainer's side: a healed copy of the pick, alone. The battle keeps it (CreateNotablePrebuiltEnemyParty).
     ZeroEnemyPartyMons();
     gEnemyParty[0] = gPlayerParty[slot];
     HealPokemon(&gEnemyParty[0]);
@@ -126,6 +127,8 @@ void NotableSwap_OnBattleAborted(void)
     if (!NotableInteractions_IsSparBattle())
         return;
     NotableSwap_RestoreParty();
+    if (NotableHandicap_IsHandicapBattle())
+        NotableHandicap_ClearTotemBoost();
     NotableInteractions_ClearSpar();
 }
 

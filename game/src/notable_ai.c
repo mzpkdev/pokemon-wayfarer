@@ -43,3 +43,17 @@ u64 ResolveNotableTrainerAi(const struct NotableTrainerSnapshot *snapshot, bool3
         flags |= AI_FLAG_PREDICT_SWITCH;
     return flags;
 }
+
+u64 ResolveNotableHandicapAi(const struct NotableTrainerSnapshot *snapshot, bool32 speciesRandomized)
+{
+    u64 flags = ResolveNotableTrainerAi(snapshot, speciesRandomized, FALSE);
+
+    if (flags == 0)
+        return 0;
+    flags &= ~AI_FLAG_DOUBLE_ACE_POKEMON;
+    flags |= AI_FLAG_SMART_MON_CHOICES | AI_FLAG_ASSUME_STAB                                   // tier 1
+           | AI_FLAG_SMART_SWITCHING | AI_FLAG_ASSUME_STATUS_MOVES | AI_FLAG_WEIGH_ABILITY_PREDICTION // tier 2
+           | AI_FLAG_PREDICT_SWITCH | AI_FLAG_PREDICT_INCOMING_MON | AI_FLAG_PREDICT_MOVE           // tier 3
+           | AI_FLAG_ACE_POKEMON | AI_FLAG_OMNISCIENT;
+    return flags;
+}

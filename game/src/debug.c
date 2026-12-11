@@ -670,7 +670,11 @@ static const struct DebugMenuOption sDebugMenu_Actions_Scripts[] =
 #else
     { COMPOUND_STRING("Script 7"), DebugAction_ExecuteScript, Debug_EventScript_Script_7 },
 #endif
+#if IS_WAYFARER
+    { COMPOUND_STRING("Handicap battle"), DebugAction_ExecuteScript, Debug_EventScript_Script_8 },
+#else
     { COMPOUND_STRING("Script 8"), DebugAction_ExecuteScript, Debug_EventScript_Script_8 },
+#endif
     { NULL }
 };
 

@@ -289,8 +289,43 @@ Debug_Text_SwapBattleRefused:
 #endif
 
 Debug_EventScript_Script_8::
+#if IS_WAYFARER
+	@ Handicap battle (notable-haunts.md#handicap) against Brock: the whole party against his lone ace, boosted by
+	@ a totem aura. The one attempt is spent, so a second run is refused.
+	lockall
+	setvar VAR_0x8004, NOTABLE_TRAINER_BROCK
+	specialvar VAR_RESULT, NotableHandicap_SetUp
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_HandicapRefused
+	special PlayTrainerEncounterMusic
+	dotrainerbattle
+	specialvar VAR_RESULT, NotableHandicap_End
+	goto_if_eq VAR_RESULT, TRUE, Debug_EventScript_HandicapWon
+	msgbox Debug_Text_HandicapLost, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_HandicapWon:
+	msgbox Debug_Text_HandicapWon, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_HandicapRefused:
+	msgbox Debug_Text_HandicapRefused, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_Text_HandicapWon:
+	.string "Handicap battle won.$"
+
+Debug_Text_HandicapLost:
+	.string "Handicap battle lost.$"
+
+Debug_Text_HandicapRefused:
+	.string "No handicap: BROCK's attempt is\nspent.$"
+#else
 	release
 	end
+#endif
 
 Debug_EventScript_Lance_Multi::
 	special SavePlayerParty

@@ -179,7 +179,8 @@ static bool8 QuestUsesOwed(u8 quest)
 
 // Load validation step 1. A walk's follower is the walk's to remove once walks exist; a Swap battle saved
 // mid-swap keeps the parked party as it is and gives back the two flags the swap sets (no experience, no
-// whiteout), leaving the quest unfought.
+// whiteout), leaving the quest unfought. A Handicap battle sets only the whiteout flag; its attempt is spent only
+// when its battle ends (NotableHandicap_End), so one saved mid-battle comes back unspent.
 static void ClearQuestInProgress(void)
 {
     struct NotableHauntQuestInProgress *quest = &State()->questInProgress;
@@ -187,6 +188,10 @@ static void ClearQuestInProgress(void)
     if (quest->kind == HAUNT_IN_PROGRESS_SWAP_BATTLE)
     {
         FlagClear(FLAG_DISABLE_EXP_GAIN);
+        FlagClear(FLAG_NO_WHITEOUT);
+    }
+    else if (quest->kind == HAUNT_IN_PROGRESS_HANDICAP)
+    {
         FlagClear(FLAG_NO_WHITEOUT);
     }
     memset(quest, 0, sizeof(*quest));
@@ -310,7 +315,7 @@ bool8 NotableHaunts_IsValid(void)
     }
     // A quest in progress names a known haunt; none is all zero.
     if (state->questInProgress.unused != 0 || state->questInProgress.unused2 != 0
-     || state->questInProgress.kind > HAUNT_IN_PROGRESS_SWAP_BATTLE)
+     || state->questInProgress.kind > HAUNT_IN_PROGRESS_HANDICAP)
         return FALSE;
     if (state->questInProgress.kind == HAUNT_IN_PROGRESS_NONE)
         return state->questInProgress.haunt == 0;
