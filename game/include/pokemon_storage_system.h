@@ -48,6 +48,7 @@ struct PokemonStorage
     struct WayfarerWorldState wayfarerWorld;
     struct WayfarerDailySlots dailySlots;
     struct WayfarerVoyage voyage;
+    struct NotableTradedSlot notableTradedSlots[NOTABLE_TRADE_RECORD_COUNT];
 #endif
 };
 

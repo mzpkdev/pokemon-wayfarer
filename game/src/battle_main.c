@@ -2849,6 +2849,12 @@ static bool32 GetNotableWorldProgress(u16 trainerNum, u16 ownerId, u32 playerTR,
 
 static bool32 ResolveNotableSwapOwner(u16 trainerNum, struct Trainer *resolved, u16 *ownerId);
 
+u32 GetNotableTrainerSlotAbilityNum(const struct TrainerMon *slotMon, u16 species)
+{
+    // The same hash CreateNPCTrainerPartyFromTrainer gives a notable member.
+    return GetTrainerScalingAbility(species, slotMon->ability, Crc32B((const u8 *)slotMon, sizeof(*slotMon)));
+}
+
 static bool32 PrepareNotableBattleSnapshot(u16 trainerNum, u16 ownerId, u32 battleTypeFlags, bool32 atHaunt, bool32 *randomizedSpecies)
 {
     const struct NotableTrainer *definition = GetNotableTrainerForEncounter(trainerNum);

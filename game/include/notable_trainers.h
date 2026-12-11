@@ -130,6 +130,9 @@ u32 GetNotableTrainerRatingAt(const struct NotableTrainer *trainer, u16 growthPe
 u8 GetNotableTrainerTeamLevel(u32 trainerTR);
 bool32 ResolveNotableTrainerSnapshot(const struct NotableTrainer *trainer, u32 worldProgress, bool32 skipMovePool, struct NotableTrainerSnapshot *snapshot);
 bool32 IsNotableTrainerCatalogValid(void);
+// A roster slot's member level (0-based slot) at the world progress, whether or not it has joined the team: the
+// team level at the trainer's TR plus the slot's level offset, 1 to 100. 0 for no trainer or an out-of-range slot.
+u8 GetNotableTrainerSlotLevel(const struct NotableTrainer *trainer, u32 slot, u32 worldProgress);
 // A roster slot's species (slot 0-5) after the downward rule, at the slot's member level for this world progress:
 // teamLevel(tr) + levelOffset, clamped to 1-100. It resolves whether or not the slot has joined the team yet, as the
 // buddy ({BUDDY}), the ace ({ACE}) and Trade's offered filler do. SPECIES_NONE for a NULL trainer or a bad slot.

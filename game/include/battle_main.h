@@ -118,6 +118,9 @@ void ResetNotableBattleSnapshot(void);
 // Swap and Handicap battles: builds the notable trainer's signature ace (roster slot 1) as their battle would, outside a
 // battle.
 bool32 CreateNotableAce(u16 trainerNum, struct Pokemon *ace);
+// A notable roster slot's ability slot on this species, resolved as the trainer's battles resolve it (the authored
+// ability if the species has it, else the slot's fixed pick).
+u32 GetNotableTrainerSlotAbilityNum(const struct TrainerMon *slotMon, u16 species);
 bool32 GetNotableBattleAiFlags(u16 trainerId, u64 *flags);
 bool32 CanPlayerForfeitNormalTrainerBattle(void);
 bool32 DidPlayerForfeitNormalTrainerBattle(void);

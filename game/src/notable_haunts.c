@@ -1,5 +1,6 @@
 #include "global.h"
 #include "notable_haunts.h"
+#include "notable_trade.h"
 
 #if IS_WAYFARER
 #include "event_data.h"
@@ -443,7 +444,9 @@ bool8 NotableHaunts_OnLoad(void)
 {
     ClearQuestInProgress();
     Prune();
-    return NotableHaunts_IsValid();
+    // The traded-slot records live in PokemonStorage, not in this state, but load validation covers them too.
+    NotableTrade_PruneRecords();
+    return NotableHaunts_IsValid() && NotableTrade_AreRecordsValid();
 }
 
 // --- Today's placement, as saved ----------------------------------------------------------------------------

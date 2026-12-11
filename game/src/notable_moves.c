@@ -76,6 +76,57 @@ u16 StepDownSpeciesToLevel(u16 species, u8 level)
     return species;
 }
 
+static bool32 MeetsGenderCondition(const struct Evolution *evolution, u32 gender)
+{
+    u32 i;
+
+    if (evolution->params == NULL)
+        return TRUE;
+    for (i = 0; evolution->params[i].condition != CONDITIONS_END; i++)
+        if (evolution->params[i].condition == IF_GENDER && evolution->params[i].arg1 != gender)
+            return FALSE;
+    return TRUE;
+}
+
+u16 EvolveSpeciesForwardToLevel(u16 species, u8 level, u32 personality)
+{
+    u32 depth, i;
+
+    if (species == SPECIES_NONE || species >= NUM_SPECIES)
+        return species;
+    for (depth = 0; depth < MAX_NOTABLE_ANCESTRY; depth++)
+    {
+        const struct Evolution *evolutions = GetSpeciesEvolutions(species);
+        u32 gender = GetGenderFromSpeciesAndPersonality(species, personality);
+        const struct NotablePredecessor *edge;
+        u16 next = SPECIES_NONE;
+
+        if (evolutions == NULL)
+            break;
+        for (i = 0; evolutions[i].method != EVOLUTIONS_END; i++)
+        {
+            u16 target = evolutions[i].targetSpecies;
+            if (target == SPECIES_NONE || target >= NUM_SPECIES || !IsSpeciesEnabled(target))
+                continue;
+            if (MeetsGenderCondition(&evolutions[i], gender))
+            {
+                next = target;
+                break;
+            }
+        }
+        if (next == SPECIES_NONE)
+            break;
+        edge = FindPredecessor(next);
+        if (edge == NULL || edge->predecessor != species)
+            break;
+        i = GetEvolutionLevel(edge);
+        if (i == 0 || i > level)
+            break;
+        species = next;
+    }
+    return species;
+}
+
 // The party step-down edge into a species: its non-baby predecessor and the
 // level that edge evolves at. The level is 0 when the shared table knows none.
 u16 GetSpeciesStepDownPredecessor(u16 species, u8 *evolutionLevel)

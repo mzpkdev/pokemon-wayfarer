@@ -115,6 +115,8 @@ STATIC_ASSERT(sizeof(struct NotableHauntCourier) == 2, NotableHauntCourierSize);
 STATIC_ASSERT(sizeof(struct NotableHauntQuestInProgress) == 2, NotableHauntQuestInProgressSize);
 STATIC_ASSERT(sizeof(struct NotableHauntState) == 105, NotableHauntStateSize);
 STATIC_ASSERT(NOTABLE_HAUNT_COUNT < 128, NotableHauntNumberBits);
+// Traded-slot records (roadmap notable-haunts.md#saved-state): 37 bytes of fields and 3 reserved zero bytes.
+STATIC_ASSERT(sizeof(struct NotableTradedSlot) == 40, NotableTradedSlotSize);
 STATIC_ASSERT(sizeof(struct PokemonStorage) <= 35712, WayfarerPokemonStorageSectorAllocation);
 STATIC_ASSERT(TOTAL_BOXES_COUNT == 13, WayfarerPcBoxCount);
 STATIC_ASSERT(sizeof(struct WayfarerWorldRecord) == 8, WayfarerWorldRecordSize);

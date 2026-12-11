@@ -385,6 +385,9 @@ extern const u8 Debug_EventScript_Script_5[];
 extern const u8 Debug_EventScript_Script_6[];
 extern const u8 Debug_EventScript_Script_7[];
 extern const u8 Debug_EventScript_Script_8[];
+#if IS_WAYFARER
+extern const u8 Debug_EventScript_NotableTrade[];
+#endif
 extern const u8 DebugScript_DaycareMonsNotCompatible[];
 extern const u8 DebugScript_OneDaycareMons[];
 extern const u8 DebugScript_ZeroDaycareMons[];
@@ -672,6 +675,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_Scripts[] =
 #endif
 #if IS_WAYFARER
     { COMPOUND_STRING("Handicap battle"), DebugAction_ExecuteScript, Debug_EventScript_Script_8 },
+    { COMPOUND_STRING("Trade with Brock"), DebugAction_ExecuteScript, Debug_EventScript_NotableTrade },
 #else
     { COMPOUND_STRING("Script 8"), DebugAction_ExecuteScript, Debug_EventScript_Script_8 },
 #endif

@@ -41,6 +41,7 @@
 #include "text_window.h"
 #include "trainer_card.h"
 #include "trade.h"
+#include "notable_trade.h"
 #include "union_room.h"
 #include "util.h"
 #include "window.h"
@@ -3010,6 +3011,11 @@ static void CB2_InitInGameTrade(void)
         gSelectedTradeMonPositions[TRADE_PARTNER] = PARTY_SIZE;
         StringCopy(gLinkPlayers[0].name, gSaveBlock2Ptr->playerName);
         GetMonData(&gEnemyParty[0], MON_DATA_OT_NAME, otName);
+#if IS_WAYFARER
+        // A notable trade's partner is the trainer, even when the POKéMON they hand back is the player's own.
+        if (gSpecialVar_0x8005 >= NOTABLE_TRADE_SCENE)
+            NotableTrade_BufferScenePartner(otName, PLAYER_NAME_LENGTH);
+#endif
         StringCopy(gLinkPlayers[1].name, otName);
         gLinkPlayers[0].language = GAME_LANGUAGE;
         gLinkPlayers[1].language = GetMonData(&gEnemyParty[0], MON_DATA_LANGUAGE);
@@ -3392,6 +3398,17 @@ static void BufferTradeSceneStrings(void)
         GetMonData(&gPlayerParty[gSelectedTradeMonPositions[TRADE_PLAYER]], MON_DATA_NICKNAME, name);
         StringCopy_Nickname(gStringVar2, name);
     }
+#if IS_WAYFARER
+    else if (gSpecialVar_0x8005 >= NOTABLE_TRADE_SCENE)
+    {
+        // The haunts spec's Trade engine: the trainer and the POKéMON in gEnemyParty[0], not a table entry.
+        NotableTrade_BufferScenePartner(gStringVar1, TRAINER_NAME_LENGTH);
+        GetMonData(&gEnemyParty[0], MON_DATA_NICKNAME, name);
+        StringCopy_Nickname(gStringVar3, name);
+        GetMonData(&gPlayerParty[gSpecialVar_0x8004], MON_DATA_NICKNAME, name);
+        StringCopy_Nickname(gStringVar2, name);
+    }
+#endif
     else
     {
         ingameTrade = &sIngameTrades[gSpecialVar_0x8005];
@@ -3924,6 +3941,12 @@ static bool8 DoTradeAnim_Cable(void)
             sTradeAnim->state++;
         break;
     case STATE_TRY_EVOLUTION: // Only if in-game trade, link trades use CB2_TryLinkTradeEvolution
+#if IS_WAYFARER
+        // A notable trade's VAR_0x8005 names the trainer; the player's POKéMON is the party slot in VAR_0x8004.
+        if (gSpecialVar_0x8005 >= NOTABLE_TRADE_SCENE)
+            TradeMons(gSpecialVar_0x8004, 0);
+        else
+#endif
         TradeMons(gSpecialVar_0x8005, 0);
         gCB2_AfterEvolution = CB2_InGameTrade;
         evoTarget = GetEvolutionTargetSpecies(&gPlayerParty[gSelectedTradeMonPositions[TRADE_PLAYER]], EVO_MODE_TRADE, ITEM_NONE, &gEnemyParty[0], NULL, CHECK_EVO);
@@ -4601,11 +4624,23 @@ u16 GetInGameTradeSpeciesInfo(void)
 static void BufferInGameTradeMonName(void)
 {
     u8 nickname[max(32, POKEMON_NAME_BUFFER_SIZE)];
-    const struct InGameTrade *inGameTrade = &sIngameTrades[gSpecialVar_0x8005];
+    const struct InGameTrade *inGameTrade;
 #if IS_WAYFARER
     // The POKéMON received: the picked party slot is VAR_0x8004 (VAR_0x8005 is the trade's index), and one traded
     // from the PC came back through gEnemyParty.
     struct Pokemon *received = gSpecialVar_0x8004 == PC_MON_CHOSEN ? &gEnemyParty[TRADEMON_FROM_PC] : &gPlayerParty[gSpecialVar_0x8004];
+
+    // A notable trade has no sIngameTrades entry: name the POKéMON received by its own species.
+    if (gSpecialVar_0x8005 >= NOTABLE_TRADE_SCENE)
+    {
+        GetMonData(received, MON_DATA_NICKNAME, nickname);
+        StringCopy_Nickname(gStringVar1, nickname);
+        StringCopy(gStringVar2, GetSpeciesName(GetMonData(received, MON_DATA_SPECIES)));
+        return;
+    }
+#endif
+    inGameTrade = &sIngameTrades[gSpecialVar_0x8005];
+#if IS_WAYFARER
     GetMonData(received, MON_DATA_NICKNAME, nickname);
 #else
     GetMonData(&gPlayerParty[gSpecialVar_0x8005], MON_DATA_NICKNAME, nickname);

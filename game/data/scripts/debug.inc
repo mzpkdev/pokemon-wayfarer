@@ -332,6 +332,88 @@ Debug_Text_HandicapRefused:
 	end
 #endif
 
+#if IS_WAYFARER
+#include "constants/notable_trade.h"
+@ Trade (notable-haunts.md#trade) with Brock: his offered filler for a party POKéMON of his type, or, while he holds
+@ the player's POKéMON, the trade-back for the filler they received. The haunt's voice lines aren't wired here.
+Debug_EventScript_NotableTrade::
+	lockall
+	setvar VAR_0x8006, NOTABLE_TRAINER_BROCK
+	specialvar VAR_RESULT, NotableTrade_GetOffer
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_OFFER_NONE, Debug_EventScript_TradeNoOffer
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_OFFER_TRADE_BACK, Debug_EventScript_TradeBackProposal
+	msgbox Debug_Text_TradeProposal, MSGBOX_YESNO
+	goto Debug_EventScript_TradeAnswer
+
+Debug_EventScript_TradeBackProposal:
+	msgbox Debug_Text_TradeBackProposal, MSGBOX_YESNO
+Debug_EventScript_TradeAnswer:
+	goto_if_eq VAR_RESULT, NO, Debug_EventScript_TradeEnd
+	specialvar VAR_RESULT, NotableTrade_SetUp
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_REFUSAL_POOL_FULL, Debug_EventScript_TradeNotReady
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_REFUSAL_NOT_READY, Debug_EventScript_TradeNotReady
+	goto_if_ne VAR_RESULT, NOTABLE_TRADE_REFUSAL_NONE, Debug_EventScript_TradeNoOffer
+	chooseboxmon SELECT_PC_MON_NOTABLE_TRADE
+	waitstate
+	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, Debug_EventScript_TradeEnd
+	specialvar VAR_RESULT, NotableTrade_CheckValue
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_TradeUnfair
+	specialvar VAR_RESULT, NotableTrade_TakeHeldItem
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_TradeBagFull
+	special NotableTrade_Prepare
+	special DoInGameTradeScene
+	waitstate
+	special NotableTrade_Finish
+	msgbox Debug_Text_TradeDone, MSGBOX_DEFAULT
+Debug_EventScript_TradeEnd:
+	releaseall
+	end
+
+Debug_EventScript_TradeNoOffer:
+	msgbox Debug_Text_TradeNoOffer, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_TradeNotReady:
+	msgbox Debug_Text_TradeNotReady, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_TradeUnfair:
+	msgbox Debug_Text_TradeUnfair, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_TradeBagFull:
+	msgbox Debug_Text_TradeBagFull, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_Text_TradeProposal:
+	.string "I'd trade {STR_VAR_1} for one of yours.\n"
+	.string "Interested?$"
+
+Debug_Text_TradeBackProposal:
+	.string "I'd trade {STR_VAR_1} back for the one\n"
+	.string "you got from me. Interested?$"
+
+Debug_Text_TradeNoOffer:
+	.string "No trade on offer.$"
+
+Debug_Text_TradeNotReady:
+	.string "Not ready to trade.$"
+
+Debug_Text_TradeUnfair:
+	.string "That's not a fair trade.$"
+
+Debug_Text_TradeBagFull:
+	.string "There's no room in the BAG for its\n"
+	.string "held item.$"
+
+Debug_Text_TradeDone:
+	.string "A fair trade. Look after that one.$"
+#endif
+
 Debug_EventScript_Lance_Multi::
 	special SavePlayerParty
 	fadescreen FADE_TO_BLACK

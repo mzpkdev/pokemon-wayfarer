@@ -477,6 +477,30 @@ struct __attribute__((packed)) NotableHauntState
     struct NotableHauntCourier courier;
     struct NotableHauntQuestInProgress questInProgress;
 };
+
+// A traded slot (the haunts spec's Saved state, Traded-slot records): the player's POKéMON on a notable trainer's
+// team, held so it can be rebuilt and handed back. Sixteen of them are appended to PokemonStorage;
+// src/notable_trade.c owns them. A free record is all zero, so an old save reads every record free.
+#define NOTABLE_TRADE_RECORD_COUNT 16
+struct NotableTradedSlot
+{
+    u32 personality;
+    u32 otId;
+    u16 species;                        // species and form as traded: the stage it never steps down below
+    u8 otName[PLAYER_NAME_LENGTH];      // a name filling its field has no EOS; a shorter one is padded with EOS
+    u8 nickname[POKEMON_NAME_LENGTH];
+    u8 reserved[3];                     // zero
+    u32 ivs:30;                         // MON_DATA_IVS
+    u32 abilityNum:2;
+    u32 characterId:6;
+    u32 slot:3;                         // the roster slot it replaced, 2-6; 0 is a free record
+    u32 tradeLevel:7;
+    u32 nature:5;                       // the hidden nature, mints included
+    u32 shiny:1;
+    u32 otGender:1;
+    u32 ball:6;
+    u32 language:3;
+};
 #endif
 
 struct SaveBlock3

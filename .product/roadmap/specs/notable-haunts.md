@@ -1137,12 +1137,18 @@ their totals say; overrides wait for playtest ([Later](#later)).
    evolution level; it is never built above the offered stage. It carries:
    - OT: the trainer, with the fixed trainer ID per trainer that
      [Swap battle](#swap-battle-engine) uses and the trainer's name, cut to
-     the OT name's seven characters ("LT. SUR");
+     the OT name's seven characters (Giovanni's is "GIOVANN");
    - personality: a fixed function of the trainer's `characterId` and the
      slot, never shiny, so the same trainer and slot always give the same
      individual ([trade-back](#trade-back) relies on it);
-   - from the roster slot: its resolved ability, nature, and IVs; no EVs and
+   - from the roster slot: its resolved ability and its nature; no EVs and
      no held item;
+   - IVs: fixed per trainer and slot, from the same seed as its
+     personality, each from 10 to 31 as vanilla in-game trades give, and
+     never all 31. The roster's own IVs are its battle IVs, often zero, and a
+     trade shouldn't feel like a loss. The
+     [Max party IVs](#challenge-modes) challenge sets all six to 31, as it
+     does for gifts;
    - its level-up moveset at its level, as `CreateInGameTradePokemon` gives,
      a POKé BALL, no nickname, and the in-game trade met location.
 
@@ -5943,6 +5949,30 @@ the rows of the [kind table](#bring-me).
 
 ### Trade engine
 
+- **Built.** The transaction exists, with no haunt using it yet:
+  [notable_trade.c](../../../game/src/notable_trade.c), with the script
+  flow in [notable_trade.h](../../../game/include/notable_trade.h). A
+  script sets `VAR_0x8006` to the character and runs, with no save point
+  between them: `specialvar NotableTrade_GetOffer` (`NOTABLE_TRADE_OFFER_*`
+  in [constants/notable_trade.h](../../../game/include/constants/notable_trade.h);
+  it buffers `{FILLER}` or `{TRADED}` in `STR_VAR_1`), the proposal, then
+  `specialvar NotableTrade_SetUp` (`NOTABLE_TRADE_REFUSAL_*`: no offer, a
+  full record pool, or nothing to pick, all before the screen opens),
+  `chooseboxmon SELECT_PC_MON_NOTABLE_TRADE`,
+  `specialvar NotableTrade_CheckValue`,
+  `specialvar NotableTrade_TakeHeldItem` (`FALSE` with no Bag room),
+  `special NotableTrade_Prepare`, `special DoInGameTradeScene` and
+  `special NotableTrade_Finish`. Prepare builds the received filler, or
+  the player's POKéMON from its record, into `gEnemyParty[0]` and sets
+  `VAR_0x8005` to `NOTABLE_TRADE_SCENE` plus the character, which
+  [trade.c](../../../game/src/trade.c) reads to name the trainer and the
+  two POKéMON in place of an `sIngameTrades` entry, and to swap the party
+  slot in `VAR_0x8004` (the slot `chooseboxmon` picked), where the
+  table's trades pass `VAR_0x8005`. Finish writes the
+  record from the POKéMON the scene left in `gEnemyParty[0]`, or frees it
+  after a trade-back. The overworld debug menu's "Trade with Brock"
+  (Scripts…) runs the whole flow; the haunt's voice lines, the claim bit
+  and the reward wait for the first Trade haunt.
 - **The scene.** `DoInGameTradeScene` in [trade.c](../../../game/src/trade.c)
   starts `CB2_InitInGameTrade`, which shows `gEnemyParty[0]` as the
   partner's POKéMON and takes the partner's name from its OT name. The
@@ -5952,40 +5982,49 @@ the rows of the [kind table](#bring-me).
   (`GetEvolutionTargetSpecies` with `EVO_MODE_TRADE`) on the received
   POKéMON. So the given POKéMON sits in `gEnemyParty[0]` after the scene,
   where the record is read from.
-- **Building the filler.** `CreateInGameTradePokemon` calls
-  `CreateInGameTradePokemonInternal`, which builds `gEnemyParty[0]` from
-  the static `sIngameTrades` table at the level of the selected POKéMON
-  (`GetLevelFromBoxMonExp` on `GetSelectedBoxMonFromPcOrParty()`), with
-  `GiveMonInitialMoveset` and `METLOC_IN_GAME_TRADE`. Trade needs a variant
-  that takes the species, personality, OT, ability, nature, and IVs from
-  the trainer's [offer](#accepted) instead of the table, keeping the level
-  rule; the trade-back builds the player's POKéMON from its record the
-  same way. `MON_DATA_OT_NAME` holds `PLAYER_NAME_LENGTH` (7) characters,
+- **Building the filler.** `CreateInGameTradePokemon` builds
+  `gEnemyParty[0]` from the static `sIngameTrades` table, so Trade builds
+  its own (`NotableTrade_BuildFiller`): `CreateMon` at the picked
+  POKéMON's level with the trainer's fixed OT ID, then the OT name, gender
+  and shininess as the Swap battle sets them (`NotableSwap_SetAceOwner`),
+  the slot's ability as its battles resolve it
+  (`GetNotableTrainerSlotAbilityNum` in
+  [battle_main.c](../../../game/src/battle_main.c)), the slot's nature
+  through `MON_DATA_HIDDEN_NATURE`, the IVs from
+  [the received filler](#accepted), `GiveMonInitialMoveset`, a POKé BALL,
+  and `METLOC_IN_GAME_TRADE`. The trade-back builds the player's POKéMON
+  from its record the same way, at the stage `EvolveSpeciesForwardToLevel`
+  ([notable_moves.c](../../../game/src/notable_moves.c)) gives; a
+  POKéMON whose nickname was its species name takes its new species'
+  name. `MON_DATA_OT_NAME` holds `PLAYER_NAME_LENGTH` (7) characters,
   shorter than a trainer name (`TRAINER_NAME_LENGTH`, 10), so long trainer
   names are cut. The OT gender comes from the trainer's `gender` bit
   (`struct Trainer` in [data.h](../../../game/include/data.h)).
 - **Party-only pick.** Every storage-screen mode opens the party and the
   boxes together while `OW_CHOOSE_FROM_PC_AND_PARTY` is `TRUE`
   ([config/overworld.h](../../../game/include/config/overworld.h)); the
-  screen tests party members by `&gPlayerParty[i].box`. Trade needs a new
-  `SELECT_PC_MON_*` mode whose filter excludes any POKéMON outside
-  `gPlayerParty`, an Egg, the last able member, a POKéMON with none of the
-  trainer's ace types (for Wanted, any not of the wanted species; for a
-  trade-back, any but the received filler),
-  and is strict (`isStrict`), so an excluded one can't be picked, as
-  the Day Care mode does.
+  screen tests party members by `&gPlayerParty[i].box`. Trade's mode,
+  `SELECT_PC_MON_NOTABLE_TRADE`, is strict (`isStrict`), as the Day Care
+  mode is, and its filter (`NotableTrade_CanPick`) excludes any POKéMON
+  outside `gPlayerParty`, an Egg, the last able member, and one with none
+  of the trainer's ace types, or, for a trade-back, any but the received
+  filler. `NotableTrade_CanPickWanted` is the Wanted form, any POKéMON of
+  the wanted species by the same party rules, for the first Wanted haunt.
 - **Line values.** `GetTotalBaseStat` in
   [battle_ai_util.c](../../../game/src/battle_ai_util.c) sums the six base
   stats; `GetSpeciesEvolutions` ([pokemon.h](../../../game/include/pokemon.h))
   lists a species' evolutions. Megas and other in-battle forms are form
   changes, not evolutions, and the species flags `isMegaEvolution`,
   `isPrimalReversion`, `isUltraBurst`, `isGigantamax`, and `isTeraForm`
-  mark the rest. A host generator next to the trainer scaling tools
-  (`game/tools/trainer_scaling/line_values.py`) walks the built species
-  data and emits one `u16` line value per species into a generated header,
-  about 3 KB of ROM; the build regenerates it, and a test checks it against
-  the species data, so a stat or evolution change can't leave it stale.
-- **Wanted species.** The same generator emits each Wanted haunt's local
+  mark the rest. `GetSpeciesLineValue` in
+  [notable_trade.c](../../../game/src/notable_trade.c) walks them at
+  runtime, so it reads the built species data and can't go stale, and
+  needs no generated table. A value check values two species once, after
+  the pick: 4 scanlines for the usual case (Omanyte's line and Geodude's),
+  and at most 67, under a third of a frame, for the slowest species,
+  Milcery, whose 63 Alcremie forms are each an evolution target (measured
+  by the unit test's benchmark on 2026-12-11).
+- **Wanted species.** A host generator emits each Wanted haunt's local
   species ([the wanted species](#the-wanted-species)) in wanted order, line
   value descending and then species number ascending, read from the v2
   tables for its maps, each slot with the stages its cap steps down to. At runtime the first entry that
@@ -5993,7 +6032,7 @@ the rows of the [kind table](#bring-me).
   first entry. An empty list fails the build, and a test checks the lists
   against the wild encounter data. For the offer's
   [family](#wanteds-offer) check, the generator also emits each species'
-  family root, one `u16` per species beside its line value, and two
+  family root, one `u16` per species, and two
   species are one family when their roots match.
 - **Where the records live.** SaveBlock1 measures 15,780 of its 15,872
   bytes, leaving 92; SaveBlock2 3,892 of 3,968; SaveBlock3 1,460 of its
@@ -6004,7 +6043,8 @@ the rows of the [kind table](#bring-me).
   ([pokemon_storage_system.h](../../../game/include/pokemon_storage_system.h))
   measures 33,744 of its nine sectors' 35,712 bytes, leaving 1,968, and its
   size is already asserted (`WayfarerPokemonStorageSectorAllocation` and
-  `PokemonStorageFreeSpace` in save.c). The record pool is appended there.
+  `PokemonStorageFreeSpace` in save.c). The record pool is appended there,
+  leaving 1,328.
   Sizes were measured by compiling `sizeof` against the Wayfarer build's
   headers and defines (not the test build) on 2026-12-10.
 - **Slots outside the team.** `ResolveNotableTrainerSnapshot`
@@ -6600,7 +6640,11 @@ quests play, and the reward pools they pay from.
   Trade, Wanted, and Egg sitting, which hand the player a POKéMON the run
   didn't choose. The haunt behaves as if its quest were completed for that
   talk; the other quests run as usual. For Egg sitting, as for spars, a
-  Nuzlocke run is either mode, Easy included.
+  Nuzlocke run is either mode, Easy included. `NotableTrade_GetOffer`
+  gives no offer in either run, and `NotableTrade_SetUp` refuses as a
+  guard.
+- The Max party IVs challenge sets a received filler's IVs to 31, as it
+  does for gifts; a POKéMON handed back keeps the IVs its record holds.
 - In a Nuzlocke run, either mode, [Handicap](#handicap) isn't offered:
   a loss faints the whole team, the run would delete all of it, and with
   no whiteout the player would stand in the field with no party. The
@@ -6656,17 +6700,26 @@ Built, and not yet read by anything the player sees:
   reward pools) is the trainer catalog's.
 - **Saved state.** `struct NotableHauntState` in SaveBlock3 is 105 bytes, as
   [saved state](#saved-state) budgets it, pinned by `STATIC_ASSERT`s in
-  save.c. New Game clears it.
+  save.c. New Game clears it. The sixteen traded-slot records,
+  `struct NotableTradedSlot` in
+  [global.h](../../../game/include/global.h), are 40 bytes each (a
+  `STATIC_ASSERT` pins it), appended to `struct PokemonStorage`; New Game
+  frees them, and an older save, whose bytes there are zero, reads every
+  record free.
 - **Load validation.** Every load runs steps 1 to 3 of
   [load validation](#load-validation) after the world simulation's: it clears
   the quest in progress (a Swap battle's clears `FLAG_DISABLE_EXP_GAIN` and
   the swap's `FLAG_NO_WHITEOUT`; a handicap battle's,
   `HAUNT_IN_PROGRESS_HANDICAP`, clears `FLAG_NO_WHITEOUT` only),
   prunes, then checks, and a failed check is a corrupt save; then step 4
-  recomputes the placement. Step 1 removes a walk's follower. Not yet done,
-  since what they act on doesn't exist: lowering a reward counter to its pool's
-  length, and the traded-slot records. The PARCEL follows the courier
-  state in step 2 ([Courier engine](#courier-engine)).
+  recomputes the placement. Step 1 removes a walk's follower. The
+  traded-slot records are pruned and checked with the rest
+  (`NotableTrade_PruneRecords` and `NotableTrade_AreRecordsValid` in
+  [notable_trade.c](../../../game/src/notable_trade.c)); a record of a
+  double-battle trainer, who never trades, is freed as a slot no longer a
+  filler. The PARCEL follows the courier state in step 2
+  ([Courier engine](#courier-engine)). Not yet done, since what it acts on
+  doesn't exist: lowering a reward counter to its pool's length.
 
 ### Haunt placement
 
@@ -6838,7 +6891,13 @@ quests that go on past the talk.
 - **EWRAM.** The test build fills EWRAM to within 32 bytes of its limit
   ([ram_budget.json](../../../game/tools/ram_report/ram_budget.json)), so
   haunts add no EWRAM statics: placement scores on the stack or in a heap
-  workspace and keeps only the saved state.
+  workspace and keeps only the saved state. The saved state itself is
+  resident, though: `PokemonStorage` lives in EWRAM, so the 640-byte
+  traded-slot record pool grows EWRAM by exactly 640 bytes in every build.
+  Trade raised the release ceiling to 253,056 (253,052 used, 9,092 of
+  262,144 free) and the e2e ceiling to 259,152 (259,076 used), and moved
+  the persistence test's 4 KB sector buffer and SaveBlock3 copy to the
+  heap so the test build still links.
 
 ## Saved state
 
@@ -7019,7 +7078,8 @@ On every load, before the overworld runs:
    traded-slot record in use names a known character, at most one record
    per character, a slot from 2 to 6, a trade level from 1 to 100, a
    nature below 25, an ability slot below 3, a valid ball, a nickname and
-   OT name each ended within their length, and zero reserved bytes; a free
+   OT name each non-empty and padded with end-of-string bytes after their
+   end (a name of full length has none), and zero reserved bytes; a free
    record is all zero. A failed check is an invalid save, never a reason to
    reward anything.
 4. **Recompute.** Compute the placement from the current inputs and compare

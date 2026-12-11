@@ -279,8 +279,24 @@ TEST("Wayfarer Bill rescue state is distinct from Anne completion state")
 
 extern int GameClear(void);
 
-EWRAM_DATA static struct SaveSector sWayfarerTestSector = {0};
-EWRAM_DATA static u8 sWayfarerExpectedSaveBlock3[sizeof(struct SaveBlock3)] = {0};
+// A sector and a SaveBlock3 image for the save tests that use them, allocated per test (AllocTestBuffers): the test
+// ELF's EWRAM is nearly full, and the runner resets and leak-checks the heap around every test.
+EWRAM_DATA static struct SaveSector *sWayfarerTestSectorPtr = NULL;
+EWRAM_DATA static u8 (*sWayfarerExpectedSaveBlock3Ptr)[sizeof(struct SaveBlock3)] = NULL;
+#define sWayfarerTestSector (*sWayfarerTestSectorPtr)
+#define sWayfarerExpectedSaveBlock3 (*sWayfarerExpectedSaveBlock3Ptr)
+
+static void AllocTestBuffers(void)
+{
+    sWayfarerTestSectorPtr = AllocZeroed(sizeof(*sWayfarerTestSectorPtr));
+    sWayfarerExpectedSaveBlock3Ptr = AllocZeroed(sizeof(*sWayfarerExpectedSaveBlock3Ptr));
+}
+
+static void FreeTestBuffers(void)
+{
+    TRY_FREE_AND_SET_NULL(sWayfarerTestSectorPtr);
+    TRY_FREE_AND_SET_NULL(sWayfarerExpectedSaveBlock3Ptr);
+}
 
 TEST("Wayfarer Hoenn variables use an isolated full-size bank")
 {
@@ -989,6 +1005,7 @@ TEST("Wayfarer SaveBlock3 chunks round trip without replacing sector payloads")
     u32 sectorId;
     u32 lastUsedSector = (sizeof(struct SaveBlock3) - 1) / SAVE_BLOCK_3_CHUNK_SIZE;
 
+    AllocTestBuffers();
     ASSUME(chunks != NULL);
 
     for (i = 0; i < sizeof(sWayfarerExpectedSaveBlock3); i++)
@@ -1016,6 +1033,7 @@ TEST("Wayfarer SaveBlock3 chunks round trip without replacing sector payloads")
     EXPECT(Test_GetSaveBlock3ChunkSize(lastUsedSector) > 0);
     EXPECT_EQ(Test_GetSaveBlock3ChunkSize(lastUsedSector + 1), 0);
     Free(chunks);
+    FreeTestBuffers();
 }
 
 #if !WAYFARER_LEAGUE_EVENTS
@@ -1038,6 +1056,7 @@ TEST("Wayfarer incremental partial save commits and reloads every SaveBlock3 chu
     bool32 saveBlock3RoundTrip = TRUE;
     bool32 storageRoundTrip = TRUE;
 
+    AllocTestBuffers();
     CheckForFlashMemory();
     if (gFlashMemoryPresent != TRUE)
     {
@@ -1166,6 +1185,7 @@ TEST("Wayfarer incremental partial save commits and reloads every SaveBlock3 chu
     EXPECT(saveBlock3RoundTrip);
     EXPECT(storageRoundTrip);
     EXPECT(lastUsedSector >= SECTOR_ID_PKMN_STORAGE_START);
+    FreeTestBuffers();
 }
 #endif
 
@@ -1269,6 +1289,7 @@ TEST("Wayfarer interrupted mixed-counter slot loads complete previous event imag
     u32 firstCounter;
     bool32 changed;
 
+    AllocTestBuffers();
     ASSUME(gPokemonStoragePtr != NULL);
     PrepareOriginFlashFixture();
     tail = (u8 *)&gPokemonStoragePtr->leagueEventTeams;
@@ -1299,6 +1320,7 @@ TEST("Wayfarer interrupted mixed-counter slot loads complete previous event imag
     EXPECT_EQ(((u8 *)&gPokemonStoragePtr->leagueEventTeams)[sizeof(struct LeagueSavedTeams) - 1], 0x31);
     ClearSaveData();
     Save_ResetSaveCounters();
+    FreeTestBuffers();
 }
 
 TEST("Wayfarer corrupted event sidecar falls back to previous complete slot")
@@ -1311,6 +1333,7 @@ TEST("Wayfarer corrupted event sidecar falls back to previous complete slot")
     u8 status;
     bool32 changed;
 
+    AllocTestBuffers();
     ASSUME(gPokemonStoragePtr != NULL);
     PrepareOriginFlashFixture();
     gSaveBlock3Ptr->wayfarerCoast.flags[0] = 0x29;
@@ -1334,6 +1357,7 @@ TEST("Wayfarer corrupted event sidecar falls back to previous complete slot")
     EXPECT_EQ(gSaveBlock3Ptr->wayfarerCoast.flags[0], 0x29);
     ClearSaveData();
     Save_ResetSaveCounters();
+    FreeTestBuffers();
 }
 #endif
 
@@ -1406,6 +1430,7 @@ TEST("Wayfarer save loader rejects unknown current-version origin without repair
     bool8 unchanged;
     bool8 flashWritten;
 
+    AllocTestBuffers();
     ASSUME(gPokemonStoragePtr != NULL);
     PrepareOriginFlashFixture();
     gSaveBlock3Ptr->wayfarerHoenn.startingOriginId = 0xFFFF;
@@ -1434,6 +1459,7 @@ TEST("Wayfarer save loader rejects unknown current-version origin without repair
     EXPECT_EQ(loadStatus, SAVE_STATUS_CORRUPT);
     EXPECT_EQ(visibleStatus, SAVE_STATUS_CORRUPT);
     EXPECT(unchanged);
+    FreeTestBuffers();
 }
 
 #define SAVED_CUSTOM_ORIGIN 0x7FFD
@@ -1461,6 +1487,7 @@ TEST("Wayfarer save loader resumes a registered custom origin without reapplying
     bool8 travel;
     bool8 flashWritten;
 
+    AllocTestBuffers();
     ASSUME(gPokemonStoragePtr != NULL);
     PrepareOriginFlashFixture();
     // This case exercises first-time registration; the shared flash fixture
@@ -1499,6 +1526,7 @@ TEST("Wayfarer save loader resumes a registered custom origin without reapplying
     EXPECT_EQ(VarGet(VAR_SSAQUA_STATE), 0);
     EXPECT(!FlagGet(FLAG_HOENN_STARTER_RECEIVED));
     EXPECT(!FlagGet(FLAG_JOHTO_STARTER_RECEIVED));
+    FreeTestBuffers();
 }
 
 TEST("Wayfarer Hoenn persistent state stays under one KiB")

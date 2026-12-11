@@ -198,18 +198,25 @@ bool32 ResolveNotableTrainerSnapshot(const struct NotableTrainer *trainer, u32 w
     return TRUE;
 }
 
-u16 GetNotableTrainerSlotSpecies(const struct NotableTrainer *trainer, u32 slot, u32 worldProgress)
+u8 GetNotableTrainerSlotLevel(const struct NotableTrainer *trainer, u32 slot, u32 worldProgress)
 {
     s32 level;
 
     if (trainer == NULL || slot >= PARTY_SIZE)
-        return SPECIES_NONE;
+        return 0;
     level = (s32)GetNotableTrainerTeamLevel(GetNotableTrainerRating(trainer, worldProgress)) + trainer->levelOffsets[slot];
     if (level < 1)
         level = 1;
-    if (level > 100)
-        level = 100;
-    return StepDownSpeciesToLevel(trainer->roster[slot].species, level);
+    if (level > MAX_LEVEL)
+        level = MAX_LEVEL;
+    return level;
+}
+
+u16 GetNotableTrainerSlotSpecies(const struct NotableTrainer *trainer, u32 slot, u32 worldProgress)
+{
+    if (trainer == NULL || slot >= PARTY_SIZE)
+        return SPECIES_NONE;
+    return StepDownSpeciesToLevel(trainer->roster[slot].species, GetNotableTrainerSlotLevel(trainer, slot, worldProgress));
 }
 
 #else
@@ -257,6 +264,11 @@ bool32 ResolveNotableTrainerSnapshot(const struct NotableTrainer *trainer, u32 w
 bool32 IsNotableTrainerCatalogValid(void)
 {
     return FALSE;
+}
+
+u8 GetNotableTrainerSlotLevel(const struct NotableTrainer *trainer, u32 slot, u32 worldProgress)
+{
+    return 0;
 }
 
 u16 GetNotableTrainerSlotSpecies(const struct NotableTrainer *trainer, u32 slot, u32 worldProgress)

@@ -975,4 +975,10 @@ gSpecials::
     def_special NotableCourier_Settle
     def_special NotableCourier_PrepareGymDelivery
     def_special NotableCourier_SetGymWaited
+    def_special NotableTrade_GetOffer
+    def_special NotableTrade_SetUp
+    def_special NotableTrade_CheckValue
+    def_special NotableTrade_TakeHeldItem
+    def_special NotableTrade_Prepare
+    def_special NotableTrade_Finish
 #endif
