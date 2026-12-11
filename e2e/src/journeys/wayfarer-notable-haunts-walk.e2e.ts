@@ -249,6 +249,8 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect(await object(followerLocalId)).toBeUndefined()
     expect(await claimed(rockTunnel.haunt)).toBe(true)
     expect(await score(brock)).toBe(before + 10)
+    // Brock's first reward-pool entry.
+    expect(await game.inventory.contains("pewterCrunchies")).toBe(true)
     await capture(game, "walk-6-route-10")
   })
 
@@ -353,6 +355,8 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect(done).toContain(harbourLines.done)
     expect(await walkInProgress()).toBe(0)
     expect(await object(followerLocalId)).toBeUndefined()
+    // Misty's first reward-pool entry.
+    expect(await game.inventory.contains("mysticWater")).toBe(true)
     await capture(game, "sea-7-slateport")
     await game.dailySlots.pin({ day: 13, worldProgress: 0 })
     await warp("vermilion-port-outside", harbour.stand.x, harbour.stand.y + 1)
@@ -381,6 +385,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     const done = await talk(game, "lost-3-done")
     expect(done).toContain(moonLines.done)
     expect(await claimed(mtMoon.haunt)).toBe(true)
+    expect(await game.inventory.contains("pewterCrunchies")).toBe(true)
     expect(await score(brock)).toBe(before + 10)
     // Nothing more to find.
     await warp("mt-moon-outside", spot.x, spot.y + 1)

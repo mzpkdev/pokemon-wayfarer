@@ -33,10 +33,7 @@
 // The Quiz's questions (NOTABLE_QUIZ_QUESTIONS in notable_quiz.h).
 #define HAUNT_QUIZ_QUESTIONS 3
 
-// Where a haunt quest keeps the talk's trainer and haunt (VAR_0x8004 and VAR_0x8005) while a pick screen, a battle
-// or the reward borrows those.
-#define VAR_HAUNT_CHARACTER VAR_0x800A
-#define VAR_HAUNT_NUMBER    VAR_0x800B
+// Where a haunt quest keeps the talk's trainer and haunt: VAR_HAUNT_CHARACTER and VAR_HAUNT_NUMBER (constants/vars.h).
 
 // Haunt walks and Lost something's search (notable haunts spec, "Walk with me", "By sea", "Lost something").
 
