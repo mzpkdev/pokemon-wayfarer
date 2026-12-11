@@ -14,11 +14,20 @@ u8 GetNotableCourierFollowUp(u8 characterId);
 // the sender of an active parcel.
 bool8 BufferNotableCourierTrail(u8 characterId);
 
+// The object is the active parcel's recipient's own Gym object, on their Gym's map: talking to it delivers first.
+bool8 IsNotableCourierGymObject(const struct ObjectEvent *object);
+
 // Script specials. Each takes the talked-to character in VAR_0x8004.
 bool8 NotableCourier_Give(void);           // VAR_0x8005 = haunt. VAR_RESULT: TRUE once given and the haunt claimed
 u16 NotableCourier_FollowUp(void);         // VAR_RESULT: a COURIER_FOLLOWUP_* value
 bool8 NotableCourier_BufferTrail(void);    // the trail into gStringVar4, and the trail bit set
 bool8 NotableCourier_BufferDelivery(void); // the recipient's delivery line into gStringVar4
 void NotableCourier_Settle(void);          // after the recipient's reward: the PARCEL goes, the sender gets +10
+void NotableCourier_PrepareGymDelivery(void); // VAR_0x8004 = the recipient, VAR_0x8005 = 0 (no haunt)
+
+// For field_control_avatar.c, given the talked-to object and its own script: the delivery for the recipient's Gym
+// object while their parcel is out (spec Courier engine, "At a Gym"), else the object's script unchanged.
+const u8 *NotableCourier_GymObjectScript(const struct ObjectEvent *object, const u8 *script);
+extern const u8 NotableCourier_EventScript_GymDelivery[];
 
 #endif // GUARD_NOTABLE_COURIER_H

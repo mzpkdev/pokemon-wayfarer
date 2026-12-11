@@ -10,6 +10,7 @@
 #include "notable_interactions.h"
 #include "string_util.h"
 #include "wayfarer_world_data.h"
+#include "wayfarer_world_sim.h"
 #include "constants/items.h"
 #include "constants/notable_trainers.h"
 
@@ -22,6 +23,36 @@ static const u8 sTrail_League[] = _("Still got my parcel?\p{STR_VAR_1}'s off at 
 static const u8 sTrail_Partner[] = _("Still got my parcel?\pLast I heard, {STR_VAR_1} was\ntravelling with you!");
 static const u8 sTrail_Nobody[] = _("Still got my parcel?\pNobody's seen {STR_VAR_1}\naround lately.");
 static const u8 sDelivery[] = _("A parcel from {STR_VAR_1}?\nFor me? Thank you!");
+
+// The recipient's own Gym object on their Gym's map, matched as the walkers match a leader's own object.
+bool8 IsNotableCourierGymObject(const struct ObjectEvent *object)
+{
+    const struct WayfarerWorldTrainer *trainer;
+    u8 recipient = NotableHaunts_GetCourierRecipient();
+    u8 slot;
+
+    if (recipient == NOTABLE_TRAINER_NONE || object == NULL || !object->active || object->invisible)
+        return FALSE;
+    slot = WorldSim_SlotForCharacter(recipient);
+    if (slot >= WORLD_SIM_TRAINER_COUNT)
+        return FALSE;
+    trainer = &gWayfarerWorldTrainers[slot];
+    if (trainer->leaderLocalId == 0 || trainer->gymNode == WORLD_NODE_NONE || object->localId != trainer->leaderLocalId)
+        return FALSE;
+    return WorldSim_NodeMap(trainer->gymNode)
+        == ((gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum);
+}
+
+const u8 *NotableCourier_GymObjectScript(const struct ObjectEvent *object, const u8 *script)
+{
+    return IsNotableCourierGymObject(object) ? NotableCourier_EventScript_GymDelivery : script;
+}
+
+void NotableCourier_PrepareGymDelivery(void)
+{
+    gSpecialVar_0x8004 = NotableHaunts_GetCourierRecipient();
+    gSpecialVar_0x8005 = 0;
+}
 
 // The Masters stays off the record, so its away line says where it is held.
 static const u8 sLeague_Indigo[] = _("INDIGO LEAGUE");

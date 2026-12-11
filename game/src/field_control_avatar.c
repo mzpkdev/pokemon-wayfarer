@@ -7,6 +7,7 @@
 #include "notable_interactions.h"
 #include "notable_haunt_talk.h"
 #include "notable_haunt_walk.h"
+#include "notable_courier.h"
 #include "notable_talk.h"
 #include "wayfarer_walkers.h"
 #endif
@@ -536,7 +537,13 @@ static const u8 *GetInteractedObjectEventScript(struct MapPosition *position, u8
         script = NotableHaunt_EventScript_Buddy;
 #endif
     else
+    {
         script = GetObjectEventScriptPointerByObjectEventId(objectEventId);
+#if IS_WAYFARER
+        // A Gym Leader's own object delivers a parcel addressed to them before the Gym's script; the next talk runs it.
+        script = NotableCourier_GymObjectScript(&gObjectEvents[objectEventId], script);
+#endif
+    }
 
     script = GetRamScript(gSpecialVar_LastTalked, script);
     return script;
