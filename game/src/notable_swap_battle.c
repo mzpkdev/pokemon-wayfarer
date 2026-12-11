@@ -17,7 +17,7 @@
 #include "constants/flags.h"
 #include "constants/trainers.h"
 
-// Swap battle (.product/roadmap/specs/notable-haunts.md#swap-battle, Engine notes "Swap battle engine").
+// Swap battle (the Notable haunts roadmap spec: Swap battle, and Engine notes "Swap battle engine").
 // The state is the spar kind (notable_interactions.c): SWAP while the party is parked, SWAP_RESTORED once the
 // battle has put it back. Nothing here is saved: the parked party sits in gSaveBlock1Ptr->playerParty.
 
