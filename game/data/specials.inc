@@ -948,4 +948,9 @@ gSpecials::
     def_special NotableQuiz_PrepareQuestion
     def_special NotableQuiz_IsAnswerCorrect
     def_special NotableHaunts_BufferPrizeMoney
+    def_special NotableEgg_CanPropose
+    def_special NotableEgg_Give
+    def_special NotableEgg_Find
+    def_special NotableEgg_TakeBack
+    def_special NotableEgg_Settle
 #endif

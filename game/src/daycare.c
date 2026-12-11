@@ -1183,6 +1183,44 @@ void CreateEgg(struct Pokemon *mon, u16 species, bool8 setHotSpringsLocation)
     SetMonData(mon, MON_DATA_IS_EGG, &isEgg);
 }
 
+#if IS_WAYFARER
+// CreateEgg with a fixed personality and the player as OT: the egg a notable trainer gives (notable
+// haunts spec, The egg). Shininess is left to the caller.
+void CreateEggWithPersonality(struct Pokemon *mon, u16 species, u32 personality)
+{
+    u8 metLevel = 0;
+    enum PokeBall ball = BALL_POKE;
+    enum Language language = LANGUAGE_JAPANESE;
+    u8 isEgg = TRUE;
+
+    CreateMonWithIVs(mon, species, EGG_HATCH_LEVEL, personality, OTID_STRUCT_PLAYER_ID, USE_RANDOM_IVS);
+    GiveMonInitialMoveset(mon);
+    SetMonData(mon, MON_DATA_POKEBALL, &ball);
+    SetMonData(mon, MON_DATA_NICKNAME, sJapaneseEggNickname);
+    SetMonData(mon, MON_DATA_FRIENDSHIP, &gSpeciesInfo[species].eggCycles);
+    SetMonData(mon, MON_DATA_MET_LEVEL, &metLevel);
+    SetMonData(mon, MON_DATA_LANGUAGE, &language);
+    SetMonData(mon, MON_DATA_IS_EGG, &isEgg);
+}
+
+// A species' line walked all the way back as the Day Care walks it, then an incense baby turned back into
+// its regular offspring. The incense step is a deliberate choice for a notable trainer's egg (the filler's
+// own line, notable haunts spec, The egg), not the Day Care's rule: this build breeds incense babies
+// without the incense (P_INCENSE_BREEDING).
+u16 GetBreedingOffspringSpecies(u16 species)
+{
+    u32 i;
+
+    species = GetEggSpecies(species);
+    for (i = 0; i < ARRAY_COUNT(sIncenseBabyTable); i++)
+    {
+        if (sIncenseBabyTable[i].babySpecies == species)
+            return sIncenseBabyTable[i].currSpecies;
+    }
+    return species;
+}
+#endif // IS_WAYFARER
+
 #if P_EGG_SHINY_ROLL_ON_PICKUP
 // The Egg's personality is locked in when the Egg is produced, several hundred steps before
 // the player ever talks to the Day-Care Man, so its shininess would be settled by then too.
