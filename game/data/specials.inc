@@ -925,4 +925,7 @@ gSpecials::
     def_special HasItemOfKind
     def_special Bag_ChooseItemOfKind
     def_special Haunt_PrepareLessonMove
+    def_special NotableQuiz_PrepareQuestion
+    def_special NotableQuiz_IsAnswerCorrect
+    def_special NotableHaunts_BufferPrizeMoney
 #endif

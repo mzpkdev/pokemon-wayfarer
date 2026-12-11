@@ -101,8 +101,8 @@
         }
       ],
       "encounterIds": [
-        "TRAINER_BROCK_DOJO_HNS",
         "TRAINER_BROCK_HNS",
+        "TRAINER_BROCK_DOJO_HNS",
         "TRAINER_BROCK_POSTOBC_HNS"
       ],
       "characterId": 1,
@@ -256,8 +256,8 @@
         }
       ],
       "encounterIds": [
-        "TRAINER_MISTY_DOJO_HNS",
         "TRAINER_MISTY_HNS",
+        "TRAINER_MISTY_DOJO_HNS",
         "TRAINER_MISTY_POSTOBC_HNS"
       ],
       "characterId": 2,
@@ -418,8 +418,8 @@
         }
       ],
       "encounterIds": [
-        "TRAINER_LTSURGE_DOJO_HNS",
         "TRAINER_LTSURGE_HNS",
+        "TRAINER_LTSURGE_DOJO_HNS",
         "TRAINER_LTSURGE_POSTOBC_HNS"
       ],
       "characterId": 3,
@@ -572,8 +572,8 @@
         }
       ],
       "encounterIds": [
-        "TRAINER_ERIKA_DOJO_HNS",
         "TRAINER_ERIKA_HNS",
+        "TRAINER_ERIKA_DOJO_HNS",
         "TRAINER_ERIKA_POSTOBC_HNS"
       ],
       "characterId": 4,
@@ -737,8 +737,8 @@
         }
       ],
       "encounterIds": [
-        "TRAINER_JANINE_DOJO_HNS",
         "TRAINER_JANINE_HNS",
+        "TRAINER_JANINE_DOJO_HNS",
         "TRAINER_JANINE_POSTOBC_HNS"
       ],
       "characterId": 5,
@@ -891,8 +891,8 @@
         }
       ],
       "encounterIds": [
-        "TRAINER_SABRINA_DOJO_HNS",
         "TRAINER_SABRINA_HNS",
+        "TRAINER_SABRINA_DOJO_HNS",
         "TRAINER_SABRINA_POSTOBC_HNS"
       ],
       "characterId": 6,
@@ -1048,8 +1048,8 @@
         }
       ],
       "encounterIds": [
-        "TRAINER_BLAINE_DOJO_HNS",
         "TRAINER_BLAINE_HNS",
+        "TRAINER_BLAINE_DOJO_HNS",
         "TRAINER_BLAINE_POSTOBC_HNS",
         "TRAINER_WAYFARER_COAST_LEADER_BLAINE"
       ],
@@ -1208,10 +1208,10 @@
         }
       ],
       "encounterIds": [
+        "TRAINER_VIRIDIAN_GYM_GIOVANNI_HNS",
         "TRAINER_CELADON_HIDEOUT_GIOVANNI_HNS",
         "TRAINER_GIOVANNI_HNS",
-        "TRAINER_SILPH_GIOVANNI_HNS",
-        "TRAINER_VIRIDIAN_GYM_GIOVANNI_HNS"
+        "TRAINER_SILPH_GIOVANNI_HNS"
       ],
       "characterId": 8,
       "league": {
@@ -1373,8 +1373,8 @@
         }
       ],
       "encounterIds": [
-        "TRAINER_BLUE_DOJO_HNS",
         "TRAINER_WAYFARER_INDIGO_BLUE",
+        "TRAINER_BLUE_DOJO_HNS",
         "TRAINER_WAYFARER_KANTO_BLUE_BULBASAUR",
         "TRAINER_WAYFARER_KANTO_BLUE_CHARMANDER",
         "TRAINER_WAYFARER_KANTO_BLUE_SQUIRTLE"
@@ -1687,10 +1687,10 @@
         }
       ],
       "encounterIds": [
+        "TRAINER_WAYFARER_INDIGO_BRUNO",
         "TRAINER_BRUNO_1_HNS",
         "TRAINER_BRUNO_2_HNS",
-        "TRAINER_BRUNO_POSTOBC_HNS",
-        "TRAINER_WAYFARER_INDIGO_BRUNO"
+        "TRAINER_BRUNO_POSTOBC_HNS"
       ],
       "characterId": 11,
       "league": {
@@ -2164,11 +2164,11 @@
         }
       ],
       "encounterIds": [
+        "TRAINER_WAYFARER_INDIGO_LANCE",
         "TRAINER_LANCE_1_HNS",
         "TRAINER_LANCE_2_HNS",
         "TRAINER_LANCE_3_HNS",
-        "TRAINER_LANCE_POSTOBC_HNS",
-        "TRAINER_WAYFARER_INDIGO_LANCE"
+        "TRAINER_LANCE_POSTOBC_HNS"
       ],
       "characterId": 14,
       "league": {
@@ -2948,9 +2948,9 @@
         }
       ],
       "encounterIds": [
+        "TRAINER_CHUCK_1_HNS",
         "TRAINER_CHUCK_1_2_HNS",
         "TRAINER_CHUCK_1_3_HNS",
-        "TRAINER_CHUCK_1_HNS",
         "TRAINER_CHUCK_2_HNS",
         "TRAINER_CHUCK_POSTOBC_HNS"
       ],
@@ -3107,10 +3107,10 @@
         }
       ],
       "encounterIds": [
+        "TRAINER_JASMINE_1_HNS",
         "TRAINER_JASMINE",
         "TRAINER_JASMINE_1_2_HNS",
         "TRAINER_JASMINE_1_3_HNS",
-        "TRAINER_JASMINE_1_HNS",
         "TRAINER_JASMINE_2_HNS",
         "TRAINER_JASMINE_POSTOBC_HNS"
       ],
@@ -3266,9 +3266,9 @@
         }
       ],
       "encounterIds": [
+        "TRAINER_PRYCE_1_HNS",
         "TRAINER_PRYCE_1_2_HNS",
         "TRAINER_PRYCE_1_3_HNS",
-        "TRAINER_PRYCE_1_HNS",
         "TRAINER_PRYCE_2_HNS",
         "TRAINER_PRYCE_POSTOBC_HNS"
       ],
@@ -3742,8 +3742,8 @@
         }
       ],
       "encounterIds": [
-        "TRAINER_KAREN_1",
         "TRAINER_KAREN_1_HNS",
+        "TRAINER_KAREN_1",
         "TRAINER_KAREN_2",
         "TRAINER_KAREN_2_HNS",
         "TRAINER_KAREN_3",

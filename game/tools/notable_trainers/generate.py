@@ -311,6 +311,10 @@ def validate(data: dict) -> None:
         league = trainer["league"]
         if league["sourceTrainerId"] not in trainer["encounterIds"]:
             raise ValueError(f"{name}: league source must be the character's own encounter")
+        # The first alias is the encounter a spar, the walk partner, a swap, and the haunt fallback's prize
+        # money take the trainer's class, name, and picture from: their own league encounter, never a namesake.
+        if trainer["encounterIds"][0] != league["sourceTrainerId"]:
+            raise ValueError(f"{name}: the first encounter alias must be the league source")
         if league["presentationId"] != character_id:
             raise ValueError(f"{name}: league presentation must identify this character")
         if league["objectGraphicsId"] not in known["OBJ_EVENT_GFX_"]:

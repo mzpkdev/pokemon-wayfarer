@@ -271,7 +271,12 @@ points.
   Story battles include Blue's rival fights, Giovanni's Rocket battles, and the
   Saffron Dojo. There is no battle-specific adjustment, role bonus, or
   exception. Every encounter ID of a character resolves to one canonical
-  `characterId`, one TR, and one roster.
+  `characterId`, one TR, and one roster. The first one listed is the
+  character's own League encounter (the league source), never a namesake
+  such as Emerald's School Kid Karen: a spar, the walk partner, a swap, and
+  the haunt fallback's prize money take the trainer's class, name, and
+  picture from it. The catalog generator enforces this, and a test pins
+  each character's class.
 - **Grows with world progress.** A trainer's TR rises as the player
   progresses, in that trainer's own shape, up to their peak TR
   ([growth](#growth-with-world-progress)). Rosters are the same in every save.

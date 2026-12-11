@@ -6,7 +6,7 @@ Implemented: No
 Nothing of haunts is player-visible yet: placement runs, but nothing shows a placed trainer on the map, and no talk, quest, reward, traded slot, Courier or Egg sitting runs; the HNS cameos still stand. Built so far ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)): the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are. Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints` (unused until quests exist), the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as
 engine pieces no haunt calls yet: the Bag kind screen and the two
 storage-screen variants, Catch me one's any-form filter and the lesson pick
-([Bag kind screen](#bag-kind-screen), [storage-screen modes](#storage-screen-modes)).
+([Bag kind screen](#bag-kind-screen), [storage-screen modes](#storage-screen-modes)). Built for haunts but not yet called from any: the [Quiz engine](#quiz-engine) and the quest fallback's [prize money](#prize-money).
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -809,8 +809,9 @@ haunt line; `{ACE}` names the question's ace:
 **Generating the questions:**
 
 1. **Aces.** List the aces on the trainer's current team at their current
-   species, in battle order; with no ace on the team, use the signature
-   POKéMON's current species. Repeat the list until it has three entries:
+   species, in battle order, each with the ability the battle gives it
+   (the roster's authored ability when the species can have it, else its
+   first); with no ace on the team, use the signature POKéMON. Repeat the list until it has three entries:
    question `i` asks about entry `i`.
 2. **Multiplier.** An attacking type's multiplier against a species is the
    product of the chart's entries for each of the species' types, so a
@@ -819,7 +820,19 @@ haunt line; `{ACE}` names the question's ace:
    chart's order (Normal, Fighting, Flying, Poison, Ground, Rock, Bug,
    Ghost, Steel, Fire, Water, Grass, Electric, Psychic, Ice, Dragon, Dark,
    Fairy); `TYPE_NONE`, `TYPE_MYSTERY`, and `TYPE_STELLAR` never appear.
-   Abilities, held items, and moves with special matchups play no part.
+   Questions must be true in battle, so the ace's ability counts where it
+   makes the ace immune to a type: Levitate and Earth Eater (Ground),
+   Flash Fire and Well-Baked Body (Fire), Volt Absorb, Motor Drive and
+   Lightning Rod (Electric), Water Absorb, Dry Skin and Storm Drain
+   (Water), and Sap Sipper (Grass) make that type's multiplier 0, and
+   Wonder Guard makes 0 every type below 2. Such a type is then never a
+   weakness or resistance answer, and is an immunity answer: a Levitate
+   HAUNTER's weakness is Ghost, not Ground, and Ground is one of its
+   immunities. Abilities that only weaken a type (Thick Fat), held items,
+   and moves with special matchups play no part.
+   The species' types are its in-game ones: with the Fairy type turned off
+   in the challenge settings, the pre-Fairy typings apply (GARDEVOIR is
+   pure Psychic) and Fairy is never an answer or an option.
 3. **Template.** Question `i` prefers template `i`. It takes the first
    template, trying the preferred one and then the others in the order 1,
    2, 3, that has a correct answer for its ace and hasn't been asked about
@@ -842,8 +855,9 @@ haunt line; `{ACE}` names the question's ace:
 6. **Options.** The correct answer and the three wrong options, four in
    all, shown in chart order, so the correct one's place varies.
 
-Every type combination in the current chart has at least one weakness, so
-every question has an answer.
+Every ace has a weakness, a resistance, or an immunity (Levitate leaves
+EELEKTROSS no weakness, but it resists three types), so every question has
+an answer.
 
 ### One on one
 
@@ -6135,6 +6149,37 @@ the rows of the [kind table](#bring-me).
 - Retiring the cameos moves Jasmine's trade: it needs a new home, since
   haunt [trades](#trade) are generic, never a trainer's authored offer.
 
+### Quiz engine
+
+Built and tested, not yet called from any haunt
+([notable_quiz.c](../../../game/src/notable_quiz.c)). It is pure: the
+questions are rebuilt from the trainer's battle snapshot on every call, so
+nothing is kept between talks, and the same aces always give the same
+questions ([Quiz](#quiz)).
+
+- **`BuildNotableQuiz(trainer, worldProgress, &quiz)`** runs steps 1 to 6
+  and fills three questions, each with its ace's species, its template, the
+  answer, the four options in chart order, and the answer's place among
+  them. `BuildNotableQuizFromAces` does the same from an ace list.
+- **`special NotableQuiz_PrepareQuestion`** builds the quiz for the
+  character in `VAR_0x8004` at the player's world progress and readies
+  question `VAR_0x8005` (0 to 2): its template in `gStringVar4` with
+  `{ACE}` as `STR_VAR_3`, and its four type names pushed, with ids 0 to 3,
+  for `dynmultistack`, and sets `VAR_RESULT` `TRUE`. It sets `FALSE`, with
+  nothing pushed and no line, for an unknown trainer or question or when
+  the options can't be allocated; the script then ends the quiz as a
+  `NO` would.
+- **`specialvar VAR_RESULT, NotableQuiz_IsAnswerCorrect`** answers whether
+  option `VAR_0x8006` is question `VAR_0x8005`'s answer.
+
+A question in a haunt script, then, is: `setvar VAR_0x8005, i`,
+`special NotableQuiz_PrepareQuestion`, a branch on `VAR_RESULT` `FALSE`,
+the line from `gStringVar4`,
+`dynmultistack` with B ignored and `shouldSort` `FALSE` (the menu frees the names), `copyvar VAR_0x8006, VAR_RESULT`, and
+`specialvar VAR_RESULT, NotableQuiz_IsAnswerCorrect`. The proposal, done,
+and loss lines are the quest's haunt lines, written with the haunt
+scripts.
+
 ### Prize money
 
 Haunts host no trainer battles of their own that pay: One on one, Swap
@@ -6144,6 +6189,16 @@ way pay as they always do. Only the quest
 one the planned [tag match](sevii-masters.md#tag-matches) uses): the level
 of the last member the trainer brings, with their class's rate. Battle Points from Dojo
 rematches are not carried over.
+
+Built, not yet called from any haunt: `NotableHaunts_GetPrizeMoney(trainer,
+worldProgress)` in [notable_quiz.c](../../../game/src/notable_quiz.c) pays
+4 × the signature POKéMON's level (`teamLevel` at their current TR) × the
+money rate of their own League encounter's trainer class (their first
+encounter alias; 5 when the class has none), doubled for a double-battle
+trainer (Tate & Liza), on the snapshot basis. Brock at world progress 20
+(Lv 22) pays 4 × 22 × 25 = 2200. `special NotableHaunts_BufferPrizeMoney`
+puts it, for the character in `VAR_0x8004` at the player's world progress,
+into `STR_VAR_1` as digits for the system line.
 
 ### On the map
 
