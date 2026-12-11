@@ -6,7 +6,7 @@ Implemented: No
 Nothing of haunts is player-visible yet: no placement, talk, quest, reward, traded slot, Courier or Egg sitting runs, and the HNS cameos still stand. Built so far ([haunt data and saved state](#haunt-data-and-saved-state)): the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with load validation steps 1 to 3, and the world-progress test hook. Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints` (unused until quests exist), the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (unused until haunts exist). Built as
 engine pieces no haunt calls yet: the Bag kind screen and the two
 storage-screen variants, Catch me one's any-form filter and the lesson pick
-([Bag kind screen](#bag-kind-screen), [storage-screen modes](#storage-screen-modes)).
+([Bag kind screen](#bag-kind-screen), [storage-screen modes](#storage-screen-modes)). Built for haunts but not yet called from any: the [Quiz engine](#quiz-engine) and the quest fallback's [prize money](#prize-money).
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -819,6 +819,9 @@ haunt line; `{ACE}` names the question's ace:
    Ghost, Steel, Fire, Water, Grass, Electric, Psychic, Ice, Dragon, Dark,
    Fairy); `TYPE_NONE`, `TYPE_MYSTERY`, and `TYPE_STELLAR` never appear.
    Abilities, held items, and moves with special matchups play no part.
+   The species' types are its in-game ones: with the Fairy type turned off
+   in the challenge settings, the pre-Fairy typings apply (GARDEVOIR is
+   pure Psychic) and Fairy is never an answer or an option.
 3. **Template.** Question `i` prefers template `i`. It takes the first
    template, trying the preferred one and then the others in the order 1,
    2, 3, that has a correct answer for its ace and hasn't been asked about
@@ -6129,6 +6132,33 @@ the rows of the [kind table](#bring-me).
 - Retiring the cameos moves Jasmine's trade: it needs a new home, since
   haunt [trades](#trade) are generic, never a trainer's authored offer.
 
+### Quiz engine
+
+Built and tested, not yet called from any haunt
+([notable_quiz.c](../../../game/src/notable_quiz.c)). It is pure: the
+questions are rebuilt from the trainer's battle snapshot on every call, so
+nothing is kept between talks, and the same aces always give the same
+questions ([Quiz](#quiz)).
+
+- **`BuildNotableQuiz(trainer, worldProgress, &quiz)`** runs steps 1 to 6
+  and fills three questions, each with its ace's species, its template, the
+  answer, the four options in chart order, and the answer's place among
+  them. `BuildNotableQuizFromAces` does the same from an ace list.
+- **`special NotableQuiz_PrepareQuestion`** builds the quiz for the
+  character in `VAR_0x8004` at the player's world progress and readies
+  question `VAR_0x8005` (0 to 2): its template in `gStringVar4` with
+  `{ACE}` as `STR_VAR_3`, and its four type names pushed, with ids 0 to 3,
+  for `dynmultistack`.
+- **`specialvar VAR_RESULT, NotableQuiz_IsAnswerCorrect`** answers whether
+  option `VAR_0x8006` is question `VAR_0x8005`'s answer.
+
+A question in a haunt script, then, is: `setvar VAR_0x8005, i`,
+`special NotableQuiz_PrepareQuestion`, the line from `gStringVar4`,
+`dynmultistack` with B ignored and `shouldSort` `FALSE` (the menu frees the names), `copyvar VAR_0x8006, VAR_RESULT`, and
+`specialvar VAR_RESULT, NotableQuiz_IsAnswerCorrect`. The proposal, done,
+and loss lines are the quest's haunt lines, written with the haunt
+scripts.
+
 ### Prize money
 
 Haunts host no trainer battles of their own that pay: One on one, Swap
@@ -6138,6 +6168,15 @@ way pay as they always do. Only the quest
 one the planned [tag match](sevii-masters.md#tag-matches) uses): the level
 of the last member the trainer brings, with their class's rate. Battle Points from Dojo
 rematches are not carried over.
+
+Built, not yet called from any haunt: `NotableHaunts_GetPrizeMoney(trainer,
+worldProgress)` in [notable_quiz.c](../../../game/src/notable_quiz.c) pays
+4 × the signature POKéMON's level (`teamLevel` at their current TR) × the
+money rate of their encounter's trainer class (5 when the class has none),
+doubled for a double-battle trainer (Tate & Liza), as
+`GetTrainerMoneyToGive` pays a win. `special NotableHaunts_BufferPrizeMoney`
+puts it, for the character in `VAR_0x8004` at the player's world progress,
+into `STR_VAR_1` as digits for the system line.
 
 ### On the map
 
