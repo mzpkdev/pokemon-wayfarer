@@ -20,6 +20,8 @@ s32 GetLearnMoveResumeAfterSummaryScreenState(void);
 struct ScriptContext;
 void Haunt_PrepareLessonMove(void);
 void CheckBoxMonSelectable(struct ScriptContext *ctx);
+// Whether a POKéMON in the party or the boxes can take this trainer's haunt lesson now (the lesson's own check).
+bool32 HasHauntLessonPupil(u8 characterId);
 #endif
 
 #endif // GUARD_CHOOSEBOXMON_H

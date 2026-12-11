@@ -213,6 +213,17 @@ void NotableHaunts_SetCourierTrailSaid(void)
         State()->courier.trail = TRUE;
 }
 
+bool8 NotableHaunts_HasCourierGymWaited(void)
+{
+    return State()->courier.active && State()->courier.gymWaited;
+}
+
+void NotableHaunts_SetCourierGymWaited(bool8 waited)
+{
+    if (State()->courier.active)
+        State()->courier.gymWaited = waited ? TRUE : FALSE;
+}
+
 void NotableHaunts_ClearCourier(void)
 {
     memset(&State()->courier, 0, sizeof(State()->courier));
@@ -398,7 +409,8 @@ bool8 NotableHaunts_IsValid(void)
          || state->courier.sender == state->courier.recipient)
             return FALSE;
     }
-    else if (state->courier.sender != 0 || state->courier.recipient != 0 || state->courier.trail)
+    else if (state->courier.sender != 0 || state->courier.recipient != 0 || state->courier.trail
+          || state->courier.gymWaited)
     {
         return FALSE;
     }

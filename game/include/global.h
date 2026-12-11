@@ -443,14 +443,16 @@ struct __attribute__((packed)) NotableHauntSlot
     u8 stamp:5;         // 5 bits of NotableHaunts_PlacementStamp: slot i holds bits 5i to 5i + 4
 };
 
-// The one Courier parcel (14 bits): both ends by characterId, the active flag and the trail bit.
+// The one Courier parcel (15 bits): both ends by characterId, the active flag, the trail bit, and whether the last
+// delivery at the recipient's Gym waited (the Gym's own script then runs once before the next).
 struct __attribute__((packed)) NotableHauntCourier
 {
     u8 sender:6;
     u8 active:1;
     u8 trail:1;
     u8 recipient:6;
-    u8 unused:2;
+    u8 gymWaited:1;
+    u8 unused:1;
 };
 
 // The quest in progress: a walk or a Swap battle, at its haunt. Cleared on load.

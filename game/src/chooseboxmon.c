@@ -273,6 +273,17 @@ static bool32 HasSelectableMon(u32 selectionType)
     return found;
 }
 
+bool32 HasHauntLessonPupil(u8 characterId)
+{
+    u16 savedTrainer = gSpecialVar_0x8006;
+    bool32 found;
+
+    gSpecialVar_0x8006 = characterId;
+    found = HasSelectableMon(SELECT_PC_MON_HAUNT_LESSON);
+    gSpecialVar_0x8006 = savedTrainer;
+    return found;
+}
+
 // checkboxmonselectable SELECT_PC_MON_*: VAR_RESULT is TRUE if a POKéMON can be picked in that mode.
 void CheckBoxMonSelectable(struct ScriptContext *ctx)
 {

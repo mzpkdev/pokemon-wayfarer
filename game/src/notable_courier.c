@@ -1,4 +1,5 @@
 #include "global.h"
+#include "chooseboxmon.h"
 #include "event_data.h"
 #include "item.h"
 #include "league_events.h"
@@ -10,6 +11,7 @@
 #include "notable_interactions.h"
 #include "string_util.h"
 #include "wayfarer_world_data.h"
+#include "wayfarer_world_sim.h"
 #include "constants/items.h"
 #include "constants/notable_trainers.h"
 
@@ -22,6 +24,71 @@ static const u8 sTrail_League[] = _("Still got my parcel?\p{STR_VAR_1}'s off at 
 static const u8 sTrail_Partner[] = _("Still got my parcel?\pLast I heard, {STR_VAR_1} was\ntravelling with you!");
 static const u8 sTrail_Nobody[] = _("Still got my parcel?\pNobody's seen {STR_VAR_1}\naround lately.");
 static const u8 sDelivery[] = _("A parcel from {STR_VAR_1}?\nFor me? Thank you!");
+
+// Whether the trainer's reward could be given right now, as NotableHaunt_EventScript_Reward would: an item needs room
+// in its pocket, a lesson a POKéMON able to learn it; the fallback's money always can.
+bool8 CanGiveNotableRewardNow(u8 characterId)
+{
+    u16 item;
+
+    switch (NotableHaunt_NextReward(characterId, NotableHaunts_GetWorldProgress(), &item))
+    {
+    case HAUNT_REWARD_ITEM:
+        return CheckBagHasSpace(item, 1);
+    case HAUNT_REWARD_LESSON:
+        return HasHauntLessonPupil(characterId);
+    default:
+        return TRUE;
+    }
+}
+
+// The recipient's own Gym object on their Gym's map, matched as the walkers match a leader's own object, once they
+// have been introduced (a first meeting keeps the Gym's own introduction) and while their reward can be given now
+// (else the Gym, its battle and its TM, would be blocked behind a delivery that can't finish).
+bool8 IsNotableCourierGymObject(const struct ObjectEvent *object)
+{
+    const struct WayfarerWorldTrainer *trainer;
+    u8 recipient = NotableHaunts_GetCourierRecipient();
+    u16 map;
+    u8 slot;
+
+    if (recipient == NOTABLE_TRAINER_NONE || object == NULL || !object->active || object->invisible)
+        return FALSE;
+    slot = WorldSim_SlotForCharacter(recipient);
+    if (slot >= WORLD_SIM_TRAINER_COUNT)
+        return FALSE;
+    trainer = &gWayfarerWorldTrainers[slot];
+    if (trainer->leaderLocalId == 0 || trainer->gymNode == WORLD_NODE_NONE || object->localId != trainer->leaderLocalId)
+        return FALSE;
+    map = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+    if (WorldSim_NodeMap(trainer->gymNode) != map)
+        return FALSE;
+    return NotableFriendship_IsIntroduced(recipient) && CanGiveNotableRewardNow(recipient);
+}
+
+const u8 *NotableCourier_GymObjectScript(const struct ObjectEvent *object, const u8 *script)
+{
+    if (!IsNotableCourierGymObject(object))
+        return script;
+    // A delivery here waited (a lesson cancelled): this talk runs the Gym, the next delivers again.
+    if (NotableHaunts_HasCourierGymWaited())
+    {
+        NotableHaunts_SetCourierGymWaited(FALSE);
+        return script;
+    }
+    return NotableCourier_EventScript_GymDelivery;
+}
+
+void NotableCourier_SetGymWaited(void)
+{
+    NotableHaunts_SetCourierGymWaited(TRUE);
+}
+
+void NotableCourier_PrepareGymDelivery(void)
+{
+    gSpecialVar_0x8004 = NotableHaunts_GetCourierRecipient();
+    gSpecialVar_0x8005 = 0;
+}
 
 // The Masters stays off the record, so its away line says where it is held.
 static const u8 sLeague_Indigo[] = _("INDIGO LEAGUE");
