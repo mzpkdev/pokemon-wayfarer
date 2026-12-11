@@ -250,11 +250,13 @@ Debug_EventScript_Script_6::
 
 Debug_EventScript_Script_7::
 #if IS_WAYFARER
+#include "constants/notable_haunts.h"
 	@ Swap battle (notable-haunts.md#swap-battle) against Brock: the player fights with his ace, he fights with
 	@ a healed copy of the party's first Pokémon; the party comes back untouched.
 	lockall
 	setvar VAR_0x8004, NOTABLE_TRAINER_BROCK
 	setvar VAR_0x8005, 0
+	setvar VAR_0x8006, NOTABLE_HAUNT_FIGHTING_DOJO
 	specialvar VAR_RESULT, NotableSwap_SetUp
 	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_SwapBattleRefused
 	special PlayTrainerEncounterMusic
@@ -289,8 +291,46 @@ Debug_Text_SwapBattleRefused:
 #endif
 
 Debug_EventScript_Script_8::
+#if IS_WAYFARER
+	@ Handicap battle (notable-haunts.md#handicap) against Brock: the whole party against his lone ace, boosted by
+	@ a totem aura, marked in progress at the Fighting Dojo haunt. The one attempt is spent, so a second run is
+	@ refused, and the refusal says why.
+	lockall
+	setvar VAR_0x8004, NOTABLE_TRAINER_BROCK
+	setvar VAR_0x8006, NOTABLE_HAUNT_FIGHTING_DOJO
+	specialvar VAR_RESULT, NotableHandicap_SetUp
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_HandicapRefused
+	special PlayTrainerEncounterMusic
+	dotrainerbattle
+	specialvar VAR_RESULT, NotableHandicap_End
+	goto_if_eq VAR_RESULT, TRUE, Debug_EventScript_HandicapWon
+	msgbox Debug_Text_HandicapLost, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_HandicapWon:
+	msgbox Debug_Text_HandicapWon, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_HandicapRefused:
+	special NotableHandicap_BufferRefusal
+	msgbox Debug_Text_HandicapRefused, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_Text_HandicapWon:
+	.string "Handicap battle won.$"
+
+Debug_Text_HandicapLost:
+	.string "Handicap battle lost.$"
+
+Debug_Text_HandicapRefused:
+	.string "No handicap: {STR_VAR_1}$"
+#else
 	release
 	end
+#endif
 
 Debug_EventScript_Lance_Multi::
 	special SavePlayerParty

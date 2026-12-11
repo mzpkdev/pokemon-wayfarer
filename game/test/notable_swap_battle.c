@@ -12,6 +12,7 @@
 #include "constants/opponents.h"
 #include "main.h"
 #include "malloc.h"
+#include "notable_haunts.h"
 #include "notable_interactions.h"
 #include "nuzlocke.h"
 #include "notable_swap_battle.h"
@@ -27,6 +28,7 @@
 #include "constants/characters.h"
 #include "constants/items.h"
 #include "constants/moves.h"
+#include "constants/notable_haunts.h"
 #include "constants/notable_trainers.h"
 #include "constants/species.h"
 
@@ -35,7 +37,7 @@
 #if IS_WAYFARER
 
 extern MainCallback Test_EndTrainerBattleCallback(void);
-extern u8 Test_CreateNotableSwapEnemyParty(u16 trainerNum);
+extern u8 Test_CreateNotablePrebuiltEnemyParty(u16 trainerNum);
 extern bool32 Test_IsMirrorChallengeBattle(void);
 extern bool32 Test_RestorePartyAndCheckEvolution(void);
 extern bool32 Test_ShouldSpreadPokerusAfterBattle(void);
@@ -61,6 +63,7 @@ static void GiveSwapParty(void)
 static void ResetSwap(u32 rating)
 {
     NotableInteractions_ClearSpar();
+    NotableHaunts_Reset();
     SetTrainerRating(rating);
     ResetTrainerScalingSnapshot();
     gIsDebugBattle = FALSE;
@@ -71,6 +74,7 @@ static void ResetSwap(u32 rating)
     GiveSwapParty();
     gSpecialVar_0x8004 = NOTABLE_TRAINER_BROCK;
     gSpecialVar_0x8005 = 1;
+    gSpecialVar_0x8006 = NOTABLE_HAUNT_FIGHTING_DOJO;
 }
 
 TEST("Swap battle builds the trainer's ace as theirs, copies the pick healed, and parks the party")
@@ -195,6 +199,45 @@ TEST("Swap battle refuses a bad pick or a second set-up, with nothing changed")
     EXPECT(!NotableSwap_SetUp());
     NotableSwap_End();
     EXPECT_EQ(gPlayerPartyCount, 2);
+    // No haunt to mark the quest at, or another haunt quest in progress.
+    ResetSwap(40);
+    gSpecialVar_0x8006 = 0;
+    EXPECT(!NotableSwap_SetUp());
+    EXPECT(!NotableInteractions_IsSparBattle());
+    ResetSwap(40);
+    NotableHaunts_SetQuestInProgress(NOTABLE_HAUNT_DIGLETTS_CAVE, HAUNT_IN_PROGRESS_WALK);
+    EXPECT(!NotableSwap_SetUp());
+    EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_WALK);
+    EXPECT_EQ(gPlayerPartyCount, 2);
+}
+
+TEST("Swap battle is the quest in progress from set-up to end, and a load mid-swap undoes it")
+{
+    ResetSwap(40);
+    EXPECT(NotableSwap_SetUp());
+    EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_SWAP_BATTLE);
+    EXPECT_EQ((u32)gSaveBlock3Ptr->notableHaunts.questInProgress.haunt, NOTABLE_HAUNT_FIGHTING_DOJO);
+    NotableSwap_End();
+    EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_NONE);
+
+    // Aborted before the battle: the mark goes with the spar.
+    ResetSwap(40);
+    EXPECT(NotableSwap_SetUp());
+    NotableSwap_OnBattleAborted();
+    EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_NONE);
+
+    // A save written after the set-up holds the mark and both flags; loading it runs load validation.
+    ResetSwap(40);
+    EXPECT(NotableSwap_SetUp());
+    EXPECT(NotableHaunts_IsValid());
+    NotableSwap_RestoreParty();
+    NotableInteractions_ClearSpar(); // a reload starts with no spar: its kind isn't saved
+    FlagSet(FLAG_DISABLE_EXP_GAIN);  // but the flags are
+    FlagSet(FLAG_NO_WHITEOUT);
+    EXPECT(NotableHaunts_OnLoad());
+    EXPECT(!FlagGet(FLAG_DISABLE_EXP_GAIN));
+    EXPECT(!FlagGet(FLAG_NO_WHITEOUT));
+    EXPECT_EQ(NotableHaunts_GetQuestInProgress(), HAUNT_IN_PROGRESS_NONE);
 }
 
 TEST("Swap battle ace's OT ID is fixed per trainer and never the player's")
@@ -244,7 +287,7 @@ TEST("Swap battle keeps the trainer's identity and AI, with the pick's copy as t
     EXPECT(NotableSwap_SetUp());
     AllocateBattleResources();
     gBattleTypeFlags = BATTLE_TYPE_TRAINER;
-    EXPECT_EQ(Test_CreateNotableSwapEnemyParty(trainerId), 1);
+    EXPECT_EQ(Test_CreateNotablePrebuiltEnemyParty(trainerId), 1);
     EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES), SPECIES_MACHAMP);
     EXPECT_EQ(GetMonData(&gEnemyParty[1], MON_DATA_SPECIES), SPECIES_NONE);
     EXPECT(GetNotableBattleAiFlags(trainerId, &flags));
@@ -254,7 +297,7 @@ TEST("Swap battle keeps the trainer's identity and AI, with the pick's copy as t
     // No copy to fight with (as after a reset): the battle can't be prepared, and the abort that follows
     // (AbortUnpreparedNotableBattle, which discards the script before End) puts the party back and clears the spar.
     ZeroEnemyPartyMons();
-    EXPECT_EQ(Test_CreateNotableSwapEnemyParty(trainerId), 0);
+    EXPECT_EQ(Test_CreateNotablePrebuiltEnemyParty(trainerId), 0);
     FreeBattleResources();
     ResetTrainerScalingSnapshot();
     NotableSwap_OnBattleAborted();

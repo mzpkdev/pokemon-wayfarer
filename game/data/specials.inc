@@ -906,6 +906,9 @@ gSpecials::
     def_special NotableInteractions_EndSpar
     def_special NotableSwap_SetUp
     def_special NotableSwap_End
+    def_special NotableHandicap_SetUp
+    def_special NotableHandicap_End
+    def_special NotableHandicap_BufferRefusal
     def_special NotableInteractions_StartWalk
     def_special NotableInteractions_PreparePartnerTalk
     def_special NotableInteractions_EndWalk

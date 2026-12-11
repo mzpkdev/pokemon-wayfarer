@@ -115,8 +115,12 @@ void ModifyPersonalityForNature(u32 *personality, u32 newNature);
 u32 GeneratePersonalityForGender(u32 gender, u32 species);
 void CustomTrainerPartyAssignMoves(struct Pokemon *mon, const struct TrainerMon *partyEntry);
 void ResetNotableBattleSnapshot(void);
-// Swap battle: builds the notable trainer's signature ace (roster slot 1) as their battle would, outside a battle.
-bool32 CreateNotableSwapAce(u16 trainerNum, struct Pokemon *ace);
+// Swap and Handicap battles: builds the notable trainer's signature ace (roster slot 1) as their battle would, outside a
+// battle.
+bool32 CreateNotableAce(u16 trainerNum, struct Pokemon *ace);
+// The trainer's TR in a battle against this notable encounter, as its snapshot resolves it: at the circuit's battle
+// rating for a league-scaled trainer, else at the player's TR. FALSE when the encounter can't be resolved.
+bool32 GetNotableEncounterTrainerRating(u16 trainerNum, u32 *trainerTR);
 bool32 GetNotableBattleAiFlags(u16 trainerId, u64 *flags);
 bool32 CanPlayerForfeitNormalTrainerBattle(void);
 bool32 DidPlayerForfeitNormalTrainerBattle(void);

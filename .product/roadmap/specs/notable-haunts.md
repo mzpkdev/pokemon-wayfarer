@@ -1722,7 +1722,9 @@ the trainer never offers it again.
 #### The gate
 
 The trainer offers a Handicap only while their **current TR** (from their
-[battle snapshot](../../specs/notable-trainers.md#battle-snapshot)) is at least the
+[battle snapshot](../../specs/notable-trainers.md#battle-snapshot), at the same world
+progress the battle resolves: the circuit's battle rating for a
+league-scaled trainer, else the player's TR) is at least the
 player's TR (`GetTrainerRating()`) plus the **handicap margin**, a
 placeholder **40**. It is checked at every talk that would propose the
 quest, and nothing about it is saved.
@@ -1768,8 +1770,8 @@ singles trainer battle against the placed trainer.
   Speed, Sp. Atk, and Sp. Def**, shown before the first turn with the
   engine's "…aura flared to life!" message; accuracy and evasion stay at
   0, as a totem's "all stats" boost leaves them. The boost is ordinary
-  stat stages, set up by the engine's totem boost command
-  ([Handicap engine](#handicap-engine)), so the player can answer it the
+  stat stages, queued for the battle as the engine's totem boost command
+  queues them ([Handicap engine](#handicap-engine)), so the player can answer it the
   usual ways (Haze, Clear Smog, Spectral Thief, a copied boost).
 - **The smartest AI.** The ace battles with the trainer's
   [resolved flags](../../specs/trainer-ai.md#resolution) at their best: Basic, their
@@ -5773,31 +5775,35 @@ the rows of the [kind table](#bring-me).
 
 - **Built.** The engine half exists, with no haunt using it yet:
   [notable_swap_battle.c](../../../game/src/notable_swap_battle.c). A
-  script sets `VAR_0x8004` to the character and `VAR_0x8005` to the
-  picked party slot, then runs `special NotableSwap_SetUp`,
+  script sets `VAR_0x8004` to the character, `VAR_0x8005` to the
+  picked party slot and `VAR_0x8006` to the haunt, then runs
+  `special NotableSwap_SetUp`,
   `dotrainerbattle` and `special NotableSwap_End` (`VAR_RESULT` `TRUE` for
   a win) with no save point between them. The battle is a spar of kind
   Swap (`NOTABLE_SPAR_SWAP` in
   [notable_interactions.h](../../../game/include/notable_interactions.h)),
   so it already pays no money, sets no beaten flag, counts no win, and
   leaves the walking partner out. SetUp refuses a double-battle trainer, a
-  fainted, empty or Egg pick, and a second set-up, with nothing changed;
-  it builds the ace (`CreateNotableSwapAce` in
+  fainted, empty or Egg pick, an unknown haunt, and a second set-up or
+  another haunt quest in progress, with nothing changed; it builds the ace
+  (`CreateNotableAce` in
   [battle_main.c](../../../game/src/battle_main.c)) before it parks the
-  party. The trainer's OT name is cut to the OT field's seven characters
+  party, and marks the haunt's quest in progress
+  (`HAUNT_IN_PROGRESS_SWAP_BATTLE`) until End, so a save written between
+  them loads with both flags cleared ([load validation](#load-validation)). The trainer's OT name is cut to the OT field's seven characters
   ("GIOVANN"). The battle's end puts the party back before the evolution
   check and skips that check and the Pokérus roll; End puts it back too if
   the battle never ran. A Swap battle also turns off the Mirror challenge
   and the Nuzlocke deletion of a fainted Pokémon (the ace isn't the
   player's). If the battle is aborted before it starts
   (`AbortUnpreparedNotableBattle`, which drops the script before End),
-  the abort puts the party back and clears the spar.
+  the abort puts the party back and clears the spar and the mark.
   `NotableSwap_RecoverOnLoad` clears the two flags for
   [load validation](#load-validation); nothing calls it yet, since the
   haunts' load validation (`NotableHaunts_OnLoad`) clears both flags
   itself, and wave 4 wires it in. The overworld debug menu's
   "Swap battle" entry runs one against Brock with the party's first
-  Pokémon.
+  Pokémon, at the Fighting Dojo haunt.
 - **Parking.** `SavePlayerParty` in
   [load_save.c](../../../game/src/load_save.c) copies the live party and its
   count into the save block's party (`SavePlayerPartyMon` in
@@ -6064,6 +6070,44 @@ the rows of the [kind table](#bring-me).
 
 ### Handicap engine
 
+- **Built.** The engine half exists, with no haunt using it yet:
+  [notable_handicap_battle.c](../../../game/src/notable_handicap_battle.c).
+  A script sets `VAR_0x8004` to the character and `VAR_0x8006` to the
+  haunt, then runs `special NotableHandicap_SetUp`, `dotrainerbattle` and
+  `special NotableHandicap_End` (`VAR_RESULT` `TRUE` for a win) with no
+  save point between them. The battle is a spar of kind Handicap
+  (`NOTABLE_SPAR_HANDICAP` in
+  [notable_interactions.h](../../../game/include/notable_interactions.h)),
+  so it pays no money, sets no beaten flag, counts no win, and leaves the
+  walking partner out; unlike the other spars it sets only
+  `FLAG_NO_WHITEOUT`, so the player's team keeps its experience,
+  level-ups, evolution, and Pokérus. SetUp refuses, with nothing changed,
+  a spar or haunt quest already in progress, an unknown haunt, an unknown
+  or double-battle trainer, a Nuzlocke run ([challenge
+  modes](#challenge-modes)), a spent attempt
+  (`NotableHaunts_HandicapAttempted`), a party with nothing able to
+  battle, and a trainer with no ace; `NotableHandicap_BufferRefusal` names
+  the reason. Otherwise it queues the totem boost and marks the haunt's
+  quest in progress (`HAUNT_IN_PROGRESS_HANDICAP`). The battle builds the
+  lone ace as it starts (`CreateNotablePrebuiltEnemyParty` in
+  [battle_main.c](../../../game/src/battle_main.c), the Swap battle's
+  route) and writes the AI below into the snapshot's flags. End spends the
+  attempt once the battle ran (`NotableHaunts_RecordHandicap`, beaten on a
+  win; a battle that never ran spends nothing), clears the spar and the
+  quest in progress, heals the party after a loss, and brings the
+  following POKéMON back (`UpdateFollowingPokemon`). An aborted battle
+  drops the queued boost and the mark. `NotableHandicap_IsGateOpen`
+  checks the [gate](#the-gate) with `HANDICAP_MARGIN` (40), reading the
+  trainer's TR through `GetNotableEncounterTrainerRating`, the helper the
+  battle snapshot's world progress shares. The overworld debug menu's
+  "Handicap battle" entry runs one against Brock at the Fighting Dojo
+  haunt, and says why when it is refused.
+- **Gimmicks.** A handicap battle is an ordinary notable battle here: the
+  ace keeps the Dynamax or Tera its full team gives it, and the player
+  keeps theirs. Only a Swap battle turns gimmicks off, since there each
+  side holds the other's POKéMON. No catalog roster gives a slot a Tera
+  type or a Dynamax level yet, so today the ace fights without one; the
+  battle passes on whatever the team's build reports for slot 1.
 - **Totem boost.** The `settotemboost battler, atk, def, speed, spatk,
   spdef, acc, evas` script macro
   ([event.inc](../../../game/asm/macros/event.inc)) runs
@@ -6084,10 +6128,10 @@ the rows of the [kind table](#bring-me).
   it that way: `settotemboost B_POSITION_OPPONENT_LEFT, …` directly before
   `trainerbattle_no_intro TRAINER_ZUKI_HNS`
   ([Ecruteak Theater](../../../game/data/maps/EcruteakCity_Theater_hns/scripts.inc)).
-  The Handicap talk script runs
-  `settotemboost B_POSITION_OPPONENT_LEFT, 1, 1, 1, 1, 1` immediately
-  before it starts the battle, with nothing between them that could start
-  another battle. `B_POSITION_OPPONENT_LEFT` is position 1
+  `NotableHandicap_SetUp` queues the same boost in C, as
+  `settotemboost B_POSITION_OPPONENT_LEFT, 1, 1, 1, 1, 1` would, so
+  nothing in the talk script can come between the boost and the battle
+  and start another battle. `B_POSITION_OPPONENT_LEFT` is position 1
   ([constants/battle.h](../../../game/include/constants/battle.h)), the
   opponent's battler in singles.
 - **The ace-only team.** [Gym Leader scaling](../../specs/gym-leader-scaling.md) owns
@@ -6272,6 +6316,16 @@ a reward pool yet.
   Trade, Wanted, and Egg sitting, which hand the player a POKéMON the run
   didn't choose. The haunt behaves as if its quest were completed for that
   talk; the other quests run as usual.
+- In a Nuzlocke run, either mode, [Handicap](#handicap) isn't offered:
+  a loss faints the whole team, the run would delete all of it, and with
+  no whiteout the player would stand in the field with no party. The
+  haunt behaves as if its quest were completed for that talk, as above,
+  and `NotableHandicap_SetUp` refuses as a guard. A One-Type run keeps
+  it: the player fights with their own team. The plain
+  [spar](../../specs/notable-interactions.md#spar) follows the same rule.
+- The Mirror challenge sits out a [Handicap](#handicap) battle as it does
+  a Swap battle: the point is the player's whole team against the lone
+  ace.
 - With a party limit of 1, a given egg goes to the PC, as `ScriptGiveEgg`
   already does ([script_pokemon_util.c](../../../game/src/script_pokemon_util.c)),
   and Trade can't run, since it never takes the last able member.
@@ -6319,7 +6373,8 @@ Built, and not yet read by anything the player sees:
 - **Load validation.** Every load runs steps 1 to 3 of
   [load validation](#load-validation) after the world simulation's: it clears
   the quest in progress (a Swap battle's clears `FLAG_DISABLE_EXP_GAIN` and
-  the swap's `FLAG_NO_WHITEOUT`),
+  the swap's `FLAG_NO_WHITEOUT`; a handicap battle's,
+  `HAUNT_IN_PROGRESS_HANDICAP`, clears `FLAG_NO_WHITEOUT` only),
   prunes, then checks, and a failed check is a corrupt save; then step 4
   recomputes the placement. Not yet done, since what they act on doesn't
   exist: removing a walk's follower, lowering a reward counter to its pool's
@@ -6463,9 +6518,11 @@ Haunts add:
   whiteout, or a Swap battle (its haunt), set when the party is parked and
   cleared at the restore. Bring me adds nothing: it runs within one talk.
   Swap battle adds nothing per placement either, and a trade runs in one
-  script, so it needs no quest in progress. Neither does a handicap
-  battle: the battle and its bits run in one script, and the party is
-  never swapped.
+  script, so it needs no quest in progress. A handicap battle runs in one
+  script too, and its attempt is spent only at its end, but it is marked
+  in progress (`HAUNT_IN_PROGRESS_HANDICAP`) around the battle as a swap
+  is, so a save written mid-battle, which normal play never does, can't
+  keep its `FLAG_NO_WHITEOUT`.
 
 **Budget.** The haunt state in SaveBlock3 is about **105 bytes**: the open
 slots (48), the reward counters, egg bits and counts, and handicap bits
@@ -6540,7 +6597,8 @@ On every load, before the overworld runs:
    written mid-swap, which [normal play never
    does](#save-and-reset-during-a-swap); the saved party is the parked
    one, so keep it as it is, clear `FLAG_DISABLE_EXP_GAIN`, and leave the
-   quest unfought and open: neither a win nor a loss.
+   quest unfought and open: neither a win nor a loss. A handicap battle in
+   progress clears `FLAG_NO_WHITEOUT` and leaves the attempt unspent.
 2. **Pruning.** Drop the reward counters of characters no longer in the
    registry, free the open slots of haunts no longer in the catalog, and
    clear a slot's search state, asked bit, or owed bit when its haunt's

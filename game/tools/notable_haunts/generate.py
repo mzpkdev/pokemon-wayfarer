@@ -622,6 +622,7 @@ def generate(data: dict, root: Path = ROOT) -> tuple:
             "#define HAUNT_SEARCH_NONE 0", "#define HAUNT_SEARCH_SEARCHING 1", "#define HAUNT_SEARCH_FOUND 2",
             "#define HAUNT_IN_PROGRESS_NONE 0", "#define HAUNT_IN_PROGRESS_WALK 1",
             "#define HAUNT_IN_PROGRESS_SWAP_BATTLE 2",
+            "#define HAUNT_IN_PROGRESS_HANDICAP 3",
             "#define NOTABLE_HAUNT_COUNTER_MAX 15  // a reward counter's 4 bits",
             "#define NOTABLE_HAUNT_EGG_CAP 15      // eggs given per trainer", "",
             "#endif // GUARD_CONSTANTS_NOTABLE_HAUNTS_H", ""]

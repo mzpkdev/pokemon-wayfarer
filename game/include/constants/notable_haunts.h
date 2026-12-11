@@ -117,6 +117,7 @@
 #define HAUNT_IN_PROGRESS_NONE 0
 #define HAUNT_IN_PROGRESS_WALK 1
 #define HAUNT_IN_PROGRESS_SWAP_BATTLE 2
+#define HAUNT_IN_PROGRESS_HANDICAP 3
 #define NOTABLE_HAUNT_COUNTER_MAX 15  // a reward counter's 4 bits
 #define NOTABLE_HAUNT_EGG_CAP 15      // eggs given per trainer
 

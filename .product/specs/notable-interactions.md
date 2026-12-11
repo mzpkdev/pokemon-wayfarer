@@ -73,6 +73,7 @@ The ace is removed when the beat ends, before the greeting text.
 | Party hurt | A party Pokémon (not an egg) has HP below half its max HP, fainted included. |
 | Gift given today | The trainer's daily gift bit. |
 | Can walk | No NPC follower, a party Pokémon able to battle, and neither a Nuzlocke nor a One-Type run (a partner's team would break their rules). |
+| No spar | A Nuzlocke run, either mode (`IsNuzlockeActive` or `IsNuzlockeEasyActive`): a lost spar faints Pokémon the run would delete, and a lost spar with the whole team fainted would leave the player with no party. |
 
 The first row that fits wins:
 
@@ -81,7 +82,7 @@ The first row that fits wins:
 | `NOTABLE_OFFER_HEAL` | At a spot (any place but walking), Friend or Close, party hurt. |
 | `NOTABLE_OFFER_WALK` | Walking, Friend or Close, can walk. |
 | `NOTABLE_OFFER_GIFT` | Shop spot, Friend or Close, no gift given today. |
-| `NOTABLE_OFFER_SPAR` | Train spot, Met or above, and the trainer is not a double-battle duo. |
+| `NOTABLE_OFFER_SPAR` | Train spot, Met or above, not a Nuzlocke run, and the trainer is not a double-battle duo. |
 | `NOTABLE_OFFER_NONE` | Otherwise. |
 
 ### Heal
@@ -199,6 +200,9 @@ team, with the defeat line "Good match! That was fun." During a spar:
 
 After it: a win says "You've gotten strong!"; a loss says "That was fun.
 Let's go again sometime.", and each fainted party Pokémon is set to 1 HP.
+Either way the following Pokémon is refreshed for the party as it now
+stands. In a Nuzlocke run no spar is offered, and the spar's set-up
+refuses as a guard.
 
 ### Lines
 

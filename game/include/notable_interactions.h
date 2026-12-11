@@ -33,6 +33,7 @@ struct NotableOfferInputs
     bool8 partyHurt;       // a party Pokémon has fainted or is under half HP
     bool8 giftGivenToday;  // this trainer already gave a gift today
     bool8 canWalk;         // nobody walks with the player, and the player has a Pokémon able to battle
+    bool8 noSpar;          // a Nuzlocke run: a lost spar would delete the fainted team, so none is offered
 };
 
 NotableOfferId NotableInteractions_OfferFor(const struct NotableOfferInputs *inputs);
@@ -41,6 +42,9 @@ u16 NotableInteractions_GiftFor(u8 characterId, u8 stage, u16 day);
 // Whether a party Pokémon has fainted or is under half its HP.
 bool8 NotableInteractions_IsPartyHurt(void);
 
+// Whether this is a Nuzlocke run, in either mode. Spars and Handicap battles aren't offered in one: a loss faints
+// Pokémon the run would then delete.
+bool8 NotableInteractions_IsNuzlockeRun(void);
 // The world-sim slot of the trainer walking with the player, or 0xFF.
 u8 NotableInteractions_PartnerSlot(void);
 // A battle with a notable trainer that is practice: no money, no experience, no friendship, no whiteout. A Swap
@@ -51,6 +55,7 @@ enum NotableSparKind
     NOTABLE_SPAR_PLAIN,
     NOTABLE_SPAR_SWAP,          // the party is parked and the player fights with the trainer's ace
     NOTABLE_SPAR_SWAP_RESTORED, // the battle ended and the parked party is back
+    NOTABLE_SPAR_HANDICAP,      // the player's whole team against the trainer's lone ace; experience counts
 };
 
 // Whether a spar of any kind is running.
