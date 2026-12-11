@@ -953,4 +953,9 @@ gSpecials::
     def_special NotableEgg_Find
     def_special NotableEgg_TakeBack
     def_special NotableEgg_Settle
+    def_special NotableCourier_Give
+    def_special NotableCourier_FollowUp
+    def_special NotableCourier_BufferTrail
+    def_special NotableCourier_BufferDelivery
+    def_special NotableCourier_Settle
 #endif

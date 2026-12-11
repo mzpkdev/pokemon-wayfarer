@@ -210,7 +210,33 @@ static u64 HomeGyms(const struct NotableHauntPlacement *placement)
     return mask;
 }
 
-static u8 CourierRecipient(u8 haunt, u8 sender)
+bool8 NotableHaunt_BufferHometown(u8 *dest, u8 characterId)
+{
+    u8 hometown = NotableHaunts_GetTrainerHometown(characterId);
+
+    if (hometown == HAUNT_HOMETOWN_NONE || hometown >= ARRAY_COUNT(sHometownSections))
+    {
+        dest[0] = EOS;
+        return FALSE;
+    }
+    GetMapName(dest, sHometownSections[hometown], 0);
+    return TRUE;
+}
+
+bool8 NotableHaunt_BufferHauntName(u8 *dest, u8 characterId)
+{
+    u8 haunt = NotableHaunts_GetCharacterHaunt(characterId);
+
+    if (haunt == 0 || NotableHaunt_Get(haunt) == NULL)
+    {
+        dest[0] = EOS;
+        return FALSE;
+    }
+    StringCopy(dest, NotableHaunt_Get(haunt)->name);
+    return TRUE;
+}
+
+u8 NotableHaunt_CourierRecipient(u8 haunt, u8 sender)
 {
     struct NotableHauntPlacement placement;
 
@@ -243,7 +269,8 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
         break;
     case HAUNT_QUEST_COURIER:
         // One parcel at a time, and none with no recipient (spec "Giving the parcel").
-        if (gSaveBlock3Ptr->notableHaunts.courier.active || CourierRecipient(haunt, characterId) == NOTABLE_TRAINER_NONE)
+        if (NotableHaunts_IsCourierActive()
+         || NotableHaunt_CourierRecipient(haunt, characterId) == NOTABLE_TRAINER_NONE)
             return HAUNT_TALK_QUIRK;
         break;
     case HAUNT_QUEST_CATCH_ME_ONE:
@@ -291,7 +318,7 @@ const u8 *NotableHaunt_PrepareProposal(u8 haunt, u8 characterId)
     const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
     const struct NotableHauntLostSpot *spot;
     const u8 *line;
-    u8 recipient, recipientHaunt;
+    u8 recipient;
 
     gStringVar1[0] = gStringVar2[0] = gStringVar3[0] = EOS;
     if (data == NULL || trainer == NULL)
@@ -326,20 +353,13 @@ const u8 *NotableHaunt_PrepareProposal(u8 haunt, u8 characterId)
     case HAUNT_QUEST_EGG_SITTING:
         return line != NULL ? line : sProposal_EggSitting;
     case HAUNT_QUEST_COURIER:
-        recipient = CourierRecipient(haunt, characterId);
+        recipient = NotableHaunt_CourierRecipient(haunt, characterId);
         if (recipient == NOTABLE_TRAINER_NONE)
             return NULL;
         StringCopy(gStringVar1, NotableHaunt_TrainerName(recipient));
-        recipientHaunt = NotableHaunts_GetCharacterHaunt(recipient);
-        if (recipientHaunt != 0 && NotableHaunt_Get(recipientHaunt) != NULL)
-        {
-            StringCopy(gStringVar2, NotableHaunt_Get(recipientHaunt)->name);
-        }
-        else
-        {
-            u8 hometown = NotableHaunts_GetTrainerHometown(recipient);
-            GetMapName(gStringVar2, hometown < ARRAY_COUNT(sHometownSections) ? sHometownSections[hometown] : MAPSEC_NONE, 0);
-        }
+        // A recipient not placed is at home in their Gym, so the Gym's town is always right here.
+        if (!NotableHaunt_BufferHauntName(gStringVar2, recipient))
+            NotableHaunt_BufferHometown(gStringVar2, recipient);
         return line != NULL ? line : sProposal_Courier;
     case HAUNT_QUEST_WALK_WITH_ME:
         // Every walk names its own destination, so the haunt always authors the line.

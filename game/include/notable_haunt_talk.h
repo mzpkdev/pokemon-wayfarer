@@ -42,6 +42,12 @@ const struct NotableHauntLostSpot *NotableHaunt_ActiveLostSpot(const struct Nota
 // "away", as it does for the candidates.
 u8 NotableHaunt_PickRecipient(u8 sender, const struct NotableHaunt *haunt, const struct NotableHauntPlacement *placement,
                               u32 worldProgress, bool8 hasTicket, u64 homeGyms);
+// The recipient a Courier sender at this haunt would name now, from the saved placement; 0: no one.
+u8 NotableHaunt_CourierRecipient(u8 haunt, u8 sender);
+// A trainer's Gym town (their hometown's map name) into dest; FALSE, with dest empty, for a trainer with none.
+bool8 NotableHaunt_BufferHometown(u8 *dest, u8 characterId);
+// The name of the haunt a trainer is placed at into dest; FALSE, with dest empty, when they are at none.
+bool8 NotableHaunt_BufferHauntName(u8 *dest, u8 characterId);
 // Sprite palettes kept free besides the pair's own, as the walkers' companion keeps one.
 #define HAUNT_SPARE_PALETTES 1
 
@@ -82,6 +88,9 @@ u32 NotableHaunt_FallbackMoney(u8 characterId);
 // and resets the haunt's quest state (Catch me one's asked bit, Lost something's search). Every haunt quest's
 // completion runs it, through NotableHaunt_EventScript_Reward.
 void NotableHaunts_OnQuestCompleted(u8 haunt, bool8 poolEntry);
+// The trainer's share of a completed quest: their reward counter (a pool entry, never past the pool) and +10.
+// OnQuestCompleted runs it for the placed trainer; a Courier delivery runs it for the recipient, with no haunt.
+void NotableHaunts_PayTrainer(u8 characterId, bool8 poolEntry);
 // The haunt's done line (its own, else its quest type's shared one), or NULL when it has none.
 const u8 *NotableHaunt_DoneLine(u8 haunt);
 // The haunt's loss line (its own, else the Quiz's shared one), or NULL: NOT_READY.
@@ -130,13 +139,14 @@ u32 NotableHaunt_PrepareReward(void);
 // The fallback: adds the prize money for the trainer in VAR_HAUNT_CHARACTER, its amount in STR_VAR_1.
 void NotableHaunt_GiveFallbackMoney(void);
 // The reward was given: NotableHaunts_OnQuestCompleted for VAR_HAUNT_NUMBER, the counter moving unless it was the
-// fallback.
+// fallback. With VAR_HAUNT_NUMBER 0 (no haunt) it pays VAR_HAUNT_CHARACTER alone: NotableHaunts_PayTrainer.
 void NotableHaunt_ClaimReward(void);
 
-// The completed quest's reward, called with VAR_0x8004 = character and VAR_0x8005 = haunt after the done line and
-// PRAISE: GIFT and the item, a lesson, or the fallback's money. VAR_RESULT TRUE once given (the claim is set and
-// NotableHaunts_OnQuestCompleted has run); FALSE when it waits (a full Bag, a cancelled lesson, nobody able to
-// learn), with nothing changed. VAR_0x8004 and VAR_0x8005 hold the talk again on return.
+// The completed quest's reward, called with VAR_0x8004 = character and VAR_0x8005 = haunt (0: none, for a Courier
+// delivery, which claims no haunt) after the done line and PRAISE: GIFT and the item, a lesson, or the fallback's
+// money. VAR_RESULT TRUE once given (for a haunt, the claim is set and NotableHaunts_OnQuestCompleted has run; with
+// none, NotableHaunts_PayTrainer); FALSE when it waits (a full Bag, a cancelled lesson, nobody able to learn), with
+// nothing changed. VAR_0x8004 and VAR_0x8005 hold the talk again on return.
 extern const u8 NotableHaunt_EventScript_Reward[];
 
 // For field_control_avatar.c.

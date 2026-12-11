@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Four quests run through to the reward: Catch me one, Quiz, One on one and Bring me, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Walk with me, Lost something, Swap battle, Trade, Egg sitting and Courier propose, but `YES` only answers; Wanted and Handicap give `QUIRK`. No follow-up, traded slot, Courier delivery or Egg sitting runs yet, and the HNS cameos still stand. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine) and the fallback's [prize money](#prize-money). Built as engine pieces, not yet called by the talk: the [Egg engine](#egg-engine).
+Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Four quests run through to the reward: Catch me one, Quiz, One on one and Bring me, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Walk with me, Lost something, Swap battle, Trade, Egg sitting and Courier propose, but `YES` only answers; Wanted and Handicap give `QUIRK`. No follow-up, traded slot, Courier delivery or Egg sitting runs yet, and the HNS cameos still stand. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine) and the fallback's [prize money](#prize-money). Built as engine pieces, not yet called by the talk: the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s PARCEL, trail, and delivery.
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -1653,24 +1653,30 @@ neutral, and each replaces the whole "Last I heard…" sentence:
 
 | Recipient | Line |
 | --- | --- |
-| In the accepted event lineup | "{OTHER}'s off at the {LEAGUE} right now." |
 | The resolved [partner](sevii-masters.md#partner) | "Last I heard, {OTHER} was travelling with you!" |
+| In the accepted event lineup | "{OTHER}'s off at the {LEAGUE} right now." |
 | Not placed for any other reason | "Nobody's seen {OTHER} around lately." |
 
 `{LEAGUE}` names the accepted event's league: "INDIGO LEAGUE", "HOENN
 LEAGUE", or, since the Masters stays off the record
 ([identity](../../specs/sevii-masters.md#identity)), "SEVII ISLANDS". The checks go in
-the table's order. In v0 only the [trail](#refreshing-the-trail) uses them,
-since the proposal always names a placed recipient.
+the table's order, and before the recipient's Gym town or haunt, so a Gym
+leader walking with the player or in the lineup is never named by their
+town. In v0 only the [trail](#refreshing-the-trail) uses them,
+since the proposal always names a placed recipient. Until the Masters
+partner exists, the trainer walking with the player on a
+[Notable interactions walk](../../specs/notable-interactions.md) counts as
+the partner here, as placement already leaves them out.
 
 #### Refreshing the trail
 
 At a talk with the sender while the parcel is active and its **trail
 bit** is clear, the trail follow-up takes the place of the proposal or
-`QUIRK`: "Still got my parcel? Last I heard, {OTHER} was around {PLACE}."
-with the recipient's current haunt (or, unplaced, their Gym's town while
-their Gym object is shown), or "Still got my parcel?" and the
-[away line](#away-lines), then `BYE`. It sets the trail bit, so it plays
+`QUIRK`: "Still got my parcel?" and where the recipient is, checked in
+this order: travelling with the player or in the accepted lineup (the
+[away line](#away-lines)); their Gym's town while their Gym object is
+shown, or their current haunt ("Last I heard, {OTHER} was around
+{PLACE}."); else "Nobody's seen {OTHER} around lately." Then `BYE`. It sets the trail bit, so it plays
 once and the next talk returns to the haunt's own quest.
 
 The trail bit is set when the parcel is given or the trail plays, and
@@ -6113,6 +6119,48 @@ rules. Each special takes the character in `VAR_0x8004`:
   [world simulation](../../specs/notable-world-simulation.md#who-is-simulated)
   sets.
 
+Built and tested, not yet called from any haunt beyond the proposal
+([notable_courier.c](../../../game/src/notable_courier.c)); the Gym
+object's delivery is a later step. The PARCEL is `ITEM_COURIER_PARCEL`
+(903, after `ITEM_SILPH_CARD_KEY`), as recommended above; the saved
+first-time item flags keep their 113 bytes. The courier state's getters
+and setters are in notable_haunts.c, and load validation step 2 makes the
+Bag hold one PARCEL while a parcel is active and none otherwise; a
+PARCEL that can't come back to a full Key Items pocket settles the parcel
+unpaid, as an unplaceable sender or recipient does. Each
+special takes the talked-to character in `VAR_0x8004`:
+
+- **`specialvar VAR_RESULT, NotableCourier_Give`** (`VAR_0x8005` the
+  haunt): re-derives the recipient and, together, gives the PARCEL, saves
+  the courier state with the trail bit set, and sets the haunt's claim bit,
+  so a placement gives one parcel and only the next placement there can
+  give another. `FALSE`, with nothing changed, while a parcel is active,
+  when the haunt is claimed or isn't the sender's, with no recipient, or
+  with no room in Key Items (`NOT_READY`).
+- **`specialvar VAR_RESULT, NotableCourier_FollowUp`**: which Courier
+  follow-up the talk plays, without changing anything:
+  `COURIER_FOLLOWUP_DELIVERY` for the recipient, `COURIER_FOLLOWUP_TRAIL`
+  for the sender while the trail bit is clear, else `COURIER_FOLLOWUP_NONE`
+  ([constants/notable_courier.h](../../../game/include/constants/notable_courier.h),
+  which a haunt script includes). The talk flow's follow-up step orders it:
+  a delivery, then an Egg sitting follow-up, then the trail.
+- **`special NotableCourier_BufferTrail`**: the trail into `gStringVar4`
+  (the away line for the partner or the lineup, else their Gym's town while
+  the Gym object shows, else their haunt, else "Nobody's seen"), and sets
+  the trail bit.
+- **`special NotableCourier_BufferDelivery`**: "A parcel from {SENDER}? For
+  me? Thank you!" into `gStringVar4`.
+- **`special NotableCourier_Settle`**, once the recipient's reward is
+  given: removes the PARCEL, clears the courier state, and adds the
+  sender's +10. The sender's reward counter doesn't move.
+
+The recipient's reward is the shared `NotableHaunt_EventScript_Reward`
+with `VAR_0x8005` 0, no haunt: it pays the recipient's next entry, moves
+their counter, and adds their +10 through `NotableHaunts_PayTrainer`,
+claiming no haunt. So a delivery script is: the delivery line, the
+recipient's `PRAISE`, the reward with no haunt, and on `VAR_RESULT` `TRUE`
+`NotableCourier_Settle`; a reward that waits leaves the parcel active.
+
 ### Handicap engine
 
 - **Built.** The engine half exists, with no haunt using it yet:
@@ -6528,8 +6576,8 @@ Built, and not yet read by anything the player sees:
   prunes, then checks, and a failed check is a corrupt save; then step 4
   recomputes the placement. Not yet done, since what they act on doesn't
   exist: removing a walk's follower, lowering a reward counter to its pool's
-  length, keeping the PARCEL in step with the courier state, and the
-  traded-slot records.
+  length, and the traded-slot records. The PARCEL follows the courier
+  state in step 2 ([Courier engine](#courier-engine)).
 
 ### Haunt placement
 

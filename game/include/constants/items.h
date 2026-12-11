@@ -1087,7 +1087,8 @@ enum __attribute__((packed)) Item
 
 #if defined(POKEMON_WAYFARER)
     ITEM_SILPH_CARD_KEY = ITEM_HM09 + 1,
-    ITEMS_COUNT = ITEM_SILPH_CARD_KEY + 1,
+    ITEM_COURIER_PARCEL = ITEM_SILPH_CARD_KEY + 1, // a haunt Courier's parcel, apart from Oak's
+    ITEMS_COUNT = ITEM_COURIER_PARCEL + 1,
 #else
     ITEMS_COUNT,
 #endif

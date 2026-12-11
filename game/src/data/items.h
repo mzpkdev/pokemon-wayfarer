@@ -14769,6 +14769,19 @@ const struct ItemInfo gItemsInfo[] =
         .iconPic = gItemIcon_CardKey,
         .iconPalette = gItemIconPalette_CardKey,
     },
+
+    [ITEM_COURIER_PARCEL] =
+    {
+        .name = ITEM_NAME("PARCEL"),
+        .price = 0,
+        .description = COMPOUND_STRING("A parcel to deliver\n" "for a friend."),
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .iconPic = gItemIcon_Parcel,
+        .iconPalette = gItemIconPalette_Parcel,
+    },
 #endif
 
     [ITEM_CARD_KEY] =
