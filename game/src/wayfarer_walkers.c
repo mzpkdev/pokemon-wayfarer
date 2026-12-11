@@ -32,6 +32,7 @@
 #include "metatile_behavior.h"
 #include "overworld.h"
 #include "fake_rtc.h"
+#include "notable_haunt_talk.h"
 #include "notable_story.h"
 #include "script.h"
 #include "sprite.h"
@@ -1106,7 +1107,7 @@ static u8 FreeObjectSlots(void)
 
 // Spawning leaves at least this many object slots free for the map's own
 // objects (Cut trees, boulders, trainers) coming into view.
-#define SPAWN_FREE_SLOTS 3
+#define SPAWN_FREE_SLOTS WALKER_SPAWN_FREE_SLOTS
 
 // Spawns the restored local actor block first (Continue), then records on
 // this map in priority order, up to the map's capacity and the free slots.
@@ -4518,6 +4519,8 @@ void WayfarerWalkers_Update(void)
             {
                 u32 spawnStart = ScanlineStamp(), spawnCost;
                 sSpawnBackoff = 0;
+                // A haunt's placed trainer and buddy come first: they stand where placement put them.
+                NotableHaunt_UpdateObjects();
                 TrySpawn();
                 spawnCost = ScanlinesSince(spawnStart);
                 if (spawnCost > gWayfarerWalkersDebug.maxSpawnScanlines)
@@ -4753,6 +4756,31 @@ bool8 WayfarerWalkers_HideTemplate(const struct ObjectEventTemplate *template)
 bool8 WayfarerWalkers_HideFollower(void)
 {
     return sHideFollower;
+}
+
+u8 WayfarerWalkers_FreeObjectSlots(void)
+{
+    return FreeObjectSlots();
+}
+
+u8 WayfarerWalkers_FreeSpritePalettes(void)
+{
+    return FreeSpritePalettes();
+}
+
+bool8 WayfarerWalkers_IsLeaderAtHome(u8 characterId)
+{
+    u8 slot = WorldSim_SlotForCharacter(characterId);
+    const struct WayfarerWorldRecord *record;
+
+    if (slot >= WORLD_SIM_TRAINER_COUNT || !(Trainer(slot)->flags & WORLD_TRAINER_FLAG_GYM_LEADER))
+        return FALSE;
+    record = &State()->records[slot];
+    // The Gym-object rule's at-home half: home-locked, or dwelling at home in the Gym. Away or pinned is not at
+    // home, even while the Gym still shows the unbeaten leader's object.
+    if (record->state == WORLD_STATE_HOME_LOCKED)
+        return TRUE;
+    return WorldSim_IsSimulated(record) && record->state == WORLD_STATE_DWELLING && IsLeaderHomeInGym(slot);
 }
 
 #endif // IS_WAYFARER

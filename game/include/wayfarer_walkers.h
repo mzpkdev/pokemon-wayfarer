@@ -22,6 +22,10 @@
 #define WALKER_COMPANION_LOCALID (WALKER_LOCALID_BASE + WALKER_ACTOR_COUNT)
 // The talked-to walker's ace during the greeting beat (notable interactions).
 #define WALKER_TALK_ACE_LOCALID  (WALKER_COMPANION_LOCALID + 1)
+// 0xFB and 0xFC hold a haunt's trainer and buddy (LOCALID_NOTABLE_HAUNT_*, notable_haunt_talk.h); 0xFD and 0xFE
+// are the NPC and POKéMON followers.
+// Runtime spawns leave at least this many object slots free for the map's own objects coming into view.
+#define WALKER_SPAWN_FREE_SLOTS 3
 
 enum WalkerMode
 {
@@ -135,6 +139,12 @@ void WayfarerWalkers_OnHeapReset(void);             // InitHeap(gHeap)
 // league hook): a routine advance under way must not span them.
 void WayfarerWalkers_FlushWorldJobs(void);
 bool8 WayfarerWalkers_IsActorObject(const struct ObjectEvent *objectEvent);
+// Free object slots and sprite palettes now, for the other runtime spawns (a haunt's trainer and buddy).
+u8 WayfarerWalkers_FreeObjectSlots(void);
+u8 WayfarerWalkers_FreeSpritePalettes(void);
+// A Gym Leader really at home in their Gym now: home-locked, or dwelling at home there (the world simulation's
+// Gym-object rule without its unbeaten-while-away case). FALSE for anyone else.
+bool8 WayfarerWalkers_IsLeaderAtHome(u8 characterId);
 bool8 WayfarerWalkers_HideTemplate(const struct ObjectEventTemplate *template);
 bool8 WayfarerWalkers_HideFollower(void);
 // Profiling: the heartbeat's cost, measured by wayfarer_world.c.

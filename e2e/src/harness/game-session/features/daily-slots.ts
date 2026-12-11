@@ -4,6 +4,10 @@ import { type SessionRuntime } from "../runtime"
 const pinDay = 1 << 0
 const pinSeed = 1 << 1
 const noEmptyDays = 1 << 2
+const pinWorldProgress = 1 << 4 // DAILY_DEBUG_WORLD_PROGRESS: haunt placement's world progress
+
+const uint16Bytes = (value: number): Uint8Array =>
+  new Uint8Array([value & 0xff, (value >>> 8) & 0xff])
 
 const uint32Bytes = (value: number): Uint8Array =>
   new Uint8Array([value & 0xff, (value >>> 8) & 0xff, (value >>> 16) & 0xff, (value >>> 24) & 0xff])
@@ -14,9 +18,15 @@ export type DailySlotsApi = {
    * every dynamic spot hold a find, so a journey does not have to search for a lucky day. The pin
    * lives in EWRAM, so it applies to every map load until `unpin()` and is lost across a reset.
    * A map load stamps the day into the save, and draws key off that stamp, so a pinned day
-   * survives `saveAndReload()` on its own.
+   * survives `saveAndReload()` on its own. `worldProgress` pins what haunt placement reads as world progress
+   * (`NotableHaunts_GetWorldProgress`) instead of the player's TR.
    */
-  pin: (pins: { day: number; seed?: number; noEmpty?: boolean }) => Promise<void>
+  pin: (pins: {
+    day: number
+    seed?: number
+    noEmpty?: boolean
+    worldProgress?: number
+  }) => Promise<void>
   unpin: () => Promise<void>
   /** Writes the last pin again. A reset clears EWRAM, so a reload calls this before Continue loads the map. */
   reapply: () => Promise<void>
@@ -32,17 +42,27 @@ export type DailySlotsApi = {
 const awayOccupant = 0xfffe
 
 export const createDailySlotsApi = (runtime: SessionRuntime): DailySlotsApi => {
-  let lastPin: { day: number; seed?: number; noEmpty?: boolean } | undefined
+  let lastPin: { day: number; seed?: number; noEmpty?: boolean; worldProgress?: number } | undefined
   const api: DailySlotsApi = {
     pin: async (pins) => {
       lastPin = pins
-      const { day, seed, noEmpty } = pins
+      const { day, seed, noEmpty, worldProgress } = pins
       await runtime.writeBytes(runtime.address("gDailySlotsDebugDay"), uint32Bytes(day))
       if (seed !== undefined)
         await runtime.writeBytes(runtime.address("gDailySlotsDebugSeed"), uint32Bytes(seed))
+      if (worldProgress !== undefined)
+        await runtime.writeBytes(
+          runtime.address("gDailySlotsDebugWorldProgress"),
+          uint16Bytes(worldProgress),
+        )
       await runtime.writeBytes(
         runtime.address("gDailySlotsDebugFlags"),
-        new Uint8Array([pinDay | (seed === undefined ? 0 : pinSeed) | (noEmpty ? noEmptyDays : 0)]),
+        new Uint8Array([
+          pinDay |
+            (seed === undefined ? 0 : pinSeed) |
+            (noEmpty ? noEmptyDays : 0) |
+            (worldProgress === undefined ? 0 : pinWorldProgress),
+        ]),
       )
     },
     unpin: async () => {

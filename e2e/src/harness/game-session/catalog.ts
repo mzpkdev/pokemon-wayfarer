@@ -138,6 +138,7 @@ export const maps = {
   "goldenrod-train-station": { mapGroup: 5, mapNum: 14 },
   "cerulean-gym": { mapGroup: 14, mapNum: 5 },
   "pewter-gym": { mapGroup: 13, mapNum: 4 },
+  "pewter-museum": { mapGroup: 13, mapNum: 5 },
   "saffron-train-station": { mapGroup: 18, mapNum: 2 },
   "copycats-house-2f": { mapGroup: 18, mapNum: 8 },
   "indigo-plateau": { mapGroup: 0, mapNum: 64 },
