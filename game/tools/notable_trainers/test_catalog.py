@@ -94,7 +94,8 @@ class CatalogValidationTests(unittest.TestCase):
         catalog["trainers"][0]["voice"].update(changes)
         return catalog
 
-    def test_every_trainer_has_the_six_wired_voice_bits(self):
+    def test_every_trainer_has_all_fifteen_voice_bits(self):
+        self.assertEqual(len(generate.VOICE_BITS), 15)
         for trainer in self.catalog["trainers"]:
             self.assertEqual(set(trainer["voice"]), set(generate.VOICE_BITS), trainer["name"])
             self.assertIn("{PLAYER}", trainer["voice"]["heard"], trainer["name"])
@@ -107,13 +108,15 @@ class CatalogValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must address"):
             generate.validate(self.with_voice(heard="Hello there."))
         with self.assertRaisesRegex(ValueError, "only"):
-            generate.validate(self.with_voice(meet="I'm {ACE}!"))
+            generate.validate(self.with_voice(meet="I'm from {LOCAL}!"))
+        generate.validate(self.with_voice(meet="I'm BROCK, and this is {ACE}!", quirk="{BUDDY} and {ACE}!"))
         with self.assertRaisesRegex(ValueError, "charmap"):
             generate.validate(self.with_voice(meet="*Poof!*"))
 
     def test_voice_must_fit_one_message_box(self):
         with self.assertRaisesRegex(ValueError, "one message box"):
-            generate.validate(self.with_voice(meet=" ".join(["word"] * 40)))
+            # 69 characters, within the length rule, but too wide in pixels.
+            generate.validate(self.with_voice(meet=" ".join(["===="] * 14)[:69]))
 
     def test_voice_breaks_keep_every_word(self):
         widths = generate.glyph_widths()
@@ -174,6 +177,92 @@ class CatalogValidationTests(unittest.TestCase):
                 self.assertEqual(" ".join(box).split(), text.split(), f"{trainer['name']} {bit}")
                 for line in box:
                     self.assertLessEqual(generate.text_pixels(line, widths), generate.PHONE_LINE_PIXELS)
+
+    def test_item_is_only_in_gift_and_gift_always_names_it(self):
+        with self.assertRaisesRegex(ValueError, "gift must name"):
+            generate.validate(self.with_voice(gift="Take this."))
+        with self.assertRaisesRegex(ValueError, "gift must name"):
+            generate.validate(self.with_voice(praise="Nice! Have a {ITEM}."))
+        catalog = copy.deepcopy(self.catalog)
+        catalog["trainers"][0]["phone"]["hello"] = "Hi! Here's {ACE}."
+        with self.assertRaisesRegex(ValueError, "phone hello may use only"):
+            generate.validate(catalog)
+
+    def test_voice_is_at_most_seventy_characters(self):
+        # 71 narrow characters fit the box in pixels but break the authored length rule.
+        line = "il " * 23 + "i"
+        self.assertEqual(len(line), 70)
+        self.assertEqual(len(generate.wrap_voice(line + "l", generate.glyph_widths())), 1)
+        generate.validate(self.with_voice(ask=line))
+        with self.assertRaisesRegex(ValueError, "longer than 70"):
+            generate.validate(self.with_voice(ask=line + "l"))
+
+    def test_gift_is_measured_with_the_longest_item_in_the_pool(self):
+        # 60 characters of text: with POTION (6) the line is 66, with PEWTER CRUNCHIES (16) it is 76.
+        gift = "Take this {ITEM}. " + "xx " * 15 + "and"
+        catalog = self.with_voice(gift=gift)
+        catalog["trainers"][0]["rewardPool"] = [{"item": "ITEM_POTION", "fromProgress": 0}]
+        generate.validate(catalog)
+        catalog["trainers"][0]["rewardPool"].append({"item": "ITEM_PEWTER_CRUNCHIES", "fromProgress": 0})
+        with self.assertRaisesRegex(ValueError, "gift is longer than 70"):
+            generate.validate(catalog)
+
+    def test_generated_gift_and_ace_use_their_string_variables(self):
+        catalog = self.with_voice(quirk="{ACE} is my pride.")
+        voices = generate.generate_voices(catalog)
+        self.assertIn('sNotableVoice_BROCK_GIFT[] = _("Take this {STR_VAR_2}.', voices)
+        self.assertIn('sNotableVoice_BROCK_QUIRK[] = _("{STR_VAR_3} is my pride.");', voices)
+        self.assertIn(".notReady = sNotableVoice_BROCK_NOT_READY,", voices)
+        self.assertNotIn("{ITEM}", voices)
+        self.assertNotIn("{ACE}", voices)
+
+    def test_tate_liza_alternate_halves_in_every_bit(self):
+        catalog = copy.deepcopy(self.catalog)
+        duo = next(t for t in catalog["trainers"] if t["slug"] == "tate-liza")
+        duo["voice"]["yes"] = "TATE: Yay!"
+        with self.assertRaisesRegex(ValueError, "alternate halves"):
+            generate.validate(catalog)
+
+    def with_rewards(self, pool):
+        catalog = copy.deepcopy(self.catalog)
+        catalog["trainers"][0]["rewardPool"] = pool
+        return catalog
+
+    def test_every_trainer_has_a_reward_pool(self):
+        for trainer in self.catalog["trainers"]:
+            self.assertTrue(5 <= len(trainer["rewardPool"]) <= 6, trainer["name"])
+        _, table, _ = generate.generate(self.catalog)
+        self.assertIn("{ITEM_PEWTER_CRUNCHIES, 0},\n    {ITEM_HARD_STONE, 0},\n    {ITEM_NONE, 40},", table)
+        self.assertIn(".rewardPoolCount = ARRAY_COUNT(sNotableRewardPool_BROCK),", table)
+
+    def test_reward_pool_holds_one_to_fifteen_entries(self):
+        item = {"item": "ITEM_POTION", "fromProgress": 0}
+        generate.validate(self.with_rewards([item] * 15))
+        for pool in ([], [item] * 16, None):
+            with self.subTest(size=None if pool is None else len(pool)), \
+                    self.assertRaisesRegex(ValueError, "1..15 entries"):
+                generate.validate(self.with_rewards(pool))
+
+    def test_reward_items_exist_and_are_never_none(self):
+        for item in ("ITEM_NONE", "ITEM_NOT_A_THING", "Potion"):
+            with self.subTest(item=item), self.assertRaisesRegex(ValueError, "unknown reward item"):
+                generate.validate(self.with_rewards([{"item": item, "fromProgress": 0}]))
+
+    def test_reward_gates_are_whole_and_never_decrease(self):
+        for gate in (-1, 1.5, "40", None, True):
+            with self.subTest(gate=gate), self.assertRaisesRegex(ValueError, "whole number"):
+                generate.validate(self.with_rewards([{"lesson": True, "fromProgress": gate}]))
+        with self.assertRaisesRegex(ValueError, "never decrease"):
+            generate.validate(self.with_rewards([{"item": "ITEM_POTION", "fromProgress": 50},
+                                                 {"lesson": True, "fromProgress": 40}]))
+        generate.validate(self.with_rewards([{"item": "ITEM_POTION", "fromProgress": 40},
+                                             {"lesson": True, "fromProgress": 40}]))
+
+    def test_reward_entry_is_an_item_or_a_lesson(self):
+        for entry in ({"fromProgress": 0}, {"lesson": False, "fromProgress": 0},
+                      {"lesson": True, "item": "ITEM_POTION", "fromProgress": 0}):
+            with self.subTest(entry=entry), self.assertRaisesRegex(ValueError, "an item or a lesson"):
+                generate.validate(self.with_rewards([entry]))
 
     def test_buddy_is_a_roster_slot(self):
         for value in (0, 7, True, "1", None):

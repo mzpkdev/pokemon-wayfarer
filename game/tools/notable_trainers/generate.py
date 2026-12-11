@@ -43,9 +43,13 @@ FRUSTRATION = {move: category for category, moves in {
 TOXIC_MOVES = ("Toxic", "Toxic Spikes")
 
 
-# Voice bits the friendship talk flow wires (notable-spots.md#talk-flow). The remaining bits (ASK, YES, QUIRK, ...)
-# belong to haunts and are not game data yet (see the notable-haunt-voice-bits roadmap spec).
-VOICE_BITS = ("meet", "heard", "again", "hello", "close", "bye")
+# Voice bits (notable-haunt-voice-bits roadmap spec). The friendship talk flow plays the first six
+# (notable-spots.md#talk-flow); haunts use the rest, and NOT_YET and NEWS are kept for later uses.
+VOICE_BITS = ("meet", "heard", "again", "hello", "close", "bye",
+              "notYet", "news", "ask", "yes", "no", "notReady", "praise", "gift", "quirk")
+# A voice line is at most this many characters, with each slot counted at PLACEHOLDER_CHARS and, in GIFT, {ITEM} as
+# the longest item name in the trainer's reward pool. The pixel check below is the real box limit.
+VOICE_MAX_CHARS = 70
 # Phone voice bits (notable-trainers.md#phone-contacts): the greeting by stage (Friend, Close) and the farewell of a
 # call to a notable contact. Every trainer who can be a contact has them; Tate & Liza, who give no number, have none.
 PHONE_BITS = ("hello", "close", "bye")
@@ -54,10 +58,15 @@ MESSAGE_LINE_PIXELS = 208
 MESSAGE_BOX_LINES = 2
 # The phone's call box is narrower: a 28-tile window whose text starts 32 pixels in (pokenav_match_call_gfx.c).
 PHONE_LINE_PIXELS = 192
-# Worst-case characters a placeholder prints: a player name and a species name, each at its longest.
-PLACEHOLDER_CHARS = {"PLAYER": 7, "BUDDY": 10}
-# {BUDDY} is the buddy slot's current species: the talk code copies it into gStringVar1 before the line prints.
-PLACEHOLDER_TOKEN = {"PLAYER": "{PLAYER}", "BUDDY": "{STR_VAR_1}"}
+# Worst-case characters a placeholder prints: a player name, a species name, and an item name, each at its longest
+# (an item counts as the longest reward-pool item name; GIFT is measured against the trainer's own pool).
+PLACEHOLDER_CHARS = {"PLAYER": 7, "BUDDY": 10, "ACE": 10, "ITEM": 16}
+# The string variables the talk code fills before a line prints: {BUDDY} is the buddy slot's current species, {ITEM}
+# the reward item, and {ACE} the signature POKéMON's current species.
+PLACEHOLDER_TOKEN = {"PLAYER": "{PLAYER}", "BUDDY": "{STR_VAR_1}", "ITEM": "{STR_VAR_2}", "ACE": "{STR_VAR_3}"}
+# Slots each kind of line may use. {ITEM} is only in GIFT, which always names it.
+VOICE_SLOTS = {"PLAYER", "BUDDY", "ACE", "ITEM"}
+PHONE_SLOTS = {"PLAYER", "BUDDY"}
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
 
@@ -73,29 +82,30 @@ def glyph_widths() -> dict[str, int]:
     return result
 
 
-def text_pixels(text: str, widths: dict[str, int]) -> int:
-    """Width of a line with each placeholder counted as that many of the widest letter."""
+def text_pixels(text: str, widths: dict[str, int], slot_pixels: dict[str, int] | None = None) -> int:
+    """Width of a line with each placeholder counted as that many of the widest letter, or as slot_pixels gives."""
     widest = max(widths[c] for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
     total = 0
     for index, part in enumerate(re.split(r"\{(\w+)\}", text)):
         if index % 2:
-            total += PLACEHOLDER_CHARS[part] * widest
+            total += (slot_pixels or {}).get(part, PLACEHOLDER_CHARS[part] * widest)
         else:
             total += sum(widths[c] for c in part)
     return total
 
 
-def wrap_voice(text: str, widths: dict[str, int], line_pixels: int = MESSAGE_LINE_PIXELS) -> list[list[str]]:
+def wrap_voice(text: str, widths: dict[str, int], line_pixels: int = MESSAGE_LINE_PIXELS,
+               slot_pixels: dict[str, int] | None = None) -> list[list[str]]:
     """Break a voice line into message boxes of lines, without changing a word. Tate & Liza's halves break at LIZA."""
     if " LIZA: " in text:
         first, second = text.split(" LIZA: ", 1)
         halves = [first, "LIZA: " + second]
-        if all(text_pixels(h, widths) <= line_pixels for h in halves):
+        if all(text_pixels(h, widths, slot_pixels) <= line_pixels for h in halves):
             return [halves]
     lines, current = [], ""
     for word in text.split(" "):
         candidate = word if not current else current + " " + word
-        if text_pixels(candidate, widths) <= line_pixels:
+        if text_pixels(candidate, widths, slot_pixels) <= line_pixels:
             current = candidate
         else:
             lines.append(current)
@@ -104,22 +114,79 @@ def wrap_voice(text: str, widths: dict[str, int], line_pixels: int = MESSAGE_LIN
     return [lines[i:i + MESSAGE_BOX_LINES] for i in range(0, len(lines), MESSAGE_BOX_LINES)]
 
 
+def item_names() -> dict[str, str]:
+    """Display name of every item constant, as the Bag prints it."""
+    source = (ROOT / "src/data/items.h").read_text()
+    return dict(re.findall(r"\[(ITEM_\w+)\]\s*=\s*\{\s*\.name\s*=\s*ITEM_NAME\(\"([^\"]*)\"\)", source))
+
+
+def gift_slot(trainer: dict, widths: dict[str, int], names: dict[str, str]) -> tuple[int, int]:
+    """Characters and pixels {ITEM} takes in this trainer's GIFT: the longest item name in their reward pool."""
+    pool = [names.get(e["item"]) for e in trainer["rewardPool"] if "item" in e]
+    if None in pool:
+        raise ValueError(f"{trainer['name']}: a reward item has no name in src/data/items.h")
+    if not pool:
+        widest = max(widths[c] for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
+        return PLACEHOLDER_CHARS["ITEM"], PLACEHOLDER_CHARS["ITEM"] * widest
+    return max(len(n) for n in pool), max(text_pixels(n, widths) for n in pool)
+
+
+def voice_slot_pixels(trainer: dict, bit: str, widths: dict[str, int], names: dict[str, str]) -> dict[str, int] | None:
+    return {"ITEM": gift_slot(trainer, widths, names)[1]} if bit == "gift" else None
+
+
 def validate_voice(name: str, voice: dict, widths: dict[str, int], bits=VOICE_BITS, kind: str = "voice",
-                   line_pixels: int = MESSAGE_LINE_PIXELS) -> None:
+                   line_pixels: int = MESSAGE_LINE_PIXELS, item_slot: tuple[int, int] | None = None,
+                   tate_liza: bool = False) -> None:
+    """Check a trainer's voice (or phone) lines. item_slot is GIFT's {ITEM} width as (characters, pixels)."""
     if set(voice) != set(bits):
         raise ValueError(f"{name}: {kind} needs exactly {', '.join(bits)}")
+    slots = VOICE_SLOTS if kind == "voice" else PHONE_SLOTS
     for bit, text in voice.items():
         if not isinstance(text, str) or not text.strip() or text != text.strip() or "  " in text:
             raise ValueError(f"{name}: {kind} {bit} must be plain text with single spaces")
-        if set(PLACEHOLDER.findall(text)) - set(PLACEHOLDER_CHARS):
-            raise ValueError(f"{name}: {kind} {bit} may use only {{PLAYER}} and {{BUDDY}}")
+        used = PLACEHOLDER.findall(text)
+        if set(used) - slots:
+            raise ValueError(f"{name}: {kind} {bit} may use only " + ", ".join(f"{{{s}}}" for s in sorted(slots)))
         if kind == "voice" and bit == "heard" and "{PLAYER}" not in text:
             raise ValueError(f"{name}: voice heard must address {{PLAYER}}")
+        if kind == "voice" and (bit == "gift") != ("ITEM" in used):
+            raise ValueError(f"{name}: voice gift must name {{ITEM}}, and only gift may")
+        if kind == "voice" and tate_liza and not (text.startswith("TATE: ") and " LIZA: " in text):
+            raise ValueError(f"{name}: voice {bit} must alternate halves, TATE: ... LIZA: ...")
         for char in PLACEHOLDER.sub("", text):
             if char not in widths:
                 raise ValueError(f"{name}: {kind} {bit} has {char!r}, which the game charmap cannot print")
-        if len(wrap_voice(text, widths, line_pixels)) != 1:
+        slot_pixels = {"ITEM": item_slot[1]} if bit == "gift" and item_slot else None
+        if kind == "voice":
+            chars = {**PLACEHOLDER_CHARS, **({"ITEM": item_slot[0]} if bit == "gift" and item_slot else {})}
+            if len(PLACEHOLDER.sub(lambda m: "x" * chars[m.group(1)], text)) > VOICE_MAX_CHARS:
+                raise ValueError(f"{name}: voice {bit} is longer than {VOICE_MAX_CHARS} characters")
+        if len(wrap_voice(text, widths, line_pixels, slot_pixels)) != 1:
             raise ValueError(f"{name}: {kind} {bit} does not fit one message box")
+
+
+def validate_reward_pool(name: str, trainer: dict, known_items: set[str], capacity: int) -> None:
+    """The pool rules (notable-haunts.md#rewards-and-claims)."""
+    pool = trainer.get("rewardPool")
+    if not isinstance(pool, list) or not 1 <= len(pool) <= capacity:
+        raise ValueError(f"{name}: reward pool must contain 1..{capacity} entries")
+    previous = 0
+    for entry in pool:
+        gate = entry.get("fromProgress") if isinstance(entry, dict) else None
+        if type(gate) is not int or not 0 <= gate <= 65535:
+            raise ValueError(f"{name}: reward pool fromProgress must be a whole number from 0")
+        if gate < previous:
+            raise ValueError(f"{name}: reward pool gates never decrease")
+        previous = gate
+        if set(entry) == {"lesson", "fromProgress"} and entry["lesson"] is True:
+            if not trainer["movePool"]:
+                raise ValueError(f"{name}: a lesson needs a non-empty move pool")
+        elif set(entry) == {"item", "fromProgress"}:
+            if entry["item"] == "ITEM_NONE" or entry["item"] not in known_items:
+                raise ValueError(f"{name}: unknown reward item {entry['item']}")
+        else:
+            raise ValueError(f"{name}: a reward pool entry is an item or a lesson: {entry}")
 
 
 def symbol(prefix: str, name: str) -> str:
@@ -155,6 +222,11 @@ def validate(data: dict) -> None:
     if limit is None:
         raise ValueError("runtime move-pool capacity is missing")
     pool_capacity = int(limit.group(1))
+    reward_limit = re.search(r"^#define MAX_NOTABLE_REWARD_POOL (\d+)$",
+                             (ROOT / "include/notable_trainers.h").read_text(), re.M)
+    if reward_limit is None:
+        raise ValueError("runtime reward-pool capacity is missing")
+    reward_capacity = int(reward_limit.group(1))
     if data["version"] != 1 or len(trainers) != 38:
         raise ValueError("v0 requires catalog version 1 and exactly 38 entries")
     known = {
@@ -172,6 +244,7 @@ def validate(data: dict) -> None:
     opponents = set().union(*(set(re.findall(r"^#define (TRAINER_[A-Z0-9_]+)", p.read_text(), re.M)) for p in opponent_headers))
     ids, aliases = set(), set()
     widths = glyph_widths()
+    names = item_names()
     for trainer in trainers:
         name = trainer["name"]
         character_id = trainer["characterId"]
@@ -218,7 +291,9 @@ def validate(data: dict) -> None:
         validate_frustration(name, trainer["movePool"])
         if type(trainer["buddySlot"]) is not int or not 1 <= trainer["buddySlot"] <= 6:
             raise ValueError(f"{name}: buddy must be a roster slot from 1 to 6")
-        validate_voice(name, trainer["voice"], widths)
+        validate_reward_pool(name, trainer, known["ITEM_"], reward_capacity)
+        validate_voice(name, trainer["voice"], widths, item_slot=gift_slot(trainer, widths, names),
+                       tate_liza=trainer["slug"] == "tate-liza")
         # A contact is any trainer who gives a number: every league-eligible one (Tate & Liza give none).
         if trainer["league"]["enabled"]:
             if "phone" not in trainer:
@@ -251,15 +326,20 @@ def validate(data: dict) -> None:
         raise ValueError(f"Wayfarer badge coverage incomplete: {sorted(BADGE_ENCOUNTERS - aliases)}")
 
 
+def voice_symbol(slug: str, bit: str) -> str:
+    return symbol("sNotableVoice_", slug + "_" + re.sub(r"([A-Z])", r"_\1", bit))
+
+
 def generate_voices(data: dict) -> str:
     widths = glyph_widths()
+    names = item_names()
     trainers = sorted(data["trainers"], key=lambda t: t["characterId"])
     lines = ["// Generated from game/tools/notable_trainers/catalog.json. Do not edit by hand.", ""]
     for t in trainers:
         for bit in VOICE_BITS:
-            (box,) = wrap_voice(t["voice"][bit], widths)
+            (box,) = wrap_voice(t["voice"][bit], widths, slot_pixels=voice_slot_pixels(t, bit, widths, names))
             text = PLACEHOLDER.sub(lambda m: PLACEHOLDER_TOKEN[m.group(1)], "\\n".join(box))
-            lines.append(f"static const u8 {symbol('sNotableVoice_', t['slug'] + '_' + bit)}[] = _(\"{text}\");")
+            lines.append(f"static const u8 {voice_symbol(t['slug'], bit)}[] = _(\"{text}\");")
         for bit in PHONE_BITS if "phone" in t else ():
             (box,) = wrap_voice(t["phone"][bit], widths, PHONE_LINE_PIXELS)
             text = PLACEHOLDER.sub(lambda m: PLACEHOLDER_TOKEN[m.group(1)], "\\n".join(box))
@@ -269,7 +349,7 @@ def generate_voices(data: dict) -> str:
     for t in trainers:
         lines.append(f"    [{symbol('NOTABLE_TRAINER_', t['slug'])} - 1] =")
         lines.append("    {")
-        lines += [f"        .{bit} = {symbol('sNotableVoice_', t['slug'] + '_' + bit)}," for bit in VOICE_BITS]
+        lines += [f"        .{bit} = {voice_symbol(t['slug'], bit)}," for bit in VOICE_BITS]
         lines += [f"        .call{bit.capitalize()} = {symbol('sNotableVoice_', t['slug'] + '_call_' + bit)},"
                   for bit in PHONE_BITS if "phone" in t]
         lines.append("    },")
@@ -291,6 +371,11 @@ def generate(data: dict) -> tuple[str, str, str]:
         for entry in t["movePool"]:
             lines.append(f"    {{{symbol('MOVE_', entry['move'])}, {entry.get('fromLevel', 0)}}},")
         lines += ["};", ""]
+        lines.append(f"static const struct NotableRewardEntry {symbol('sNotableRewardPool_', t['slug'])}[] =")
+        lines.append("{")
+        for entry in t["rewardPool"]:
+            lines.append(f"    {{{entry.get('item', 'ITEM_NONE')}, {entry['fromProgress']}}},")
+        lines += ["};", ""]
     lines += ["const struct NotableTrainer gNotableTrainers[NOTABLE_TRAINER_COUNT] =", "{"]
     for t in trainers:
         key = symbol("sNotableMovePool_", t["slug"])
@@ -304,7 +389,7 @@ def generate(data: dict) -> tuple[str, str, str]:
             if slot.get("nature") is not None:
                 fields.append(f".nature = {symbol('NATURE_', slot['nature'])}")
             lines.append("            {" + ", ".join(fields) + "},")
-        lines += ["        },", "        .levelOffsets = {" + ", ".join(str(s["levelOffset"]) for s in t["roster"]) + "},", f"        .aceMask = {sum((1 << i) for i, s in enumerate(t['roster']) if s['isAce'])},", f"        .buddySlot = {t['buddySlot']},", f"        .movePool = {key},", f"        .movePoolCount = ARRAY_COUNT({key}),", "    },"]
+        lines += ["        },", "        .levelOffsets = {" + ", ".join(str(s["levelOffset"]) for s in t["roster"]) + "},", f"        .aceMask = {sum((1 << i) for i, s in enumerate(t['roster']) if s['isAce'])},", f"        .buddySlot = {t['buddySlot']},", f"        .movePool = {key},", f"        .movePoolCount = ARRAY_COUNT({key}),", f"        .rewardPool = {symbol('sNotableRewardPool_', t['slug'])},", f"        .rewardPoolCount = ARRAY_COUNT({symbol('sNotableRewardPool_', t['slug'])}),", "    },"]
     lines += ["};", "", "struct NotableEncounterAlias", "{", "    u16 trainerId;", "    u8 characterId;", "};", "", "static const struct NotableEncounterAlias sNotableEncounterAliases[] =", "{"]
     for t in trainers:
         for alias in t["encounterIds"]:

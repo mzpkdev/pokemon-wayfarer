@@ -1834,7 +1834,7 @@ a trainer pays from their **reward pool**, wherever they are placed.
 
 **Reward pool.** Each notable trainer authors one ordered reward pool, held
 in the catalog
-([Notable trainers](notable-trainers.md#haunt-values))
+([Notable trainers](../../specs/notable-trainers.md#haunt-and-routine-values))
 like the buddy. Each entry is an **item** (one `ITEM_*` constant) or a
 **lesson** (below), and has a **from world progress** gate: the entry opens
 once world progress (`GetTrainerRating()`, the player's TR) reaches the
@@ -6112,18 +6112,43 @@ Prototype first: nothing yet puts a haunt's trainer and buddy on a map.
 
 ### Voice bits and catalog fields
 
-- The generator
-  ([generate.py](../../../game/tools/notable_trainers/generate.py)) emits six
-  voice bits (`VOICE_BITS`: meet, heard, again, hello, close, bye) into
-  `struct NotableVoice`
-  ([notable_trainers.h](../../../game/include/notable_trainers.h)), and its
-  validator requires exactly that set, one message box each, with only
-  `{PLAYER}` and `{BUDDY}`. Haunts' other nine (`NOT_YET`, `NEWS`, `ASK`,
-  `YES`, `NO`, `NOT_READY`, `PRAISE`, `GIFT`, `QUIRK`) need the generator,
-  the validator, and the struct extended, about nine lines of ROM text per
-  trainer.
-- The catalog's buddy field is `buddySlot`. Reward pools have no field
-  yet; they are new catalog data ([trainer values](#trainer-values)).
+Implemented: the catalog data. Nothing plays the nine haunt bits or pays from
+a reward pool yet.
+
+- The catalog
+  ([catalog.json](../../../game/tools/notable_trainers/catalog.json)) holds
+  all fifteen [voice bits](notable-haunt-voice-bits.md) for every trainer,
+  copied from that file. The generator
+  ([generate.py](../../../game/tools/notable_trainers/generate.py),
+  `VOICE_BITS`) emits them into `struct NotableVoice`
+  ([notable_trainers.h](../../../game/include/notable_trainers.h)) as
+  `meet`, `heard`, `again`, `hello`, `close`, `bye`, `notYet`, `news`,
+  `ask`, `yes`, `no`, `notReady`, `praise`, `gift`, and `quirk`, with the
+  line breaks already placed.
+- Its validator requires exactly those fifteen per trainer, each one message
+  box and at most 70 characters, with slots counted at their worst case
+  (`{PLAYER}` 7, `{ACE}` and `{BUDDY}` 10, and `{ITEM}` as the longest item
+  name in that trainer's reward pool). Voice bits may use only `{PLAYER}`,
+  `{BUDDY}`, `{ACE}`, and `{ITEM}`; `HEARD` always holds `{PLAYER}`, `GIFT`
+  always holds `{ITEM}`, and no other bit does. Every Tate & Liza bit
+  alternates halves ("TATE: … LIZA: …").
+- The code that prints a bit fills the string variables first: `{BUDDY}` is
+  `{STR_VAR_1}` (the talk flow already does this), `{ITEM}` is
+  `{STR_VAR_2}`, and `{ACE}` is `{STR_VAR_3}`. No v0 bit uses `{ACE}`.
+- The catalog's buddy field is `buddySlot`; every trainer's matches the
+  `Buddy:` line in the voice bits.
+- Reward pools are the catalog field `rewardPool`, copied from
+  [notable trainer reward pools](notable-haunt-reward-pools.md): an ordered
+  list of `{"item": "ITEM_…", "fromProgress": n}` or
+  `{"lesson": true, "fromProgress": n}`. The generator emits each as a
+  `struct NotableRewardEntry` array (`item`, with `ITEM_NONE` for a lesson,
+  and `fromProgress`) on `struct NotableTrainer` (`rewardPool`,
+  `rewardPoolCount`). The generator checks the
+  [pool rules](#rewards-and-claims): 1 to `MAX_NOTABLE_REWARD_POOL` (15)
+  entries, existing items and never `ITEM_NONE`, whole gates from 0 that
+  never decrease, a lesson only with a move pool, and `GIFT` within 70
+  characters with the pool's longest item name. The ROM's catalog check
+  (`IsNotableTrainerCatalogValid`) repeats the count, item, and gate order.
 
 ### Challenge modes
 

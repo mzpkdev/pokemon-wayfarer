@@ -99,6 +99,14 @@ bool32 IsNotableTrainerCatalogValid(void)
         for (j = 0; j < trainer->movePoolCount; j++)
             if (trainer->movePool[j].move == MOVE_NONE || trainer->movePool[j].fromLevel > 100)
                 return FALSE;
+        // Reward pool rules (notable-haunts.md#rewards-and-claims); ITEM_NONE marks a lesson.
+        if (trainer->buddySlot < 1 || trainer->buddySlot > PARTY_SIZE || trainer->rewardPool == NULL
+         || trainer->rewardPoolCount == 0 || trainer->rewardPoolCount > MAX_NOTABLE_REWARD_POOL)
+            return FALSE;
+        for (j = 0; j < trainer->rewardPoolCount; j++)
+            if (trainer->rewardPool[j].item >= ITEMS_COUNT
+             || (j > 0 && trainer->rewardPool[j].fromProgress < trainer->rewardPool[j - 1].fromProgress))
+                return FALSE;
     }
     for (i = 0; i < ARRAY_COUNT(sNotableEncounterAliases); i++)
     {

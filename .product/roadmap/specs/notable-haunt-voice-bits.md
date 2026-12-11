@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Specification: [Notable haunts](notable-haunts.md#dialogue). The built bits (`MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE`, `BYE`, and the phone `HELLO`, `CLOSE` and `BYE`) are in `game/tools/notable_trainers/catalog.json` and play at walkers and in phone calls: see the [talk flow](../../specs/notable-spots.md#talk-flow). The other bits are authored here for haunts and are not in the catalog.
+Specification: [Notable haunts](notable-haunts.md#dialogue). The built bits (`MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE`, `BYE`, and the phone `HELLO`, `CLOSE` and `BYE`) are in `game/tools/notable_trainers/catalog.json` and play at walkers and in phone calls: see the [talk flow](../../specs/notable-spots.md#talk-flow). All fifteen bits for every trainer are now in the catalog too, checked by its generator ([engine notes](notable-haunts.md#voice-bits-and-catalog-fields)), but nothing plays the nine haunt bits until haunts exist. Change a line in the catalog and here together.
 
 Voice bits are short reusable lines for the 38 notable trainers. Haunts splice
 them into generic dialogue, so one haunt script works for any trainer. The
@@ -234,7 +234,7 @@ Buddy: slot 1, Venomoth (VENONAT early). Iconic ace.
 | NOT_READY | Not yet! Even a ninja has to train first. |
 | PRAISE | Amazing! Father would be impressed. I am, too! |
 | GIFT | Take this {ITEM}. A ninja's gift, straight from the shadows! |
-| BYE | Farewell! *Poof!* ...I'm still working on that part. |
+| BYE | Farewell! (Poof!) ...I'm still working on that part. |
 | QUIRK | Sorry to disappoint you... I'm only joking! It's really me! |
 
 Hooks: gym trainers disguised as her, then "Fufufufu... I'm sorry to
