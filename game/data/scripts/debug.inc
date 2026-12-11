@@ -249,8 +249,44 @@ Debug_EventScript_Script_6::
 	end
 
 Debug_EventScript_Script_7::
+#if IS_WAYFARER
+	@ Swap battle (notable-haunts.md#swap-battle) against Brock: the player fights with his ace, he fights with
+	@ a healed copy of the party's first Pokémon; the party comes back untouched.
+	lockall
+	setvar VAR_0x8004, NOTABLE_TRAINER_BROCK
+	setvar VAR_0x8005, 0
+	specialvar VAR_RESULT, NotableSwap_SetUp
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_SwapBattleRefused
+	special PlayTrainerEncounterMusic
+	dotrainerbattle
+	specialvar VAR_RESULT, NotableSwap_End
+	goto_if_eq VAR_RESULT, TRUE, Debug_EventScript_SwapBattleWon
+	msgbox Debug_Text_SwapBattleLost, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_SwapBattleWon:
+	msgbox Debug_Text_SwapBattleWon, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_SwapBattleRefused:
+	msgbox Debug_Text_SwapBattleRefused, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_Text_SwapBattleWon:
+	.string "Swap battle won.$"
+
+Debug_Text_SwapBattleLost:
+	.string "Swap battle lost.$"
+
+Debug_Text_SwapBattleRefused:
+	.string "No swap: the first POKéMON can't\nbattle.$"
+#else
 	release
 	end
+#endif
 
 Debug_EventScript_Script_8::
 	release

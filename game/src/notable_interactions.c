@@ -55,7 +55,7 @@ static const u8 sSparDefeatText[] = _("Good match! That was fun.");
 
 // The walker the player is talking to (its world slot), set by PickOffer for the offer's own specials.
 static EWRAM_DATA u8 sTalkSlot = 0;
-static EWRAM_DATA bool8 sSparActive = FALSE;
+static EWRAM_DATA u8 sSparKind = NOTABLE_SPAR_NONE; // enum NotableSparKind
 // The follower's tile and facing, read before it is destroyed at the end of a walk.
 static EWRAM_DATA s16 sPartnerX = 0;
 static EWRAM_DATA s16 sPartnerY = 0;
@@ -276,12 +276,23 @@ void NotableInteractions_MarkGiftGiven(void)
 
 bool8 NotableInteractions_IsSparBattle(void)
 {
-    return sSparActive;
+    return sSparKind != NOTABLE_SPAR_NONE;
 }
 
-// Sets up a battle against the talked-to trainer's current team: no money, no experience, no friendship, and a
-// loss doesn't white out. FALSE when the player has no Pokémon able to battle.
-u16 NotableInteractions_SetUpSpar(void)
+u8 NotableInteractions_GetSparKind(void)
+{
+    return sSparKind;
+}
+
+void NotableInteractions_SetSparKind(u8 kind)
+{
+    sSparKind = kind;
+}
+
+// Sets up a battle of this kind against the talked-to trainer (VAR_0x8004): no money, no experience, no
+// friendship, and a loss doesn't white out. FALSE, with nothing changed, when the player has no Pokémon able to
+// battle or the character has no encounter.
+bool32 NotableInteractions_BeginSpar(u8 kind)
 {
     u16 trainerId = GetNotableTrainerEncounterForCharacter(gSpecialVar_0x8004);
 
@@ -292,8 +303,21 @@ u16 NotableInteractions_SetUpSpar(void)
     TRAINER_BATTLE_PARAM.defeatTextA = (u8 *)sSparDefeatText;
     FlagSet(FLAG_NO_WHITEOUT);
     FlagSet(FLAG_DISABLE_EXP_GAIN);
-    sSparActive = TRUE;
+    sSparKind = kind;
     return TRUE;
+}
+
+// Clears what BeginSpar set. The party is left alone.
+void NotableInteractions_ClearSpar(void)
+{
+    FlagClear(FLAG_NO_WHITEOUT);
+    FlagClear(FLAG_DISABLE_EXP_GAIN);
+    sSparKind = NOTABLE_SPAR_NONE;
+}
+
+u16 NotableInteractions_SetUpSpar(void)
+{
+    return NotableInteractions_BeginSpar(NOTABLE_SPAR_PLAIN);
 }
 
 // After the spar: TRUE if the player won. The party stays as the battle left it, except that after a loss each
@@ -303,9 +327,7 @@ u16 NotableInteractions_EndSpar(void)
     u32 i;
     u16 hp = 1;
 
-    FlagClear(FLAG_NO_WHITEOUT);
-    FlagClear(FLAG_DISABLE_EXP_GAIN);
-    sSparActive = FALSE;
+    NotableInteractions_ClearSpar();
     if (gBattleOutcome == B_OUTCOME_WON)
         return TRUE;
     for (i = 0; i < PARTY_SIZE; i++)

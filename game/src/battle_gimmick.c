@@ -8,6 +8,7 @@
 #include "battle_setup.h"
 #include "battle_util.h"
 #include "item.h"
+#include "notable_swap_battle.h"
 #include "palette.h"
 #include "pokemon.h"
 #include "sprite.h"
@@ -36,6 +37,12 @@ void AssignUsableGimmicks(void)
 // Returns whether a battler is able to use a gimmick. Checks consumption and gimmick specific functions.
 bool32 CanActivateGimmick(enum BattlerId battler, enum Gimmick gimmick)
 {
+#if IS_WAYFARER
+    // Neither side of a Swap battle uses a gimmick: the ace's would hang on the player's key items, and the
+    // trainer's copy of the pick isn't theirs (notable-haunts.md#swap-battle-engine).
+    if (NotableSwap_IsSwapBattle())
+        return FALSE;
+#endif
     return gGimmicksInfo[gimmick].CanActivate != NULL && gGimmicksInfo[gimmick].CanActivate(battler);
 }
 

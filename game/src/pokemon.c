@@ -3659,6 +3659,15 @@ static void DecryptBoxMon(struct BoxPokemon *boxMon)
     }
 }
 
+// Gives a Pokémon another OT ID. Its secure data is encrypted with the OT ID, so a plain SetMonData of
+// MON_DATA_OT_ID would garble it; this re-encrypts it with the new ID.
+void SetMonOtId(struct Pokemon *mon, u32 otId)
+{
+    DecryptBoxMon(&mon->box);
+    mon->box.otId = otId;
+    EncryptBoxMon(&mon->box);
+}
+
 static const u8 sSubstructOffsets[4][24] =
 {
     [SUBSTRUCT_TYPE_0] = {0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 2, 3, 1, 1, 2, 3, 2, 3, 1, 1, 2, 3, 2, 3},

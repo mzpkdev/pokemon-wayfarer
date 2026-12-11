@@ -1,4 +1,5 @@
 #include "global.h"
+#include "notable_swap_battle.h"
 #include "nuzlocke.h"
 #include "challenge_menu.h"
 #include "event_data.h"
@@ -414,6 +415,11 @@ void NuzlockeDeleteFaintedPartyPokemon(void)
     // duplicate corpse in the PC under the cemetery option.
     if (GetBugContestFlag())
         return;
+#if IS_WAYFARER
+    // A Swap battle lends the player the trainer's ace and parks the real party, so the ace fainting is no death.
+    if (NotableSwap_IsPartySwapped())
+        return;
+#endif
 
     for (i = 0; i < PARTY_SIZE; i++)
     {

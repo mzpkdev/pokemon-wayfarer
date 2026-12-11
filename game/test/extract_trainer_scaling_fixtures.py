@@ -6,7 +6,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = {
-    "trainers_hns.h": ("TRAINER_ABE_HNS", "TRAINER_QUINN_HNS", "TRAINER_BROCK_HNS"),
+    "trainers_hns.h": ("TRAINER_ABE_HNS", "TRAINER_QUINN_HNS", "TRAINER_BROCK_HNS", "TRAINER_BROCK_DOJO_HNS"),
     "trainers.h": ("TRAINER_SAWYER_1", "TRAINER_TATE_AND_LIZA_1"),
     "trainers_wayfarer_local.h": ("TRAINER_VIRIDIAN_GYM_GIOVANNI_HNS",),
     "trainers_wayfarer_kanto.h": ("TRAINER_WAYFARER_KANTO_BLUE_BULBASAUR",),

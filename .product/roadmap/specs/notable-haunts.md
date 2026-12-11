@@ -5725,6 +5725,33 @@ that mode that also picks the move.
 
 ### Swap battle engine
 
+- **Built.** The engine half exists, with no haunt using it yet:
+  [notable_swap_battle.c](../../../game/src/notable_swap_battle.c). A
+  script sets `VAR_0x8004` to the character and `VAR_0x8005` to the
+  picked party slot, then runs `special NotableSwap_SetUp`,
+  `dotrainerbattle` and `special NotableSwap_End` (`VAR_RESULT` `TRUE` for
+  a win) with no save point between them. The battle is a spar of kind
+  Swap (`NOTABLE_SPAR_SWAP` in
+  [notable_interactions.h](../../../game/include/notable_interactions.h)),
+  so it already pays no money, sets no beaten flag, counts no win, and
+  leaves the walking partner out. SetUp refuses a double-battle trainer, a
+  fainted, empty or Egg pick, and a second set-up, with nothing changed;
+  it builds the ace (`CreateNotableSwapAce` in
+  [battle_main.c](../../../game/src/battle_main.c)) before it parks the
+  party. The trainer's OT name is cut to the OT field's seven characters
+  ("GIOVANN"). The battle's end puts the party back before the evolution
+  check and skips that check and the Pokérus roll; End puts it back too if
+  the battle never ran. A Swap battle also turns off the Mirror challenge
+  and the Nuzlocke deletion of a fainted Pokémon (the ace isn't the
+  player's). If the battle is aborted before it starts
+  (`AbortUnpreparedNotableBattle`, which drops the script before End),
+  the abort puts the party back and clears the spar.
+  `NotableSwap_RecoverOnLoad` clears the two flags for
+  [load validation](#load-validation); nothing calls it yet, since the
+  haunts' load validation (`NotableHaunts_OnLoad`) clears both flags
+  itself, and wave 4 wires it in. The overworld debug menu's
+  "Swap battle" entry runs one against Brock with the party's first
+  Pokémon.
 - **Parking.** `SavePlayerParty` in
   [load_save.c](../../../game/src/load_save.c) copies the live party and its
   count into the save block's party (`SavePlayerPartyMon` in
@@ -6161,6 +6188,10 @@ a reward pool yet.
 - With a party limit of 1, a given egg goes to the PC, as `ScriptGiveEgg`
   already does ([script_pokemon_util.c](../../../game/src/script_pokemon_util.c)),
   and Trade can't run, since it never takes the last able member.
+- With the Mirror challenge on, a [Swap battle](#swap-battle-engine) leaves
+  it out: the swap already trades the sides, and the Mirror's party copy
+  would overwrite the parked party. The Nuzlocke deletion of a fainted
+  POKéMON sits it out too, since the fainted ace isn't the player's.
 
 ### Haunt data and saved state
 
@@ -6809,6 +6840,11 @@ The acceptance checks:
   player's POKéMON against the trainer's full team.
 - **Gossip about handicap wins:** other trainers, phone calls, and the
   trainer card reading the [handicap beaten](#saved-state) bit.
+- **Short OT names:** an optional per-trainer OT name for the few names
+  longer than the OT field's seven characters (GIOVANNI, LT.SURGE,
+  FLANNERY), added with [Trade](#trade), whose POKéMON keep the name for
+  good. Until then the name is cut, which a [Swap battle](#swap-battle-engine)'s
+  ace, living only in battle, barely shows.
 
 ## References
 

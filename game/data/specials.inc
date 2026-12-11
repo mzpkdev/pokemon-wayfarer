@@ -904,6 +904,8 @@ gSpecials::
     def_special NotableInteractions_MarkGiftGiven
     def_special NotableInteractions_SetUpSpar
     def_special NotableInteractions_EndSpar
+    def_special NotableSwap_SetUp
+    def_special NotableSwap_End
     def_special NotableInteractions_StartWalk
     def_special NotableInteractions_PreparePartnerTalk
     def_special NotableInteractions_EndWalk
