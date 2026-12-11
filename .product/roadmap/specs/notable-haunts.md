@@ -1085,7 +1085,10 @@ POKéMON never count. A party POKéMON is eligible when it is:
 
 1. **of the trainer's type:** one of its current species' types is a type
    of one of the trainer's aces, read from the ace slots' authored species
-   as the [score](#score) reads them (Brock: Steel, Ground, Rock, Flying);
+   as the [score](#score) reads them (Brock: Steel, Ground, Rock, Flying).
+   A form that its held item sets is read as it will be once the item is
+   taken ([accepted](#accepted)): a Rock Arceus holding the Stone Plate is
+   Normal to Brock, and the value check reads the same species;
 2. **not an Egg;** and
 3. **not the player's last able POKéMON:** not the only party member that
    is neither fainted nor an Egg.
@@ -1127,7 +1130,12 @@ their totals say; overrides wait for playtest ([Later](#later)).
 1. **Held item.** The picked POKéMON's held item goes to the Bag. With no
    room for it, the system line "There's no room in the BAG for its held
    item." ends the talk with `BYE`: nothing is traded, and the quest stays
-   open.
+   open. Mail goes to the PC mailbox instead, message and all, as the party
+   menu's "send to PC" does; with the mailbox full, the system line
+   "There's no room in the PC's MAILBOX for its MAIL." ends the talk the
+   same way. A form its item set reverts once the item is taken
+   (`FORM_CHANGE_ITEM_HOLD`, as the party menu does): an Origin Giratina
+   leaves as the Altered Forme.
 2. **The scene.** The in-game trade scene plays (`DoInGameTradeScene`), and
    the player receives the offered filler in the picked POKéMON's party
    slot.
@@ -1236,6 +1244,11 @@ the POKéMON.
 #### Limits
 
 - One traded slot per trainer.
+- No fused POKéMON (Kyurem-Black or White, Necrozma's Dusk Mane or Dawn
+  Wings, a Calyrex rider): its partner waits in storage to be unfused. It
+  isn't dimmed on the selection screen; picking one plays the system line
+  "A fused POKéMON can't be traded. Its partner is waiting in the PC." and
+  `BYE`, and nothing changes. No trainer's filler is a fused form.
 - One trade, or one trade-back, per placement: the claim bit.
 - At most sixteen traded slots across all trainers, the size of the saved
   record pool ([saved state](#saved-state)). With every record in use, a
@@ -5959,16 +5972,16 @@ the rows of the [kind table](#bring-me).
   `specialvar NotableTrade_SetUp` (`NOTABLE_TRADE_REFUSAL_*`: no offer, a
   full record pool, or nothing to pick, all before the screen opens),
   `chooseboxmon SELECT_PC_MON_NOTABLE_TRADE`,
-  `specialvar NotableTrade_CheckValue`,
-  `specialvar NotableTrade_TakeHeldItem` (`FALSE` with no Bag room),
+  `specialvar NotableTrade_CheckValue` (`NOTABLE_TRADE_PICK_*`: unfair or
+  fused), `specialvar NotableTrade_TakeHeldItem` (`NOTABLE_TRADE_ITEM_*`:
+  no room in the Bag or the PC mailbox),
   `special NotableTrade_Prepare`, `special DoInGameTradeScene` and
   `special NotableTrade_Finish`. Prepare builds the received filler, or
   the player's POKéMON from its record, into `gEnemyParty[0]` and sets
   `VAR_0x8005` to `NOTABLE_TRADE_SCENE` plus the character, which
   [trade.c](../../../game/src/trade.c) reads to name the trainer and the
-  two POKéMON in place of an `sIngameTrades` entry, and to swap the party
-  slot in `VAR_0x8004` (the slot `chooseboxmon` picked), where the
-  table's trades pass `VAR_0x8005`. Finish writes the
+  two POKéMON in place of an `sIngameTrades` entry. The in-game scene
+  (`DoTradeAnim_Wireless`) already swaps the party slot in `VAR_0x8004`. Finish writes the
   record from the POKéMON the scene left in `gEnemyParty[0]`, or frees it
   after a trade-back. The overworld debug menu's "Trade with Brock"
   (Scripts…) runs the whole flow; the haunt's voice lines, the claim bit
@@ -6008,8 +6021,13 @@ the rows of the [kind table](#bring-me).
   mode is, and its filter (`NotableTrade_CanPick`) excludes any POKéMON
   outside `gPlayerParty`, an Egg, the last able member, and one with none
   of the trainer's ace types, or, for a trade-back, any but the received
-  filler. `NotableTrade_CanPickWanted` is the Wanted form, any POKéMON of
-  the wanted species by the same party rules, for the first Wanted haunt.
+  filler. It reads the types of the species the POKéMON becomes without
+  its held item (a copy with the item cleared, through
+  `TryBoxMonFormChange`). `NotableTrade_CanPickWanted` is the Wanted form,
+  any POKéMON of the wanted species by the same party rules, for the first
+  Wanted haunt. A fused form is one that `gFusionTablePointers` lists as
+  some fusion's result (`NotableTrade_IsFusedSpecies`); the check refuses
+  it after the pick, so the player hears why.
 - **Line values.** `GetTotalBaseStat` in
   [battle_ai_util.c](../../../game/src/battle_ai_util.c) sums the six base
   stats; `GetSpeciesEvolutions` ([pokemon.h](../../../game/include/pokemon.h))

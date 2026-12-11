@@ -12,8 +12,9 @@
 //   specialvar VAR_RESULT, NotableTrade_SetUp         @ after YES: NOTABLE_TRADE_REFUSAL_*
 //   chooseboxmon SELECT_PC_MON_NOTABLE_TRADE          @ the party only; VAR_0x8004 = the slot or PARTY_NOTHING_CHOSEN
 //   waitstate
-//   specialvar VAR_RESULT, NotableTrade_CheckValue    @ FALSE: "That's not a fair trade." (a trade-back is never weighed)
-//   specialvar VAR_RESULT, NotableTrade_TakeHeldItem  @ FALSE: no room in the Bag, and nothing changed
+//   specialvar VAR_RESULT, NotableTrade_CheckValue    @ NOTABLE_TRADE_PICK_*: unfair (never on a trade-back) or fused
+//   specialvar VAR_RESULT, NotableTrade_TakeHeldItem  @ NOTABLE_TRADE_ITEM_*: no room in the Bag or the PC mailbox,
+//                                                     @ and nothing changed
 //   special NotableTrade_Prepare                      @ builds gEnemyParty[0]
 //   special DoInGameTradeScene
 //   waitstate
@@ -46,10 +47,15 @@ u32 NotableTrade_FillerIVs(u8 characterId, u8 slot);
 void NotableTrade_BuildFiller(u8 characterId, u8 level, struct Pokemon *mon);
 
 // Whether a party POKéMON can be picked to trade with the trainer: a trade-back takes only the received filler, a
-// trade one of the trainer's ace types; never an Egg, the last able member, or anything outside the party.
+// trade one of the trainer's ace types; never an Egg, the last able member, or anything outside the party. Its type
+// is read as it will be once its held item is taken (an Arceus plate's form reverts).
 bool32 NotableTrade_CanPick(struct BoxPokemon *boxmon, u8 characterId);
 // As NotableTrade_CanPick, for a Wanted quest: the wanted species, any form.
 bool32 NotableTrade_CanPickWanted(struct BoxPokemon *boxmon, u16 wantedSpecies);
+
+// Whether the species is a fused form (Kyurem-Black or White, Necrozma's Dusk Mane or Dawn Wings, a Calyrex rider):
+// one is never traded, since its partner waits in storage.
+bool32 NotableTrade_IsFusedSpecies(u16 species);
 
 // Traded-slot records.
 struct NotableTradedSlot *NotableTrade_FindRecord(u8 characterId);

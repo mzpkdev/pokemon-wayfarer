@@ -5,6 +5,7 @@
 #include "data.h"
 #include "event_data.h"
 #include "item.h"
+#include "mail.h"
 #include "notable_haunts.h"
 #include "notable_moves.h"
 #include "notable_swap_battle.h"
@@ -85,6 +86,7 @@ static void ResetTrade(void)
     SetWorldProgress(0);
     StringCopy(gSaveBlock2Ptr->playerName, COMPOUND_STRING("RED"));
     ClearBag();
+    ClearAllMail();
     ZeroPlayerPartyMons();
     ZeroEnemyPartyMons();
     gSpecialVar_0x8004 = 0;
@@ -111,8 +113,8 @@ static void PlayScene(void)
 static void RunTrade(void)
 {
     EXPECT_EQ(NotableTrade_SetUp(), NOTABLE_TRADE_REFUSAL_NONE);
-    EXPECT(NotableTrade_CheckValue());
-    EXPECT(NotableTrade_TakeHeldItem());
+    EXPECT_EQ(NotableTrade_CheckValue(), NOTABLE_TRADE_PICK_ACCEPTED);
+    EXPECT_EQ(NotableTrade_TakeHeldItem(), NOTABLE_TRADE_ITEM_TAKEN);
     NotableTrade_Prepare();
     EXPECT_EQ(gSpecialVar_0x8005, NOTABLE_TRADE_SCENE + gSpecialVar_0x8006);
     PlayScene();
@@ -374,15 +376,83 @@ TEST("The value check accepts a line at least as strong as the offer's, and refu
     GiveMon(0, SPECIES_GEODUDE, 20);    // Golem's 495 against Omastar's 495
     GiveMon(1, SPECIES_PIDGEY, 20);     // Pidgeot's 479
     gSpecialVar_0x8004 = 0;
-    EXPECT(NotableTrade_CheckValue());
+    EXPECT_EQ(NotableTrade_CheckValue(), NOTABLE_TRADE_PICK_ACCEPTED);
     gSpecialVar_0x8004 = 1;
-    EXPECT(!NotableTrade_CheckValue());
+    EXPECT_EQ(NotableTrade_CheckValue(), NOTABLE_TRADE_PICK_UNFAIR);
     // Nothing picked, or a boxed pick, is never accepted.
     gSpecialVar_0x8004 = PARTY_NOTHING_CHOSEN;
-    EXPECT(!NotableTrade_CheckValue());
+    EXPECT_EQ(NotableTrade_CheckValue(), NOTABLE_TRADE_PICK_UNFAIR);
     gSpecialVar_0x8004 = PC_MON_CHOSEN;
-    EXPECT(!NotableTrade_CheckValue());
+    EXPECT_EQ(NotableTrade_CheckValue(), NOTABLE_TRADE_PICK_UNFAIR);
     EndTrade();
+}
+
+TEST("An item-held form is picked and valued as it will be once its item is taken")
+{
+    u16 item = ITEM_STONE_PLATE;
+
+    ResetTrade();
+    GiveMon(0, SPECIES_ARCEUS_ROCK, 50);
+    GiveMon(1, SPECIES_PIKACHU, 20);
+    SetMonData(&gPlayerParty[0], MON_DATA_HELD_ITEM, &item);
+    // A Rock Arceus is Rock only while it holds the Stone Plate; Brock would receive a Normal one.
+    EXPECT(!NotableTrade_CanPick(&gPlayerParty[0].box, NOTABLE_TRAINER_BROCK));
+    gSpecialVar_0x8004 = 0;
+    EXPECT_EQ(NotableTrade_CheckValue(), NOTABLE_TRADE_PICK_UNFAIR);
+    // Taking the plate turns it back, as the party menu does.
+    EXPECT_EQ(NotableTrade_TakeHeldItem(), NOTABLE_TRADE_ITEM_TAKEN);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_SPECIES), SPECIES_ARCEUS_NORMAL);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_STONE_PLATE), 1);
+    EndTrade();
+
+    // Origin Giratina is Ghost/Dragon either way, so Agatha takes it, and receives the Altered Forme.
+    ResetTrade();
+    gSpecialVar_0x8006 = NOTABLE_TRAINER_AGATHA;
+    GiveMon(0, SPECIES_GIRATINA_ORIGIN, 50);
+    GiveMon(1, SPECIES_PIKACHU, 20);
+    item = ITEM_GRISEOUS_CORE;
+    SetMonData(&gPlayerParty[0], MON_DATA_HELD_ITEM, &item);
+    EXPECT(NotableTrade_CanPick(&gPlayerParty[0].box, NOTABLE_TRAINER_AGATHA));
+    gSpecialVar_0x8004 = 0;
+    EXPECT_EQ(NotableTrade_CheckValue(), NOTABLE_TRADE_PICK_ACCEPTED);
+    EXPECT_EQ(NotableTrade_TakeHeldItem(), NOTABLE_TRADE_ITEM_TAKEN);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_SPECIES), SPECIES_GIRATINA_ALTERED);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_GRISEOUS_CORE), 1);
+    EndTrade();
+}
+
+TEST("A fused POKéMON is refused after the pick, and no trainer's filler is one")
+{
+    u32 characterId;
+
+    EXPECT(NotableTrade_IsFusedSpecies(SPECIES_KYUREM_BLACK));
+    EXPECT(NotableTrade_IsFusedSpecies(SPECIES_KYUREM_WHITE));
+    EXPECT(NotableTrade_IsFusedSpecies(SPECIES_NECROZMA_DUSK_MANE));
+    EXPECT(NotableTrade_IsFusedSpecies(SPECIES_NECROZMA_DAWN_WINGS));
+    EXPECT(NotableTrade_IsFusedSpecies(SPECIES_CALYREX_ICE));
+    EXPECT(NotableTrade_IsFusedSpecies(SPECIES_CALYREX_SHADOW));
+    EXPECT(!NotableTrade_IsFusedSpecies(SPECIES_KYUREM));
+    EXPECT(!NotableTrade_IsFusedSpecies(SPECIES_ZEKROM));
+    EXPECT(!NotableTrade_IsFusedSpecies(SPECIES_NECROZMA));
+    EXPECT(!NotableTrade_IsFusedSpecies(SPECIES_CALYREX));
+    EXPECT(!NotableTrade_IsFusedSpecies(SPECIES_GEODUDE));
+
+    // Lance's aces are Dragon: a Kyurem-Black is his type and outvalues his filler, but its Zekrom waits in storage.
+    ResetTrade();
+    gSpecialVar_0x8006 = NOTABLE_TRAINER_LANCE;
+    GiveMon(0, SPECIES_KYUREM_BLACK, 60);
+    GiveMon(1, SPECIES_PIKACHU, 20);
+    EXPECT(NotableTrade_CanPick(&gPlayerParty[0].box, NOTABLE_TRAINER_LANCE));
+    gSpecialVar_0x8004 = 0;
+    EXPECT_EQ(NotableTrade_CheckValue(), NOTABLE_TRADE_PICK_FUSED);
+    EndTrade();
+
+    for (characterId = 1; characterId <= NOTABLE_TRAINER_COUNT; characterId++)
+    {
+        const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
+        if (trainer != NULL)
+            EXPECT(!NotableTrade_IsFusedSpecies(trainer->roster[NotableTrade_OfferSlot(characterId)].species));
+    }
 }
 
 TEST("The picked POKéMON's held item goes to the Bag, and with no room nothing changes")
@@ -398,15 +468,45 @@ TEST("The picked POKéMON's held item goes to the Bag, and with no room nothing 
     gSpecialVar_0x8004 = 0;
     for (i = 0; i < pocket->capacity; i++)
         BagPocket_SetSlotItemIdAndCount(pocket, i, ITEM_POTION, 1);
-    EXPECT(!NotableTrade_TakeHeldItem());
+    EXPECT_EQ(NotableTrade_TakeHeldItem(), NOTABLE_TRADE_ITEM_BAG_FULL);
     EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_HELD_ITEM), ITEM_QUICK_CLAW);
     EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_QUICK_CLAW), 0);
     ClearBag();
-    EXPECT(NotableTrade_TakeHeldItem());
+    EXPECT_EQ(NotableTrade_TakeHeldItem(), NOTABLE_TRADE_ITEM_TAKEN);
     EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_HELD_ITEM), ITEM_NONE);
     EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_QUICK_CLAW), 1);
     // No held item: nothing to do.
-    EXPECT(NotableTrade_TakeHeldItem());
+    EXPECT_EQ(NotableTrade_TakeHeldItem(), NOTABLE_TRADE_ITEM_TAKEN);
+    EndTrade();
+}
+
+TEST("The picked POKéMON's Mail goes to the PC mailbox, message and all, and with no room nothing changes")
+{
+    u32 i, mailId;
+
+    ResetTrade();
+    GiveMon(0, SPECIES_GEODUDE, 20);
+    GiveMon(1, SPECIES_PIKACHU, 20);
+    mailId = GiveMailToMonByItemId(&gPlayerParty[0], ITEM_ORANGE_MAIL);
+    EXPECT_NE(mailId, MAIL_NONE);
+    gSaveBlock1Ptr->mail[mailId].words[0] = 0x1234;
+    gSpecialVar_0x8004 = 0;
+    // A full mailbox refuses it, and the POKéMON keeps its Mail.
+    for (i = PARTY_SIZE; i < MAIL_COUNT; i++)
+        gSaveBlock1Ptr->mail[i].itemId = ITEM_WAVE_MAIL;
+    EXPECT_EQ(NotableTrade_TakeHeldItem(), NOTABLE_TRADE_ITEM_MAILBOX_FULL);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_HELD_ITEM), ITEM_ORANGE_MAIL);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_MAIL), mailId);
+    // With room, the letter goes to the mailbox, not the Bag.
+    gSaveBlock1Ptr->mail[MAIL_COUNT - 1].itemId = ITEM_NONE;
+    EXPECT_EQ(NotableTrade_TakeHeldItem(), NOTABLE_TRADE_ITEM_TAKEN);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_HELD_ITEM), ITEM_NONE);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_MAIL), MAIL_NONE);
+    EXPECT_EQ(gSaveBlock1Ptr->mail[MAIL_COUNT - 1].itemId, ITEM_ORANGE_MAIL);
+    EXPECT_EQ(gSaveBlock1Ptr->mail[MAIL_COUNT - 1].words[0], 0x1234);
+    EXPECT_EQ(gSaveBlock1Ptr->mail[mailId].itemId, ITEM_NONE);
+    EXPECT_EQ(CountTotalItemQuantityInBag(ITEM_ORANGE_MAIL), 0);
+    ClearAllMail();
     EndTrade();
 }
 

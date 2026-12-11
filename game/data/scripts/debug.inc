@@ -357,9 +357,11 @@ Debug_EventScript_TradeAnswer:
 	waitstate
 	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, Debug_EventScript_TradeEnd
 	specialvar VAR_RESULT, NotableTrade_CheckValue
-	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_TradeUnfair
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_PICK_UNFAIR, Debug_EventScript_TradeUnfair
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_PICK_FUSED, Debug_EventScript_TradeFused
 	specialvar VAR_RESULT, NotableTrade_TakeHeldItem
-	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_TradeBagFull
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_ITEM_BAG_FULL, Debug_EventScript_TradeBagFull
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_ITEM_MAILBOX_FULL, Debug_EventScript_TradeMailboxFull
 	special NotableTrade_Prepare
 	special DoInGameTradeScene
 	waitstate
@@ -384,8 +386,18 @@ Debug_EventScript_TradeUnfair:
 	releaseall
 	end
 
+Debug_EventScript_TradeFused:
+	msgbox Debug_Text_TradeFused, MSGBOX_DEFAULT
+	releaseall
+	end
+
 Debug_EventScript_TradeBagFull:
 	msgbox Debug_Text_TradeBagFull, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_TradeMailboxFull:
+	msgbox Debug_Text_TradeMailboxFull, MSGBOX_DEFAULT
 	releaseall
 	end
 
@@ -406,9 +418,17 @@ Debug_Text_TradeNotReady:
 Debug_Text_TradeUnfair:
 	.string "That's not a fair trade.$"
 
+Debug_Text_TradeFused:
+	.string "A fused POKéMON can't be traded.\n"
+	.string "Its partner is waiting in the PC.$"
+
 Debug_Text_TradeBagFull:
 	.string "There's no room in the BAG for its\n"
 	.string "held item.$"
+
+Debug_Text_TradeMailboxFull:
+	.string "There's no room in the PC's MAILBOX\n"
+	.string "for its MAIL.$"
 
 Debug_Text_TradeDone:
 	.string "A fair trade. Look after that one.$"

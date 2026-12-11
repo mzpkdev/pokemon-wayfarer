@@ -3941,12 +3941,6 @@ static bool8 DoTradeAnim_Cable(void)
             sTradeAnim->state++;
         break;
     case STATE_TRY_EVOLUTION: // Only if in-game trade, link trades use CB2_TryLinkTradeEvolution
-#if IS_WAYFARER
-        // A notable trade's VAR_0x8005 names the trainer; the player's POKéMON is the party slot in VAR_0x8004.
-        if (gSpecialVar_0x8005 >= NOTABLE_TRADE_SCENE)
-            TradeMons(gSpecialVar_0x8004, 0);
-        else
-#endif
         TradeMons(gSpecialVar_0x8005, 0);
         gCB2_AfterEvolution = CB2_InGameTrade;
         evoTarget = GetEvolutionTargetSpecies(&gPlayerParty[gSelectedTradeMonPositions[TRADE_PLAYER]], EVO_MODE_TRADE, ITEM_NONE, &gEnemyParty[0], NULL, CHECK_EVO);

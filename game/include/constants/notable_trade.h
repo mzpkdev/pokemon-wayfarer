@@ -14,4 +14,14 @@
 #define NOTABLE_TRADE_REFUSAL_POOL_FULL 2   // every traded-slot record is in use
 #define NOTABLE_TRADE_REFUSAL_NOT_READY 3   // nothing in the party can be picked
 
+// NotableTrade_CheckValue, after the pick.
+#define NOTABLE_TRADE_PICK_ACCEPTED     0
+#define NOTABLE_TRADE_PICK_UNFAIR       1   // its line value is below the offer's
+#define NOTABLE_TRADE_PICK_FUSED        2   // a fused POKéMON, whose partner waits in storage
+
+// NotableTrade_TakeHeldItem, before the scene.
+#define NOTABLE_TRADE_ITEM_TAKEN        0   // none held, or it went to the Bag or the PC mailbox
+#define NOTABLE_TRADE_ITEM_BAG_FULL     1
+#define NOTABLE_TRADE_ITEM_MAILBOX_FULL 2
+
 #endif // GUARD_CONSTANTS_NOTABLE_TRADE_H

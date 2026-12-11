@@ -21,6 +21,7 @@
 #include "string_util.h"
 #include "wayfarer_daily_slots.h"
 #include "constants/characters.h"
+#include "constants/form_change_types.h"
 #include "constants/items.h"
 #include "constants/party_menu.h"
 #include "constants/pokeball.h"
@@ -232,6 +233,33 @@ static bool32 CanGiveAway(s32 partyIndex)
     return FALSE;
 }
 
+// The species the POKéMON becomes once its held item is taken: an item-held form (an Arceus plate, a Giratina orb)
+// reverts, so the pick and the value check judge the POKéMON the trainer receives.
+static u16 SpeciesWithoutHeldItem(const struct BoxPokemon *boxmon)
+{
+    struct BoxPokemon copy = *boxmon;
+    u16 item = ITEM_NONE;
+
+    SetBoxMonData(&copy, MON_DATA_HELD_ITEM, &item);
+    TryBoxMonFormChange(&copy, FORM_CHANGE_ITEM_HOLD);
+    return GetBoxMonData(&copy, MON_DATA_SPECIES);
+}
+
+// A fused form (Kyurem-Black or White, Necrozma's Dusk Mane or Dawn Wings, a Calyrex rider), whose partner waits
+// in storage to be unfused.
+bool32 NotableTrade_IsFusedSpecies(u16 species)
+{
+    const struct Fusion *fusions;
+    u32 i;
+
+    if (species >= NUM_SPECIES || (fusions = gFusionTablePointers[species]) == NULL)
+        return FALSE;
+    for (i = 0; fusions[i].fusionStorageIndex != FUSION_TERMINATOR; i++)
+        if (fusions[i].fusingIntoMon == species)
+            return TRUE;
+    return FALSE;
+}
+
 // The types of the trainer's ace slots' authored species, as placement's score reads them.
 static u32 AceTypeMask(const struct NotableTrainer *trainer)
 {
@@ -271,7 +299,7 @@ bool32 NotableTrade_CanPick(struct BoxPokemon *boxmon, u8 characterId)
     record = NotableTrade_FindRecord(characterId);
     if (record != NULL)
         return IsReceivedFiller(&gPlayerParty[partyIndex], characterId, record->slot - 1);
-    species = GetMonData(&gPlayerParty[partyIndex], MON_DATA_SPECIES);
+    species = SpeciesWithoutHeldItem(boxmon);
     return (AceTypeMask(trainer) & ((1u << gSpeciesInfo[species].types[0]) | (1u << gSpeciesInfo[species].types[1]))) != 0;
 }
 
@@ -281,8 +309,7 @@ bool32 NotableTrade_CanPickWanted(struct BoxPokemon *boxmon, u16 wantedSpecies)
 
     if (wantedSpecies == SPECIES_NONE || !CanGiveAway(partyIndex))
         return FALSE;
-    return SpeciesToNationalPokedexNum(GetMonData(&gPlayerParty[partyIndex], MON_DATA_SPECIES))
-        == SpeciesToNationalPokedexNum(wantedSpecies);
+    return SpeciesToNationalPokedexNum(SpeciesWithoutHeldItem(boxmon)) == SpeciesToNationalPokedexNum(wantedSpecies);
 }
 
 // --- Traded-slot records ----------------------------------------------------------------------------------------
@@ -572,12 +599,16 @@ u16 NotableTrade_CheckValue(void)
     u8 characterId = Character();
 
     if (picked == NULL || !NotableTrade_CanPick(&picked->box, characterId))
-        return FALSE;
+        return NOTABLE_TRADE_PICK_UNFAIR;
+    // Its partner would be left in storage with no way to unfuse.
+    if (NotableTrade_IsFusedSpecies(GetMonData(picked, MON_DATA_SPECIES)))
+        return NOTABLE_TRADE_PICK_FUSED;
     // A trade-back is a reversal: nothing is weighed.
     if (NotableTrade_FindRecord(characterId) != NULL)
-        return TRUE;
-    return GetSpeciesLineValue(GetMonData(picked, MON_DATA_SPECIES))
-        >= GetSpeciesLineValue(NotableTrade_OfferSpecies(characterId));
+        return NOTABLE_TRADE_PICK_ACCEPTED;
+    if (GetSpeciesLineValue(SpeciesWithoutHeldItem(&picked->box)) < GetSpeciesLineValue(NotableTrade_OfferSpecies(characterId)))
+        return NOTABLE_TRADE_PICK_UNFAIR;
+    return NOTABLE_TRADE_PICK_ACCEPTED;
 }
 
 u16 NotableTrade_TakeHeldItem(void)
@@ -586,22 +617,24 @@ u16 NotableTrade_TakeHeldItem(void)
     u16 item;
 
     if (picked == NULL)
-        return FALSE;
+        return NOTABLE_TRADE_ITEM_BAG_FULL;
     item = GetMonData(picked, MON_DATA_HELD_ITEM);
-    if (item == ITEM_NONE)
-        return TRUE;
-    if (!AddBagItem(item, 1))
-        return FALSE;
     if (ItemIsMail(item))
     {
-        TakeMailFromMon(picked);
+        // As the party menu's "send to PC": the letter, message and all, goes to the PC mailbox.
+        if (TakeMailFromMonAndSave(picked) == MAIL_NONE)
+            return NOTABLE_TRADE_ITEM_MAILBOX_FULL;
     }
-    else
+    else if (item != ITEM_NONE)
     {
+        if (!AddBagItem(item, 1))
+            return NOTABLE_TRADE_ITEM_BAG_FULL;
         item = ITEM_NONE;
         SetMonData(picked, MON_DATA_HELD_ITEM, &item);
     }
-    return TRUE;
+    // An item-held form reverts without its item, as when the party menu takes it.
+    TryFormChange(picked, FORM_CHANGE_ITEM_HOLD);
+    return NOTABLE_TRADE_ITEM_TAKEN;
 }
 
 void NotableTrade_Prepare(void)
