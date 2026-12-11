@@ -10,6 +10,7 @@
 #include "fieldmap.h"
 #include "item.h"
 #include "league_selection.h"
+#include "notable_haunt_walk.h"
 #include "notable_haunts.h"
 #include "notable_interactions.h"
 #include "notable_trainers.h"
@@ -283,6 +284,16 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
         if (NotableInteractions_IsNuzlockeRun())
             return HAUNT_TALK_QUIRK;
         break;
+    case HAUNT_QUEST_WALK_WITH_ME:
+        // Never proposed when it can't be done (spec "Walk with me", Offered): as if completed, with the claim clear.
+        if (!NotableHaunt_CanOfferWalk(haunt, characterId))
+            return HAUNT_TALK_QUIRK;
+        break;
+    case HAUNT_QUEST_LOST_SOMETHING:
+        // The keepsake is found: the next talk completes the quest.
+        if (NotableHaunts_GetSearch(haunt) == HAUNT_SEARCH_FOUND)
+            return HAUNT_TALK_DONE;
+        break;
     case HAUNT_QUEST_WANTED:
     case HAUNT_QUEST_HANDICAP:
         // Not built yet: no haunt in the catalog uses them.
@@ -434,6 +445,8 @@ static u16 ObjectMap(const struct ObjectEvent *objectEvent)
 static bool8 IsWalkPartner(u8 characterId)
 {
     u8 slot = NotableInteractions_PartnerSlot();
+    if (characterId != NOTABLE_TRAINER_NONE && characterId == NotableHaunts_GetWalkCharacter())
+        return TRUE;
     return slot < WORLD_SIM_TRAINER_COUNT && gWayfarerWorldTrainers[slot].characterId == characterId;
 }
 

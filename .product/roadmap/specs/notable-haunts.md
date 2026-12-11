@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Four quests run through to the reward: Catch me one, Quiz, One on one and Bring me, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Walk with me, Lost something, Swap battle, Trade, Egg sitting and Courier propose, but `YES` only answers; Wanted and Handicap give `QUIRK`. No follow-up, traded slot, Courier delivery or Egg sitting runs yet, and the HNS cameos still stand. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine) and the fallback's [prize money](#prize-money). Built as engine pieces, not yet called by the talk: the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s PARCEL, trail, and delivery.
+Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Six quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included) and Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Swap battle, Trade, Egg sitting and Courier propose, but `YES` only answers; Wanted and Handicap give `QUIRK`. No follow-up, traded slot, Courier delivery or Egg sitting runs yet, and the HNS cameos still stand. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine) and the fallback's [prize money](#prize-money). Built as engine pieces, not yet called by the talk: the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s PARCEL, trail, and delivery.
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -685,9 +685,10 @@ rules above hold, with these changes:
   and the saved placement holds the walking trainer until the walk ends
   ([saved state](#saved-state)), so the new day's draw for the haunt waits
   until then.
-- **Prototype first.** The ferries don't carry a follower yet
-  ([follower NPCs](#follower-npcs)), so this leg is built and tested before
-  the rest of By sea.
+- **The follower aboard.** The ferries carry the follower unchanged: the
+  boarding walk, a cabin's sleep, the arrival, going ashore, and a save at
+  sea ([follower NPCs](#follower-npcs)). The walk adds only its own hooks
+  ([haunt walks and Lost something](#haunt-walks-and-lost-something)).
 
 ### Lost something
 
@@ -5698,11 +5699,12 @@ destination kind.
   Away: partner, and they go home when it ends. A haunt walk's trainer stays
   Pinned at their haunt instead, so the pin outranks Away: partner there,
   and the trainer is back at the haunt when the walk ends. Both followers
-  are `PARTNER_NOTABLE`; the haunt walk (not built yet) is told apart by its
+  are `PARTNER_NOTABLE`; the haunt walk is told apart by its
   walk in progress (`questInProgress.kind` is the walk): then
   `NotableInteractions_PartnerSlot` names no partner, so neither the context
   nor placement's qualifier 1 nor the phone treats its trainer as walking
-  with the player.
+  with the player. The battle partner reads the follower itself, so the
+  haunt walk's trainer fights beside the player all the same.
 - **Walking frames.** Every notable trainer has an overworld graphic
   (`OBJ_EVENT_GFX_*` in
   [event_objects.h](../../../game/include/constants/event_objects.h)), but
@@ -5716,11 +5718,12 @@ destination kind.
   ([wayfarer_ferry.c](../../../game/src/wayfarer_ferry.c),
   [wayfarer_ferry_cabins.c](../../../game/src/wayfarer_ferry_cabins.c),
   [wayfarer_sevii_ferry.c](../../../game/src/wayfarer_sevii_ferry.c)) has no
-  follower handling: the boarding walk, the cabin's sleep question, the
-  clock advance at sea, and the arrival warp are untested with a follower,
-  so [By sea](#by-sea) is prototyped first. The Vermilion sailor's menu is
-  drawn by `DrawWayfarerVermilionPortMenu`, where the Seagallop row can be
-  left out.
+  follower handling of its own, and needs none: a prototype rode the S.S.
+  Aqua from Vermilion with a haunt walk's follower through the boarding walk,
+  a cabin's sleep, the arrival, going ashore at Slateport, and a save at sea,
+  and the follower stayed; a whiteout aboard cleared it and the voyage. The
+  Vermilion sailor's menu is drawn by `DrawWayfarerVermilionPortMenu`, where
+  the Seagallop row is left out during a walk by sea.
 
 ### Partner team
 
@@ -6586,8 +6589,8 @@ Built, and not yet read by anything the player sees:
   the swap's `FLAG_NO_WHITEOUT`; a handicap battle's,
   `HAUNT_IN_PROGRESS_HANDICAP`, clears `FLAG_NO_WHITEOUT` only),
   prunes, then checks, and a failed check is a corrupt save; then step 4
-  recomputes the placement. Not yet done, since what they act on doesn't
-  exist: removing a walk's follower, lowering a reward counter to its pool's
+  recomputes the placement. Step 1 removes a walk's follower. Not yet done,
+  since what they act on doesn't exist: lowering a reward counter to its pool's
   length, and the traded-slot records. The PARCEL follows the courier
   state in step 2 ([Courier engine](#courier-engine)).
 
@@ -6645,9 +6648,93 @@ with the API the map objects and the talk flow read in
   every scene the worked examples quote (day, world progress, the trainer
   drawn, and the weights), Route 1's first open days, and Diglett's Cave's
   rates.
+- **Held.** While any quest is in progress (a walk, or a battle that parks
+  the quest across its return to the field), placement keeps the saved
+  slots, so the trainer is still at the haunt when the quest ends; the next
+  map load after it draws again.
 - **Not yet built.** The resolved Masters partner (qualifier 1) waits for the
   partner. Placement recomputes on map loads and loads only: a badge won,
   an event accepted or ended mid-map reaches the haunts at the next map load.
+
+### Haunt walks and Lost something
+
+[notable_haunt_walk.c](../../../game/src/notable_haunt_walk.c) runs the two
+quests that go on past the talk.
+
+- **Offered.** A Walk with me haunt's talk gives `QUIRK`, with the claim bit
+  clear, while the walk can't start: the engine holds a follower (either
+  walk's), another quest is in progress, a Nuzlocke or One-Type run is on, the trainer has no world record
+  (the thirteen face-only trainers), or, by sea, no ship is at the port's
+  berth (`Ferry_GetPortShip`) or the S.S. Ticket isn't in the Bag. A party
+  with no able POKéMON still gets the proposal: `YES` answers with the
+  trainer's `NOT_READY`, then `BYE`.
+- **Start.** Otherwise `YES` is the trainer's `YES` and no `BYE`: the quest
+  in progress becomes the walk, and the engine's follower is created with the
+  trainer's walker sprite, `PARTNER_NOTABLE`, the Bike and water flags and
+  `FOLLOWER_NPC_FLAG_CLEAR_ON_WHITE_OUT`. The trainer and buddy leave the
+  standing tile; the trainer stays Pinned, and the phone has them at the
+  haunt.
+- **Exits.** Each of the field's warp checks (a step-on, arrow, stair or door
+  warp) asks the walk first, at its top, and so does a step across a map
+  edge into a connected map, only where the tile across can be entered (a
+  wall across the edge never asks). The edge check reads the held
+  direction, not the facing, since running or walking on, a press turns and
+  steps at once; the player then faces the edge. An exit on an arrow warp
+  asks as the player steps onto it. The exit plays the haunt's done line, `PRAISE`, the
+  reward, and `BYE` on the exit's tile; then the follower leaves and the
+  player takes the warp. A wrong exit asks "Giving up on the walk?": `YES`
+  is the trainer's `NO`, the walk ends, and the player takes the warp (at an
+  edge, walks on); `NO` steps the player one tile back, away from where they
+  face. A follower standing on that tile steps onto the player's at the same
+  time, so the two swap tiles and never share one. Talking to the follower
+  asks the same, and `YES` ends the walk there.
+- **Unfinished.** A whiteout ends the walk after the follower flag has
+  cleared the follower; a reload ends it at load validation step 1, which
+  clears the follower's data and removes its object from the save and from
+  the objects the load has already copied out for Continue. The walk is on
+  only while its own follower is (`PARTNER_NOTABLE` with the walker's talk
+  script): when the engine drops the follower (no free object slot on a warp
+  or a reload), no exit, edge or partner check sees a walk, and the next
+  warp's object spawn ends it unpaid with the claim bit clear; placement
+  stops waiting from the next map load. A Notable interactions walk started
+  meanwhile is never taken for the walker. Every other end runs the
+  placement update the walk held back, so the trainer is back at their
+  haunt, or a new day's draw takes it.
+- **By sea.** The walk's port is the berth among the haunt's quest maps.
+  While it lasts, Vermilion's sailor leaves out the Seagallop and "Board
+  S.S. Anne" rows, and every
+  Lilycove charter is unavailable, so the attendant boards the ship directly.
+  Aboard at sea, talking to the trainer asks the bed's question
+  (`Ferry_EventScript_SleepAsk`). Stepping off, by the exit sailor or by
+  the Anne's gangway warp, reads the voyage: in port at the stop after the
+  walk's port in the ship's loop, the done flow plays aboard, then the
+  player goes ashore; in port at the walk's own port, "Giving up on the
+  walk?" (`NO` stays aboard). The ferry's field poll ends the walk silently
+  once the voyage has left the next port.
+- **Lost something.** `YES` sets the search state to searching. While it is
+  searching and the claim bit is clear, facing the active spot and pressing
+  A plays the item fanfare and "{PLAYER} found the lost keepsake!", and sets
+  found; the next talk is the greeting, the done line, `PRAISE`, the reward,
+  and `BYE`. The Dowsing Machine's scan counts the active spot as a hidden
+  item.
+- **Reward.** Every completion, at an exit, ashore or in the talk after
+  a find, runs the shared done line, `PRAISE` and reward
+  ([quests and rewards](#quests-and-rewards)). The walk sets the talk's
+  trainer and haunt for it, since an exit starts from the field. The walk
+  ends whatever the reward does: one that waits (a full Bag) leaves the
+  claim bit clear, so the trainer proposes the walk again.
+- **Tests.** The mechanics tests are prefixed "Haunt quests" in
+  [test/notable_haunt_walk.c](../../../game/test/notable_haunt_walk.c): the
+  offer, `NOT_READY`, the partner, both walks' exits, giving up, a whiteout,
+  a dropped follower, a reload, a save and load mid-walk, and the search. The journey
+  [wayfarer-notable-haunts-walk.e2e.ts](../../../e2e/src/journeys/wayfarer-notable-haunts-walk.e2e.ts)
+  walks Rock Tunnel with Brock (day 7), gives up and reloads, sails from the
+  Vermilion harbour with Misty (day 13) to Slateport, and finds Brock's
+  keepsake outside Mt. Moon (day 8).
+- **Not as written.** The done flow plays at the exit before stepping
+  through, not on the far side, and by sea aboard as the player goes ashore.
+  Rock Tunnel's second scene has Bruno walk, but his sheet is face-only, so
+  until it is drawn he gives `QUIRK` there.
 
 ### Test hooks and budgets
 

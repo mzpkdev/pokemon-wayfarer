@@ -4,6 +4,7 @@
 #if IS_WAYFARER
 #include "event_data.h"
 #include "item.h"
+#include "notable_haunt_walk.h"
 #include "notable_trainers.h"
 #include "trainer_rating.h"
 #include "wayfarer_daily_slots.h"
@@ -262,7 +263,7 @@ void NotableHaunts_SetQuestInProgress(u8 haunt, u8 kind)
     }
 }
 
-// Load validation step 1. A walk's follower is the walk's to remove once walks exist; a Swap battle saved
+// Load validation step 1. A walk's follower goes (NotableHaunts_ClearWalkFollower); a Swap battle saved
 // mid-swap keeps the parked party as it is and gives back the two flags the swap sets (no experience, no
 // whiteout), leaving the quest unfought. A Handicap battle sets only the whiteout flag; its attempt is spent only
 // when its battle ends (NotableHandicap_End), so one saved mid-battle comes back unspent.
@@ -270,6 +271,9 @@ static void ClearQuestInProgress(void)
 {
     struct NotableHauntQuestInProgress *quest = &State()->questInProgress;
 
+    // A walk interrupted by a reload is unfinished: its follower goes (a Notable interactions walk's stays).
+    if (quest->kind == HAUNT_IN_PROGRESS_WALK)
+        NotableHaunts_ClearWalkFollower();
     if (quest->kind == HAUNT_IN_PROGRESS_SWAP_BATTLE)
     {
         FlagClear(FLAG_DISABLE_EXP_GAIN);
@@ -611,8 +615,9 @@ static void UpdatePlacement(bool8 always)
     u32 i, j, day = DailySlots_GetStampedDay(), worldProgress = NotableHaunts_GetWorldProgress();
     u32 stamp;
 
-    // A walk keeps its trainer at their haunt until it ends.
-    if (State()->questInProgress.kind == HAUNT_IN_PROGRESS_WALK)
+    // A quest in progress keeps its trainer at their haunt until it ends: a walk, and a battle whose return to the
+    // field loads the map (its experience can move world progress) before the quest's end reads the slot.
+    if (NotableHaunts_GetQuestInProgress() != HAUNT_IN_PROGRESS_NONE)
         return;
     // Most map loads change nothing placement reads: the saved placement stands (a recompute takes most of a
     // frame).

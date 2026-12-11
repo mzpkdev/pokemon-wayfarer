@@ -86,6 +86,8 @@ Ferry_EventScript_ExitSailor::
 	goto_if_eq VAR_RESULT, TRUE, Ferry_EventScript_ExitAtSea
 	specialvar VAR_RESULT, Ferry_CanDisembark
 	goto_if_eq VAR_RESULT, FALSE, Ferry_EventScript_ExitAtSea
+	@ A haunt walk by sea completes at the next port, or asks before giving up at the port it started from.
+	call NotableHaunt_EventScript_WalkAshore
 	special Ferry_BufferArrivalPort
 	msgbox Ferry_Text_GoAshore, MSGBOX_DEFAULT
 	closemessage

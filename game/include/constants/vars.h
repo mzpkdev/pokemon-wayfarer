@@ -340,6 +340,13 @@
 
 #define SPECIAL_VARS_END              0x8015
 
+// Special-var aliases. Kept here, beside the special vars, so every script that names them (a haunt's talk reaches
+// the ferries' scripts through a walk by sea) reads them from the one place the Hoenn content audit maps.
+// Where a haunt quest keeps the talk's trainer and haunt (VAR_0x8004 and VAR_0x8005) while a pick screen, a battle
+// or the reward borrows those.
+#define VAR_HAUNT_CHARACTER           VAR_0x800A
+#define VAR_HAUNT_NUMBER              VAR_0x800B
+
 // If an overworld trigger uses this pseudo-variable as the trigger check,
 // then the script will be run using RunScriptImmediately instead of in the
 // global script context. This means it will run faster, but cannot do any

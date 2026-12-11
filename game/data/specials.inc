@@ -912,6 +912,14 @@ gSpecials::
     def_special NotableOneOnOne_ChooseMon
     def_special NotableOneOnOne_SetUp
     def_special NotableOneOnOne_End
+    def_special NotableHaunt_AcceptQuest
+    def_special NotableHaunt_BeginWalk
+    def_special NotableHaunt_EndWalk
+    def_special NotableHaunt_TakeWalkWarp
+    def_special NotableHaunt_GetStepBack
+    def_special NotableHaunt_PrepareWalkerTalk
+    def_special NotableHaunt_GetWalkAshore
+    def_special NotableHaunt_FindKeepsake
     def_special NotableInteractions_AceOut
     def_special NotableInteractions_AceEmote
     def_special NotableInteractions_FollowerEmote

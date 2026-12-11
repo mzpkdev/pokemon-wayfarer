@@ -13,6 +13,7 @@
 #define HAUNT_TALK_PROPOSAL 1   // the quest is open this placement: ASK, the proposal, YES / NO
 #define HAUNT_TALK_QUIRK    2   // the quest has paid out (or can't be given now): QUIRK
 #define HAUNT_TALK_SHOW     3   // Catch me one, asked: the showing (or NOT_READY with none to show)
+#define HAUNT_TALK_DONE     4   // the quest is done and its reward due (Lost something's find): the done line
 
 // The voice bits a haunt script buffers with NotableHaunt_BufferVoice (in VAR_0x8006).
 #define HAUNT_VOICE_ASK       0
@@ -32,9 +33,28 @@
 // The Quiz's questions (NOTABLE_QUIZ_QUESTIONS in notable_quiz.h).
 #define HAUNT_QUIZ_QUESTIONS 3
 
-// Where a haunt quest keeps the talk's trainer and haunt (VAR_0x8004 and VAR_0x8005) while a pick screen, a battle
-// or the reward borrows those.
-#define VAR_HAUNT_CHARACTER VAR_0x800A
-#define VAR_HAUNT_NUMBER    VAR_0x800B
+// Where a haunt quest keeps the talk's trainer and haunt: VAR_HAUNT_CHARACTER and VAR_HAUNT_NUMBER (constants/vars.h).
+
+// Haunt walks and Lost something's search (notable haunts spec, "Walk with me", "By sea", "Lost something").
+
+// What YES to a proposal does (NotableHaunt_AcceptQuest's result).
+#define HAUNT_ACCEPT_ANSWERED  0   // the trainer's YES, then BYE
+#define HAUNT_ACCEPT_WALK      1   // the trainer's YES, and the walk starts: no BYE
+#define HAUNT_ACCEPT_NOT_READY 2   // a walk with no able POKéMON: the trainer's NOT_READY, then BYE
+
+// What a warp or a map edge is to the walk in progress.
+#define HAUNT_WALK_EXIT_NONE  0
+#define HAUNT_WALK_EXIT_DONE  1   // the exit: the walk completes
+#define HAUNT_WALK_EXIT_WRONG 2   // a wrong exit: "Giving up on the walk?"
+
+// Talking to the walk's follower (NotableHaunt_PrepareWalkerTalk's result).
+#define HAUNT_WALKER_NONE    0   // no haunt walk: the script ends
+#define HAUNT_WALKER_GIVE_UP 1   // "Giving up on the walk?"
+#define HAUNT_WALKER_SLEEP   2   // aboard at sea: the bed's question
+
+// The exit sailor aboard, during a walk by sea (NotableHaunt_GetWalkAshore's result).
+#define HAUNT_ASHORE_NONE    0   // no walk by sea, or nothing to it: going ashore as usual
+#define HAUNT_ASHORE_DONE    1   // the ship's next port: the walk completes, then ashore
+#define HAUNT_ASHORE_GIVE_UP 2   // the port the walk started from: "Giving up on the walk?"
 
 #endif // GUARD_CONSTANTS_NOTABLE_HAUNT_TALK_H

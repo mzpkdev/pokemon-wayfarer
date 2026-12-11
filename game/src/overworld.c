@@ -8,6 +8,7 @@
 #include "trainer_only_encounter.h"
 #include "league_circuit.h"
 #include "overworld.h"
+#include "notable_haunt_walk.h"
 #include "constants/heal_locations.h"
 #include "battle_pyramid.h"
 #include "battle_setup.h"
@@ -528,6 +529,10 @@ static void Overworld_ResetStateAfterWhiteOut(void)
         VarSet(HOENN_VAR_ID(VAR_ABNORMAL_WEATHER_LOCATION), ABNORMAL_WEATHER_NONE);
     }
     FollowerNPC_TryRemoveFollowerOnWhiteOut();
+#if IS_WAYFARER
+    // A haunt walk ends unfinished; its follower's flag has just cleared it.
+    NotableHaunts_OnWhiteOut();
+#endif
 }
 
 static void UpdateMiscOverworldStates(void)
@@ -2939,6 +2944,10 @@ static void InitObjectEventsLocal(void)
     ResetInitialPlayerAvatarState();
     TrySpawnObjectEvents(0, 0);
     FollowerNPC_HandleSprite();
+#if IS_WAYFARER
+    // Spawning may have dropped a haunt walk's follower (no free object slot): the walk ends with it.
+    NotableHaunts_DropLostWalk();
+#endif
     UpdateFollowingPokemon();
     TryRunOnWarpIntoMapScript();
 }
