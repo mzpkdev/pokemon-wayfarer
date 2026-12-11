@@ -264,7 +264,8 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
         break;
     case HAUNT_QUEST_COURIER:
         // One parcel at a time, and none with no recipient (spec "Giving the parcel").
-        if (NotableHaunts_IsCourierActive() || NotableHaunt_CourierRecipient(haunt, characterId) == NOTABLE_TRAINER_NONE)
+        if (NotableHaunts_IsCourierActive()
+         || NotableHaunt_CourierRecipient(haunt, characterId) == NOTABLE_TRAINER_NONE)
             return HAUNT_TALK_QUIRK;
         break;
     case HAUNT_QUEST_CATCH_ME_ONE:

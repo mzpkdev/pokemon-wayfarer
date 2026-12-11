@@ -142,9 +142,10 @@ void NotableHaunt_GiveFallbackMoney(void);
 void NotableHaunt_ClaimReward(void);
 
 // The completed quest's reward, called with VAR_0x8004 = character and VAR_0x8005 = haunt (0: none, for a Courier
-// delivery, which claims no haunt) after the done line and PRAISE: GIFT and the item, a lesson, or the fallback's money. VAR_RESULT TRUE once given (the claim is set and
-// NotableHaunts_OnQuestCompleted has run); FALSE when it waits (a full Bag, a cancelled lesson, nobody able to
-// learn), with nothing changed. VAR_0x8004 and VAR_0x8005 hold the talk again on return.
+// delivery, which claims no haunt) after the done line and PRAISE: GIFT and the item, a lesson, or the fallback's
+// money. VAR_RESULT TRUE once given (for a haunt, the claim is set and NotableHaunts_OnQuestCompleted has run; with
+// none, NotableHaunts_PayTrainer); FALSE when it waits (a full Bag, a cancelled lesson, nobody able to learn), with
+// nothing changed. VAR_0x8004 and VAR_0x8005 hold the talk again on return.
 extern const u8 NotableHaunt_EventScript_Reward[];
 
 // For field_control_avatar.c.
