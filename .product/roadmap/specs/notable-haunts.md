@@ -1693,7 +1693,9 @@ only when it can have changed.
 At any talk with the recipient, at any haunt or at their own Gym object,
 while the parcel is active, the delivery takes the place of the proposal or
 `QUIRK`. At a Gym it comes before the Gym's own script, which the next talk
-runs. It works at a
+runs, but only once the Gym has introduced the leader and while their
+reward can be given now; otherwise the Gym's own script runs and the
+parcel waits for a later talk, so a delivery never blocks the Gym. It works at a
 first meeting too: the greeting (`MEET` or `HEARD`), then the delivery. The recipient says "A parcel from {SENDER}? For me?
 Thank you!", where `{SENDER}` is the sender's name; then the recipient's
 `PRAISE`, the recipient's [reward](#rewards-and-claims) (their next
@@ -6123,7 +6125,9 @@ rules. Each special takes the character in `VAR_0x8004`:
   how the recipient got where they are.
 - **At a Gym.** A Gym Leader's own Gym object checks for an active parcel
   addressed to them before running the Gym's script, so the delivery plays
-  first; the next talk runs the Gym as before. The [home Gyms](#the-recipient)
+  first; the next talk runs the Gym as before. It delivers only to an
+  introduced leader (a first meeting runs the Gym's own introduction) and
+  only while their reward can be given now. The [home Gyms](#the-recipient)
   check reads the same object's shown state that the
   [world simulation](../../specs/notable-world-simulation.md#who-is-simulated)
   sets.
@@ -6172,20 +6176,32 @@ recipient's `PRAISE`, the reward with no haunt, and on `VAR_RESULT` `TRUE`
 That script is `NotableCourier_EventScript_Deliver`
 ([wayfarer_notable_haunts.inc](../../../game/data/scripts/wayfarer_notable_haunts.inc)),
 called with `VAR_0x8004` the recipient after the greeting; it returns
-`VAR_RESULT` `TRUE` once settled, and leaves `VAR_0x8005` 0.
+`VAR_RESULT` `TRUE` once settled. On every return, settled or not,
+`VAR_0x8004` and `VAR_HAUNT_CHARACTER` are the recipient and `VAR_0x8005`
+and `VAR_HAUNT_NUMBER` are 0.
 
 At a Gym, the talk to a map object picks its script as before, then hands
 it to `NotableCourier_GymObjectScript`
 ([field_control_avatar.c](../../../game/src/field_control_avatar.c)): while
 a parcel is active and the object is its recipient's own Gym object (their
 world trainer's `leaderLocalId`, visible, on their `gymNode`'s map, the
-same match the walkers use), the talk runs
-`NotableCourier_EventScript_GymDelivery` instead: the greeting, the
-delivery, and `BYE`. No Gym's map script changes. Once the parcel is
-settled, the same object runs the Gym's own script, its battle while the
-leader is unbeaten; a reward that waits leaves the delivery in place for
-the next talk. Only a plain talk reaches it: a Gym's scripted scene runs
-its own script.
+same match the walkers use), the leader is introduced, and their reward
+can be given now (`CanGiveNotableRewardNow`: room for the item, or a
+POKéMON in the party or boxes able to take the lesson; the fallback's
+money always can), the talk runs `NotableCourier_EventScript_GymDelivery`
+instead: the greeting, the delivery, and `BYE`. Otherwise it runs the
+Gym's own script, so a first meeting keeps the Gym's introduction, and a
+reward that can't be given doesn't hold back the badge battle or the TM;
+the parcel stays active for a later talk. A delivery there that waits (a
+lesson cancelled) sets the courier state's Gym-waited bit
+(`NotableCourier_SetGymWaited`, from a spare bit, so no save changes
+shape): the next talk runs the Gym's own script once and clears it, and
+the talk after delivers again. The bit is only ever set while a parcel is
+active; settling clears it, and load validation treats it set on an
+inactive parcel as corrupt. No Gym's map script changes. Once the parcel is settled,
+the same object runs the Gym's own script, its battle while the leader is
+unbeaten. Only a plain talk reaches it: a Gym's scripted scene runs its own
+script.
 
 ### Handicap engine
 
@@ -6823,8 +6839,9 @@ Haunts add:
   calls, and the trainer card;
 - one **courier state** for the whole game ([Courier](#courier)): the
   sender's and the recipient's `characterId` (6 bits each, as in a
-  traded-slot record), the active flag, and the
-  [trail bit](#refreshing-the-trail), 14 bits packed into **2 bytes**
+  traded-slot record), the active flag, the
+  [trail bit](#refreshing-the-trail), and the Gym-waited bit
+  ([Courier engine](#courier-engine)), 15 bits packed into **2 bytes**
   beside the reward counters in SaveBlock3's haunt state. The PARCEL itself is a key item in the Bag, saved with
   it;
 - the **traded-slot records** (below); and

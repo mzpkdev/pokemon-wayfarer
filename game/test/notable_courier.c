@@ -11,6 +11,7 @@
 #include "notable_haunts.h"
 #include "notable_trainers.h"
 #include "overworld.h"
+#include "pokemon.h"
 #include "pokemon_storage_system.h"
 #include "string_util.h"
 #include "text.h"
@@ -490,6 +491,28 @@ static const u8 *StandInGym(u8 characterId, struct ObjectEvent *object)
     return NULL;
 }
 
+// A parcel for Misty, out while she's home in her Gym as the game would have it: not placed, her Gym object shown,
+// already introduced, her next reward (MYSTIC WATER) with room in the Bag.
+static const u8 *MistyHomeWithParcel(struct ObjectEvent *object)
+{
+    GiveBrockToMisty();
+    Place(1, NOTABLE_HAUNT_CERULEAN_CAPE, NOTABLE_TRAINER_NONE);
+    ShowGymObject(NOTABLE_TRAINER_MISTY, TRUE);
+    NotableFriendship_MarkIntroduced(NOTABLE_TRAINER_MISTY);
+    return StandInGym(NOTABLE_TRAINER_MISTY, object);
+}
+
+static void FillPocketOf(u16 wanted)
+{
+    u16 item;
+
+    for (item = ITEM_NONE + 1; item < ITEMS_COUNT && CheckBagHasSpace(wanted, 1); item++)
+    {
+        if (item != wanted && GetItemPocket(item) == GetItemPocket(wanted))
+            AddBagItem(item, 1);
+    }
+}
+
 TEST("Courier at a Gym: the recipient's own Gym object delivers first, then runs the Gym's own script")
 {
     struct WarpData location = gSaveBlock1Ptr->location;
@@ -503,8 +526,8 @@ TEST("Courier at a Gym: the recipient's own Gym object delivers first, then runs
     // No parcel: the Gym runs as ever.
     EXPECT(NotableCourier_GymObjectScript(&misty, gymScript) == gymScript);
 
-    GiveBrockToMisty();
-    gymScript = StandInGym(NOTABLE_TRAINER_MISTY, &misty);
+    gymScript = MistyHomeWithParcel(&misty);
+    EXPECT(NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_MISTY));
     EXPECT(IsNotableCourierGymObject(&misty));
     EXPECT(NotableCourier_GymObjectScript(&misty, gymScript) == NotableCourier_EventScript_GymDelivery);
     // The delivery script's specials: the recipient talks, with no haunt.
@@ -536,6 +559,92 @@ TEST("Courier at a Gym: the recipient's own Gym object delivers first, then runs
     EndCourier();
 }
 
+TEST("Courier at a Gym: a reward that can't be given now leaves the Gym to its own script, the parcel still out")
+{
+    struct WarpData location = gSaveBlock1Ptr->location;
+    struct ObjectEvent misty;
+    const u8 *gymScript;
+    u16 item;
+
+    ResetCourier(20);
+    gymScript = MistyHomeWithParcel(&misty);
+    EXPECT_EQ(NotableHaunt_NextReward(NOTABLE_TRAINER_MISTY, 20, &item), HAUNT_REWARD_ITEM);
+    EXPECT_EQ(item, ITEM_MYSTIC_WATER);
+    EXPECT(CanGiveNotableRewardNow(NOTABLE_TRAINER_MISTY));
+    EXPECT(NotableCourier_GymObjectScript(&misty, gymScript) == NotableCourier_EventScript_GymDelivery);
+
+    // Its pocket full: the Gym runs, its battle and TM reachable, and the parcel waits.
+    FillPocketOf(ITEM_MYSTIC_WATER);
+    EXPECT(!CanGiveNotableRewardNow(NOTABLE_TRAINER_MISTY));
+    EXPECT(NotableCourier_GymObjectScript(&misty, gymScript) == gymScript);
+    EXPECT(NotableHaunts_IsCourierActive());
+    // Room again: the next talk delivers.
+    ClearBag();
+    AddBagItem(ITEM_COURIER_PARCEL, 1);
+    EXPECT(NotableCourier_GymObjectScript(&misty, gymScript) == NotableCourier_EventScript_GymDelivery);
+
+    // A lesson (her third entry, from world progress 40) with no POKéMON able to learn it: the Gym runs.
+    ResetCourier(40);
+    gymScript = MistyHomeWithParcel(&misty);
+    NotableHaunts_SetRewardCounter(NOTABLE_TRAINER_MISTY, 2);
+    EXPECT_EQ(NotableHaunt_NextReward(NOTABLE_TRAINER_MISTY, 40, &item), HAUNT_REWARD_LESSON);
+    ZeroPlayerPartyMons();
+    ResetPokemonStorageSystem();
+    EXPECT(!CanGiveNotableRewardNow(NOTABLE_TRAINER_MISTY));
+    EXPECT(NotableCourier_GymObjectScript(&misty, gymScript) == gymScript);
+    EXPECT(NotableHaunts_IsCourierActive());
+    gSaveBlock1Ptr->location = location;
+    EndCourier();
+}
+
+TEST("Courier at a Gym: a delivery that waited lets the next talk run the Gym once, then delivers again")
+{
+    struct WarpData location = gSaveBlock1Ptr->location;
+    struct ObjectEvent misty;
+    const u8 *gymScript;
+
+    ResetCourier(20);
+    gymScript = MistyHomeWithParcel(&misty);
+    EXPECT(NotableCourier_GymObjectScript(&misty, gymScript) == NotableCourier_EventScript_GymDelivery);
+    // The delivery waited (a lesson cancelled): the Gym's own script runs once, its battle reachable.
+    NotableCourier_SetGymWaited();
+    EXPECT(NotableHaunts_HasCourierGymWaited());
+    EXPECT(NotableHaunts_OnLoad());
+    EXPECT(NotableHaunts_HasCourierGymWaited());
+    EXPECT(NotableCourier_GymObjectScript(&misty, gymScript) == gymScript);
+    EXPECT(!NotableHaunts_HasCourierGymWaited());
+    EXPECT(NotableHaunts_IsCourierActive());
+    // Then the delivery again; settling clears the bit with the rest of the parcel.
+    EXPECT(NotableCourier_GymObjectScript(&misty, gymScript) == NotableCourier_EventScript_GymDelivery);
+    NotableCourier_SetGymWaited();
+    NotableCourier_Settle();
+    EXPECT(!NotableHaunts_HasCourierGymWaited());
+    EXPECT(!gSaveBlock3Ptr->notableHaunts.courier.gymWaited);
+    // With no parcel out, the bit can't be set.
+    NotableCourier_SetGymWaited();
+    EXPECT(!gSaveBlock3Ptr->notableHaunts.courier.gymWaited);
+    gSaveBlock1Ptr->location = location;
+    EndCourier();
+}
+
+TEST("Courier at a Gym: at a first meeting the Gym's own script runs, keeping its introduction")
+{
+    struct WarpData location = gSaveBlock1Ptr->location;
+    struct ObjectEvent misty;
+    const u8 *gymScript;
+
+    ResetCourier(20);
+    gymScript = MistyHomeWithParcel(&misty);
+    NotableFriendship_Reset();
+    EXPECT(!NotableFriendship_IsIntroduced(NOTABLE_TRAINER_MISTY));
+    EXPECT(NotableCourier_GymObjectScript(&misty, gymScript) == gymScript);
+    // Once the Gym has introduced her, the next talk delivers.
+    NotableFriendship_MarkIntroduced(NOTABLE_TRAINER_MISTY);
+    EXPECT(NotableCourier_GymObjectScript(&misty, gymScript) == NotableCourier_EventScript_GymDelivery);
+    gSaveBlock1Ptr->location = location;
+    EndCourier();
+}
+
 TEST("Courier at a Gym: only the recipient's own object, visible, on their own Gym's map, delivers")
 {
     struct WarpData location = gSaveBlock1Ptr->location;
@@ -544,7 +653,8 @@ TEST("Courier at a Gym: only the recipient's own object, visible, on their own G
     u8 mistyLocalId;
 
     ResetCourier(20);
-    GiveBrockToMisty();
+    MistyHomeWithParcel(&object);
+    EXPECT(IsNotableCourierGymObject(&object));
     // The sender's own Gym object keeps its script.
     gymScript = StandInGym(NOTABLE_TRAINER_BROCK, &object);
     EXPECT(NotableCourier_GymObjectScript(&object, gymScript) == gymScript);
@@ -552,7 +662,7 @@ TEST("Courier at a Gym: only the recipient's own object, visible, on their own G
     mistyLocalId = gWayfarerWorldTrainers[WorldSim_SlotForCharacter(NOTABLE_TRAINER_MISTY)].leaderLocalId;
     object.localId = mistyLocalId;
     EXPECT(!IsNotableCourierGymObject(&object));
-    // On her map: another object, or hers hidden, isn't her either.
+    // On her map: another object, or hers invisible, isn't her either.
     StandInGym(NOTABLE_TRAINER_MISTY, &object);
     EXPECT(IsNotableCourierGymObject(&object));
     object.localId = mistyLocalId + 1;
@@ -572,6 +682,7 @@ TEST("Courier at a Gym: Giovanni's Viridian Gym object delivers a parcel for him
 
     ResetCourier(20);
     EXPECT(NotableHaunts_StartCourier(NOTABLE_TRAINER_BROCK, NOTABLE_TRAINER_GIOVANNI));
+    NotableFriendship_MarkIntroduced(NOTABLE_TRAINER_GIOVANNI);
     gymScript = StandInGym(NOTABLE_TRAINER_GIOVANNI, &giovanni);
     EXPECT(gymScript != NULL);
     EXPECT(NotableCourier_GymObjectScript(&giovanni, gymScript) == NotableCourier_EventScript_GymDelivery);

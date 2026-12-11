@@ -967,4 +967,5 @@ gSpecials::
     def_special NotableCourier_BufferDelivery
     def_special NotableCourier_Settle
     def_special NotableCourier_PrepareGymDelivery
+    def_special NotableCourier_SetGymWaited
 #endif

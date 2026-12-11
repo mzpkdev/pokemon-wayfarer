@@ -422,17 +422,18 @@ NotableHaunt_EventScript_BuddyEnd:
 @ The delivery to the recipient in VAR_0x8004, at a haunt or at their Gym object, after the greeting: their thanks
 @ naming the sender, PRAISE, then their reward with no haunt (their next pool entry, counter and +10, claiming no
 @ haunt). Once it is given the parcel settles: the PARCEL goes and the sender gets +10. A reward that waits leaves
-@ the parcel out, to deliver again at the next talk. VAR_RESULT: TRUE once settled. On return VAR_0x8005 and
-@ VAR_HAUNT_NUMBER are both 0 (the reward's no-haunt mode), so a caller wanting its haunt back keeps it itself; only
-@ VAR_0x8004 is still the talk's trainer.
+@ the parcel out, to deliver again at the next talk. VAR_RESULT: TRUE once settled. On every return, the parcel's
+@ or not: VAR_0x8004 is still the talk's trainer, VAR_HAUNT_CHARACTER is that trainer too, and VAR_0x8005 and
+@ VAR_HAUNT_NUMBER are both 0 (the reward's no-haunt mode), so a caller wanting its haunt back keeps it itself.
 NotableCourier_EventScript_Deliver::
+	setvar VAR_0x8005, 0
+	call NotableHaunt_EventScript_KeepTalk
 	specialvar VAR_RESULT, NotableCourier_BufferDelivery
 	goto_if_eq VAR_RESULT, FALSE, NotableCourier_EventScript_DeliverEnd
 	special NotableHaunt_SetSpeaker
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	setvar VAR_0x8006, HAUNT_VOICE_PRAISE
 	call NotableHaunt_EventScript_Voice
-	setvar VAR_0x8005, 0
 	call NotableHaunt_EventScript_Reward
 	goto_if_eq VAR_RESULT, FALSE, NotableCourier_EventScript_DeliverEnd
 	special NotableCourier_Settle
@@ -440,8 +441,10 @@ NotableCourier_EventScript_Deliver::
 NotableCourier_EventScript_DeliverEnd:
 	return
 
-@ A Gym Leader's own Gym object while a parcel for them is out (field_control_avatar.c): the greeting, the delivery
-@ and BYE in place of the Gym's script, which the next talk runs as before.
+@ A Gym Leader's own Gym object while a parcel for them is out, they've been introduced, and their reward can be
+@ given now (field_control_avatar.c): the greeting, the delivery and BYE in place of the Gym's script, which the next
+@ talk runs as before. Otherwise the Gym's own script runs and the parcel stays out for a later talk. A delivery
+@ that waits here (a lesson cancelled) lets the next talk run the Gym once, then delivers again.
 NotableCourier_EventScript_GymDelivery::
 	lock
 	faceplayer
@@ -449,6 +452,9 @@ NotableCourier_EventScript_GymDelivery::
 	special NotableHaunt_SetSpeaker
 	call NotableTalk_EventScript_Greeting
 	call NotableCourier_EventScript_Deliver
+	goto_if_eq VAR_RESULT, TRUE, NotableCourier_EventScript_GymDeliveryBye
+	special NotableCourier_SetGymWaited
+NotableCourier_EventScript_GymDeliveryBye:
 	special NotableHaunt_SetSpeaker
 	call NotableTalk_EventScript_Farewell
 	release

@@ -180,6 +180,9 @@ bool8 NotableHaunts_IsCourierTrailSaid(void);   // the trail bit: set at the gif
 // end that can't be placed. The PARCEL itself is the caller's.
 bool8 NotableHaunts_StartCourier(u8 sender, u8 recipient);
 void NotableHaunts_SetCourierTrailSaid(void);
+// The last delivery at the recipient's Gym waited: the Gym's own script runs once before the next (Courier engine).
+bool8 NotableHaunts_HasCourierGymWaited(void);
+void NotableHaunts_SetCourierGymWaited(bool8 waited);
 void NotableHaunts_ClearCourier(void);
 bool8 NotableHaunts_HandicapAttempted(u8 characterId);
 bool8 NotableHaunts_HandicapBeaten(u8 characterId);
