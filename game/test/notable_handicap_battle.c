@@ -322,17 +322,17 @@ TEST("Handicap battle sits out the Mirror challenge")
     gSaveBlock3Ptr->challengeSettings.tx_Challenges_Mirror = mirror;
 }
 
-TEST("Handicap battle gate: the trainer's TR as their battle resolves it, at least the player's plus the margin")
+TEST("Handicap battle gate: the trainer's haunt TR, at least the player's plus the margin")
 {
-    u32 characterId, rating, trainerTR, open = 0, closed = 0;
+    u32 characterId, rating, open = 0, closed = 0;
 
     for (rating = 0; rating <= 200; rating += 20)
     {
         ResetHandicap(rating);
         for (characterId = 0; characterId <= NOTABLE_TRAINER_COUNT + 1; characterId++)
         {
-            bool32 expected = GetNotableEncounterTrainerRating(GetNotableTrainerEncounterForCharacter(characterId), &trainerTR)
-                           && trainerTR >= rating + HANDICAP_MARGIN;
+            const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
+            bool32 expected = trainer != NULL && NotableHaunts_GetTrainerRating(trainer) >= rating + HANDICAP_MARGIN;
 
             EXPECT_EQ(NotableHandicap_IsGateOpen(characterId), expected);
             if (expected)
@@ -340,20 +340,69 @@ TEST("Handicap battle gate: the trainer's TR as their battle resolves it, at lea
             else
                 closed++;
         }
-        // Brock's gate reads the TR his battle's snapshot resolves.
-        EXPECT(GetNotableEncounterTrainerRating(GetNotableTrainerEncounterForCharacter(NOTABLE_TRAINER_BROCK), &trainerTR));
-        EXPECT_EQ(trainerTR, GetNotableTrainerRating(GetNotableTrainerById(NOTABLE_TRAINER_BROCK), rating));
+        // Brock's battle resolves the TR his gate read.
         EXPECT(NotableHandicap_SetUp());
         AllocateBattleResources();
         gBattleTypeFlags = BATTLE_TYPE_TRAINER;
         EXPECT_EQ(Test_CreateNotablePrebuiltEnemyParty(TRAINER_BATTLE_PARAM.opponentA), 1);
-        EXPECT_EQ(Test_GetNotableBattleTrainerRating(), trainerTR);
+        EXPECT_EQ(Test_GetNotableBattleTrainerRating(), NotableHaunts_GetTrainerRating(GetNotableTrainerById(NOTABLE_TRAINER_BROCK)));
         FreeBattleResources();
         ResetTrainerScalingSnapshot();
         NotableHandicap_End();
     }
     EXPECT_GT(open, 0);
     EXPECT_GT(closed, 0);
+}
+
+// The ace's member level at a trainer TR: the team level plus roster slot 1's offset, 1 to 100.
+static u32 AceLevel(const struct NotableTrainer *trainer, u32 trainerTR)
+{
+    s32 level = (s32)GetNotableTrainerTeamLevel(trainerTR) + trainer->levelOffsets[0];
+
+    return level < 1 ? 1 : (level > MAX_LEVEL ? MAX_LEVEL : level);
+}
+
+TEST("Handicap battle with a league-scaled trainer at a haunt: the gate opens in the placement band, and the ace matches")
+{
+    static const u8 sLeagueScaled[] = {NOTABLE_TRAINER_BRUNO, NOTABLE_TRAINER_LANCE};
+    u32 i, rating;
+
+    for (i = 0; i < ARRAY_COUNT(sLeagueScaled); i++)
+    {
+        u8 characterId = sLeagueScaled[i];
+        const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
+        u16 trainerId = GetNotableTrainerEncounterForCharacter(characterId);
+        u32 tr = 0, inBand = 0;
+
+        // Outside a circuit room, as at any haunt.
+        EXPECT_EQ(GetTrainerScalingPolicy(trainerId), TRAINER_SCALING_LEAGUE);
+        for (rating = 0; rating <= 250; rating += 10)
+        {
+            ResetHandicap(rating);
+            tr = NotableHaunts_GetTrainerRating(trainer);
+            // The gate opens wherever placement's band would put the trainer at a Handicap haunt.
+            if (tr >= rating + HANDICAP_MARGIN && tr <= rating + HANDICAP_BAND)
+            {
+                inBand++;
+                EXPECT(NotableHandicap_IsGateOpen(characterId));
+            }
+            EXPECT_EQ(NotableHandicap_IsGateOpen(characterId), tr >= rating + HANDICAP_MARGIN);
+            if (!NotableHandicap_IsGateOpen(characterId))
+                continue;
+            // The battle fields the ace of the TR the gate compared against: the haunt TR, not a circuit rating.
+            gSpecialVar_0x8004 = characterId;
+            EXPECT(NotableHandicap_SetUp());
+            AllocateBattleResources();
+            gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+            EXPECT_EQ(Test_CreateNotablePrebuiltEnemyParty(TRAINER_BATTLE_PARAM.opponentA), 1);
+            EXPECT_EQ(Test_GetNotableBattleTrainerRating(), tr);
+            EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL), AceLevel(trainer, tr));
+            FreeBattleResources();
+            ResetTrainerScalingSnapshot();
+            NotableHandicap_End();
+        }
+        EXPECT_GT(inBand, 0);
+    }
 }
 
 TEST("Handicap battle isn't offered in a Nuzlocke run, either mode, and says why")

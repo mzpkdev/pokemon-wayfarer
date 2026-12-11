@@ -16,9 +16,6 @@
 // FLAG_NO_WHITEOUT. Unlike the other spars it keeps the player's experience, level-ups and evolution. From set-up to
 // end the haunt's quest in progress is HAUNT_IN_PROGRESS_HANDICAP, so a save written in between loads undone.
 
-// The gate: the trainer's TR, as their battle resolves it, is at least the player's TR (GetTrainerRating) plus this.
-#define HANDICAP_MARGIN 40
-
 // Why a Handicap battle can't be set up (NotableHandicap_BufferRefusal).
 enum
 {
@@ -47,8 +44,9 @@ u16 NotableHandicap_End(void);
 
 // Whether a Handicap battle is set up.
 bool8 NotableHandicap_IsHandicapBattle(void);
-// Whether the character is far enough ahead of the player to offer a Handicap (HANDICAP_MARGIN), reading the
-// trainer's TR as their battle would (GetNotableEncounterTrainerRating). Nothing is saved.
+// Whether the character is far enough ahead of the player to offer a Handicap (HANDICAP_MARGIN): their haunt TR
+// (NotableHaunts_GetTrainerRating), which placement and their battle read too, against the player's TR as world
+// progress. Nothing is saved.
 bool8 NotableHandicap_IsGateOpen(u8 characterId);
 // The totem boost the set-up queues, and dropping it, as when the battle is aborted before it starts.
 void NotableHandicap_QueueTotemBoost(void);

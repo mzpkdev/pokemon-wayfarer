@@ -72,6 +72,7 @@
 #include "notable_one_on_one.h"
 #include "notable_swap_battle.h"
 #include "notable_handicap_battle.h"
+#include "notable_haunts.h"
 #include "trainer_rating.h"
 #include "config/notable_trainers.h"
 #include "league_circuit.h"
@@ -2825,10 +2826,18 @@ static bool32 IsNotableBattleContext(u32 flags)
                     | BATTLE_TYPE_MULTI | BATTLE_TYPE_TWO_OPPONENTS));
 }
 
-// The world progress a notable battle resolves its team at: the circuit's battle rating for a league-scaled trainer,
-// else the player's TR (playerTR: the battle's scaling snapshot in battle, the live TR outside one).
-static bool32 GetNotableWorldProgress(u16 trainerNum, u16 ownerId, u32 playerTR, u32 *worldProgress)
+// The world progress a notable battle resolves its team at. A haunt battle (Swap, Handicap, One on one) reads the
+// haunts' world progress, so the trainer fields the team of their haunt TR (NotableHaunts_GetTrainerRating), the one
+// placement and the Handicap gate read: a league-scaled trainer isn't in a circuit at a haunt. Elsewhere it is the
+// circuit's battle rating for a league-scaled trainer, else the player's TR (playerTR: the battle's scaling snapshot
+// in battle, the live TR outside one).
+static bool32 GetNotableWorldProgress(u16 trainerNum, u16 ownerId, u32 playerTR, bool32 atHaunt, u32 *worldProgress)
 {
+    if (atHaunt)
+    {
+        *worldProgress = NotableHaunts_GetWorldProgress();
+        return TRUE;
+    }
     if (GetTrainerScalingPolicy(trainerNum) == TRAINER_SCALING_LEAGUE)
     {
         const struct LeagueScalingRoster *league = GetLeagueScalingRoster(trainerNum, ownerId);
@@ -2840,21 +2849,7 @@ static bool32 GetNotableWorldProgress(u16 trainerNum, u16 ownerId, u32 playerTR,
 
 static bool32 ResolveNotableSwapOwner(u16 trainerNum, struct Trainer *resolved, u16 *ownerId);
 
-bool32 GetNotableEncounterTrainerRating(u16 trainerNum, u32 *trainerTR)
-{
-    const struct NotableTrainer *definition = GetNotableTrainerForEncounter(trainerNum);
-    struct Trainer resolved;
-    u16 ownerId;
-    u32 worldProgress;
-
-    if (definition == NULL || !ResolveNotableSwapOwner(trainerNum, &resolved, &ownerId)
-     || !GetNotableWorldProgress(trainerNum, ownerId, GetTrainerRating(), &worldProgress))
-        return FALSE;
-    *trainerTR = GetNotableTrainerRating(definition, worldProgress);
-    return TRUE;
-}
-
-static bool32 PrepareNotableBattleSnapshot(u16 trainerNum, u16 ownerId, u32 battleTypeFlags, bool32 *randomizedSpecies)
+static bool32 PrepareNotableBattleSnapshot(u16 trainerNum, u16 ownerId, u32 battleTypeFlags, bool32 atHaunt, bool32 *randomizedSpecies)
 {
     const struct NotableTrainer *definition = GetNotableTrainerForEncounter(trainerNum);
     u32 worldProgress;
@@ -2867,7 +2862,7 @@ static bool32 PrepareNotableBattleSnapshot(u16 trainerNum, u16 ownerId, u32 batt
         return sNotableBattleEncounter == trainerNum;
     }
 
-    if (!GetNotableWorldProgress(trainerNum, ownerId, GetTrainerScalingSnapshot(), &worldProgress))
+    if (!GetNotableWorldProgress(trainerNum, ownerId, GetTrainerScalingSnapshot(), atHaunt, &worldProgress))
         return FALSE;
 
     if (!ResolveNotableTrainerSnapshot(definition, worldProgress, *randomizedSpecies, &sNotableBattleSnapshot))
@@ -2936,7 +2931,7 @@ static bool32 BuildNotableAce(u16 trainerNum, struct Pokemon *ace, bool32 *canDy
     party = AllocZeroed(PARTY_SIZE * sizeof(*party));
     if (party == NULL)
         return FALSE;
-    if (PrepareNotableBattleSnapshot(trainerNum, ownerId, BATTLE_TYPE_TRAINER, &randomizedSpecies))
+    if (PrepareNotableBattleSnapshot(trainerNum, ownerId, BATTLE_TYPE_TRAINER, TRUE, &randomizedSpecies))
     {
         if (!randomizedSpecies)
         {
@@ -3018,7 +3013,7 @@ static u8 CreateNotablePrebuiltEnemyParty(u16 trainerNum)
 #if RANDOMIZER_AVAILABLE
     randomizedSpecies = RandomizerFeatureEnabled(RANDOMIZE_TRAINER_MON);
 #endif
-    if (!PrepareNotableBattleSnapshot(trainerNum, ownerId, gBattleTypeFlags, &randomizedSpecies))
+    if (!PrepareNotableBattleSnapshot(trainerNum, ownerId, gBattleTypeFlags, TRUE, &randomizedSpecies))
         return 0;
     if (handicap)
         sNotableBattleSnapshot.aiFlags = ResolveNotableHandicapAi(&sNotableBattleSnapshot, randomizedSpecies);
@@ -3134,7 +3129,7 @@ u8 CreateNPCTrainerPartyForOpponent(struct Pokemon *party, u16 trainerNum, bool3
         randomizedSpecies = RandomizerFeatureEnabled(RANDOMIZE_TRAINER_MON);
 #endif
         // Resolve the whole team before clearing any previously built party.
-        if (!PrepareNotableBattleSnapshot(trainerNum, ownerId, battleTypeFlags, &randomizedSpecies))
+        if (!PrepareNotableBattleSnapshot(trainerNum, ownerId, battleTypeFlags, FALSE, &randomizedSpecies))
             return 0;
         gBattleStruct->opponentMonCanDynamax &= ~gimmickMask;
         gBattleStruct->opponentMonCanTera &= ~gimmickMask;

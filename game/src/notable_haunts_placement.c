@@ -29,8 +29,6 @@ STATIC_ASSERT(DAILY_ROLL_HAUNT == 9, HauntRollKindMatchesTheHostMirror);
 
 // Placeholders the spec names.
 #define REACH_BAND          30  // a trainer's TR at most this far above world progress
-#define HANDICAP_MARGIN     40  // the Handicap gate: the trainer's TR at least this far above
-#define HANDICAP_BAND       70  // and a Handicap haunt's reach band
 #define MOMENTUM_WINDOW     20
 #define MOMENTUM_RISE       5
 #define MIN_SCORE           2   // a trainer needs a real fit to be drawn
@@ -366,18 +364,15 @@ static void ReadInputs(struct PlacementInputs *in, u32 day, u32 worldProgress)
 {
     const struct LeagueSavedTeam *team;
     u32 recent = worldProgress > MOMENTUM_WINDOW ? worldProgress - MOMENTUM_WINDOW : 0;
-    u16 growth[NOTABLE_ARCHETYPE_BURST + 1], growthRecent[NOTABLE_ARCHETYPE_BURST + 1];
+    u16 growthRecent[NOTABLE_ARCHETYPE_BURST + 1];
     u8 characterId, match, slot, archetype;
 
     memset(in, 0, sizeof(*in));
     in->day = day;
     in->worldProgress = worldProgress;
-    // The curves once per archetype: a trainer's TR is then one step from their own start and peak.
+    // The momentum curves once per archetype: a trainer's past TR is then one step from their own start and peak.
     for (archetype = 0; archetype <= NOTABLE_ARCHETYPE_BURST; archetype++)
-    {
-        growth[archetype] = GetNotableTrainerGrowthPercent(archetype, worldProgress);
         growthRecent[archetype] = GetNotableTrainerGrowthPercent(archetype, recent);
-    }
     for (characterId = 1; characterId <= NOTABLE_TRAINER_COUNT; characterId++)
     {
         const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
@@ -389,7 +384,8 @@ static void ReadInputs(struct PlacementInputs *in, u32 day, u32 worldProgress)
             facts->excluded = TRUE;
             continue;
         }
-        tr = GetNotableTrainerRatingAt(trainer, growth[trainer->archetype]);
+        // The haunt TR the Handicap gate and the haunt battles read too.
+        tr = NotableHaunts_GetTrainerRatingAt(trainer, worldProgress);
         facts->inReach = tr <= worldProgress + REACH_BAND;
         facts->handicap = tr >= worldProgress + HANDICAP_MARGIN && tr <= worldProgress + HANDICAP_BAND;
         facts->regions = trainer->homeRegion < 3 ? 1 << trainer->homeRegion : 0;

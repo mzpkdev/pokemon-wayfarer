@@ -100,6 +100,16 @@ u32 NotableHaunts_GetWorldProgress(void)
     return GetTrainerRating();
 }
 
+u32 NotableHaunts_GetTrainerRatingAt(const struct NotableTrainer *trainer, u32 worldProgress)
+{
+    return GetNotableTrainerRating(trainer, worldProgress);
+}
+
+u32 NotableHaunts_GetTrainerRating(const struct NotableTrainer *trainer)
+{
+    return NotableHaunts_GetTrainerRatingAt(trainer, NotableHaunts_GetWorldProgress());
+}
+
 void NotableHaunts_Reset(void)
 {
     memset(State(), 0, sizeof(*State()));
