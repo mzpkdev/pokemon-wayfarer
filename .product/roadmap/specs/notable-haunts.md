@@ -5275,8 +5275,9 @@ prove in Kanto's League train beneath it, and take in the view down Route
 23); setting remote; capacity 1; quest Handicap. Map `Route23_hns`, whose
 only reachable part is the top: the Victory Road door at (18, 20), the
 corridor north of it, the statue plaza, and the path up to the Indigo
-Plateau. The map has no objects or scripts, and its long southern part is
-sealed off. The standing tile is (6, 10) on the statue plaza, and the
+Plateau. The map has no objects or scripts, only four statue signs at
+(2, 8), (5, 8), (18, 8) and (21, 8), none blocked, and its long southern
+part is sealed off. The standing tile is (6, 10) on the statue plaza, and the
 buddy's, derived, is (7, 10), both clear of the way from the Victory Road
 door to the Plateau. The themes are the route's own: Dratini to Dragonair
 by fishing, Goldeen, Poliwag and Gyarados.
@@ -6854,7 +6855,9 @@ with the API the map objects and the talk flow read in
   keeps a haunt's slot when the same trainer holds it again, and otherwise
   starts it clear, clearing the courier's trail bit when the haunt held or
   now holds the parcel's sender or recipient (a haunt that closed included).
-  While a walk is in progress it waits.
+  While a walk is in progress it waits. The catalog isn't among the inputs,
+  so a haunt the catalog adds (such as the League plaza) reaches an old save
+  at its next day: until then the saved placement stands.
 - **Pinned.** `WayfarerWorld_BuildContext` marks each placed world trainer
   Pinned, after the league and partner rows, and entering Pinned puts the
   record on the haunt's map and drops where it was heading. A heartbeat
