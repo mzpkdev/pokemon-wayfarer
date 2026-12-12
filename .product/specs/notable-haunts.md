@@ -7196,13 +7196,16 @@ the catalog lists. B1F is reached only by falling through 1F's holes and
 holds a Strength boulder at (6, 13), and the hole at (16, 12) is opened by
 a script the map check can't see, so every spot and the stand are on 1F,
 on the entrance's side (the door at (15, 22) to Ecruteak City), and away
-from it. The standing tile is (23, 8), at the east end of the long hall
-along y 7-8, where it meets the passage down the tower's east side (x
-23-25); the buddy stands beside it at (22, 8). Both tiles are free of
-collision and of the map's objects, warps, and triggers: the B1F warp at
-(24, 10) is two rows below, Silver's trigger at (15, 12) and the hole at
-(16, 12) are well west, and the nearest people, the fire-breather at (14,
-4) and the burglar at (3, 15), are far off. Eusine's and Morty's own
+from it. The standing tile is (21, 7), near the east end of the long hall
+along y 7-8, two tiles short of the passage down the tower's east side (x
+23-25); the buddy stands beside it at (22, 7). The pair keeps to the hall's
+north row: the south row's (22, 8) and (23, 8) are the hall's only way to
+the east passage, and with the pair on them the fire-breather at (14, 4),
+the ETHER at (3, 7) and the rest of the hall would be cut off. Both tiles
+are free of collision and of the map's objects, warps, triggers, and signs: the
+B1F warp at (24, 10) is three rows below, Silver's trigger at (15, 12) and
+the hole at (16, 12) are well west, and the nearest people, the
+fire-breather and the burglar at (3, 15), are far off. Eusine's and Morty's own
 copies at (15, 19) and (9, 20) show only before the beasts' release, which
 comes before Morty's badge, and the haunt's lines speak only of the ruin
 ([design rule 2](#design-rules)).
@@ -13713,7 +13716,8 @@ quests play, and the reward pools they pay from.
   haunt half of [acceptance](#acceptance) item 1: tags from the closed lists,
   capacity 1, names of at most 20 characters, existing maps, a standing tile
   reached on foot from the map's warps and open edges (never water, a ledge,
-  or a warp) and clear of objects and triggers, a walk's exit and every
+  or a warp) and clear of objects, triggers, and background events (a sign
+  or a hidden item under a trainer can't be read or found), a walk's exit and every
   other warp or edge out of its quest maps as a wrong exit, two or three lost
   spots each reached on foot or faced from such a tile and never in water, a
   catch species on a
@@ -13724,7 +13728,12 @@ quests play, and the reward pools they pay from.
   so it passes), a Bring me kind from the kind table, and
   haunt lines that fit one message box. A buddy tile meets the standing tile's
   rules, sits beside it, and leaves every way between the map's warps open; a
-  derived one must still be the first good tile. The trainer half (buddy slots and
+  derived one must still be the first good tile. With both tiles solid, the
+  pair cuts off none of the map's events: every object and sign reached on
+  foot before (faced from a tile beside it, or met on its own tile) and every
+  trigger stepped on before is still reached from the map's edges and the
+  warps that lead in, with elevation, ledges and stairs as the flood moves.
+  An event no one reaches anyway is not the pair's to keep open. The trainer half (buddy slots and
   reward pools) is the trainer catalog's. For the other regions it also checks:
   - **Fill order.** Each region's haunts are one block, in fill order:
     Kanto, Johto, Hoenn, Sevii, Alola.

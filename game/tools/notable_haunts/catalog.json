@@ -1220,13 +1220,13 @@
       ],
       "stand": {
         "map": "MAP_BURNED_TOWER_1F_HNS",
-        "x": 23,
-        "y": 8
+        "x": 21,
+        "y": 7
       },
       "buddy": {
         "map": "MAP_BURNED_TOWER_1F_HNS",
         "x": 22,
-        "y": 8
+        "y": 7
       },
       "buddyDerived": true,
       "quest": {

@@ -719,6 +719,45 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         return sorted(sorted(n for n, w in enumerate(info.events["warps"]) if label.get((w["x"], w["y"])) == g)
                       for g in set(label.get((w["x"], w["y"])) for w in info.events["warps"]))
 
+    cut_cache = {}
+
+    def reached_tiles(info, blocked):
+        """The tiles reached on foot from the map's entrances (its connected edges, and the warps that lead in from
+        somewhere reached) with the blocked tiles solid, as the flood moves: elevation, ledges and stairs."""
+        key = (info.name, info.layout["id"], frozenset(blocked))
+        if key in cut_cache:
+            return cut_cache[key]
+        grid = world.grid(info)
+        solid = obstacles(info) | {y * grid.w + x for x, y in blocked if grid.inside(x, y)}
+        result = world_graph.MapFlood(info, grid, solid, walk)
+        entries = list(edge_entries(info))
+        for n, w in enumerate(info.events["warps"]):
+            if info.name not in reach_scope or warp_arrival(w) is None or n in lead_in.get(info.name, ()):
+                entries += warp_tiles(w)
+        comps = set()
+        for x, y in entries:
+            if (x, y) not in blocked and result.in_any(x, y):
+                comps |= {k for _, k in result.states_of(x, y)}
+        cut_cache[key] = {(x, y) for y in range(grid.h) for x in range(grid.w)
+                          if result.in_any(x, y) and any(k in comps for _, k in result.states_of(x, y))}
+        return cut_cache[key]
+
+    def events_cut_off(info, blocked):
+        """The map's events reached before the blocked tiles turn solid and not after: an object or a sign is
+        faced from a tile beside it (or met on its own), a trigger is stepped on."""
+        before, after = reached_tiles(info, ()), reached_tiles(info, blocked)
+        out = []
+        events = ([(f"object {n + 1}", o, True) for n, o in enumerate(info.events["objects"])
+                   if o["flag"] != world_maps.RETIRED_OBJECT_FLAG]
+                  + [(f"{b.get('kind', 'bg')} event", b, True) for b in info.events["bgs"]]
+                  + [("trigger", c, False) for c in info.events["coords"]])
+        for label, e, faced in events:
+            spots = [(e["x"], e["y"])] + ([(e["x"] + dx, e["y"] + dy) for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))]
+                                          if faced else [])
+            if any(t in before for t in spots) and not any(t in after for t in spots):
+                out.append(f"{label} at ({e['x']}, {e['y']})")
+        return out
+
     layout_cache = {}
 
     def layouts_of(info):
@@ -756,6 +795,9 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
             return f"{label} ({x}, {y}) is not a walkable tile reached on foot"
         if objects_at(info, x, y):
             return f"{label} ({x}, {y}) has an object on it"
+        # A sign or a hidden item under a trainer can't be read or found while the trainer stands there.
+        if any((b["x"], b["y"]) == (x, y) for b in info.events["bgs"]):
+            return f"{label} ({x}, {y}) has a background event on it"
         if any((w["x"], w["y"]) == (x, y) for w in info.events["warps"]):
             return f"{label} ({x}, {y}) is a warp"
         if any((c["x"], c["y"]) == (x, y) for c in info.events["coords"]):
@@ -764,6 +806,9 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
             stand = (h["stand"]["x"], h["stand"]["y"])
             if entrance_groups(info, {stand, (x, y)}) != entrance_groups(info, {stand}):
                 return f"buddy ({x}, {y}) closes the only way between the map's warps"
+            cut = events_cut_off(info, {stand, (x, y)})
+            if cut:
+                return f"the pair at {stand} and buddy ({x}, {y}) cuts off {', '.join(cut)}"
         return None
 
     def first_buddy(h, info):

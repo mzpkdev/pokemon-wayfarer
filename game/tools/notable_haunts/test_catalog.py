@@ -154,6 +154,21 @@ class CatalogMapTest(unittest.TestCase):
         self.assertEqual(errors_with(lambda h: (h["buddy"].update(x=h["stand"]["x"] - 1), h.pop("buddyDerived")),
                                      maps=True), [])
 
+    def test_a_pair_never_stands_on_a_background_event(self):
+        # Cherrygrove City's hidden item at (26, 12) is open ground: a trainer standing on it would hide it.
+        errors = errors_with(lambda h: (h["stand"].update(x=26, y=12), h.pop("buddy"), h.pop("buddyDerived")),
+                             "cherrygrove_city", maps=True)
+        self.assertTrue(any("stand (26, 12) has a background event on it" in e for e in errors), errors)
+
+    def test_a_pair_never_cuts_off_the_maps_events(self):
+        # The Burned Tower's (23, 8) and (22, 8) are the hall's only way to the east passage: with the pair standing
+        # there, the fire-breather at (14, 4) and the ETHER at (3, 7) are no longer reached from the door.
+        errors = errors_with(lambda h: (h["stand"].update(x=23, y=8), h["buddy"].update(x=22, y=8),
+                                        h.pop("buddyDerived")), "burned_tower", maps=True)
+        self.assertTrue(any("cuts off object 4 at (14, 4), object 14 at (3, 7)" in e for e in errors), errors)
+        # One row up the hall's south row stays open, and nothing is cut off.
+        self.assertEqual(errors_with(lambda h: None, "burned_tower", maps=True), [])
+
     def test_a_buddy_never_stands_on_a_warp(self):
         # Rock Tunnel B1F's warp at (17, 2), beside a standing tile moved next to it.
         self.assertTrue(errors_with(lambda h: (h["stand"].update(x=18, y=2), h["buddy"].update(x=17, y=2),
