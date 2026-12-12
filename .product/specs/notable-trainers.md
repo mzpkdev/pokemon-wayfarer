@@ -588,7 +588,11 @@ flags are resolved alongside it
 ([Trainer AI](trainer-ai.md#runtime-and-the-override-point)); teardown clears it, and world progress gained during the
 battle never changes it. A retry at the same world progress produces an
 identical team (battle RNG may still differ); a retry after the player gained TR
-uses the higher world progress. Accepting a league invitation computes every
+uses the higher world progress. A
+[traded slot](../roadmap/specs/notable-haunts.md#the-trainers-team-after-a-trade)
+resolves into the snapshot from its saved record: the member is the player's
+POKéMON, at the species the haunts spec gives it, built with the record's
+identity. Accepting a league invitation computes every
 eligible trainer's TR and league score at that moment and captures the
 selected trainers' battle snapshots (and at the Sevii Masters the
 [partner's](sevii-masters.md#event-lineup)) in the event lineup, frozen for

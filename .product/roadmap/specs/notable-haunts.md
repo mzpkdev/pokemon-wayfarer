@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Nine quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle, Handicap and Egg sitting, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Trade and Courier propose, but `YES` only answers; Wanted gives `QUIRK`. Of the follow-ups, Egg sitting's and the Courier trail play; no Courier delivery at a haunt or traded slot runs yet, and the HNS cameos still stand; a recipient's Gym object delivers a parcel ([Courier engine](#courier-engine)), once Courier's `YES` gives one. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine), the fallback's [prize money](#prize-money), the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s trail. Built as engine pieces, not yet called by the talk at a haunt: the Courier engine's PARCEL and delivery.
+Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Nine quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle, Handicap and Egg sitting, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Trade and Courier propose, but `YES` only answers; Wanted gives `QUIRK`. The [traded slot](#the-trainers-team-after-a-trade) is built: the overworld debug menu's trade with Brock puts the player's POKéMON on his team, in his battles, as his partner's and in a League event's saved team, and as his buddy when it fills the buddy slot. Of the follow-ups, Egg sitting's and the Courier trail play; no Courier delivery at a haunt runs yet, and the HNS cameos still stand; a recipient's Gym object delivers a parcel ([Courier engine](#courier-engine)), once Courier's `YES` gives one. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine), the fallback's [prize money](#prize-money), the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s trail. Built as engine pieces, not yet called by the talk at a haunt: the Courier engine's PARCEL and delivery.
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -1210,6 +1210,11 @@ The player's POKéMON **takes the offered filler's roster slot**, its
   trainer's buddy slot, the traded POKéMON is the buddy: `{BUDDY}` names its
   current species on the trainer's team, and it stands beside the trainer.
   It stays the buddy after a trade-back, as the slot's own filler again.
+- **League events.** Accepting a [league event](../../specs/leagues.md#event-lineup)
+  freezes the trainer's team, the traded POKéMON included, as it is at
+  that moment: a trade or trade-back after acceptance changes nothing in
+  that event. The saved team holds no nickname, so in the event's battles
+  the traded POKéMON goes by its species name.
 
 [Notable trainers](../../specs/notable-trainers.md#battle-snapshot) reads the traded slot
 when it resolves the team; this section owns the rules.
@@ -6222,17 +6227,33 @@ the rows of the [kind table](#bring-me).
   headers and defines (not the test build) on 2026-12-10.
 - **Slots outside the team.** `ResolveNotableTrainerSnapshot`
   ([notable_trainers.c](../../../game/src/notable_trainers.c)) resolves only
-  the slots inside the trainer's current team size, and takes no traded
-  slot. The buddy already resolves alone, at its slot's member level
-  (`BufferBuddySpecies` in
-  [notable_talk.c](../../../game/src/notable_talk.c)); Trade's offered
-  filler, Wanted's offer, and the egg's species need the same one-slot
-  resolver. A traded slot needs the snapshot to take an override for one
-  slot, which reaches every caller: battles
-  ([battle_main.c](../../../game/src/battle_main.c)), league events
-  ([league_events.c](../../../game/src/league_events.c)), the partner
-  ([notable_interactions.c](../../../game/src/notable_interactions.c)), and
-  the unit tests.
+  the slots inside the trainer's current team size. One slot resolves
+  alone, at its member level, through `GetNotableTrainerSlotSpecies`:
+  `{ACE}`, Trade's offered filler, Wanted's offer, and the egg's species
+  read it, and it never reads a traded slot.
+- **The traded slot.** Built, read from the saved record and nothing else,
+  with no new RAM. The resolver takes each member's species from
+  `GetNotableTrainerMemberSpecies`: for the trainer's traded slot (never an
+  ace), `NotableTrade_TradedSpecies` walks forward from the record's
+  species to the member level; any other slot steps down as before. After
+  the party is built, `CreateNPCTrainerPartyInternal`
+  ([battle_main.c](../../../game/src/battle_main.c)) passes the member
+  built from the traded slot to `NotableTrade_ApplyTradedIdentity`, which
+  rebuilds it from the record (personality, OT ID and name, nickname, IVs,
+  ability, nature, shininess, ball, language) and keeps the member's
+  species, level, moves, held item, EVs, friendship, and gimmicks. The
+  rebuild is a `CreateMon`, since setting the personality of a built
+  POKéMON would leave its data under the old encryption key. The record's
+  IVs replace a challenge's. That covers the trainer's battles, the
+  prebuilt haunt battles, and a [league event](../../specs/leagues.md#event-lineup)'s
+  acceptance (`BuildLeagueEventSavedTeam`, whose saved member keeps no
+  nickname). The walking partner's party is built in
+  [battle_partner.c](../../../game/src/battle_partner.c), so
+  `NotableInteractions_ApplyPartnerTradedSlot` re-walks the partner's
+  battle order and applies the identity to the member from the traded
+  slot. The buddy (`{BUDDY}`, the POKéMON beside the trainer, and its
+  cry when talked to) reads `GetNotableTrainerBuddySpecies`, the member species
+  at the buddy slot.
 
 ### Egg engine
 
@@ -6880,6 +6901,11 @@ quests play, and the reward pools they pay from.
 - With a party limit of 1, a given egg goes to the PC, as `ScriptGiveEgg`
   already does ([script_pokemon_util.c](../../../game/src/script_pokemon_util.c)),
   and Trade can't run, since it never takes the last able member.
+- With the randomizer's trainer option on, a trainer's battles and a
+  league event's saved team randomize the trainer's source party instead
+  of building the battle snapshot's team, so the
+  [traded slot](#the-trainers-team-after-a-trade) is left out: the
+  randomizer owns the team. `{BUDDY}` still names the traded POKéMON.
 - With the Mirror challenge on, a [Swap battle](#swap-battle-engine) leaves
   it out: the swap already trades the sides, and the Mirror's party copy
   would overwrite the parked party. The Nuzlocke deletion of a fainted

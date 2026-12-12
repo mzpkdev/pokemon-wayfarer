@@ -61,6 +61,16 @@ bool32 NotableTrade_IsFusedSpecies(u16 species);
 struct NotableTradedSlot *NotableTrade_FindRecord(u8 characterId);
 u32 NotableTrade_CountRecords(void);
 void NotableTrade_ResetRecords(void);
+// The traded slot on the trainer's team (the haunts spec, "The trainer's team after a trade"), read from the saved
+// record. Whether the trainer's roster slot (0-based) holds the player's POKéMON.
+bool32 NotableTrade_IsTradedSlot(u8 characterId, u32 slot);
+// The traded POKéMON's species at a member level: from the species it was traded as, forward only
+// (EvolveSpeciesForwardToLevel), never below it. SPECIES_NONE when the slot holds no traded POKéMON.
+u16 NotableTrade_TradedSpecies(u8 characterId, u32 slot, u8 memberLevel);
+// Rebuilds a built team member as the trainer's traded POKéMON: the record's personality, OT, nickname, IVs,
+// ability, nature, shininess, ball and language, keeping the member's species, level, moves, held item, EVs,
+// friendship and gimmicks. Nothing changes when the trainer holds no record.
+void NotableTrade_ApplyTradedIdentity(u8 characterId, struct Pokemon *mon);
 // Load validation step 2 for the records, then step 3: FALSE is an invalid save.
 void NotableTrade_PruneRecords(void);
 bool8 NotableTrade_AreRecordsValid(void);

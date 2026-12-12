@@ -125,6 +125,10 @@ void FillPartnerParty(u16 trainerId)
             j = partner->gender;
             SetMonData(&gPlayerParty[i + 3], MON_DATA_OT_GENDER, &j);
         }
+#if IS_WAYFARER && !TESTING
+        if (trainerId == TRAINER_PARTNER(PARTNER_NOTABLE))
+            NotableInteractions_ApplyPartnerTradedSlot(&gPlayerParty[3]);
+#endif
     }
     else if (trainerId == TRAINER_EREADER)
     {

@@ -1,6 +1,7 @@
 #include "global.h"
 #include "notable_trainers.h"
 #include "notable_moves.h"
+#include "notable_trade.h"
 #include "notable_ai.h"
 #include "trainer_scaler.h"
 #include "constants/notable_trainers.h"
@@ -176,7 +177,7 @@ bool32 ResolveNotableTrainerSnapshot(const struct NotableTrainer *trainer, u32 w
             memberLevel = 100;
         snapshot->members[slot] = trainer->roster[slot];
         snapshot->members[slot].lvl = memberLevel;
-        snapshot->members[slot].species = StepDownSpeciesToLevel(trainer->roster[slot].species, memberLevel);
+        snapshot->members[slot].species = GetNotableTrainerMemberSpecies(trainer, slot, memberLevel);
         if (snapshot->members[slot].species == SPECIES_NONE)
             return FALSE;
     }
@@ -217,6 +218,27 @@ u16 GetNotableTrainerSlotSpecies(const struct NotableTrainer *trainer, u32 slot,
     if (trainer == NULL || slot >= PARTY_SIZE)
         return SPECIES_NONE;
     return StepDownSpeciesToLevel(trainer->roster[slot].species, GetNotableTrainerSlotLevel(trainer, slot, worldProgress));
+}
+
+u16 GetNotableTrainerMemberSpecies(const struct NotableTrainer *trainer, u32 slot, u8 memberLevel)
+{
+    u16 traded;
+
+    if (trainer == NULL || slot >= PARTY_SIZE)
+        return SPECIES_NONE;
+    // A traded slot is never an ace: the player's POKéMON, from the species it was traded as, forward only.
+    if (!(trainer->aceMask & (1 << slot))
+     && (traded = NotableTrade_TradedSpecies(trainer->characterId, slot, memberLevel)) != SPECIES_NONE)
+        return traded;
+    return StepDownSpeciesToLevel(trainer->roster[slot].species, memberLevel);
+}
+
+u16 GetNotableTrainerBuddySpecies(const struct NotableTrainer *trainer, u32 worldProgress)
+{
+    if (trainer == NULL || trainer->buddySlot < 1 || trainer->buddySlot > PARTY_SIZE)
+        return SPECIES_NONE;
+    return GetNotableTrainerMemberSpecies(trainer, trainer->buddySlot - 1,
+                                          GetNotableTrainerSlotLevel(trainer, trainer->buddySlot - 1, worldProgress));
 }
 
 #else
@@ -272,6 +294,16 @@ u8 GetNotableTrainerSlotLevel(const struct NotableTrainer *trainer, u32 slot, u3
 }
 
 u16 GetNotableTrainerSlotSpecies(const struct NotableTrainer *trainer, u32 slot, u32 worldProgress)
+{
+    return SPECIES_NONE;
+}
+
+u16 GetNotableTrainerMemberSpecies(const struct NotableTrainer *trainer, u32 slot, u8 memberLevel)
+{
+    return SPECIES_NONE;
+}
+
+u16 GetNotableTrainerBuddySpecies(const struct NotableTrainer *trainer, u32 worldProgress)
 {
     return SPECIES_NONE;
 }

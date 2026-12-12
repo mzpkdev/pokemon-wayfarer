@@ -486,18 +486,13 @@ static void WriteRecord(struct NotableTradedSlot *record, struct Pokemon *mon, u
     record->language = GetMonData(mon, MON_DATA_LANGUAGE);
 }
 
-// The player's POKéMON back from its record, at the level of the filler handed back (never below the trade level),
-// at the stage the forward rule reaches, with its level-up moveset and no held item.
-static void BuildFromRecord(const struct NotableTradedSlot *record, u8 level, struct Pokemon *mon)
+// The record's POKéMON as the species at the level: everything the record holds (personality, OT, nickname, IVs,
+// ability, nature, shininess, ball, language), nothing else.
+static void CreateFromRecord(const struct NotableTradedSlot *record, u16 species, u8 level, struct Pokemon *mon)
 {
     u8 name[POKEMON_NAME_BUFFER_SIZE];
-    u16 species;
-    metloc_u8_t metLocation = METLOC_IN_GAME_TRADE;
     u32 data;
 
-    if (level < record->tradeLevel)
-        level = record->tradeLevel;
-    species = EvolveSpeciesForwardToLevel(record->species, level, record->personality);
     ZeroMonData(mon);
     CreateMon(mon, species, level, record->personality, OTID_STRUCT_PRESET(record->otId));
     CopyNameFromRecord(name, record->nickname, POKEMON_NAME_LENGTH);
@@ -521,9 +516,78 @@ static void BuildFromRecord(const struct NotableTradedSlot *record, u8 level, st
     SetMonData(mon, MON_DATA_POKEBALL, &data);
     data = record->language;
     SetMonData(mon, MON_DATA_LANGUAGE, &data);
+}
+
+// The player's POKéMON back from its record, at the level of the filler handed back (never below the trade level),
+// at the stage the forward rule reaches, with its level-up moveset and no held item.
+static void BuildFromRecord(const struct NotableTradedSlot *record, u8 level, struct Pokemon *mon)
+{
+    metloc_u8_t metLocation = METLOC_IN_GAME_TRADE;
+
+    if (level < record->tradeLevel)
+        level = record->tradeLevel;
+    CreateFromRecord(record, EvolveSpeciesForwardToLevel(record->species, level, record->personality), level, mon);
     GiveMonInitialMoveset(mon);
     SetMonData(mon, MON_DATA_MET_LOCATION, &metLocation);
     CalculateMonStats(mon);
+}
+
+// --- The traded slot on the trainer's team -----------------------------------------------------------------------
+
+static const struct NotableTradedSlot *TradedRecordAt(u8 characterId, u32 slot)
+{
+    const struct NotableTradedSlot *record = NotableTrade_FindRecord(characterId);
+
+    return record != NULL && record->slot == slot + 1 ? record : NULL;
+}
+
+bool32 NotableTrade_IsTradedSlot(u8 characterId, u32 slot)
+{
+    return TradedRecordAt(characterId, slot) != NULL;
+}
+
+u16 NotableTrade_TradedSpecies(u8 characterId, u32 slot, u8 memberLevel)
+{
+    const struct NotableTradedSlot *record = TradedRecordAt(characterId, slot);
+
+    if (record == NULL)
+        return SPECIES_NONE;
+    return EvolveSpeciesForwardToLevel(record->species, memberLevel, record->personality);
+}
+
+void NotableTrade_ApplyTradedIdentity(u8 characterId, struct Pokemon *mon)
+{
+    const struct NotableTradedSlot *record = NotableTrade_FindRecord(characterId);
+    u16 moves[MAX_MON_MOVES], species, heldItem;
+    u8 evs[NUM_STATS], level, friendship, teraType, dynamaxLevel, gigantamax;
+    u32 i, hp;
+
+    if (record == NULL || mon == NULL || (species = GetMonData(mon, MON_DATA_SPECIES)) == SPECIES_NONE)
+        return;
+    // What the trainer's team gave the member: the slot's level, moves, held item and EVs, and the gimmicks.
+    level = GetMonData(mon, MON_DATA_LEVEL);
+    for (i = 0; i < MAX_MON_MOVES; i++)
+        moves[i] = GetMonData(mon, MON_DATA_MOVE1 + i);
+    heldItem = GetMonData(mon, MON_DATA_HELD_ITEM);
+    for (i = 0; i < NUM_STATS; i++)
+        evs[i] = GetMonData(mon, MON_DATA_HP_EV + i);
+    friendship = GetMonData(mon, MON_DATA_FRIENDSHIP);
+    teraType = GetMonData(mon, MON_DATA_TERA_TYPE);
+    dynamaxLevel = GetMonData(mon, MON_DATA_DYNAMAX_LEVEL);
+    gigantamax = GetMonData(mon, MON_DATA_GIGANTAMAX_FACTOR);
+    CreateFromRecord(record, species, level, mon);
+    for (i = 0; i < MAX_MON_MOVES; i++)
+        SetMonMoveSlot(mon, moves[i], i);
+    SetMonData(mon, MON_DATA_HELD_ITEM, &heldItem);
+    for (i = 0; i < NUM_STATS; i++)
+        SetMonData(mon, MON_DATA_HP_EV + i, &evs[i]);
+    SetMonData(mon, MON_DATA_FRIENDSHIP, &friendship);
+    SetMonData(mon, MON_DATA_TERA_TYPE, &teraType);
+    SetMonData(mon, MON_DATA_DYNAMAX_LEVEL, &dynamaxLevel);
+    SetMonData(mon, MON_DATA_GIGANTAMAX_FACTOR, &gigantamax);
+    CalculateMonStats(mon);
+    hp = GetMonData(mon, MON_DATA_MAX_HP);
+    SetMonData(mon, MON_DATA_HP, &hp);
 }
 
 // --- The scene --------------------------------------------------------------------------------------------------

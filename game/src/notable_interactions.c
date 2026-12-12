@@ -1,5 +1,6 @@
 #include "global.h"
 #include "notable_interactions.h"
+#include "notable_trade.h"
 
 #if IS_WAYFARER
 #include "battle.h"
@@ -532,6 +533,25 @@ void NotableInteractions_FillPartnerParty(void)
     }
     sPartnerTrainer.partySize = count;
     NotableInteractions_PartnerTrainer();
+}
+
+void NotableInteractions_ApplyPartnerTradedSlot(struct Pokemon *partnerParty)
+{
+    const struct NotableTrainer *trainer = sPartnerSnapshot.trainer;
+    u8 i, count = 0;
+
+    if (trainer == NULL || partnerParty == NULL)
+        return;
+    // The same walk as NotableInteractions_FillPartnerParty: the partner's n-th member is the n-th listed slot.
+    for (i = 0; i < sPartnerSnapshot.teamSize && count < PARTNER_PARTY_SIZE; i++)
+    {
+        u8 rosterSlot = sPartnerSnapshot.battleOrder[i];
+        if (rosterSlot >= PARTNER_PARTY_SIZE)
+            continue;
+        if (NotableTrade_IsTradedSlot(trainer->characterId, rosterSlot))
+            NotableTrade_ApplyTradedIdentity(trainer->characterId, &partnerParty[count]);
+        count++;
+    }
 }
 
 #endif // IS_WAYFARER

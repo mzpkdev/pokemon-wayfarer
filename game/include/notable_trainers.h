@@ -135,7 +135,16 @@ bool32 IsNotableTrainerCatalogValid(void);
 u8 GetNotableTrainerSlotLevel(const struct NotableTrainer *trainer, u32 slot, u32 worldProgress);
 // A roster slot's species (slot 0-5) after the downward rule, at the slot's member level for this world progress:
 // teamLevel(tr) + levelOffset, clamped to 1-100. It resolves whether or not the slot has joined the team yet, as the
-// buddy ({BUDDY}), the ace ({ACE}) and Trade's offered filler do. SPECIES_NONE for a NULL trainer or a bad slot.
+// ace ({ACE}) and Trade's offered filler do, and never reads a traded slot. SPECIES_NONE for a NULL trainer or a bad
+// slot.
 u16 GetNotableTrainerSlotSpecies(const struct NotableTrainer *trainer, u32 slot, u32 worldProgress);
+// A roster slot's species on the trainer's current team at a member level: the player's POKéMON when the slot is the
+// trainer's traded slot (forward only from its traded species, NotableTrade_TradedSpecies), else the slot's species
+// after the downward rule. The team's snapshot resolves every member through it. SPECIES_NONE for a NULL trainer or
+// a bad slot.
+u16 GetNotableTrainerMemberSpecies(const struct NotableTrainer *trainer, u32 slot, u8 memberLevel);
+// The buddy's species ({BUDDY} and the POKéMON beside the trainer): the buddy slot's member species at its member
+// level for this world progress, so a traded buddy slot is the traded POKéMON. SPECIES_NONE without a buddy slot.
+u16 GetNotableTrainerBuddySpecies(const struct NotableTrainer *trainer, u32 worldProgress);
 
 #endif // GUARD_NOTABLE_TRAINERS_H
