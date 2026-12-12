@@ -71,6 +71,7 @@
 #include "notable_ai.h"
 #include "notable_one_on_one.h"
 #include "notable_swap_battle.h"
+#include "notable_trade.h"
 #include "notable_handicap_battle.h"
 #include "notable_haunts.h"
 #include "trainer_rating.h"
@@ -2429,6 +2430,17 @@ static u8 CreateNPCTrainerPartyInternal(struct Pokemon *party, const struct Trai
                 CalculateMonStats(&party[i]);
             }
         }
+#if IS_WAYFARER
+        // The trainer's traded slot is the player's POKéMON (the haunts spec, "The trainer's team after a trade"):
+        // the snapshot gave it its species, and the record gives it its own IVs over the challenge's and the rest of
+        // its identity. A randomized team (no snapshot) has no traded slot.
+        if (notable != NULL && notable->trainer != NULL)
+        {
+            for (i = 0; i < monsCount; i++)
+                if (NotableTrade_IsTradedSlot(notable->trainer->characterId, monIndices[i]))
+                    NotableTrade_ApplyTradedIdentity(notable->trainer->characterId, &party[i]);
+        }
+#endif
     }
 
     return leaderPlan != NULL || notable != NULL ? monsCount : trainer->partySize;

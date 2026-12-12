@@ -76,6 +76,10 @@ const struct Trainer *NotableInteractions_PartnerTrainer(void);
 bool8 NotableInteractions_PartnerUsesFrontPic(void);
 // Fills gPlayerParty[3..5] with up to three Pokémon from the partner's current team.
 void NotableInteractions_FillPartnerParty(void);
+struct Pokemon;
+// After the partner's party is built (FillPartnerParty, into partnerParty[0-2]): the trainer's traded slot, when it is
+// among them, becomes the player's POKéMON (NotableTrade_ApplyTradedIdentity).
+void NotableInteractions_ApplyPartnerTradedSlot(struct Pokemon *partnerParty);
 
 // Specials (VAR_0x8004 holds the talked-to character after PickOffer).
 // The greeting beat: TRUE when the ace came out (VAR_0x8005 = its species); then AceEmote, FollowerEmote (TRUE for

@@ -170,7 +170,7 @@ static void BufferBuddySpecies(const struct NotableTrainer *trainer)
     gStringVar1[0] = EOS;
     if (trainer == NULL || trainer->buddySlot < 1 || trainer->buddySlot > PARTY_SIZE)
         return;
-    StringCopy(gStringVar1, GetSpeciesName(GetNotableTrainerSlotSpecies(trainer, trainer->buddySlot - 1, GetTrainerRating())));
+    StringCopy(gStringVar1, GetSpeciesName(GetNotableTrainerBuddySpecies(trainer, GetTrainerRating())));
 }
 
 static void BufferVoice(u8 characterId, const u8 *text)

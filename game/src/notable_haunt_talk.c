@@ -14,6 +14,7 @@
 #include "notable_haunts.h"
 #include "notable_courier.h"
 #include "notable_egg.h"
+#include "notable_trade.h"
 #include "notable_handicap_battle.h"
 #include "notable_interactions.h"
 #include "notable_trainers.h"
@@ -461,7 +462,7 @@ void NotableHaunt_BufferVoiceText(u8 characterId, u8 bit)
         return;
     gStringVar1[0] = gStringVar2[0] = gStringVar3[0] = EOS;
     if (trainer->buddySlot >= 1 && trainer->buddySlot <= PARTY_SIZE)
-        BufferSpecies(gStringVar1, SlotSpecies(trainer, trainer->buddySlot - 1));
+        BufferSpecies(gStringVar1, GetNotableTrainerBuddySpecies(trainer, HauntWorldProgress()));
     BufferAce(trainer);
     // {ITEM}: the item the next reward gives, when it is one.
     if (bit == HAUNT_VOICE_GIFT)
@@ -543,10 +544,13 @@ u16 NotableHaunt_TrainerGraphics(u8 characterId)
 u16 NotableHaunt_BuddyGraphics(u8 characterId)
 {
     const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
+    u16 species;
 
     if (trainer == NULL || trainer->buddySlot < 1 || trainer->buddySlot > PARTY_SIZE)
         return OBJ_EVENT_GFX_BOY_1;
-    return SlotSpecies(trainer, trainer->buddySlot - 1) + OBJ_EVENT_MON;
+    // A traded buddy shows as the individual: shiny, and female where the species looks different.
+    species = GetNotableTrainerBuddySpecies(trainer, HauntWorldProgress());
+    return species + OBJ_EVENT_MON + NotableTrade_TradedObjectFlags(characterId, trainer->buddySlot - 1, species);
 }
 
 // A palette tag the object would load that isn't loaded yet. A POKéMON object's tag is its graphics id.
@@ -718,7 +722,7 @@ u32 NotableHaunt_PrepareBuddy(void)
     trainer = GetNotableTrainerById(characterId);
     if (trainer == NULL || trainer->buddySlot < 1 || trainer->buddySlot > PARTY_SIZE)
         return FALSE;
-    gSpecialVar_0x8005 = SlotSpecies(trainer, trainer->buddySlot - 1);
+    gSpecialVar_0x8005 = GetNotableTrainerBuddySpecies(trainer, HauntWorldProgress());
     return TRUE;
 }
 
