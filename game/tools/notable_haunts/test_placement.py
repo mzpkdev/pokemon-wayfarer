@@ -98,7 +98,8 @@ MAP_ADDS = {
 
 # Per region group: (the elite gate's TR, how many open below it, how many open from it). One in six of the
 # active haunts, rounded up, in each group: the roadmap's "Open haunts in the drafts" for the other regions.
-OPEN_COUNTS = {"kanto": (80, 3, 4)}
+# Region: (elite gate, open below it, open from it). Johto: 3 of 18 below TR 120, 4 of 19 from 120.
+OPEN_COUNTS = {"kanto": (80, 3, 4), "johto": (120, 3, 4)}
 
 PLACEMENT = P.shared()
 
@@ -148,10 +149,11 @@ class PlacementSceneTest(unittest.TestCase):
 
     def test_kanto_open_counts(self):
         # 3 of Kanto's 17 below TR 80, 4 of 22 from 80.
-        self.assertEqual(len([h for h in PLACEMENT.haunts if PLACEMENT.active(h, 0)]), 17)
-        self.assertEqual(len([h for h in PLACEMENT.haunts if PLACEMENT.active(h, 80)]), 22)
-        self.assertEqual(len(PLACEMENT.open_haunts(2, 0)), 3)
-        self.assertEqual(len(PLACEMENT.open_haunts(2, 80)), 4)
+        kanto = [h for h in PLACEMENT.haunts if h["region"] == "kanto"]
+        self.assertEqual(len([h for h in kanto if PLACEMENT.active(h, 0)]), 17)
+        self.assertEqual(len([h for h in kanto if PLACEMENT.active(h, 80)]), 22)
+        self.assertEqual(len([h for h in PLACEMENT.open_haunts(2, 0) if h in kanto]), 3)
+        self.assertEqual(len([h for h in PLACEMENT.open_haunts(2, 80) if h in kanto]), 4)
 
     def test_badge_modes(self):
         self.assertEqual(P.World.with_badges(2).badges, {"brock", "misty"})
@@ -200,6 +202,38 @@ class LeaguePlazaTest(unittest.TestCase):
                 self.assertEqual(set(held), hosts)
         _, both = self.shares(18)
         self.assertTrue(0.45 <= both["Lance"] <= 0.55)
+
+
+class JohtoStoryTest(unittest.TestCase):
+    """Qualifier 4's Johto rules."""
+
+    def allows(self, slug, haunt, world):
+        t = next(t for t in PLACEMENT.trainers if t["slug"] == slug)
+        h = next(h for h in PLACEMENT.haunts if h["slug"] == haunt)
+        return PLACEMENT.story_allows(t, h, world)
+
+    def test_bugsy_is_kept_out_of_ilex_forest_until_his_badge(self):
+        # The gate keeps the forest from being next door to Azalea, but his Gym is a few steps past it (user,
+        # 2026-12-12).
+        self.assertFalse(self.allows("bugsy", "ilex_forest", P.World()))
+        self.assertTrue(self.allows("bugsy", "ilex_forest", P.World(badges={"bugsy"})))
+        self.assertTrue(self.allows("bugsy", "national_park", P.World()))
+
+    def test_giovanni_is_never_at_tohjo_falls(self):
+        self.assertFalse(self.allows("giovanni", "tohjo_falls", P.World(badges={"giovanni"})))
+
+    def test_whitney_waits_for_the_radio_quiz_next_door_to_goldenrod(self):
+        for haunt in ("goldenrod_game_corner", "route34_daycare"):
+            with self.subTest(haunt=haunt):
+                self.assertFalse(self.allows("whitney", haunt, P.World(badges={"whitney"})))
+                self.assertTrue(self.allows("whitney", haunt, P.World(badges={"whitney"}, flags={"FLAG_ENABLE_RADIO"})))
+
+    def test_jasmine_tends_amphy_away_from_olivine(self):
+        tending = P.World(flags={"FLAG_HIDE_OLIVINE_CITY_GYM_JASMINE"})
+        for haunt in ("olivine_harbour", "olivine_cafe", "moomoo_farm"):
+            with self.subTest(haunt=haunt):
+                self.assertFalse(self.allows("jasmine", haunt, tending))
+                self.assertTrue(self.allows("jasmine", haunt, P.World()))
 
 
 class NextDoorTest(unittest.TestCase):
