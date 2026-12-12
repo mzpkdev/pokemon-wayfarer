@@ -157,10 +157,11 @@ TEST("Haunt quests: By sea, the walk is offered only with a ship at the berth an
     ResetHaunts();
 }
 
-TEST("Haunt quests: By sea, a berth's ship out of service boards no walk: Olivine's Aqua during the maiden voyage")
+TEST("Haunt quests: By sea, a berth's ship out of service boards no walk: the Aqua during the maiden voyage")
 {
     u16 origin = gSaveBlock3Ptr->wayfarerHoenn.startingOriginId, aquaState = VarGet(VAR_SSAQUA_STATE);
     bool8 hadTicket = CheckBagHasItem(ITEM_SS_TICKET, 1);
+    u8 hour;
 
     if (!hadTicket)
         AddBagItem(ITEM_SS_TICKET, 1);
@@ -176,6 +177,17 @@ TEST("Haunt quests: By sea, a berth's ship out of service boards no walk: Olivin
     EXPECT(!Ferry_IsMaidenVoyagePending());
     EXPECT_EQ(Ferry_GetPortShip(FERRY_PORT_OLIVINE), FERRY_SHIP_AQUA);
     EXPECT(NotableHaunt_CanBoardBySea(FERRY_PORT_OLIVINE));
+    // Lilycove, at an hour its table berths the Aqua: none in service while the voyage is pending, so no walk.
+    for (hour = 0; hour < 24 && Ferry_ScheduledShip(FERRY_PORT_LILYCOVE, hour) != FERRY_SHIP_AQUA; hour++)
+        ;
+    EXPECT(hour < 24);
+    FakeRtc_ManuallySetTime(1, hour, 0, 0);
+    VarSet(VAR_SSAQUA_STATE, 0);
+    EXPECT(Ferry_GetPortShip(FERRY_PORT_LILYCOVE) != FERRY_SHIP_AQUA);
+    EXPECT(!NotableHaunt_CanBoardBySea(FERRY_PORT_LILYCOVE));
+    VarSet(VAR_SSAQUA_STATE, 8);
+    EXPECT_EQ(Ferry_GetPortShip(FERRY_PORT_LILYCOVE), FERRY_SHIP_AQUA);
+    EXPECT(NotableHaunt_CanBoardBySea(FERRY_PORT_LILYCOVE));
     // No ticket, no port: never.
     RemoveBagItem(ITEM_SS_TICKET, 1);
     EXPECT(!NotableHaunt_CanBoardBySea(FERRY_PORT_OLIVINE));

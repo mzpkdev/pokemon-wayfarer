@@ -7,6 +7,7 @@ from pathlib import Path
 
 TOOL = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOL))
+import generate as G  # noqa: E402
 import placement as P  # noqa: E402
 
 # The scenes the worked examples quote: (day, Kanto badges in story order, haunt, who holds it, (their weight,
@@ -201,6 +202,16 @@ class LeaguePlazaTest(unittest.TestCase):
 
 
 class NextDoorTest(unittest.TestCase):
+    def test_a_forest_entered_by_a_warp_is_next_door(self):
+        # Petalburg Woods is a route-type map entered by a warp from Route 104, which edges both Rustboro and
+        # Petalburg: next door to both, so Roxanne and Norman are kept out before their badges (2026-12-10).
+        # The other route-type maps it adds hold no haunt.
+        near = G.next_door()
+        self.assertIn("MAP_PETALBURG_WOODS", near["rustboro"])
+        self.assertIn("MAP_PETALBURG_WOODS", near["petalburg"])
+        self.assertIn("MAP_ROUTE40_HNS", near["cianwood"])
+        self.assertNotIn("MAP_PETALBURG_WOODS", near["fortree"])
+
     def test_next_door_matches_the_spec_and_the_maps(self):
         regions = {h["region"] for h in PLACEMENT.haunts}
         for region, spec in SPEC_NEXT_DOOR.items():

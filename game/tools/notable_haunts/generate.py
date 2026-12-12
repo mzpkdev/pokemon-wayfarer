@@ -151,7 +151,8 @@ def next_door(root: Path = ROOT) -> dict:
     """Gym town -> the maps next door to it (notable haunts spec, "Candidates", qualifier 5): the town's own maps
     (its map section: the town and every building in it), the maps connected to the town by an edge, and the
     buildings and caves entered by a warp from the town or from such a map, with their own floors (warps to maps
-    of the same section and map type). A gate's far side is not next door. From each map.json, so no build is
+    of the same section and map type), and a route-type map entered by such a warp (a forest: Petalburg Woods,
+    from Route 104). A gate's far side is not next door. From each map.json, so no build is
     needed."""
     maps = {}
     for path in (root / "data/maps").glob("*/map.json"):
@@ -187,6 +188,9 @@ def next_door(root: Path = ROOT) -> dict:
             for d in warps(m):
                 if maps[d]["map_type"] not in OUTDOOR:
                     entered |= floors(d)
+                elif maps[d]["map_type"] == "MAP_TYPE_ROUTE":
+                    # A route-type map entered by a warp, not an edge: a forest such as Petalburg Woods.
+                    entered.add(d)
         out[town] = own | edges | entered
     return out
 
@@ -400,6 +404,19 @@ def wild_species(map_const: str, methods=WILD_METHODS) -> set:
     return out
 
 
+_STEPS_DOWN = {}
+
+
+def steps_down() -> dict:
+    """{species: (the stage it steps down to, level)}: the runtime's downward rule (StepDownSpeciesToLevel, which
+    never enters a baby form). A v2 slot names its cap and rolls these earlier stages below their levels."""
+    if not _STEPS_DOWN:
+        sys.path.insert(0, str(TOOL.parent / "notable_trainers"))
+        import evolution  # noqa: E402
+        _STEPS_DOWN.update(evolution.stage_table())
+    return _STEPS_DOWN
+
+
 def land_species(map_const: str) -> set:
     """Every species of a map's v2 land table, day and night."""
     return wild_species(map_const, ("land",))
@@ -428,6 +445,11 @@ SPAWN_LEFT, SPAWN_RIGHT, SPAWN_TOP, SPAWN_BOTTOM = 9, 10, 7, 9
 LIGHT_GFX = {"OBJ_EVENT_GFX_LIGHT_SPRITE", "OBJ_EVENT_GFX_LIGHT_HNS", "OBJ_EVENT_GFX_POKE_CENTER_LIGHT_HNS",
              "OBJ_EVENT_GFX_MART_LIGHT_HNS", "OBJ_EVENT_GFX_SMALL_LIGHT_HNS"}
 RETIRED_FLAG = "FLAG_WAYFARER_RETIRED_OBJECT"
+# Objects that stay where they stand until a field move or an item clears them: Strength boulders, Cut trees, Rock
+# Smash rocks, and the Kecleon the DEVON SCOPE reveals. A haunt is reached on foot, so they are walls to the flood,
+# whatever their flag (a stand must hold before they are cleared, too).
+OBSTACLE_GFX = re.compile(r"^OBJ_EVENT_GFX_(PUSHABLE_BOULDER|CUTTABLE_TREE|BREAKABLE_ROCK)(_HNS|_FRLG)?$|"
+                          r"^OBJ_EVENT_GFX_KECLEON$")
 # A map's scripts can load another of the layouts and edit single tiles of the one loaded.
 LAYOUT_SWAP = re.compile(r"^\s*setmaplayoutindex\s+(LAYOUT_\w+)", re.M)
 METATILE_SET = re.compile(r"^\s*setmetatile\s+(\d+)\s*,\s*(\d+)\s*,", re.M)
@@ -451,12 +473,21 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
     import graph as world_graph  # noqa: E402
 
     ids = map_ids(root)
-    wanted = {ids[m] for h in data["haunts"] for m in h["maps"] if m in ids}
+    haunt_maps = {ids[m] for h in data["haunts"] for m in h["maps"] if m in ids}
+    wanted = set(haunt_maps)
     # The maps across each quest map's edges too, to see where an edge can be crossed on foot.
-    for name in list(wanted):
+    for name in haunt_maps:
         text = (root / "data/maps" / name / "connections.inc")
         if text.exists():
             wanted |= {ids[c["map"]] for c in world_maps.parse_connections(text.read_text()) if c["map"] in ids}
+    # And the maps the quest maps' warps lead to, to see whether a warp leads in from anywhere reached: a pocket
+    # whose only warp is a dead-end Gym's door is reached from nowhere.
+    behind = set()
+    for name in haunt_maps:
+        d = json.loads((root / "data/maps" / name / "map.json").read_text())
+        behind |= {ids[w["dest_map"]] for w in d.get("warp_events") or [] if w.get("dest_map") in ids}
+    wanted |= behind
+    reach_scope = haunt_maps | behind
     world = world_maps.World(root, only=wanted)
     walk = world_graph.Walk(world)
     # Tiles nobody stands on: water (surfable or fishable), ledges, and warp tiles.
@@ -479,39 +510,153 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         grid = world.grid(info)
         return grid.inside(x, y) and grid.b(x, y) in walk.consts.surfable | walk.fishable
 
+    def obstacles(info):
+        """The tiles of the map's obstacle objects (OBSTACLE_GFX), as MapFlood's solid tiles."""
+        grid = world.grid(info)
+        return {o["y"] * grid.w + o["x"] for o in info.events["objects"]
+                if OBSTACLE_GFX.match(o["gfx"]) and o["flag"] != RETIRED_FLAG and grid.inside(o["x"], o["y"])}
+
+    def landings(info, seeds):
+        """The walkable tiles beside the water the player can surf over from the seed tiles: a Surf landing."""
+        grid = world.grid(info)
+        surfable = walk.consts.surfable
+        seen, queue = set(seeds), list(seeds)
+        while queue:
+            x, y = queue.pop()
+            for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                n = (x + dx, y + dy)
+                if n not in seen and grid.inside(*n) and grid.col[n[1] * grid.w + n[0]] == 0 \
+                        and grid.b(*n) in surfable:
+                    seen.add(n)
+                    queue.append(n)
+        return {(x + dx, y + dy) for x, y in seen for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))
+                if walkable(info, x + dx, y + dy)}
+
+    floods = {}
+
+    def map_flood(info):
+        key = (info.name, info.layout["id"])
+        if key not in floods:
+            floods[key] = world_graph.MapFlood(info, world.grid(info), obstacles(info), walk)
+        return floods[key]
+
+    edge_cache = {}
+
+    def edge_entries(info):
+        """The tiles a player arrives on across the map's edges, from a connected map's open ground or, by Surf, its
+        water. The connected map's origin sits at `offset` along the shared edge. A connected map the check
+        doesn't load is taken as reached ground all along the edge."""
+        key = (info.name, info.layout["id"])
+        if key in edge_cache:
+            return edge_cache[key]
+        grid = world.grid(info)
+        entries, sea = [], []
+        for c in info.connections:
+            edge = CONNECTION_EDGE.get(c["direction"])
+            if edge is None:
+                continue
+            other = world.by_const.get(c["map"])
+            if edge in ("north", "south"):
+                y = 0 if edge == "north" else grid.h - 1
+                here = [(x, y) for x in range(grid.w)]
+            else:
+                x = 0 if edge == "west" else grid.w - 1
+                here = [(x, y) for y in range(grid.h)]
+            if other is None or getattr(other, "header", None) is None:
+                entries += here
+                continue
+            og = world.grid(other)
+            if edge in ("north", "south"):
+                oy = og.h - 1 if edge == "north" else 0
+                pairs = [((x, y), (x - c["offset"], oy)) for x, y in here]
+            else:
+                ox = og.w - 1 if edge == "west" else 0
+                pairs = [((x, y), (ox, y - c["offset"])) for x, y in here]
+            entries += [h for h, there in pairs
+                        if og.inside(*there) and og.col[there[1] * og.w + there[0]] == 0
+                        and og.b(*there) not in walk.consts.surfable | walk.fishable]
+            # Where water meets water across the edge the player surfs in, and lands on the ground beside that
+            # water (Treasure Beach has no other way in).
+            sea += [h for h, there in pairs
+                    if og.inside(*there) and og.b(*there) in walk.consts.surfable
+                    and grid.col[h[1] * grid.w + h[0]] == 0 and grid.b(*h) in walk.consts.surfable]
+        edge_cache[key] = entries + sorted(landings(info, sea))
+        return edge_cache[key]
+
+    def warp_tiles(w):
+        return [(w["x"] + dx, w["y"] + dy) for dx, dy in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0))]
+
+    def warp_arrival(w):
+        """The (map, warp) a warp lands on, when both are among the maps whose reach is worked out; else None."""
+        dest = world.by_const.get(w["dest_map"])
+        if dest is None or dest.name not in reach_scope or getattr(dest, "header", None) is None:
+            return None
+        try:
+            j = int(w["dest_warp"], 0)
+        except ValueError:
+            return None
+        return (dest, dest.events["warps"][j]) if 0 <= j < len(dest.events["warps"]) else None
+
+    # Warps (by index, per map) that lead in from somewhere reached: a warp to a map the check doesn't load is
+    # taken as reached from outside; one to a map it does is reached once the tile it lands on is.
+    lead_in = {}
+
+    def comps_of(info, tiles):
+        result = map_flood(info)
+        out = set()
+        for x, y in tiles:
+            if result.in_any(x, y):
+                out |= {k for _, k in result.states_of(x, y)}
+        return out
+
+    def reached_comps(info):
+        tiles = list(edge_entries(info))
+        for n, w in enumerate(info.events["warps"]):
+            if info.name not in reach_scope or warp_arrival(w) is None or n in lead_in.get(info.name, ()):
+                tiles += warp_tiles(w)
+        comps = comps_of(info, tiles)
+        if info.name in haunt_maps:
+            return comps
+        # A map on the way to a haunt may be crossed by Surf (Route 10's river to the Power Plant): its water
+        # beside reached ground lands on more of it. The haunt's own maps are reached on foot from an entrance.
+        result, grid = map_flood(info), world.grid(info)
+        surfable = walk.consts.surfable
+        while True:
+            ground = {s // 16 for s, k in result.comp_of.items() if k in comps}
+            shore = [(i % grid.w + dx, i // grid.w + dy) for i in ground
+                     for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))]
+            shore = [t for t in shore if grid.inside(*t) and grid.col[t[1] * grid.w + t[0]] == 0
+                     and grid.b(*t) in surfable]
+            more = comps | comps_of(info, landings(info, shore))
+            if more == comps:
+                return comps
+            comps = more
+
+    changed = True
+    while changed:
+        changed = False
+        for name in sorted(reach_scope):
+            info = world.maps.get(name)
+            if info is None or getattr(info, "header", None) is None:
+                continue
+            for n, w in enumerate(info.events["warps"]):
+                arrival = warp_arrival(w)
+                if arrival is None or n in lead_in.get(name, ()):
+                    continue
+                dest, landing = arrival
+                if comps_of(dest, warp_tiles(landing)) & reached_comps(dest):
+                    lead_in.setdefault(name, set()).add(n)
+                    changed = True
+
     flood_cache = {}
 
     def flood(info):
         """The walker's flood of one map (wayfarer_world graph.MapFlood: elevation, ledges and stairs as the engine
-        moves), and the components a player arrives in: those touching a warp or a connected edge."""
+        moves, obstacle objects solid), and the components a player arrives in: those touching a connected edge,
+        a Surf landing from a connected map's water, or a warp that leads in from somewhere reached."""
         key = (info.name, info.layout["id"])
         if key not in flood_cache:
-            grid = world.grid(info)
-            result = world_graph.MapFlood(info, grid, set(), walk)
-            entries = [(w["x"] + dx, w["y"] + dy) for w in info.events["warps"]
-                       for dx, dy in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0))]
-            # An edge tile is an entrance where the connected map's tile across it is open ground. The connected
-            # map's origin sits at `offset` along the shared edge.
-            for c in info.connections:
-                other = world.by_const.get(c["map"])
-                edge = CONNECTION_EDGE.get(c["direction"])
-                if other is None or getattr(other, "header", None) is None or edge is None:
-                    continue
-                og = world.grid(other)
-                if edge in ("north", "south"):
-                    y, oy = (0, og.h - 1) if edge == "north" else (grid.h - 1, 0)
-                    pairs = [((x, y), (x - c["offset"], oy)) for x in range(grid.w)]
-                else:
-                    x, ox = (0, og.w - 1) if edge == "west" else (grid.w - 1, 0)
-                    pairs = [((x, y), (ox, y - c["offset"])) for y in range(grid.h)]
-                entries += [here for here, there in pairs
-                            if og.inside(*there) and og.col[there[1] * og.w + there[0]] == 0
-                            and og.b(*there) not in walk.consts.surfable | walk.fishable]
-            reached = set()
-            for x, y in entries:
-                if result.in_any(x, y):
-                    reached |= {k for _, k in result.states_of(x, y)}
-            flood_cache[key] = (result, reached)
+            flood_cache[key] = (map_flood(info), reached_comps(info))
         return flood_cache[key]
 
     def reached(info, x, y):
@@ -688,6 +833,10 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         if quest["type"] == "catch_me_one":
             if not any(quest["species"] in land_species(m) for m in h["maps"]):
                 errors.append(f"{where}: {quest['species']} is on no land table of the haunt's maps")
+            elif quest["species"] in steps_down():
+                errors.append(f"{where}: {quest['species']} steps down to {steps_down()[quest['species']][0]}: its"
+                              f" slot rolls the earlier stage until late, so the species must be its slot's whole"
+                              f" range (base the same as the cap)")
         if quest["type"] == "wanted":
             # Every method counts: land, surfing, fishing, and trees and rocks.
             if not any(wild_species(m) for m in h["maps"]):

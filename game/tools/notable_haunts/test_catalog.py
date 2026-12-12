@@ -231,6 +231,43 @@ class CatalogMapTest(unittest.TestCase):
         self.assertTrue(errors_with(lambda h: h["quest"].update(species="SPECIES_MEWTWO"), "viridian_forest",
                                     maps=True))
 
+    def test_catch_species_must_be_its_slots_whole_range(self):
+        # Viridian Forest's land table has a Metapod slot: capped at Metapod, it rolls Caterpie until late.
+        problems = errors_with(lambda h: h["quest"].update(species="SPECIES_METAPOD"), "viridian_forest", maps=True)
+        self.assertTrue([e for e in problems if "steps down to SPECIES_CATERPIE" in e])
+        # Pikachu steps down only to the baby Pichu, which the downward rule never enters.
+        self.assertNotIn("SPECIES_PIKACHU", G.steps_down())
+
+    def test_obstacle_objects_are_walls_to_the_flood(self):
+        # Fortree's Kecleon at (25, 8) walls the Gym's pocket off from both town edges: (19, 11) reaches only the
+        # Gym door, and the Gym is a dead end, so it is reached from nowhere. (19, 4) reaches the edges.
+        fortree = "MAP_FORTREE_CITY"
+
+        def stand(x, y):
+            def change(h):
+                h["maps"] = [fortree]
+                h["stand"] = {"map": fortree, "x": x, "y": y}
+                h.pop("buddy"), h.pop("buddyDerived")
+            return [e for e in errors_with(change, maps=True) if "stand (" in e]
+        self.assertTrue(stand(19, 11))
+        self.assertEqual(stand(19, 4), [])
+        self.assertTrue(G.OBSTACLE_GFX.match("OBJ_EVENT_GFX_KECLEON"))
+        self.assertTrue(G.OBSTACLE_GFX.match("OBJ_EVENT_GFX_PUSHABLE_BOULDER_HNS"))
+        self.assertFalse(G.OBSTACLE_GFX.match("OBJ_EVENT_GFX_KECLEON_DOLL"))
+
+    def test_a_surf_landing_from_a_connected_maps_water_reaches_the_shore(self):
+        # Treasure Beach has no warps, and its only edge (north, to One Island) is water: the sand is reached by
+        # surfing in and landing.
+        beach = "MAP_ONE_ISLAND_TREASURE_BEACH"
+
+        def stand(x, y):
+            def change(h):
+                h["maps"] = [beach]
+                h["stand"] = {"map": beach, "x": x, "y": y}
+                h.pop("buddy"), h.pop("buddyDerived")
+            return [e for e in errors_with(change, maps=True) if "stand (" in e]
+        self.assertEqual(stand(10, 22), [])
+
     def test_wanted_needs_local_species_of_any_method(self):
         def wanted(h):
             h["quest"] = {"type": "wanted"}
