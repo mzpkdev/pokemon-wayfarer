@@ -252,6 +252,10 @@ VermilionCity_Gym_EventScript_Surge::
 	lock
 	faceplayer
 	goto_if_set FLAG_DEFEATED_VERMILION_GYM, VermilionCity_Gym_EventScript_Surge_Defeated
+#if IS_WAYFARER
+	@ Before the first battle the leader introduces themselves once (notable-story-continuity.md#2-introductions)
+	notable_introduce NOTABLE_TRAINER_LT_SURGE, VermilionGym_Text_LtSurgeName
+#endif
 	msgbox VermilionGym_Text_LtSurgeIntro, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_LTSURGE_HNS, VermilionGym_Text_LtSurgeWinLoss
 	message VermilionGym_Text_ReceivedThunderBadge
@@ -297,9 +301,20 @@ VermilionCity_Gym_EventScript_Surge_Defeated::
 	release
 	end
 
+#if IS_WAYFARER
+VermilionGym_Text_LtSurgeName:
+	.string "SURGE: Hey, you little tyke!\p"
+	.string "I'm LT. SURGE, the LEADER of\n"
+	.string "VERMILION GYM!$"
+
+#endif
 VermilionGym_Text_LtSurgeIntro:
+#if IS_WAYFARER
+	.string "SURGE: I have to hand it to you.\n"
+#else
 	.string "SURGE: Hey, you little tyke!\p"
 	.string "I have to hand it to you.\n"
+#endif
 	.string "It may not be very smart to\l"
 	.string "challenge me, but it takes guts!\p"
 	.string "When it comes to electric\n"

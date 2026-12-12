@@ -38,6 +38,10 @@ EcruteakCity_Gym_EventScript_Morty::
 	lock
 	faceplayer
 	goto_if_set FLAG_DEFEATED_ECRUTEAK_CITY_GYM, EcruteakCity_Gym_EventScript_Morty_Defeated
+#if IS_WAYFARER
+	@ Before the first battle the leader introduces themselves once (notable-story-continuity.md#2-introductions)
+	notable_introduce NOTABLE_TRAINER_MORTY, MortyNameText
+#endif
 	msgbox MortyIntroText, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_MORTY_1_HNS, MortyWinLossText
 	message Text_ReceivedFogBadge
@@ -90,8 +94,17 @@ EcruteakCity_Gym_Text_GymStatueCertified:
 	.string "MORTY'S CERTIFIED TRAINERS:\n"
 	.string "{PLAYER}$"
 
-MortyIntroText:
+#if IS_WAYFARER
+MortyNameText:
 	.string "Good of you to have come.\p"
+	.string "I'm MORTY, the LEADER of\n"
+	.string "ECRUTEAK GYM.$"
+
+#endif
+MortyIntroText:
+#if !IS_WAYFARER
+	.string "Good of you to have come.\p"
+#endif
 	.string "Here in ECRUTEAK, POKéMON have\n"
 	.string "always been revered.\p"
 	.string "It's said that a rainbow-colored\n"
