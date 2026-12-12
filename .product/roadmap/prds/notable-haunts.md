@@ -14,25 +14,6 @@ would come back there as Viridian's rematch, which changes the
 [Viridian finale](../../specs/frlg-kanto-viridian-finale.md)'s rules.
 Rematches at haunts or at other rematch spots stay open too.
 
-## Other regions
-
-The Sevii and Alola haunt lists are drafts, not in the ROM
-([spec](../specs/notable-haunts.md#other-regions)).
-
-The islands have eight: six in Sevii, from the Ember Spa to Tanoby Ruins,
-and two in Alola, Melemele's beach and Akala Forest. Sevii counts as Kanto,
-so its haunts draw Kanto's trainers and travellers; Alola is nobody's
-home, so travellers turn up there on holiday, at the S.S. Anne's secret
-stop. Both open as one group of eight. No island haunt stands where an
-island story plays: Lorelei's Icefall Cave, Moltres's Mt. Ember, Berry
-Forest, Lost Cave, Five Isle Meadow, where Rockets guard the Warehouse, or
-Four and Six Island, where Blue's scene plays. Sevii's Courier is at
-Trainer Tower, where Johto and Hoenn travellers come to train about half
-the time, so a parcel can go home to their region; the Ember Spa holds
-Egg sitting. The
-[specification](../specs/notable-haunts.md#sevii-and-alola-haunts) lists
-them.
-
 ## Tuning
 
 The placement weights, the elite gate (player TR 80), the momentum window,

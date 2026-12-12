@@ -15,7 +15,7 @@ rematches, and no menu. Every talk greets the player by the trainer's
 **friendship** (a stranger, then met, a friend, and close), proposes the quest
 while it is open, and says goodbye. Haunt lines describe only the place and
 activity, and each trainer's **voice bits** supply the personality. The ROM
-holds the Kanto, Johto, and Hoenn lists; the Sevii and Alola lists are drafts. Weights,
+holds every region's list: Kanto, Johto, Hoenn, and the Sevii and Alola islands. Weights,
 gates, and reward pools are placeholders. Terms follow
 the [glossary](player-trainer-rating.md#glossary).
 
@@ -469,8 +469,22 @@ aloof and staying home, fits no elite haunt there and is never placed;
 Karen, aloof too, comes only to Mt. Silver, Johto's elite haunt, whose
 themes take in her Dark.
 
-The Sevii and Alola lists are drafts in the
-[roadmap](../roadmap/prds/notable-haunts.md#other-regions).
+The islands have eight: six in Sevii, from the Ember Spa to Tanoby Ruins,
+and two in Alola, Melemele's beach and Akala Forest, opening 2 of their 8
+a day as one group. Sevii counts as Kanto, so its haunts draw Kanto's
+trainers and travellers; Alola is nobody's home, so travellers turn up
+there on holiday, at the S.S. Anne's island stop. The islands fill after
+every other region, so before 5 badges their haunts are often empty on
+their open days, Treasure Beach most of all. Four of the six Sevii haunts
+need Surf. No island haunt stands where an island story plays: Lorelei's
+Icefall Cave, Moltres's Mt. Ember, Berry Forest, Lost Cave, Five Isle
+Meadow, where Rockets guard the Warehouse, or Four and Six Island, where
+Blue's scene plays. Sevii's Courier is at Trainer Tower, where Johto and
+Hoenn travellers come to train about half the time, so a parcel can go
+home to their region; the Ember Spa holds Egg sitting. Cape Brink asks for
+a Morpeko and Akala Forest for an Oricorio. The
+[specification](../specs/notable-haunts.md#sevii-and-alola-haunts) lists
+them and works each one through.
 
 Trade is the first slice of the parked
 [trainer roster influence](../roadmap/prds/trainer-roster-influence.md) design. The trainer
@@ -507,7 +521,7 @@ trainer's team, Egg sitting and its follow-up at a later meeting, and
 Courier, its PARCEL key item, and its delivery to a recipient wherever
 they are, and Handicap, offered once per trainer ever and paid win or lose;
 quest rewards from each trainer's reward pool, the voice-bit writing rule,
-buddy and reward pool as trainer values, the Kanto, Johto, and Hoenn haunt lists, retiring the
+buddy and reward pool as trainer values, every region's haunt lists, retiring the
 HNS cameos and the Dojo rematch hub, and the saved state for all of this.
 
 Unchanged: every battle with a notable trainer uses their current TR and team
@@ -531,9 +545,8 @@ reward, so haunts give no TR, no Battle Points, and no prize money beyond a
 quest's fallback. The Dojo
 rematches and their Battle Points are gone. The placement weights, the elite
 gate (player TR 80), the momentum window, and the reward pools and their gates
-are placeholders to tune in playtesting. With the Kanto, Johto, and Hoenn
-lists in the ROM, every region's trainers are placed at home, and the
-travellers abroad.
+are placeholders to tune in playtesting. With every region's list in the
+ROM, every region's trainers are placed at home, and the travellers abroad.
 
 ## Presentation
 
