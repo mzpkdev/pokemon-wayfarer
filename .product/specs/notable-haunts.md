@@ -300,7 +300,9 @@ holds:
    doesn't hold, and whose Gym's leader object is shown, isn't placed at a
    haunt in their Gym's town (the town's map or a building in it), on a
    map connected to it by an edge, or in a building or cave entered from
-   such a map: that is **next door**. The
+   such a map, or a forest (a route-type map) entered by a warp from such
+   a map: that is **next door**. Petalburg Woods, entered from Route 104,
+   is next door to Rustboro and Petalburg both. The
    [world simulation](notable-world-simulation.md) keeps an
    unbeaten leader's Gym object shown wherever they are, so the badge is
    never blocked; distance keeps that from showing. In Kanto: Brock is
@@ -678,7 +680,12 @@ rules above hold, with these changes:
   if its quest were completed for that talk: the greeting, `QUIRK`, and
   `BYE`. The claim bit stays clear, so the walk is offered once a ship is
   in and the Ticket is in hand. So the quest is never proposed when it
-  can't be done ([design rule 5](#design-rules)).
+  can't be done ([design rule 5](#design-rules)). The ship must be in
+  service, not only at the berth (`NotableHaunt_CanBoardBySea`): while a
+  Johto start's maiden voyage is pending, Olivine's berth shows the Aqua,
+  but her sailor runs the story voyage, where the walk's exit never comes,
+  so the harbour gives `QUIRK` until the voyage is over. At Lilycove the
+  Aqua isn't at the berth then at all.
 - **Proposal.** The haunt authors its own: "I'm catching the next boat
   out. Come along?" It names no port: the ship at the berth changes at
   8:00 and 20:00, so the destination is whichever ship the player boards.
@@ -1312,7 +1319,10 @@ species that lives at the haunt and shares a type with the trainer's aces.
    GOLBAT. No slot is gated by an item, a rod, or a flag here, so every
    slot counts as catchable: fishing with any rod, and surfing and trees
    and rocks too, since the quest stays open the whole placement. A map
-   with no v2 entry has no tables.
+   with no v2 entry has no tables. Only the map's own tables count, never a
+   map's other wild headers: the National Park's Bug-Catching Contest
+   tables, one per weekday, are the contest's, not the park's, so a haunt at
+   the park reads its normal map's tables alone.
 2. **Shares a type.** One of its types is a type of one of the trainer's
    aces, read from the ace slots' authored species, as
    [Trade's pick](#the-pick) reads them.
@@ -1629,7 +1639,7 @@ placement only:
    the sender's home region
    ([home region](notable-trainers.md#home-region-and-travel)), since they
    would plausibly know each other. Never the sender; Tate & Liza are never
-   placed, so never them.
+   placed, so they join only through the home Gyms below.
 
    **Home Gyms.** When the sender is away from home (the haunt's region
    isn't theirs; a Sevii haunt counts as Kanto, as it does for the
@@ -1641,7 +1651,11 @@ placement only:
    home there
    ([own Gym](notable-world-simulation.md#who-is-simulated)). An
    unbeaten leader who is away or pinned still has their Gym object shown,
-   but isn't home, so doesn't count. Tate & Liza never. So a traveller can send a
+   but isn't home, so doesn't count. A face-only leader, with no world
+   record (Roxanne, Brawly, Wattson, Flannery, Winona, Tate & Liza), never
+   travels, so is at home whenever their Gym object is shown: Wattson isn't
+   while he waits outside with his New Mauville request. So a Hoenn
+   traveller's parcel can go home to any Hoenn Gym. So a traveller can send a
    parcel home, and the player has a reason to go abroad. Without the
    Ticket the abroad part could not be done, so it isn't offered
    ([design rule 5](#design-rules)).
@@ -5941,7 +5955,11 @@ the rows of the [kind table](#bring-me).
   v2 tables fill for the haunts' maps, for every map of the haunt, every
   time of day (each v2 table fills two, and a repeated table is read once),
   and the land, surfing, rocks, and fishing tables; the hidden tables
-  aren't the v2 tables' and don't count. Each slot gives its species and
+  aren't the v2 tables' and don't count. Each map gives its base header
+  only, the first `GetWildMonHeaderIdForMap` finds
+  (`NotableWanted_IsPoolHeader`): a map with more headers after it (the
+  contest's weekday tables follow a map's base header) adds none of them,
+  and the Bug-Catching Contest's map is never in a pool. Each slot gives its species and
   the stages `GetSpeciesStepDownPredecessor`
   ([notable_moves.c](../../game/src/notable_moves.c)) steps it down to,
   each valued once, and the best by line value, then species number, is
@@ -6163,7 +6181,10 @@ rules. Each special takes the character in `VAR_0x8004`:
   only while their reward can be given now. The [home Gyms](#the-recipient)
   check reads the same object's shown state that the
   [world simulation](notable-world-simulation.md#who-is-simulated)
-  sets.
+  sets; a face-only leader's, which no world record sets, is read from
+  their Gym object's own flag. Tate & Liza's Gym has one object for each
+  twin, and either delivers their parcel. They receive a parcel but never
+  send one, since they are never placed.
 
 Built and tested ([notable_courier.c](../../game/src/notable_courier.c));
 at a haunt, the talk plays the proposal, the gift, the sender's trail and the
@@ -6219,7 +6240,10 @@ it to `NotableCourier_GymObjectScript`
 ([field_control_avatar.c](../../game/src/field_control_avatar.c)): while
 a parcel is active and the object is its recipient's own Gym object (their
 world trainer's `leaderLocalId`, visible, on their `gymNode`'s map, the
-same match the walkers use), the leader is introduced, and their reward
+same match the walkers use; for a face-only leader, one of the Gym objects
+`gNotableHauntFaceOnlyGyms` holds, which the catalog generator derives from
+the Gym map as the routines derive a leader's object: the one running
+`<map>_EventScript_<Name>`, both twins' at Mossdeep), the leader is introduced, and their reward
 can be given now (`CanGiveNotableRewardNow`: room for the item, or a
 POKéMON in the party or boxes able to take the lesson; the fallback's
 money always can), the talk runs `NotableCourier_EventScript_GymDelivery`
@@ -6487,7 +6511,9 @@ haunt's trainer and buddy on the map and runs the talk.
   for the map's own objects coming into view, and every sprite palette the
   pair would load (the trainer's and the buddy's, each unless already
   loaded) is free with one more to spare, as the walkers' companion keeps. Otherwise neither spawns, and the haunt shows no one
-  until slots free up; its saved state is untouched. The pair spawns with
+  until slots free up; its saved state is untouched. A map too crowded for
+  the pair to fit near its standing tile would show no one at all that day:
+  the [validator](#haunt-data-and-saved-state) refuses such a tile. The pair spawns with
   the map's own objects (on the map load and as the camera brings its
   tiles into view), and the walkers' spawn period checks it again, so a
   pair whose trainer or buddy no longer matches the placement is removed
@@ -6854,11 +6880,37 @@ quests play, and the reward pools they pay from.
   other warp or edge out of its quest maps as a wrong exit, two or three lost
   spots each reached on foot or faced from such a tile and never in water, a
   catch species on a
-  land table of the haunt's maps, a Bring me kind from the kind table, and
+  land table of the haunt's maps that is its slot's whole range (it steps
+  down to nothing, so the slot never rolls an earlier stage: Viridian
+  Forest's Metapod slot rolls Caterpie until late, so Metapod fails; Pikachu
+  steps down only to the baby Pichu, which the downward rule never enters,
+  so it passes), a Bring me kind from the kind table, and
   haunt lines that fit one message box. A buddy tile meets the standing tile's
   rules, sits beside it, and leaves every way between the map's warps open; a
   derived one must still be the first good tile. The trainer half (buddy slots and
-  reward pools) is the trainer catalog's.
+  reward pools) is the trainer catalog's. For the other regions it also checks:
+  - **Fill order.** Each region's haunts are one block, in fill order:
+    Kanto, Johto, Hoenn, Sevii, Alola.
+  - **Reach.** Obstacle objects (Strength boulders, Cut trees, Rock Smash
+    rocks, the hidden Kecleon) are walls, whatever their flag. A warp leads
+    in only from somewhere reached: reach spreads over the haunt's maps and
+    the maps their warps lead to (on those, Surf too: Route 10's river to
+    the Power Plant), so a pocket whose only way in is a dead-end Gym's
+    door is reached from nowhere (Fortree's, behind the Kecleon). Water
+    across a map's edge lands on the shore beside it (Treasure Beach, which
+    has no warps). A map the check doesn't load counts as reached.
+  - **Every layout.** A tile must hold in every layout the map's scripts
+    load (`setmaplayoutindex`: Shoal Cave's and the Lake of Rage's tides),
+    and never on a tile the scripts change (`setmetatile`: Burned Tower's
+    hole).
+  - **Crowding.** At most 10 live templates within the spawn window
+    around the standing tile (20 × 17: 9 to the left, 10 to the right, 7
+    above, 9 below, as `TrySpawnObjectEvents` keeps them in view), so the
+    pair's 2 slots fit beside the player's and the walkers' 3 of 16.
+    Retired templates and light sprites take no slot; a hide-flagged one
+    counts, since its flag may be clear. A following POKéMON isn't counted:
+    the walkers take it off while slots run short. Kanto's fullest are the
+    Fighting Dojo and the Safari Zone entrance, at exactly 10.
 - **Saved state.** `struct NotableHauntState` in SaveBlock3 is 105 bytes, as
   [saved state](#saved-state) budgets it, pinned by `STATIC_ASSERT`s in
   save.c. New Game clears it. The sixteen traded-slot records,
@@ -6903,8 +6955,12 @@ with the API the map objects and the talk flow read in
   gate's far side). From the maps it adds two haunts to the Kanto list:
   Seafoam Islands for Blaine (entered from Route 20, which meets Cinnabar)
   and Diglett's Cave for Giovanni (off Route 2, which meets Viridian; it
-  applies only while his Gym object shows). A Gym object counts as shown
-  while its template's flag is clear; a face-only leader's always is. Two
+  applies only while his Gym object shows). In Hoenn it adds Petalburg
+  Woods to Rustboro and Petalburg (a forest entered by a warp from Route
+  104). A Gym object counts as shown while its template's flag is clear; a
+  face-only leader's is their own Gym object in `gNotableHauntFaceOnlyGyms`
+  (Tate & Liza by the first twin's), so Wattson's is hidden while he waits
+  outside Mauville's Gym. Two
   Gyms stage their leader behind a temp flag on entry, which means nothing
   on another map, so placement reads the story's rule instead: Giovanni's
   copy shows from his finale's prerequisites until he departs, and
@@ -6915,8 +6971,12 @@ with the API the map objects and the talk flow read in
   (the day, world progress, the accepted lineup, the trainer walking with
   the player, the Gym badges, qualifier 4's story flags and Giovanni's Gym
   copy) keeps the saved
-  placement: about 7 scanlines, against about 120 for a recompute with
-  Kanto's four open haunts and 200 with thirteen. A Gym object the story
+  placement: about 8 scanlines, against about 126 for a recompute with
+  Kanto's four open haunts and 216 with thirteen. The stamp hashes the
+  inputs in words: the day, world progress and the lineup; then the badges
+  (one bit per hometown's Gym, a word of their own) and the story flags (a
+  word of their own, so up to 32 fit; seven are used); then the walking
+  trainer. A `STATIC_ASSERT` keeps the hometowns within a word. A Gym object the story
   shows or hides reaches placement with the next change of those. It
   keeps a haunt's slot when the same trainer holds it again, and otherwise
   starts it clear, clearing the courier's trail bit when the haunt held or
@@ -6935,10 +6995,17 @@ with the API the map objects and the talk flow read in
   placed, is reported as travelling with the player.
 - **Host mirror.** [placement.py](../../game/tools/notable_haunts/placement.py)
   mirrors the rules over the same catalogs (`--day`, `--report SLUG` for a
-  haunt's open rate and draw shares per badge count). Its tests reproduce
+  haunt's open rate and draw shares per badge count). Badges come in each
+  region's order (`--start-region`): `--badge-mode start` holds that many
+  of the start region's badges only, and `each` that many in every region
+  at once, as the other regions' "Who's likely" tables count them. Its tests reproduce
   every scene the worked examples quote (day, world progress, the trainer
   drawn, and the weights), Route 1's first open days, and Diglett's Cave's
-  rates.
+  rates. Each region keeps its own registry of quotes (with its badge mode
+  and start region), and every worked example of a region in the catalog
+  must be registered. The open counts (`ceil(n / 6)` below and at the elite
+  gate) and the next-door lists are checked per region present in the
+  catalog, so a region's PR adds its rows.
 - **Held.** While any quest is in progress (a walk, or a battle that parks
   the quest across its return to the field), placement keeps the saved
   slots, so the trainer is still at the haunt when the quest ends; the next
@@ -7049,9 +7116,11 @@ quests that go on past the talk.
   EWRAM has no room (below). No save clear touches IWRAM, so the test
   runner clears the hook before every test and a journey's `arrange`
   clears it too: a failing test can't leave it on for the next.
-- **ROM.** The accepted Wayfarer baseline is 32,865,136 of 33,554,432
-  bytes, about 689 KB free
-  ([accepted_wayfarer_baseline.json](../../game/tools/rom_report/accepted_wayfarer_baseline.json)).
+- **ROM.** The Wayfarer release build uses 29.03 MiB of 32 MiB, leaving
+  2.97 MiB, of which 2.47 MiB is headroom before the 512 KiB protected
+  reserve (the CI's ROM budget report, measured on 2026-12-12 for the
+  shipped docs' merge). The other regions' haunts add about 6 to 12 KB of
+  catalog and lines, and no save or RAM.
 - **EWRAM.** The test build fills EWRAM to within 32 bytes of its limit
   ([ram_budget.json](../../game/tools/ram_report/ram_budget.json)), so
   haunts add no EWRAM statics: placement scores on the stack or in a heap
@@ -7211,7 +7280,8 @@ On every load, before the overworld runs:
    in the registry, and the outstanding bits and eggs-given counts of characters no
    longer in the registry; their eggs stay with the player as ordinary
    POKéMON. An active parcel whose sender or recipient is no longer in the
-   registry, or is no longer placeable (Tate & Liza), is settled: the
+   registry, or whose sender is no longer placeable (Tate & Liza, who
+   receive at their Gym but never send), is settled: the
    PARCEL is removed from the Bag, the courier state is cleared, and
    nothing is paid. The Bag follows the courier state: a PARCEL with no
    active parcel is removed, and an active parcel with no PARCEL in the
