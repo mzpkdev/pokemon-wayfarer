@@ -785,6 +785,17 @@ void DailyTrainers_OnTrainersWon(void)
     // sNotedRotating stays: the after-battle script is chosen next, and it is a wanderer's to skip.
 }
 
+// A gift hand-off (callnative from the nine HNS gift scripts, right after they clear the gift flag): the hand-off is
+// the day's meeting, so the slot of the object the player talked to is cleared for the day, as a win clears it. Only
+// a slot the hook filled is touched; a trainer standing where it was authored keeps its own defeat flag as its gate.
+void DailyTrainers_OnGiftHandedOver(struct ScriptContext *ctx)
+{
+    const struct MapOccupant *entry = OccupantOfLocalId(gSpecialVar_LastTalked);
+
+    if (entry != NULL && entry->occupant != DAILY_OCCUPANT_AWAY)
+        DailyTrainers_SetCleared(entry->slot);
+}
+
 // ---------- lookup for the phone ----------
 static u16 FirstStage(u16 trainerId)
 {

@@ -167,8 +167,8 @@ automatic registration in `RegisterTrainerInMatchCall` for Wayfarer. A trainer w
   trainer who isn't standing somewhere unbeaten today. A contact whose slot is
   fixed battles through its home script, so its Battle text also needs live
   readiness; after its rematch today it makes General calls. A FoundItem text
-  needs the gift flag to be still set for every contact, because handing a gift
-  over clears the flag but not the slot; after the hand-off the call is General.
+  needs the gift flag to be still set for every contact, because a fixed
+  contact has no slot for the hand-off to clear; after the hand-off the call is General.
 - **Today's place.** Before a call, `{STR_VAR_2}` is set to the map name from
   `WhereIsTrainerToday`. Every Battle and FoundItem text names it; HNS's
   existing Battle texts gain a line that does, and its FoundItem texts are
@@ -194,6 +194,14 @@ longer runs once the home slot rotates, so:
   `GaveItem` or `NoRoom` text, exactly as the home script does. The daily
   slots read the flag as done, so the script reaches the hand-off before any
   battle. There is no separate shared script.
+- **The hand-off is the day's meeting.** Handing the gift over clears the
+  occupant's slot for the day, as a win does
+  ([daily world slots](daily-world-slots.md#battles)): it then speaks its
+  post-battle line and battles neither by sight nor when talked to until the
+  next day, like a gift giver at home, who is already beaten. A contact that
+  was also ready for a rematch loses that day's rematch and stays ready for
+  the next day. `NoRoom` clears nothing. A contact whose slot is fixed has no
+  slot to clear; its own defeat flag already keeps it from battling.
 - **Text.** The FoundItem call names today's place with `{STR_VAR_2}` instead
   of the home route (the new texts are [below](#hns-battle-and-gift-texts)).
 - **Roll.** The gift roll keeps HNS's 1-in-5 chance. It sets the flag when the
@@ -217,6 +225,8 @@ doesn't suppress step-based rematches.
 - Trainers without a registered number unlock team 2 to 5 at Trainer Rating
   40, 80, 120 and 160.
 - Every gift hand-off still works from a rotating slot, including `NoRoom`.
+- After a hand-off from a rotating slot the occupant doesn't approach by sight
+  or battle when talked to that day, and the field is released.
 - No flag overlaps, and the contact list never overflows.
 - Registering an appended contact (index 90 or above) sets a flag in
   `0x8BE`–`0x8D9` and leaves `0x36A` onward (`HNS_EXTENDED_CONTENT_START`, the
@@ -236,7 +246,10 @@ How the rules above map to the code.
   (as [daily world slots](daily-world-slots.md#battles) says), and the daily slot code reads the gift flag as done so the
   script reaches it before any battle.
 - **FoundItem needs the gift still held.** A FoundItem call needs the live gift flag for every contact, not only fixed
-  ones: handing a gift over does not clear the slot, so a rotating gift contact would otherwise keep announcing it.
+  ones: a fixed contact has no slot for the hand-off to clear, and the live flag is the one check that covers both.
+- **Hand-off clears the slot.** Each of the nine HNS gift scripts calls `DailyTrainers_OnGiftHandedOver` (Wayfarer
+  only) right after it clears the gift flag. It sets `clearedToday` for the slot the talked-to object stands in, and
+  only when the daily hook placed that object (`OccupantOfLocalId`); for any other object it does nothing.
 - **Next team.** With team numbers (1 is the team met first), a ready contact's next team is
   `min(max(fought, unlocked) + 1, last)`, where `unlocked` is 1 plus the rating steps reached (40, 80, 120, 160). A
   Sevii or coast family's teams share one defeat flag, so its fought teams are the rematches won in its registry (a win at

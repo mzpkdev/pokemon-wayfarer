@@ -17,6 +17,7 @@
 #include "wayfarer_sevii_rematches.h"
 #include "test/test.h"
 #include "constants/battle_setup.h"
+#include "constants/event_objects.h"
 #include "constants/flags.h"
 #include "constants/maps.h"
 #include "constants/opponents.h"
@@ -941,8 +942,88 @@ TEST("Daily trainers: an occupant holding a gift hands it over before the battle
     FlagSet(FLAG_WADE_HAS_ITEM_HNS);
     EXPECT(DailyTrainers_ObjectIsDone(0));
     EXPECT_EQ(GetTrainerFlag(), TRUE);
+    // NoRoom keeps the flag and clears nothing: he hands it over next time.
+    EXPECT(!DailyTrainers_IsCleared(slot));
+    // The hand-off clears the flag, then the script's native clears the slot: the hand-off is the day's meeting, so
+    // neither the sight check nor the talk path battles him again today.
     FlagClear(FLAG_WADE_HAS_ITEM_HNS);
-    EXPECT_EQ(GetTrainerFlag(), FALSE);
+    gSpecialVar_LastTalked = object->localId;
+    DailyTrainers_OnGiftHandedOver(NULL);
+    EXPECT(DailyTrainers_IsCleared(slot));
+    EXPECT(DailyTrainers_ObjectIsDone(0));
+    EXPECT_EQ(GetTrainerFlag(), TRUE);
+
+    RestoreSnapshot(snapshot);
+}
+
+TEST("Daily trainers: a gift hand-off clears only a slot the hook filled, and a ready giver's rematch waits a day")
+{
+    struct Snapshot *snapshot = TakeSnapshot();
+    u16 wadeHome = DailyTrainers_FindSlot(MAP_GROUP(MAP_ROUTE31_HNS), MAP_NUM(MAP_ROUTE31_HNS), 1);
+    s32 table = TrainerIdToRematchTableId(gRematchTable, TRAINER_WADE_HNS);
+    u8 contact = DailyContacts_IndexOf(TRAINER_WADE_HNS);
+    u8 group, cleared[sizeof(gPokemonStoragePtr->dailySlots.clearedToday)];
+    u16 out[WORLD_TRAINER_GROUP_SLOTS_MAX], slot = NO_TRAINER_SLOT, day, i;
+    const struct WorldTrainerSlot *row;
+    struct ObjectEvent *object = &gObjectEvents[0];
+
+    ASSUME(wadeHome != NO_TRAINER_SLOT);
+    ASSUME(table >= 0 && contact != DAILY_NO_CONTACT);
+    group = DailyTrainers_GetSlot(wadeHome)->group;
+    DailySlots_InitNewGame();
+    StartDay(14000);
+    DefeatGroup(group);
+    // A day Wade stands in some slot of his group, ready for a rematch and holding a gift as the day began.
+    for (day = 14001; day < 14200 && slot == NO_TRAINER_SLOT; day++)
+    {
+        StartDay(day);
+        gSaveBlock1Ptr->trainerRematches[table] = 1;
+        gPokemonStoragePtr->dailySlots.readyAtDayStart[contact / 8] |= 1 << (contact % 8);
+        gPokemonStoragePtr->dailySlots.giftAtDayStart[contact / 8] |= 1 << (contact % 8);
+        DailyTrainers_ResolveGroup(group, out);
+        for (i = 0; i < DailyTrainers_GroupSize(group); i++)
+        {
+            if (out[i] == wadeHome)
+                slot = DailyTrainers_GroupSlot(group, i);
+        }
+    }
+    ASSUME(slot != NO_TRAINER_SLOT);
+    row = DailyTrainers_GetSlot(slot);
+    EnterSlotMap(slot);
+    FlagSet(FLAG_WADE_HAS_ITEM_HNS);
+    memset(object, 0, sizeof(*object));
+    object->active = TRUE;
+    object->localId = row->localId[0];
+    object->mapGroup = row->mapGroup;
+    object->mapNum = row->mapNum;
+    gSelectedObjectEvent = 0;
+    TRAINER_BATTLE_PARAM.opponentA = TRAINER_WADE_HNS;
+    EXPECT(DailyTrainers_ObjectOffersRematch(0));
+    EXPECT(DailyTrainers_ObjectIsDone(0));
+
+    // His script hands the gift over first. That is the day's meeting: the rematch waits for tomorrow, and he stays
+    // ready for it.
+    FlagClear(FLAG_WADE_HAS_ITEM_HNS);
+    gSpecialVar_LastTalked = row->localId[0];
+    DailyTrainers_OnGiftHandedOver(NULL);
+    EXPECT(DailyTrainers_IsCleared(slot));
+    EXPECT(!DailyTrainers_ObjectOffersRematch(0));
+    EXPECT(DailyTrainers_ObjectIsDone(0));
+    EXPECT_EQ(GetTrainerFlag(), TRUE);
+    EXPECT_EQ(ShouldTryRematchBattle(), FALSE);
+    EXPECT(gSaveBlock1Ptr->trainerRematches[table] != 0);
+
+    // An object the hook did not fill clears no slot: an id with no object on this map, and a trainer standing where
+    // it was authored (Joey on Route 30 is not daily).
+    memcpy(cleared, gPokemonStoragePtr->dailySlots.clearedToday, sizeof(cleared));
+    gSpecialVar_LastTalked = LOCALID_NONE;
+    DailyTrainers_OnGiftHandedOver(NULL);
+    EXPECT_EQ(memcmp(cleared, gPokemonStoragePtr->dailySlots.clearedToday, sizeof(cleared)), 0);
+    EnterMap(MAP_GROUP(MAP_ROUTE30_HNS), MAP_NUM(MAP_ROUTE30_HNS));
+    ASSUME(DailyTrainers_FindSlot(MAP_GROUP(MAP_ROUTE30_HNS), MAP_NUM(MAP_ROUTE30_HNS), 2) == NO_TRAINER_SLOT);
+    gSpecialVar_LastTalked = 2;
+    DailyTrainers_OnGiftHandedOver(NULL);
+    EXPECT_EQ(memcmp(cleared, gPokemonStoragePtr->dailySlots.clearedToday, sizeof(cleared)), 0);
 
     RestoreSnapshot(snapshot);
 }

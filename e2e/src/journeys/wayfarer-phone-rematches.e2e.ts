@@ -208,4 +208,60 @@ describe.sequential("Wayfarer phone rematches", () => {
     expect(await game.story.flag("wadeHasItem")).toBe(false)
     expect(await game.inventory.count("escapeRope")).toBe(1)
   })
+
+  // The same hand-off with trainers enabled, the player standing in Wade's line of sight. The hand-off is the day's
+  // meeting (daily-world-slots.md#battles): it clears his slot, so he never walks up for a battle afterwards, talking to
+  // him again gets his after-battle line, and the player walks away through his sight line.
+  it("treats the gift hand-off as the day's meeting: no sight battle after it, and the field is released", async () => {
+    const day = firstDay + 300
+    await game.dailySlots.pin({ day, seed, noEmpty: true })
+    await game.arrange({
+      checkpoint: "new-bark-after-intro",
+      player: { facing: "up", position: { map: route31, x: 23, y: 18 } },
+      party: [{ species: "lapras", level: 100 }],
+      story: {
+        flags: { hasMatchCall: true, wadeDefeated: true, wadeHasItem: true },
+        vars: { wadeItem: 120 },
+      },
+      determinism: { rngSeed: 1, textSpeed: "instant" },
+    })
+    await game.dailySlots.pin({ day: day + 1, seed, noEmpty: true })
+    await game.player.warp(route31, 23, 18, "up")
+    await game.wait.forReady()
+    expect((await game.dailySlots.trainerOccupants()).map((entry) => entry.occupant)).toContain(
+      wadeSlotRow,
+    )
+
+    const given = await talkToWade()
+    expect(given).toContain("found something")
+    expect(given).not.toContain("Let me battle")
+    expect(await game.inventory.count("escapeRope")).toBe(1)
+
+    // Before the fix the sight check started a battle about 5 frames after the hand-off; give it far longer.
+    for (let frame = 0; frame < 120; frame += 10) {
+      await game.wait.frames(10)
+      const state = await game.state.read()
+      expect(state.battle.active).toBe(false)
+      expect(state.scriptActive).toBe(false)
+    }
+
+    // Talking again: his after-battle line, no battle.
+    const again = await talkToWade()
+    expect(again).toContain("You can catch")
+    expect(again).not.toContain("Let me battle")
+
+    // The field is free: the player steps down his sight line and nothing stops them.
+    // The first press only turns the player around; keep pressing until they step.
+    const before = (await game.state.read()).player
+    for (let attempt = 0; attempt < 4; attempt++) {
+      await game.player.move("down")
+      await game.wait.frames(15)
+      if ((await game.state.read()).player.y !== before.y) break
+    }
+    await game.wait.frames(30)
+    const after = await game.state.read()
+    expect(after.player.y).toBe(before.y + 1)
+    expect(after.battle.active).toBe(false)
+    expect(after.scriptActive).toBe(false)
+  })
 })

@@ -152,6 +152,10 @@ NationalPark_Normal_EventScript_BeverlyGiveItem::
 	giveitem VAR_BEVERLY_ITEM_HNS
 	goto_if_eq VAR_RESULT, FALSE, NationalPark_Normal_EventScript_BeverlyNoRoom
 	clearflag FLAG_BEVERLY_HAS_ITEM_HNS
+#if IS_WAYFARER
+	@ The hand-off is the day's meeting: a daily slot is cleared for the day, as by a win.
+	callnative DailyTrainers_OnGiftHandedOver
+#endif
 	msgbox NationalPark_Normal_Text_BeverlyGaveItem, MSGBOX_AUTOCLOSE
 	end
 

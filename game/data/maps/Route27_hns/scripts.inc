@@ -154,6 +154,10 @@ Route27_EventScript_JoseGiveItem::
 	giveitem VAR_JOSE_ITEM_HNS
 	goto_if_eq VAR_RESULT, FALSE, Route27_EventScript_JoseNoRoom
 	clearflag FLAG_JOSE_HAS_ITEM_HNS
+#if IS_WAYFARER
+	@ The hand-off is the day's meeting: a daily slot is cleared for the day, as by a win.
+	callnative DailyTrainers_OnGiftHandedOver
+#endif
 	msgbox Route27_Text_JoseGaveItem, MSGBOX_AUTOCLOSE
 	end
 
