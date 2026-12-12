@@ -6667,10 +6667,12 @@ script.
   opens with her Dojo seat. Wayfarer opens it as her thanks for AMPHY,
   once she has given her badge and the medicine has reached the
   Lighthouse (`VAR_OLIVINE_CITY_STATE` at least 5), so it no longer
-  depends on the cameo. Her offer opens with one line, "AMPHY is well
-  again, thanks to you.", which holds whatever the player's origin and
-  whichever of the badge and the medicine came first. Declining leaves
-  the offer open; after the trade she asks after RUSTY. The saved state
+  depends on the cameo. The medicine always comes first: her Gym copy
+  only appears once it is delivered. Her offer opens with one line,
+  "…AMPHY is well again, thanks to you.", which holds whatever the
+  player's origin. Declining, or cancelling the pick, ends with her usual
+  farewell and leaves the offer open; after the trade she asks after
+  RUSTY. RUSTY's original trainer is JASMINE, female. The saved state
   is the one-off trade flag. It stays at her Gym rather than becoming a
   haunt [trade](#trade): a haunt trade is generic, so she would offer her
   filler, never an authored POKéMON like RUSTY.
