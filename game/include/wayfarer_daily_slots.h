@@ -197,6 +197,7 @@ bool8 DailyTrainers_ObjectOffersRematch(u8 objectEventId);
 u16 DailyTrainers_NoteBattle(u8 which, u8 localId, u16 opponent);
 bool8 DailyTrainers_NotedRotating(u8 which);
 void DailyTrainers_OnTrainersWon(void);
+void DailyTrainers_OnGiftHandedOver(struct ScriptContext *ctx);
 bool8 DailyTrainers_WhereIsTrainerToday(u16 trainerId, u8 *mapGroup, u8 *mapNum, u8 *localId);
 // Phone contacts: the index space of phone-rematches.md and the day-start snapshots.
 u8 DailyContacts_IndexOf(u16 trainerId);

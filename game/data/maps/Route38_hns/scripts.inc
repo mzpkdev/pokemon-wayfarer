@@ -58,6 +58,10 @@ Route38_EventScript_DanaGiveItem::
 	giveitem VAR_DANA_ITEM_HNS
 	goto_if_eq VAR_RESULT, FALSE, Route38_EventScript_DanaNoRoom
 	clearflag FLAG_DANA_HAS_ITEM_HNS
+#if IS_WAYFARER
+	@ The hand-off is the day's meeting: a daily slot is cleared for the day, as by a win.
+	callnative DailyTrainers_OnGiftHandedOver
+#endif
 	msgbox Route38_Text_DanaGaveItem, MSGBOX_AUTOCLOSE
 	end
 

@@ -317,7 +317,21 @@ trainer's permanent flag:
   [Phone rematches](phone-rematches.md#gifts)), the flag check reads done, so
   the script falls through to its own gift hand-off before any battle, as the
   trainer's home map script does today. A trainer holding a gift does not
-  approach by sight, as at home today; the player talks to it.
+  approach by sight, as at home today; the player talks to it. The exception
+  is an occupant also offered a rematch (ready as the day began; see below):
+  it walks up as a ready trainer does, and its script hands the gift over
+  before the rematch check.
+- **The hand-off is the day's meeting.** Handing the gift over sets the slot's
+  `clearedToday` bit, as a win does. The occupant then speaks its post-battle
+  line for the rest of the day and battles neither by sight nor when talked
+  to, as a gift giver at home (already beaten) does. This holds for a gift
+  rolled mid-day too. A contact that was also ready for a rematch walks up,
+  hands the gift over and does not battle: it loses that day's rematch, stays
+  ready and is offered from the next day. A `NoRoom` hand-off gives nothing and
+  clears nothing: the scripts clear the slot only on the branch that gave the
+  item, after clearing the gift flag. Only a slot the hook filled on the
+  current map is cleared: a trainer at home today or standing where it was
+  authored (not daily) keeps its own defeat flag as its only gate.
 - **Eligible** when the slot's `clearedToday` bit is unset. The trainer's
   permanent defeat flag is already set, so it doesn't gate this battle.
 - **After a win**, set the slot's `clearedToday` bit. The occupant stays and
@@ -502,7 +516,7 @@ teams. This spec ships the seams it reads:
 - A ready contact is placed, and at its slot it is rematched in person on the
   day it was ready as the day began (see [Battles](#battles)); a gift holder
   hands its gift over wherever it stands (HNS gifts only, the one gift source
-  that exists).
+  that exists), and the hand-off clears its slot for the day.
 - A wanderer fights with its latest beaten rematch team, not its next one. The
   coast and Sevii registries report their top team once every rematch is won
   (a Sevii stage is two bits, so from its last stage it repeats the family's top
@@ -546,6 +560,7 @@ reproduced. Tests cover:
 - the template hook changing nothing but sprite and script on every map with a
   slot, and holding every free slot of the busiest map;
 - a ready-at-day-start occupant of a free slot being rematched in person with the next team, once, and a trainer who became ready mid-day fighting as a plain wanderer;
+- a gift hand-off clearing the occupant's slot, so it neither approaches by sight nor battles when talked to that day, a ready giver's rematch waiting for the next day, and a hand-off by a trainer the hook did not place (at home today, not daily, or an object on another map) clearing no slot (the mechanics test calls the hand-off's native; the E2E journey hands the gift over with trainers enabled and checks that no battle starts and the field is released);
 - a rematch family reporting its top team as the latest once every rematch is won (coast two- and three-team families, Sevii);
 - the generated reports: slot status, exclusions, the dialogue audit and pool
   validation.

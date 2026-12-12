@@ -33,6 +33,10 @@ Route44_EventScript_WiltonGiveItem::
 	giveitem VAR_WILTON_ITEM_HNS
 	goto_if_eq VAR_RESULT, FALSE, Route44_EventScript_WiltonNoRoom
 	clearflag FLAG_WILTON_HAS_ITEM_HNS
+#if IS_WAYFARER
+	@ The hand-off is the day's meeting: a daily slot is cleared for the day, as by a win.
+	callnative DailyTrainers_OnGiftHandedOver
+#endif
 	msgbox Route44_Text_WiltonGaveItem, MSGBOX_AUTOCLOSE
 	end
 

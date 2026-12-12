@@ -31,10 +31,12 @@ CPP = ['cpp', '-P', '-DPOKEMON_WAYFARER', '-DPOKEMON_HNS', '-DIS_WAYFARER=1', '-
 PLAIN_COMMANDS = {
     'end', 'release', 'releaseall', 'lock', 'faceplayer', 'closemessage', 'waitmovement', 'msgbox', 'goto', 'return', 'textcolor',
     'goto_if_eq', 'goto_if_ne', 'goto_if_set', 'goto_if_unset', 'goto_if_defeated', 'goto_if_not_defeated', 'call', 'special',
-    'specialvar', 'setvar', 'register_matchcall', 'giveitem', 'checkitem', 'clearflag',
+    'specialvar', 'setvar', 'register_matchcall', 'giveitem', 'checkitem', 'clearflag', 'callnative',
 } | set(OPENING_BATTLES) | set(REMATCH_BATTLES)
 PLAIN_SPECIALS = {'PlayerFaceTrainerAfterBattle', 'GetPlayerBigGuyGirlString'}
 PLAIN_SPECIALVARS = {'ShouldTryRematchBattle', 'IsTrainerRegistered'}
+# A gift hand-off clears the giver's daily slot for the day (daily-world-slots.md, Battles).
+PLAIN_NATIVES = {'DailyTrainers_OnGiftHandedOver'}
 # The one-time reward a rematch can hand over (checkitem, giveitem, no-op) keeps its trainer's script plain.
 ALLOWED_CALLS = {'Common_EventScript_NoOp'}
 
@@ -196,6 +198,8 @@ class Analyzer:
             info['problems'].append(f'special {args[0] if args else ""}'.strip())
         elif cmd == 'specialvar' and (len(args) < 2 or args[1] not in PLAIN_SPECIALVARS):
             info['problems'].append(f'specialvar {args[1] if len(args) > 1 else ""}'.strip())
+        elif cmd == 'callnative' and (not args or args[0] not in PLAIN_NATIVES):
+            info['problems'].append(f'callnative {args[0] if args else ""}'.strip())
         elif cmd in ('goto_if_eq', 'goto_if_ne') and (not args or number(args[0]) not in (self.var_result,)):
             info['problems'].append(f'{cmd} on a variable other than the result')
         elif cmd in ('goto_if_set', 'goto_if_unset'):
