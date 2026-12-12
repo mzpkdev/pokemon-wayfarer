@@ -312,14 +312,27 @@ bool32 NotableTrade_CanPick(struct BoxPokemon *boxmon, u8 characterId)
     return (AceTypeMask(trainer) & ((1u << gSpeciesInfo[species].types[0]) | (1u << gSpeciesInfo[species].types[1]))) != 0;
 }
 
+// A regional form is its own line: both species are of the same region's form, or neither is a regional one.
+static bool32 IsSameRegionalLine(u16 a, u16 b)
+{
+    const struct SpeciesInfo *x = &gSpeciesInfo[a], *y = &gSpeciesInfo[b];
+
+    return x->isAlolanForm == y->isAlolanForm && x->isGalarianForm == y->isGalarianForm
+        && x->isHisuianForm == y->isHisuianForm && x->isPaldeanForm == y->isPaldeanForm;
+}
+
 bool32 NotableTrade_CanPickWanted(struct BoxPokemon *boxmon, u16 wantedSpecies)
 {
     s32 partyIndex = PartyIndexOf(boxmon);
+    u16 species;
 
-    if (wantedSpecies == SPECIES_NONE || !CanGiveAway(partyIndex))
+    if (wantedSpecies == SPECIES_NONE || wantedSpecies >= NUM_SPECIES || !CanGiveAway(partyIndex))
         return FALSE;
-    return SpeciesToNationalPokedexNum(SpeciesWithoutHeldItem(boxmon)) == SpeciesToNationalPokedexNum(wantedSpecies);
+    species = SpeciesWithoutHeldItem(boxmon);
+    return SpeciesToNationalPokedexNum(species) == SpeciesToNationalPokedexNum(wantedSpecies)
+        && IsSameRegionalLine(species, wantedSpecies);
 }
+
 
 // --- Traded-slot records ----------------------------------------------------------------------------------------
 
@@ -415,6 +428,17 @@ static bool32 IsFillerSlot(const struct NotableTrainer *trainer, u32 slot)
 {
     return slot >= 2 && slot <= PARTY_SIZE && !(trainer->aceMask & (1 << (slot - 1)))
         && trainer->roster[slot - 1].species != SPECIES_NONE;
+}
+
+u8 NotableTrade_ReceivedFillerSlot(struct Pokemon *mon, u8 characterId)
+{
+    const struct NotableTrainer *trainer = TradeTrainer(characterId);
+    u8 slot;
+
+    for (slot = 1; trainer != NULL && slot < PARTY_SIZE; slot++)
+        if (IsFillerSlot(trainer, slot + 1) && IsReceivedFiller(mon, characterId, slot))
+            return slot;
+    return 0;
 }
 
 void NotableTrade_PruneRecords(void)
@@ -735,22 +759,32 @@ u16 NotableTrade_TakeHeldItem(void)
     return NOTABLE_TRADE_ITEM_TAKEN;
 }
 
-void NotableTrade_PrepareAt(u8 slot)
+bool32 NotableTrade_PrepareAt(u8 slot)
 {
     struct Pokemon *picked = PickedMon();
     const struct NotableTradedSlot *record;
+    const struct NotableTrainer *trainer;
     u8 characterId = Character();
     u8 level;
 
     if (picked == NULL)
-        return;
+        return FALSE;
     level = GetMonData(picked, MON_DATA_LEVEL);
     record = NotableTrade_FindRecord(characterId);
     if (record != NULL)
+    {
         BuildFromRecord(record, level, &gEnemyParty[0]);
+    }
     else
+    {
+        // Only a filler is ever handed over; anything else leaves the scene unprepared.
+        trainer = TradeTrainer(characterId);
+        if (trainer == NULL || !IsFillerSlot(trainer, slot + 1))
+            return FALSE;
         NotableTrade_BuildFillerAt(characterId, slot, level, &gEnemyParty[0]);
+    }
     gSpecialVar_0x8005 = NOTABLE_TRADE_SCENE + characterId;
+    return TRUE;
 }
 
 void NotableTrade_Prepare(void)
@@ -758,7 +792,7 @@ void NotableTrade_Prepare(void)
     NotableTrade_PrepareAt(NotableTrade_OfferSlot(Character()));
 }
 
-void NotableTrade_FinishAt(u8 slot)
+bool32 NotableTrade_FinishAt(u8 slot)
 {
     struct NotableTradedSlot *record;
     u8 characterId = Character();
@@ -769,11 +803,13 @@ void NotableTrade_FinishAt(u8 slot)
     {
         // Traded back: the slot is its own filler again.
         memset(record, 0, sizeof(*record));
-        return;
+        return TRUE;
     }
     record = FreeRecord();
-    if (record != NULL && slot != 0)
-        WriteRecord(record, &gEnemyParty[0], characterId, slot, GetMonData(&gEnemyParty[0], MON_DATA_LEVEL));
+    if (record == NULL || slot == 0)
+        return FALSE;
+    WriteRecord(record, &gEnemyParty[0], characterId, slot, GetMonData(&gEnemyParty[0], MON_DATA_LEVEL));
+    return TRUE;
 }
 
 void NotableTrade_Finish(void)

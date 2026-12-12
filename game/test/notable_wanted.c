@@ -91,10 +91,10 @@ static void RunWanted(void)
     EXPECT(NotableWanted_CanPick(&gPlayerParty[gSpecialVar_0x8004].box));
     EXPECT_EQ(NotableWanted_CheckPick(), NOTABLE_TRADE_PICK_ACCEPTED);
     EXPECT_EQ(NotableTrade_TakeHeldItem(), NOTABLE_TRADE_ITEM_TAKEN);
-    NotableWanted_Prepare();
+    EXPECT(NotableWanted_Prepare());
     EXPECT_EQ(gSpecialVar_0x8005, NOTABLE_TRADE_SCENE + gSpecialVar_0x8006);
     PlayScene();
-    NotableWanted_Finish();
+    EXPECT(NotableWanted_Finish());
 }
 
 // --- The wanted species -----------------------------------------------------------------------------------------
@@ -167,8 +167,8 @@ TEST("The wanted species is the same at every world progress, and none without l
 }
 
 // Reports what deriving the wanted species costs, in scanlines (1,232 cycles; 228 a frame), at every catalog haunt:
-// every map, method and time of day, each slot stepped down. Over a third of a frame, so a talk derives it once, at
-// the offer, and the specials after it read VAR_0x8009.
+// every map, method and time of day, each slot stepped down, then the offer's line values. Over a third of a frame, so
+// a talk derives it once, at the offer, and the specials after it read VAR_0x8009 (SetUp checks it once more).
 #define TICKS_TO_SCANLINES(ticks) ((ticks) * 64 / 1232)
 
 TEST("Wanted species cost per talk")
@@ -178,14 +178,19 @@ TEST("Wanted species cost per talk")
 
     for (haunt = 1; haunt <= NOTABLE_HAUNT_COUNT; haunt++)
     {
-        BENCHMARK(&one) { NotableWanted_GetWantedSpecies(haunt, NOTABLE_TRAINER_GIOVANNI); }
+        // As GetOffer runs them: the wanted species, then the offer's line values and families.
+        BENCHMARK(&one)
+        {
+            u16 wanted = NotableWanted_GetWantedSpecies(haunt, NOTABLE_TRAINER_GIOVANNI);
+            NotableWanted_OfferSlot(NOTABLE_TRAINER_GIOVANNI, wanted);
+        }
         if ((u32)one.ticks > worst)
         {
             worst = one.ticks;
             worstHaunt = haunt;
         }
     }
-    Test_MgbaPrintf("wanted species cost: at most %d scanlines (haunt %d)", TICKS_TO_SCANLINES(worst), worstHaunt);
+    Test_MgbaPrintf("wanted offer cost: at most %d scanlines (haunt %d)", TICKS_TO_SCANLINES(worst), worstHaunt);
     EXPECT_LT(TICKS_TO_SCANLINES(worst), 228);  // a frame, once a talk
 }
 
@@ -256,14 +261,35 @@ TEST("Every offer is a filler slot worth at most the wanted species, never an ac
     gDailySlotsDebugFlags &= ~DAILY_DEBUG_WORLD_PROGRESS;
 }
 
-TEST("A family is the line from its root, baby forms and branches included")
+TEST("A family is the line from its root, baby forms, branches and regional lines included")
 {
+    EXPECT(NotableWanted_IsSameFamily(SPECIES_SANDSLASH, SPECIES_SANDSHREW_ALOLA));
+    EXPECT(NotableWanted_IsSameFamily(SPECIES_DUGTRIO, SPECIES_DIGLETT_ALOLA));
+    EXPECT(NotableWanted_IsSameFamily(SPECIES_CURSOLA, SPECIES_CORSOLA));
+    EXPECT(NotableWanted_IsSameFamily(SPECIES_BELLOSSOM, SPECIES_VILEPLUME));
+    EXPECT(!NotableWanted_IsSameFamily(SPECIES_SANDSLASH, SPECIES_DIGLETT));
     EXPECT_EQ(GetSpeciesFamilyRoot(SPECIES_CROBAT), SPECIES_ZUBAT);
     EXPECT_EQ(GetSpeciesFamilyRoot(SPECIES_ZUBAT), SPECIES_ZUBAT);
     EXPECT_EQ(GetSpeciesFamilyRoot(SPECIES_VILEPLUME), SPECIES_ODDISH);
     EXPECT_EQ(GetSpeciesFamilyRoot(SPECIES_BELLOSSOM), SPECIES_ODDISH);
     EXPECT_EQ(GetSpeciesFamilyRoot(SPECIES_RAICHU), SPECIES_PICHU);
     EXPECT_EQ(GetSpeciesFamilyRoot(SPECIES_LAPRAS), SPECIES_LAPRAS);
+}
+
+TEST("A regional wanted species never gets a filler of its region-less line")
+{
+    // As if a table held a regional form: Giovanni's fillers worth at most 425 are his Dugtrio (slot 2) and Marowak
+    // (slot 5) lines. Each regional ask skips its own family's filler, Kanto line or not.
+    SetWorldProgress(BADGES(1));
+    EXPECT_EQ(NotableWanted_OfferSlot(NOTABLE_TRAINER_GIOVANNI, SPECIES_MAROWAK_ALOLA), 1);
+    EXPECT_EQ(NotableWanted_OfferSlot(NOTABLE_TRAINER_GIOVANNI, SPECIES_DIGLETT_ALOLA), 4);
+    EXPECT_EQ(NotableWanted_OfferSlot(NOTABLE_TRAINER_GIOVANNI, SPECIES_DIGLETT), 4);
+    // Janine's best filler worth at most an Alolan Muk is her Muk (slot 6), whose root is Kanto's GRIMER.
+    SetWorldProgress(BADGES(4));
+    EXPECT_EQ(NotableWanted_OfferSlot(NOTABLE_TRAINER_JANINE, SPECIES_ABRA), 5);   // Alakazam 500, as Muk
+    EXPECT_NE(NotableWanted_OfferSlot(NOTABLE_TRAINER_JANINE, SPECIES_GRIMER_ALOLA), 5);
+    EXPECT_NE(NotableWanted_OfferSlot(NOTABLE_TRAINER_JANINE, SPECIES_GRIMER), 5);
+    gDailySlotsDebugFlags &= ~DAILY_DEBUG_WORLD_PROGRESS;
 }
 
 // --- The specials -----------------------------------------------------------------------------------------------
@@ -335,6 +361,95 @@ TEST("The pick takes any form of the wanted species in the party, never an Egg o
     GiveMon(0, SPECIES_ZUBAT, 10);
     EXPECT(!NotableWanted_CanPick(&gPlayerParty[0].box));
     EXPECT_EQ(NotableWanted_SetUp(), NOTABLE_TRADE_REFUSAL_NOT_READY);
+    EndWanted();
+}
+
+TEST("A regional form is its own line at the pick: a wanted Galarian Corsola isn't paid with a Corsola")
+{
+    ResetWanted(NOTABLE_HAUNT_DIGLETTS_CAVE, NOTABLE_TRAINER_GIOVANNI, BADGES(1));
+    GiveMon(0, SPECIES_CORSOLA, 20);
+    GiveMon(1, SPECIES_CORSOLA_GALAR, 20);
+    GiveMon(2, SPECIES_UNOWN_B, 20);
+    GiveMon(3, SPECIES_SANDSHREW, 20);
+    EXPECT(!NotableTrade_CanPickWanted(&gPlayerParty[0].box, SPECIES_CORSOLA_GALAR));
+    EXPECT(NotableTrade_CanPickWanted(&gPlayerParty[1].box, SPECIES_CORSOLA_GALAR));
+    EXPECT(NotableTrade_CanPickWanted(&gPlayerParty[0].box, SPECIES_CORSOLA));
+    EXPECT(!NotableTrade_CanPickWanted(&gPlayerParty[1].box, SPECIES_CORSOLA));
+    EXPECT(!NotableTrade_CanPickWanted(&gPlayerParty[3].box, SPECIES_SANDSHREW_ALOLA));
+    // Any other form counts, as at Catch me one.
+    EXPECT(NotableTrade_CanPickWanted(&gPlayerParty[2].box, SPECIES_UNOWN));
+    // The talk's own species, as a table holding a Galarian Corsola would set it.
+    gSpecialVar_0x8009 = SPECIES_CORSOLA_GALAR;
+    EXPECT(!NotableWanted_CanPick(&gPlayerParty[0].box));
+    EXPECT(NotableWanted_CanPick(&gPlayerParty[1].box));
+    gSpecialVar_0x8004 = 0;
+    EXPECT_EQ(NotableWanted_CheckPick(), NOTABLE_TRADE_PICK_UNFAIR);
+    gSpecialVar_0x8004 = 1;
+    EXPECT_EQ(NotableWanted_CheckPick(), NOTABLE_TRADE_PICK_ACCEPTED);
+    EndWanted();
+}
+
+TEST("SetUp refuses a wanted species the talk didn't derive for this haunt")
+{
+    ResetWanted(NOTABLE_HAUNT_DIGLETTS_CAVE, NOTABLE_TRAINER_GIOVANNI, BADGES(1));
+    GiveMon(0, SPECIES_ZUBAT, 15);
+    GiveMon(1, SPECIES_PIKACHU, 15);
+    // Left over from another talk (a Catch me one's species), or never set: no trade.
+    gSpecialVar_0x8009 = SPECIES_PIKACHU;
+    EXPECT_EQ(NotableWanted_SetUp(), NOTABLE_TRADE_REFUSAL_NO_OFFER);
+    gSpecialVar_0x8009 = SPECIES_NONE;
+    EXPECT_EQ(NotableWanted_SetUp(), NOTABLE_TRADE_REFUSAL_NO_OFFER);
+    // Another haunt's wanted species.
+    gSpecialVar_0x8009 = NotableWanted_GetWantedSpecies(NOTABLE_HAUNT_CERULEAN_CAPE, NOTABLE_TRAINER_GIOVANNI);
+    EXPECT_NE(gSpecialVar_0x8009, SPECIES_ZUBAT);
+    EXPECT_EQ(NotableWanted_SetUp(), NOTABLE_TRADE_REFUSAL_NO_OFFER);
+    // This haunt's, however it got there.
+    gSpecialVar_0x8009 = SPECIES_ZUBAT;
+    EXPECT_EQ(NotableWanted_SetUp(), NOTABLE_TRADE_REFUSAL_NONE);
+    EndWanted();
+}
+
+TEST("With the talk's wanted species lost after the pick, nothing is traded and the party is unchanged")
+{
+    struct Pokemon party[PARTY_SIZE];
+
+    ResetWanted(NOTABLE_HAUNT_DIGLETTS_CAVE, NOTABLE_TRAINER_GIOVANNI, BADGES(1));
+    GiveMon(0, SPECIES_ZUBAT, 15);
+    GiveMon(1, SPECIES_RATTATA, 15);
+    gSpecialVar_0x8004 = 0;
+    EXPECT_EQ(NotableWanted_GetOffer(), NOTABLE_TRADE_OFFER_TRADE);
+    EXPECT_EQ(NotableWanted_SetUp(), NOTABLE_TRADE_REFUSAL_NONE);
+    EXPECT_EQ(NotableWanted_CheckPick(), NOTABLE_TRADE_PICK_ACCEPTED);
+    EXPECT_EQ(NotableTrade_TakeHeldItem(), NOTABLE_TRADE_ITEM_TAKEN);
+    gSpecialVar_0x8009 = SPECIES_NONE;
+    memcpy(party, gPlayerParty, sizeof(party));
+    EXPECT(!NotableWanted_Prepare());
+    EXPECT_EQ(gSpecialVar_0x8005, 0);
+    // The script ends before the scene; had Finish run anyway, it would write nothing.
+    EXPECT(!NotableWanted_Finish());
+    EXPECT_EQ(memcmp(party, gPlayerParty, sizeof(party)), 0);
+    EXPECT_EQ(NotableTrade_CountRecords(), 0);
+    EndWanted();
+}
+
+TEST("Finish records the slot of the filler the player received, whatever VAR_0x8009 holds after the scene")
+{
+    struct NotableTradedSlot *record;
+
+    ResetWanted(NOTABLE_HAUNT_DIGLETTS_CAVE, NOTABLE_TRAINER_GIOVANNI, BADGES(1));
+    GiveMon(0, SPECIES_ZUBAT, 15);
+    GiveMon(1, SPECIES_RATTATA, 15);
+    gSpecialVar_0x8004 = 0;
+    EXPECT_EQ(NotableWanted_GetOffer(), NOTABLE_TRADE_OFFER_TRADE);
+    EXPECT_EQ(NotableWanted_SetUp(), NOTABLE_TRADE_REFUSAL_NONE);
+    EXPECT(NotableWanted_Prepare());
+    PlayScene();
+    gSpecialVar_0x8009 = SPECIES_NONE;
+    EXPECT(NotableWanted_Finish());
+    record = NotableTrade_FindRecord(NOTABLE_TRAINER_GIOVANNI);
+    EXPECT(record != NULL);
+    EXPECT_EQ((u32)record->slot, 2 + 1);
+    EXPECT_EQ(record->species, SPECIES_ZUBAT);
     EndWanted();
 }
 

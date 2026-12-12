@@ -38,7 +38,8 @@ u8 NotableTrade_OfferSlot(u8 characterId);
 // The offered filler's species: the slot's authored species stepped down to its member level at the haunts' world
 // progress. SPECIES_NONE for no trainer.
 u16 NotableTrade_OfferSpecies(u8 characterId);
-// The same for any roster slot (0-based; 0 gives SPECIES_NONE): Wanted offers a filler other than Trade's.
+// The same for any roster slot (0-based): Wanted offers a filler other than Trade's. Slot 0, the signature POKéMON, is
+// always an ace and never offered, so 0 stands for no slot and gives SPECIES_NONE.
 u16 NotableTrade_SlotSpecies(u8 characterId, u8 slot);
 // The received filler's personality: a fixed function of the trainer and slot, never shiny against their OT ID.
 u32 NotableTrade_FillerPersonality(u8 characterId, u8 slot);
@@ -59,8 +60,12 @@ u32 NotableTrade_AceTypes(u8 characterId);
 // trade one of the trainer's ace types; never an Egg, the last able member, or anything outside the party. Its type
 // is read as it will be once its held item is taken (an Arceus plate's form reverts).
 bool32 NotableTrade_CanPick(struct BoxPokemon *boxmon, u8 characterId);
-// As NotableTrade_CanPick, for a Wanted quest: the wanted species, any form.
+// As NotableTrade_CanPick, for a Wanted quest: the wanted species in any of its forms, except that a regional form is
+// its own line (a Galarian Corsola is wanted, a Corsola isn't one).
 bool32 NotableTrade_CanPickWanted(struct BoxPokemon *boxmon, u16 wantedSpecies);
+// The filler slot (0-based) a POKéMON was received from in a trade with the trainer, by its personality and OT; 0 for
+// none.
+u8 NotableTrade_ReceivedFillerSlot(struct Pokemon *mon, u8 characterId);
 
 // Whether the species is a fused form (Kyurem-Black or White, Necrozma's Dusk Mane or Dawn Wings, a Calyrex rider):
 // one is never traded, since its partner waits in storage.
@@ -98,8 +103,10 @@ u16 NotableTrade_CheckValue(void);
 u16 NotableTrade_TakeHeldItem(void);
 void NotableTrade_Prepare(void);
 void NotableTrade_Finish(void);
-// Prepare and Finish for another offered slot (Wanted's). A trade-back reads the record either way.
-void NotableTrade_PrepareAt(u8 slot);
-void NotableTrade_FinishAt(u8 slot);
+// Prepare and Finish for another offered slot (Wanted's). A trade-back reads the record either way. FALSE, with
+// nothing changed, when there is no trade to run: no picked POKéMON, or no record and no filler at the slot (Prepare);
+// no record and no slot or no free record (Finish).
+bool32 NotableTrade_PrepareAt(u8 slot);
+bool32 NotableTrade_FinishAt(u8 slot);
 
 #endif // GUARD_NOTABLE_TRADE_H

@@ -11,6 +11,7 @@
 #include "pokemon.h"
 #include "string_util.h"
 #include "wild_encounter.h"
+#include "constants/characters.h"
 #include "constants/rtc.h"
 #include "constants/wild_encounter.h"
 
@@ -191,16 +192,43 @@ u16 NotableWanted_GetWantedSpecies(u8 haunt, u8 characterId)
     return search.shared.species != SPECIES_NONE ? search.shared.species : search.any.species;
 }
 
+// A species' name as its region-less line has it. With P_SEPARATE_REGIONAL_FORMS a regional form is a species of its
+// own, with its own dex number, form table and, sometimes, cry, and its name is the region-less one's plus "-A", "-G",
+// "-H" or "-P" ("SANDSHREW-A"): the name is all that ties it to its region-less line, so the suffix is dropped.
+static void BufferLineName(u8 *dst, u16 species)
+{
+    const struct SpeciesInfo *info = &gSpeciesInfo[species];
+    u32 length;
+
+    StringCopy(dst, GetSpeciesName(species));
+    length = StringLength(dst);
+    if ((info->isAlolanForm || info->isGalarianForm || info->isHisuianForm || info->isPaldeanForm)
+     && length >= 2 && dst[length - 2] == CHAR_HYPHEN)
+        dst[length - 2] = EOS;
+}
+
+bool32 NotableWanted_IsSameFamily(u16 a, u16 b)
+{
+    u16 rootA = GetSpeciesFamilyRoot(a), rootB = GetSpeciesFamilyRoot(b);
+    u8 nameA[POKEMON_NAME_BUFFER_SIZE], nameB[POKEMON_NAME_BUFFER_SIZE];
+
+    if (rootA == rootB)
+        return TRUE;
+    // A regional line shares its family with the region-less one: an Alolan Sandshrew's is a Sandslash's.
+    BufferLineName(nameA, rootA);
+    BufferLineName(nameB, rootB);
+    return StringCompare(nameA, nameB) == 0;
+}
+
 u8 NotableWanted_OfferSlot(u8 characterId, u16 wantedSpecies)
 {
     const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
-    u16 wantedValue, wantedRoot, bestValue = 0;
+    u16 wantedValue, bestValue = 0;
     u8 slot, best = 0;
 
     if (trainer == NULL || wantedSpecies == SPECIES_NONE)
         return 0;
     wantedValue = GetSpeciesLineValue(wantedSpecies);
-    wantedRoot = GetSpeciesFamilyRoot(wantedSpecies);
     // From the highest-numbered slot down, so a tie stays with the slot earliest in battle order.
     for (slot = PARTY_SIZE - 1; slot > 0; slot--)
     {
@@ -210,7 +238,7 @@ u8 NotableWanted_OfferSlot(u8 characterId, u16 wantedSpecies)
             continue;
         species = NotableTrade_SlotSpecies(characterId, slot);
         value = GetSpeciesLineValue(species);
-        if (species == SPECIES_NONE || value > wantedValue || GetSpeciesFamilyRoot(species) == wantedRoot)
+        if (species == SPECIES_NONE || value > wantedValue || NotableWanted_IsSameFamily(species, wantedSpecies))
             continue;
         if (best == 0 || value > bestValue)
         {
@@ -290,7 +318,11 @@ u16 NotableWanted_SetUp(void)
         return NOTABLE_TRADE_REFUSAL_NO_OFFER;
     if (NotableTrade_FindRecord(characterId) != NULL)
         return NotableTrade_SetUp();
+    // The talk's wanted species must be this haunt's: VAR_0x8009 left over from another talk or quest (a script that
+    // skipped GetOffer) never names what is traded. Once checked here, the specials after it read it as it stands.
     wanted = WantedSpecies();
+    if (wanted == SPECIES_NONE || wanted != NotableWanted_GetWantedSpecies(VarGet(VAR_HAUNT_NUMBER), characterId))
+        return NOTABLE_TRADE_REFUSAL_NO_OFFER;
     slot = NotableWanted_OfferSlot(characterId, wanted);
     if (slot == 0)
         return NOTABLE_TRADE_REFUSAL_NO_OFFER;
@@ -318,22 +350,26 @@ u16 NotableWanted_CheckPick(void)
     return NOTABLE_TRADE_PICK_ACCEPTED;
 }
 
-// The offered slot for the record's absence; a trade-back reads the record and ignores it.
-static u8 PreparedSlot(void)
+u16 NotableWanted_Prepare(void)
 {
+    // A trade-back reads the record and ignores the slot.
     if (NotableTrade_FindRecord(Character()) != NULL)
-        return 0;
-    return NotableWanted_OfferSlot(Character(), WantedSpecies());
+        return NotableTrade_PrepareAt(0);
+    // With no offer (VAR_0x8009 lost since SetUp), nothing is prepared and the scene must not play.
+    return NotableTrade_PrepareAt(NotableWanted_OfferSlot(Character(), WantedSpecies()));
 }
 
-void NotableWanted_Prepare(void)
+u16 NotableWanted_Finish(void)
 {
-    NotableTrade_PrepareAt(PreparedSlot());
-}
+    struct Pokemon *received = PickedMon();
 
-void NotableWanted_Finish(void)
-{
-    NotableTrade_FinishAt(PreparedSlot());
+    if (NotableTrade_FindRecord(Character()) != NULL)
+        return NotableTrade_FinishAt(0);
+    // The slot is read from the filler the player now holds, not derived again, so the record always names the slot
+    // the scene handed over.
+    if (received == NULL)
+        return FALSE;
+    return NotableTrade_FinishAt(NotableTrade_ReceivedFillerSlot(received, Character()));
 }
 
 #endif // IS_WAYFARER

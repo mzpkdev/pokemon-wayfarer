@@ -1336,7 +1336,9 @@ A filler of the wanted species' **family** is never offered, so the trade
 always swaps one line for another. Two species are one family when they
 share a **family root**, the earliest stage their pre-evolutions reach,
 baby forms included: ZUBAT, GOLBAT, and CROBAT are one family, and so are
-branches such as VILEPLUME and BELLOSSOM. Such a filler is skipped, and
+branches such as VILEPLUME and BELLOSSOM. A regional line is one family
+with its region-less line, though it is a line of its own at the pick: an
+Alolan Sandshrew ask never gets a Sandslash-line filler. Such a filler is skipped, and
 the offer is the best of the rest. Brock at Diglett's Cave would want
 ZUBAT, and his best filler worth no more is his Crobat slot, at ZUBAT
 itself; it is skipped, so he offers OMANYTE (slot 5, Omastar 495, the
@@ -1378,8 +1380,10 @@ The talk checks, in order:
   line "My {FILLER} for your {WANTED}, then." names the offer, and the
   party-only selection screen opens, as at [Trade's pick](#the-pick). A
   party POKéMON is eligible when it is of the wanted species (any form, as
-  at [Catch me one](#catch-me-one)), not an Egg, and not the player's last
-  able POKéMON. Every other POKéMON is dimmed and can't be picked.
+  at [Catch me one](#catch-me-one), except that a regional form is its own
+  line: a wanted Galarian Corsola is never paid with a Corsola, nor a
+  wanted Corsola with a Galarian one), not an Egg, and not the player's
+  last able POKéMON. Every other POKéMON is dimmed and can't be picked.
   Cancelling ends the talk with `BYE` and changes nothing.
 - **Accepted:** exactly as at Trade ([accepted](#accepted)): the held item,
   the scene, the received filler at the given POKéMON's level and stepped
@@ -6236,10 +6240,14 @@ the rows of the [kind table](#bring-me).
   of those tables ([generate.py](../../../game/tools/notable_haunts/generate.py)).
   For the offer's [family](#wanteds-offer) check, `GetSpeciesFamilyRoot`
   walks back through the downward rule's predecessor table and its baby
-  edges, the table egg moves already read. Deriving the species costs at
+  edges, the table egg moves already read; a regional root matches its
+  region-less one by name, its regional suffix ("SANDSHREW-A") dropped,
+  since with `P_SEPARATE_REGIONAL_FORMS` its dex number, form table, and
+  sometimes its cry are its own. Deriving the species costs at
   most 171 scanlines, at the Cerulean Cave (three maps, 66 species with
   their step-downs), and 34 of them are the scan of every wild header
-  (measured by the unit test's benchmark on 2026-12-12); that is over
+  (measured by the unit test's benchmark on 2026-12-12), and 208 with
+  the offer's line values and families; that is over
   a third of a frame, so a talk derives it once
   ([Wanted engine](#wanted-engine)).
 - **Where the records live.** SaveBlock1 measures 15,780 of its 15,872
@@ -6307,13 +6315,22 @@ plus `NO_FAIR` ([no fair offer](#no-fair-offer)), and buffers `{WANTED}` in
 `STR_VAR_1` and `{FILLER}` (or a trade-back's `{TRADED}`) in `STR_VAR_2`;
 the lines themselves are the talk's. It derives the wanted species once a
 talk, into `VAR_0x8009`, where the later specials and the selection
-screen's filter read it, as Catch me one's species is read there. While
+screen's filter read it, as Catch me one's species is read there. SetUp
+derives it once more and refuses (`NO_OFFER`) when `VAR_0x8009` holds
+anything else, such as a species left from another talk. Prepare answers
+`FALSE` and builds nothing when there is no offer to hand over, so the
+script ends before the scene; Finish reads the slot from the filler the
+player received (its personality and OT,
+`NotableTrade_ReceivedFillerSlot`), never from `VAR_0x8009`. While
 the trainer holds a record, each Wanted special takes the trade-back's
 path, which reads the record, never an offered slot, so the trade-back
 plays the same at a Trade or a Wanted haunt. Prepare and Finish are
 Trade's, given Wanted's slot (`NotableTrade_PrepareAt`,
-`NotableTrade_FinishAt`), so the record holds the slot the filler came
-from. The offer reads each filler at its current stage
+`NotableTrade_FinishAt`, which refuse a slot that isn't a filler), so the
+record holds the slot the filler came from. At the pick, a regional form
+is matched by its region flags as well as its dex number
+(`NotableTrade_CanPickWanted`), so the rule holds with either setting of
+`P_SEPARATE_REGIONAL_FORMS`. The offer reads each filler at its current stage
 (`NotableTrade_SlotSpecies`) and its family through
 `GetSpeciesFamilyRoot`. Nuzlocke and One-Type runs get no offer, as at
 Trade (`NotableTrade_IsAllowed`).
@@ -7589,8 +7606,8 @@ The acceptance checks:
    frees the slot; one trade or trade-back per placement; with all sixteen
    records in use a new trade answers `NOT_READY`; a reset during a trade
    leaves neither the trade nor the record.
-10. **Wanted.** The wanted species matches golden fixtures from host
-    tooling: the local species of the v2 land, surfing, fishing, and
+10. **Wanted.** The wanted species matches golden fixtures hand-copied
+    from the spec's [Wanted examples](#wanted-examples): the local species of the v2 land, surfing, fishing, and
     trees-and-rocks tables of both times of day on the haunt's maps, each
     slot's stage cap and the stages it steps down to, ranked by line value
     and then lowest species number; the first sharing an ace type, else the
@@ -7601,14 +7618,15 @@ The acceptance checks:
     trainer and haunt; a Wanted haunt with no local species fails the
     build. The offer is the filler with the highest line value at most the
     wanted species', ties to the highest-numbered slot, never an ace and
-    never of the wanted species' family (Giovanni's NIDORAN♀ at 1 badge,
+    never of the wanted species' family, a regional line included
+    (Giovanni's NIDORAN♀ at 1 badge,
     Misty's LAPRAS, Brock's OMANYTE at Diglett's Cave rather than his
     ZUBAT); with no such
     filler, the no-offer line, `NOT_READY`, and `BYE` replace the proposal
     and the claim bit stays clear (Drake on Route 1). After `YES`
     the offer line names `{FILLER}`, and the screen opens over the party
-    only, where only the wanted species (any form, not an Egg, not the last
-    able member) can be picked; with none, `NOT_READY` and no screen; there
+    only, where only the wanted species (any form but another region's,
+    not an Egg, not the last able member) can be picked; with none, `NOT_READY` and no screen; there
     is no value check; an accepted trade runs exactly as Trade's (held
     item, scene, received filler, done line, `PRAISE`, reward, `BYE`, +10,
     owed bit, traded slot). A trainer holding a traded slot offers the

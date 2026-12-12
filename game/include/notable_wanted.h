@@ -14,16 +14,19 @@
 //                                                     @ TRADE_BACK has STR_VAR_2 {TRADED}, as Trade's. Derives the
 //                                                     @ wanted species once into VAR_0x8009 for the specials below
 //   specialvar VAR_RESULT, NotableWanted_SetUp        @ after YES: NOTABLE_TRADE_REFUSAL_*; buffers STR_VAR_1 and 2
-//                                                     @ again for the offer line
+//                                                     @ again for the offer line. Checks VAR_0x8009 against the
+//                                                     @ haunt's wanted species and refuses (NO_OFFER) if it differs
 //   chooseboxmon SELECT_PC_MON_NOTABLE_WANTED         @ the party only; VAR_0x8004 = the slot or PARTY_NOTHING_CHOSEN
 //   waitstate
 //   specialvar VAR_RESULT, NotableWanted_CheckPick    @ NOTABLE_TRADE_PICK_*: fused (no value check, so never unfair
 //                                                     @ for a POKéMON the screen let through)
 //   specialvar VAR_RESULT, NotableTrade_TakeHeldItem  @ Trade's
-//   special NotableWanted_Prepare                     @ builds gEnemyParty[0]
+//   specialvar VAR_RESULT, NotableWanted_Prepare      @ builds gEnemyParty[0]; FALSE: nothing to trade (the offer is
+//                                                     @ gone), so the script ends without the scene
 //   special DoInGameTradeScene
 //   waitstate
-//   special NotableWanted_Finish                      @ writes or frees the traded-slot record
+//   specialvar VAR_RESULT, NotableWanted_Finish       @ writes or frees the traded-slot record, from the filler the
+//                                                     @ player received; FALSE: no record written
 // Each Wanted special takes the trade-back's path while the trainer holds a record, so one script serves both. Deriving
 // the wanted species reads every wild table of the haunt's maps, so GetOffer does it once a talk: the script leaves
 // VAR_0x8009 alone from GetOffer to Finish. The pick, the scene and the record run with no save point between them.
@@ -39,6 +42,9 @@ u16 NotableWanted_GetWantedSpecies(u8 haunt, u8 characterId);
 // highest line value at its current stage that is at most the wanted species', ties to the highest-numbered slot, and
 // never of the wanted species' family. 0 when there is no fair offer.
 u8 NotableWanted_OfferSlot(u8 characterId, u16 wantedSpecies);
+// Whether two species are one family: their family roots (GetSpeciesFamilyRoot) are one species or share its name, so
+// a regional line is one family with the region-less one.
+bool32 NotableWanted_IsSameFamily(u16 a, u16 b);
 
 // The selection screen's filter: the received filler on a trade-back, else the talk's wanted species (VAR_0x8009).
 bool32 NotableWanted_CanPick(struct BoxPokemon *boxmon);
@@ -47,7 +53,7 @@ bool32 NotableWanted_CanPick(struct BoxPokemon *boxmon);
 u16 NotableWanted_GetOffer(void);
 u16 NotableWanted_SetUp(void);
 u16 NotableWanted_CheckPick(void);
-void NotableWanted_Prepare(void);
-void NotableWanted_Finish(void);
+u16 NotableWanted_Prepare(void);
+u16 NotableWanted_Finish(void);
 
 #endif // GUARD_NOTABLE_WANTED_H
