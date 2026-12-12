@@ -1696,8 +1696,15 @@ placement only:
    send a parcel home, and the player has a reason to go abroad. Without
    the Ticket the abroad part could not be done, so it isn't offered
    ([design rule 5](#design-rules)).
+   **Reach.** A Courier never names a recipient the player can't reach
+   yet. Without the S.S. Ticket, a trainer placed in another region is
+   left out, so only those placed in the haunt's own region count (a Sevii
+   haunt counts as Kanto, since the Seagallop needs no Ticket). This is the
+   same Ticket gate the home Gyms use. With the Ticket, every placed
+   trainer counts. The rule holds for the fallback list below too.
 2. **Fallback list.** If the region list is empty, every trainer placed
-   at a haunt right now, of any region, other than the sender.
+   at a haunt right now, of any region, other than the sender, within the
+   same reach.
 3. **Pick.** Order the list by trainer catalog order (the order that breaks
    [fill](#fill) ties), starting with the first trainer after the sender
    and wrapping around. The recipient is entry `wp mod m` (counting from
@@ -3294,15 +3301,17 @@ about 17% of days (18% from 8 badges); on its open days:
 
 The scenes below follow one save through two parcels.
 
-**Scene 1: Misty, a parcel for the mountain** (1 badge, world progress
-10, day 6). The town is open today, and Misty is its only candidate left
-(9 of 9): Brock was drawn first, at the Safari Zone. She is a Stranger:
-her TR is 29, so her fame threshold, `min(80, 29 − 10) = 19`, is above the
-player's TR 10, and she introduces herself. Two other haunts are open:
-Brock's, and Giovanni's at Mt. Moon outside. Misty is from Kanto, and so
-are both, so the region list, counting from the first trainer after Misty
-in catalog order, is Giovanni and Brock, and its entry `10 mod 2 = 0` is
-Giovanni.
+**Scene 1: Misty, a parcel for the mountain** (1 badge, world progress 10,
+day 6). The town is open today, and Misty is its only candidate left (9 of
+9): Brock was drawn first, at the Safari Zone. She is a Stranger: her TR
+is 29, so her fame threshold, `min(80, 29 − 10) = 19`, is above the
+player's TR 10, and she introduces herself. The player has no S.S. Ticket
+yet, so only a trainer placed in Kanto or on Sevii can be named ([the
+recipient](#the-recipient)): Brock at the Safari Zone, Giovanni at Mt.
+Moon outside, and Lt. Surge at Cape Brink, all three from Kanto, like
+Misty. The region list, counting from the first trainer after Misty in
+catalog order, is Lt. Surge, Giovanni, and Brock, and its entry `10 mod 3
+= 1` is Giovanni.
 
 ```text
 MISTY: I'm MISTY! My policy? An all-out offensive with Water  MEET
@@ -3349,8 +3358,9 @@ never touches his haunt's claim bit.
 day 21). The town is open, and Brock is its only candidate left (36 of
 36): Misty was drawn first, at the Vermilion harbour. The player beat him
 at Pewter for their first badge (+10), so he is Met and greets with
-`AGAIN`. The region list is Misty and Blaine (at the Game
-Corner); `30 mod 2 = 0` gives Misty.
+`AGAIN`. The player has no S.S. Ticket yet, so only trainers placed in
+Kanto or on Sevii count: the region list is Misty, Erika (at Cape Brink),
+and Blaine (at the Game Corner), and `30 mod 3 = 0` gives Misty.
 
 ```text
 BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
@@ -3367,13 +3377,13 @@ The player doesn't get to Vermilion today. On day 22 Viridian is open
 again with Brock, the same placement, so its claim stays set. But the
 harbour's trainer changed (Lt. Surge holds it now), and it held the
 recipient, so the trail bit cleared, and the first talk with Brock is the
-[trail](#refreshing-the-trail). Misty is at no haunt today, so the
-[away line](#away-lines) stands in for the place:
+[trail](#refreshing-the-trail). Misty is at the Route 34 Day-Care in Johto
+today, and the trail names the haunt she holds, wherever it is:
 
 ```text
 BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
 BROCK: Still got my parcel?                                   trail
-BROCK: Nobody's seen MISTY around lately.                     away line
+BROCK: Last I heard, MISTY was around ROUTE 34 DAY-CARE.      trail
 BROCK: Take care! And keep your POKéMON well fed!             BYE
 ```
 
@@ -3404,44 +3414,49 @@ quest is still open on her next talk.
 
 **Scene 5: Drake, a parcel home** (5 badges, world progress 50, day 36).
 Later in the same save, Drake, a Hoenn traveller, holds Viridian City (4
-of 44), and the player holds the S.S. Ticket from Bill. No other Hoenn
-trainer is placed today, so the region list is Hoenn's Gym Leaders at home,
-in catalog order after Drake: Roxanne, Brawly, Wattson, Flannery, Norman,
-Winona, and Juan. Entry `50 mod 7 = 1` is Brawly, at home in the Dewford
-Gym. Drake's fame threshold, 69, is above the player's TR 50, so he
-introduces himself:
+of 44), and the player holds the S.S. Ticket from Bill. Two other Hoenn
+trainers are placed today, Roxanne at Granite Cave and Brawly at Mt.
+Mortar, and the player has met no Hoenn leader, so no [home
+Gym](#the-recipient) adds one. The region list, in catalog order after
+Drake, is Roxanne and Brawly, and entry `50 mod 2 = 0` is Roxanne, at
+Granite Cave. Drake's fame threshold, 69, is above the player's TR 50, so
+he introduces himself:
 
 ```text
 DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
        takes?
 DRAKE: Hmph. Listen.                                          ASK
-DRAKE: Could you take this to BRAWLY? Last I heard, they were quest line
-       around DEWFORD TOWN.
+DRAKE: Could you take this to ROXANNE? Last I heard, they     quest line
+       were around GRANITE CAVE.
 > Yes
 DRAKE: Good. That took virtue.                                YES
 {PLAYER} received the PARCEL.                                 system line
 DRAKE: Go. And keep your heart strong.                        BYE
 ```
 
-Dewford is in Hoenn: the S.S. Aqua from Vermilion reaches Slateport, and
-Dewford lies beyond. The player makes the trip, and in the Dewford Gym
-talks to Brawly, who is still unbeaten and so always at home there. The
-delivery comes before the Gym's own script:
+Granite Cave is on Dewford's island in Hoenn: the S.S. Aqua from Vermilion
+reaches Slateport, and Dewford lies beyond. The player makes the trip
+while Roxanne still holds the cave. Her TR is 44, so her fame threshold,
+`min(80, 44 − 10) = 34`, is at or below the player's TR 50: she has heard
+of them, and the delivery follows her greeting:
 
 ```text
-BRAWLY: Dude, you're {PLAYER}? Everyone's buzzing about you!  HEARD
-BRAWLY: A parcel from DRAKE? For me? Thank you!               delivery
-BRAWLY: Whoa! You made a much bigger splash than I expected!  PRAISE
-BRAWLY: Take this BLACK BELT! Keep riding high!               GIFT
-BRAWLY: Later! Stay stoked!                                   BYE
+ROXANNE: You're {PLAYER}? Your name is in all my notes!       HEARD
+ROXANNE: A parcel from DRAKE? For me? Thank you!              delivery
+ROXANNE: Wonderful! That was textbook-perfect!                PRAISE
+ROXANNE: Take this HARD STONE. A reward for such a good       GIFT
+         student!
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
 ```
 
-BLACK BELT is the first entry of Brawly's
-[pool](notable-haunt-reward-pools.md#brawly), and both trainers are now Met
-(10 points). The next talk with Brawly runs the Gym's script: the badge
-battle. Had Brawly been placed at a Kanto haunt before the player sailed,
-Drake's trail would have named that haunt instead, and the delivery would
-have worked there too: the parcel never pins him.
+HARD STONE is the first entry of Roxanne's
+[pool](notable-haunt-reward-pools.md#roxanne), and both trainers are now
+Met (10 points). Had no Hoenn trainer been placed today, the region list
+would have been the Hoenn Gym Leaders the player has met who are at home
+in their Gyms, so a parcel can go home to a Gym; this player has met none,
+so it would have fallen back to anyone placed. Had Roxanne moved on before
+the player arrived, Drake's trail would have named her new place, and the
+delivery would have worked there too: the parcel never pins her.
 
 **What this example shows.** Viridian is the town every journey crosses,
 so its quest is the one that sends the player on: a small errand, asked
@@ -3450,9 +3465,10 @@ day's placement, not the map: it can land the same afternoon a forest
 away, or wait days while the recipient drifts round Kanto, with the
 sender's trail telling the player when the news has changed. The reward
 comes from the recipient, at whatever haunt they hold, and both trainers
-grow closer, so one parcel can make two friends. A traveller's parcel
-can go home, to a Gym Leader abroad, which gives the player a reason to
-sail. It is the first worked [Courier](#courier) haunt.
+grow closer, so one parcel can make two friends. A traveller's parcel can
+go home, to a trainer abroad or to a Gym Leader the player has met, which
+gives the player a reason to sail. It is the first worked
+[Courier](#courier) haunt.
 
 ## Worked example: Mt. Moon outside
 
@@ -5605,10 +5621,11 @@ day 43). The town is open today, and Whitney holds it (9 of 13): Falkner
 was drawn first, at the Trainer School, and Misty and Brock are in Kanto,
 so Jasmine's 4 is all that is left beside her 9. She is a Stranger: her TR
 is 28, so her fame threshold, `min(80, 28 − 10) = 18`, is above the
-player's TR 10, and she introduces herself. The day's other trainers are
-Erika, Misty, Brock, Falkner, and Giovanni, and Falkner is the only one
-from Johto, so the region list is Falkner alone and its entry `10 mod 1 =
-0` is Falkner.
+player's TR 10, and she introduces herself. The player holds the S.S.
+Ticket. The day's other trainers are Erika, Misty, Brock, Falkner,
+Giovanni, Blue, Bugsy, and Brawly, and Falkner and Bugsy (at Petalburg
+Woods) are the ones from Johto, so the region list is Falkner and Bugsy
+and its entry `10 mod 2 = 0` is Falkner.
 
 ```text
 WHITNEY: Hi! I'm WHITNEY! Everyone got into POKéMON, so I     MEET
@@ -5656,12 +5673,15 @@ his haunt's claim bit.
 progress 40, day 213). Whitney holds the town again (9 of 25). The parcel
 is settled, and the player beat her at Goldenrod for their third badge
 (+10): with the parcel's 10 she reached 20, a Friend, and her number was
-registered then. She greets with `HELLO`. Today's other trainers are Erika
-(Celadon rooftop), Blue (Viridian Forest), Bruno (Rock Tunnel), and Misty
-(Olivine Café), all four from Kanto, so no other Johto trainer is placed
-and the region list is empty. The fallback list takes every trainer placed
-but Whitney, in catalog order after her and wrapping round: Misty, Erika,
-Blue, Bruno. Its entry `40 mod 4 = 0` is Misty, at a Johto haunt:
+registered then. She greets with `HELLO`. Today's other trainers are
+Brawly (Trainer Tower), Wattson (Route 117 Day-Care), Norman (Oldale
+Town), Brock (the Lavaridge hot springs), Misty (Olivine Café), Erika
+(Celadon rooftop), Blaine (Ember Spa), Blue (Viridian Forest), and Bruno
+(Rock Tunnel), none from Johto, so the region list is empty. The player
+holds the S.S. Ticket, so the fallback list takes every trainer placed but
+Whitney, in catalog order after her and wrapping round: Brawly, Wattson,
+Norman, Brock, Misty, Erika, Blaine, Blue, Bruno. Its entry `40 mod 9 = 4`
+is Misty, at a Johto haunt:
 
 ```text
 WHITNEY: Hiii, {PLAYER}! I'm so glad to see you!              HELLO
@@ -8856,9 +8876,10 @@ day 24). The town is open today, and Norman holds it (9 of 18): Brawly,
 the only other trainer left in the pool, has the same weight, and the roll
 lands on the second 9. His TR is 26, so his fame threshold, `min(80, 26 −
 10) = 16`, is above the player's TR 0, and he introduces himself. The
-day's other trainers are Giovanni, Misty, Brock, Koga, Bugsy, Falkner, and
-Winona. Winona is the only one from Hoenn, so the region list is Winona
-alone, and its entry `0 mod 1 = 0` is Winona, at the Slateport market.
+day's other trainers are Giovanni, Misty, Brock, Koga, Bugsy, Falkner,
+Winona, Lt. Surge, and Blue. Winona is the only one from Hoenn, so the
+region list is Winona alone, and its entry `0 mod 1 = 0` is Winona, at the
+Slateport market.
 
 ```text
 NORMAN: I'm NORMAN. A GYM LEADER, but a father first.         MEET
@@ -8903,12 +8924,12 @@ progress 0, day 58). The town is open, and Bugsy holds it (9 of 27),
 against Brawly's 9 and Norman's 9. His TR is 24, so his fame threshold,
 14, is above the player's TR 0, and he introduces himself. He is from
 Johto, and no other Johto trainer is placed today (the day's others are
-Blue, Lt. Surge, Giovanni, Misty, Bruno, Brock, Juan, and Roxanne); with
-no badges the player has met no Johto leader, so no home Gym counts
-either, and the region list is empty. The fallback list takes every
-trainer placed but Bugsy, in catalog order after him and wrapping round:
-Roxanne, Juan, Brock, Misty, Lt. Surge, Giovanni, Blue, Bruno. Its entry
-`0 mod 8 = 0` is Roxanne, at Fortree City:
+Blue, Lt. Surge, Giovanni, Misty, Bruno, Brock, Juan, Roxanne, and
+Brawly); with no badges the player has met no Johto leader, so no home Gym
+counts either, and the region list is empty. The player has no S.S. Ticket
+yet, so the fallback list takes only the trainers placed in Hoenn, in
+catalog order after him and wrapping round: Roxanne and Juan. Its entry `0
+mod 2 = 0` is Roxanne, at Fortree City:
 
 ```text
 BUGSY: I'm BUGSY! I never lose when it comes to Bug POKéMON!  MEET
@@ -12643,14 +12664,14 @@ MAGNET is the first entry of his
 Friend (20 points), so the player's number is registered.
 
 **Scene 3: Giovanni, shown from a box** (6 badges, world progress 60, day
-9). The cape is open, and its draw falls on Giovanni (9 of 33). The player
-has met him already: Kanto's badges come in story order, so they beat him
-at the Rocket Hideout for the SILPH SCOPE before Janine's badge, a first
-win that made him Met (10 points), and he greets them with `AGAIN`. The
-player caught a MORPEKO long ago, and it sits in a box:
+9). The cape is open, and its draw falls on Giovanni (9 of 33). His TR is
+60, so his fame threshold, `min(80, 60 - 10) = 50`, is at or below the
+player's TR 60: he has heard of them. The player caught a MORPEKO long
+ago, and it sits in a box:
 
 ```text
-GIOVANNI: You again. I am beginning to remember your face.    AGAIN
+GIOVANNI: So. You are {PLAYER}. I have heard your name.       HEARD
+          Often.
 GIOVANNI: I have a proposition.                               ASK
 GIOVANNI: A wild MORPEKO lives around here. Catch one and     quest line
           show me?
@@ -12671,13 +12692,11 @@ GIOVANNI: Impressive. I rarely have cause to say that.        PRAISE
 GIOVANNI: Take this NUGGET. Consider it a loan, not a         GIFT
           kindness.
 GIOVANNI: Go. We will meet again.                             BYE
-Registered GIOVANNI's number in the POKéGEAR.                 system line
 ```
 
 The POKéMON stays in its box. NUGGET is the first entry of his
-[pool](notable-haunt-reward-pools.md#giovanni), and the quest takes him to
-20 points, a Friend, so his number is registered once the scene hands
-back.
+[pool](notable-haunt-reward-pools.md#giovanni), and the quest makes him
+Met (10 points).
 
 **What this example shows.** Catch me one asks for a catch, and the cape's
 own table supplies it: a species with no other stage, so it is catchable
@@ -13028,11 +13047,12 @@ harbour on its loop from Lilycove to Olivine, then back to Slateport.
 Nothing expires: the PARCEL waits in the Key Items pocket.
 
 **Scene 3: Lorelei, a delivery** (5 badges, world progress 50, day 92).
-Earlier today Brock held Viridian City (36 of 44) and, from the Kanto
-trainers placed today (Misty at Tohjo Falls, Giovanni at Diglett's Cave,
-and Lorelei, counting from the first after Brock), named the third: `50
-mod 3 = 2` is Lorelei, at Trainer Tower. The player beat Brock at Pewter
-for their first badge (+10), so he is Met and greets with `AGAIN`:
+Earlier today Brock held Viridian City (36 of 44) and, as the player holds
+the S.S. Ticket, from the Kanto trainers placed today (Misty at Tohjo
+Falls, Giovanni at Diglett's Cave, and Lorelei, counting from the first
+after Brock), named the third: `50 mod 3 = 2` is Lorelei, at Trainer
+Tower. The player beat Brock at Pewter for their first badge (+10), so he
+is Met and greets with `AGAIN`:
 
 ```text
 BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
@@ -13298,7 +13318,7 @@ since the Kanto haunts fill first and take her. Study is a routine step
 drawn from play style, and a remote setting keeps every aloof trainer out
 before a score is read. It is the islands' only [Quiz](#quiz) haunt, and
 the Sevii counterpart of the [Pokémon
-School](#worked-example-pokemon-school)'s lesson.
+School](#worked-example-pokémon-school)'s lesson.
 
 ## Worked example: Melemele beach
 
@@ -13327,7 +13347,8 @@ boat at (25, 35), twenty-two columns west. The haunt's lines speak of none
 of it ([design rule 2](#design-rules)).
 
 **Reach.** Alola is nobody's home, so the beach draws travellers only. The
-S.S. Anne and the Route 13 boat both call at Melemele ([S.S.
+S.S. Anne, with the S.S. Ticket, and the Route 13 boat, which takes only a
+player carrying a STRANGE SOUVENIR, both call at Melemele ([S.S.
 ferries](ss-ferries.md)). The player lands at the launch pier and walks
 east, with no field move: the beach is on foot from the pier, so a player
 who can reach Alola can do the quest on any day it is open ([design rule
@@ -13415,14 +13436,14 @@ BLACK BELT is the first entry of his
 **Scene 2: Giovanni, a cancelled Bag** (5 badges, world progress 50, day
 15). The beach is open, and the draw falls on Giovanni (25 of 43), against
 Bruno's 9 and Brawly's 9: Misty, Bugsy, and Drake were drawn first, at the
-Lake of Rage, Viridian Forest, and the Lilycove harbour. The player has
-met him already: Kanto's badges come in story order, so they beat him at
-the Rocket Hideout for the SILPH SCOPE before Janine's badge, a first win
-that made him Met (10 points), and he greets them with `AGAIN`. The
-player carries a LEMONADE and opens the Bag, then thinks better of it:
+Lake of Rage, Viridian Forest, and the Lilycove harbour. His TR is 60, so
+his fame threshold, `min(80, 60 − 10) = 50`, is at or below the player's
+TR 50: he has heard of them. The player carries a LEMONADE and opens the
+Bag, then thinks better of it:
 
 ```text
-GIOVANNI: You again. I am beginning to remember your face.    AGAIN
+GIOVANNI: So. You are {PLAYER}. I have heard your name.       HEARD
+          Often.
 GIOVANNI: I have a proposition.                               ASK
 GIOVANNI: Got a drink on you? Bring me one.                   quest line
 > Yes
@@ -13431,8 +13452,9 @@ GIOVANNI: A wise decision.                                    YES
 GIOVANNI: Go. We will meet again.                             BYE
 ```
 
-Nothing is lost, and the quest stays open this placement. On the next
-talk he greets with `AGAIN` again, then proposes again:
+Nothing is lost, and the quest stays open this placement. He has
+introduced himself, so on the next talk he greets with `AGAIN`, then
+proposes again:
 
 ```text
 GIOVANNI: You again. I am beginning to remember your face.    AGAIN
@@ -13443,13 +13465,11 @@ GIOVANNI: Impressive. I rarely have cause to say that.        PRAISE
 GIOVANNI: Take this NUGGET. Consider it a loan, not a         GIFT
           kindness.
 GIOVANNI: Go. We will meet again.                             BYE
-Registered GIOVANNI's number in the POKéGEAR.                 system line
 ```
 
 NUGGET is the first entry of his
-[pool](notable-haunt-reward-pools.md#giovanni), and the quest takes him to
-20 points, a Friend, so his number is registered once the scene hands
-back.
+[pool](notable-haunt-reward-pools.md#giovanni), and the quest makes him
+Met (10 points).
 
 **Scene 3: an empty beach** (1 badge, world progress 10, day 21). The
 beach is open today, but no one stands at the standing tile. Misty,
@@ -14029,25 +14049,26 @@ Notes:
 - **Courier at Trainer Tower.** Sevii counts as Kanto, so a Kanto trainer
   at a Sevii haunt is at home for [Courier](#courier) and sends the parcel
   to a Kanto trainer placed right now, or, with none placed, to anyone who
-  is. The tower draws Brawly, Bugsy, and Drake, travellers from Johto and
+  is; without the S.S. Ticket, only to one placed in Kanto or on Sevii.
+  The tower draws Brawly, Bugsy, and Drake, travellers from Johto and
   Hoenn, on 41% to 54% of its open days. They are away from home, so once
-  the player holds the S.S. Ticket their parcel can also go to a Gym Leader
-  of their region whom the player has met, and the islands send the player
-  abroad too.
+  the player holds the S.S. Ticket their parcel can also go to a Gym
+  Leader of their region whom the player has met, and the islands send the
+  player abroad too.
 - **Reach.** Vermilion's sailor runs the Seagallop to the Sevii Islands,
-  and the S.S. Anne calls at One Island, Melemele, and Seven Island
-  ([S.S. ferries](ss-ferries.md)); Alola is reached on the Anne or by the
-  Route 13 boat, both landing at Melemele. Cape Brink, Tanoby Ruins, and
-  Melemele beach are reached on foot from their islands. The Ember Spa,
-  Treasure Beach, Resort Gorgeous, Trainer Tower, and Akala Forest need
-  Surf: the spa's Kindle Road door is cut off from One Island by water,
-  Treasure Beach has no door and is reached by landing on its sand, Resort
-  Gorgeous lies past the Water Labyrinth, the tower's island is cut off
-  from Seven Island's north shore, and Akala is linked to Melemele only by
-  sea until the Tapu signs open
-  ([Alola encounters](alola-encounters.md)). Before Surf, a trainer drawn
-  there is out of the player's reach and meets nobody, as at the Seafoam
-  Islands.
+  and the S.S. Anne calls at One Island, Melemele, and Seven Island ([S.S.
+  ferries](ss-ferries.md)); Alola is reached on the Anne, with the S.S.
+  Ticket, or by the Route 13 boat, which takes only a player carrying a
+  STRANGE SOUVENIR, both landing at Melemele. Cape Brink, Tanoby Ruins,
+  and Melemele beach are reached on foot from their islands. The Ember
+  Spa, Treasure Beach, Resort Gorgeous, Trainer Tower, and Akala Forest
+  need Surf: the spa's Kindle Road door is cut off from One Island by
+  water, Treasure Beach has no door and is reached by landing on its sand,
+  Resort Gorgeous lies past the Water Labyrinth, the tower's island is cut
+  off from Seven Island's north shore, and Akala is linked to Melemele
+  only by sea until the Tapu signs open ([Alola
+  encounters](alola-encounters.md)). Before Surf, a trainer drawn there is
+  out of the player's reach and meets nobody, as at the Seafoam Islands.
 - **Story.** No haunt stands on Four or Six Island, where Blue's rival
   scene plays; in Icefall Cave, Lorelei's rescue; on Mt. Ember, Moltres's;
   in Berry Forest, where Lostelle is lost; in Lost Cave, Selphy's; or on

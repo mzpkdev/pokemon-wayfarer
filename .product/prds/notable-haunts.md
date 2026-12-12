@@ -159,7 +159,7 @@ it is done:
 | Trade | The trainer offers one of their fillers, never an ace, for a POKéMON of their type from the player's party. It's accepted if its line is worth at least as much as the filler's; the player's POKéMON then takes that filler's place on the trainer's team, keeps who it is, and evolves as the trainer grows. A later Trade quest offers it back. |
 | Wanted | The trainer asks for the strongest wild POKéMON that lives at the haunt and shares a type with their aces, worked out from the haunt's wild tables rather than authored, and offers their best filler worth no more than it. The player gives one from the party; it works like Trade, with no value check, since the offer is fair by construction. If every filler is worth more, the trainer has nothing fair to offer. |
 | Egg sitting | The trainer asks the player to hold on to an egg of one of their filler lines for a while, nothing more. At a later meeting, at any haunt, they ask after it. If the player has hatched it, the trainer is surprised, tells the player to keep it, and pays the reward; if it is still an egg, the player can keep holding it or hand it back; if it is gone, the trainer is shocked, then lets it go. Nothing costs the player anything. |
-| Courier | The trainer asks the player to take a parcel to another trainer from their home region who is out at a haunt right now, or, for a trainer away from home, a Gym Leader at home in their Gym back in their region: "Could you take this to {OTHER}? Last I heard, they were around {PLACE}." The recipient keeps moving as usual, so the place is only a hint; asking the sender again gives the latest, or says the recipient is away at a league. Handing it over at any meeting with the recipient, at any haunt and even a first meeting, pays the recipient's next reward and raises friendship with both trainers. One parcel at a time, with no expiry and no penalty. |
+| Courier | The trainer asks the player to take a parcel to another trainer from their home region who is out at a haunt right now, or, for a trainer away from home, a Gym Leader at home in their Gym back in their region; never one in a region the player can't reach yet: "Could you take this to {OTHER}? Last I heard, they were around {PLACE}." The recipient keeps moving as usual, so the place is only a hint; asking the sender again gives the latest, or says the recipient is away at a league. Handing it over at any meeting with the recipient, at any haunt and even a first meeting, pays the recipient's next reward and raises friendship with both trainers. One parcel at a time, with no expiry and no penalty. |
 | Handicap | Offered only by a trainer whose TR is well above the player's (a placeholder 40 TR ahead): "Your whole team against my {ACE}. Think that's enough?" The player's full party and Bag face the trainer's signature ace alone, never a second ace, at full strength with a +1 totem aura on Attack, Defense, Speed, Sp. Atk, and Sp. Def, and the trainer's smartest AI. Win or lose, the trainer pays their next reward, but each trainer offers it once, ever: the only quest that can't be retried, a humbling one-shot moment rather than a wall. Afterwards the trainer recalls the six-on-one instead. |
 
 Every trainer can give every quest. Haunt quest lines never imply the trainer
@@ -333,10 +333,12 @@ Lt. Surge once his badge is won. The
 works it through.
 
 Courier sends the player abroad without company: a traveller from another
-region, such as Drake at Viridian City, can send the parcel home to one of
-their region's Gym Leaders at their Gym, once the player holds the S.S.
-Ticket. The [Viridian City example](../specs/notable-haunts.md#worked-example-viridian-city)
-adds Drake's parcel to Brawly in Dewford.
+region, such as Drake at Viridian City, can send the parcel home, to a
+trainer of their region out at a haunt there or to one of its Gym Leaders
+the player has met at their Gym, once the player holds the S.S. Ticket.
+Until then a parcel never names anyone the player can't reach. The
+[Viridian City example](../specs/notable-haunts.md#worked-example-viridian-city)
+adds Drake's parcel to Roxanne at Granite Cave.
 
 A thirteenth, the Celadon rooftop, asks for a drink: "Got a drink on you?
 Bring me one." The store's vending machines are a few steps away, so it can
