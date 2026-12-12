@@ -23,6 +23,7 @@ NotableHaunt_EventScript_Talk::
 	goto_if_eq VAR_0x8007, HAUNT_TALK_OWED, NotableHaunt_EventScript_Owed
 	goto_if_eq VAR_0x8007, HAUNT_TALK_CALLBACK, NotableHaunt_EventScript_HandicapCallback
 	goto_if_eq VAR_0x8007, HAUNT_TALK_GATE, NotableHaunt_EventScript_HandicapGate
+	goto_if_eq VAR_0x8007, HAUNT_TALK_NO_OFFER, NotableHaunt_EventScript_WantedNoOffer
 NotableHaunt_EventScript_Quirk:
 	setvar VAR_0x8006, HAUNT_VOICE_QUIRK
 	call NotableHaunt_EventScript_Voice
@@ -58,6 +59,7 @@ NotableHaunt_EventScript_Proposal:
 	case HAUNT_QUEST_EGG_SITTING, NotableHaunt_EventScript_EggSitting
 	case HAUNT_QUEST_COURIER, NotableHaunt_EventScript_CourierGive
 	case HAUNT_QUEST_TRADE, NotableHaunt_EventScript_Trade
+	case HAUNT_QUEST_WANTED, NotableHaunt_EventScript_Wanted
 	@ Lost something's search is open, and the other quests aren't built yet: YES only answers.
 	goto NotableHaunt_EventScript_Farewell
 
@@ -421,12 +423,13 @@ NotableHaunt_EventScript_HandicapGate:
 	goto NotableHaunt_EventScript_Quirk
 
 @ A reward that waited after an outcome: the outcome again, then the reward. The talk step sends only quests whose
-@ owed completion is built (Handicap and Trade); Wanted adds its own here.
+@ owed completion is built: Handicap's, and Trade's, which Wanted shares.
 NotableHaunt_EventScript_Owed:
 	call NotableHaunt_EventScript_KeepTalk
 	specialvar VAR_RESULT, NotableHaunt_GetQuest
 	goto_if_eq VAR_RESULT, HAUNT_QUEST_HANDICAP, NotableHaunt_EventScript_HandicapOutcome
 	goto_if_eq VAR_RESULT, HAUNT_QUEST_TRADE, NotableHaunt_EventScript_TradeDone
+	goto_if_eq VAR_RESULT, HAUNT_QUEST_WANTED, NotableHaunt_EventScript_TradeDone
 	goto NotableHaunt_EventScript_Farewell
 
 @ --- Trade (spec "Trade") ------------------------------------------------------------------------------------------
@@ -489,6 +492,61 @@ NotableHaunt_EventScript_TradeSystemLine:
 	special NotableHaunt_ClearSpeaker
 	special NotableHaunt_BufferTradeLine
 	msgbox gStringVar4, MSGBOX_DEFAULT
+	goto NotableHaunt_EventScript_Farewell
+
+@ --- Wanted (spec "Wanted") ----------------------------------------------------------------------------------------
+
+@ After YES: Trade's flow with Wanted's own specials, which take the trade-back's path while the trainer holds a traded
+@ slot. The talk step derived the wanted species into VAR_0x8009 (SPECIES_NONE on a trade-back), and nothing in the
+@ talk writes it again: SetUp checks it against the haunt's once more, and the pick, the check and the trade read it.
+@ The offer line names the filler, then the screen opens over the party with only the wanted species to pick. Its
+@ refusals, the held item, the scene, the record and the completion are Trade's.
+NotableHaunt_EventScript_Wanted::
+	copyvar VAR_0x8006, VAR_HAUNT_CHARACTER
+	specialvar VAR_RESULT, NotableWanted_SetUp
+	goto_if_ne VAR_RESULT, NOTABLE_TRADE_REFUSAL_NONE, NotableHaunt_EventScript_NotReady
+	goto_if_eq VAR_0x8009, SPECIES_NONE, NotableHaunt_EventScript_WantedPick
+	@ SetUp buffered {WANTED} and {FILLER}; the line borrows VAR_0x8006, the trade specials' character.
+	special NotableHaunt_SetSpeaker
+	setvar VAR_0x8006, HAUNT_TRADE_LINE_WANTED_OFFER
+	special NotableHaunt_BufferTradeLine
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	copyvar VAR_0x8006, VAR_HAUNT_CHARACTER
+NotableHaunt_EventScript_WantedPick:
+	closemessage
+	chooseboxmon SELECT_PC_MON_NOTABLE_WANTED
+	waitstate
+@ The pick's result in VAR_0x8004; the mechanics tests start here.
+NotableHaunt_EventScript_WantedPicked::
+	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, NotableHaunt_EventScript_TradeCancelled
+	specialvar VAR_RESULT, NotableWanted_CheckPick
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_PICK_UNFAIR, NotableHaunt_EventScript_TradeUnfair
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_PICK_FUSED, NotableHaunt_EventScript_TradeFused
+	specialvar VAR_RESULT, NotableTrade_TakeHeldItem
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_ITEM_BAG_FULL, NotableHaunt_EventScript_TradeBagFull
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_ITEM_MAILBOX_FULL, NotableHaunt_EventScript_TradeMailboxFull
+	@ No offer left to hand over: nothing is built, and the scene never plays (the held item stays in the Bag).
+	specialvar VAR_RESULT, NotableWanted_Prepare
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
+	special DoInGameTradeScene
+	waitstate
+	@ Finish answers FALSE only with no record to write, which can't follow a scene that ran: SetUp found the record
+	@ free (or the trade-back's own), and the scene hands over the filler Prepare built, which Finish finds by its
+	@ personality and OT. The trade stands either way, so the talk completes.
+	specialvar VAR_RESULT, NotableWanted_Finish
+	specialvar VAR_RESULT, NotableHaunt_SetOwed
+	goto NotableHaunt_EventScript_TradeDone
+
+@ Nothing fair to offer, in the proposal's place: the trainer's no-offer line, NOT_READY, then BYE; the claim stays
+@ clear.
+NotableHaunt_EventScript_WantedNoOffer::
+	special NotableHaunt_SetSpeaker
+	bufferspeciesname STR_VAR_1, VAR_0x8009
+	setvar VAR_0x8006, HAUNT_TRADE_LINE_WANTED_NO_FAIR
+	special NotableHaunt_BufferTradeLine
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	setvar VAR_0x8006, HAUNT_VOICE_NOT_READY
+	call NotableHaunt_EventScript_Voice
 	goto NotableHaunt_EventScript_Farewell
 
 @ --- Follow-ups (spec "Talk flow") --------------------------------------------------------------------------------

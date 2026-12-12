@@ -92,6 +92,9 @@ const u16 gE2ENotableIntroducedOffset = offsetof(struct SaveBlock3, notableFrien
 const u16 gE2ENotableFirstWinOffset = offsetof(struct SaveBlock3, notableFriendship.firstWin);
 // The haunts' saved state: today's open slots (haunt, trainer, per-placement bits) and the per-trainer counters.
 const u16 gE2ENotableHauntsOffset = offsetof(struct SaveBlock3, notableHaunts);
+// Where the traded-slot records sit in PC storage, so a journey can read the record a haunt trade writes.
+const u32 gE2ENotableTradedSlotsOffset = offsetof(struct PokemonStorage, notableTradedSlots);
+STATIC_ASSERT(offsetof(struct NotableTradedSlot, species) == 8, E2ENotableTradedSlotSpeciesOffset);
 // Where the Kanto opening's receipts sit, so a journey can stand in for a save from before Mom's
 // Pokégear and Running Shoes handoff: e2e/src/journeys/wayfarer-origin-home-parity.e2e.ts.
 const u16 gE2EPalletOpeningReceiptsOffset = offsetof(struct SaveBlock3, wayfarerPalletOpening.receipts);

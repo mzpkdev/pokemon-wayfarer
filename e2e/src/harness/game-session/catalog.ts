@@ -1113,6 +1113,8 @@ export const species = {
   slugma: 218,
   houndour: 228,
   houndoom: 229,
+  horsea: 116,
+  nidorino: 33,
   jynx: 124,
   eevee: 133,
   shedinja: 292,

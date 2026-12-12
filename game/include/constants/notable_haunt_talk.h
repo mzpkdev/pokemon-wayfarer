@@ -22,6 +22,7 @@
 #define HAUNT_TALK_CALLBACK 6   // Handicap, the trainer's one attempt spent: the callback, which sets the claim
 #define HAUNT_TALK_OWED     7   // a reward that waited after the outcome: the outcome line again, then the reward
 #define HAUNT_TALK_FOLLOW_UP 8  // a quest from an earlier meeting: NotableHaunt_GetFollowUp says which
+#define HAUNT_TALK_NO_OFFER 9   // Wanted, nothing fair to offer: the no-offer line, NOT_READY, then BYE
 
 // The follow-ups, in the order they take a talk (spec "Talk flow"; NotableHaunt_GetFollowUp's result).
 #define HAUNT_FOLLOW_UP_NONE     0
@@ -46,7 +47,9 @@
 #define HAUNT_TRADE_LINE_FUSED        1   // system: a fused POKéMON
 #define HAUNT_TRADE_LINE_BAG_FULL     2   // system: no room in the Bag for its held item
 #define HAUNT_TRADE_LINE_MAILBOX_FULL 3   // system: no room in the PC mailbox for its MAIL
-#define HAUNT_TRADE_LINE_COUNT        4
+#define HAUNT_TRADE_LINE_WANTED_OFFER 4   // Wanted's, after YES: the offer, {FILLER} for {WANTED}
+#define HAUNT_TRADE_LINE_WANTED_NO_FAIR 5 // Wanted's, in the proposal's place: nothing fair to offer for {WANTED}
+#define HAUNT_TRADE_LINE_COUNT        6
 
 // The voice bits a haunt script buffers with NotableHaunt_BufferVoice (in VAR_0x8006).
 #define HAUNT_VOICE_ASK       0
