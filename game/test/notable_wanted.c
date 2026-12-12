@@ -11,8 +11,10 @@
 #include "pokemon_storage_system.h"
 #include "string_util.h"
 #include "wayfarer_daily_slots.h"
+#include "wild_encounter.h"
 #include "test/test.h"
 #include "constants/flags.h"
+#include "constants/maps.h"
 #include "constants/notable_haunts.h"
 #include "constants/notable_trade.h"
 #include "constants/notable_trainers.h"
@@ -170,6 +172,34 @@ TEST("The wanted species is the same at every world progress, and none without l
 // every map, method and time of day, each slot stepped down, then the offer's line values. Over a third of a frame, so
 // a talk derives it once, at the offer, and the specials after it read VAR_0x8009 (SetUp checks it once more).
 #define TICKS_TO_SCANLINES(ticks) ((ticks) * 64 / 1232)
+
+TEST("A Wanted pool reads each map's base header only, and never the Bug-Catching Contest's weekday tables")
+{
+    u32 contest = GetWildMonHeaderIdForMap(MAP_GROUP(MAP_NATIONAL_PARK_BUG_CONTEST_HNS),
+                                           MAP_NUM(MAP_NATIONAL_PARK_BUG_CONTEST_HNS));
+    u32 park = GetWildMonHeaderIdForMap(MAP_GROUP(MAP_NATIONAL_PARK_NORMAL_HNS), MAP_NUM(MAP_NATIONAL_PARK_NORMAL_HNS));
+    u32 i, multi = 0;
+
+    // The park's own table counts; none of the contest park's days do.
+    EXPECT_NE(park, HEADER_NONE);
+    EXPECT(NotableWanted_IsPoolHeader(park));
+    EXPECT_NE(contest, HEADER_NONE);
+    for (i = contest; i < gWildMonHeaderCount && gWildMonHeaders[i].mapGroup == gWildMonHeaders[contest].mapGroup
+                      && gWildMonHeaders[i].mapNum == gWildMonHeaders[contest].mapNum; i++)
+        EXPECT(!NotableWanted_IsPoolHeader(i));
+    // A map with more than one table reads its first only.
+    for (i = 0; i + 1 < gWildMonHeaderCount; i++)
+    {
+        if (i == contest || gWildMonHeaders[i].mapGroup != gWildMonHeaders[i + 1].mapGroup
+         || gWildMonHeaders[i].mapNum != gWildMonHeaders[i + 1].mapNum)
+            continue;
+        multi++;
+        EXPECT_EQ(NotableWanted_IsPoolHeader(i), GetWildMonHeaderIdForMap(gWildMonHeaders[i].mapGroup,
+                                                                           gWildMonHeaders[i].mapNum) == i);
+        EXPECT(!NotableWanted_IsPoolHeader(i + 1));
+    }
+    EXPECT_GT(multi, 0);
+}
 
 TEST("Wanted species cost per talk")
 {

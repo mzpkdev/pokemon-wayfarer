@@ -12,6 +12,7 @@
 #include "string_util.h"
 #include "wild_encounter.h"
 #include "constants/characters.h"
+#include "constants/maps.h"
 #include "constants/rtc.h"
 #include "constants/wild_encounter.h"
 
@@ -173,6 +174,19 @@ static bool32 IsHauntMap(const struct NotableHaunt *data, u16 map)
     return FALSE;
 }
 
+// Only a map's base header counts: its first. A map with one table per day or per set keeps the rest after it, and
+// the Bug-Catching Contest's park has only its contest days' tables, so it counts for nothing (the wanted species
+// never changes with the weekday).
+bool32 NotableWanted_IsPoolHeader(u32 headerId)
+{
+    const struct WildPokemonHeader *header = &gWildMonHeaders[headerId];
+
+    if (header->mapGroup == MAP_GROUP(MAP_NATIONAL_PARK_BUG_CONTEST_HNS)
+     && header->mapNum == MAP_NUM(MAP_NATIONAL_PARK_BUG_CONTEST_HNS))
+        return FALSE;
+    return GetWildMonHeaderIdForMap(header->mapGroup, header->mapNum) == headerId;
+}
+
 u16 NotableWanted_GetWantedSpecies(u8 haunt, u8 characterId)
 {
     const struct NotableHaunt *data = NotableHaunt_Get(haunt);
@@ -186,7 +200,7 @@ u16 NotableWanted_GetWantedSpecies(u8 haunt, u8 characterId)
     for (i = 0; i < gWildMonHeaderCount; i++)
     {
         const struct WildPokemonHeader *header = &gWildMonHeaders[i];
-        if (IsHauntMap(data, header->mapNum | (header->mapGroup << 8)))
+        if (IsHauntMap(data, header->mapNum | (header->mapGroup << 8)) && NotableWanted_IsPoolHeader(i))
             ConsiderHeader(&search, header);
     }
     return search.shared.species != SPECIES_NONE ? search.shared.species : search.any.species;

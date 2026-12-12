@@ -692,4 +692,46 @@ TEST("Courier at a Gym: Giovanni's Viridian Gym object delivers a parcel for him
     EndCourier();
 }
 
+TEST("Courier at a Gym: every Gym Leader with a world record takes a parcel at their own Gym, in every region")
+{
+    struct WarpData location = gSaveBlock1Ptr->location;
+    struct ObjectEvent leader;
+    const u8 *gymScript;
+    u64 noRecord = 0;
+    u32 regions = 0;
+    u8 id;
+
+    for (id = 1; id <= NOTABLE_TRAINER_COUNT; id++)
+    {
+        u8 sender = id == NOTABLE_TRAINER_BROCK ? NOTABLE_TRAINER_MISTY : NOTABLE_TRAINER_BROCK;
+        u8 hometown = NotableHaunts_GetTrainerHometown(id);
+
+        if (hometown == HAUNT_HOMETOWN_NONE)
+            continue;
+        if (WorldSim_SlotForCharacter(id) >= WORLD_SIM_TRAINER_COUNT)
+        {
+            noRecord |= 1ull << (id - 1);
+            continue;
+        }
+        ResetCourier(20);
+        gymScript = StandInGym(id, &leader);
+        EXPECT(gymScript != NULL);
+        EXPECT(NotableHaunts_StartCourier(sender, id));
+        NotableFriendship_MarkIntroduced(id);
+        EXPECT(CanGiveNotableRewardNow(id));
+        EXPECT(NotableCourier_GymObjectScript(&leader, gymScript) == NotableCourier_EventScript_GymDelivery);
+        NotableHaunts_ClearCourier();
+        EXPECT(NotableCourier_GymObjectScript(&leader, gymScript) == gymScript);
+        regions |= 1 << GetNotableTrainerById(id)->homeRegion;
+        gSaveBlock1Ptr->location = location;
+        EndCourier();
+    }
+    EXPECT_EQ(regions, (1 << NOTABLE_REGION_KANTO) | (1 << NOTABLE_REGION_JOHTO) | (1 << NOTABLE_REGION_HOENN));
+    // The face-only Hoenn leaders have no world record, so no Gym object of theirs takes a parcel, and the home
+    // Gyms never name them: a parcel reaches them only while they are placed at a haunt.
+    EXPECT_EQ(noRecord, (1ull << (NOTABLE_TRAINER_ROXANNE - 1)) | (1ull << (NOTABLE_TRAINER_BRAWLY - 1))
+                      | (1ull << (NOTABLE_TRAINER_WATTSON - 1)) | (1ull << (NOTABLE_TRAINER_FLANNERY - 1))
+                      | (1ull << (NOTABLE_TRAINER_WINONA - 1)) | (1ull << (NOTABLE_TRAINER_TATE_LIZA - 1)));
+}
+
 #endif // IS_WAYFARER

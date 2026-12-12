@@ -83,6 +83,8 @@ struct PlacementInputs
     u8 openOverride;                                                // tests: open this many per group (0: the share)
     struct PlacementTrainer trainers[NOTABLE_TRAINER_COUNT + 1];   // by characterId
 };
+// The placement stamp keeps one bit per Gym badge in a word of its own.
+STATIC_ASSERT(HAUNT_HOMETOWN_COUNT - 1 <= 32, PlacementStampBadgesFitAWord);
 STATIC_ASSERT(NOTABLE_REGION_KANTO < 3 && NOTABLE_REGION_JOHTO < 3 && NOTABLE_REGION_HOENN < 3, PlacementRegionsFitTheirBits);
 // The highest score, squared, fits a weight byte.
 STATIC_ASSERT((SCORE_THEME_SIGNATURE + SCORE_STYLE + SCORE_MOMENTUM + SCORE_HOMETOWN)
@@ -435,11 +437,13 @@ void NotableHaunts_ComputePlacement(u32 day, u32 worldProgress, struct NotableHa
 
 // A fingerprint of what placement reads beyond the catalogs: the day, world progress, the accepted lineup, the
 // trainer walking with the player, the Gym badges, the story flags of qualifier 4 and Giovanni's Gym copy. (Another
-// Gym object shown or hidden by the story isn't in it: that reaches placement with the next change of these.)
+// Gym object shown or hidden by the story isn't in it: that reaches placement with the next change of these.) The
+// badges and the story flags are a word each, so a region's story rules can add up to 32 flags without pushing the
+// first badges out of the fingerprint.
 u32 NotableHaunts_PlacementStamp(u32 day, u32 worldProgress)
 {
     const struct LeagueSavedTeam *team;
-    u32 lineup = 0, story = 0, i;
+    u32 lineup = 0, badges = 0, story = 0, i;
     u8 match;
 
     for (match = 0; match < LEAGUE_EVENT_LINEUP_SIZE; match++)
@@ -448,7 +452,7 @@ u32 NotableHaunts_PlacementStamp(u32 day, u32 worldProgress)
             lineup = lineup * 61 + team->characterId;
     }
     for (i = 1; i < HAUNT_HOMETOWN_COUNT; i++)
-        story = (story << 1) | HasHometownBadge(i);
+        badges = (badges << 1) | HasHometownBadge(i);
     story = (story << 1) | FlagGet(FLAG_HIDE_CERULEAN_GYM_TRAINERS);
     story = (story << 1) | FlagGet(FLAG_ENABLE_RADIO);
     story = (story << 1) | FlagGet(WAYFARER_HOENN_TM_SHOCK_WAVE_FLAG);
@@ -456,8 +460,8 @@ u32 NotableHaunts_PlacementStamp(u32 day, u32 worldProgress)
     story = (story << 1) | FlagGet(FLAG_HIDE_OLIVINE_CITY_GYM_JASMINE);
     story = (story << 1) | WayfarerUsesNativeHoennHousehold();
     story = (story << 1) | NotableStory_IsGiovanniAtViridianGym();
-    return Hash32(Hash32(0, day, DAILY_ROLL_HAUNT, worldProgress, lineup), day, DAILY_ROLL_HAUNT,
-                  story, NotableInteractions_PartnerSlot());
+    return Hash32(Hash32(Hash32(0, day, DAILY_ROLL_HAUNT, worldProgress, lineup), day, DAILY_ROLL_HAUNT, badges, story),
+                  day, DAILY_ROLL_HAUNT, NotableInteractions_PartnerSlot(), 0);
 }
 
 #if TESTING
