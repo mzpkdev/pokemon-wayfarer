@@ -73,6 +73,69 @@ SCENES = [
     (5, 21, "league_plaza", "Lance", (25, 25)),
 ]
 
+# The scenes the Johto worked examples quote, as SCENES; their badges are that many in each region's order at once,
+# with the Radio Tower quiz solved (the spec's "Days, badges, and placement"). "(empty)" for a haunt open with no one.
+JOHTO_SCENES = [
+    (43, 1, "cherrygrove_city", "Whitney", (9, 13)),
+    (43, 1, "trainer_school", "Falkner", (25, 29)),
+    (213, 4, "cherrygrove_city", "Whitney", (9, 25)),
+    (213, 4, "olivine_cafe", "Misty", None),
+    (45, 1, "trainer_school", "Falkner", (25, 33)),
+    (148, 2, "trainer_school", "Blue", (4, 29)),
+    (296, 8, "trainer_school", "Will", (4, 33)),
+    (11, 0, "sprout_tower", "Drake", (36, 72)),
+    (18, 1, "sprout_tower", "Drake", (49, 108)),
+    (26, 2, "sprout_tower", "(empty)", None),
+    (18, 0, "union_cave", "Jasmine", (16, 20)),
+    (77, 2, "union_cave", "Chuck", (36, 69)),
+    (128, 5, "union_cave", "Drake", (25, 225)),
+    (38, 1, "ruins_of_alph", "Blue", (16, 29)),
+    (47, 3, "ruins_of_alph", "Misty", (49, 94)),
+    (61, 8, "ruins_of_alph", "Will", (36, 124)),
+    (44, 1, "ilex_forest", "Morty", (9, 13)),
+    (44, 2, "ilex_forest", "Bugsy", (25, 33)),
+    (71, 2, "ilex_forest", "Bugsy", (25, 33)),
+    (48, 5, "ilex_forest", "Koga", (4, 32)),
+    (5, 1, "route34_daycare", "Falkner", (4, 8)),
+    (22, 2, "route34_daycare", "Falkner", (4, 8)),
+    (37, 3, "route34_daycare", "Whitney", (9, 21)),
+    (44, 3, "route34_daycare", "Whitney", (9, 30)),
+    (25, 2, "goldenrod_game_corner", "(empty)", None),
+    (27, 2, "goldenrod_game_corner", "Falkner", (4, 13)),
+    (41, 3, "goldenrod_game_corner", "Whitney", (16, 24)),
+    (5, 1, "national_park", "Whitney", (49, 114)),
+    (17, 3, "national_park", "Bugsy", (25, 122)),
+    (28, 3, "national_park", "Whitney", (49, 82)),
+    (24, 2, "burned_tower", "Brock", (4, 12)),
+    (25, 2, "burned_tower", None, None),
+    (30, 2, "burned_tower", "Blue", (4, 13)),
+    (37, 4, "burned_tower", "Morty", (36, 57)),
+    (38, 4, "burned_tower", None, None),
+    (12, 1, "moomoo_farm", "Falkner", (16, 65)),
+    (16, 1, "moomoo_farm", "Whitney", (49, 74)),
+    (51, 4, "moomoo_farm", "Pryce", (4, 69)),
+    (7, 0, "olivine_harbour", "Falkner", (9, 9)),
+    (32, 2, "olivine_harbour", "Chuck", (25, 29)),
+    (56, 6, "olivine_harbour", "Jasmine", (9, 54)),
+    (8, 2, "olivine_cafe", "Chuck", (25, 42)),
+    (130, 6, "olivine_cafe", "Jasmine", (25, 62)),
+    (19, 0, "olivine_cafe", "Whitney", (9, 18)),
+    (11, 3, "cianwood_shore", "Brawly", (36, 40)),
+    (7, 6, "cianwood_shore", "Chuck", (81, 166)),
+    (40, 3, "johto_safari_zone", "Falkner", (36, 113)),
+    (43, 8, "johto_safari_zone", "Pryce", (25, 121)),
+    (21, 2, "mt_mortar", "Giovanni", (36, 88)),
+    (23, 8, "mt_mortar", "Bruno", (36, 201)),
+    (4, 4, "lake_of_rage", "Misty", (49, 86)),
+    (41, 11, "lake_of_rage", "Drake", (25, 114)),
+    (12, 2, "tohjo_falls", "Chuck", (49, 76)),
+    (58, 2, "tohjo_falls", "Brock", (25, 101)),
+    (107, 8, "tohjo_falls", "Will", (25, 61)),
+    (11, 16, "mt_silver", "Clair", (49, 216)),
+    (139, 16, "mt_silver", "Karen", (25, 155)),
+    (40, 15, "mt_silver", None, None),
+]
+
 # Qualifier 5, per region: Gym town -> the haunts next door, as the spec lists them and what the map data adds.
 # A region's entries go in with its content PR; a region with no haunts in the catalog is not checked.
 SPEC_NEXT_DOOR = {
@@ -117,15 +180,23 @@ def scene_world(badges):
     return P.World.kanto_badges(min(badges, 8))
 
 
+def johto_scene_world(badges):
+    return P.World.with_badges(badges, "each", "johto", flags={"FLAG_ENABLE_RADIO"})
+
+
 class PlacementSceneTest(unittest.TestCase):
     def test_worked_example_scenes(self):
         haunts = {h["slug"]: h for h in PLACEMENT.haunts}
-        for day, badges, slug, who, weights in SCENES:
+        scenes = [(s, scene_world) for s in SCENES] + [(s, johto_scene_world) for s in JOHTO_SCENES]
+        for (day, badges, slug, who, weights), world in scenes:
             with self.subTest(day=day, badges=badges, haunt=slug):
                 wp = P.world_progress(badges)
-                placed = {h["slug"]: (t, rw) for h, t, rw in PLACEMENT.place(day, wp, scene_world(badges))}
+                placed = {h["slug"]: (t, rw) for h, t, rw in PLACEMENT.place(day, wp, world(badges))}
                 if who is None:
                     self.assertNotIn(slug, placed)
+                    continue
+                if who == "(empty)":
+                    self.assertIsNone(placed[slug][0])
                     continue
                 trainer, roll = placed[slug]
                 self.assertEqual(trainer["name"], who)
