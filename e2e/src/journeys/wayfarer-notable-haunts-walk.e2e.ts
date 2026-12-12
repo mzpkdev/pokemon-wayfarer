@@ -13,11 +13,12 @@ import { readAnnouncement, waitAboard } from "../playbooks/wayfarer-ports"
 // Haunt quests that run past the talk (the notable haunts spec: "Walk with me", "By sea", "Lost something"). Each
 // journey pins the day and world progress so the haunt holds a trainer who can walk (the host mirror,
 // game/tools/notable_haunts/placement.py, gives the same days at no badges): Brock at Rock Tunnel on day 7, Misty at
-// the Vermilion harbour on day 13, and Brock at Mt. Moon's outside on day 8.
+// the Vermilion harbour on day 13, Brock at Mt. Moon's outside on day 8, and Falkner at Johto's Olivine harbour on day 7.
 const trainerLocalId = 0xfb // LOCALID_NOTABLE_HAUNT_TRAINER
 const followerLocalId = 0xfd // OBJ_EVENT_ID_NPC_FOLLOWER
 const brock = 1 // NOTABLE_TRAINER_BROCK
 const misty = 2 // NOTABLE_TRAINER_MISTY
+const falkner = 15 // NOTABLE_TRAINER_FALKNER
 const rockTunnel = {
   haunt: 7,
   stand: { x: 19, y: 3 },
@@ -32,6 +33,8 @@ const harbour = {
   // Walking right from here and pressing Up mid-step reaches a crossable tile.
   edgeFrom: { x: 5, y: 0 },
 }
+// The Olivine harbour, by sea: the S.S. Aqua berths there by day and sails on to Vermilion.
+const olivineHarbour = { haunt: 34, stand: { x: 16, y: 8 } }
 const mtMoon = {
   haunt: 5,
   stand: { x: 26, y: 15 },
@@ -379,6 +382,67 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     await game.dailySlots.pin({ day: 13, worldProgress: 0 })
     await warp("vermilion-port-outside", harbour.stand.x, harbour.stand.y + 1)
     expect(await claimed(harbour.haunt)).toBe(true)
+  })
+
+  it("sails with Falkner from the Olivine harbour to Vermilion on the S.S. Aqua", async () => {
+    const { stand } = olivineHarbour
+    await arrange("olivine-port-outside", stand.x, stand.y + 1)
+    await game.dailySlots.pin({ day: 7, worldProgress: 0 })
+    await game.ferry.pinHosts({ host: 4, param: 1 }, { host: 2 })
+    await game.clock.setTimeOfDay({ hour: 9, minute: 0, second: 0 })
+    await warp("olivine-port-outside", stand.x, stand.y + 1)
+    expect(await placed(olivineHarbour.haunt)).toBe(falkner)
+    expect(await object(trainerLocalId)).toMatchObject({ ...stand, visible: true })
+    const before = await score(falkner)
+    const start = await talk(game, "olivine-1-start", ["yes"])
+    expect(start).toContain(harbourLines.proposal)
+    expect(await walkInProgress()).toBe(olivineHarbour.haunt)
+
+    // The sailor at Olivine's berth boards the Aqua at once; Falkner follows.
+    await warp("olivine-port-inside", 8, 16, "down")
+    expect(await object(followerLocalId)).toBeDefined()
+    await game.player.interact()
+    await waitAboard(game, "ss-aqua-1f")
+    await game.wait.frames(30)
+    expect(await walkInProgress()).toBe(olivineHarbour.haunt)
+    await step("down")
+    await capture(game, "olivine-2-aboard")
+
+    // Cast-off, then Falkner's offer of the bed: sleeping brings the arrival at Vermilion.
+    const now = await game.clock.read()
+    await game.clock.setTimeOfDay({ hour: now.hour, minute: now.minute + 31, second: 0 })
+    await readAnnouncement(game, "The cast-off was not announced")
+    const follower = (await object(followerLocalId))!
+    const player = (await game.state.read()).player
+    const toward =
+      follower.x < player.x
+        ? "left"
+        : follower.x > player.x
+          ? "right"
+          : follower.y < player.y
+            ? "up"
+            : "down"
+    await game.controls.press(toward)
+    await game.wait.frames(12)
+    const sleep = await talk(game, "olivine-3-sleep", ["yes"])
+    expect(sleep).toContain(harbourLines.sleep)
+    await readThrough(game, "olivine-4-arrival")
+    expect(await walkInProgress()).toBe(olivineHarbour.haunt)
+
+    // Ashore in Kanto: the done line, PRAISE, the reward, BYE, and the follower leaves.
+    await warp("ss-aqua-1f", 29, 3, "up")
+    await game.player.interact()
+    const done = await readThrough(game, "olivine-5-ashore", [], async () => {
+      const state = await game.state.read()
+      return state.map.name === "vermilion-port-inside" && state.ready && !state.scriptActive
+    })
+    expect(done).toContain(harbourLines.done)
+    expect(await walkInProgress()).toBe(0)
+    expect(await object(followerLocalId)).toBeUndefined()
+    expect(await score(falkner)).toBe(before + 10)
+    // Falkner's first reward-pool entry.
+    expect(await game.inventory.contains("sharpBeak")).toBe(true)
+    await capture(game, "olivine-6-vermilion")
   })
 
   it("asks at the harbour's top edge even mid-step, and never under a wall", async () => {

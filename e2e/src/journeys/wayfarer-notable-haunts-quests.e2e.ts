@@ -136,6 +136,14 @@ const viridianCity: Haunt = {
   day: 6,
   trainer: misty,
 }
+// Johto's Ilex Forest: Misty there on day 8 at no badges (placement.py).
+const ilexForest: Haunt = {
+  haunt: 28,
+  map: "ilex-forest",
+  stand: { x: 20, y: 61 },
+  day: 8,
+  trainer: misty,
+}
 const seafoam: Haunt = {
   haunt: 17,
   map: "seafoam-islands-1f-frlg",
@@ -153,6 +161,7 @@ const lines = {
   bringDone: "Thanks. Training out here is hard on my team.",
   quizProposal: "Three questions on type matchups.",
   catchProposal: "A wild PIKACHU lives around here.",
+  pichuProposal: "A wild PICHU lives around here.",
   bringProposal: "Got a healing item on you? Bring me one.",
   oneOnOneProposal: "Your best POKéMON against",
   swapProposal: "One POKéMON each. Pick your best?",
@@ -441,7 +450,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
       new Uint8Array([on ? questHandicap : 0]),
     )
   }
-  // No catalog haunt is a Wanted haunt yet: the test hook makes the haunt one after placement, which keeps its trainer.
+  // The test hook makes the haunt a Wanted haunt after placement, which keeps its trainer.
   // A new arrange clears it.
   const forceWanted = async (haunt: Haunt): Promise<void> => {
     const symbols = await readSkyEmuSymbols(requireSymbolsPath())
@@ -726,6 +735,25 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect((await game.storage.slot(0, 0)).mon).toMatchObject({ species: "pikachu" })
     await expectPaid(viridianForest, before)
     expect((await slotOf(viridianForest.haunt))?.asked).toBe(false)
+  })
+
+  it("asks for a PICHU in Ilex Forest, Johto's, then pays Misty for showing one", async () => {
+    await arrange(ilexForest, {
+      pc: {
+        currentBox: 0,
+        observedSlots: [{ box: 0, slot: 0, mon: { species: "pichu", level: 5 } }],
+      },
+    })
+    const before = await score(misty)
+    const ask = await talk(game, "ilex-ask")
+    expect(ask.text).toContain(lines.pichuProposal)
+    expect((await slotOf(ilexForest.haunt))?.asked).toBe(true)
+    const show = await talk(game, "ilex-show")
+    expect(show.screens).toContain("storage")
+    expect(show.text).toContain(lines.catchDone)
+    expect(await game.inventory.count("mysticWater")).toBe(1)
+    expect((await game.storage.slot(0, 0)).mon).toMatchObject({ species: "pichu" })
+    await expectPaid(ilexForest, before)
   })
 
   it("fights Misty's lead ace one on one at the Seafoam Islands and pays MYSTIC WATER for the win", async () => {
