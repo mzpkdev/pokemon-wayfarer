@@ -342,8 +342,11 @@ def validate(data: dict, root: Path = ROOT) -> list:
 # Map checks: the haunt's tiles against the Wayfarer build's maps.
 # --------------------------------------------------------------------------
 
-def land_species(map_const: str) -> set:
-    """Every species of a map's v2 land table, day and night."""
+WILD_METHODS = ("land", "surf", "fish", "rock")
+
+
+def wild_species(map_const: str, methods=WILD_METHODS) -> set:
+    """Every species of a map's v2 tables of the methods, day and night."""
     out = set()
     for path in sorted(WILD_TABLES.glob("*.json")):
         if path.stem in ("meta", "tiles", "safari_tiles"):
@@ -351,9 +354,15 @@ def land_species(map_const: str) -> set:
         data = json.loads(path.read_text())
         entry = data.get(map_const) if isinstance(data, dict) else None
         if isinstance(entry, dict):
-            for times in (entry.get("land") or {}).values():
-                out |= {"SPECIES_" + s for s in times}
+            for method in methods:
+                for times in (entry.get(method) or {}).values():
+                    out |= {"SPECIES_" + s for s in times}
     return out
+
+
+def land_species(map_const: str) -> set:
+    """Every species of a map's v2 land table, day and night."""
+    return wild_species(map_const, ("land",))
 
 
 BUDDY_ORDER = ((1, 0), (-1, 0), (0, 1), (0, -1))   # E, W, S, N of the standing tile
@@ -565,8 +574,9 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
             if not any(quest["species"] in land_species(m) for m in h["maps"]):
                 errors.append(f"{where}: {quest['species']} is on no land table of the haunt's maps")
         if quest["type"] == "wanted":
-            if not any(land_species(m) for m in h["maps"]):
-                errors.append(f"{where}: a Wanted haunt needs local species on its maps' land tables")
+            # Every method counts: land, surfing, fishing, and trees and rocks.
+            if not any(wild_species(m) for m in h["maps"]):
+                errors.append(f"{where}: a Wanted haunt needs local species on its maps' wild tables")
     return errors
 
 

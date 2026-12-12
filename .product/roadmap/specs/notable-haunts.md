@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Nine quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle, Handicap and Egg sitting, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Trade and Courier propose, but `YES` only answers; Wanted gives `QUIRK`. The [traded slot](#the-trainers-team-after-a-trade) is built: the overworld debug menu's trade with Brock puts the player's POKéMON on his team, in his battles, as his partner's and in a League event's saved team, and as his buddy when it fills the buddy slot. Of the follow-ups, Egg sitting's and the Courier trail play; no Courier delivery at a haunt runs yet, and the HNS cameos still stand; a recipient's Gym object delivers a parcel ([Courier engine](#courier-engine)), once Courier's `YES` gives one. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine), the fallback's [prize money](#prize-money), the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s trail. Built as engine pieces, not yet called by the talk at a haunt: the Courier engine's PARCEL and delivery.
+Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Nine quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle, Handicap and Egg sitting, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Trade and Courier propose, but `YES` only answers; Wanted gives `QUIRK`. The [traded slot](#the-trainers-team-after-a-trade) is built: the overworld debug menu's trade with Brock puts the player's POKéMON on his team, in his battles, as his partner's and in a League event's saved team, and as his buddy when it fills the buddy slot. Of the follow-ups, Egg sitting's and the Courier trail play; no Courier delivery at a haunt runs yet, and the HNS cameos still stand; a recipient's Gym object delivers a parcel ([Courier engine](#courier-engine)), once Courier's `YES` gives one. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine), the fallback's [prize money](#prize-money), the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine)'s trail. Built as engine pieces, not yet called by the talk at a haunt: the Courier engine's PARCEL and delivery, and the [Wanted engine](#wanted-engine).
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -1306,8 +1306,8 @@ species that lives at the haunt and shares a type with the trainer's aces.
 2. **Shares a type.** One of its types is a type of one of the trainer's
    aces, read from the ace slots' authored species, as
    [Trade's pick](#the-pick) reads them.
-3. **Strongest.** The highest [line value](#the-value-check), from the same
-   generated table. Ties go to the lowest species number. Every stage of a
+3. **Strongest.** The highest [line value](#the-value-check), as the value
+   check reads it. Ties go to the lowest species number. Every stage of a
    line shares its value unless the line branches, so a tie inside a line
    names its earliest local stage.
 4. **Fallback.** With no local species sharing a type, the strongest local
@@ -6202,8 +6202,8 @@ the rows of the [kind table](#bring-me).
   filler. It reads the types of the species the POKéMON becomes without
   its held item (a copy with the item cleared, through
   `TryBoxMonFormChange`). `NotableTrade_CanPickWanted` is the Wanted form,
-  any POKéMON of the wanted species by the same party rules, for the first
-  Wanted haunt. A fused form is one that `gFusionTablePointers` lists as
+  any POKéMON of the wanted species by the same party rules, which Wanted's
+  own strict mode filters with ([Wanted engine](#wanted-engine)). A fused form is one that `gFusionTablePointers` lists as
   some fusion's result (`NotableTrade_IsFusedSpecies`); the check refuses
   it after the pick, so the player hears why.
 - **Line values.** `GetTotalBaseStat` in
@@ -6220,16 +6220,28 @@ the rows of the [kind table](#bring-me).
   and at most 67, under a third of a frame, for the slowest species,
   Milcery, whose 63 Alcremie forms are each an evolution target (measured
   by the unit test's benchmark on 2026-12-11).
-- **Wanted species.** A host generator emits each Wanted haunt's local
-  species ([the wanted species](#the-wanted-species)) in wanted order, line
-  value descending and then species number ascending, read from the v2
-  tables for its maps, each slot with the stages its cap steps down to. At runtime the first entry that
-  shares a type with the trainer's aces is the wanted species, else the
-  first entry. An empty list fails the build, and a test checks the lists
-  against the wild encounter data. For the offer's
-  [family](#wanteds-offer) check, the generator also emits each species'
-  family root, one `u16` per species, and two
-  species are one family when their roots match.
+- **Wanted species.** Derived at runtime, as line values are, so it reads
+  the built wild data and nothing generated can go stale
+  ([the wanted species](#the-wanted-species)). It walks `gWildMonHeaders`
+  ([wild_encounter.h](../../../game/include/wild_encounter.h)), which the
+  v2 tables fill for the haunts' maps, for every map of the haunt, every
+  time of day (each v2 table fills two, and a repeated table is read once),
+  and the land, surfing, rocks, and fishing tables; the hidden tables
+  aren't the v2 tables' and don't count. Each slot gives its species and
+  the stages `GetSpeciesStepDownPredecessor`
+  ([notable_moves.c](../../../game/src/notable_moves.c)) steps it down to,
+  each valued once, and the best by line value, then species number, is
+  kept twice: of those sharing a type with the aces, and of any type. The
+  haunt generator fails a Wanted haunt whose maps have no species in any
+  of those tables ([generate.py](../../../game/tools/notable_haunts/generate.py)).
+  For the offer's [family](#wanteds-offer) check, `GetSpeciesFamilyRoot`
+  walks back through the downward rule's predecessor table and its baby
+  edges, the table egg moves already read. Deriving the species costs at
+  most 171 scanlines, at the Cerulean Cave (three maps, 66 species with
+  their step-downs), and 34 of them are the scan of every wild header
+  (measured by the unit test's benchmark on 2026-12-12); that is over
+  a third of a frame, so a talk derives it once
+  ([Wanted engine](#wanted-engine)).
 - **Where the records live.** SaveBlock1 measures 15,780 of its 15,872
   bytes, leaving 92; SaveBlock2 3,892 of 3,968; SaveBlock3 1,460 of its
   1,624 (`WayfarerSaveBlock3SectorAllocation` in
@@ -6279,6 +6291,32 @@ the rows of the [kind table](#bring-me).
   notable partner too (`GetTrainerStructFromId` in
   [data.h](../../../game/include/data.h) and `FillPartnerParty`), since no
   battle test uses `PARTNER_NOTABLE`.
+
+### Wanted engine
+
+Built and tested, with no haunt using it yet:
+[notable_wanted.c](../../../game/src/notable_wanted.c), with the script
+flow in [notable_wanted.h](../../../game/include/notable_wanted.h). It is
+Trade's transaction with Wanted's ask: `NotableWanted_GetOffer`,
+`NotableWanted_SetUp`, `chooseboxmon SELECT_PC_MON_NOTABLE_WANTED`,
+`NotableWanted_CheckPick` (fused only; there is no value check),
+`NotableTrade_TakeHeldItem`, `NotableWanted_Prepare`, the scene, and
+`NotableWanted_Finish`, with the character in `VAR_0x8006` and the haunt in
+`VAR_HAUNT_NUMBER`. GetOffer answers with Trade's `NOTABLE_TRADE_OFFER_*`
+plus `NO_FAIR` ([no fair offer](#no-fair-offer)), and buffers `{WANTED}` in
+`STR_VAR_1` and `{FILLER}` (or a trade-back's `{TRADED}`) in `STR_VAR_2`;
+the lines themselves are the talk's. It derives the wanted species once a
+talk, into `VAR_0x8009`, where the later specials and the selection
+screen's filter read it, as Catch me one's species is read there. While
+the trainer holds a record, each Wanted special takes the trade-back's
+path, which reads the record, never an offered slot, so the trade-back
+plays the same at a Trade or a Wanted haunt. Prepare and Finish are
+Trade's, given Wanted's slot (`NotableTrade_PrepareAt`,
+`NotableTrade_FinishAt`), so the record holds the slot the filler came
+from. The offer reads each filler at its current stage
+(`NotableTrade_SlotSpecies`) and its family through
+`GetSpeciesFamilyRoot`. Nuzlocke and One-Type runs get no offer, as at
+Trade (`NotableTrade_IsAllowed`).
 
 ### Egg engine
 

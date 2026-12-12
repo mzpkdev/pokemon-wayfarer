@@ -143,6 +143,20 @@ u16 GetSpeciesStepDownPredecessor(u16 species, u8 *evolutionLevel)
     return edge->predecessor;
 }
 
+u16 GetSpeciesFamilyRoot(u16 species)
+{
+    u32 depth;
+
+    for (depth = 0; depth < MAX_NOTABLE_ANCESTRY; depth++)
+    {
+        const struct NotablePredecessor *edge = FindEggMovePredecessor(species);
+        if (edge == NULL)
+            break;
+        species = edge->predecessor;
+    }
+    return species;
+}
+
 bool32 IsBabySpecies(u16 species)
 {
     u32 i;

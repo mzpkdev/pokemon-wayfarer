@@ -38,13 +38,22 @@ u8 NotableTrade_OfferSlot(u8 characterId);
 // The offered filler's species: the slot's authored species stepped down to its member level at the haunts' world
 // progress. SPECIES_NONE for no trainer.
 u16 NotableTrade_OfferSpecies(u8 characterId);
+// The same for any roster slot (0-based; 0 gives SPECIES_NONE): Wanted offers a filler other than Trade's.
+u16 NotableTrade_SlotSpecies(u8 characterId, u8 slot);
 // The received filler's personality: a fixed function of the trainer and slot, never shiny against their OT ID.
 u32 NotableTrade_FillerPersonality(u8 characterId, u8 slot);
 // The received filler's IVs (MON_DATA_IVS) from the same seed: each 10 to 31, never all 31. The Max party IVs
 // challenge applies over them.
 u32 NotableTrade_FillerIVs(u8 characterId, u8 slot);
-// Builds the received filler at the level into mon.
+// Builds the received filler at the level into mon: Trade's offered slot, or any filler slot.
 void NotableTrade_BuildFiller(u8 characterId, u8 level, struct Pokemon *mon);
+void NotableTrade_BuildFillerAt(u8 characterId, u8 slot, u8 level, struct Pokemon *mon);
+
+// Whether the trainer trades at all: a known trainer who battles alone, outside a Nuzlocke (either mode) or One-Type
+// run. Trade and Wanted both gate on it.
+bool32 NotableTrade_IsAllowed(u8 characterId);
+// The types of the trainer's aces (1 << TYPE_*), read from the ace slots' authored species. 0 for no trainer.
+u32 NotableTrade_AceTypes(u8 characterId);
 
 // Whether a party POKéMON can be picked to trade with the trainer: a trade-back takes only the received filler, a
 // trade one of the trainer's ace types; never an Egg, the last able member, or anything outside the party. Its type
@@ -89,5 +98,8 @@ u16 NotableTrade_CheckValue(void);
 u16 NotableTrade_TakeHeldItem(void);
 void NotableTrade_Prepare(void);
 void NotableTrade_Finish(void);
+// Prepare and Finish for another offered slot (Wanted's). A trade-back reads the record either way.
+void NotableTrade_PrepareAt(u8 slot);
+void NotableTrade_FinishAt(u8 slot);
 
 #endif // GUARD_NOTABLE_TRADE_H

@@ -99,15 +99,19 @@ u8 NotableTrade_OfferSlot(u8 characterId)
     return trainer != NULL ? NotableHaunt_FillerSlot(trainer) : 0;
 }
 
-u16 NotableTrade_OfferSpecies(u8 characterId)
+u16 NotableTrade_SlotSpecies(u8 characterId, u8 slot)
 {
     const struct NotableTrainer *trainer = TradeTrainer(characterId);
-    u8 slot = NotableTrade_OfferSlot(characterId);
 
     if (trainer == NULL || slot == 0)
         return SPECIES_NONE;
     // As the talk flow's proposal names it.
     return GetNotableTrainerSlotSpecies(trainer, slot, NotableHaunts_GetWorldProgress());
+}
+
+u16 NotableTrade_OfferSpecies(u8 characterId)
+{
+    return NotableTrade_SlotSpecies(characterId, NotableTrade_OfferSlot(characterId));
 }
 
 u32 NotableTrade_FillerPersonality(u8 characterId, u8 slot)
@@ -160,11 +164,10 @@ static void SetIVsFollowingChallenge(struct Pokemon *mon, u32 ivs)
         SetBoxMonIVs(&mon->box, USE_RANDOM_IVS);
 }
 
-void NotableTrade_BuildFiller(u8 characterId, u8 level, struct Pokemon *mon)
+void NotableTrade_BuildFillerAt(u8 characterId, u8 slot, u8 level, struct Pokemon *mon)
 {
     const struct NotableTrainer *trainer = TradeTrainer(characterId);
-    u8 slot = NotableTrade_OfferSlot(characterId);
-    u16 species = StepDownSpeciesToLevel(NotableTrade_OfferSpecies(characterId), level);
+    u16 species = StepDownSpeciesToLevel(NotableTrade_SlotSpecies(characterId, slot), level);
     metloc_u8_t metLocation = METLOC_IN_GAME_TRADE;
     u32 ball = BALL_POKE;
     u32 data;
@@ -187,6 +190,11 @@ void NotableTrade_BuildFiller(u8 characterId, u8 level, struct Pokemon *mon)
     SetMonData(mon, MON_DATA_POKEBALL, &ball);
     SetMonData(mon, MON_DATA_MET_LOCATION, &metLocation);
     CalculateMonStats(mon);
+}
+
+void NotableTrade_BuildFiller(u8 characterId, u8 level, struct Pokemon *mon)
+{
+    NotableTrade_BuildFillerAt(characterId, NotableTrade_OfferSlot(characterId), level, mon);
 }
 
 // --- The pick ---------------------------------------------------------------------------------------------------
@@ -266,6 +274,13 @@ static u32 AceTypeMask(const struct NotableTrainer *trainer)
             mask |= (1u << gSpeciesInfo[species].types[0]) | (1u << gSpeciesInfo[species].types[1]);
     }
     return mask;
+}
+
+u32 NotableTrade_AceTypes(u8 characterId)
+{
+    const struct NotableTrainer *trainer = TradeTrainer(characterId);
+
+    return trainer != NULL ? AceTypeMask(trainer) : 0;
 }
 
 static bool32 IsReceivedFiller(struct Pokemon *mon, u8 characterId, u8 slot)
@@ -627,10 +642,14 @@ static u8 Character(void)
 }
 
 // A trade hands the player a POKéMON the run didn't choose, so a Nuzlocke (either mode) or One-Type run has none.
+bool32 NotableTrade_IsAllowed(u8 characterId)
+{
+    return TradeTrainer(characterId) != NULL && !NotableInteractions_IsNuzlockeRun() && !IsOneTypeChallengeActive();
+}
+
 static bool32 IsOfferable(u8 characterId)
 {
-    return TradeTrainer(characterId) != NULL && NotableTrade_OfferSlot(characterId) != 0
-        && !NotableInteractions_IsNuzlockeRun() && !IsOneTypeChallengeActive();
+    return NotableTrade_IsAllowed(characterId) && NotableTrade_OfferSlot(characterId) != 0;
 }
 
 static struct Pokemon *PickedMon(void)
@@ -716,7 +735,7 @@ u16 NotableTrade_TakeHeldItem(void)
     return NOTABLE_TRADE_ITEM_TAKEN;
 }
 
-void NotableTrade_Prepare(void)
+void NotableTrade_PrepareAt(u8 slot)
 {
     struct Pokemon *picked = PickedMon();
     const struct NotableTradedSlot *record;
@@ -730,11 +749,16 @@ void NotableTrade_Prepare(void)
     if (record != NULL)
         BuildFromRecord(record, level, &gEnemyParty[0]);
     else
-        NotableTrade_BuildFiller(characterId, level, &gEnemyParty[0]);
+        NotableTrade_BuildFillerAt(characterId, slot, level, &gEnemyParty[0]);
     gSpecialVar_0x8005 = NOTABLE_TRADE_SCENE + characterId;
 }
 
-void NotableTrade_Finish(void)
+void NotableTrade_Prepare(void)
+{
+    NotableTrade_PrepareAt(NotableTrade_OfferSlot(Character()));
+}
+
+void NotableTrade_FinishAt(u8 slot)
 {
     struct NotableTradedSlot *record;
     u8 characterId = Character();
@@ -748,9 +772,13 @@ void NotableTrade_Finish(void)
         return;
     }
     record = FreeRecord();
-    if (record != NULL)
-        WriteRecord(record, &gEnemyParty[0], characterId, NotableTrade_OfferSlot(characterId),
-                    GetMonData(&gEnemyParty[0], MON_DATA_LEVEL));
+    if (record != NULL && slot != 0)
+        WriteRecord(record, &gEnemyParty[0], characterId, slot, GetMonData(&gEnemyParty[0], MON_DATA_LEVEL));
+}
+
+void NotableTrade_Finish(void)
+{
+    NotableTrade_FinishAt(NotableTrade_OfferSlot(Character()));
 }
 
 #endif // IS_WAYFARER

@@ -22,6 +22,7 @@
 #include "notable_moves.h"
 #include "notable_trainers.h"
 #include "notable_trade.h"
+#include "notable_wanted.h"
 
 #define VALID_MON 0
 #define INVALID_MON 1
@@ -49,6 +50,7 @@ static u32 CanRelearnMoves(struct BoxPokemon *boxmon);
 static u32 IsMatchingSpeciesAnyForm(struct BoxPokemon *boxmon);
 static u32 CanMonLearnHauntLesson(struct BoxPokemon *boxmon);
 static u32 CanMonBeTradedToNotable(struct BoxPokemon *boxmon);
+static u32 CanMonBeWantedByNotable(struct BoxPokemon *boxmon);
 #endif
 
 static const struct PcMonSelection sPcMonSelectionTypes[] =
@@ -67,6 +69,7 @@ static const struct PcMonSelection sPcMonSelectionTypes[] =
     [SELECT_PC_MON_HAUNT_LESSON] = {ChoosePartyMon, CanMonLearnHauntLesson, Haunt_AfterChooseLessonMon, TRUE},
     // A trade is a commitment: boxed POKéMON never count, so the filter takes the party only, and strictly.
     [SELECT_PC_MON_NOTABLE_TRADE] = {ChoosePartyMon, CanMonBeTradedToNotable, NULL, TRUE},
+    [SELECT_PC_MON_NOTABLE_WANTED] = {ChoosePartyMon, CanMonBeWantedByNotable, NULL, TRUE},
 #endif
 };
 
@@ -118,6 +121,12 @@ static u32 IsMatchingSpeciesAnyForm(struct BoxPokemon *boxmon)
 static u32 CanMonBeTradedToNotable(struct BoxPokemon *boxmon)
 {
     return NotableTrade_CanPick(boxmon, gSpecialVar_0x8006) ? VALID_MON : INVALID_MON;
+}
+
+// A Wanted trade: the wanted species in VAR_0x8009, or the trade-back's filler (notable_wanted.c has the rules).
+static u32 CanMonBeWantedByNotable(struct BoxPokemon *boxmon)
+{
+    return NotableWanted_CanPick(boxmon) ? VALID_MON : INVALID_MON;
 }
 
 static u16 GetBoxMonHauntLessonMove(struct BoxPokemon *boxmon)

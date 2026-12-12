@@ -19,6 +19,9 @@ u16 EvolveSpeciesForwardToLevel(u16 species, u8 level, u32 personality);
 // level that edge evolves at (0 if the shared table has none). SPECIES_NONE for a line's first stage.
 u16 GetSpeciesStepDownPredecessor(u16 species, u8 *evolutionLevel);
 bool32 IsBabySpecies(u16 species);
+// The earliest stage a species' pre-evolutions reach, baby forms included: ZUBAT for CROBAT, PICHU for RAICHU.
+// Two species with the same root are one family.
+u16 GetSpeciesFamilyRoot(u16 species);
 // The lowest known evolution level among a species' evolutions; 0 if it has none.
 u8 GetSpeciesLowestEvolutionLevel(u16 species);
 
