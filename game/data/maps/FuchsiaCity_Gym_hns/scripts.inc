@@ -74,7 +74,9 @@ FuchsiaCity_Gym_EventScript_Janine::
 	clearflag FLAG_TEMP_3
 	clearflag FLAG_TEMP_5
 	clearflag FLAG_TEMP_7
+#if !IS_WAYFARER
 	clearflag FLAG_HIDE_ROUTE22_JANINE
+#endif
 	closemessage
 	release
 	end

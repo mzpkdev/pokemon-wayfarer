@@ -446,7 +446,9 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         return walkable(info, x, y) and reached(info, x, y)
 
     def objects_at(info, x, y):
-        return [o for o in info.events["objects"] if (o["x"], o["y"]) == (x, y)]
+        # A retired object keeps its template but never shows, so it leaves its tile free.
+        return [o for o in info.events["objects"]
+                if (o["x"], o["y"]) == (x, y) and o["flag"] != world_maps.RETIRED_OBJECT_FLAG]
 
     def entrance_groups(info, blocked):
         """The map's warps grouped by which can reach which on foot with the blocked tiles solid (elevation

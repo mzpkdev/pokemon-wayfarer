@@ -4,9 +4,12 @@ DragonsDen_Cavern_hns_MapScripts::
 	.byte 0
 
 DragonsDen_Cavern_hns_OnTransition:
+#if !IS_WAYFARER
 	call DragonsDen_Cavern_EventScript_ShowClairCameo
+#endif
 	end
 
+#if !IS_WAYFARER
 @ Clair tours Kanto after the player has Clair's badge and has reached Vermilion City,
 @ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
 DragonsDen_Cavern_EventScript_ShowClairCameo::
@@ -15,11 +18,14 @@ DragonsDen_Cavern_EventScript_ShowClairCameo::
 	goto_if_unset FLAG_HIDE_DOJO_CLAIR, Common_EventScript_NopReturn
 	clearflag FLAG_HIDE_DEN_CLAIR
 	return
+#endif
 
 DragonsDen_Cavern_OnFrame::
 	map_script_2 VAR_BLACKTHORN_CITY_STATE, 3, DragonsDen_Cavern_EventScript_Clair
 	.2byte 0
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 DragonsDen_EventScript_ClairRematch::
     lock
     faceplayer
@@ -38,6 +44,7 @@ DragonsDen_Text_Clair:
 	.string "If you think you can keep up,\n"
 	.string "with me, come to the FIGHTING\l"
 	.string "DOJO in SAFFRON.$"
+#endif
 
 DragonsDen_Cavern_Trigger_ClairLeft::
 	checkitemspace ITEM_TM_DRAGON_PULSE

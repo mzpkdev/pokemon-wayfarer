@@ -244,7 +244,9 @@
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
       "script": "LakeOfRage_EventScript_Pryce",
-      "flag": "FLAG_HIDE_LAKE_PRYCE"
+      "flag": "FLAG_HIDE_LAKE_PRYCE",
+      "wayfarer_flag": "FLAG_WAYFARER_RETIRED_OBJECT",
+      "wayfarer_script": "0x0"
     }
   ],
   "warp_events": [

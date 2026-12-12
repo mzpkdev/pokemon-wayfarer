@@ -212,6 +212,11 @@ def _args(line, macro):
     return [a.strip() for a in line.split(macro, 1)[1].split(",")]
 
 
+# An object Wayfarer retires keeps its template, so no local id shifts, but never shows:
+# its flag always reads as set (src/event_data.c), so it counts as hidden from New Game.
+RETIRED_OBJECT_FLAG = "FLAG_WAYFARER_RETIRED_OBJECT"
+
+
 def parse_events(text):
     events = {"objects": [], "warps": [], "coords": [], "bgs": []}
     for line in text.splitlines():
@@ -466,6 +471,8 @@ def new_game_flags(root):
         for name in hoenn_numeric:
             if name in defines:
                 hoenn |= emerald.get(int(defines[name], 0), set())
+    hns.add(RETIRED_OBJECT_FLAG)
+    hoenn.add(RETIRED_OBJECT_FLAG)
     return {"hns": hns, "hoenn": hoenn}
 
 

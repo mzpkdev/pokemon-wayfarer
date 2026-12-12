@@ -3,7 +3,9 @@ LakeOfRage_hns_MapScripts::
 	.byte 0
 
 LakeOfRage_OnTransition::
+#if !IS_WAYFARER
 	call LakeOfRage_EventScript_ShowPryceCameo
+#endif
 	setflag FLAG_VISITED_LAKE_OF_RAGE
 	call_if_lt VAR_MAHOGANY_TOWN_STATE, 2, LakeOfRage_EventScript_HideLois
 	goto_if_lt VAR_MAHOGANY_TOWN_STATE, 14, LakeOfRage_EventScript_SetHighTide
@@ -11,6 +13,7 @@ LakeOfRage_OnTransition::
 	goto_if_set FLAG_SYS_LAKE_OF_RAGE_TIDE, LakeOfRage_EventScript_SetHighTide
 	goto LakeOfRage_EventScript_SetLowTide
 
+#if !IS_WAYFARER
 @ Pryce tours Kanto after the player has Pryce's badge and has reached Vermilion City,
 @ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
 LakeOfRage_EventScript_ShowPryceCameo::
@@ -19,6 +22,7 @@ LakeOfRage_EventScript_ShowPryceCameo::
 	goto_if_unset FLAG_HIDE_DOJO_PRYCE, Common_EventScript_NopReturn
 	clearflag FLAG_HIDE_LAKE_PRYCE
 	return
+#endif
 
 LakeOfRage_EventScript_SetLowTide::
 	setweather WEATHER_NONE
@@ -40,6 +44,8 @@ LakeOfRage_EventScript_ThunderStorm::
 	setweather WEATHER_RAIN_THUNDERSTORM
 	end
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 LakeOfRage_EventScript_Pryce::
     lock
     faceplayer
@@ -58,6 +64,7 @@ LakeOfRage_Text_Pryce:
 	.string "Even here, the cold keeps me sharp.\p"
 	.string "If you wish to battle again, come\n"
 	.string "to the FIGHTING DOJO.$"
+#endif
 
 LakeOfRage_EventScript_Gramps::
 	goto_if_ge VAR_MAHOGANY_TOWN_STATE, 14, LakeOfRage_EventScript_Gramps2

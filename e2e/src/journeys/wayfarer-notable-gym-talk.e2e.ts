@@ -47,10 +47,10 @@ describe.sequential("Wayfarer own-Gym talk", () => {
   it("keeps the badge battle while owed, then greets, repeats the post-battle line and says goodbye", async () => {
     await game.arrange({
       checkpoint: "new-bark-after-intro",
-      // Brock stands at (6, 5); the dojo copy is hidden, so the trade does not wait for the player.
+      // Brock stands at (6, 5). His trade is already done, so after the badge he talks as every leader does.
       player: { facing: "up", position: { map: "pewter-gym", x: 6, y: 6 } },
       party: [{ species: "lapras", level: 100 }],
-      story: { flags: { disableTrainers: true, hideDojoBrock: true } },
+      story: { flags: { disableTrainers: true, pewterGymTradeCompleted: true } },
       determinism: { rngSeed: 1, textSpeed: "instant" },
     })
 

@@ -4,9 +4,12 @@ CeladonCity_DepartmentStore_5F_hns_MapScripts::
 	.byte 0
 
 CeladonCity_DepartmentStore_5F_hns_OnTransition:
+#if !IS_WAYFARER
 	call CeladonDeptStore5_EventScript_ShowFalknerCameo
+#endif
 	end
 
+#if !IS_WAYFARER
 @ Falkner tours Kanto after the player has Falkner's badge and has reached Vermilion City,
 @ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
 CeladonDeptStore5_EventScript_ShowFalknerCameo::
@@ -15,6 +18,7 @@ CeladonDeptStore5_EventScript_ShowFalknerCameo::
 	goto_if_unset FLAG_HIDE_DOJO_FALKNER, Common_EventScript_NopReturn
 	clearflag FLAG_HIDE_CELADON_FALKNER
 	return
+#endif
 
 CeladonDeptStore5_EventScript_Receptionist::
 	lock
@@ -72,6 +76,8 @@ CeladonDept5_EventScript_Directory::
 	msgbox CeladonDeptStore5F_Text_Directory, MSGBOX_SIGN
 	end
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 CeladonDeptStore5_EventScript_Falkner::
 	lock
 	faceplayer
@@ -92,6 +98,7 @@ CeladonDeptStore5_Text_Falkner:
 	.string "bird POKéMON.\p"
 	.string "If you want to face me again, I'll\n"
 	.string "be at the DOJO in SAFFRON CITY.$"
+#endif
 
 CeladonDeptStore5F_Text_Gentleman:
 	.string "I want to buy some items that\n"

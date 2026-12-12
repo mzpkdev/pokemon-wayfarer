@@ -7,6 +7,8 @@ Route10_OnTransition:
 	callnative SetTimeBasedEncounters
 	end
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 Route10_EventScript_Surge::
     lock
     faceplayer
@@ -26,6 +28,7 @@ Route10_Text_Surge:
 	.string "this place is cracklin' with power!\p"
 	.string "If you want a rematch, report to\n"
 	.string "the FIGHTING DOJO!$"
+#endif
 
 Route10_EventScript_Item_Rock_Polish::
     finditem ITEM_TM_ROCK_POLISH

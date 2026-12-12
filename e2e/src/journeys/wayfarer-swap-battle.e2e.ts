@@ -87,7 +87,7 @@ describe.sequential("Wayfarer swap battle engine", () => {
         { species: "lapras", level: 30, moves: ["surf"] },
         { species: "pidgey", level: 12, moves: ["tackle"] },
       ],
-      story: { flags: { disableTrainers: true, hideDojoBrock: true } },
+      story: { flags: { disableTrainers: true } },
       determinism: { rngSeed: 1, textSpeed: "instant" },
     })
     const before = (await game.state.read()).party

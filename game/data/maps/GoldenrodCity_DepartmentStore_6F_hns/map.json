@@ -65,6 +65,8 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "GoldenrodDeptStore6_EventScript_Whitney",
       "flag": "FLAG_HIDE_DEPTSTORE_WHITNEY",
+      "wayfarer_flag": "FLAG_WAYFARER_RETIRED_OBJECT",
+      "wayfarer_script": "0x0",
       "local_id": "LOCALID_STORE_WHITNEY"
     }
   ],

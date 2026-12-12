@@ -3,7 +3,9 @@ OlivineCity_Cafe_hns_MapScripts::
 	.byte 0
 
 OlivineCity_Cafe_hns_OnTransition:
+#if !IS_WAYFARER
 	call OlivineCity_Cafe_EventScript_ShowJasmineCameo
+#endif
 	call OlivineCity_Cafe_EventScript_HideStrengthSailorIfOwned
 	end
 
@@ -15,6 +17,7 @@ OlivineCity_Cafe_EventScript_HideStrengthSailorIfOwned::
 	setflag FLAG_TEMP_1
 	return
 
+#if !IS_WAYFARER
 @ Jasmine tours Kanto after the player has Jasmine's badge and has reached Vermilion City,
 @ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
 OlivineCity_Cafe_EventScript_ShowJasmineCameo::
@@ -23,7 +26,10 @@ OlivineCity_Cafe_EventScript_ShowJasmineCameo::
 	goto_if_unset FLAG_HIDE_DOJO_JASMINE, Common_EventScript_NopReturn
 	clearflag FLAG_HIDE_CAFE_JASMINE
 	return
+#endif
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 OlivineCity_Cafe_EventScript_Jasmine::
 	lock
 	faceplayer
@@ -47,6 +53,7 @@ OlivineCity_Cafe_Text_Jasmine:
 	.string "If you'd like to battle again,\n"
 	.string "please visit me at the FIGHTING\l"
 	.string "DOJO in SAFFRON CITY.$"
+#endif
 
 OlivineCity_EventScript_SailorA::
 	lock

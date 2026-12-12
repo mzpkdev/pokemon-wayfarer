@@ -641,6 +641,33 @@ void LoadSaveblockObjEventScripts(void)
         savObjTemplates[i].script = mapHeaderObjTemplates[i].script;
 }
 
+#if IS_WAYFARER
+// A save made before an object was retired keeps that object's old flag in its saved template,
+// and keeps the object live if it stood on screen: take the retired flag from the header and
+// drop the live object before its sprite is made again.
+static void HideRetiredSaveblockObjects(void)
+{
+    const struct ObjectEventTemplate *header = gMapHeader.events->objectEvents;
+    struct ObjectEventTemplate *saved = gSaveBlock1Ptr->objectEventTemplates;
+    u32 i, j;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount && i < OBJECT_EVENT_TEMPLATES_COUNT; i++)
+    {
+        if (header[i].flagId != FLAG_WAYFARER_RETIRED_OBJECT)
+            continue;
+        saved[i].flagId = FLAG_WAYFARER_RETIRED_OBJECT;
+        for (j = 0; j < OBJECT_EVENTS_COUNT; j++)
+        {
+            if (gObjectEvents[j].active && !gObjectEvents[j].isPlayer
+             && gObjectEvents[j].localId == header[i].localId
+             && gObjectEvents[j].mapNum == gSaveBlock1Ptr->location.mapNum
+             && gObjectEvents[j].mapGroup == gSaveBlock1Ptr->location.mapGroup)
+                gObjectEvents[j].active = FALSE;
+        }
+    }
+}
+#endif
+
 static struct ObjectEventTemplate *GetObjectEventTemplate(u8 localId)
 {
     for (u32 i = 0; i < OBJECT_EVENT_TEMPLATES_COUNT; i++)
@@ -2445,6 +2472,7 @@ void CB2_ContinueSavedGame(void)
 #if IS_WAYFARER
     // The saved templates keep their old scripts and flags: rebuild today's item balls
     // from the stamped day (Continue applies no day change); the trainer slots rebuild their occupants too.
+    HideRetiredSaveblockObjects();
     DailyItems_RewriteTemplates();
     DailyTrainers_RewriteTemplates();
     Ferry_OnMapLoad();
