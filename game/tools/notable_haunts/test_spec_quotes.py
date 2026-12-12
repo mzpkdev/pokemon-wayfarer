@@ -371,11 +371,12 @@ NOT_QUOTES = {
 
 
 # Per region: its quotes, claims and set-aside percentages (keyed by worked example), and the badge mode and start
-# region its examples read in (placement.World.with_badges). Johto's and Hoenn's tables read "that many badges in
+# region its examples read in (placement.World.with_badges), with any story flags they assume set. Johto's and Hoenn's tables read "that many badges in
 # each region's order at once", from their own start region.
 REGISTRIES = {
     "kanto": {"quotes": QUOTES, "claims": CLAIMS, "not_quotes": NOT_QUOTES, "mode": ("start", "kanto")},
-    "johto": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "johto")},
+    # Johto's examples read with the Radio Tower quiz solved (as Kanto's read with Misty's Route 25 date over).
+    "johto": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "johto", frozenset({"FLAG_ENABLE_RADIO"}))},
     "hoenn": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "hoenn")},
     "sevii": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "kanto")},
     "alola": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "kanto")},

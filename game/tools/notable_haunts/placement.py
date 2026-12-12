@@ -310,14 +310,14 @@ class Placement:
 
 
     # --- The spec's worked-example numbers ---------------------------------------------------------------------
-    def badge_stats(self, badges, last_day=3000, mode="start", region="kanto"):
-        """Per badge count (`mode` and `region` as World.with_badges; Kanto's by default; no league event, no
-        partner), for each haunt that opens:
+    def badge_stats(self, badges, last_day=3000, mode="start", region="kanto", flags=frozenset()):
+        """Per badge count (`mode` and `region` as World.with_badges; Kanto's by default; the story `flags` set;
+        no league event, no partner), for each haunt that opens:
         (the share of days 2 to last_day it is open, {who holds it, "(empty)" for no one: their share of its open
         days}). Each badge count is simulated once and kept."""
-        key = (badges, last_day, mode, region)
+        key = (badges, last_day, mode, region, frozenset(flags))
         if key not in self._badge_stats:
-            wp, world = world_progress(badges), World.with_badges(badges, mode, region)
+            wp, world = world_progress(badges), World.with_badges(badges, mode, region, flags=set(flags))
             counts = {}
             for day in range(2, last_day + 1):
                 for h, t, _ in self.place(day, wp, world):
