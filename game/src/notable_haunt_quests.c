@@ -43,6 +43,20 @@ static const u8 sHandicap_CallbackLost[] = _("Come back when you can take me\non
 // Swap battle's reveal, after the pick, before the battle; {ACE} is STR_VAR_3.
 static const u8 sReveal_SwapBattle[] = _("Here's the twist: you take {STR_VAR_3},\nand I'll take yours!");
 
+// Egg sitting (spec "Giving the egg", "The follow-up"), by HAUNT_EGG_LINE_*.
+static const u8 *const sEggLines[HAUNT_EGG_LINE_COUNT] =
+{
+    [HAUNT_EGG_LINE_RECEIVED] = COMPOUND_STRING("{PLAYER} received an EGG."),
+    [HAUNT_EGG_LINE_TO_PC] = COMPOUND_STRING("There's no room in the party.\nThe EGG was sent to the PC."),
+    [HAUNT_EGG_LINE_ASK] = COMPOUND_STRING("Still holding on to my egg?"),
+    [HAUNT_EGG_LINE_HATCHED] = COMPOUND_STRING("It hatched?! …It's already attached\nto you.\pKeep it. It belongs with you now."),
+    [HAUNT_EGG_LINE_STILL] = COMPOUND_STRING("Thanks for keeping it safe. Could you\nhold on to it a little longer?"),
+    [HAUNT_EGG_LINE_TAKEN_BACK] = COMPOUND_STRING("Of course. Thanks for looking after it."),
+    [HAUNT_EGG_LINE_EXPLAINED] = COMPOUND_STRING("{PLAYER} explained what happened…"),
+    [HAUNT_EGG_LINE_WHAT] = COMPOUND_STRING("…You WHAT?!"),
+    [HAUNT_EGG_LINE_GOOD_HANDS] = COMPOUND_STRING("…Well. I hope it's in good hands,\nwherever it is."),
+};
+
 // --- Rewards -----------------------------------------------------------------------------------------------------
 
 u8 NotableHaunt_NextReward(u8 characterId, u32 worldProgress, u16 *item)
@@ -262,6 +276,29 @@ void NotableHaunt_HandicapCallback(void)
     BufferLine(NotableHaunts_HandicapBeaten(gSpecialVar_0x8004) ? sHandicap_CallbackWon : sHandicap_CallbackLost);
     // The callback is the step's remark: the claim, with no reward and no friendship.
     NotableHaunts_SetClaimed(gSpecialVar_0x8005);
+}
+
+u32 NotableHaunt_GetFollowUp(void)
+{
+    return NotableHaunt_FollowUp(gSpecialVar_0x8005, gSpecialVar_0x8004);
+}
+
+void NotableHaunt_EggGiven(void)
+{
+    u8 haunt = VarGet(VAR_HAUNT_NUMBER);
+
+    NotableHaunts_SetClaimed(haunt);
+    NotableHaunts_SetFollowUp(haunt, TRUE);
+}
+
+void NotableHaunt_SetFollowUpPlayed(void)
+{
+    NotableHaunts_SetFollowUp(gSpecialVar_0x8005, TRUE);
+}
+
+void NotableHaunt_BufferEggLine(void)
+{
+    BufferLine(gSpecialVar_0x8006 < HAUNT_EGG_LINE_COUNT ? sEggLines[gSpecialVar_0x8006] : NULL);
 }
 
 void NotableHaunt_ClaimReward(void)

@@ -93,6 +93,10 @@ void NotableHaunts_OnQuestCompleted(u8 haunt, bool8 poolEntry);
 void NotableHaunts_PayTrainer(u8 characterId, bool8 poolEntry);
 // The haunt's done line (its own, else its quest type's shared one), or NULL when it has none.
 const u8 *NotableHaunt_DoneLine(u8 haunt);
+// The follow-up that takes the talk's second step for the trainer at the haunt, HAUNT_FOLLOW_UP_*: Egg sitting's while
+// their egg is outstanding, once per meeting or as soon as it has hatched and its reward can be given now, else
+// Courier's trail while they sent the active parcel and its trail is unsaid. Courier's delivery joins it, first.
+u8 NotableHaunt_FollowUp(u8 haunt, u8 characterId);
 // {ACE} for a trainer into STR_VAR_3: their signature POKéMON at its current species; empty for none.
 void NotableHaunt_BufferAce(u8 characterId);
 // The haunt's loss line (its own, else the Quiz's shared one), or NULL: NOT_READY.
@@ -147,6 +151,16 @@ void NotableHaunt_BufferSwapReveal(void);
 // Swap battle's set-up vars from the talk and the pick: VAR_0x8004 = character, VAR_0x8005 = the pick's party slot,
 // VAR_0x8006 = haunt, as NotableSwap_SetUp reads them.
 void NotableHaunt_PrepareSwap(void);
+// Egg sitting (spec "Egg sitting"). The follow-up this talk plays for the trainer in VAR_0x8004 at the haunt in
+// VAR_0x8005 (HAUNT_FOLLOW_UP_*).
+u32 NotableHaunt_GetFollowUp(void);
+// The egg was given at the haunt in VAR_HAUNT_NUMBER: its claim and follow-up bits, with no reward.
+void NotableHaunt_EggGiven(void);
+// An Egg sitting follow-up plays at the haunt in VAR_0x8005: its follow-up bit, so it plays once this meeting.
+void NotableHaunt_SetFollowUpPlayed(void);
+// Egg sitting's line HAUNT_EGG_LINE_* in VAR_0x8006 into gStringVar4. The hatched follow-up's reward claims no haunt
+// (VAR_HAUNT_NUMBER 0), as a Courier delivery's doesn't.
+void NotableHaunt_BufferEggLine(void);
 // Handicap's gate line into gStringVar4.
 void NotableHaunt_BufferHandicapGate(void);
 // Handicap's outcome line, won or lost by the trainer in VAR_HAUNT_CHARACTER's beaten bit, into gStringVar4;

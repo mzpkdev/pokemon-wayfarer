@@ -19,6 +19,7 @@ NotableHaunt_EventScript_Talk::
 	goto_if_eq VAR_0x8007, HAUNT_TALK_PROPOSAL, NotableHaunt_EventScript_Proposal
 	goto_if_eq VAR_0x8007, HAUNT_TALK_SHOW, NotableHaunt_EventScript_CatchMeOneShow
 	goto_if_eq VAR_0x8007, HAUNT_TALK_DONE, NotableHaunt_EventScript_TalkDone
+	goto_if_eq VAR_0x8007, HAUNT_TALK_FOLLOW_UP, NotableHaunt_EventScript_FollowUp
 	goto_if_eq VAR_0x8007, HAUNT_TALK_OWED, NotableHaunt_EventScript_Owed
 	goto_if_eq VAR_0x8007, HAUNT_TALK_CALLBACK, NotableHaunt_EventScript_HandicapCallback
 	goto_if_eq VAR_0x8007, HAUNT_TALK_GATE, NotableHaunt_EventScript_HandicapGate
@@ -54,6 +55,7 @@ NotableHaunt_EventScript_Proposal:
 	case HAUNT_QUEST_BRING_ME, NotableHaunt_EventScript_BringMe
 	case HAUNT_QUEST_SWAP_BATTLE, NotableHaunt_EventScript_SwapBattle
 	case HAUNT_QUEST_HANDICAP, NotableHaunt_EventScript_Handicap
+	case HAUNT_QUEST_EGG_SITTING, NotableHaunt_EventScript_EggSitting
 	@ Lost something's search is open, and the other quests aren't built yet: YES only answers.
 	goto NotableHaunt_EventScript_Farewell
 
@@ -423,6 +425,104 @@ NotableHaunt_EventScript_Owed:
 	specialvar VAR_RESULT, NotableHaunt_GetQuest
 	goto_if_eq VAR_RESULT, HAUNT_QUEST_HANDICAP, NotableHaunt_EventScript_HandicapOutcome
 	goto NotableHaunt_EventScript_Farewell
+
+@ --- Follow-ups (spec "Talk flow") --------------------------------------------------------------------------------
+
+@ A quest from an earlier meeting takes the talk's second step: Egg sitting's, else Courier's trail. Courier's
+@ delivery joins them, first.
+NotableHaunt_EventScript_FollowUp:
+	specialvar VAR_RESULT, NotableHaunt_GetFollowUp
+	goto_if_eq VAR_RESULT, HAUNT_FOLLOW_UP_EGG, NotableHaunt_EventScript_EggFollowUp
+	goto_if_eq VAR_RESULT, HAUNT_FOLLOW_UP_TRAIL, NotableHaunt_EventScript_CourierTrail
+	goto NotableHaunt_EventScript_Farewell
+
+@ The sender's trail (spec "Refreshing the trail"): where the recipient is, once, until a recompute can have moved them.
+NotableHaunt_EventScript_CourierTrail:
+	special NotableHaunt_SetSpeaker
+	specialvar VAR_RESULT, NotableCourier_BufferTrail
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	goto NotableHaunt_EventScript_Farewell
+
+@ --- Egg sitting (spec "Egg sitting") -----------------------------------------------------------------------------
+
+@ YES gives the egg, to the PC with a full party; with the PC full too, NOT_READY and the quest stays open. Giving
+@ it sets the claim and the follow-up bit, with no reward: the reward waits for the hatched follow-up.
+NotableHaunt_EventScript_EggSitting:
+	specialvar VAR_RESULT, NotableEgg_Give
+	goto_if_eq VAR_RESULT, MON_CANT_GIVE, NotableHaunt_EventScript_NotReady
+	copyvar VAR_0x8007, VAR_RESULT
+	special NotableHaunt_EggGiven
+	special NotableHaunt_ClearSpeaker
+	playfanfare MUS_OBTAIN_ITEM
+	setvar VAR_0x8006, HAUNT_EGG_LINE_RECEIVED
+	special NotableHaunt_BufferEggLine
+	message gStringVar4
+	waitmessage
+	waitfanfare
+	waitbuttonpress
+	goto_if_ne VAR_0x8007, MON_GIVEN_TO_PC, NotableHaunt_EventScript_Farewell
+	setvar VAR_0x8006, HAUNT_EGG_LINE_TO_PC
+	special NotableHaunt_BufferEggLine
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	goto NotableHaunt_EventScript_Farewell
+
+@ "Still holding on to my egg?", then by what the player has: the hatchling pays the reward with no claim, an egg may
+@ be kept or given back, and one that is gone is explained. It plays once per meeting, or as soon as it has hatched
+@ and the reward can be given now.
+NotableHaunt_EventScript_EggFollowUp:
+	special NotableHaunt_SetFollowUpPlayed
+	setvar VAR_0x8006, HAUNT_EGG_LINE_ASK
+	call NotableHaunt_EventScript_EggLine
+	specialvar VAR_RESULT, NotableEgg_Find
+	goto_if_eq VAR_RESULT, NOTABLE_EGG_HATCHLING, NotableHaunt_EventScript_EggHatched
+	goto_if_eq VAR_RESULT, NOTABLE_EGG_EGG, NotableHaunt_EventScript_EggStill
+	special NotableHaunt_ClearSpeaker
+	setvar VAR_0x8006, HAUNT_EGG_LINE_EXPLAINED
+	special NotableHaunt_BufferEggLine
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	setvar VAR_0x8006, HAUNT_EGG_LINE_WHAT
+	call NotableHaunt_EventScript_EggLine
+	setvar VAR_0x8006, HAUNT_EGG_LINE_GOOD_HANDS
+	call NotableHaunt_EventScript_EggLine
+	special NotableEgg_Settle
+	goto NotableHaunt_EventScript_Farewell
+
+NotableHaunt_EventScript_EggHatched:
+	setvar VAR_0x8006, HAUNT_EGG_LINE_HATCHED
+	call NotableHaunt_EventScript_EggLine
+	setvar VAR_0x8006, HAUNT_VOICE_PRAISE
+	call NotableHaunt_EventScript_Voice
+	@ The reward belongs to no placement: the trainer is paid, and the haunt's own quest stays as it was. Reward keeps
+	@ VAR_0x8005 as the haunt, so it is 0 here and after.
+	setvar VAR_0x8005, 0
+	call NotableHaunt_EventScript_Reward
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_Farewell
+	special NotableEgg_Settle
+	goto NotableHaunt_EventScript_Farewell
+
+NotableHaunt_EventScript_EggStill:
+	special NotableHaunt_SetSpeaker
+	setvar VAR_0x8006, HAUNT_EGG_LINE_STILL
+	special NotableHaunt_BufferEggLine
+	msgbox gStringVar4, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, NotableHaunt_EventScript_EggTakeBack
+	setvar VAR_0x8006, HAUNT_VOICE_YES
+	call NotableHaunt_EventScript_Voice
+	goto NotableHaunt_EventScript_Farewell
+
+NotableHaunt_EventScript_EggTakeBack:
+	specialvar VAR_RESULT, NotableEgg_TakeBack
+	setvar VAR_0x8006, HAUNT_EGG_LINE_TAKEN_BACK
+	call NotableHaunt_EventScript_EggLine
+	goto NotableHaunt_EventScript_Farewell
+
+@ The Egg sitting line in VAR_0x8006, spoken by the trainer in VAR_0x8004.
+NotableHaunt_EventScript_EggLine:
+	special NotableHaunt_SetSpeaker
+	special NotableHaunt_BufferEggLine
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	return
 
 @ --- Bring me (spec "Bring me") -----------------------------------------------------------------------------------
 

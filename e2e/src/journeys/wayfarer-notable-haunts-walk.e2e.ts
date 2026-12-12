@@ -85,6 +85,7 @@ const readThrough = async (
 ): Promise<string> => {
   const seen: string[] = []
   let started = false
+  let buttonSequence = -1
   for (let attempt = 0; attempt < 600; attempt++) {
     const state = await game.state.read()
     const text = state.dialogue.fullText?.replace(/\s+/g, " ").replace(/\u2019/g, "'")
@@ -107,7 +108,15 @@ const readThrough = async (
     } else if (busy) {
       await game.wait.frames(20)
       // The YES / NO window may have opened while waiting: answer it on the next pass, never with this A.
-      if ((await game.state.read()).choice.kind !== "yes-no") await game.controls.press("a")
+      const waiting = await game.state.read()
+      // A script waits for a button once per message; a second wait on the same message (a msgbox's own wait, then
+      // another waitbuttonpress) would have the player press for a box they already read, so it fails the journey.
+      if (waiting.dialogue.awaitingButton) {
+        if (waiting.dialogue.sequence === buttonSequence)
+          throw new Error(`${name}: a second button wait on the same message: ${text}`)
+        buttonSequence = waiting.dialogue.sequence
+      }
+      if (waiting.choice.kind !== "yes-no") await game.controls.press("a")
     } else await game.wait.frames(12)
   }
   throw new Error(`${name} did not end: ${JSON.stringify(await game.state.read())}`)

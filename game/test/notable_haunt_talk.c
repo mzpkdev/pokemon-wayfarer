@@ -152,7 +152,10 @@ TEST("Egg sitting gives QUIRK while the trainer's egg is out or their eggs are u
     ResetHaunts(40);
     Place(0, NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, NOTABLE_TRAINER_ERIKA);
     EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, NOTABLE_TRAINER_ERIKA), HAUNT_TALK_PROPOSAL);
+    // Outstanding: the follow-up takes the meeting's first talk, then QUIRK.
     NotableHaunts_SetEggOutstanding(NOTABLE_TRAINER_ERIKA, TRUE);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, NOTABLE_TRAINER_ERIKA), HAUNT_TALK_FOLLOW_UP);
+    NotableHaunts_SetFollowUp(NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, TRUE);
     EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_LAVENDER_SOUL_HOUSE, NOTABLE_TRAINER_ERIKA), HAUNT_TALK_QUIRK);
     NotableHaunts_SetEggOutstanding(NOTABLE_TRAINER_ERIKA, FALSE);
     NotableHaunts_SetEggsGiven(NOTABLE_TRAINER_ERIKA, NOTABLE_HAUNT_COUNTER_MAX);

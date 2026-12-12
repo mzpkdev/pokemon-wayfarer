@@ -3,6 +3,9 @@
 
 // The talk flow at a haunt (notable haunts spec, Talk flow). Plain defines, so event scripts can use them.
 
+// Egg sitting's NOTABLE_EGG_* results, which the haunt scripts read.
+#include "constants/notable_egg.h"
+
 // The runtime objects of the haunt on the current map: the placed trainer and their buddy POKéMON. They sit in the
 // free local ids between the walkers' talk ace (0xFA) and the NPC follower (0xFD); see wayfarer_walkers.h.
 #define LOCALID_NOTABLE_HAUNT_TRAINER 0xFB
@@ -17,6 +20,25 @@
 #define HAUNT_TALK_GATE     5   // Handicap, the trainer no longer far enough ahead: the gate line, then QUIRK
 #define HAUNT_TALK_CALLBACK 6   // Handicap, the trainer's one attempt spent: the callback, which sets the claim
 #define HAUNT_TALK_OWED     7   // a reward that waited after the outcome: the outcome line again, then the reward
+#define HAUNT_TALK_FOLLOW_UP 8  // a quest from an earlier meeting: NotableHaunt_GetFollowUp says which
+
+// The follow-ups, in the order they take a talk (spec "Talk flow"; NotableHaunt_GetFollowUp's result).
+#define HAUNT_FOLLOW_UP_NONE     0
+#define HAUNT_FOLLOW_UP_DELIVERY 1   // Courier: the trainer is the active parcel's recipient (not yet played)
+#define HAUNT_FOLLOW_UP_EGG      2   // Egg sitting: the trainer's egg is outstanding
+#define HAUNT_FOLLOW_UP_TRAIL    3   // Courier: the trainer sent the active parcel, and its trail is unsaid
+
+// Egg sitting's lines (NotableHaunt_BufferEggLine, VAR_0x8006).
+#define HAUNT_EGG_LINE_RECEIVED   0   // system: {PLAYER} received an EGG.
+#define HAUNT_EGG_LINE_TO_PC      1   // system: the party was full
+#define HAUNT_EGG_LINE_ASK        2
+#define HAUNT_EGG_LINE_HATCHED    3
+#define HAUNT_EGG_LINE_STILL      4   // with YES / NO
+#define HAUNT_EGG_LINE_TAKEN_BACK 5
+#define HAUNT_EGG_LINE_EXPLAINED  6   // system
+#define HAUNT_EGG_LINE_WHAT       7
+#define HAUNT_EGG_LINE_GOOD_HANDS 8
+#define HAUNT_EGG_LINE_COUNT      9
 
 // The voice bits a haunt script buffers with NotableHaunt_BufferVoice (in VAR_0x8006).
 #define HAUNT_VOICE_ASK       0
