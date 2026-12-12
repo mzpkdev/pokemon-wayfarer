@@ -180,12 +180,22 @@ PewterCity_Gym_EventScript_Brock_Trade::
 
 PewterCity_Gym_EventScript_BrockDeclineTrade::
 	msgbox PewterCity_Gym_Text_BrockDeclineTrade, MSGBOX_DEFAULT
+#if IS_WAYFARER
+	@ A NO or a cancelled pick ends as his other post-badge talks do. The pick leaves its result in VAR_0x8004.
+	setvar VAR_0x8004, NOTABLE_TRAINER_BROCK
+	call NotableTalk_EventScript_Farewell
+#endif
 	release
 	end
 
 PewterCity_Gym_EventScript_BrockNotRequestedMon::
 	bufferspeciesname STR_VAR_1, VAR_0x8009
 	msgbox PewterCity_Gym_Text_BrockNotRequestedMon, MSGBOX_DEFAULT
+#if IS_WAYFARER
+	@ So does a pick of the wrong species.
+	setvar VAR_0x8004, NOTABLE_TRAINER_BROCK
+	call NotableTalk_EventScript_Farewell
+#endif
 	release
 	end
 

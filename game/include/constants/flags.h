@@ -2479,6 +2479,10 @@
 #endif
 
 #if IS_WAYFARER
+// An object Wayfarer retires stays in its map's templates, so no later object's local id shifts
+// under an old save's saved templates, and carries this flag, which always reads as set.
+// It is the last special flag, which is never saved, so it takes no save bit.
+#define FLAG_WAYFARER_RETIRED_OBJECT (SPECIAL_FLAGS_START + 0x7F)
 // Wayfarer-owned milestones.
 #define FLAG_JOHTO_STARTER_CHOICE_COMMITTED 0x930
 #define FLAG_JOHTO_STARTER_RECEIVED 0x931

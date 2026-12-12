@@ -284,7 +284,8 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "Route25_EventScript_MistyRematch",
       "flag": "FLAG_HIDE_CAPE_MISTY",
-      "wayfarer_exclude": true
+      "wayfarer_flag": "FLAG_WAYFARER_RETIRED_OBJECT",
+      "wayfarer_script": "0x0"
     }
   ],
   "warp_events": [

@@ -159,7 +159,7 @@ Every item spot by region. Status is prize (kept flag, gives its prize once), dy
 | 71 | VermilionCity_hns hidden 45,28 | ITEM_BIG_PEARL | dynamic | Road | Vermilion City (Road) |
 | 72 | VermilionCity_hns hidden 42,5 | ITEM_HEART_SCALE | dynamic | Road | Vermilion City (Road) |
 | 73 | VermilionCity_hns hidden 43,35 | ITEM_PEARL_STRING | dynamic | Road | Vermilion City (Road) |
-| 74 | CeladonCity_hns local id 20 (3,7) | ITEM_TM_RECYCLE | dynamic | Road | Celadon City (Road) |
+| 74 | CeladonCity_hns local id 21 (3,7) | ITEM_TM_RECYCLE | dynamic | Road | Celadon City (Road) |
 | 75 | CeladonCity_hns hidden 25,7 | ITEM_PP_UP | dynamic | Road | Celadon City (Road) |
 | 76 | Route2_hns local id 1 (20,55) | ITEM_CARBOS | dynamic | Road | Route 2 (Road) |
 | 77 | Route2_hns local id 5 (17,75) | ITEM_NUGGET | dynamic | Road | Route 2 (Road) |
@@ -208,8 +208,8 @@ Every item spot by region. Status is prize (kept flag, gives its prize once), dy
 | 286 | ViridianForest_hns local id 5 (17,26) | ITEM_ELIXIR | dynamic | Road | Viridian Forest (Road) |
 | 287 | ViridianForest_hns local id 6 (33,49) | ITEM_MAX_POTION | dynamic | Road | Viridian Forest (Road) |
 | 288 | ViridianForest_hns local id 7 (55,30) | ITEM_TM_PSYCH_UP | dynamic | Road | Viridian Forest (Road) |
-| 289 | ViridianForest_hns local id 17 (56,49) | ITEM_FULL_RESTORE | dynamic | Road | Viridian Forest (Road) |
-| 290 | ViridianForest_hns local id 18 (17,61) | ITEM_FULL_HEAL | dynamic | Road | Viridian Forest (Road) |
+| 289 | ViridianForest_hns local id 18 (56,49) | ITEM_FULL_RESTORE | dynamic | Road | Viridian Forest (Road) |
+| 290 | ViridianForest_hns local id 19 (17,61) | ITEM_FULL_HEAL | dynamic | Road | Viridian Forest (Road) |
 | 291 | ViridianForest_hns hidden 15,64 | ITEM_MAX_POTION | dynamic | Road | Viridian Forest (Road) |
 | 292 | ViridianForest_hns hidden 38,30 | ITEM_ELIXIR | dynamic | Road | Viridian Forest (Road) |
 | 293 | ViridianForest_hns hidden 45,13 | ITEM_REVIVE | dynamic | Road | Viridian Forest (Road) |

@@ -464,6 +464,9 @@ bool8 FlagGet(u16 id)
 {
 #if IS_WAYFARER
     id = ResolveWayfarerCommonFlagId(id);
+    // No setflag or clearflag reaches this read, so a retired object never shows.
+    if (id == FLAG_WAYFARER_RETIRED_OBJECT)
+        return TRUE;
 #endif
     u8 *ptr = GetFlagPointer(id);
     u8 bit = id & 7;

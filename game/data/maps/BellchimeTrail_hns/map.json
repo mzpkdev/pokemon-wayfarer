@@ -644,7 +644,8 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "BellchimeTrail_EventScript_Morty",
       "flag": "FLAG_HIDE_BELLCHIME_MORTY",
-      "wayfarer_exclude": true
+      "wayfarer_flag": "FLAG_WAYFARER_RETIRED_OBJECT",
+      "wayfarer_script": "0x0"
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SMALL_LIGHT_HNS",

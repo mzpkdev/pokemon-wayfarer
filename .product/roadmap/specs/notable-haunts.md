@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Eleven quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle, Handicap, Egg sitting, Trade (its trade-back included) and Wanted, which no catalog haunt uses yet, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Courier runs from its gift to the delivery, at a haunt or the recipient's Gym object. The [traded slot](#the-trainers-team-after-a-trade) is built: a trade at a haunt, or the overworld debug menu's trade with Brock, puts the player's POKéMON on the trainer's team, in their battles, as their partner's and in a League event's saved team, and as their buddy when it fills the buddy slot. Every follow-up plays, and the HNS cameos still stand. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine), the fallback's [prize money](#prize-money), the [Egg engine](#egg-engine), the [Trade engine](#trade-engine), the [Wanted engine](#wanted-engine) and the [Courier engine](#courier-engine).
+Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Eleven quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle, Handicap, Egg sitting, Trade (its trade-back included) and Wanted, which no catalog haunt uses yet, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Courier runs from its gift to the delivery, at a haunt or the recipient's Gym object. The [traded slot](#the-trainers-team-after-a-trade) is built: a trade at a haunt, or the overworld debug menu's trade with Brock, puts the player's POKéMON on the trainer's team, in their battles, as their partner's and in a League event's saved team, and as their buddy when it fills the buddy slot. Every follow-up plays, and the HNS Gym Leader cameos are [retired](#cameos-and-the-dojo). Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine), the fallback's [prize money](#prize-money), the [Egg engine](#egg-engine), the [Trade engine](#trade-engine), the [Wanted engine](#wanted-engine) and the [Courier engine](#courier-engine).
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -6656,11 +6656,15 @@ script.
   Clair) on entering its map once the player held that leader's badge and
   had visited Vermilion City, the condition that also sent Chuck to the
   Dojo. Talking to a cameo hid it and revealed that leader in the Saffron
-  Dojo's rematch room. Wayfarer leaves all thirteen out: each cameo object
-  carries `wayfarer_exclude`, and its script, the Gym line or map-entry
-  script that revealed it, and Chuck's Dojo pointer at Cianwood Gym are
-  HNS-only, so no Wayfarer script opens a Dojo seat
+  Dojo's rematch room. Wayfarer never shows any of the thirteen: each cameo
+  object keeps its place in its map's templates, so no later object's local
+  id shifts under an old save, but takes `FLAG_WAYFARER_RETIRED_OBJECT`,
+  which always reads as set, and no script. Its script, the Gym line or
+  map-entry script that revealed it, and Chuck's Dojo pointer at Cianwood
+  Gym are HNS-only, so no cameo opens a Dojo seat in Wayfarer
   ([test_retired_cameos.py](../../../game/tools/notable_haunts/test_retired_cameos.py)).
+  Blue's seat isn't a cameo's: it opens from C after the first Indigo win,
+  and retires with the rematch room.
   Blaine's cameo stood on `CinnabarIsland_hns`, which Wayfarer doesn't load
   ([Blaine's cameo](../prds/frlg-cinnabar-seafoam-port.md#blaines-cameo)).
 - **The Dojo.** In the rematch room (`SaffronCity_FightingDojoVIP_hns`),
@@ -6668,10 +6672,18 @@ script.
   Dojo back room; its rematch seats, nurse, and clerk retire with it.
 - **Old saves.** The cameo and `FLAG_HIDE_DOJO_*` flags stay defined, since
   HNS uses them, and Wayfarer no longer reads them, nor reuses them: a save
-  that met a cameo or opened a seat loads with no cameo standing.
+  that met a cameo or opened a seat loads with no cameo standing. A save
+  made on a cameo's map holds that map's templates with the cameo's old
+  flag, and the cameo itself if it stood on screen. On Continue, Wayfarer
+  takes the retired flag from the map header into each retired template and
+  drops a live retired object before its sprite is made again
+  (`HideRetiredSaveblockObjects` in `overworld.c`). The retired flag is the
+  last special flag, which is never saved, so it costs no save bit.
 - **Brock's trade.** Brock's Bonsly trade at Pewter Gym opened with his
-  Dojo seat. It opens with his badge now; once it's done, he talks as every
-  leader does after the badge.
+  Dojo seat. It opens with his badge now; a NO, a cancelled pick or a pick
+  of the wrong species ends with his farewell, as his other talks after the
+  badge do, and once it's done he talks as every leader does after the
+  badge.
 - **Jasmine's trade.** RUSTY, a Steelix holding a SOOTHE BELL, for any
   POKéMON from the party or boxes, once, at the Olivine Gym. In HNS it
   opens with her Dojo seat. Wayfarer opens it as her thanks for AMPHY,
