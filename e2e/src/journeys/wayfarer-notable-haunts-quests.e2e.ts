@@ -5,14 +5,14 @@ import { beforeAll, describe, expect, it } from "webanvil/test"
 
 import { GameSession } from "../harness/game-session"
 import { type ArrangeGame } from "../harness/game-session/features/arrange"
-import { type GameMap } from "../harness/game-session/catalog"
+import { type Direction, type GameMap } from "../harness/game-session/catalog"
 import { type RunningSkyEmu } from "../harness/skyemu/server"
 import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
 // Notable haunt quests through to their reward (the notable haunts spec: "Quests", "Catch me one", "Quiz", "One on
-// one", "Bring me", "Swap battle", "Handicap", "Egg sitting", "Courier", "Rewards and claims"). Each journey pins a
-// day and world progress (0 unless the haunt says otherwise) that places a trainer at the haunt
+// one", "Bring me", "Swap battle", "Handicap", "Egg sitting", "Courier", "Trade", "Rewards and claims"). Each journey pins
+// a day and world progress (0 unless the haunt says otherwise) that places a trainer at the haunt
 // (game/tools/notable_haunts/placement.py gives the same days), stands the player in front of them, and plays the
 // quest. Each trainer's first reward-pool entry, an item, is open.
 const trainerLocalId = 0xfb // LOCALID_NOTABLE_HAUNT_TRAINER
@@ -56,6 +56,7 @@ const koga = 13
 const lance = 14
 const steven = 38
 const janine = 5
+const blue = 9
 
 type Haunt = {
   haunt: number
@@ -64,6 +65,8 @@ type Haunt = {
   day: number
   trainer: number
   worldProgress?: number
+  // Where the player talks from: below the stand facing up, unless that tile is water.
+  from?: { x: number; y: number; facing: Direction }
 }
 const pewterMuseum: Haunt = {
   haunt: 4,
@@ -101,6 +104,17 @@ const leaguePlaza: Haunt = {
   worldProgress: 80,
 }
 const leaguePlazaLance: Haunt = { ...leaguePlaza, trainer: lance, worldProgress: 130 }
+// The Cinnabar shore's worked scenes: Blue there on day 9 at 5 badges (world progress 50), offering SCYTHER.
+const cinnabarShore: Haunt = {
+  haunt: 18,
+  map: "cinnabar-island-frlg",
+  stand: { x: 16, y: 14 },
+  day: 9,
+  trainer: blue,
+  worldProgress: 50,
+  // Below the stand is the sea, and the buddy stands to its right: the player comes from the sand on its left.
+  from: { x: 15, y: 14, facing: "right" },
+}
 const soulHouse: Haunt = {
   haunt: 9,
   map: "lavender-soul-house",
@@ -157,6 +171,14 @@ const lines = {
   lancePraise: "Remarkable. You have the heart of a dragon master.",
   lanceGift: "Take this DRAGON FANG. Use it well, as I know you will.",
   lanceBye: "Until next time. DRAGONITE, let’s go!",
+  tradeProposal: "I’d trade SCYTHER for one of yours. Interested?",
+  tradeBackProposal: "I’d trade HOUNDOUR back for the one you got from me.",
+  tradeUnfair: "That’s not a fair trade.",
+  tradeDone: "A fair trade. Look after that one.",
+  blueYes: "Heh, knew you’d say yes!",
+  blueNo: "Pfft. Whatever. Your loss!",
+  bluePraise: "Not bad! ...For someone who isn’t me, anyway.",
+  blueBye: "Smell ya later!",
   eggProposal: "Could you hold on to this egg for a while?",
   eggReceived: "received an EGG.",
   eggToPc: "There’s no room in the party. The EGG was sent to the PC.",
@@ -192,6 +214,9 @@ type Drive = {
   // The option to take at each multichoice prompt, by the prompt's index in the talk.
   choose?: (prompt: number) => number
   battle?: "win" | "lose"
+  // A party-only pick (Trade): on each storage screen, the party's first POKéMON, then the trade scene. The
+  // refused party slots must be dimmed: A on one opens no menu.
+  partyPick?: boolean | { refused: number[] }
 }
 type Talk = { text: string; prompts: number; screens: string[] }
 
@@ -199,6 +224,56 @@ type Talk = { text: string; prompts: number; screens: string[] }
 // multichoice option, picks the first entry on a pick screen (the Bag, the storage screen, the choose-party
 // screen) with A, and ends a battle as asked. Returns each distinct text seen (line breaks as spaces), how many
 // multichoice prompts were answered, and the screens that opened; captures each box and screen.
+// Picks the first party POKéMON on the storage screen, as a party-only pick needs: down to the party button, the
+// slot, then SELECT. Each refused slot is tried first: a dimmed POKéMON opens no menu.
+const pickFirstPartyMon = async (
+  game: GameSession,
+  name: string,
+  refused: number[] = [],
+): Promise<void> => {
+  await game.storage.waitForReady()
+  for (let row = 0; row < 5; row++) {
+    await game.controls.press("down")
+    await game.wait.frames(30)
+  }
+  await game.controls.press("a")
+  await game.wait.until(
+    (state) => state.storage.ready && state.storage.cursor.area === 1,
+    "the party on the selection screen",
+  )
+  await game.wait.frames(30)
+  await capture(game, `${name}-pick`)
+  for (const slot of refused) {
+    for (let i = 0; i < slot; i++) {
+      await game.controls.press("down")
+      await game.wait.frames(12)
+    }
+    await game.wait.until(
+      (state) => state.storage.cursor.position === slot,
+      `party slot ${slot} on the selection screen`,
+    )
+    await game.controls.press("a")
+    await game.wait.frames(40)
+    const state = await game.state.read()
+    if (state.storage.ui === "mon-menu")
+      throw new Error(`${name}: party slot ${slot} opened a menu; it should be dimmed`)
+    await capture(game, `${name}-refused-${slot}`)
+    for (let i = 0; i < slot; i++) {
+      await game.controls.press("up")
+      await game.wait.frames(12)
+    }
+    await game.wait.until(
+      (state) => state.storage.cursor.position === 0,
+      "party slot 0 on the selection screen",
+    )
+  }
+  await game.controls.press("a")
+  await game.wait.until((state) => state.storage.ui === "mon-menu", "the picked POKéMON's menu")
+  await game.wait.frames(60)
+  await game.controls.press("a")
+  await game.storage.waitForClosed()
+}
+
 // The button waits inside one message: \l (0xfa) and \p (0xfb).
 const pageBreaks = (raw: number[]): number =>
   raw.filter((byte) => byte === 0xfa || byte === 0xfb).length
@@ -209,6 +284,10 @@ const talk = async (game: GameSession, name: string, drive: Drive = {}): Promise
   let prompts = 0
   let battled = false
   let picked = false
+  // After a party pick: the dialogue sequence it left, so a field box that opens after it is told from the scene.
+  let pickSequence: number | undefined
+  let scene = false
+  let offField = 0
   // A page break inside one message (\l scrolls, \p clears) waits in the text printer, which awaitingButton doesn't
   // report: a box that stays the same with no prompt turns a page while its message has page breaks left. Past them
   // the box waits on something else, such as a fanfare, and takes no press; only a box held far longer gets one, with
@@ -226,6 +305,7 @@ const talk = async (game: GameSession, name: string, drive: Drive = {}): Promise
   for (let attempt = 0; attempt < 1200; attempt++) {
     const state = await game.state.read()
     const mode = state.ui.mode
+    offField = state.phase === "boot" ? offField + 1 : 0
     if (mode !== "overworld" && mode !== "dialogue" && screens.at(-1) !== mode) {
       screens.push(mode)
       await game.wait.frames(30)
@@ -295,6 +375,23 @@ const talk = async (game: GameSession, name: string, drive: Drive = {}): Promise
         await game.controls.press("a")
       }
       await game.wait.frames(12)
+    } else if (mode === "storage" && drive.partyPick) {
+      // Each pick screen in the talk gets its own pick; the screen has closed when this returns.
+      await pickFirstPartyMon(game, name, drive.partyPick === true ? [] : drive.partyPick.refused)
+      pickSequence = (await game.state.read()).dialogue.sequence
+    } else if (state.phase === "boot" && pickSequence !== undefined) {
+      // The trade scene, off the field: its own messages take A, as the player reads them through. Coming back
+      // from the pick, the phase reads off the field for a few frames after the field's next box opens, so only a
+      // screen that stays off the field, with no field box since the pick, gets a press; a field box waits for the
+      // branches above, and their guard against a second wait on one message.
+      if (offField >= 8 && state.dialogue.sequence === pickSequence) {
+        if (!scene) {
+          scene = true
+          await capture(game, `${name}-scene`)
+        }
+        await game.controls.press("a")
+        await game.wait.frames(20)
+      } else await game.wait.frames(12)
     } else if (mode === "storage" || mode === "party-menu") {
       // A pick screen's menus take several presses: the first entry, then its first action.
       await game.controls.press("a")
@@ -339,12 +436,13 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     overrides: Partial<ArrangeGame> = {},
     { keepHaunts = false }: { keepHaunts?: boolean } = {},
   ): Promise<void> => {
+    const from = haunt.from ?? { x: haunt.stand.x, y: haunt.stand.y + 1, facing: "up" as const }
     const kept = keepHaunts ? await client.readBytes(hauntsAddress, hauntStateBytes) : undefined
     await game.arrange({
       checkpoint: "new-bark-after-intro",
       player: {
-        facing: "up",
-        position: { map: haunt.map, x: haunt.stand.x, y: haunt.stand.y + 1 },
+        facing: from.facing,
+        position: { map: haunt.map, x: from.x, y: from.y },
       },
       party: [{ species: "lapras", level: 100 }],
       story: { flags: { disableTrainers: true } },
@@ -369,7 +467,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     await client.writeBytes(hauntsAddress, kept ?? new Uint8Array(hauntStateBytes))
     await forceHandicap(false)
     await game.dailySlots.pin({ day: haunt.day, worldProgress: haunt.worldProgress ?? 0 })
-    await game.player.warp(haunt.map, haunt.stand.x, haunt.stand.y + 1, "up")
+    await game.player.warp(haunt.map, from.x, from.y, from.facing)
     await game.wait.frames(30)
     const state = await game.state.read()
     expect(state.map.name).toBe(haunt.map)
@@ -429,6 +527,12 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     const state = await game.state.read()
     expect(state.objects.find((object) => object.localId === trainerLocalId)?.visible).toBe(true)
     expect((await slotOf(fightingDojo.haunt))?.characterId).toBe(koga)
+  }
+
+  // A party POKéMON's level (struct Pokemon.level, after the BoxPokemon and the status word).
+  const partyLevel = async (position: number): Promise<number> => {
+    const symbols = await readSkyEmuSymbols(requireSymbolsPath())
+    return (await client.readBytes(symbols.address("gPlayerParty") + position * 100 + 84, 1))[0]!
   }
 
   // A trainer's outstanding egg bit, by characterId.
@@ -769,6 +873,123 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect((await slotOf(leaguePlaza.haunt))?.claimed).toBe(true)
     expect(await game.inventory.count("dragonFang")).toBe(1)
     expect(await score(lance)).toBe(before + questPoints)
+  })
+
+  it("trades with Blue at the Cinnabar shore: a SLUGMA refused, a HOUNDOUR for his SCYTHER, then the claim", async () => {
+    // SLUGMA first: the pick takes it, and its line (Magcargo's 430) is under SCYTHER's 500.
+    await arrange(cinnabarShore, {
+      party: [
+        { species: "slugma", level: 20 },
+        { species: "pikachu", level: 20 },
+      ],
+    })
+    const before = await score(blue)
+    const refused = await talk(game, "trade-unfair", { answer: "yes", partyPick: true })
+    for (const line of [
+      lines.tradeProposal,
+      lines.blueYes,
+      lines.tradeUnfair,
+      lines.blueNo,
+      lines.blueBye,
+    ])
+      expect(refused.text).toContain(line)
+    expect(refused.screens).toContain("storage")
+    expect((await game.state.read()).party.map((mon) => mon.species)).toEqual(["slugma", "pikachu"])
+    expect((await slotOf(cinnabarShore.haunt))?.claimed).toBe(false)
+    expect(await score(blue)).toBe(before)
+
+    // A Lv 23 HOUNDOUR: Houndoom's 500 meets SCYTHER's. The scene, the done line, PRAISE and his reward.
+    await arrange(cinnabarShore, {
+      party: [
+        { species: "houndour", level: 23 },
+        { species: "pikachu", level: 20 },
+      ],
+    })
+    const traded = await talk(game, "trade-fair", { answer: "yes", partyPick: true })
+    for (const line of [
+      lines.tradeProposal,
+      lines.blueYes,
+      lines.tradeDone,
+      lines.bluePraise,
+      lines.blueBye,
+    ])
+      expect(traded.text).toContain(line)
+    expect(traded.text).not.toContain(lines.tradeUnfair)
+    const party = (await game.state.read()).party
+    expect(party.map((mon) => mon.species)).toEqual(["scyther", "pikachu"])
+    expect(await partyLevel(0)).toBe(23)
+    expect(await rewardCounter(blue)).toBe(1)
+    expect(await score(blue)).toBe(before + questPoints)
+    const slot = await slotOf(cinnabarShore.haunt)
+    expect(slot?.claimed).toBe(true)
+    expect(slot?.owed).toBe(false)
+    // One trade per placement: the next talk is QUIRK.
+    const again = await talk(game, "trade-again")
+    expect(again.text).not.toContain(lines.tradeProposal)
+    expect(again.prompts).toBe(0)
+
+    // His next placement there: the trade-back, only his SCYTHER lit, and HOUNDOUR comes home.
+    await clearClaim(cinnabarShore.haunt)
+    const back = await talk(game, "trade-back", {
+      answer: "yes",
+      // Only his SCYTHER is lit: the PIKACHU behind it is dimmed.
+      partyPick: { refused: [1] },
+    })
+    for (const line of [
+      lines.tradeBackProposal,
+      lines.blueYes,
+      lines.tradeDone,
+      lines.bluePraise,
+      lines.blueBye,
+    ])
+      expect(back.text).toContain(line)
+    expect((await game.state.read()).party.map((mon) => mon.species)).toEqual([
+      "houndour",
+      "pikachu",
+    ])
+    expect(await rewardCounter(blue)).toBe(2)
+    expect(await score(blue)).toBe(before + 2 * questPoints)
+    // The record is free: his next placement offers SCYTHER again.
+    await clearClaim(cinnabarShore.haunt)
+    expect((await talk(game, "trade-after", { answer: "no" })).text).toContain(lines.tradeProposal)
+  })
+
+  it("owes Blue's SILK SCARF after a trade while the Bag is full, and plays the done flow again until it is given", async () => {
+    await arrange(cinnabarShore, {
+      party: [
+        { species: "houndour", level: 23 },
+        { species: "pikachu", level: 20 },
+      ],
+      bag: { items: { potion: 2 }, fullPockets: ["items"] },
+    })
+    const before = await score(blue)
+    const traded = await talk(game, "trade-owed", { answer: "yes", partyPick: true })
+    for (const line of [lines.tradeProposal, lines.tradeDone, lines.bluePraise])
+      expect(traded.text).toContain(line)
+    // The trade stands; SILK SCARF waits: owed, nothing claimed.
+    expect((await game.state.read()).party.map((mon) => mon.species)).toEqual([
+      "scyther",
+      "pikachu",
+    ])
+    expect(await game.inventory.count("silkScarf")).toBe(0)
+    expect((await slotOf(cinnabarShore.haunt))?.owed).toBe(true)
+    expect((await slotOf(cinnabarShore.haunt))?.claimed).toBe(false)
+    expect(await score(blue)).toBe(before)
+    // The next talk is the done flow again, with no proposal and no pick.
+    const owed = await talk(game, "trade-owed-again")
+    expect(owed.text).not.toContain(lines.tradeProposal)
+    expect(owed.text).toContain(lines.tradeDone)
+    expect(owed.text).toContain(lines.bluePraise)
+    expect(owed.screens).toEqual([])
+    expect((await slotOf(cinnabarShore.haunt))?.owed).toBe(true)
+    // With a slot free, it pays and claims.
+    await game.inventory.freeSlot("items")
+    const paid = await talk(game, "trade-owed-paid")
+    expect(paid.text).toContain(lines.tradeDone)
+    expect(await game.inventory.count("silkScarf")).toBe(1)
+    expect((await slotOf(cinnabarShore.haunt))?.owed).toBe(false)
+    expect((await slotOf(cinnabarShore.haunt))?.claimed).toBe(true)
+    expect(await score(blue)).toBe(before + questPoints)
   })
 
   it("gives Janine's egg at the Lavender Soul House, asks after it at the next meeting, and takes it back on NO", async () => {

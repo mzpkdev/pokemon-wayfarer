@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Nine quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle, Handicap and Egg sitting, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Courier runs from its gift to the delivery, at a haunt or the recipient's Gym object. Trade proposes, but `YES` only answers; Wanted gives `QUIRK`. The [traded slot](#the-trainers-team-after-a-trade) is built: the overworld debug menu's trade with Brock puts the player's POKéMON on his team, in his battles, as his partner's and in a League event's saved team, and as his buddy when it fills the buddy slot. Every follow-up plays, and the HNS cameos still stand. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine), the fallback's [prize money](#prize-money), the [Egg engine](#egg-engine) and the [Courier engine](#courier-engine). Built as an engine piece, not yet called by the talk at a haunt: the [Wanted engine](#wanted-engine).
+Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Ten quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle, Handicap, Egg sitting and Trade (its trade-back included), paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Courier runs from its gift to the delivery, at a haunt or the recipient's Gym object. Wanted gives `QUIRK`. The [traded slot](#the-trainers-team-after-a-trade) is built: a trade at a haunt, or the overworld debug menu's trade with Brock, puts the player's POKéMON on the trainer's team, in their battles, as their partner's and in a League event's saved team, and as their buddy when it fills the buddy slot. Every follow-up plays, and the HNS cameos still stand. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine), the fallback's [prize money](#prize-money), the [Egg engine](#egg-engine), the [Trade engine](#trade-engine) and the [Courier engine](#courier-engine). Built as an engine piece, not yet called by the talk at a haunt: the [Wanted engine](#wanted-engine).
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -6148,7 +6148,8 @@ the rows of the [kind table](#bring-me).
 
 ### Trade engine
 
-- **Built.** The transaction exists, with no haunt using it yet:
+- **Built.** The transaction exists, and the haunt talk runs it
+  ([Trade](#quests-and-rewards) under quests and rewards):
   [notable_trade.c](../../../game/src/notable_trade.c), with the script
   flow in [notable_trade.h](../../../game/include/notable_trade.h). A
   script sets `VAR_0x8006` to the character and runs, with no save point
@@ -6170,8 +6171,9 @@ the rows of the [kind table](#bring-me).
   (`DoTradeAnim_Wireless`) already swaps the party slot in `VAR_0x8004`. Finish writes the
   record from the POKéMON the scene left in `gEnemyParty[0]`, or frees it
   after a trade-back. The overworld debug menu's "Trade with Brock"
-  (Scripts…) runs the whole flow; the haunt's voice lines, the claim bit
-  and the reward wait for the first Trade haunt.
+  (Scripts…) runs the whole flow too, with no voice lines, claim or
+  reward. `NotableTrade_OfferFor(characterId, name)` answers the offer
+  for a character with no script var, for the talk step and the proposal.
 - **The scene.** `DoInGameTradeScene` in [trade.c](../../../game/src/trade.c)
   starts `CB2_InitInGameTrade`, which shows `gEnemyParty[0]` as the
   partner's POKéMON and takes the partner's name from its OT name. The
@@ -6749,8 +6751,8 @@ haunt's trainer and buddy on the map and runs the talk.
   `NotableHaunt_EventScript_Talk`
   ([wayfarer_notable_haunts.inc](../../../game/data/scripts/wayfarer_notable_haunts.inc)),
   reusing the spots' greeting and farewell. `YES` starts Catch me one,
-  Quiz, One on one, Bring me, Swap battle, Handicap, Egg sitting and
-  Courier ([quests and rewards](#quests-and-rewards)), a walk, or Lost something's
+  Quiz, One on one, Bring me, Swap battle, Handicap, Egg sitting, Courier
+  and Trade ([quests and rewards](#quests-and-rewards)), a walk, or Lost something's
   search ([haunt walks and Lost something](#haunt-walks-and-lost-something));
   for the other quests `YES` and `NO` only answer: nothing starts, and the
   next talk proposes again. Every follow-up plays: a Courier delivery, Egg
@@ -6836,9 +6838,27 @@ the proposal's `YES`, and pay the reward.
   reward that waits leaves the bit set, and the next talk is `OWED`: the
   outcome again and the reward. `NotableHaunt_HandicapCallback` buffers the
   callback and sets the claim, with no reward. The talk step returns `OWED`
-  only for a quest whose owed completion is built (Handicap); at any other
-  the owed bit leaves the talk to the claim and the quest, so Trade and
-  Wanted add their own completion when they are wired.
+  only for a quest whose owed completion is built (Handicap and Trade); at
+  any other the owed bit leaves the talk to the claim and the quest, so
+  Wanted adds its own completion when it is wired.
+- **Trade.** The talk step gives `QUIRK` when `NotableTrade_OfferFor` has
+  no offer (a double-battle trainer, a Nuzlocke or One-Type run). The
+  proposal is the trade-back's, "I'd trade {TRADED} back for the one you
+  got from me. Interested?", while the trainer holds a record, whatever
+  the haunt's own line; else the haunt's, or "I'd trade {FILLER} for one
+  of yours. Interested?". `YES` runs `NotableHaunt_EventScript_Trade` with
+  the character in `VAR_0x8006`: `NotableTrade_SetUp` (any refusal:
+  `NOT_READY`), the party-only pick (a cancel: `BYE`), `CheckValue`
+  (unfair: the trainer's "That's not a fair trade.", then `NO`; fused: a
+  system line), `TakeHeldItem` (no room in the Bag or the mailbox: a
+  system line), then `Prepare`, the scene and `Finish`, with no voice line
+  and no save point between them. Once traded, `NotableHaunt_SetOwed`
+  sets the owed bit, and the done flow runs: the done line ("A fair
+  trade. Look after that one." by default), `PRAISE` and the reward. A
+  reward that waits leaves the bit set, and the next talk is `OWED`: the
+  done flow again. Trade's lines are C strings
+  (`NotableHaunt_BufferTradeLine`, `HAUNT_TRADE_LINE_*`), so the width
+  test covers them.
 - **Follow-ups.** `NotableHaunt_FollowUp` (the special
   `NotableHaunt_GetFollowUp`) is checked first, ahead of the owed bit and
   the claim, and returns `HAUNT_TALK_FOLLOW_UP` 8 with which one plays:
@@ -6899,8 +6919,14 @@ the proposal's `YES`, and pay the reward.
   Handicap talk step: the proposal, the gate, Nuzlocke, the owed outcome
   and the callback, Egg sitting's give, follow-up order, hatched reward
   with no claim and the hatched follow-up waiting while the reward can't
-  be given now, the Courier trail after an egg follow-up, and the
-  delivery's readiness gate and order. A
+  be given now, the Courier trail after an egg follow-up, the delivery's
+  readiness gate and order, and Trade's talk step (the filler's proposal,
+  the trade-back's while the trainer holds a record, `QUIRK` with no
+  offer), its owed done flow, its line widths, its script from `YES` to
+  the first line for each way it ends with nothing traded (a full record
+  pool, a cancelled pick, an unfair or fused pick, no room in the Bag or
+  the mailbox), and the buddy after a trade, which shows the traded
+  POKéMON only when the offered slot is the buddy's. A
   journey
   ([wayfarer-notable-haunts-quests.e2e.ts](../../../e2e/src/journeys/wayfarer-notable-haunts-quests.e2e.ts))
   plays each quest through to the reward: the Pewter Museum's Quiz with
@@ -6928,7 +6954,15 @@ the proposal's `YES`, and pay the reward.
   state and the claim, with no reward), and with Key Items full its `YES`
   is `NOT_READY` and leaves the quest open; a delivery to Janine waits
   while her reward's pocket is full, then pays her and the sender with no
-  claim and takes the PARCEL from the Bag. The haunt
+  claim and takes the PARCEL from the Bag. Trade plays
+  the [Cinnabar shore](#worked-example-cinnabar-shore)'s scenes with
+  Blue on day 9 at world progress 50: a SLUGMA refused as unfair, a Lv 23
+  HOUNDOUR traded for his SCYTHER (the done line, `PRAISE`, the reward,
+  the claim), `QUIRK` for the rest of the placement, then at his next
+  placement the trade-back, with only his SCYTHER lit at the pick, HOUNDOUR home, and his SCYTHER offered again;
+  and with a full Bag the trade stands, SILK SCARF is owed, the next talk
+  plays the done flow again with no pick, and once a slot frees it pays
+  and claims. The haunt
   journeys fail on a script that waits for a button twice on one message,
   and turn a page only for a message's own page breaks.
 

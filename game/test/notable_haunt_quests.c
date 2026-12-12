@@ -1,7 +1,9 @@
 #include "global.h"
 #include "chooseboxmon.h"
 #include "event_data.h"
+#include "field_message_box.h"
 #include "item.h"
+#include "mail.h"
 #include "money.h"
 #include "notable_friendship.h"
 #include "notable_haunt_talk.h"
@@ -11,12 +13,14 @@
 #include "notable_haunts.h"
 #include "notable_interactions.h"
 #include "notable_quiz.h"
+#include "notable_trade.h"
 #include "notable_trainers.h"
 #include "pokemon.h"
 #include "pokemon_storage_system.h"
 #include "script.h"
 #include "string_util.h"
 #include "text.h"
+#include "window.h"
 #include "wayfarer_daily_slots.h"
 #include "test/test.h"
 #include "constants/characters.h"
@@ -26,6 +30,7 @@
 #include "constants/notable_haunts.h"
 #include "constants/notable_trainers.h"
 #include "constants/party_menu.h"
+#include "constants/pokeball.h"
 #include "constants/species.h"
 
 #if IS_WAYFARER
@@ -513,14 +518,314 @@ TEST("Handicap's outcome is owed until its reward is given, ahead of the claim, 
 TEST("An owed bit at a quest whose owed completion isn't built yet leaves the talk to the claim and the quest")
 {
     ResetHaunts(20);
+    // Wanted, standing in at the Cinnabar shore: no owed completion that would end in QUIRK every talk.
+    gNotableHauntsDebugHaunt = NOTABLE_HAUNT_CINNABAR_SHORE;
+    gNotableHauntsDebugQuest = HAUNT_QUEST_WANTED;
     Place(0, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
     NotableHaunts_SetOwed(NOTABLE_HAUNT_CINNABAR_SHORE, TRUE);
     EXPECT(NotableHaunts_IsOwed(NOTABLE_HAUNT_CINNABAR_SHORE));
-    // Trade: the proposal, not an owed completion that would end in QUIRK every talk.
+    EXPECT_NE(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_OWED);
+    gNotableHauntsDebugQuest = 0;
+    gNotableHauntsDebugHaunt = 0;
+    EndHaunts();
+}
+
+// A traded-slot record: the player's POKéMON, named to fill the nickname, in the character's offered slot.
+static void PutTradeRecordAt(u32 index, u8 characterId)
+{
+    struct NotableTradedSlot *record = &gPokemonStoragePtr->notableTradedSlots[index];
+    u32 i;
+
+    memset(record, 0, sizeof(*record));
+    record->personality = 0xCAFE;
+    record->otId = 0x12345678;
+    record->species = SPECIES_GEODUDE;
+    for (i = 0; i < POKEMON_NAME_LENGTH; i++)
+        record->nickname[i] = CHAR_W;
+    record->otName[0] = CHAR_R;
+    record->otName[1] = EOS;
+    record->characterId = characterId;
+    record->slot = NotableTrade_OfferSlot(characterId) + 1;
+    record->tradeLevel = 20;
+    record->ball = BALL_POKE;
+}
+
+static void PutTradeRecord(u8 characterId)
+{
+    PutTradeRecordAt(0, characterId);
+}
+
+TEST("Trade at a haunt: the filler's proposal, its trade-back's while the trainer holds the player's POKéMON, and QUIRK with no offer")
+{
+    struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
+    const u8 *line;
+    bool32 hadPokemon, hadEnded;
+
+    ResetHaunts(50);
+    NotableTrade_ResetRecords();
+    Place(0, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
     EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_PROPOSAL);
-    NotableHaunts_SetClaimed(NOTABLE_HAUNT_CINNABAR_SHORE);
+    line = NotableHaunt_PrepareProposal(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    EXPECT(line != NULL);
+    EXPECT_EQ(StringCompare(gStringVar2, GetSpeciesName(NotableTrade_OfferSpecies(NOTABLE_TRAINER_BLUE))), 0);
+    // The spec's worked scene: at world progress 50, Blue's slot 5 is SCYTHER.
+    EXPECT_EQ(NotableTrade_OfferSpecies(NOTABLE_TRAINER_BLUE), SPECIES_SCYTHER);
+    NotableHaunt_BufferProposalText(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    EXPECT(FitsMessageBoxes(gStringVar4));
+
+    // Holding the player's POKéMON: its trade-back, by nickname, at its widest.
+    PutTradeRecord(NOTABLE_TRAINER_BLUE);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_PROPOSAL);
+    line = NotableHaunt_PrepareProposal(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    EXPECT(line != NULL);
+    EXPECT_EQ(gStringVar2[0], CHAR_W);
+    NotableHaunt_BufferProposalText(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    EXPECT(FitsMessageBoxes(gStringVar4));
+    NotableTrade_ResetRecords();
+
+    // A Nuzlocke run has no trade: QUIRK. The run's flags are put back as they were.
+    hadPokemon = FlagGet(FLAG_SYS_POKEMON_GET);
+    hadEnded = FlagGet(FLAG_END_NUZLOCKE);
+    FlagSet(FLAG_SYS_POKEMON_GET);
+    FlagSet(FLAG_START_NUZLOCKE);
+    FlagClear(FLAG_END_NUZLOCKE);
+    cs->tx_Challenges_Nuzlocke = TRUE;
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_QUIRK);
+    FlagClear(FLAG_START_NUZLOCKE);
+    cs->tx_Challenges_Nuzlocke = FALSE;
+    if (!hadPokemon)
+        FlagClear(FLAG_SYS_POKEMON_GET);
+    if (hadEnded)
+        FlagSet(FLAG_END_NUZLOCKE);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_PROPOSAL);
+    EndHaunts();
+}
+
+TEST("A Trade whose reward waited plays its done flow at the next talk, ahead of the claim, until it is given")
+{
+    ResetHaunts(20);
+    Place(0, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    VarSet(VAR_HAUNT_NUMBER, NOTABLE_HAUNT_CINNABAR_SHORE);
+    EXPECT(NotableHaunt_SetOwed());
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_OWED);
+    // The done line is Trade's own, by default.
+    EXPECT_EQ(StringCompare(NotableHaunt_DoneLine(NOTABLE_HAUNT_CINNABAR_SHORE), COMPOUND_STRING("A fair trade.\nLook after that one.")), 0);
+    NotableHaunts_OnQuestCompleted(NOTABLE_HAUNT_CINNABAR_SHORE, TRUE);
+    EXPECT(!NotableHaunts_IsOwed(NOTABLE_HAUNT_CINNABAR_SHORE));
     EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_QUIRK);
     EndHaunts();
+}
+
+// Fills the Bag pocket of the given item with other items, until the item has no room.
+static void FillPocketOf(u16 wanted)
+{
+    u16 item;
+
+    for (item = ITEM_NONE + 1; item < ITEMS_COUNT && CheckBagHasSpace(wanted, 1); item++)
+    {
+        if (item != wanted && GetItemPocket(item) == GetItemPocket(wanted))
+            AddBagItem(item, 1);
+    }
+}
+
+extern const u8 NotableHaunt_EventScript_Trade[];
+extern const u8 NotableHaunt_EventScript_TradePicked[];
+
+// Runs a haunt script up to its first wait, a message box here, and leaves the script context shut down. With no
+// main loop the box never prints, so the script stops at its first line.
+static void RunToFirstWait(const u8 *script)
+{
+    static const struct WindowTemplate sNoWindows[] = { DUMMY_WIN_TEMPLATE };
+
+    // The runner gives each test a fresh heap but keeps gWindows: a window an earlier test left on bg 0 would keep
+    // the name plate's RemoveWindow from freeing the tilemap buffer its AddWindow allocates. Forget them; there is
+    // nothing to free.
+    InitWindows(sNoWindows);
+    ScriptContext_SetupScript(script);
+    ScriptContext_RunScript();
+    ScriptContext_Init();
+    UnlockPlayerFieldControls();
+    // The box never draws: take it down with its name plate, and free its text printer.
+    HideFieldMessageBox();
+    DeactivateAllTextPrinters();
+}
+
+static void GiveTradeMon(u32 slot, u16 species, u8 level)
+{
+    CreateMon(&gPlayerParty[slot], species, level, 0x1234 + slot, OTID_STRUCT_PLAYER_ID);
+    CalculateMonStats(&gPlayerParty[slot]);
+    CalculatePlayerPartyCount();
+}
+
+// Blue at the Cinnabar shore, at the talk's YES: the talk vars kept, a Lv 23 HOUNDOUR (his types, Houndoom's line
+// value meeting SCYTHER's) in slot 0 and a PIKACHU in slot 1. The script runs to its first message box.
+static void ArrangeTrade(void)
+{
+    ResetHaunts(50);
+    NotableTrade_ResetRecords();
+    ClearBag();
+    ClearAllMail();
+    ZeroPlayerPartyMons();
+    ZeroEnemyPartyMons();
+    Place(0, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    VarSet(VAR_HAUNT_CHARACTER, NOTABLE_TRAINER_BLUE);
+    VarSet(VAR_HAUNT_NUMBER, NOTABLE_HAUNT_CINNABAR_SHORE);
+    GiveTradeMon(0, SPECIES_HOUNDOUR, 23);
+    GiveTradeMon(1, SPECIES_PIKACHU, 20);
+    gSpecialVar_0x8006 = NOTABLE_TRAINER_BLUE;
+}
+
+// Nothing was traded: the party as arranged, no record, and the quest still open.
+static void ExpectNothingTraded(u16 first)
+{
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_SPECIES), first);
+    EXPECT_EQ(GetMonData(&gPlayerParty[1], MON_DATA_SPECIES), SPECIES_PIKACHU);
+    EXPECT_EQ(NotableTrade_OfferFor(NOTABLE_TRAINER_BLUE, NULL), NOTABLE_TRADE_OFFER_TRADE);
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_CINNABAR_SHORE));
+    EXPECT(!NotableHaunts_IsOwed(NOTABLE_HAUNT_CINNABAR_SHORE));
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_PROPOSAL);
+}
+
+static void ExpectTradeLine(u32 line)
+{
+    u8 expected[128];
+
+    gSpecialVar_0x8006 = line;
+    StringCopy(expected, gStringVar4);
+    NotableHaunt_BufferTradeLine();
+    EXPECT_EQ(StringCompare(expected, gStringVar4), 0);
+}
+
+TEST("Trade's YES with every record in use is NOT_READY before the pick, and nothing changes")
+{
+    u32 characterId, index = 0;
+    u8 notReady[128];
+
+    ArrangeTrade();
+    for (characterId = 1; characterId <= NOTABLE_TRAINER_COUNT && index < NOTABLE_TRADE_RECORD_COUNT; characterId++)
+    {
+        if (characterId == NOTABLE_TRAINER_BLUE || NotableTrade_OfferSlot(characterId) == 0)
+            continue;
+        PutTradeRecordAt(index++, characterId);
+    }
+    EXPECT_EQ(index, NOTABLE_TRADE_RECORD_COUNT);
+    NotableHaunt_BufferVoiceText(NOTABLE_TRAINER_BLUE, HAUNT_VOICE_NOT_READY);
+    StringCopy(notReady, gStringVar4);
+    gStringVar4[0] = EOS;
+    RunToFirstWait(NotableHaunt_EventScript_Trade);
+    EXPECT_EQ(StringCompare(notReady, gStringVar4), 0);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_SPECIES), SPECIES_HOUNDOUR);
+    EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_CINNABAR_SHORE));
+    EXPECT(!NotableHaunts_IsOwed(NOTABLE_HAUNT_CINNABAR_SHORE));
+    NotableTrade_ResetRecords();
+    EndHaunts();
+}
+
+TEST("Trade's pick cancelled ends the talk with the party unchanged and the quest open")
+{
+    ArrangeTrade();
+    gSpecialVar_0x8004 = PARTY_NOTHING_CHOSEN;
+    RunToFirstWait(NotableHaunt_EventScript_TradePicked);
+    ExpectNothingTraded(SPECIES_HOUNDOUR);
+    // The talk vars are back for the farewell.
+    EXPECT_EQ(gSpecialVar_0x8004, NOTABLE_TRAINER_BLUE);
+    EXPECT_EQ(gSpecialVar_0x8005, NOTABLE_HAUNT_CINNABAR_SHORE);
+    EndHaunts();
+}
+
+TEST("Trade's unfair pick plays the trainer's line, and nothing is traded")
+{
+    ArrangeTrade();
+    GiveTradeMon(0, SPECIES_SLUGMA, 20);
+    gSpecialVar_0x8004 = 0;
+    RunToFirstWait(NotableHaunt_EventScript_TradePicked);
+    ExpectTradeLine(HAUNT_TRADE_LINE_UNFAIR);
+    ExpectNothingTraded(SPECIES_SLUGMA);
+    EndHaunts();
+}
+
+TEST("Trade's fused pick plays the system line, and nothing is traded")
+{
+    ArrangeTrade();
+    GiveTradeMon(0, SPECIES_NECROZMA_DUSK_MANE, 60);
+    gSpecialVar_0x8004 = 0;
+    RunToFirstWait(NotableHaunt_EventScript_TradePicked);
+    ExpectTradeLine(HAUNT_TRADE_LINE_FUSED);
+    ExpectNothingTraded(SPECIES_NECROZMA_DUSK_MANE);
+    EndHaunts();
+}
+
+TEST("Trade with no room in the Bag for the held item plays the system line, and the POKéMON keeps it")
+{
+    ArrangeTrade();
+    SetMonData(&gPlayerParty[0], MON_DATA_HELD_ITEM, &(u16){ITEM_CHARCOAL});
+    FillPocketOf(ITEM_CHARCOAL);
+    EXPECT(!CheckBagHasSpace(ITEM_CHARCOAL, 1));
+    gSpecialVar_0x8004 = 0;
+    RunToFirstWait(NotableHaunt_EventScript_TradePicked);
+    ExpectTradeLine(HAUNT_TRADE_LINE_BAG_FULL);
+    ExpectNothingTraded(SPECIES_HOUNDOUR);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_HELD_ITEM), ITEM_CHARCOAL);
+    ClearBag();
+    EndHaunts();
+}
+
+TEST("Trade with no room in the PC mailbox plays the system line, and the POKéMON keeps its Mail")
+{
+    u32 i, mailId;
+
+    ArrangeTrade();
+    mailId = GiveMailToMonByItemId(&gPlayerParty[0], ITEM_ORANGE_MAIL);
+    EXPECT_NE(mailId, MAIL_NONE);
+    for (i = PARTY_SIZE; i < MAIL_COUNT; i++)
+        gSaveBlock1Ptr->mail[i].itemId = ITEM_WAVE_MAIL;
+    gSpecialVar_0x8004 = 0;
+    RunToFirstWait(NotableHaunt_EventScript_TradePicked);
+    ExpectTradeLine(HAUNT_TRADE_LINE_MAILBOX_FULL);
+    ExpectNothingTraded(SPECIES_HOUNDOUR);
+    EXPECT_EQ(GetMonData(&gPlayerParty[0], MON_DATA_HELD_ITEM), ITEM_ORANGE_MAIL);
+    ClearAllMail();
+    EndHaunts();
+}
+
+TEST("A Trade at a haunt shows on the buddy only when the offered slot is the buddy's, and the buddy reads the record")
+{
+    u32 characterId;
+
+    for (characterId = 1; characterId <= NOTABLE_TRAINER_COUNT; characterId++)
+    {
+        const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
+        u8 slot = NotableTrade_OfferSlot(characterId);
+        u16 own;
+
+        if (trainer == NULL || slot == 0 || trainer->buddySlot < 1 || trainer->buddySlot > PARTY_SIZE)
+            continue;
+        ResetHaunts(100);
+        NotableTrade_ResetRecords();
+        own = GetNotableTrainerBuddySpecies(trainer, 100);
+        // What a haunt trade records: the player's POKéMON in the offered slot.
+        PutTradeRecord(characterId);
+        // The traded GEODUDE evolves forward by the member level, so it is told only from the trainer's own.
+        if (trainer->buddySlot - 1 == slot)
+            EXPECT_NE(GetNotableTrainerBuddySpecies(trainer, 100), own);
+        else
+            EXPECT_EQ(GetNotableTrainerBuddySpecies(trainer, 100), own);
+    }
+    NotableTrade_ResetRecords();
+    EndHaunts();
+}
+
+TEST("Trade's lines fit the message box")
+{
+    u32 line;
+
+    for (line = 0; line < HAUNT_TRADE_LINE_COUNT; line++)
+    {
+        gSpecialVar_0x8006 = line;
+        NotableHaunt_BufferTradeLine();
+        EXPECT_NE(gStringVar4[0], EOS);
+        EXPECT(FitsMessageBoxes(gStringVar4));
+    }
 }
 
 TEST("Handicap's callback follows the one attempt, by win or loss, sets the claim with no reward, and plays once")
@@ -582,18 +887,6 @@ static void ResetEggs(void)
     CreateMon(&gPlayerParty[0], SPECIES_GEODUDE, 10, 0, OTID_STRUCT_PLAYER_ID);
     CalculatePlayerPartyCount();
     FlagSet(FLAG_SYS_POKEMON_GET);
-}
-
-// Fills the Bag pocket of the given item with other items, until the item has no room.
-static void FillPocketOf(u16 wanted)
-{
-    u16 item;
-
-    for (item = ITEM_NONE + 1; item < ITEMS_COUNT && CheckBagHasSpace(wanted, 1); item++)
-    {
-        if (item != wanted && GetItemPocket(item) == GetItemPocket(wanted))
-            AddBagItem(item, 1);
-    }
 }
 
 TEST("Egg sitting's YES gives the egg and claims the haunt, and that meeting never asks after it")

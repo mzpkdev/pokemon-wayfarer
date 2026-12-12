@@ -5,6 +5,7 @@
 
 // Egg sitting's NOTABLE_EGG_* results, which the haunt scripts read.
 #include "constants/notable_egg.h"
+#include "constants/notable_trade.h"
 
 // The runtime objects of the haunt on the current map: the placed trainer and their buddy POKéMON. They sit in the
 // free local ids between the walkers' talk ace (0xFA) and the NPC follower (0xFD); see wayfarer_walkers.h.
@@ -39,6 +40,13 @@
 #define HAUNT_EGG_LINE_WHAT       7
 #define HAUNT_EGG_LINE_GOOD_HANDS 8
 #define HAUNT_EGG_LINE_COUNT      9
+
+// Trade's own lines (spec "Trade"), by NotableHaunt_BufferTradeLine from VAR_0x8006.
+#define HAUNT_TRADE_LINE_UNFAIR       0   // the trainer's: the value check refused the pick
+#define HAUNT_TRADE_LINE_FUSED        1   // system: a fused POKéMON
+#define HAUNT_TRADE_LINE_BAG_FULL     2   // system: no room in the Bag for its held item
+#define HAUNT_TRADE_LINE_MAILBOX_FULL 3   // system: no room in the PC mailbox for its MAIL
+#define HAUNT_TRADE_LINE_COUNT        4
 
 // The voice bits a haunt script buffers with NotableHaunt_BufferVoice (in VAR_0x8006).
 #define HAUNT_VOICE_ASK       0

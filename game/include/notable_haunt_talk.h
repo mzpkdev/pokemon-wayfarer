@@ -162,6 +162,8 @@ void NotableHaunt_SetFollowUpPlayed(void);
 // Egg sitting's line HAUNT_EGG_LINE_* in VAR_0x8006 into gStringVar4. The hatched follow-up's reward claims no haunt
 // (VAR_HAUNT_NUMBER 0), as a Courier delivery's doesn't.
 void NotableHaunt_BufferEggLine(void);
+// Trade's line HAUNT_TRADE_LINE_* in VAR_0x8006 into gStringVar4.
+void NotableHaunt_BufferTradeLine(void);
 // Handicap's gate line into gStringVar4.
 void NotableHaunt_BufferHandicapGate(void);
 // Handicap's outcome line, won or lost by the trainer in VAR_HAUNT_CHARACTER's beaten bit, into gStringVar4;

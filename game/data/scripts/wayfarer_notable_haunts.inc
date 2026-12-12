@@ -57,6 +57,7 @@ NotableHaunt_EventScript_Proposal:
 	case HAUNT_QUEST_HANDICAP, NotableHaunt_EventScript_Handicap
 	case HAUNT_QUEST_EGG_SITTING, NotableHaunt_EventScript_EggSitting
 	case HAUNT_QUEST_COURIER, NotableHaunt_EventScript_CourierGive
+	case HAUNT_QUEST_TRADE, NotableHaunt_EventScript_Trade
 	@ Lost something's search is open, and the other quests aren't built yet: YES only answers.
 	goto NotableHaunt_EventScript_Farewell
 
@@ -420,11 +421,74 @@ NotableHaunt_EventScript_HandicapGate:
 	goto NotableHaunt_EventScript_Quirk
 
 @ A reward that waited after an outcome: the outcome again, then the reward. The talk step sends only quests whose
-@ owed completion is built (Handicap); Trade and Wanted add theirs here.
+@ owed completion is built (Handicap and Trade); Wanted adds its own here.
 NotableHaunt_EventScript_Owed:
 	call NotableHaunt_EventScript_KeepTalk
 	specialvar VAR_RESULT, NotableHaunt_GetQuest
 	goto_if_eq VAR_RESULT, HAUNT_QUEST_HANDICAP, NotableHaunt_EventScript_HandicapOutcome
+	goto_if_eq VAR_RESULT, HAUNT_QUEST_TRADE, NotableHaunt_EventScript_TradeDone
+	goto NotableHaunt_EventScript_Farewell
+
+@ --- Trade (spec "Trade") ------------------------------------------------------------------------------------------
+
+@ After YES: the engine's refusals, the party-only pick, the value check (none on a trade-back), the held item, then
+@ the scene and the traded-slot record, with no save point between them. The trade specials read the character in
+@ VAR_0x8006 and the pick in VAR_0x8004, so no voice line plays from the pick to the record. Once traded, the reward
+@ is owed until it is given, so one that waits plays the done flow again at the next talk.
+NotableHaunt_EventScript_Trade::
+	copyvar VAR_0x8006, VAR_HAUNT_CHARACTER
+	specialvar VAR_RESULT, NotableTrade_SetUp
+	goto_if_ne VAR_RESULT, NOTABLE_TRADE_REFUSAL_NONE, NotableHaunt_EventScript_NotReady
+	closemessage
+	chooseboxmon SELECT_PC_MON_NOTABLE_TRADE
+	waitstate
+@ The pick's result in VAR_0x8004; the mechanics tests start here.
+NotableHaunt_EventScript_TradePicked::
+	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, NotableHaunt_EventScript_TradeCancelled
+	specialvar VAR_RESULT, NotableTrade_CheckValue
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_PICK_UNFAIR, NotableHaunt_EventScript_TradeUnfair
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_PICK_FUSED, NotableHaunt_EventScript_TradeFused
+	specialvar VAR_RESULT, NotableTrade_TakeHeldItem
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_ITEM_BAG_FULL, NotableHaunt_EventScript_TradeBagFull
+	goto_if_eq VAR_RESULT, NOTABLE_TRADE_ITEM_MAILBOX_FULL, NotableHaunt_EventScript_TradeMailboxFull
+	special NotableTrade_Prepare
+	special DoInGameTradeScene
+	waitstate
+	special NotableTrade_Finish
+	specialvar VAR_RESULT, NotableHaunt_SetOwed
+NotableHaunt_EventScript_TradeDone:
+	call NotableHaunt_EventScript_Complete
+	goto NotableHaunt_EventScript_Farewell
+
+NotableHaunt_EventScript_TradeCancelled:
+	call NotableHaunt_EventScript_RestoreTalk
+	goto NotableHaunt_EventScript_Farewell
+
+@ The value check refused the pick: the trainer's line, then their NO. Nothing is lost, and the quest stays open.
+NotableHaunt_EventScript_TradeUnfair:
+	call NotableHaunt_EventScript_RestoreTalk
+	special NotableHaunt_SetSpeaker
+	setvar VAR_0x8006, HAUNT_TRADE_LINE_UNFAIR
+	special NotableHaunt_BufferTradeLine
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	goto NotableHaunt_EventScript_No
+
+NotableHaunt_EventScript_TradeFused:
+	setvar VAR_0x8006, HAUNT_TRADE_LINE_FUSED
+	goto NotableHaunt_EventScript_TradeSystemLine
+
+NotableHaunt_EventScript_TradeBagFull:
+	setvar VAR_0x8006, HAUNT_TRADE_LINE_BAG_FULL
+	goto NotableHaunt_EventScript_TradeSystemLine
+
+NotableHaunt_EventScript_TradeMailboxFull:
+	setvar VAR_0x8006, HAUNT_TRADE_LINE_MAILBOX_FULL
+@ A system line that ends the talk with nothing traded: BYE, and the quest stays open.
+NotableHaunt_EventScript_TradeSystemLine:
+	call NotableHaunt_EventScript_RestoreTalk
+	special NotableHaunt_ClearSpeaker
+	special NotableHaunt_BufferTradeLine
+	msgbox gStringVar4, MSGBOX_DEFAULT
 	goto NotableHaunt_EventScript_Farewell
 
 @ --- Follow-ups (spec "Talk flow") --------------------------------------------------------------------------------

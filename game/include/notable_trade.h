@@ -4,7 +4,8 @@
 #include "constants/notable_trade.h"
 
 // The haunts spec's Trade engine: a notable trainer's filler for one of the player's POKéMON, the record of the
-// trainer's traded slot, and the trade-back. No haunt runs it yet; the debug Scripts menu does ("Trade with Brock").
+// trainer's traded slot, and the trade-back. The haunt talk runs it (NotableHaunt_EventScript_Trade), and so does the
+// debug Scripts menu ("Trade with Brock").
 //
 // A script runs, with the character in VAR_0x8006 (VAR_0x8004 is the picked party slot and VAR_0x8005 the trade
 // scene's, so the character can't go there as in Swap and Handicap):
@@ -55,6 +56,10 @@ void NotableTrade_BuildFillerAt(u8 characterId, u8 slot, u8 level, struct Pokemo
 bool32 NotableTrade_IsAllowed(u8 characterId);
 // The types of the trainer's aces (1 << TYPE_*), read from the ace slots' authored species. 0 for no trainer.
 u32 NotableTrade_AceTypes(u8 characterId);
+
+// What the trainer proposes, NOTABLE_TRADE_OFFER_*, as NotableTrade_GetOffer, for the haunt talk; the offered filler's
+// species or the traded POKéMON's nickname goes to name, unless it is NULL.
+u16 NotableTrade_OfferFor(u8 characterId, u8 *name);
 
 // Whether a party POKéMON can be picked to trade with the trainer: a trade-back takes only the received filler, a
 // trade one of the trainer's ace types; never an Egg, the last able member, or anything outside the party. Its type

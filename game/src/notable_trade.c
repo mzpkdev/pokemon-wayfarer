@@ -683,21 +683,27 @@ static struct Pokemon *PickedMon(void)
     return &gPlayerParty[gSpecialVar_0x8004];
 }
 
-u16 NotableTrade_GetOffer(void)
+u16 NotableTrade_OfferFor(u8 characterId, u8 *name)
 {
     const struct NotableTradedSlot *record;
-    u8 characterId = Character();
 
     if (!IsOfferable(characterId))
         return NOTABLE_TRADE_OFFER_NONE;
     record = NotableTrade_FindRecord(characterId);
     if (record != NULL)
     {
-        CopyNameFromRecord(gStringVar2, record->nickname, POKEMON_NAME_LENGTH);
+        if (name != NULL)
+            CopyNameFromRecord(name, record->nickname, POKEMON_NAME_LENGTH);
         return NOTABLE_TRADE_OFFER_TRADE_BACK;
     }
-    StringCopy(gStringVar2, GetSpeciesName(NotableTrade_OfferSpecies(characterId)));
+    if (name != NULL)
+        StringCopy(name, GetSpeciesName(NotableTrade_OfferSpecies(characterId)));
     return NOTABLE_TRADE_OFFER_TRADE;
+}
+
+u16 NotableTrade_GetOffer(void)
+{
+    return NotableTrade_OfferFor(Character(), gStringVar2);
 }
 
 u16 NotableTrade_SetUp(void)
