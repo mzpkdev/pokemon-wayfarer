@@ -195,6 +195,35 @@ HOENN_SCENES = [
     (111, 16, "battle_frontier", "Sidney", (9, 48)),
 ]
 
+# The scenes the Sevii and Alola worked examples quote, as JOHTO_SCENES, by a player who started in Kanto.
+ISLAND_SCENES = [
+    (3, 2, "ember_spa", "Blaine", (16, 16)),
+    (12, 3, "ember_spa", "Blaine", (16, 20)),
+    (235, 4, "ember_spa", "Misty", (9, 13)),
+    (7, 2, "treasure_beach", "Giovanni", (25, 25)),
+    (38, 5, "treasure_beach", "Lorelei", (16, 20)),
+    (46, 5, "treasure_beach", "Drake", (4, 4)),
+    (7, 0, "cape_brink", "Erika", (25, 50)),
+    (6, 4, "cape_brink", "Lt. Surge", (16, 36)),
+    (9, 6, "cape_brink", "Giovanni", (9, 33)),
+    (8, 1, "resort_gorgeous", "Lt. Surge", (4, 4)),
+    (8, 5, "resort_gorgeous", "Lorelei", (16, 24)),
+    (11, 6, "resort_gorgeous", "Lorelei", (16, 29)),
+    (11, 2, "trainer_tower", "Giovanni", (4, 4)),
+    (63, 1, "trainer_tower", "Brawly", (4, 4)),
+    (92, 5, "viridian_city", "Brock", (36, 44)),
+    (92, 5, "trainer_tower", "Lorelei", (9, 18)),
+    (13, 2, "tanoby_ruins", "Blue", (16, 16)),
+    (51, 6, "tanoby_ruins", "Will", (36, 68)),
+    (22, 0, "tanoby_ruins", "(empty)", None),
+    (78, 1, "melemele_beach", "Brawly", (9, 9)),
+    (15, 5, "melemele_beach", "Giovanni", (25, 43)),
+    (21, 1, "melemele_beach", "(empty)", None),
+    (4, 1, "akala_forest", "Bugsy", (49, 49)),
+    (17, 5, "akala_forest", "Drake", (9, 18)),
+    (9, 0, "akala_forest", "(empty)", None),
+]
+
 # Qualifier 5, per region: Gym town -> the haunts next door, as the spec lists them and what the map data adds.
 # A region's entries go in with its content PR; a region with no haunts in the catalog is not checked.
 SPEC_NEXT_DOOR = {
@@ -256,11 +285,15 @@ def hoenn_scene_world(badges):
     return P.World.with_badges(badges, "each", "hoenn", flags={"FLAG_ENABLE_RADIO"})
 
 
+def island_scene_world(badges):
+    return P.World.with_badges(badges, "each", "kanto", flags={"FLAG_ENABLE_RADIO"})
+
+
 class PlacementSceneTest(unittest.TestCase):
     def test_worked_example_scenes(self):
         haunts = {h["slug"]: h for h in PLACEMENT.haunts}
         scenes = ([(s, scene_world) for s in SCENES] + [(s, johto_scene_world) for s in JOHTO_SCENES]
-                  + [(s, hoenn_scene_world) for s in HOENN_SCENES])
+                  + [(s, hoenn_scene_world) for s in HOENN_SCENES] + [(s, island_scene_world) for s in ISLAND_SCENES])
         for (day, badges, slug, who, weights), world in scenes:
             with self.subTest(day=day, badges=badges, haunt=slug):
                 wp = P.world_progress(badges)

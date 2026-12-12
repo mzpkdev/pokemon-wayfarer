@@ -927,6 +927,58 @@ TEST("Placement reproduces the Hoenn worked examples' scenes")
     FlagClear(FLAG_ENABLE_RADIO);
 }
 
+// The scenes the Sevii and Alola worked examples quote, as the Hoenn ones, by a player who started in Kanto;
+// test_placement.py's ISLAND_SCENES checks the same, with their weights.
+static const struct HauntScene sIslandHauntScenes[] =
+{
+    {3, 2, NOTABLE_HAUNT_EMBER_SPA, NOTABLE_TRAINER_BLAINE},
+    {12, 3, NOTABLE_HAUNT_EMBER_SPA, NOTABLE_TRAINER_BLAINE},
+    {235, 4, NOTABLE_HAUNT_EMBER_SPA, NOTABLE_TRAINER_MISTY},
+    {7, 2, NOTABLE_HAUNT_TREASURE_BEACH, NOTABLE_TRAINER_GIOVANNI},
+    {38, 5, NOTABLE_HAUNT_TREASURE_BEACH, NOTABLE_TRAINER_LORELEI},
+    {46, 5, NOTABLE_HAUNT_TREASURE_BEACH, NOTABLE_TRAINER_DRAKE},
+    {7, 0, NOTABLE_HAUNT_CAPE_BRINK, NOTABLE_TRAINER_ERIKA},
+    {6, 4, NOTABLE_HAUNT_CAPE_BRINK, NOTABLE_TRAINER_LT_SURGE},
+    {9, 6, NOTABLE_HAUNT_CAPE_BRINK, NOTABLE_TRAINER_GIOVANNI},
+    {8, 1, NOTABLE_HAUNT_RESORT_GORGEOUS, NOTABLE_TRAINER_LT_SURGE},
+    {8, 5, NOTABLE_HAUNT_RESORT_GORGEOUS, NOTABLE_TRAINER_LORELEI},
+    {11, 6, NOTABLE_HAUNT_RESORT_GORGEOUS, NOTABLE_TRAINER_LORELEI},
+    {11, 2, NOTABLE_HAUNT_TRAINER_TOWER, NOTABLE_TRAINER_GIOVANNI},
+    {63, 1, NOTABLE_HAUNT_TRAINER_TOWER, NOTABLE_TRAINER_BRAWLY},
+    {92, 5, NOTABLE_HAUNT_VIRIDIAN_CITY, NOTABLE_TRAINER_BROCK},
+    {92, 5, NOTABLE_HAUNT_TRAINER_TOWER, NOTABLE_TRAINER_LORELEI},
+    {13, 2, NOTABLE_HAUNT_TANOBY_RUINS, NOTABLE_TRAINER_BLUE},
+    {51, 6, NOTABLE_HAUNT_TANOBY_RUINS, NOTABLE_TRAINER_WILL},
+    {22, 0, NOTABLE_HAUNT_TANOBY_RUINS, NOTABLE_TRAINER_NONE},
+    {78, 1, NOTABLE_HAUNT_MELEMELE_BEACH, NOTABLE_TRAINER_BRAWLY},
+    {15, 5, NOTABLE_HAUNT_MELEMELE_BEACH, NOTABLE_TRAINER_GIOVANNI},
+    {21, 1, NOTABLE_HAUNT_MELEMELE_BEACH, NOTABLE_TRAINER_NONE},
+    {4, 1, NOTABLE_HAUNT_AKALA_FOREST, NOTABLE_TRAINER_BUGSY},
+    {17, 5, NOTABLE_HAUNT_AKALA_FOREST, NOTABLE_TRAINER_DRAKE},
+    {9, 0, NOTABLE_HAUNT_AKALA_FOREST, NOTABLE_TRAINER_NONE},
+};
+
+TEST("Placement reproduces the Sevii and Alola worked examples' scenes")
+{
+    struct NotableHauntPlacement placement;
+    u8 origin = gSaveBlock3Ptr->wayfarerHoenn.startingOriginId;
+    u32 i;
+
+    ResetHaunts();
+    gSaveBlock3Ptr->wayfarerHoenn.startingOriginId = ORIGIN_NEW_BARK;
+    FlagClear(WAYFARER_HOENN_TM_SHOCK_WAVE_FLAG);
+    for (i = 0; i < ARRAY_COUNT(sIslandHauntScenes); i++)
+    {
+        const struct HauntScene *scene = &sIslandHauntScenes[i];
+
+        SetBadgesInEachRegion(scene->badges);
+        NotableHaunts_ComputePlacement(scene->day, WorldProgressAt(scene->badges), &placement);
+        EXPECT_EQ(HeldAt(&placement, scene->haunt), scene->characterId);
+    }
+    gSaveBlock3Ptr->wayfarerHoenn.startingOriginId = origin;
+    FlagClear(FLAG_ENABLE_RADIO);
+}
+
 TEST("Placement opens one haunt in six in each region, and nothing on day 1")
 {
     struct NotableHauntPlacement placement;
