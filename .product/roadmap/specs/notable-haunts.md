@@ -575,7 +575,7 @@ ask one by design:
 | Bring me | "Got a {KIND} on you? Bring me one." |
 | Swap battle | "One POKéMON each. Pick your best?" (the swap is revealed only after the pick) |
 | Trade | "I'd trade {FILLER} for one of yours. Interested?" (a [trade-back](#trade-back) has its own line) |
-| Wanted | "I've been looking for a {WANTED}. Got one to trade?" (a [trade-back](#trade-back) takes its place, as at Trade) |
+| Wanted | "I'm looking for {WANTED}. Got one to trade?" (a [trade-back](#trade-back) takes its place, as at Trade) |
 | Egg sitting | "Could you hold on to this egg for a while?" (a favour by design; its [follow-up](#the-follow-up) comes at a later meeting) |
 | Courier | "Could you take this to {OTHER}? Last I heard, they were around {PLACE}." (a favour by design; the [delivery](#delivery) comes at a meeting with {OTHER}) |
 | Handicap | "Your whole team against my {ACE}. Think that's enough?" (only while the trainer's TR is far above the player's, and one attempt per trainer, ever; [the gate](#the-gate)) |
@@ -1352,8 +1352,8 @@ is no value check.
 
 When every filler's line value is above the wanted species', the trainer
 has nothing fair to offer. In place of the proposal, the talk plays the
-shared haunt line "I've been looking for a {WANTED}, but I've nothing fair
-to trade for one.", then the trainer's `NOT_READY` and `BYE`, with no
+shared haunt line "I'm looking for {WANTED}, but I've nothing fair to
+trade for one.", then the trainer's `NOT_READY` and `BYE`, with no
 [YES / NO]. The claim bit stays clear, and since the case depends only on
 the haunt and the trainer, it lasts the placement.
 
@@ -1370,7 +1370,7 @@ The talk checks, in order:
    Wanted haunt, the quest is the [trade-back](#trade-back), exactly as at
    a Trade haunt; the wanted species plays no part.
 2. **No fair offer**, as above.
-3. **Proposal.** "I've been looking for a {WANTED}. Got one to trade?"
+3. **Proposal.** "I'm looking for {WANTED}. Got one to trade?"
    (the quest line after `ASK`). It is neutral, so any trainer can say it.
 
 - **NO:** the trainer's `NO`, then `BYE`; the next talk proposes again.
@@ -6869,8 +6869,8 @@ the proposal's `YES`, and pay the reward.
   or One-Type run, no local species), `HAUNT_TALK_NO_OFFER` 9 with no fair
   filler (the no-offer line, `NOT_READY` and `BYE`, with the claim clear),
   else the proposal: the trade-back's while the trainer holds a record, as
-  at Trade, else the haunt's or "I've been looking for a {WANTED}. Got one
-  to trade?". `YES` runs `NotableHaunt_EventScript_Wanted` with the
+  at Trade, else the haunt's or "I'm looking for {WANTED}. Got one to
+  trade?". `YES` runs `NotableHaunt_EventScript_Wanted` with the
   character in `VAR_0x8006`: `NotableWanted_SetUp` (any refusal, a
   `VAR_0x8009` that isn't the haunt's wanted species included:
   `NOT_READY`), the offer line "My {FILLER} for your {WANTED}, then." (not
@@ -6951,7 +6951,7 @@ the proposal's `YES`, and pay the reward.
   the first line for each way it ends with nothing traded (a full record
   pool, a cancelled pick, an unfair or fused pick, no room in the Bag or
   the mailbox), and the buddy after a trade, which shows the traded
-  POKéMON only when the offered slot is the buddy's.; and in
+  POKéMON only when the offered slot is the buddy's; and in
   [notable_haunt_wanted.c](../../../game/test/notable_haunt_wanted.c),
   Wanted through the quest test hook at Diglett's Cave (Giovanni, ZUBAT,
   his NIDORAN♀) and on Route 1 (Drake, nothing fair for PIDGEY): the talk

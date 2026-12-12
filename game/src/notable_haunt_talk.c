@@ -44,7 +44,7 @@ static const u8 sProposal_SwapBattle[] = _("One POKéMON each. Pick your best?")
 static const u8 sProposal_Handicap[] = _("Your whole team against my {STR_VAR_3}.\nThink that's enough?");
 static const u8 sProposal_Trade[] = _("I'd trade {STR_VAR_2} for one of yours.\nInterested?");
 static const u8 sProposal_TradeBack[] = _("I'd trade {STR_VAR_2} back\nfor the one you got from me.\lInterested?");
-static const u8 sProposal_Wanted[] = _("I've been looking for a {STR_VAR_1}.\nGot one to trade?");
+static const u8 sProposal_Wanted[] = _("I'm looking for {STR_VAR_1}.\nGot one to trade?");
 static const u8 sProposal_EggSitting[] = _("Could you hold on to this egg for a\nwhile?");
 static const u8 sProposal_Courier[] = _("Could you take this to {STR_VAR_1}?\nLast I heard, they were around\l{STR_VAR_2}.");
 

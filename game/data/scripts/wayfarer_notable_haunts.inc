@@ -530,6 +530,9 @@ NotableHaunt_EventScript_WantedPicked::
 	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
 	special DoInGameTradeScene
 	waitstate
+	@ Finish answers FALSE only with no record to write, which can't follow a scene that ran: SetUp found the record
+	@ free (or the trade-back's own), and the scene hands over the filler Prepare built, which Finish finds by its
+	@ personality and OT. The trade stands either way, so the talk completes.
 	specialvar VAR_RESULT, NotableWanted_Finish
 	specialvar VAR_RESULT, NotableHaunt_SetOwed
 	goto NotableHaunt_EventScript_TradeDone

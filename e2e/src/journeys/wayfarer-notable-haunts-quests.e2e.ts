@@ -25,6 +25,12 @@ const owedBit = 0x02 // NotableHauntSlot.owed, the third byte's next bit
 const followUpBit = 0x04 // NotableHauntSlot.followUp, after it
 const questHandicap = 12 // HAUNT_QUEST_HANDICAP
 const questWanted = 9 // HAUNT_QUEST_WANTED
+// The traded-slot records in PC storage: 16 of struct NotableTradedSlot, 40 bytes each, the species at byte 8 and,
+// in the word at byte 36, the characterId (6 bits) and then the roster slot, counted from 1 (3 bits, 0 for a free
+// record).
+const tradeRecordCount = 16 // NOTABLE_TRADE_RECORD_COUNT
+const tradeRecordBytes = 40
+const speciesHorsea = 116 // SPECIES_HORSEA
 const rewardCountersOffset = openSlots * hauntSlotBytes // NotableHauntState.rewardCounters, after the slots
 const trainerBytes = 5 // (NOTABLE_HAUNT_TRAINER_COUNT + 7) / 8
 // The slots and the per-trainer state after them: reward counters and eggs given (19 bytes each), then the
@@ -181,7 +187,8 @@ const lines = {
   bluePraise: "Not bad! ...For someone who isn’t me, anyway.",
   blueBye: "Smell ya later!",
   blueNotReady: "What, that’s it? You’re not ready. Come back later!",
-  wantedProposal: "I’ve been looking for a HORSEA. Got one to trade?",
+  wantedProposal: "I’m looking for HORSEA. Got one to trade?",
+  wantedTradeBack: "I’d trade HORSEA back for the one you got from me.",
   wantedOffer: "My NIDORINO for your HORSEA, then.",
   eggProposal: "Could you hold on to this egg for a while?",
   eggReceived: "received an EGG.",
@@ -440,6 +447,26 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     const symbols = await readSkyEmuSymbols(requireSymbolsPath())
     await client.writeBytes(symbols.address("gNotableHauntsDebugHaunt"), new Uint8Array([haunt.haunt]))
     await client.writeBytes(symbols.address("gNotableHauntsDebugQuest"), new Uint8Array([questWanted]))
+  }
+  // The traded-slot records in use.
+  const tradedSlots = async (): Promise<{ characterId: number; slot: number; species: number }[]> => {
+    const symbols = await readSkyEmuSymbols(requireSymbolsPath())
+    const storage = new DataView(
+      (await client.readBytes(symbols.address("gPokemonStoragePtr"), 4)).buffer,
+    ).getUint32(0, true)
+    const offset = new DataView(
+      (await client.readBytes(symbols.address("gE2ENotableTradedSlotsOffset"), 4)).buffer,
+    ).getUint32(0, true)
+    const bytes = await client.readBytes(storage + offset, tradeRecordCount * tradeRecordBytes)
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    const records = []
+    for (let i = 0; i < tradeRecordCount; i++) {
+      const word = view.getUint32(i * tradeRecordBytes + 36, true)
+      const slot = (word >> 6) & 7
+      if (slot !== 0)
+        records.push({ characterId: word & 0x3f, slot, species: view.getUint16(i * tradeRecordBytes + 8, true) })
+    }
+    return records
   }
   // keepHaunts: the haunt state is put back as it was before the new game, as when the player comes back later.
   const arrange = async (
@@ -976,6 +1003,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect(none.text).not.toContain(lines.wantedOffer)
     expect(none.screens).toEqual([])
     expect((await slotOf(cinnabarShore.haunt))?.claimed).toBe(false)
+    expect(await tradedSlots()).toEqual([])
 
     // A HORSEA: the offer, the screen with only the HORSEA lit, the scene, the done line, PRAISE and his reward.
     await arrange(cinnabarShore, {
@@ -1004,10 +1032,25 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     const slot = await slotOf(cinnabarShore.haunt)
     expect(slot?.claimed).toBe(true)
     expect(slot?.owed).toBe(false)
+    // Blue holds the HORSEA in the slot NIDORINO came from: his fourth roster slot (slot 3 counted from 0).
+    expect(await tradedSlots()).toEqual([{ characterId: blue, slot: 4, species: speciesHorsea }])
     // One trade per placement: the next talk is QUIRK.
     const again = await talk(game, "wanted-again")
     expect(again.text).not.toContain(lines.wantedProposal)
     expect(again.prompts).toBe(0)
+
+    // His next placement there: the trade-back through Wanted's script, with no offer line, only his NIDORINO lit,
+    // and HORSEA comes home; the record is free.
+    await clearClaim(cinnabarShore.haunt)
+    const back = await talk(game, "wanted-back", { answer: "yes", partyPick: { refused: [1] } })
+    for (const line of [lines.wantedTradeBack, lines.blueYes, lines.tradeDone, lines.bluePraise, lines.blueBye])
+      expect(back.text).toContain(line)
+    expect(back.text).not.toContain(lines.wantedProposal)
+    expect(back.text).not.toContain(lines.wantedOffer)
+    expect((await game.state.read()).party.map((mon) => mon.species)).toEqual(["horsea", "pikachu"])
+    expect(await tradedSlots()).toEqual([])
+    expect(await rewardCounter(blue)).toBe(2)
+    expect(await score(blue)).toBe(before + 2 * questPoints)
   })
 
   it("owes Blue's SILK SCARF after a trade while the Bag is full, and plays the done flow again until it is given", async () => {

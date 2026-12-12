@@ -67,7 +67,7 @@ static const u8 *const sTradeLines[HAUNT_TRADE_LINE_COUNT] =
     // Wanted's (spec "Wanted"): {WANTED} is STR_VAR_1 and {FILLER} STR_VAR_2.
     [HAUNT_TRADE_LINE_WANTED_OFFER] = COMPOUND_STRING("My {STR_VAR_2} for\nyour {STR_VAR_1}, then."),
     [HAUNT_TRADE_LINE_WANTED_NO_FAIR] =
-        COMPOUND_STRING("I've been looking for a {STR_VAR_1},\nbut I've nothing fair to trade\lfor one."),
+        COMPOUND_STRING("I'm looking for {STR_VAR_1}, but\nI've nothing fair to trade for one."),
 };
 
 // --- Rewards -----------------------------------------------------------------------------------------------------

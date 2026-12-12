@@ -15,6 +15,7 @@
 #include "script.h"
 #include "string_util.h"
 #include "text.h"
+#include "window.h"
 #include "wayfarer_daily_slots.h"
 #include "test/test.h"
 #include "constants/characters.h"
@@ -130,10 +131,15 @@ static void PutTradeRecord(u8 characterId, u8 slot)
     record->ball = BALL_POKE;
 }
 
+static const struct WindowTemplate sNoWindows[] = { DUMMY_WIN_TEMPLATE };
+
 // Runs a haunt script up to its first wait, a message box here, and leaves the script context shut down. With no
-// main loop the box never prints, so the script stops at its first line.
+// main loop the box never prints, so the script stops at its first line. The heap is fresh for each test but the
+// window table isn't: a window an earlier test left on the message box's background would keep the namebox's tilemap
+// buffer from being freed, so the table starts empty.
 static void RunToFirstWait(const u8 *script)
 {
+    InitWindows(sNoWindows);
     ScriptContext_SetupScript(script);
     ScriptContext_RunScript();
     ScriptContext_Init();
@@ -210,7 +216,7 @@ TEST("Wanted at a haunt: the talk step derives the wanted species once, and the 
     line = NotableHaunt_PrepareProposal(NOTABLE_HAUNT_DIGLETTS_CAVE, NOTABLE_TRAINER_GIOVANNI);
     EXPECT(line != NULL);
     NotableHaunt_BufferProposalText(NOTABLE_HAUNT_DIGLETTS_CAVE, NOTABLE_TRAINER_GIOVANNI);
-    ExpectLine(COMPOUND_STRING("I've been looking for a ZUBAT.\nGot one to trade?"));
+    ExpectLine(COMPOUND_STRING("I'm looking for ZUBAT.\nGot one to trade?"));
     EXPECT(FitsMessageBoxes(gStringVar4));
     // The proposal reads the talk step's species: with none, there is no line.
     gSpecialVar_0x8009 = SPECIES_NONE;
@@ -281,7 +287,7 @@ TEST("Wanted with nothing fair to offer: the no-offer line, then NOT_READY, in t
     EXPECT_EQ(gSpecialVar_0x8009, SPECIES_PIDGEY);
     gStringVar4[0] = EOS;
     RunToFirstWait(NotableHaunt_EventScript_WantedNoOffer);
-    ExpectLine(COMPOUND_STRING("I've been looking for a PIDGEY,\nbut I've nothing fair to trade\lfor one."));
+    ExpectLine(COMPOUND_STRING("I'm looking for PIDGEY, but\nI've nothing fair to trade for one."));
     EXPECT(FitsMessageBoxes(gStringVar4));
     EXPECT(!NotableHaunts_IsClaimed(NOTABLE_HAUNT_ROUTE_1));
     // It lasts the placement.
