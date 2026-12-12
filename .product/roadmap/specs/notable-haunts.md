@@ -3,7 +3,7 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: No
 
-Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Ten quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle, Handicap, Egg sitting and Trade (its trade-back included), paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Courier runs from its gift to the delivery, at a haunt or the recipient's Gym object. Wanted gives `QUIRK`. The [traded slot](#the-trainers-team-after-a-trade) is built: a trade at a haunt, or the overworld debug menu's trade with Brock, puts the player's POKéMON on the trainer's team, in their battles, as their partner's and in a League event's saved team, and as their buddy when it fills the buddy slot. Every follow-up plays, and the HNS cameos still stand. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine), the fallback's [prize money](#prize-money), the [Egg engine](#egg-engine), the [Trade engine](#trade-engine) and the [Courier engine](#courier-engine). Built as an engine piece, not yet called by the talk at a haunt: the [Wanted engine](#wanted-engine).
+Playable so far: a placed trainer and their buddy stand at the haunt, and talking runs the greeting, the proposal or `QUIRK`, and the farewell ([on the map](#on-the-map)). Eleven quests run through to the reward: Catch me one, Quiz, One on one, Bring me, Walk with me (By sea included), Lost something ([haunt walks and Lost something](#haunt-walks-and-lost-something)), Swap battle, Handicap, Egg sitting, Trade (its trade-back included) and Wanted, which no catalog haunt uses yet, paying from the trainer's reward pool with the claim bit, the reward counter, the lesson and the prize-money fallback ([quests and rewards](#quests-and-rewards)). Handicap's catalog haunt is the [League plaza](#worked-example-league-plaza). Courier runs from its gift to the delivery, at a haunt or the recipient's Gym object. The [traded slot](#the-trainers-team-after-a-trade) is built: a trade at a haunt, or the overworld debug menu's trade with Brock, puts the player's POKéMON on the trainer's team, in their battles, as their partner's and in a League event's saved team, and as their buddy when it fills the buddy slot. Every follow-up plays, and the HNS cameos still stand. Built under the haunts: the Kanto haunt catalog in ROM, its validator, the haunt state in SaveBlock3 with all four load validation steps, the world-progress test hook, and placement, which pins each placed world trainer and tells the phone where they are ([haunt data and saved state](#haunt-data-and-saved-state), [haunt placement](#haunt-placement)). Built under other specs: the friendship greetings and farewell and the `MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE` and `BYE` voice bits ([talk flow](../../specs/notable-spots.md#talk-flow), used at spots and by walkers), the phone bits, the buddy slot in the catalog, `NotableFriendship_AddQuestPoints`, the walk, partner battles, and spar of [Notable interactions](../../specs/notable-interactions.md) (the engine's NPC follower with `PARTNER_NOTABLE`, which a haunt walk reuses), and the world simulation's Pinned state (now set by placement). Built as engine pieces and now called by the quests: the [Bag kind screen](#bag-kind-screen), the two [storage-screen modes](#storage-screen-modes), the [Quiz engine](#quiz-engine), the fallback's [prize money](#prize-money), the [Egg engine](#egg-engine), the [Trade engine](#trade-engine), the [Wanted engine](#wanted-engine) and the [Courier engine](#courier-engine).
 
 A shared pool of **haunts**, each tagged by region, theme types, elite gate,
 hometown, up to two activities, setting, capacity, and one **quest**, and
@@ -6311,7 +6311,8 @@ the rows of the [kind table](#bring-me).
 
 ### Wanted engine
 
-Built and tested, with no haunt using it yet:
+Built and tested, and called by the haunt talk
+([quests and rewards](#quests-and-rewards)):
 [notable_wanted.c](../../../game/src/notable_wanted.c), with the script
 flow in [notable_wanted.h](../../../game/include/notable_wanted.h). It is
 Trade's transaction with Wanted's ask: `NotableWanted_GetOffer`,
@@ -6322,7 +6323,9 @@ Trade's transaction with Wanted's ask: `NotableWanted_GetOffer`,
 `VAR_HAUNT_NUMBER`. GetOffer answers with Trade's `NOTABLE_TRADE_OFFER_*`
 plus `NO_FAIR` ([no fair offer](#no-fair-offer)), and buffers `{WANTED}` in
 `STR_VAR_1` and `{FILLER}` (or a trade-back's `{TRADED}`) in `STR_VAR_2`;
-the lines themselves are the talk's. It derives the wanted species once a
+the lines themselves are the talk's. The haunt talk's step derives the
+offer with `NotableWanted_OfferFor` in GetOffer's place, which answers the
+same without the strings. Either derives the wanted species once a
 talk, into `VAR_0x8009`, where the later specials and the selection
 screen's filter read it, as Catch me one's species is read there. SetUp
 derives it once more and refuses (`NO_OFFER`) when `VAR_0x8009` holds
@@ -6751,18 +6754,20 @@ haunt's trainer and buddy on the map and runs the talk.
   `NotableHaunt_EventScript_Talk`
   ([wayfarer_notable_haunts.inc](../../../game/data/scripts/wayfarer_notable_haunts.inc)),
   reusing the spots' greeting and farewell. `YES` starts Catch me one,
-  Quiz, One on one, Bring me, Swap battle, Handicap, Egg sitting, Courier
-  and Trade ([quests and rewards](#quests-and-rewards)), a walk, or Lost something's
+  Quiz, One on one, Bring me, Swap battle, Handicap, Egg sitting, Courier,
+  Trade and Wanted ([quests and rewards](#quests-and-rewards)), a walk, or Lost something's
   search ([haunt walks and Lost something](#haunt-walks-and-lost-something));
   for the other quests `YES` and `NO` only answer: nothing starts, and the
   next talk proposes again. Every follow-up plays: a Courier delivery, Egg
-  sitting's, and the Courier trail. A Wanted haunt gives `QUIRK`, as no catalog haunt
-  uses it yet.
+  sitting's, and the Courier trail. No catalog haunt is a Wanted haunt yet;
+  the quest test hook (`gNotableHauntsDebugQuest`) makes one for the tests
+  and the journeys.
 - **Dialogue.** The haunt line and the voice bits are buffered into the
   same three string variables: a voice bit's `{BUDDY}` is `STR_VAR_1`,
   `{ITEM}` `STR_VAR_2`, and `{ACE}` `STR_VAR_3`; a haunt line's `{OTHER}`
   is `STR_VAR_1`, its one haunt slot (`{LOCAL}`, `{KIND}`, `{HINT}`,
-  `{FILLER}`, or `{PLACE}`) `STR_VAR_2`, and `{ACE}` `STR_VAR_3`. A haunt
+  `{FILLER}`, or `{PLACE}`) `STR_VAR_2`, and `{ACE}` `STR_VAR_3`. Wanted's
+  `{WANTED}` is `STR_VAR_1`, beside its `{FILLER}`. A haunt
   with no proposal line of its own uses its quest's default. A test
   measures every haunt's assembled proposal for every trainer against the
   message box.
@@ -6838,9 +6843,8 @@ the proposal's `YES`, and pay the reward.
   reward that waits leaves the bit set, and the next talk is `OWED`: the
   outcome again and the reward. `NotableHaunt_HandicapCallback` buffers the
   callback and sets the claim, with no reward. The talk step returns `OWED`
-  only for a quest whose owed completion is built (Handicap and Trade); at
-  any other the owed bit leaves the talk to the claim and the quest, so
-  Wanted adds its own completion when it is wired.
+  for the three quests with an owed bit: Handicap, Trade, and Wanted,
+  which completes as Trade does.
 - **Trade.** The talk step gives `QUIRK` when `NotableTrade_OfferFor` has
   no offer (a double-battle trainer, a Nuzlocke or One-Type run). The
   proposal is the trade-back's, "I'd trade {TRADED} back for the one you
@@ -6859,6 +6863,27 @@ the proposal's `YES`, and pay the reward.
   done flow again. Trade's lines are C strings
   (`NotableHaunt_BufferTradeLine`, `HAUNT_TRADE_LINE_*`), so the width
   test covers them.
+- **Wanted.** The talk step derives the wanted species once a talk with
+  `NotableWanted_OfferFor`, into `VAR_0x8009`, which nothing in the talk
+  writes again: `QUIRK` with no offer (a double-battle trainer, a Nuzlocke
+  or One-Type run, no local species), `HAUNT_TALK_NO_OFFER` 9 with no fair
+  filler (the no-offer line, `NOT_READY` and `BYE`, with the claim clear),
+  else the proposal: the trade-back's while the trainer holds a record, as
+  at Trade, else the haunt's or "I've been looking for a {WANTED}. Got one
+  to trade?". `YES` runs `NotableHaunt_EventScript_Wanted` with the
+  character in `VAR_0x8006`: `NotableWanted_SetUp` (any refusal, a
+  `VAR_0x8009` that isn't the haunt's wanted species included:
+  `NOT_READY`), the offer line "My {FILLER} for your {WANTED}, then." (not
+  on a trade-back), the party-only pick in Wanted's mode (a cancel: `BYE`),
+  `CheckPick` (anything but the wanted species, or a trade-back that fails
+  Trade's value check: the trainer's "That's not a fair trade.", then
+  `NO`; fused: the system line), then Trade's held item, `Prepare` (`FALSE`
+  with no offer left: `NOT_READY`, and the scene never plays), the scene
+  and `Finish`, the owed bit, and Trade's done flow, with Trade's done
+  line by default. The owed bit's next talk is Trade's `OWED`. Wanted's
+  two lines are Trade's C lines (`HAUNT_TRADE_LINE_WANTED_OFFER`,
+  `HAUNT_TRADE_LINE_WANTED_NO_FAIR`), measured with the widest species
+  name in both slots.
 - **Follow-ups.** `NotableHaunt_FollowUp` (the special
   `NotableHaunt_GetFollowUp`) is checked first, ahead of the owed bit and
   the claim, and returns `HAUNT_TALK_FOLLOW_UP` 8 with which one plays:
@@ -6926,7 +6951,16 @@ the proposal's `YES`, and pay the reward.
   the first line for each way it ends with nothing traded (a full record
   pool, a cancelled pick, an unfair or fused pick, no room in the Bag or
   the mailbox), and the buddy after a trade, which shows the traded
-  POKéMON only when the offered slot is the buddy's. A
+  POKéMON only when the offered slot is the buddy's.; and in
+  [notable_haunt_wanted.c](../../../game/test/notable_haunt_wanted.c),
+  Wanted through the quest test hook at Diglett's Cave (Giovanni, ZUBAT,
+  his NIDORAN♀) and on Route 1 (Drake, nothing fair for PIDGEY): the talk
+  step and its one derivation, the proposal, the trade-back's, `QUIRK`
+  with no trade or no local species, the no-offer line, the owed done
+  flow, the script from `YES` to the offer line, and each way it ends with
+  nothing traded (no wanted species in the party, a species the talk
+  didn't derive, a cancelled pick, a pick that isn't the wanted species or
+  with the species lost, no room in the Bag), and the line widths. A
   journey
   ([wayfarer-notable-haunts-quests.e2e.ts](../../../e2e/src/journeys/wayfarer-notable-haunts-quests.e2e.ts))
   plays each quest through to the reward: the Pewter Museum's Quiz with
@@ -6962,7 +6996,11 @@ the proposal's `YES`, and pay the reward.
   placement the trade-back, with only his SCYTHER lit at the pick, HOUNDOUR home, and his SCYTHER offered again;
   and with a full Bag the trade stands, SILK SCARF is owed, the next talk
   plays the done flow again with no pick, and once a slot frees it pays
-  and claims. The haunt
+  and claims. Wanted plays there too, through the quest test hook: Blue
+  wants HORSEA and offers his NIDORINO; with no HORSEA in the party `YES`
+  is `NOT_READY` and the screen never opens, and with one the offer line,
+  only the HORSEA lit at the pick, the scene, the done flow and the claim.
+  The haunt
   journeys fail on a script that waits for a button twice on one message,
   and turn a page only for a message's own page breaks.
 

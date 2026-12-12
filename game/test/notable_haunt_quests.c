@@ -515,21 +515,6 @@ TEST("Handicap's outcome is owed until its reward is given, ahead of the claim, 
     }
 }
 
-TEST("An owed bit at a quest whose owed completion isn't built yet leaves the talk to the claim and the quest")
-{
-    ResetHaunts(20);
-    // Wanted, standing in at the Cinnabar shore: no owed completion that would end in QUIRK every talk.
-    gNotableHauntsDebugHaunt = NOTABLE_HAUNT_CINNABAR_SHORE;
-    gNotableHauntsDebugQuest = HAUNT_QUEST_WANTED;
-    Place(0, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
-    NotableHaunts_SetOwed(NOTABLE_HAUNT_CINNABAR_SHORE, TRUE);
-    EXPECT(NotableHaunts_IsOwed(NOTABLE_HAUNT_CINNABAR_SHORE));
-    EXPECT_NE(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_OWED);
-    gNotableHauntsDebugQuest = 0;
-    gNotableHauntsDebugHaunt = 0;
-    EndHaunts();
-}
-
 // A traded-slot record: the player's POKéMON, named to fill the nickname, in the character's offered slot.
 static void PutTradeRecordAt(u32 index, u8 characterId)
 {

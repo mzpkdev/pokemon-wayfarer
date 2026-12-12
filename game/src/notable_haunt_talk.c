@@ -18,6 +18,7 @@
 #include "notable_interactions.h"
 #include "notable_trade.h"
 #include "notable_trainers.h"
+#include "notable_wanted.h"
 #include "pokemon.h"
 #include "region_map.h"
 #include "sprite.h"
@@ -43,6 +44,7 @@ static const u8 sProposal_SwapBattle[] = _("One POKéMON each. Pick your best?")
 static const u8 sProposal_Handicap[] = _("Your whole team against my {STR_VAR_3}.\nThink that's enough?");
 static const u8 sProposal_Trade[] = _("I'd trade {STR_VAR_2} for one of yours.\nInterested?");
 static const u8 sProposal_TradeBack[] = _("I'd trade {STR_VAR_2} back\nfor the one you got from me.\lInterested?");
+static const u8 sProposal_Wanted[] = _("I've been looking for a {STR_VAR_1}.\nGot one to trade?");
 static const u8 sProposal_EggSitting[] = _("Could you hold on to this egg for a\nwhile?");
 static const u8 sProposal_Courier[] = _("Could you take this to {STR_VAR_1}?\nLast I heard, they were around\l{STR_VAR_2}.");
 
@@ -293,9 +295,10 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
     // A follow-up from an earlier meeting takes the talk first, whatever the haunt's own quest (spec "Talk flow").
     if (NotableHaunt_FollowUp(haunt, characterId) != HAUNT_FOLLOW_UP_NONE)
         return HAUNT_TALK_FOLLOW_UP;
-    // A reward that waited comes next, ahead of the claim (spec "The handicap outcome"), for a quest whose owed
-    // completion is built; any other goes on to the claim and the quest as usual.
-    if (NotableHaunts_IsOwed(haunt) && (data->quest == HAUNT_QUEST_HANDICAP || data->quest == HAUNT_QUEST_TRADE))
+    // A reward that waited comes next, ahead of the claim (spec "The handicap outcome"): Handicap's, and Trade's, which
+    // Wanted shares, the quests with an owed bit.
+    if (NotableHaunts_IsOwed(haunt)
+     && (data->quest == HAUNT_QUEST_HANDICAP || data->quest == HAUNT_QUEST_TRADE || data->quest == HAUNT_QUEST_WANTED))
         return HAUNT_TALK_OWED;
     if (NotableHaunts_IsClaimed(haunt))
         return HAUNT_TALK_QUIRK;
@@ -349,8 +352,18 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
             return HAUNT_TALK_GATE;
         break;
     case HAUNT_QUEST_WANTED:
-        // Not built yet: no haunt in the catalog uses it.
-        return HAUNT_TALK_QUIRK;
+        // The talk's one derivation of the wanted species, kept in VAR_0x8009 for the proposal and the trade (spec
+        // "Wanted engine"). No trade for the trainer (a double-battle trainer, a Nuzlocke or One-Type run): QUIRK;
+        // nothing fair to offer: the no-offer line in the proposal's place (spec "No fair offer").
+        switch (NotableWanted_OfferFor(haunt, characterId, &gSpecialVar_0x8009))
+        {
+        case NOTABLE_TRADE_OFFER_NONE:
+            return HAUNT_TALK_QUIRK;
+        case NOTABLE_TRADE_OFFER_NO_FAIR:
+            return HAUNT_TALK_NO_OFFER;
+        default:
+            return HAUNT_TALK_PROPOSAL;
+        }
     }
     return NotableHaunt_PrepareProposal(haunt, characterId) != NULL ? HAUNT_TALK_PROPOSAL : HAUNT_TALK_QUIRK;
 }
@@ -433,6 +446,19 @@ const u8 *NotableHaunt_PrepareProposal(u8 haunt, u8 characterId)
         default:
             return NULL;
         }
+    case HAUNT_QUEST_WANTED:
+        // The trade-back while the trainer holds the player's POKéMON, as at Trade; else the wanted species, as the
+        // talk step derived it into VAR_0x8009.
+        if (NotableTrade_FindRecord(characterId) != NULL)
+        {
+            if (NotableTrade_OfferFor(characterId, gStringVar2) != NOTABLE_TRADE_OFFER_TRADE_BACK)
+                return NULL;
+            return sProposal_TradeBack;
+        }
+        if (gSpecialVar_0x8009 == SPECIES_NONE || gSpecialVar_0x8009 >= NUM_SPECIES)
+            return NULL;
+        BufferSpecies(gStringVar1, gSpecialVar_0x8009);
+        return line != NULL ? line : sProposal_Wanted;
     case HAUNT_QUEST_EGG_SITTING:
         return line != NULL ? line : sProposal_EggSitting;
     case HAUNT_QUEST_COURIER:

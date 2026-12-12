@@ -61,9 +61,11 @@ u16 NotableHaunt_TrainerGraphics(u8 characterId);
 u16 NotableHaunt_BuddyGraphics(u8 characterId);
 // The sprite palettes spawning this trainer (and buddy) would load: one for each palette tag not loaded yet.
 u8 NotableHaunt_PalettesNeeded(u8 characterId, bool8 withBuddy);
-// The talk's second step for this trainer at this haunt now (HAUNT_TALK_*).
+// The talk's second step for this trainer at this haunt now (HAUNT_TALK_*). At a Wanted haunt with the quest open it
+// derives the wanted species into VAR_0x8009 (SPECIES_NONE on a trade-back), where the talk reads it after.
 u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId);
-// The proposal line with its string variables filled for this trainer, unexpanded; NULL when the haunt has none.
+// The proposal line with its string variables filled for this trainer, unexpanded; NULL when the haunt has none. At a
+// Wanted haunt it names the wanted species the talk step left in VAR_0x8009, so the talk step comes first.
 const u8 *NotableHaunt_PrepareProposal(u8 haunt, u8 characterId);
 
 // --- Text, in gStringVar4 --------------------------------------------------------------------------------------

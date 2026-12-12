@@ -286,25 +286,29 @@ bool32 NotableWanted_CanPick(struct BoxPokemon *boxmon)
     return NotableTrade_CanPickWanted(boxmon, WantedSpecies());
 }
 
-u16 NotableWanted_GetOffer(void)
+u16 NotableWanted_OfferFor(u8 haunt, u8 characterId, u16 *wanted)
 {
-    u8 characterId = Character();
-    u16 wanted;
-    u8 slot;
-
-    gSpecialVar_0x8009 = SPECIES_NONE;
+    *wanted = SPECIES_NONE;
     if (!NotableTrade_IsAllowed(characterId))
         return NOTABLE_TRADE_OFFER_NONE;
     // A traded slot, from a Trade or a Wanted haunt: the trade-back, exactly as Trade offers it.
     if (NotableTrade_FindRecord(characterId) != NULL)
-        return NotableTrade_GetOffer();
-    wanted = NotableWanted_GetWantedSpecies(VarGet(VAR_HAUNT_NUMBER), characterId);
-    gSpecialVar_0x8009 = wanted;
-    if (wanted == SPECIES_NONE)
+        return NOTABLE_TRADE_OFFER_TRADE_BACK;
+    *wanted = NotableWanted_GetWantedSpecies(haunt, characterId);
+    if (*wanted == SPECIES_NONE)
         return NOTABLE_TRADE_OFFER_NONE;
-    slot = NotableWanted_OfferSlot(characterId, wanted);
-    BufferOffer(wanted, slot);
-    return slot != 0 ? NOTABLE_TRADE_OFFER_TRADE : NOTABLE_TRADE_OFFER_NO_FAIR;
+    return NotableWanted_OfferSlot(characterId, *wanted) != 0 ? NOTABLE_TRADE_OFFER_TRADE : NOTABLE_TRADE_OFFER_NO_FAIR;
+}
+
+u16 NotableWanted_GetOffer(void)
+{
+    u16 offer = NotableWanted_OfferFor(VarGet(VAR_HAUNT_NUMBER), Character(), &gSpecialVar_0x8009);
+
+    if (offer == NOTABLE_TRADE_OFFER_TRADE_BACK)
+        return NotableTrade_GetOffer();
+    if (offer != NOTABLE_TRADE_OFFER_NONE)
+        BufferOffer(WantedSpecies(), NotableWanted_OfferSlot(Character(), WantedSpecies()));
+    return offer;
 }
 
 u16 NotableWanted_SetUp(void)

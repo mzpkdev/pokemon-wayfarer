@@ -64,6 +64,10 @@ static const u8 *const sTradeLines[HAUNT_TRADE_LINE_COUNT] =
     [HAUNT_TRADE_LINE_FUSED] = COMPOUND_STRING("A fused POKéMON can't be traded.\nIts partner is waiting in the PC."),
     [HAUNT_TRADE_LINE_BAG_FULL] = COMPOUND_STRING("There's no room in the BAG\nfor its held item."),
     [HAUNT_TRADE_LINE_MAILBOX_FULL] = COMPOUND_STRING("There's no room in the PC's MAILBOX\nfor its MAIL."),
+    // Wanted's (spec "Wanted"): {WANTED} is STR_VAR_1 and {FILLER} STR_VAR_2.
+    [HAUNT_TRADE_LINE_WANTED_OFFER] = COMPOUND_STRING("My {STR_VAR_2} for\nyour {STR_VAR_1}, then."),
+    [HAUNT_TRADE_LINE_WANTED_NO_FAIR] =
+        COMPOUND_STRING("I've been looking for a {STR_VAR_1},\nbut I've nothing fair to trade\lfor one."),
 };
 
 // --- Rewards -----------------------------------------------------------------------------------------------------
@@ -132,7 +136,9 @@ const u8 *NotableHaunt_DoneLine(u8 haunt)
     case HAUNT_QUEST_QUIZ: return sDone_Quiz;
     case HAUNT_QUEST_BRING_ME: return sDone_BringMe;
     case HAUNT_QUEST_SWAP_BATTLE: return sDone_SwapBattle;
-    case HAUNT_QUEST_TRADE: return sDone_Trade;
+    // A Wanted trade completes exactly as Trade's (spec "Wanted"), its done line included.
+    case HAUNT_QUEST_TRADE:
+    case HAUNT_QUEST_WANTED: return sDone_Trade;
     default: return NULL;
     }
 }

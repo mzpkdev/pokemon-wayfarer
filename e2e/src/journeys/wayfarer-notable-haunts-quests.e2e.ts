@@ -11,8 +11,8 @@ import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
 // Notable haunt quests through to their reward (the notable haunts spec: "Quests", "Catch me one", "Quiz", "One on
-// one", "Bring me", "Swap battle", "Handicap", "Egg sitting", "Courier", "Trade", "Rewards and claims"). Each journey pins
-// a day and world progress (0 unless the haunt says otherwise) that places a trainer at the haunt
+// one", "Bring me", "Swap battle", "Handicap", "Egg sitting", "Courier", "Trade", "Wanted", "Rewards and claims"). Each
+// journey pins a day and world progress (0 unless the haunt says otherwise) that places a trainer at the haunt
 // (game/tools/notable_haunts/placement.py gives the same days), stands the player in front of them, and plays the
 // quest. Each trainer's first reward-pool entry, an item, is open.
 const trainerLocalId = 0xfb // LOCALID_NOTABLE_HAUNT_TRAINER
@@ -24,6 +24,7 @@ const askedBit = 0x01 // NotableHauntSlot.asked, the third byte's lowest bit
 const owedBit = 0x02 // NotableHauntSlot.owed, the third byte's next bit
 const followUpBit = 0x04 // NotableHauntSlot.followUp, after it
 const questHandicap = 12 // HAUNT_QUEST_HANDICAP
+const questWanted = 9 // HAUNT_QUEST_WANTED
 const rewardCountersOffset = openSlots * hauntSlotBytes // NotableHauntState.rewardCounters, after the slots
 const trainerBytes = 5 // (NOTABLE_HAUNT_TRAINER_COUNT + 7) / 8
 // The slots and the per-trainer state after them: reward counters and eggs given (19 bytes each), then the
@@ -179,6 +180,9 @@ const lines = {
   blueNo: "Pfft. Whatever. Your loss!",
   bluePraise: "Not bad! ...For someone who isn’t me, anyway.",
   blueBye: "Smell ya later!",
+  blueNotReady: "What, that’s it? You’re not ready. Come back later!",
+  wantedProposal: "I’ve been looking for a HORSEA. Got one to trade?",
+  wantedOffer: "My NIDORINO for your HORSEA, then.",
   eggProposal: "Could you hold on to this egg for a while?",
   eggReceived: "received an EGG.",
   eggToPc: "There’s no room in the party. The EGG was sent to the PC.",
@@ -429,6 +433,13 @@ describe.sequential("Wayfarer notable haunt quests", () => {
       symbols.address("gNotableHauntsDebugQuest"),
       new Uint8Array([on ? questHandicap : 0]),
     )
+  }
+  // No catalog haunt is a Wanted haunt yet: the test hook makes the haunt one after placement, which keeps its trainer.
+  // A new arrange clears it.
+  const forceWanted = async (haunt: Haunt): Promise<void> => {
+    const symbols = await readSkyEmuSymbols(requireSymbolsPath())
+    await client.writeBytes(symbols.address("gNotableHauntsDebugHaunt"), new Uint8Array([haunt.haunt]))
+    await client.writeBytes(symbols.address("gNotableHauntsDebugQuest"), new Uint8Array([questWanted]))
   }
   // keepHaunts: the haunt state is put back as it was before the new game, as when the player comes back later.
   const arrange = async (
@@ -952,6 +963,51 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     // The record is free: his next placement offers SCYTHER again.
     await clearClaim(cinnabarShore.haunt)
     expect((await talk(game, "trade-after", { answer: "no" })).text).toContain(lines.tradeProposal)
+  })
+
+  it("trades a HORSEA to Blue for his NIDORINO when the Cinnabar shore plays Wanted: none to give, then the trade and the claim", async () => {
+    // Blue at 5 badges wants HORSEA, the shore's strongest local species of his aces' types, and offers his slot 3,
+    // NIDORINO. With no HORSEA in the party, YES is NOT_READY and the screen never opens.
+    await arrange(cinnabarShore, { party: [{ species: "pikachu", level: 20 }] })
+    await forceWanted(cinnabarShore)
+    const none = await talk(game, "wanted-none", { answer: "yes" })
+    for (const line of [lines.wantedProposal, lines.blueYes, lines.blueNotReady, lines.blueBye])
+      expect(none.text).toContain(line)
+    expect(none.text).not.toContain(lines.wantedOffer)
+    expect(none.screens).toEqual([])
+    expect((await slotOf(cinnabarShore.haunt))?.claimed).toBe(false)
+
+    // A HORSEA: the offer, the screen with only the HORSEA lit, the scene, the done line, PRAISE and his reward.
+    await arrange(cinnabarShore, {
+      party: [
+        { species: "horsea", level: 20 },
+        { species: "pikachu", level: 20 },
+      ],
+    })
+    await forceWanted(cinnabarShore)
+    const before = await score(blue)
+    const traded = await talk(game, "wanted-fair", { answer: "yes", partyPick: { refused: [1] } })
+    for (const line of [
+      lines.wantedProposal,
+      lines.blueYes,
+      lines.wantedOffer,
+      lines.tradeDone,
+      lines.bluePraise,
+      lines.blueBye,
+    ])
+      expect(traded.text).toContain(line)
+    expect(traded.screens).toContain("storage")
+    expect((await game.state.read()).party.map((mon) => mon.species)).toEqual(["nidorino", "pikachu"])
+    expect(await partyLevel(0)).toBe(20)
+    expect(await rewardCounter(blue)).toBe(1)
+    expect(await score(blue)).toBe(before + questPoints)
+    const slot = await slotOf(cinnabarShore.haunt)
+    expect(slot?.claimed).toBe(true)
+    expect(slot?.owed).toBe(false)
+    // One trade per placement: the next talk is QUIRK.
+    const again = await talk(game, "wanted-again")
+    expect(again.text).not.toContain(lines.wantedProposal)
+    expect(again.prompts).toBe(0)
   })
 
   it("owes Blue's SILK SCARF after a trade while the Bag is full, and plays the done flow again until it is given", async () => {
