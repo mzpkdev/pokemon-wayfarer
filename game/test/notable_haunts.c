@@ -56,18 +56,18 @@ static struct NotableHauntSlot *Place(u32 i, u8 haunt, u8 characterId)
     return slot;
 }
 
-TEST("The Kanto haunt catalog is numbered in catalog order and tagged")
+TEST("The haunt catalog is numbered in catalog order, Kanto's then Johto's, and tagged")
 {
     u32 i;
     const struct NotableHaunt *haunt;
 
-    EXPECT_EQ(NOTABLE_HAUNT_COUNT, 22);
+    EXPECT_EQ(NOTABLE_HAUNT_COUNT, 41);
     for (i = 1; i <= NOTABLE_HAUNT_COUNT; i++)
     {
         haunt = NotableHaunt_Get(i);
         EXPECT(haunt != NULL);
         EXPECT_EQ((u32)haunt->number, i);
-        EXPECT_EQ((u32)haunt->region, HAUNT_REGION_KANTO);
+        EXPECT_EQ((u32)haunt->region, i <= NOTABLE_HAUNT_LEAGUE_PLAZA ? HAUNT_REGION_KANTO : HAUNT_REGION_JOHTO);
         EXPECT_EQ((u32)haunt->capacity, 1);
         EXPECT(haunt->name != NULL);
         EXPECT(haunt->mapCount >= 1);
@@ -117,6 +117,39 @@ TEST("The Kanto haunt catalog is numbered in catalog order and tagged")
     EXPECT_EQ(NotableHaunt_Get(NOTABLE_HAUNT_INDIGO_PLATEAU)->themeMask, 0);
     EXPECT(NotableHaunt_Get(NOTABLE_HAUNT_CELADON_GAME_CORNER)->lossLine != NULL);
     EXPECT(NotableHaunt_Get(NOTABLE_HAUNT_SEAFOAM_ISLANDS)->lossLine == NULL);
+
+    // Johto's: its elite haunt, its walks, and the quests the drafts changed.
+    EXPECT_EQ(NOTABLE_HAUNT_CHERRYGROVE_CITY, NOTABLE_HAUNT_LEAGUE_PLAZA + 1);
+    haunt = NotableHaunt_Get(NOTABLE_HAUNT_MT_SILVER);
+    EXPECT_EQ((u32)haunt->quest, HAUNT_QUEST_ONE_ON_ONE);
+    EXPECT_EQ((u32)haunt->eliteTR, 120);
+    EXPECT_EQ((u32)haunt->setting, HAUNT_SETTING_REMOTE);
+    EXPECT_EQ((u32)haunt->themeMask, (1u << TYPE_ICE) | (1u << TYPE_DARK) | (1u << TYPE_DRAGON));
+
+    haunt = NotableHaunt_Get(NOTABLE_HAUNT_UNION_CAVE);
+    EXPECT_EQ((u32)haunt->quest, HAUNT_QUEST_WALK_WITH_ME);
+    EXPECT(!haunt->bySea);
+    EXPECT_EQ((u32)haunt->exit->tile.map, MAP_UNION_CAVE_1F_HNS);
+    EXPECT_EQ((u32)haunt->exit->tile.x, 32);
+    EXPECT_EQ((u32)haunt->exit->tile.y, 45);
+    EXPECT_EQ((u32)haunt->wrongExitCount, 3);
+
+    haunt = NotableHaunt_Get(NOTABLE_HAUNT_OLIVINE_HARBOUR);
+    EXPECT(haunt->bySea);
+    EXPECT(haunt->exit == NULL);
+    EXPECT_EQ((u32)haunt->hometown, HAUNT_HOMETOWN_OLIVINE);
+    EXPECT_EQ((u32)haunt->wrongExits[0].edge, HAUNT_EDGE_NORTH);
+
+    haunt = NotableHaunt_Get(NOTABLE_HAUNT_TOHJO_FALLS);
+    EXPECT_EQ((u32)haunt->stand.map, MAP_TOHJO_FALLS_CAVERN_HNS);
+    EXPECT_EQ((u32)haunt->stand.x, 64);
+    EXPECT_EQ((u32)haunt->stand.y, 22);
+
+    EXPECT_EQ(NotableHaunt_Get(NOTABLE_HAUNT_ILEX_FOREST)->questArg, SPECIES_PICHU);
+    EXPECT_EQ(NotableHaunt_Get(NOTABLE_HAUNT_MOOMOO_FARM)->questArg, HAUNT_ITEM_KIND_BERRY);
+    EXPECT_EQ((u32)NotableHaunt_Get(NOTABLE_HAUNT_SPROUT_TOWER)->quest, HAUNT_QUEST_HANDICAP);
+    EXPECT_EQ((u32)NotableHaunt_Get(NOTABLE_HAUNT_NATIONAL_PARK)->quest, HAUNT_QUEST_WANTED);
+    EXPECT_EQ((u32)NotableHaunt_Get(NOTABLE_HAUNT_GOLDENROD_GAME_CORNER)->hometown, HAUNT_HOMETOWN_GOLDENROD);
 }
 
 TEST("An elite haunt is active only from its gate TR")
@@ -129,6 +162,9 @@ TEST("An elite haunt is active only from its gate TR")
     EXPECT(NotableHaunt_IsActive(victoryRoad, 80));
     EXPECT(NotableHaunt_IsActive(route1, 0));
     EXPECT(!NotableHaunt_IsActive(NULL, 200));
+    // Johto's gate is its own.
+    EXPECT(!NotableHaunt_IsActive(NotableHaunt_Get(NOTABLE_HAUNT_MT_SILVER), 119));
+    EXPECT(NotableHaunt_IsActive(NotableHaunt_Get(NOTABLE_HAUNT_MT_SILVER), 120));
 }
 
 TEST("The haunt state packs into 105 bytes of SaveBlock3")
@@ -517,6 +553,53 @@ static void SetKantoBadges(u32 count)
     SetGiovanniAtGym(FALSE);
 }
 
+// Johto's and Hoenn's badges in story order: with Kanto's, the Johto worked examples' "N badges", N in each
+// region's order at once.
+static const u8 sJohtoBadgeOrder[] =
+{
+    NOTABLE_TRAINER_FALKNER, NOTABLE_TRAINER_BUGSY, NOTABLE_TRAINER_WHITNEY, NOTABLE_TRAINER_MORTY,
+    NOTABLE_TRAINER_CHUCK, NOTABLE_TRAINER_JASMINE, NOTABLE_TRAINER_PRYCE, NOTABLE_TRAINER_CLAIR,
+};
+
+static const u8 sHoennBadgeOrder[] =
+{
+    NOTABLE_TRAINER_ROXANNE, NOTABLE_TRAINER_BRAWLY, NOTABLE_TRAINER_WATTSON, NOTABLE_TRAINER_FLANNERY,
+    NOTABLE_TRAINER_NORMAN, NOTABLE_TRAINER_WINONA, NOTABLE_TRAINER_TATE_LIZA, NOTABLE_TRAINER_JUAN,
+};
+
+static void SetBadge(u8 characterId, bool8 held)
+{
+    const struct NotableHauntBadge *badge = &gNotableHauntHometownBadges[NotableHaunts_GetTrainerHometown(characterId)];
+
+    SetBadgeStateForRegion(badge->region, badge->index, held);
+}
+
+// A save at a Johto worked example's badge count: the first `count` badges of each region, the Radio Tower quiz
+// solved, Jasmine back at her Gym, and Giovanni's Gym object hidden (as for Kanto's).
+static void SetBadgesInEachRegion(u32 count)
+{
+    u32 i;
+
+    SetKantoBadges(count > 8 ? 8 : count);
+    for (i = 0; i < 8; i++)
+    {
+        SetBadge(sJohtoBadgeOrder[i], i < count);
+        SetBadge(sHoennBadgeOrder[i], i < count);
+    }
+    FlagSet(FLAG_ENABLE_RADIO);
+    FlagClear(FLAG_HIDE_OLIVINE_CITY_GYM_JASMINE);
+}
+
+// How many of the placement's open haunts lie in [first, last].
+static u32 OpenBetween(const struct NotableHauntPlacement *placement, u8 first, u8 last)
+{
+    u32 i, n = 0;
+
+    for (i = 0; i < placement->count; i++)
+        n += placement->haunt[i] >= first && placement->haunt[i] <= last;
+    return n;
+}
+
 static u32 WorldProgressAt(u32 badges)
 {
     return badges <= 8 ? badges * 10 : 80 + (badges - 8) * 5;
@@ -624,7 +707,7 @@ TEST("Placement reproduces the Kanto worked examples' scenes")
     }
 }
 
-TEST("Placement opens one Kanto haunt in six, and nothing on day 1")
+TEST("Placement opens one haunt in six in each region, and nothing on day 1")
 {
     struct NotableHauntPlacement placement;
     u32 day;
@@ -635,9 +718,14 @@ TEST("Placement opens one Kanto haunt in six, and nothing on day 1")
     NotableHaunts_ComputePlacement(1, 160, &placement);
     EXPECT_EQ(placement.count, 0);
     NotableHaunts_ComputePlacement(2, 0, &placement);
-    EXPECT_EQ(placement.count, 3);      // 3 of the 17 active below TR 80
+    EXPECT_EQ(placement.count, 6);
+    EXPECT_EQ(OpenBetween(&placement, 1, NOTABLE_HAUNT_LEAGUE_PLAZA), 3);                       // 3 of Kanto's 17 below TR 80
+    EXPECT_EQ(OpenBetween(&placement, NOTABLE_HAUNT_CHERRYGROVE_CITY, NOTABLE_HAUNT_MT_SILVER), 3); // 3 of Johto's 18
     NotableHaunts_ComputePlacement(2, 80, &placement);
-    EXPECT_EQ(placement.count, 4);      // 4 of 22 from 80
+    EXPECT_EQ(OpenBetween(&placement, 1, NOTABLE_HAUNT_LEAGUE_PLAZA), 4);                       // 4 of 22 from 80
+    EXPECT_EQ(OpenBetween(&placement, NOTABLE_HAUNT_CHERRYGROVE_CITY, NOTABLE_HAUNT_MT_SILVER), 3);
+    NotableHaunts_ComputePlacement(2, 120, &placement);
+    EXPECT_EQ(OpenBetween(&placement, NOTABLE_HAUNT_CHERRYGROVE_CITY, NOTABLE_HAUNT_MT_SILVER), 4); // 4 of 19 from 120
     // Route 1's first open days.
     for (day = 1; day <= 12; day++)
     {
@@ -718,6 +806,69 @@ TEST("Placement never seats Giovanni in Viridian City, nor Misty on her date's r
         EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_CERULEAN_CAPE), NOTABLE_TRAINER_MISTY);
     }
     FlagClear(FLAG_HIDE_CERULEAN_GYM_TRAINERS);
+}
+
+TEST("Placement keeps Bugsy out of Ilex Forest until his badge")
+{
+    struct NotableHauntPlacement placement;
+    u32 day, found = 0;
+
+    ResetHaunts();
+    for (day = 2; day <= 300; day++)
+    {
+        SetBadgesInEachRegion(1);
+        NotableHaunts_ComputePlacement(day, 10, &placement);
+        EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_ILEX_FOREST), NOTABLE_TRAINER_BUGSY);
+        SetBadgesInEachRegion(2);
+        NotableHaunts_ComputePlacement(day, 20, &placement);
+        found += HeldAt(&placement, NOTABLE_HAUNT_ILEX_FOREST) == NOTABLE_TRAINER_BUGSY;
+    }
+    EXPECT(found > 0);
+    FlagClear(FLAG_ENABLE_RADIO);
+}
+
+TEST("Placement keeps Whitney off Goldenrod's haunts until the Radio Tower quiz is solved")
+{
+    struct NotableHauntPlacement placement;
+    u32 day, found = 0;
+
+    ResetHaunts();
+    SetBadgesInEachRegion(3);
+    for (day = 2; day <= 300; day++)
+    {
+        FlagClear(FLAG_ENABLE_RADIO);
+        NotableHaunts_ComputePlacement(day, 30, &placement);
+        EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_GOLDENROD_GAME_CORNER), NOTABLE_TRAINER_WHITNEY);
+        EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_ROUTE34_DAYCARE), NOTABLE_TRAINER_WHITNEY);
+        FlagSet(FLAG_ENABLE_RADIO);
+        NotableHaunts_ComputePlacement(day, 30, &placement);
+        found += HeldAt(&placement, NOTABLE_HAUNT_GOLDENROD_GAME_CORNER) == NOTABLE_TRAINER_WHITNEY;
+    }
+    EXPECT(found > 0);
+    FlagClear(FLAG_ENABLE_RADIO);
+}
+
+TEST("Placement keeps Jasmine off Olivine's haunts while she tends AMPHY, and Giovanni away from Tohjo Falls")
+{
+    struct NotableHauntPlacement placement;
+    u32 day, found = 0;
+
+    ResetHaunts();
+    SetBadgesInEachRegion(8);
+    for (day = 2; day <= 300; day++)
+    {
+        FlagSet(FLAG_HIDE_OLIVINE_CITY_GYM_JASMINE);
+        NotableHaunts_ComputePlacement(day, 80, &placement);
+        EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_OLIVINE_CAFE), NOTABLE_TRAINER_JASMINE);
+        EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_OLIVINE_HARBOUR), NOTABLE_TRAINER_JASMINE);
+        EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_MOOMOO_FARM), NOTABLE_TRAINER_JASMINE);
+        FlagClear(FLAG_HIDE_OLIVINE_CITY_GYM_JASMINE);
+        NotableHaunts_ComputePlacement(day, 80, &placement);
+        found += HeldAt(&placement, NOTABLE_HAUNT_OLIVINE_CAFE) == NOTABLE_TRAINER_JASMINE;
+        EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_TOHJO_FALLS), NOTABLE_TRAINER_GIOVANNI);
+    }
+    EXPECT(found > 0);
+    FlagClear(FLAG_ENABLE_RADIO);
 }
 
 static void StampDay(u16 day)
@@ -929,26 +1080,26 @@ TEST("Placement never places the trainer walking with the player, and the phone 
 
 // Reports what placement costs on a map load, in scanlines (1,232 cycles; 228 a frame): a load that changes none of
 // its inputs reuses the saved placement; a recompute (a new day, a badge, an event) works it out, here with
-// Kanto's 4 open haunts and with 13.
+// Kanto's 4 open haunts and Johto's 3, and with every open slot filled (16).
 #define TICKS_TO_SCANLINES(ticks) ((ticks) * 64 / 1232)
 
 TEST("Placement cost on a map load")
 {
     struct NotableHauntPlacement placement;
-    struct Benchmark unchanged, update, open4, open13;
+    struct Benchmark unchanged, update, open7, open16;
 
     ResetHaunts();
     SetWorldProgress(8);
     StampDay(36);
     BENCHMARK(&update) { NotableHaunts_UpdatePlacement(); }
     BENCHMARK(&unchanged) { NotableHaunts_UpdatePlacement(); }
-    BENCHMARK(&open4) { NotableHaunts_ComputePlacement(36, 80, &placement); }
-    EXPECT_EQ(placement.count, 4);
-    BENCHMARK(&open13) { NotableHaunts_ComputePlacementOpening(36, 80, 13, &placement); }
-    EXPECT_EQ(placement.count, 13);
-    Test_MgbaPrintf("placement cost: unchanged load %d, update (new day) %d, compute (4 open) %d, compute (13 open) %d scanlines",
+    BENCHMARK(&open7) { NotableHaunts_ComputePlacement(36, 80, &placement); }
+    EXPECT_EQ(placement.count, 7);
+    BENCHMARK(&open16) { NotableHaunts_ComputePlacementOpening(36, 80, NOTABLE_HAUNT_OPEN_SLOTS, &placement); }
+    EXPECT_EQ(placement.count, NOTABLE_HAUNT_OPEN_SLOTS);
+    Test_MgbaPrintf("placement cost: unchanged load %d, update (new day) %d, compute (7 open) %d, compute (16 open) %d scanlines",
                     TICKS_TO_SCANLINES(unchanged.ticks), TICKS_TO_SCANLINES(update.ticks),
-                    TICKS_TO_SCANLINES(open4.ticks), TICKS_TO_SCANLINES(open13.ticks));
+                    TICKS_TO_SCANLINES(open7.ticks), TICKS_TO_SCANLINES(open16.ticks));
     EXPECT_LT(TICKS_TO_SCANLINES(unchanged.ticks), 23);   // a tenth of a frame
     ResetHaunts();
 }

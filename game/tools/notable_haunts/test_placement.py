@@ -86,13 +86,22 @@ SPEC_NEXT_DOOR = {
         "cerulean": {"cerulean_cave"},
         "viridian": {"route_1", "viridian_city"},
     },
-    "johto": {},
+    "johto": {
+        "violet": {"trainer_school", "sprout_tower"},
+        "goldenrod": {"route34_daycare", "goldenrod_game_corner"},
+        "ecruteak": {"burned_tower"},
+        "olivine": {"moomoo_farm", "olivine_harbour", "olivine_cafe"},
+        "cianwood": {"cianwood_shore"},
+    },
     "hoenn": {},
 }
 # Seafoam Islands is entered from Route 20, which meets Cinnabar; Diglett's Cave from Route 2, which meets Viridian.
 MAP_ADDS = {
     "kanto": {"cinnabar": {"seafoam_islands"}, "viridian": {"digletts_cave"}},
-    "johto": {},
+    # Union Cave is entered from Routes 32 and 33, which meet Violet and Azalea; Mt. Mortar from Route 42, which
+    # meets Ecruteak and Mahogany.
+    "johto": {"violet": {"union_cave"}, "azalea": {"union_cave"}, "ecruteak": {"mt_mortar"},
+              "mahogany": {"mt_mortar"}},
     "hoenn": {},
 }
 
