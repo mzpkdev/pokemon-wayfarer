@@ -14,7 +14,6 @@
 #include "notable_haunts.h"
 #include "notable_courier.h"
 #include "notable_egg.h"
-#include "notable_trade.h"
 #include "notable_handicap_battle.h"
 #include "notable_interactions.h"
 #include "notable_trade.h"
