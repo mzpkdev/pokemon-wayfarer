@@ -36,11 +36,14 @@
 
 struct BoxPokemon;
 
-// The haunt's wanted species for the trainer: of the species the haunt's wild tables hold (every map, method and time
-// of day, each slot's stage cap and the stages it steps down to), the strongest by line value, then the lowest
+// The haunt's wanted species for the trainer: of the species the haunt's wild tables hold (every map's base header,
+// method and time of day, each slot's stage cap and the stages it steps down to), the strongest by line value, then the lowest
 // species number, that shares a type with the trainer's aces; else the strongest of any type. SPECIES_NONE for no
 // haunt or trainer, or a haunt with no local species. At worst 171 scanlines (Cerulean Cave): a talk derives it once.
 u16 NotableWanted_GetWantedSpecies(u8 haunt, u8 characterId);
+// Whether a wild header joins a Wanted haunt's pool: only a map's base header, its first, so a map with one table per
+// day or per set reads one; never the Bug-Catching Contest park's, whose tables are all its contest days'.
+bool32 NotableWanted_IsPoolHeader(u32 headerId);
 // The filler offered for the wanted species (a roster slot, 0-based): of the trainer's filler slots, the one with the
 // highest line value at its current stage that is at most the wanted species', ties to the highest-numbered slot, and
 // never of the wanted species' family. 0 when there is no fair offer.

@@ -2,6 +2,7 @@
 #include "challenge_menu.h"
 #include "data.h"
 #include "event_data.h"
+#include "fake_rtc.h"
 #include "follower_npc.h"
 #include "item.h"
 #include "load_save.h"
@@ -31,6 +32,7 @@
 #include "constants/notable_haunts.h"
 #include "constants/notable_trainers.h"
 #include "constants/species.h"
+#include "constants/vars.h"
 #include "constants/wayfarer_ferry.h"
 #include "constants/wayfarer_origin.h"
 
@@ -153,6 +155,47 @@ TEST("Haunt quests: By sea, the walk is offered only with a ship at the berth an
     if (!hadTicket)
         RemoveBagItem(ITEM_SS_TICKET, 1);
     ResetHaunts();
+}
+
+TEST("Haunt quests: By sea, a berth's ship out of service boards no walk: the Aqua during the maiden voyage")
+{
+    u16 origin = gSaveBlock3Ptr->wayfarerHoenn.startingOriginId, aquaState = VarGet(VAR_SSAQUA_STATE);
+    bool8 hadTicket = CheckBagHasItem(ITEM_SS_TICKET, 1);
+    u8 hour;
+
+    if (!hadTicket)
+        AddBagItem(ITEM_SS_TICKET, 1);
+    FakeRtc_ManuallySetTime(1, 12, 0, 0);
+    // A Johto start before the maiden voyage: the berth keeps the Aqua in, but its sailor runs the story voyage.
+    gSaveBlock3Ptr->wayfarerHoenn.startingOriginId = ORIGIN_NEW_BARK;
+    VarSet(VAR_SSAQUA_STATE, 0);
+    EXPECT(Ferry_IsMaidenVoyagePending());
+    EXPECT_EQ(Ferry_GetPortShip(FERRY_PORT_OLIVINE), FERRY_SHIP_AQUA);
+    EXPECT(!NotableHaunt_CanBoardBySea(FERRY_PORT_OLIVINE));
+    // Once the voyage is over the Aqua is a ferry like any other, and the walk boards her.
+    VarSet(VAR_SSAQUA_STATE, 8);
+    EXPECT(!Ferry_IsMaidenVoyagePending());
+    EXPECT_EQ(Ferry_GetPortShip(FERRY_PORT_OLIVINE), FERRY_SHIP_AQUA);
+    EXPECT(NotableHaunt_CanBoardBySea(FERRY_PORT_OLIVINE));
+    // Lilycove, at an hour its table berths the Aqua: none in service while the voyage is pending, so no walk.
+    for (hour = 0; hour < 24 && Ferry_ScheduledShip(FERRY_PORT_LILYCOVE, hour) != FERRY_SHIP_AQUA; hour++)
+        ;
+    EXPECT(hour < 24);
+    FakeRtc_ManuallySetTime(1, hour, 0, 0);
+    VarSet(VAR_SSAQUA_STATE, 0);
+    EXPECT(Ferry_GetPortShip(FERRY_PORT_LILYCOVE) != FERRY_SHIP_AQUA);
+    EXPECT(!NotableHaunt_CanBoardBySea(FERRY_PORT_LILYCOVE));
+    VarSet(VAR_SSAQUA_STATE, 8);
+    EXPECT_EQ(Ferry_GetPortShip(FERRY_PORT_LILYCOVE), FERRY_SHIP_AQUA);
+    EXPECT(NotableHaunt_CanBoardBySea(FERRY_PORT_LILYCOVE));
+    // No ticket, no port: never.
+    RemoveBagItem(ITEM_SS_TICKET, 1);
+    EXPECT(!NotableHaunt_CanBoardBySea(FERRY_PORT_OLIVINE));
+    EXPECT(!NotableHaunt_CanBoardBySea(FERRY_PORT_NONE));
+    if (hadTicket)
+        AddBagItem(ITEM_SS_TICKET, 1);
+    gSaveBlock3Ptr->wayfarerHoenn.startingOriginId = origin;
+    VarSet(VAR_SSAQUA_STATE, aquaState);
 }
 
 TEST("Haunt quests: YES to a walk starts it with an able POKéMON, and is NOT_READY without one")

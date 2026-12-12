@@ -33,6 +33,7 @@
 #include "overworld.h"
 #include "fake_rtc.h"
 #include "notable_haunt_talk.h"
+#include "notable_haunts.h"
 #include "notable_story.h"
 #include "script.h"
 #include "sprite.h"
@@ -4773,6 +4774,9 @@ bool8 WayfarerWalkers_IsLeaderAtHome(u8 characterId)
     u8 slot = WorldSim_SlotForCharacter(characterId);
     const struct WayfarerWorldRecord *record;
 
+    // A face-only leader (no world record) never travels: at home whenever their Gym object is shown.
+    if (NotableHaunts_IsFaceOnlyLeader(characterId))
+        return NotableHaunts_IsGymObjectShown(characterId);
     if (slot >= WORLD_SIM_TRAINER_COUNT || !(Trainer(slot)->flags & WORLD_TRAINER_FLAG_GYM_LEADER))
         return FALSE;
     record = &State()->records[slot];

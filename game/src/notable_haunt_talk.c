@@ -10,6 +10,7 @@
 #include "fieldmap.h"
 #include "item.h"
 #include "league_selection.h"
+#include "notable_friendship.h"
 #include "notable_haunt_walk.h"
 #include "notable_haunts.h"
 #include "notable_courier.h"
@@ -171,7 +172,8 @@ u8 NotableHaunt_PickRecipient(u8 sender, const struct NotableHaunt *haunt, const
             const struct NotableTrainer *other = GetNotableTrainerById(id);
             bool8 placed = IsPlaced(placement, id);
 
-            if (other == NULL || id == NOTABLE_TRAINER_TATE_LIZA)
+            // Tate & Liza are never placed: only their home Gym names them.
+            if (other == NULL)
                 continue;
             if (pass == 0)
             {
@@ -203,8 +205,8 @@ static void GetSavedPlacement(struct NotableHauntPlacement *placement)
         placement->characterId[i] = i < placement->count ? NotableHaunts_GetPlacedCharacter(placement->haunt[i]) : 0;
 }
 
-// The Gym Leaders really at home in their Gym right now (the world simulation's state), unplaced, bit
-// characterId - 1.
+// The Gym Leaders really at home in their Gym right now (the world simulation's state), unplaced, whom the player has
+// met (a Gym delivers only to a leader already introduced), bit characterId - 1.
 static u64 HomeGyms(const struct NotableHauntPlacement *placement)
 {
     u64 mask = 0;
@@ -213,7 +215,7 @@ static u64 HomeGyms(const struct NotableHauntPlacement *placement)
     for (id = 1; id <= NOTABLE_TRAINER_COUNT; id++)
     {
         if (NotableHaunts_GetTrainerHometown(id) != HAUNT_HOMETOWN_NONE && !IsPlaced(placement, id)
-         && WayfarerWalkers_IsLeaderAtHome(id))
+         && NotableFriendship_IsIntroduced(id) && WayfarerWalkers_IsLeaderAtHome(id))
             mask |= 1ull << (id - 1);
     }
     return mask;

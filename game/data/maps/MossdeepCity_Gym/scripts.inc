@@ -54,6 +54,14 @@ MossdeepCity_Gym_EventScript_SetSwitch4Metatiles::
 	end
 
 MossdeepCity_Gym_EventScript_TateAndLiza::
+#if IS_WAYFARER
+	@ Before the first battle the leaders introduce themselves once (notable-story-continuity.md#2-introductions)
+	goto_if_defeated TRAINER_TATE_AND_LIZA_1, MossdeepCity_Gym_EventScript_TateAndLizaBattle
+	lock
+	faceplayer
+	notable_introduce NOTABLE_TRAINER_TATE_LIZA, MossdeepCity_Gym_Text_TateAndLizaName
+MossdeepCity_Gym_EventScript_TateAndLizaBattle::
+#endif
 	trainerbattle_double TRAINER_TATE_AND_LIZA_1, MossdeepCity_Gym_Text_TateAndLizaIntro, MossdeepCity_Gym_Text_TateAndLizaDefeat, MossdeepCity_Gym_Text_TateAndLizaNeedTwoMons, MossdeepCity_Gym_EventScript_TateAndLizaDefeated, NO_MUSIC
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, MossdeepCity_Gym_EventScript_TateAndLizaRematch
@@ -546,6 +554,14 @@ MossdeepCity_Gym_Text_NicholasPostBattle:
 	.string "All right! I think I'll develop a special\n"
 	.string "invincible POKéMON power next.$"
 
+#if IS_WAYFARER
+MossdeepCity_Gym_Text_TateAndLizaName:
+	.string "TATE: I'm TATE!\n"
+	.string "LIZA: And I'm LIZA!\p"
+	.string "TATE: We lead the MOSSDEEP GYM…\n"
+	.string "LIZA: …together!$"
+
+#endif
 MossdeepCity_Gym_Text_TateAndLizaIntro:
 	.string "TATE: Hehehe… Were you surprised?\p"
 	.string "LIZA: Fufufu… Were you surprised?\p"

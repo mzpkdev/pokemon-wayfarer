@@ -112,13 +112,21 @@ bool8 NotableHaunt_CanOfferWalk(u8 haunt, u8 characterId)
     // A follower needs walking frames: the world trainers have them, the face-only thirteen don't.
     if (WorldSim_SlotForCharacter(characterId) >= WORLD_SIM_TRAINER_COUNT)
         return FALSE;
-    if (data->bySea)
-    {
-        u8 port = WalkPort(data);
-        if (port == FERRY_PORT_NONE || Ferry_GetPortShip(port) == FERRY_SHIP_NONE || !CheckBagHasItem(ITEM_SS_TICKET, 1))
-            return FALSE;
-    }
+    if (data->bySea && !NotableHaunt_CanBoardBySea(WalkPort(data)))
+        return FALSE;
     return TRUE;
+}
+
+bool8 NotableHaunt_CanBoardBySea(u8 port)
+{
+    u8 ship;
+
+    if (port == FERRY_PORT_NONE)
+        return FALSE;
+    // The berth can show a ship that isn't in service: Olivine's Aqua while the maiden voyage is pending, whose
+    // sailor boards the story voyage, where the walk's exit never comes.
+    ship = Ferry_GetPortShip(port);
+    return ship != FERRY_SHIP_NONE && Ferry_ShipInService(ship) && CheckBagHasItem(ITEM_SS_TICKET, 1);
 }
 
 bool8 NotableHaunts_StartWalk(u8 haunt, u8 characterId)

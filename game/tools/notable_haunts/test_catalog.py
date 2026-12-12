@@ -1,6 +1,7 @@
 """Acceptance item 1 (catalog) of the notable haunts spec: the validator accepts the catalog and refuses bad tags."""
 
 import copy
+import itertools
 import json
 import os
 import sys
@@ -31,9 +32,28 @@ class CatalogTagTest(unittest.TestCase):
     def test_catalog_is_valid(self):
         self.assertEqual(G.validate(CATALOG), [])
 
-    def test_kanto_is_numbered_one_to_twenty_two_in_catalog_order(self):
-        self.assertEqual([h["number"] for h in CATALOG["haunts"]], list(range(1, 23)))
-        self.assertTrue(all(h["region"] == "kanto" for h in CATALOG["haunts"]))
+    def test_numbers_are_contiguous_and_regions_are_fill_order_blocks(self):
+        haunts = CATALOG["haunts"]
+        self.assertEqual([h["number"] for h in haunts], list(range(1, len(haunts) + 1)))
+        blocks = [region for region, _ in itertools.groupby(h["region"] for h in haunts)]
+        self.assertEqual(len(blocks), len(set(blocks)), "a region is split into several blocks")
+        self.assertEqual(blocks, sorted(blocks, key=G.REGIONS.index), "regions are out of fill order")
+        self.assertEqual([h["number"] for h in haunts if h["region"] == "kanto"], list(range(1, 23)))
+
+    def test_region_blocks_follow_the_fill_order(self):
+        def swap(data):
+            a, b = data["haunts"][20:22]     # Kanto's own 21 and 22: an interleaved region would split the block
+            a["region"] = "hoenn"
+            b["region"] = "johto"
+        data = copy.deepcopy(CATALOG)
+        swap(data)
+        self.assertTrue([e for e in G.validate(data) if "fill order" in e])
+        data = copy.deepcopy(CATALOG)
+        data["haunts"][5]["region"] = "johto"        # Johto inside Kanto's block
+        self.assertTrue([e for e in G.validate(data) if "fill order" in e])
+        data = copy.deepcopy(CATALOG)
+        data["haunts"][-1]["region"] = "alola"       # a block of its own at the end is fine
+        self.assertFalse([e for e in G.validate(data) if "fill order" in e])
 
     def test_generated_output_is_current(self):
         ids, table = G.generate(CATALOG)
@@ -135,12 +155,128 @@ class CatalogMapTest(unittest.TestCase):
         self.assertTrue(errors_with(lambda h: (h["stand"].update(x=18, y=2), h["buddy"].update(x=17, y=2),
                                                h.pop("buddyDerived")), "rock_tunnel", maps=True))
 
+    def test_tiles_must_hold_in_every_layout_the_map_can_load(self):
+        # Shoal Cave's entrance room loads its high-tide layout through setmaplayoutindex; (12, 12) is dry in the
+        # low-tide layout the header names and not in the high-tide one.
+        shoal = "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM"
+
+        def stand(x, y):
+            def change(h):
+                h["maps"] = [shoal]
+                h["stand"] = {"map": shoal, "x": x, "y": y}
+                h.pop("buddy"), h.pop("buddyDerived")
+            return [e for e in errors_with(change, maps=True) if "stand (" in e]
+        self.assertTrue([e for e in stand(12, 12) if "in layout LAYOUT_SHOAL_CAVE_HIGH_TIDE_ENTRANCE_ROOM" in e])
+        self.assertEqual(stand(20, 29), [])      # dry in both
+
+        def spot(x, y):
+            def change(h):
+                h["maps"] = [shoal]
+                h["stand"] = {"map": shoal, "x": 20, "y": 29}
+                h["quest"] = {"type": "lost_something", "hint": "", "spots": [
+                    {"map": shoal, "x": 20, "y": 28, "hint": "by the rock"}, {"map": shoal, "x": x, "y": y, "hint": "by the pool"}]}
+                h.pop("buddy"), h.pop("buddyDerived")
+            return [e for e in errors_with(change, maps=True) if "lost spot" in e]
+        self.assertTrue([e for e in spot(12, 12) if "in layout LAYOUT_SHOAL_CAVE_HIGH_TIDE_ENTRANCE_ROOM" in e])
+        self.assertEqual(spot(20, 27), [])
+
+    def test_tiles_a_map_edits_with_setmetatile_are_refused(self):
+        # Burned Tower 1F's scripts open a hole at (16, 12).
+        tower = "MAP_BURNED_TOWER_1F_HNS"
+
+        def problems(x, y, lost=False):
+            def change(h):
+                h["maps"] = [tower]
+                h["stand"] = {"map": tower, "x": 16 if lost else x, "y": 13 if lost else y}
+                h.pop("buddy"), h.pop("buddyDerived")
+                if lost:
+                    h["quest"] = {"type": "lost_something", "spots": [
+                        {"map": tower, "x": x, "y": y, "hint": "by the hole"}, {"map": tower, "x": 16, "y": 14, "hint": "by the wall"}]}
+            return [e for e in errors_with(change, maps=True) if "setmetatile" in e]
+        self.assertTrue(problems(16, 12))
+        self.assertTrue(problems(16, 12, lost=True))
+        self.assertEqual(problems(16, 13), [])
+
+    def test_a_standing_tile_among_too_many_objects_is_crowded(self):
+        # Slateport's market: 16 live templates within the spawn window of (29, 20); 10 around (33, 33).
+        slateport = "MAP_SLATEPORT_CITY"
+
+        def crowded(x, y):
+            def change(h):
+                h["maps"] = [slateport]
+                h["stand"] = {"map": slateport, "x": x, "y": y}
+                h.pop("buddy"), h.pop("buddyDerived")
+            return [e for e in errors_with(change, maps=True) if "live objects" in e]
+        self.assertTrue(crowded(29, 20))
+        self.assertEqual(G.crowd([{"x": 0, "y": 0, "gfx": "OBJ_EVENT_GFX_BOY_1", "flag": "0"}] * 11, (0, 0)), 11)
+        self.assertEqual(crowded(33, 33), [])
+
+    def test_crowd_counts_live_templates_in_the_spawn_window(self):
+        def o(x, y, gfx="OBJ_EVENT_GFX_BOY_1", flag="0"):
+            return {"x": x, "y": y, "gfx": gfx, "flag": flag}
+        stand = (20, 20)
+        # The window is x-9..x+10 by y-7..y+9: its corners count, the tiles past them don't.
+        edge = [o(11, 13), o(30, 13), o(11, 29), o(30, 29)]
+        self.assertEqual(G.crowd(edge, stand), 4)
+        self.assertEqual(G.crowd([o(10, 20), o(31, 20), o(20, 12), o(20, 30)], stand), 0)
+        # A retired template and a light sprite take no slot; a flag-hidden one still counts.
+        self.assertEqual(G.crowd([o(20, 21, flag="FLAG_WAYFARER_RETIRED_OBJECT"),
+                                  o(20, 22, "OBJ_EVENT_GFX_LIGHT_SPRITE"), o(20, 23, flag="FLAG_HIDE_X")], stand), 1)
+        self.assertEqual(G.MAX_CROWD, 10)
+
     def test_every_way_out_of_a_walk_is_an_exit(self):
         self.assertTrue(errors_with(lambda h: h["quest"].update(wrongExits=[]), "digletts_cave", maps=True))
 
     def test_catch_species_lives_on_the_haunts_land_table(self):
         self.assertTrue(errors_with(lambda h: h["quest"].update(species="SPECIES_MEWTWO"), "viridian_forest",
                                     maps=True))
+
+    def test_catch_species_must_be_its_slots_whole_range(self):
+        # Viridian Forest's land table has a Metapod slot: capped at Metapod, it rolls Caterpie until late.
+        problems = errors_with(lambda h: h["quest"].update(species="SPECIES_METAPOD"), "viridian_forest", maps=True)
+        self.assertTrue([e for e in problems if "steps down to SPECIES_CATERPIE" in e])
+        # Pikachu steps down only to the baby Pichu, which the downward rule never enters.
+        self.assertNotIn("SPECIES_PIKACHU", G.steps_down())
+
+    def test_obstacle_objects_are_walls_to_the_flood(self):
+        # Fortree's Kecleon at (25, 8) walls the Gym's pocket off from both town edges: (19, 11) reaches only the
+        # Gym door, and the Gym is a dead end, so it is reached from nowhere. (19, 4) reaches the edges.
+        fortree = "MAP_FORTREE_CITY"
+
+        def stand(x, y):
+            def change(h):
+                h["maps"] = [fortree]
+                h["stand"] = {"map": fortree, "x": x, "y": y}
+                h.pop("buddy"), h.pop("buddyDerived")
+            return [e for e in errors_with(change, maps=True) if "stand (" in e]
+        self.assertTrue(stand(19, 11))
+        self.assertEqual(stand(19, 4), [])
+        self.assertTrue(G.OBSTACLE_GFX.match("OBJ_EVENT_GFX_KECLEON"))
+        self.assertTrue(G.OBSTACLE_GFX.match("OBJ_EVENT_GFX_PUSHABLE_BOULDER_HNS"))
+        self.assertFalse(G.OBSTACLE_GFX.match("OBJ_EVENT_GFX_KECLEON_DOLL"))
+
+    def test_a_surf_landing_from_a_connected_maps_water_reaches_the_shore(self):
+        # Treasure Beach has no warps, and its only edge (north, to One Island) is water: the sand is reached by
+        # surfing in and landing.
+        beach = "MAP_ONE_ISLAND_TREASURE_BEACH"
+
+        def stand(x, y):
+            def change(h):
+                h["maps"] = [beach]
+                h["stand"] = {"map": beach, "x": x, "y": y}
+                h.pop("buddy"), h.pop("buddyDerived")
+            return [e for e in errors_with(change, maps=True) if "stand (" in e]
+        self.assertEqual(stand(10, 22), [])
+
+    def test_surf_landings_cross_plain_water_only(self):
+        # A waterfall needs Waterfall and a current carries the player on: both are surfable behaviours, and the
+        # landings never cross them.
+        sys.path.insert(0, str(TOOL.parent / "wayfarer_world"))
+        import maps as world_maps  # noqa: E402
+        world = world_maps.World(ROOT, only={"Route104"})
+        for name in G.NOT_PLAIN_SURF:
+            with self.subTest(behaviour=name):
+                self.assertIn(world.consts.mb[name], world.consts.surfable)
 
     def test_wanted_needs_local_species_of_any_method(self):
         def wanted(h):

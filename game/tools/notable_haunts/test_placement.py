@@ -1,12 +1,14 @@
 """Haunt placement's host mirror against the notable haunts spec: the worked examples' day-by-day scenes, the
 open rates and draw shares they quote, and the "next door" rule (Candidates, qualifier 5)."""
 
+import json
 import sys
 import unittest
 from pathlib import Path
 
 TOOL = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOL))
+import generate as G  # noqa: E402
 import placement as P  # noqa: E402
 
 # The scenes the worked examples quote: (day, Kanto badges in story order, haunt, who holds it, (their weight,
@@ -71,19 +73,32 @@ SCENES = [
     (5, 21, "league_plaza", "Lance", (25, 25)),
 ]
 
-# Qualifier 5's Kanto list in the spec, and what the map data adds to it.
+# Qualifier 5, per region: Gym town -> the haunts next door, as the spec lists them and what the map data adds.
+# A region's entries go in with its content PR; a region with no haunts in the catalog is not checked.
 SPEC_NEXT_DOOR = {
-    "pewter": {"pewter_museum", "digletts_cave"},
-    "vermilion": {"vermilion_harbour", "digletts_cave"},
-    "celadon": {"celadon_game_corner", "celadon_rooftop"},
-    "saffron": {"fighting_dojo", "dojo_back_room"},
-    "fuchsia": {"safari_zone"},
-    "cinnabar": {"cinnabar_shore"},
-    "cerulean": {"cerulean_cave"},
-    "viridian": {"route_1", "viridian_city"},
+    "kanto": {
+        "pewter": {"pewter_museum", "digletts_cave"},
+        "vermilion": {"vermilion_harbour", "digletts_cave"},
+        "celadon": {"celadon_game_corner", "celadon_rooftop"},
+        "saffron": {"fighting_dojo", "dojo_back_room"},
+        "fuchsia": {"safari_zone"},
+        "cinnabar": {"cinnabar_shore"},
+        "cerulean": {"cerulean_cave"},
+        "viridian": {"route_1", "viridian_city"},
+    },
+    "johto": {},
+    "hoenn": {},
 }
 # Seafoam Islands is entered from Route 20, which meets Cinnabar; Diglett's Cave from Route 2, which meets Viridian.
-MAP_ADDS = {"cinnabar": {"seafoam_islands"}, "viridian": {"digletts_cave"}}
+MAP_ADDS = {
+    "kanto": {"cinnabar": {"seafoam_islands"}, "viridian": {"digletts_cave"}},
+    "johto": {},
+    "hoenn": {},
+}
+
+# Per region group: (the elite gate's TR, how many open below it, how many open from it). One in six of the
+# active haunts, rounded up, in each group: the roadmap's "Open haunts in the drafts" for the other regions.
+OPEN_COUNTS = {"kanto": (80, 3, 4)}
 
 PLACEMENT = P.shared()
 
@@ -117,9 +132,36 @@ class PlacementSceneTest(unittest.TestCase):
         self.assertEqual(PLACEMENT.open_haunts(1, 160), [])
 
     def test_open_haunts_per_region(self):
-        # One in six: 3 of Kanto's 17 below TR 80, 4 of 22 from 80.
+        # One in six of a group's active haunts, rounded up, below and above its elite gate.
+        groups = {}
+        for h in PLACEMENT.haunts:
+            groups.setdefault("islands" if h["region"] in ("sevii", "alola") else h["region"], []).append(h)
+        self.assertEqual(set(groups) - set(OPEN_COUNTS), set(), "a region in the catalog needs its open counts")
+        for region, haunts in groups.items():
+            gate, below, above = OPEN_COUNTS[region]
+            with self.subTest(region=region):
+                for wp, want in ((0, below), (gate - 1, below), (gate, above), (160, above)):
+                    active = [h for h in haunts if PLACEMENT.active(h, wp)]
+                    opened = [h for h in PLACEMENT.open_haunts(2, wp) if h in haunts]
+                    self.assertEqual(len(opened), want)
+                    self.assertEqual(want, -(-len(active) // 6))
+
+    def test_kanto_open_counts(self):
+        # 3 of Kanto's 17 below TR 80, 4 of 22 from 80.
+        self.assertEqual(len([h for h in PLACEMENT.haunts if PLACEMENT.active(h, 0)]), 17)
+        self.assertEqual(len([h for h in PLACEMENT.haunts if PLACEMENT.active(h, 80)]), 22)
         self.assertEqual(len(PLACEMENT.open_haunts(2, 0)), 3)
         self.assertEqual(len(PLACEMENT.open_haunts(2, 80)), 4)
+
+    def test_badge_modes(self):
+        self.assertEqual(P.World.with_badges(2).badges, {"brock", "misty"})
+        self.assertEqual(P.World.with_badges(2).badges, P.World.kanto_badges(2).badges)
+        self.assertEqual(P.World.with_badges(2, "start", "johto").badges, {"falkner", "bugsy"})
+        self.assertEqual(P.World.with_badges(1, "each").badges, {"brock", "falkner", "roxanne"})
+        self.assertEqual(len(P.World.with_badges(30, "each").badges), 24)
+        for region, order in P.BADGE_ORDERS.items():
+            self.assertEqual(len(set(order)), 8, region)
+        self.assertEqual(P.BADGE_ORDERS["hoenn"][6], "tate-liza")
 
 
 class PlacementRateTest(unittest.TestCase):
@@ -161,11 +203,38 @@ class LeaguePlazaTest(unittest.TestCase):
 
 
 class NextDoorTest(unittest.TestCase):
-    def test_kanto_next_door_matches_the_spec_and_the_maps(self):
-        for town, haunts in SPEC_NEXT_DOOR.items():
-            with self.subTest(town=town):
-                found = {slug for slug, towns in PLACEMENT.next_door.items() if town in towns}
-                self.assertEqual(found, haunts | MAP_ADDS.get(town, set()))
+    def test_a_forest_off_an_edge_map_is_next_door_and_nothing_else_is(self):
+        # Petalburg Woods is a route-type map of its own section, with no edges, whose every warp leads back to
+        # Route 104, which edges both Rustboro and Petalburg: next door to both, so Roxanne and Norman are kept out
+        # before their badges (2026-12-10). Route 40 and 41 (a seam-warp strip, with edges of their own) and Jagged
+        # Pass (which leads on to Mt. Chimney) are not.
+        near = G.next_door()
+        self.assertIn("MAP_PETALBURG_WOODS", near["rustboro"])
+        self.assertIn("MAP_PETALBURG_WOODS", near["petalburg"])
+        self.assertNotIn("MAP_ROUTE40_HNS", near["cianwood"])
+        self.assertNotIn("MAP_ROUTE41_HNS", near["olivine"])
+        self.assertNotIn("MAP_JAGGED_PASS", near["lavaridge"])
+
+    def test_johto_and_hoenn_next_door_sets_are_pinned(self):
+        # The exact maps next door to each Johto and Hoenn Gym town, before their haunts are in the catalog: a map
+        # or rule change that moves one fails here, naming the town (test_next_door.json).
+        pinned = json.loads((TOOL / "test_next_door.json").read_text())
+        near = G.next_door()
+        for region, towns in pinned.items():
+            for town, maps in towns.items():
+                with self.subTest(region=region, town=town):
+                    self.assertEqual(sorted(near[town]), maps)
+
+    def test_next_door_matches_the_spec_and_the_maps(self):
+        regions = {h["region"] for h in PLACEMENT.haunts}
+        for region, spec in SPEC_NEXT_DOOR.items():
+            if region not in regions:
+                continue
+            slugs = {h["slug"] for h in PLACEMENT.haunts if h["region"] == region}
+            for town, haunts in spec.items():
+                with self.subTest(region=region, town=town):
+                    found = {slug for slug, towns in PLACEMENT.next_door.items() if town in towns and slug in slugs}
+                    self.assertEqual(found, haunts | MAP_ADDS[region].get(town, set()))
 
 
 if __name__ == "__main__":

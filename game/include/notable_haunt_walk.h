@@ -34,6 +34,10 @@ u8 NotableHaunts_GetWalkCharacter(void);
 // One-Type run, a trainer with walking frames (a world trainer), and by sea a ship in service at the port's berth
 // and the S.S. Ticket in the Bag. FALSE for a haunt that isn't a walk.
 bool8 NotableHaunt_CanOfferWalk(u8 haunt, u8 characterId);
+// Whether a walk by sea can board at this port now: the ship at its berth is in service (Olivine's Aqua isn't while
+// the Johto start's maiden voyage is pending: its sailor runs the story voyage, not the ferry) and the S.S. Ticket
+// is in the Bag.
+bool8 NotableHaunt_CanBoardBySea(u8 port);
 // Starts the walk of a placed trainer: the quest in progress, and the follower. FALSE when it can't be offered.
 bool8 NotableHaunts_StartWalk(u8 haunt, u8 characterId);
 // Ends the walk silently: the follower leaves (its trainer is back at their haunt) and the quest in progress

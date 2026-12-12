@@ -1,10 +1,12 @@
-"""The open rates and draw shares the notable haunts spec's Kanto worked examples quote, against the host mirror.
+"""The open rates and draw shares the notable haunts spec's worked examples quote, against the host mirror.
 
-Every percentage in a Kanto worked example is either a registered quote below or set aside with its reason. A
+Each region has its own registry (REGISTRIES: quotes, claims, set-aside percentages, and the badge mode its examples
+read in). Every worked example of a region with haunts in the catalog must be registered; a region with none yet
+has an empty registry, filled in with its content PR. Every percentage in a worked example is either a registered quote below or set aside with its reason. A
 registered quote's text must appear in its worked example as it is (line breaks aside), and its numbers must be
 the mirror's: per badge count, how often the haunt opens over days 2 to 3000, or who holds it on its open days
-(Kanto badges in story order, no league event, no partner; the spec's "Days, badges, and placement"), rounded to
-whole percents. A catalog or rule change that moves a quoted number fails here, naming the quote to update.
+(badges in story order, in the region's badge mode: Kanto's own order alone; no league event, no partner; the
+spec's "Days, badges, and placement"), rounded to whole percents. A catalog or rule change that moves a quoted number fails here, naming the quote to update.
 
 How a quote's numbers read, over its badge counts:
   "A% to B%"     the lowest is A and the highest B
@@ -368,6 +370,23 @@ NOT_QUOTES = {
 }
 
 
+# Per region: its quotes, claims and set-aside percentages (keyed by worked example), and the badge mode and start
+# region its examples read in (placement.World.with_badges). Johto's and Hoenn's tables read "that many badges in
+# each region's order at once", from their own start region.
+REGISTRIES = {
+    "kanto": {"quotes": QUOTES, "claims": CLAIMS, "not_quotes": NOT_QUOTES, "mode": ("start", "kanto")},
+    "johto": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "johto")},
+    "hoenn": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "hoenn")},
+    "sevii": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "kanto")},
+    "alola": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "kanto")},
+}
+
+
+def registered(key):
+    """Every registered (title, entry, mode) of one registry kind, over all regions."""
+    return [(title, entry, reg["mode"]) for reg in REGISTRIES.values() for title, entry in reg[key].items()]
+
+
 def flat(text):
     return re.sub(r"\s+", " ", text)
 
@@ -391,19 +410,19 @@ class Mirror:
     def __init__(self):
         self.placement = P.shared()
 
-    def at(self, badges):
+    def at(self, badges, mode=("start", "kanto")):
         return {slug: (100 * rate, {n: 100 * v for n, v in held.items()})
-                for slug, (rate, held) in self.placement.badge_stats(badges).items()}
+                for slug, (rate, held) in self.placement.badge_stats(badges, 3000, *mode).items()}
 
-    def held(self, slug, badges):
+    def held(self, slug, badges, mode=("start", "kanto")):
         """Who holds the haunt at this badge count, by share of its open days, no one left out."""
-        return {n: v for n, v in self.at(badges).get(slug, (0, {}))[1].items() if n != EMPTY}
+        return {n: v for n, v in self.at(badges, mode).get(slug, (0, {}))[1].items() if n != EMPTY}
 
-    def values(self, slug, who, span):
+    def values(self, slug, who, span, mode=("start", "kanto")):
         """The unrounded values a quote speaks for."""
         out = []
         for badges in badge_counts(span):
-            rate, held = self.at(badges).get(slug, (0, {}))
+            rate, held = self.at(badges, mode).get(slug, (0, {}))
             if who is OPEN:
                 out.append(rate)
             elif isinstance(who, tuple):
@@ -436,19 +455,19 @@ def check(text, values):
 MIRROR = Mirror()
 
 
-def claim_failures(slug, kind, who, *rest):
+def claim_failures(slug, kind, who, *rest, mode=("start", "kanto")):
     """The badge counts where a claim doesn't hold, with what the mirror has there."""
     out = []
     if kind == "joins":
         first, but = rest[0], (rest[1] if len(rest) > 1 else [])
         for badges in range(0, 25):
-            share = MIRROR.held(slug, badges).get(who, 0)
+            share = MIRROR.held(slug, badges, mode).get(who, 0)
             if (share > 0) != (badges >= first and badges not in but):
                 out.append((badges, round(share)))
         return out
     *ranks, span = rest
     for badges in badge_counts(span):
-        held = MIRROR.held(slug, badges)
+        held = MIRROR.held(slug, badges, mode)
         if kind == "absent":
             ok = who not in held
         elif kind == "ranks":
@@ -465,48 +484,52 @@ def claim_failures(slug, kind, who, *rest):
 class SpecQuoteTest(unittest.TestCase):
     def test_quotes_are_in_their_worked_examples(self):
         examples = worked_examples()
-        for title, (_, quotes) in QUOTES.items():
+        for title, (_, quotes), _ in registered("quotes"):
             for _, _, text in quotes:
                 with self.subTest(example=title, quote=text):
                     self.assertEqual(examples[title].count(flat(text)), 1)
 
     def test_every_percentage_is_a_quote_or_set_aside(self):
         examples = worked_examples()
-        for title in examples:
-            if title not in QUOTES:
-                continue
-            body = examples[title]
-            covered = []
-            for text in [q[2] for q in QUOTES[title][1]] + NOT_QUOTES.get(title, []):
-                start = body.find(flat(text))
-                if start >= 0:
-                    covered.append((start, start + len(flat(text))))
-            for m in re.finditer(r"\d+%", body):
-                with self.subTest(example=title, at=body[max(0, m.start() - 40):m.end() + 10]):
-                    self.assertTrue(any(a <= m.start() < b for a, b in covered))
+        for region, reg in REGISTRIES.items():
+            for title in examples:
+                if title not in reg["quotes"]:
+                    continue
+                body = examples[title]
+                covered = []
+                for text in [q[2] for q in reg["quotes"][title][1]] + reg["not_quotes"].get(title, []):
+                    start = body.find(flat(text))
+                    if start >= 0:
+                        covered.append((start, start + len(flat(text))))
+                for m in re.finditer(r"\d+%", body):
+                    with self.subTest(example=title, at=body[max(0, m.start() - 40):m.end() + 10]):
+                        self.assertTrue(any(a <= m.start() < b for a, b in covered))
 
-    def test_kanto_worked_examples_are_all_registered(self):
-        kanto = {h["slug"] for h in MIRROR.placement.haunts if h["region"] == "kanto"}
-        self.assertEqual({slug for slug, _ in QUOTES.values()}, kanto)
+    def test_every_worked_example_of_a_region_in_the_catalog_is_registered(self):
+        # A region's worked examples must all be registered once it has haunts in the catalog (today Kanto only).
+        for region, reg in REGISTRIES.items():
+            slugs = {h["slug"] for h in MIRROR.placement.haunts if h["region"] == region}
+            with self.subTest(region=region):
+                self.assertEqual({slug for slug, _ in reg["quotes"].values()}, slugs)
 
     def test_claims_are_in_their_worked_examples(self):
         examples = worked_examples()
-        for title, claims in CLAIMS.items():
+        for title, claims, _ in registered("claims"):
             for text, _, _ in claims:
                 with self.subTest(example=title, claim=text):
                     self.assertEqual(examples[title].count(flat(text)), 1)
 
     def test_claims_hold_in_the_mirror(self):
-        for title, claims in CLAIMS.items():
+        for title, claims, mode in registered("claims"):
             for text, slug, (kind, who, *rest) in claims:
                 with self.subTest(example=title, claim=text, check=kind):
-                    self.assertEqual(claim_failures(slug, kind, who, *rest), [])
+                    self.assertEqual(claim_failures(slug, kind, who, *rest, mode=mode), [])
 
     def test_quotes_match_the_mirror(self):
-        for title, (slug, quotes) in QUOTES.items():
+        for title, (slug, quotes), mode in registered("quotes"):
             for who, span, text in quotes:
                 with self.subTest(example=title, quote=text):
-                    self.assertIsNone(check(text, MIRROR.values(slug, who, span)))
+                    self.assertIsNone(check(text, MIRROR.values(slug, who, span, mode)))
 
 
 if __name__ == "__main__":

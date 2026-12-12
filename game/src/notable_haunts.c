@@ -185,10 +185,16 @@ void NotableHaunts_RecordHandicap(u8 characterId, bool8 beaten)
         SetBit(State()->handicapBeaten, characterId, TRUE);
 }
 
-// Tate & Liza are in the registry but never placed, so they can't send or receive a parcel.
+// Tate & Liza are in the registry but never placed, so they can't send a parcel. They receive one at their Gym, as
+// every Gym Leader can (either twin's object delivers).
 static bool8 IsPlaceableCharacter(u8 characterId)
 {
     return IsCharacterId(characterId) && characterId != NOTABLE_TRAINER_TATE_LIZA;
+}
+
+static bool8 IsCourierPair(u8 sender, u8 recipient)
+{
+    return IsPlaceableCharacter(sender) && IsCharacterId(recipient) && sender != recipient;
 }
 
 bool8 NotableHaunts_IsCourierActive(void)
@@ -215,7 +221,7 @@ bool8 NotableHaunts_StartCourier(u8 sender, u8 recipient)
 {
     struct NotableHauntCourier *courier = &State()->courier;
 
-    if (courier->active || !IsPlaceableCharacter(sender) || !IsPlaceableCharacter(recipient) || sender == recipient)
+    if (courier->active || !IsCourierPair(sender, recipient))
         return FALSE;
     courier->sender = sender;
     courier->recipient = recipient;
@@ -347,8 +353,8 @@ static void Prune(void)
     ClearBitPadding(state->eggOutstanding, sizeof(state->eggOutstanding));
     ClearBitPadding(state->handicapAttempted, sizeof(state->handicapAttempted));
     ClearBitPadding(state->handicapBeaten, sizeof(state->handicapBeaten));
-    // A parcel whose sender or recipient is gone, or can't be placed, is settled: nothing is paid.
-    if (state->courier.active && (!IsPlaceableCharacter(state->courier.sender) || !IsPlaceableCharacter(state->courier.recipient)))
+    // A parcel whose sender or recipient is gone, or whose sender can't be placed, is settled: nothing is paid.
+    if (state->courier.active && (!IsPlaceableCharacter(state->courier.sender) || !IsCharacterId(state->courier.recipient)))
         memset(&state->courier, 0, sizeof(state->courier));
     SyncCourierParcel();
 }
@@ -422,8 +428,7 @@ bool8 NotableHaunts_IsValid(void)
         return FALSE;
     if (state->courier.active)
     {
-        if (!IsPlaceableCharacter(state->courier.sender) || !IsPlaceableCharacter(state->courier.recipient)
-         || state->courier.sender == state->courier.recipient)
+        if (!IsCourierPair(state->courier.sender, state->courier.recipient))
             return FALSE;
     }
     else if (state->courier.sender != 0 || state->courier.recipient != 0 || state->courier.trail

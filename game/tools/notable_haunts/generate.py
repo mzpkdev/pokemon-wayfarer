@@ -17,6 +17,7 @@ exits and wrong exits, and each Catch me one species on its haunt's land tables.
 """
 
 import argparse
+import copy
 import importlib.util
 import json
 import re
@@ -99,6 +100,8 @@ TRAINERS_CATALOG = TOOL.parent / "notable_trainers/catalog.json"
 ROUTINES = TOOL.parent / "wayfarer_world/routines.json"
 # Badges the routines don't author (Tate & Liza have no world record): (region, index).
 EXTRA_BADGES = {"tate-liza": ("Hoenn", 6)}
+# Gyms the routines don't author: the map folder.
+EXTRA_GYMS = {"tate-liza": "MossdeepCity_Gym"}
 
 
 def hometown_badges() -> dict:
@@ -112,6 +115,46 @@ def hometown_badges() -> dict:
             raise SystemExit(f"hometown {town}: {slug} has no badge in {ROUTINES.name}")
         out[town] = badges[slug]
     return out
+
+
+def face_only_gyms(root: Path = ROOT) -> dict:
+    """Hometown -> (MAP_ constant, [local ids], town object) of the Gym objects of a leader with no world record (a
+    face-only sprite: the routines don't simulate them), as the Wayfarer build numbers them (a wayfarer_exclude
+    object takes no id). The leader's object runs "<map>_EventScript_<Name>", as the routines match a leader's own
+    object; Tate & Liza's Gym has one for each twin. The town object is the leader's own object on their home map,
+    (MAP_ constant, local id) or None: Wattson's, out in Mauville during his New Mauville request. A leader the
+    routines simulate is matched by their world record instead, so they are not listed."""
+    routines = {t["slug"]: t for t in json.loads(ROUTINES.read_text())["trainers"]}
+    names = {t["slug"]: t["name"] for t in json.loads(TRAINERS_CATALOG.read_text())["trainers"]}
+    out = {}
+    for slug, town in TRAINER_HOMETOWNS.items():
+        routine = routines.get(slug, {})
+        if routine.get("simulated"):
+            continue
+        gym = routine.get("gym") or EXTRA_GYMS.get(slug)
+        if gym is None:
+            raise SystemExit(f"hometown {town}: {slug} has no Gym map in {ROUTINES.name} or EXTRA_GYMS")
+        key = re.sub(r"[^A-Za-z]", "", names[slug].replace("&", "And"))
+
+        def own(map_name):
+            d = json.loads((root / "data/maps" / map_name / "map.json").read_text())
+            kept = [o for o in d["object_events"] if not o.get("wayfarer_exclude")]
+            return d["id"], [n for n, o in enumerate(kept, 1) if o["script"].endswith("_EventScript_" + key)]
+        gym_id, ids = own(gym)
+        if not 1 <= len(ids) <= 2:
+            raise SystemExit(f"hometown {town}: {gym} has {len(ids)} objects running *_EventScript_{key}, expected"
+                             f" 1 (or 2 for twins)")
+        town_object = None
+        if routine.get("home"):
+            home_id, home_ids = own(routine["home"])
+            if len(home_ids) > 1:
+                raise SystemExit(f"hometown {town}: {routine['home']} has {len(home_ids)} objects running"
+                                 f" *_EventScript_{key}, expected at most 1")
+            town_object = (home_id, home_ids[0]) if home_ids else None
+        out[town] = (gym_id, ids, town_object)
+    return out
+
+
 OUTDOOR = ("MAP_TYPE_CITY", "MAP_TYPE_TOWN", "MAP_TYPE_ROUTE", "MAP_TYPE_OCEAN_ROUTE")
 
 
@@ -119,7 +162,8 @@ def next_door(root: Path = ROOT) -> dict:
     """Gym town -> the maps next door to it (notable haunts spec, "Candidates", qualifier 5): the town's own maps
     (its map section: the town and every building in it), the maps connected to the town by an edge, and the
     buildings and caves entered by a warp from the town or from such a map, with their own floors (warps to maps
-    of the same section and map type). A gate's far side is not next door. From each map.json, so no build is
+    of the same section and map type), and a forest entered by such a warp (`is_side_trip`: Petalburg Woods,
+    off Route 104). A gate's far side is not next door. From each map.json, so no build is
     needed."""
     maps = {}
     for path in (root / "data/maps").glob("*/map.json"):
@@ -140,6 +184,14 @@ def next_door(root: Path = ROOT) -> dict:
                     queue.append(d)
         return seen
 
+    def is_side_trip(d, m):
+        """A forest off map m: a route-type map of another section, with no edges of its own, whose every warp
+        leads back to m (Petalburg Woods, off Route 104). A route on the far side of a seam-warp strip (Route 40
+        to 41) has edges, and a pass that leads on (Jagged Pass, to Mt. Chimney) warps elsewhere: neither counts."""
+        t = maps[d]
+        return (t["map_type"] == "MAP_TYPE_ROUTE" and t["region_map_section"] != maps[m]["region_map_section"]
+                and not t.get("connections") and warps(d) == {m})
+
     out = {}
     for town in HOMETOWNS:
         secs = {d["region_map_section"] for d in maps.values() if d.get("map_type") in OUTDOOR[:2]
@@ -155,6 +207,8 @@ def next_door(root: Path = ROOT) -> dict:
             for d in warps(m):
                 if maps[d]["map_type"] not in OUTDOOR:
                     entered |= floors(d)
+                elif is_side_trip(d, m):
+                    entered.add(d)
         out[town] = own | edges | entered
     return out
 
@@ -196,6 +250,16 @@ def validate(data: dict, root: Path = ROOT) -> list:
     species = known_species(root)
     widths = glyph_widths()
     slugs, names = set(), set()
+    # Regions come in fill order, one block each (placement fills Kanto, then Johto, Hoenn, the islands).
+    seen = []
+    for index, h in enumerate(haunts, 1):
+        region = h.get("region")
+        if region not in REGIONS or (seen and region == seen[-1]):
+            continue
+        if region in seen or (seen and REGIONS.index(region) < REGIONS.index(seen[-1])):
+            errors.append(f"haunt {index} ({h.get('slug', '?')}): region {region} breaks the fill order "
+                          f"{', '.join(REGIONS)} (one block each, never interleaved)")
+        seen.append(region)
     for index, h in enumerate(haunts, 1):
         where = f"haunt {index} ({h.get('slug', '?')})"
         if h.get("number") != index:
@@ -341,7 +405,10 @@ WILD_METHODS = ("land", "surf", "fish", "rock")
 
 
 def wild_species(map_const: str, methods=WILD_METHODS) -> set:
-    """Every species of a map's v2 tables of the methods, day and night."""
+    """Every species of a map's v2 tables of the methods, day and night.
+
+    Reads the base map key only. Wanted's pool is the map's base header: a weekday header (`MAP_X:TUESDAY`) is
+    never read here, and the runtime engine reads the base header alone to match."""
     out = set()
     for path in sorted(WILD_TABLES.glob("*.json")):
         if path.stem in ("meta", "tiles", "safari_tiles"):
@@ -355,12 +422,68 @@ def wild_species(map_const: str, methods=WILD_METHODS) -> set:
     return out
 
 
+_STEPS_DOWN = {}
+
+
+def steps_down() -> dict:
+    """{species: (the stage it steps down to, level)}: the runtime's downward rule (StepDownSpeciesToLevel, which
+    never enters a baby form). A v2 slot names its cap and rolls these earlier stages below their levels."""
+    if not _STEPS_DOWN:
+        sys.path.insert(0, str(TOOL.parent / "notable_trainers"))
+        import evolution  # noqa: E402
+        _STEPS_DOWN.update(evolution.stage_table())
+    return _STEPS_DOWN
+
+
 def land_species(map_const: str) -> set:
     """Every species of a map's v2 land table, day and night."""
     return wild_species(map_const, ("land",))
 
 
 BUDDY_ORDER = ((1, 0), (-1, 0), (0, 1), (0, -1))   # E, W, S, N of the standing tile
+
+# Crowding: the runtime spawns the haunt pair only if NotableHaunt_PairFits (notable_haunt_talk.c): 2 free object
+# slots beyond the WALKER_SPAWN_FREE_SLOTS (3, wayfarer_walkers.h) the walkers keep, of OBJECT_EVENTS_COUNT (16).
+OBJECT_SLOTS = 16
+PAIR_SLOTS = 2
+WALKER_RESERVE = 3
+# The player's own object takes one. The POKéMON follower (OW_FOLLOWERS_ENABLED) is not counted: it is the
+# lowest-priority object, and the walker layer takes it off while slots run short (UpdateFollower). A follower
+# that stays out costs a tight map one more slot.
+PLAYER_SLOTS = 1
+MAX_CROWD = OBJECT_SLOTS - PAIR_SLOTS - WALKER_RESERVE - PLAYER_SLOTS   # live templates the pair can sit among: 10
+# The engine spawns a map's templates inside TrySpawnObjectEvents' window around the camera position (event_object_
+# movement.c: left pos.x-2, right pos.x+MAP_OFFSET_W+2, top pos.y, bottom pos.y+MAP_OFFSET_H+2, tested against
+# template + MAP_OFFSET), which is the player's tile in map coordinates: 20 tiles wide, 17 tall, from
+# (x-9, y-7) to (x+10, y+9). The pair is spawned when its tiles are in that window (NotableHaunt_TrySpawnObjects,
+# IsInView), retried at every camera step, and the talk happens with the player beside the standing tile, so the
+# crowd to count is the window of a player on the standing tile: the objects the engine keeps in view there.
+SPAWN_LEFT, SPAWN_RIGHT, SPAWN_TOP, SPAWN_BOTTOM = 9, 10, 7, 9
+# Templates that take no object slot: light sprites (IsLightSpriteGfxId).
+LIGHT_GFX = {"OBJ_EVENT_GFX_LIGHT_SPRITE", "OBJ_EVENT_GFX_LIGHT_HNS", "OBJ_EVENT_GFX_POKE_CENTER_LIGHT_HNS",
+             "OBJ_EVENT_GFX_MART_LIGHT_HNS", "OBJ_EVENT_GFX_SMALL_LIGHT_HNS"}
+RETIRED_FLAG = "FLAG_WAYFARER_RETIRED_OBJECT"
+# Objects that stay where they stand until a field move or an item clears them: Strength boulders, Cut trees, Rock
+# Smash rocks, and the Kecleon the DEVON SCOPE reveals. A haunt is reached on foot, so they are walls to the flood,
+# whatever their flag (a stand must hold before they are cleared, too).
+OBSTACLE_GFX = re.compile(r"^OBJ_EVENT_GFX_(PUSHABLE_BOULDER|CUTTABLE_TREE|BREAKABLE_ROCK)(_HNS|_FRLG)?$|"
+                          r"^OBJ_EVENT_GFX_KECLEON$")
+# A map's scripts can load another of the layouts and edit single tiles of the one loaded.
+# Water the Surf landings never cross: a waterfall needs Waterfall, and a current carries the player on.
+NOT_PLAIN_SURF = ("MB_WATERFALL", "MB_EASTWARD_CURRENT", "MB_WESTWARD_CURRENT", "MB_NORTHWARD_CURRENT",
+                  "MB_SOUTHWARD_CURRENT")
+LAYOUT_SWAP = re.compile(r"^\s*setmaplayoutindex\s+(LAYOUT_\w+)", re.M)
+METATILE_SET = re.compile(r"^\s*setmetatile\s+(\d+)\s*,\s*(\d+)\s*,", re.M)
+
+
+def crowd(objects: list, stand: tuple) -> int:
+    """How many of the map's templates are live in the spawn window around the standing tile. `objects` are the
+    map's templates as built for Wayfarer (wayfarer_exclude ones are already gone); retired ones and light sprites
+    take no slot. A template with a hide flag counts: its flag may be clear when the player is there."""
+    x0, y0 = stand
+    return sum(1 for o in objects
+               if o["flag"] != RETIRED_FLAG and o["gfx"] not in LIGHT_GFX
+               and x0 - SPAWN_LEFT <= o["x"] <= x0 + SPAWN_RIGHT and y0 - SPAWN_TOP <= o["y"] <= y0 + SPAWN_BOTTOM)
 
 
 def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
@@ -371,17 +494,28 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
     import graph as world_graph  # noqa: E402
 
     ids = map_ids(root)
-    wanted = {ids[m] for h in data["haunts"] for m in h["maps"] if m in ids}
+    haunt_maps = {ids[m] for h in data["haunts"] for m in h["maps"] if m in ids}
+    wanted = set(haunt_maps)
     # The maps across each quest map's edges too, to see where an edge can be crossed on foot.
-    for name in list(wanted):
+    for name in haunt_maps:
         text = (root / "data/maps" / name / "connections.inc")
         if text.exists():
             wanted |= {ids[c["map"]] for c in world_maps.parse_connections(text.read_text()) if c["map"] in ids}
+    # And the maps the quest maps' warps lead to, to see whether a warp leads in from anywhere reached: a pocket
+    # whose only warp is a dead-end Gym's door is reached from nowhere.
+    behind = set()
+    for name in haunt_maps:
+        d = json.loads((root / "data/maps" / name / "map.json").read_text())
+        behind |= {ids[w["dest_map"]] for w in d.get("warp_events") or [] if w.get("dest_map") in ids}
+    wanted |= behind
+    reach_scope = haunt_maps | behind
     world = world_maps.World(root, only=wanted)
     walk = world_graph.Walk(world)
     # Tiles nobody stands on: water (surfable or fishable), ledges, and warp tiles.
     not_standing = walk.solid_behaviours | walk.fishable | walk.fireable
     entry_blocked = [walk.blocked[side] for side in ("North", "South", "East", "West")]
+    # Water crossed by Surf alone: never a waterfall (Waterfall) or a current, which carries the player on.
+    plain_surf = set(walk.consts.surfable) - {walk.consts.mb[n] for n in NOT_PLAIN_SURF if n in walk.consts.mb}
     errors = []
 
     def info_of(const):
@@ -399,39 +533,153 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         grid = world.grid(info)
         return grid.inside(x, y) and grid.b(x, y) in walk.consts.surfable | walk.fishable
 
+    def obstacles(info):
+        """The tiles of the map's obstacle objects (OBSTACLE_GFX), as MapFlood's solid tiles."""
+        grid = world.grid(info)
+        return {o["y"] * grid.w + o["x"] for o in info.events["objects"]
+                if OBSTACLE_GFX.match(o["gfx"]) and o["flag"] != RETIRED_FLAG and grid.inside(o["x"], o["y"])}
+
+    def landings(info, seeds):
+        """The walkable tiles beside the water the player can surf over from the seed tiles: a Surf landing."""
+        grid = world.grid(info)
+        seen = {t for t in seeds if grid.b(*t) in plain_surf}
+        queue = list(seen)
+        while queue:
+            x, y = queue.pop()
+            for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                n = (x + dx, y + dy)
+                if n not in seen and grid.inside(*n) and grid.col[n[1] * grid.w + n[0]] == 0 \
+                        and grid.b(*n) in plain_surf:
+                    seen.add(n)
+                    queue.append(n)
+        return {(x + dx, y + dy) for x, y in seen for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))
+                if walkable(info, x + dx, y + dy)}
+
+    floods = {}
+
+    def map_flood(info):
+        key = (info.name, info.layout["id"])
+        if key not in floods:
+            floods[key] = world_graph.MapFlood(info, world.grid(info), obstacles(info), walk)
+        return floods[key]
+
+    edge_cache = {}
+
+    def edge_entries(info):
+        """The tiles a player arrives on across the map's edges, from a connected map's open ground or, by Surf, its
+        water. The connected map's origin sits at `offset` along the shared edge. A connected map the check
+        doesn't load is taken as reached ground all along the edge."""
+        key = (info.name, info.layout["id"])
+        if key in edge_cache:
+            return edge_cache[key]
+        grid = world.grid(info)
+        entries, sea = [], []
+        for c in info.connections:
+            edge = CONNECTION_EDGE.get(c["direction"])
+            if edge is None:
+                continue
+            other = world.by_const.get(c["map"])
+            if edge in ("north", "south"):
+                y = 0 if edge == "north" else grid.h - 1
+                here = [(x, y) for x in range(grid.w)]
+            else:
+                x = 0 if edge == "west" else grid.w - 1
+                here = [(x, y) for y in range(grid.h)]
+            if other is None or getattr(other, "header", None) is None:
+                entries += here
+                continue
+            og = world.grid(other)
+            if edge in ("north", "south"):
+                oy = og.h - 1 if edge == "north" else 0
+                pairs = [((x, y), (x - c["offset"], oy)) for x, y in here]
+            else:
+                ox = og.w - 1 if edge == "west" else 0
+                pairs = [((x, y), (ox, y - c["offset"])) for x, y in here]
+            entries += [h for h, there in pairs
+                        if og.inside(*there) and og.col[there[1] * og.w + there[0]] == 0
+                        and og.b(*there) not in walk.consts.surfable | walk.fishable]
+            # Where water meets water across the edge the player surfs in, and lands on the ground beside that
+            # water (Treasure Beach has no other way in).
+            sea += [h for h, there in pairs
+                    if og.inside(*there) and og.b(*there) in plain_surf
+                    and grid.col[h[1] * grid.w + h[0]] == 0 and grid.b(*h) in plain_surf]
+        edge_cache[key] = entries + sorted(landings(info, sea))
+        return edge_cache[key]
+
+    def warp_tiles(w):
+        return [(w["x"] + dx, w["y"] + dy) for dx, dy in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0))]
+
+    def warp_arrival(w):
+        """The (map, warp) a warp lands on, when both are among the maps whose reach is worked out; else None."""
+        dest = world.by_const.get(w["dest_map"])
+        if dest is None or dest.name not in reach_scope or getattr(dest, "header", None) is None:
+            return None
+        try:
+            j = int(w["dest_warp"], 0)
+        except ValueError:
+            return None
+        return (dest, dest.events["warps"][j]) if 0 <= j < len(dest.events["warps"]) else None
+
+    # Warps (by index, per map) that lead in from somewhere reached: a warp to a map the check doesn't load is
+    # taken as reached from outside; one to a map it does is reached once the tile it lands on is.
+    lead_in = {}
+
+    def comps_of(info, tiles):
+        result = map_flood(info)
+        out = set()
+        for x, y in tiles:
+            if result.in_any(x, y):
+                out |= {k for _, k in result.states_of(x, y)}
+        return out
+
+    def reached_comps(info):
+        tiles = list(edge_entries(info))
+        for n, w in enumerate(info.events["warps"]):
+            if info.name not in reach_scope or warp_arrival(w) is None or n in lead_in.get(info.name, ()):
+                tiles += warp_tiles(w)
+        comps = comps_of(info, tiles)
+        if info.name in haunt_maps:
+            return comps
+        # A map on the way to a haunt may be crossed by Surf (Route 10's river to the Power Plant): its water
+        # beside reached ground lands on more of it. The haunt's own maps are reached on foot from an entrance.
+        result, grid = map_flood(info), world.grid(info)
+        while True:
+            ground = {s // 16 for s, k in result.comp_of.items() if k in comps}
+            shore = [(i % grid.w + dx, i // grid.w + dy) for i in ground
+                     for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))]
+            shore = [t for t in shore if grid.inside(*t) and grid.col[t[1] * grid.w + t[0]] == 0
+                     and grid.b(*t) in plain_surf]
+            more = comps | comps_of(info, landings(info, shore))
+            if more == comps:
+                return comps
+            comps = more
+
+    changed = True
+    while changed:
+        changed = False
+        for name in sorted(reach_scope):
+            info = world.maps.get(name)
+            if info is None or getattr(info, "header", None) is None:
+                continue
+            for n, w in enumerate(info.events["warps"]):
+                arrival = warp_arrival(w)
+                if arrival is None or n in lead_in.get(name, ()):
+                    continue
+                dest, landing = arrival
+                if comps_of(dest, warp_tiles(landing)) & reached_comps(dest):
+                    lead_in.setdefault(name, set()).add(n)
+                    changed = True
+
     flood_cache = {}
 
     def flood(info):
         """The walker's flood of one map (wayfarer_world graph.MapFlood: elevation, ledges and stairs as the engine
-        moves), and the components a player arrives in: those touching a warp or a connected edge."""
-        if info.name not in flood_cache:
-            grid = world.grid(info)
-            result = world_graph.MapFlood(info, grid, set(), walk)
-            entries = [(w["x"] + dx, w["y"] + dy) for w in info.events["warps"]
-                       for dx, dy in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0))]
-            # An edge tile is an entrance where the connected map's tile across it is open ground. The connected
-            # map's origin sits at `offset` along the shared edge.
-            for c in info.connections:
-                other = world.by_const.get(c["map"])
-                edge = CONNECTION_EDGE.get(c["direction"])
-                if other is None or getattr(other, "header", None) is None or edge is None:
-                    continue
-                og = world.grid(other)
-                if edge in ("north", "south"):
-                    y, oy = (0, og.h - 1) if edge == "north" else (grid.h - 1, 0)
-                    pairs = [((x, y), (x - c["offset"], oy)) for x in range(grid.w)]
-                else:
-                    x, ox = (0, og.w - 1) if edge == "west" else (grid.w - 1, 0)
-                    pairs = [((x, y), (ox, y - c["offset"])) for y in range(grid.h)]
-                entries += [here for here, there in pairs
-                            if og.inside(*there) and og.col[there[1] * og.w + there[0]] == 0
-                            and og.b(*there) not in walk.consts.surfable | walk.fishable]
-            reached = set()
-            for x, y in entries:
-                if result.in_any(x, y):
-                    reached |= {k for _, k in result.states_of(x, y)}
-            flood_cache[info.name] = (result, reached)
-        return flood_cache[info.name]
+        moves, obstacle objects solid), and the components a player arrives in: those touching a connected edge,
+        a Surf landing from a connected map's water, or a warp that leads in from somewhere reached."""
+        key = (info.name, info.layout["id"])
+        if key not in flood_cache:
+            flood_cache[key] = (map_flood(info), reached_comps(info))
+        return flood_cache[key]
 
     def reached(info, x, y):
         result, comps = flood(info)
@@ -471,8 +719,39 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         return sorted(sorted(n for n, w in enumerate(info.events["warps"]) if label.get((w["x"], w["y"])) == g)
                       for g in set(label.get((w["x"], w["y"])) for w in info.events["warps"]))
 
+    layout_cache = {}
+
+    def layouts_of(info):
+        """[(map, layout id or None)]: the map with its own layout, then a copy for each other layout its scripts
+        load (setmaplayoutindex), which has the same events and its own grid."""
+        if info.name not in layout_cache:
+            out = [(info, None)]
+            for layout_id in dict.fromkeys(LAYOUT_SWAP.findall(world.scripts_text(info))):
+                layout = world.layouts.get(layout_id)
+                if layout is None or layout_id == info.layout["id"]:
+                    continue
+                alt = copy.copy(info)
+                alt.layout, alt.family, alt.grid = layout, world_maps.layout_family(layout), None
+                out.append((alt, layout_id))
+            layout_cache[info.name] = out
+        return layout_cache[info.name]
+
+    def edited_tiles(info):
+        """The tiles the map's scripts change with setmetatile: a tile that looks one way may be another."""
+        return {(int(x), int(y)) for x, y in METATILE_SET.findall(world.scripts_text(info))}
+
     def tile_problem(h, label, info, x, y):
-        """Why a standing or buddy tile can't be used, or None."""
+        """Why a standing or buddy tile can't be used in the map's layout, in every layout its scripts can load, or
+        on a tile its scripts edit; None if it can."""
+        if (x, y) in edited_tiles(info):
+            return f"{label} ({x}, {y}) is a tile the map's scripts change with setmetatile"
+        for alt, layout_id in layouts_of(info):
+            problem = tile_problem_in(h, label, alt, x, y)
+            if problem:
+                return problem + (f" in layout {layout_id}" if layout_id else "")
+        return None
+
+    def tile_problem_in(h, label, info, x, y):
         if not standable(info, x, y):
             return f"{label} ({x}, {y}) is not a walkable tile reached on foot"
         if objects_at(info, x, y):
@@ -509,6 +788,11 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         problem = tile_problem(h, "stand", stand_info, h["stand"]["x"], h["stand"]["y"])
         if problem:
             errors.append(f"{where}: {problem} on {h['stand']['map']}")
+        crowded = crowd(stand_info.events["objects"], (h["stand"]["x"], h["stand"]["y"]))
+        if crowded > MAX_CROWD:
+            errors.append(f"{where}: {crowded} live objects of {h['stand']['map']} stand within the spawn window"
+                          f" of the standing tile; the pair needs the count at {MAX_CROWD} or less (the player"
+                          f" and the walkers' {WALKER_RESERVE} slots stay free of {OBJECT_SLOTS})")
         if derive is not None and "buddy" not in h:
             derive[h["slug"]] = first_buddy(h, stand_info)
             if derive[h["slug"]] is None:
@@ -523,18 +807,22 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
                               f" generate.py --maps --derive-buddies")
         if quest["type"] == "lost_something":
             for n, spot in enumerate(quest["spots"]):
-                info, x, y = infos[spot["map"]], spot["x"], spot["y"]
-                grid = world.grid(info)
-                if not grid.inside(x, y):
-                    errors.append(f"{where}: lost spot {n} ({x}, {y}) is off {spot['map']}")
-                    continue
-                # Walkable, or a dry tile faced from a walkable tile beside it: never water, which needs Surf.
-                if water(info, x, y) or (not standable(info, x, y)
-                                         and not any(standable(info, x + dx, y + dy)
-                                                     for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)))):
-                    errors.append(f"{where}: lost spot {n} ({x}, {y}) can't be reached or faced")
-                if objects_at(info, x, y) or any((b["x"], b["y"]) == (x, y) for b in info.events["bgs"]):
-                    errors.append(f"{where}: lost spot {n} ({x}, {y}) already has an object or a background event")
+                base, x, y = infos[spot["map"]], spot["x"], spot["y"]
+                for info, layout_id in layouts_of(base):
+                    grid = world.grid(info)
+                    where_spot = f"{where}: lost spot {n} ({x}, {y})" + (f" in layout {layout_id}" if layout_id else "")
+                    if not grid.inside(x, y):
+                        errors.append(f"{where_spot} is off {spot['map']}")
+                        continue
+                    # Walkable, or a dry tile faced from a walkable tile beside it: never water, which needs Surf.
+                    if water(info, x, y) or (not standable(info, x, y)
+                                             and not any(standable(info, x + dx, y + dy)
+                                                         for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)))):
+                        errors.append(f"{where_spot} can't be reached or faced")
+                    if objects_at(info, x, y) or any((b["x"], b["y"]) == (x, y) for b in info.events["bgs"]):
+                        errors.append(f"{where_spot} already has an object or a background event")
+                if (x, y) in edited_tiles(base):
+                    errors.append(f"{where}: lost spot {n} ({x}, {y}) is a tile the map's scripts change with setmetatile")
         if quest["type"] == "walk_with_me":
             authored = set()
             for e in ([quest["exit"]] if "exit" in quest else []) + quest["wrongExits"]:
@@ -567,6 +855,10 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         if quest["type"] == "catch_me_one":
             if not any(quest["species"] in land_species(m) for m in h["maps"]):
                 errors.append(f"{where}: {quest['species']} is on no land table of the haunt's maps")
+            elif quest["species"] in steps_down():
+                errors.append(f"{where}: {quest['species']} steps down to {steps_down()[quest['species']][0]}: its"
+                              f" slot rolls the earlier stage until late, so the species must be its slot's whole"
+                              f" range (base the same as the cap)")
         if quest["type"] == "wanted":
             # Every method counts: land, surfing, fishing, and trees and rocks.
             if not any(wild_species(m) for m in h["maps"]):
@@ -598,6 +890,7 @@ def generate(data: dict, root: Path = ROOT) -> tuple:
     if unknown:
         raise SystemExit(f"hometowns name trainers the catalog doesn't hold: {', '.join(sorted(unknown))}")
     badges = hometown_badges()
+    face_only = face_only_gyms(root)
     widths = glyph_widths()
     ids = ["// Generated from game/tools/notable_haunts/catalog.json. Do not edit by hand.",
            "#ifndef GUARD_CONSTANTS_NOTABLE_HAUNTS_H", "#define GUARD_CONSTANTS_NOTABLE_HAUNTS_H", "",
@@ -709,6 +1002,14 @@ def generate(data: dict, root: Path = ROOT) -> tuple:
               "const struct NotableHauntBadge gNotableHauntHometownBadges[HAUNT_HOMETOWN_COUNT] =", "{"]
     lines += [f"    [{symbol('HAUNT_HOMETOWN_', t)}] = {{{symbol('REGION_', badges[t][0])}, {badges[t][1]}}},"
               for t in HOMETOWNS]
+    lines += ["};", "",
+              "// The Gym objects of each leader with no world record (a face-only sprite), by hometown: the Gym's map",
+              "// and the leader's objects (one for each of twins), then their own object on their home map if they",
+              "// have one (Wattson's, out in Mauville); none for a leader the world records.",
+              "const struct NotableHauntGymObject gNotableHauntFaceOnlyGyms[HAUNT_HOMETOWN_COUNT] =", "{"]
+    lines += [f"    [{symbol('HAUNT_HOMETOWN_', t)}] = {{{m}, {{{', '.join(str(i) for i in local_ids)}}}"
+              + (f", {town_object[0]}, {town_object[1]}" if town_object else "") + "},"
+              for t, (m, local_ids, town_object) in sorted(face_only.items(), key=lambda kv: HOMETOWNS.index(kv[0]))]
     lines += ["};", ""]
     return "\n".join(ids), "\n".join(lines)
 

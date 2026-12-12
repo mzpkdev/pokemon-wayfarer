@@ -83,6 +83,8 @@ struct PlacementInputs
     u8 openOverride;                                                // tests: open this many per group (0: the share)
     struct PlacementTrainer trainers[NOTABLE_TRAINER_COUNT + 1];   // by characterId
 };
+// The placement stamp keeps one bit per Gym badge in a word of its own.
+STATIC_ASSERT(HAUNT_HOMETOWN_COUNT - 1 <= 32, PlacementStampBadgesFitAWord);
 STATIC_ASSERT(NOTABLE_REGION_KANTO < 3 && NOTABLE_REGION_JOHTO < 3 && NOTABLE_REGION_HOENN < 3, PlacementRegionsFitTheirBits);
 // The highest score, squared, fits a weight byte.
 STATIC_ASSERT((SCORE_THEME_SIGNATURE + SCORE_STYLE + SCORE_MOMENTUM + SCORE_HOMETOWN)
@@ -123,15 +125,61 @@ u8 NotableHaunts_GetTrainerHometown(u8 characterId)
     return gNotableHauntTrainerHometowns[characterId];
 }
 
+// A face-only leader's Gym objects (no world record), or NULL for anyone else.
+static const struct NotableHauntGymObject *FaceOnlyGym(u8 characterId)
+{
+    u8 hometown = NotableHaunts_GetTrainerHometown(characterId);
+
+    if (hometown == HAUNT_HOMETOWN_NONE || WorldSim_SlotForCharacter(characterId) < WORLD_SIM_TRAINER_COUNT
+     || gNotableHauntFaceOnlyGyms[hometown].localIds[0] == 0)
+        return NULL;
+    return &gNotableHauntFaceOnlyGyms[hometown];
+}
+
+bool8 NotableHaunts_IsFaceOnlyLeader(u8 characterId)
+{
+    return FaceOnlyGym(characterId) != NULL;
+}
+
+bool8 NotableHaunts_IsFaceOnlyGymObject(u8 characterId, u16 map, u8 localId)
+{
+    const struct NotableHauntGymObject *gym = FaceOnlyGym(characterId);
+    u32 i;
+
+    if (gym == NULL || gym->map != map || localId == 0)
+        return FALSE;
+    for (i = 0; i < ARRAY_COUNT(gym->localIds); i++)
+    {
+        if (gym->localIds[i] == localId)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+bool8 NotableHaunts_IsFaceOnlyTownObject(u8 characterId, u16 map, u8 localId)
+{
+    const struct NotableHauntGymObject *gym = FaceOnlyGym(characterId);
+
+    return gym != NULL && gym->townLocalId != 0 && gym->townMap == map && gym->townLocalId == localId;
+}
+
+// A Gym object's template flag clear, or a temp flag: a temp flag is the Gym map's own, set on entry, so it means
+// nothing elsewhere.
+static bool8 IsTemplateShown(u16 map, u8 localId)
+{
+    u16 flag = GetObjectEventFlagIdByLocalIdAndMap(localId, map & 0xFF, map >> 8);
+    return flag == 0 || flag <= TEMP_FLAGS_END || !FlagGet(flag);
+}
+
 // The Gym's own leader object, as the story shows it (its template's flag): Giovanni's stays hidden until his
-// finale. The world simulation keeps an unbeaten leader's object shown wherever they are; that is not this. A
-// leader with no world record (a face-only sprite) keeps their Gym object. A temp flag is the Gym map's own,
-// set on entry, so it means nothing elsewhere: Giovanni's and Whitney's Gym copies (the only two) follow the
-// story's rules their Gyms stage them by.
+// finale, Wattson's while he waits outside with his New Mauville request. The world simulation keeps an unbeaten
+// leader's object shown wherever they are; that is not this. A face-only leader (no world record) is read from
+// their own Gym objects (gNotableHauntFaceOnlyGyms: Tate & Liza by the first twin's). Giovanni's and Whitney's
+// Gym copies (the only two with a temp flag) follow the story's rules their Gyms stage them by.
 bool8 NotableHaunts_IsGymObjectShown(u8 characterId)
 {
+    const struct NotableHauntGymObject *faceOnly;
     const struct WayfarerWorldTrainer *trainer;
-    u16 map, flag;
     u8 slot;
 
     if (NotableHaunts_GetTrainerHometown(characterId) == HAUNT_HOMETOWN_NONE)
@@ -142,15 +190,16 @@ bool8 NotableHaunts_IsGymObjectShown(u8 characterId)
     // then, so the time of day never changes a placement).
     if (characterId == NOTABLE_TRAINER_WHITNEY)
         return !NotableStory_IsWhitneyAtTower();
+    faceOnly = FaceOnlyGym(characterId);
+    if (faceOnly != NULL)
+        return IsTemplateShown(faceOnly->map, faceOnly->localIds[0]);
     slot = WorldSim_SlotForCharacter(characterId);
     if (slot >= WORLD_SIM_TRAINER_COUNT)
         return TRUE;
     trainer = &gWayfarerWorldTrainers[slot];
     if (trainer->leaderLocalId == 0 || trainer->gymNode == WORLD_NODE_NONE)
         return TRUE;
-    map = WorldSim_NodeMap(trainer->gymNode);
-    flag = GetObjectEventFlagIdByLocalIdAndMap(trainer->leaderLocalId, map & 0xFF, map >> 8);
-    return flag == 0 || flag <= TEMP_FLAGS_END || !FlagGet(flag);
+    return IsTemplateShown(WorldSim_NodeMap(trainer->gymNode), trainer->leaderLocalId);
 }
 
 static bool8 HasHometownBadge(u8 hometown)
@@ -435,11 +484,13 @@ void NotableHaunts_ComputePlacement(u32 day, u32 worldProgress, struct NotableHa
 
 // A fingerprint of what placement reads beyond the catalogs: the day, world progress, the accepted lineup, the
 // trainer walking with the player, the Gym badges, the story flags of qualifier 4 and Giovanni's Gym copy. (Another
-// Gym object shown or hidden by the story isn't in it: that reaches placement with the next change of these.)
+// Gym object shown or hidden by the story isn't in it: that reaches placement with the next change of these.) The
+// badges and the story flags are a word each, so a region's story rules can add up to 32 flags without pushing the
+// first badges out of the fingerprint.
 u32 NotableHaunts_PlacementStamp(u32 day, u32 worldProgress)
 {
     const struct LeagueSavedTeam *team;
-    u32 lineup = 0, story = 0, i;
+    u32 lineup = 0, badges = 0, story = 0, i;
     u8 match;
 
     for (match = 0; match < LEAGUE_EVENT_LINEUP_SIZE; match++)
@@ -448,7 +499,7 @@ u32 NotableHaunts_PlacementStamp(u32 day, u32 worldProgress)
             lineup = lineup * 61 + team->characterId;
     }
     for (i = 1; i < HAUNT_HOMETOWN_COUNT; i++)
-        story = (story << 1) | HasHometownBadge(i);
+        badges = (badges << 1) | HasHometownBadge(i);
     story = (story << 1) | FlagGet(FLAG_HIDE_CERULEAN_GYM_TRAINERS);
     story = (story << 1) | FlagGet(FLAG_ENABLE_RADIO);
     story = (story << 1) | FlagGet(WAYFARER_HOENN_TM_SHOCK_WAVE_FLAG);
@@ -456,8 +507,8 @@ u32 NotableHaunts_PlacementStamp(u32 day, u32 worldProgress)
     story = (story << 1) | FlagGet(FLAG_HIDE_OLIVINE_CITY_GYM_JASMINE);
     story = (story << 1) | WayfarerUsesNativeHoennHousehold();
     story = (story << 1) | NotableStory_IsGiovanniAtViridianGym();
-    return Hash32(Hash32(0, day, DAILY_ROLL_HAUNT, worldProgress, lineup), day, DAILY_ROLL_HAUNT,
-                  story, NotableInteractions_PartnerSlot());
+    return Hash32(Hash32(Hash32(0, day, DAILY_ROLL_HAUNT, worldProgress, lineup), day, DAILY_ROLL_HAUNT, badges, story),
+                  day, DAILY_ROLL_HAUNT, NotableInteractions_PartnerSlot(), 0);
 }
 
 #if TESTING

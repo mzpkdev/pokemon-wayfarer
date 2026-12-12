@@ -648,3 +648,16 @@ const struct NotableHauntBadge gNotableHauntHometownBadges[HAUNT_HOMETOWN_COUNT]
     [HAUNT_HOMETOWN_MOSSDEEP] = {REGION_HOENN, 6},
     [HAUNT_HOMETOWN_SOOTOPOLIS] = {REGION_HOENN, 7},
 };
+
+// The Gym objects of each leader with no world record (a face-only sprite), by hometown: the Gym's map
+// and the leader's objects (one for each of twins), then their own object on their home map if they
+// have one (Wattson's, out in Mauville); none for a leader the world records.
+const struct NotableHauntGymObject gNotableHauntFaceOnlyGyms[HAUNT_HOMETOWN_COUNT] =
+{
+    [HAUNT_HOMETOWN_RUSTBORO] = {MAP_RUSTBORO_CITY_GYM, {1}},
+    [HAUNT_HOMETOWN_DEWFORD] = {MAP_DEWFORD_TOWN_GYM, {1}},
+    [HAUNT_HOMETOWN_MAUVILLE] = {MAP_MAUVILLE_CITY_GYM, {1}, MAP_MAUVILLE_CITY, 8},
+    [HAUNT_HOMETOWN_LAVARIDGE] = {MAP_LAVARIDGE_TOWN_GYM_1F, {1}},
+    [HAUNT_HOMETOWN_FORTREE] = {MAP_FORTREE_CITY_GYM, {1}},
+    [HAUNT_HOMETOWN_MOSSDEEP] = {MAP_MOSSDEEP_CITY_GYM, {1, 9}},
+};
