@@ -15,7 +15,7 @@ rematches, and no menu. Every talk greets the player by the trainer's
 **friendship** (a stranger, then met, a friend, and close), proposes the quest
 while it is open, and says goodbye. Haunt lines describe only the place and
 activity, and each trainer's **voice bits** supply the personality. The ROM
-holds the Kanto and Johto lists; the Hoenn, Sevii, and Alola lists are drafts. Weights,
+holds the Kanto, Johto, and Hoenn lists; the Sevii and Alola lists are drafts. Weights,
 gates, and reward pools are placeholders. Terms follow
 the [glossary](player-trainer-rating.md#glossary).
 
@@ -441,7 +441,35 @@ solved; and Jasmine out of Olivine while she tends AMPHY. The
 [specification](../specs/notable-haunts.md#johto-haunts) lists them and
 works each one through.
 
-The Hoenn, Sevii, and Alola lists are drafts in the
+Hoenn has eighteen, from Oldale Town to the Battle Frontier, covering all
+twelve quest types, and opens 3 of its 16 haunts below TR 80 and 3 of its
+18 from 80. Wanted is at the Hoenn Safari Zone, whose trainer waits in the
+Route 121 entrance and asks for a POKéMON of the zone's grass. Handicap is
+at Trainer Hill, whose pool, as at Sprout Tower, holds only trainers far
+enough ahead to offer one: Bruno, Sidney, and Drake in the first badges,
+and nobody from 2, so the hill stands empty then. Swap battle is at the
+Battle Frontier, where rental battles are the place's own game, and at the
+Seashore House. Fiery Path is a walk out to the north side, and the
+Lilycove harbour a trip by sea to Olivine by day or Seven Island by night.
+The Hoenn Victory Road, from TR 80, is One on one with a Fighting, Dragon,
+or Steel master: the one Hoenn haunt an aloof trainer can reach, so
+Steven turns up there, while Wallace and Glacia, whose aces fit none of
+its themes, never do. Oldale Town holds Courier, and a Hoenn trainer's
+parcel can go home to any Hoenn Gym the player has been to, even to a
+leader who never travels, such as Roxanne. The story keeps two leaders away: Norman is
+never placed for a player who grew up in his household, since he is their
+father, and Wattson stays out of Mauville's haunts while his New Mauville
+request stands. The
+[specification](../specs/notable-haunts.md#hoenn-haunts) lists them and
+works each one through.
+
+With Hoenn's list, every Gym Leader and non-aloof Elite Four member has
+haunts in their region, and travellers are placed in any region. Agatha,
+aloof and staying home, fits no elite haunt there and is never placed;
+Karen, aloof too, comes only to Mt. Silver, Johto's elite haunt, whose
+themes take in her Dark.
+
+The Sevii and Alola lists are drafts in the
 [roadmap](../roadmap/prds/notable-haunts.md#other-regions).
 
 Trade is the first slice of the parked
@@ -479,7 +507,7 @@ trainer's team, Egg sitting and its follow-up at a later meeting, and
 Courier, its PARCEL key item, and its delivery to a recipient wherever
 they are, and Handicap, offered once per trainer ever and paid win or lose;
 quest rewards from each trainer's reward pool, the voice-bit writing rule,
-buddy and reward pool as trainer values, the Kanto and Johto haunt lists, retiring the
+buddy and reward pool as trainer values, the Kanto, Johto, and Hoenn haunt lists, retiring the
 HNS cameos and the Dojo rematch hub, and the saved state for all of this.
 
 Unchanged: every battle with a notable trainer uses their current TR and team
@@ -503,10 +531,9 @@ reward, so haunts give no TR, no Battle Points, and no prize money beyond a
 quest's fallback. The Dojo
 rematches and their Battle Points are gone. The placement weights, the elite
 gate (player TR 80), the momentum window, and the reward pools and their gates
-are placeholders to tune in playtesting. With the Kanto and Johto lists
-in the ROM, Kanto's and Johto's trainers and the travellers are placed,
-and Hoenn's other trainers wait for their region's haunts
-([roadmap](../roadmap/prds/notable-haunts.md#other-regions)).
+are placeholders to tune in playtesting. With the Kanto, Johto, and Hoenn
+lists in the ROM, every region's trainers are placed at home, and the
+travellers abroad.
 
 ## Presentation
 
