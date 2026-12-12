@@ -3,7 +3,8 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: Yes
 
-Built: the Kanto haunt catalog, its 22 haunts and its validator; the
+Built: the haunt catalog, Kanto's 22 haunts and Johto's 19, and its
+validator; the
 haunts' saved state in SaveBlock3 with all four load validation steps; and
 placement, which pins each placed world trainer and tells the phone where
 they are ([haunt data and saved state](#haunt-data-and-saved-state),
@@ -155,8 +156,9 @@ passes. Each rule comes from a draft that broke it.
 
 A **haunt** is one authored entry in the haunt catalog: a standing tile on
 one map, plus the maps its quest uses. The catalog is an ordered list (the
-**catalog order**) across all regions; v0 ships [Kanto](#kanto-haunts), and
-the other regions' lists are drafts in the
+**catalog order**) across all regions; the ROM holds
+[Kanto](#kanto-haunts) and [Johto](#johto-haunts), and the other regions'
+lists are drafts in the
 [roadmap](../roadmap/specs/notable-haunts.md#other-regions).
 No haunt names or prefers a specific trainer. Each haunt authors:
 
@@ -294,7 +296,9 @@ holds:
    household (`WayfarerUsesNativeHoennHousehold`): he is their father, and
    a haunt meets him as someone the player has yet to know. Giovanni is
    never placed at Tohjo Falls, beside the room where his last scene
-   stands. A trainer whose
+   stands. Bugsy is not placed in Ilex Forest until his badge: the gate
+   building keeps the forest from being next door to Azalea, but his Gym
+   is a few steps past it. A trainer whose
    story copy stands on another map may still be placed.
 5. **Not next door to their own Gym.** A Gym Leader whose badge the player
    doesn't hold, and whose Gym's leader object is shown, isn't placed at a
@@ -318,9 +322,16 @@ holds:
    and Misty from Cerulean Cave, each until their badge. Giovanni's
    Gym object is hidden until his finale, so this keeps him off Route 1
    and Diglett's Cave (off Route 2) only between his finale's prerequisites
-   and his departure (Viridian City he never gets, by qualifier 4). The
-   other regions' drafts list theirs in the
-   [roadmap](../roadmap/specs/notable-haunts.md#next-door-in-johto-and-hoenn).
+   and his departure (Viridian City he never gets, by qualifier 4). In
+   Johto: Falkner is kept from the Trainer School, Sprout Tower, and Union
+   Cave (off Route 32), Bugsy from Union Cave (off Route 33), Whitney from
+   the Route 34 Day-Care and the Game Corner, Morty from the Burned Tower
+   and Mt. Mortar (off Route 42), Pryce from Mt. Mortar, Chuck from the
+   Cianwood shore, and Jasmine from Moomoo Farm, the Olivine harbour, and
+   the Olivine Café, each until their badge. The Ruins of Alph and the
+   Lake of Rage are two edges from Violet and Mahogany, so they are not
+   next door. Hoenn's draft lists its own in the
+   [roadmap](../roadmap/specs/notable-haunts.md#next-door-in-hoenn).
 6. **Within reach.** The trainer's TR is at most 30 above world progress:
    `TR(wp) <= wp + 30` ([growth](notable-trainers.md#growth-with-world-progress)).
    A trainer far ahead of the player isn't out yet: on a new save Blue and
@@ -393,7 +404,8 @@ each jump. At world progress 0 everyone is settled.
 
 Each day only some active haunts are **open**, chosen region by region: in
 each region, `k = ceil(n / 6)` of its `n` active haunts, one in six rounded
-up (3 of Kanto's 17 below TR 80, 4 of 22 from 80; the drafts' counts are
+up (3 of Kanto's 17 below TR 80, 4 of 22 from 80; 3 of Johto's 18 below
+TR 120, 4 of 19 from 120; the drafts' counts are
 in the [roadmap](../roadmap/specs/notable-haunts.md#open-haunts-in-the-drafts)). Sevii and Alola, both reached by ship, open as
 one group. With `i` a haunt's catalog position, a region's
 open haunts are its `k` active haunts with the lowest
@@ -459,7 +471,9 @@ changes with world progress, which in v0 comes only from badges: +10 for
 each of the first eight, then +5 for each up to 24
 ([formula](player-trainer-rating.md#formula-v0)), so 25 values
 from 0 to 160. In Kanto, below TR 80 the 17 non-elite haunts are active;
-from 80, all 22. Each region's elite haunts follow their own gate.
+from 80, all 22. In Johto, below TR 120 the 18 non-elite haunts are
+active; from 120, all 19. Each region's elite haunts follow their own
+gate.
 
 A haunt that stays open into the next day with the same trainer keeps its
 claim; one that closes and reopens, or changes trainer, starts fresh
@@ -474,10 +488,16 @@ trainers already pay.
 With no save input, every new save shares the same sequence of days; day 1
 opens nothing ([open haunts](#open-haunts)). The worked examples quote, per
 badge count, how often the haunt is open (over days 2 to 3000) and who holds
-it on its open days, with no league event accepted and no partner. A test holds every such percentage to the host mirror
+it on its open days, with no league event accepted and no partner. A
+Kanto example's badges are Kanto's, won in story order. A Johto example's
+"N badges" are N in each region's order at once (Johto's: Falkner, Bugsy,
+Whitney, Morty, Chuck, Jasmine, Pryce, Clair), a player who has travelled,
+with the Radio Tower quiz solved, as a Kanto example's Misty is past her
+Route 25 date. A test holds every such percentage to the host mirror
 ([test_spec_quotes.py](../../game/tools/notable_haunts/test_spec_quotes.py)):
 a catalog or rule change that moves one fails it, naming the quote, and a
-new percentage in a Kanto worked example must be registered there or set
+new percentage in a worked example must be registered there, in its
+region's registry, or set
 aside with its reason. The test also checks the claims around the numbers
 that it registers: who holds a haunt most often, who joins at which badge
 count, and who is never there. It can't see a new claim of that kind, so
@@ -1302,7 +1322,8 @@ The trainer asks for one wild species that lives at the haunt and offers
 one of their fillers for it. It is a [Trade](#trade) with a fixed ask: the
 held item rule, the trade scene, the received filler, the traded slot, the
 trade-back, and the limits are Trade's, and this section gives only what
-differs. Wanted has no worked haunt yet.
+differs. Its worked haunt is the
+[National Park](#worked-example-national-park).
 
 #### The wanted species
 
@@ -3034,7 +3055,8 @@ with me (Diglett's Cave), One on one (Celadon Game Corner), Lost something
 (Cerulean Cape), Quiz (Pewter Museum), and Catch me one (Viridian Forest);
 Route 1 adds Bring me, Viridian City Courier, and the Lavender Soul House
 Egg sitting, the Saffron Fighting Dojo Swap battle, and the Cinnabar shore
-Trade. The League plaza adds Handicap; Wanted has no worked haunt yet.
+Trade. The League plaza adds Handicap, and Johto's
+[National Park](#worked-example-national-park) Wanted.
 
 ## Worked example: Route 1
 
@@ -5568,6 +5590,109 @@ Notes:
   ([cameos](#cameos-and-the-dojo)); Blaine's stood on HNS Cinnabar, which
   Wayfarer doesn't load.
 
+## Johto haunts
+
+The Johto list, in catalog order after Kanto's, as the catalog holds it.
+Every map exists under `game/data/maps/`. Every haunt's worked example gives
+its standing tile, and its exits or lost spots where the quest has them,
+checked against collision and the map's objects; the catalog generator
+rechecks them. Every haunt has capacity 1.
+
+| # | Haunt | Maps | Themes | Elite | Hometown | Activities | Setting | Quest |
+| ---: | --- | --- | --- | --- | --- | --- | --- | --- |
+| 23 | Cherrygrove City | `CherrygroveCity_hns` | – | – | – | sightsee, relax | public | Courier |
+| 24 | Trainer School | `VioletCity_TrainerSchool_hns` | – | – | Violet | study | public | Quiz |
+| 25 | Sprout Tower | `SproutTower_1F_hns` | Grass, Flying | – | – | train | public | Handicap |
+| 26 | Ruins of Alph | `RuinsOfAlph_Outside_hns` | Psychic, Rock | – | – | study, sightsee | remote | Catch me one: Smeargle |
+| 27 | Union Cave | `UnionCave_1F_hns` | Rock, Ground, Water | – | – | train | remote | Walk with me: from the Route 32 entrance to the Route 33 exit |
+| 28 | Ilex Forest | `IlexForest_hns` | Grass, Bug | – | – | sightsee, lie low | remote | Catch me one: Pichu |
+| 29 | Route 34 Day-Care | `Route34_DayCare_hns` | – | – | – | relax, sightsee | public | Egg sitting |
+| 30 | Goldenrod Game Corner | `GoldenrodCity_GameCorner_hns` | – | – | Goldenrod | gamble, sightsee | public | Swap battle |
+| 31 | National Park | `NationalPark_Normal_hns` | Bug, Normal | – | – | relax, sightsee | public | Wanted |
+| 32 | Burned Tower | `BurnedTower_1F_hns` | Ghost, Fire | – | – | lie low, sightsee | remote | Lost something: along the west wall, by the stone statue, in the east passage |
+| 33 | Moomoo Farm | `Route39_Barn_hns` | Normal | – | – | relax | public | Bring me: a berry |
+| 34 | Olivine harbour | `OlivineCity_PortOutside_hns`, `OlivineCity_PortInside_hns` | Water | – | Olivine | sightsee | public | Walk with me, by sea |
+| 35 | Olivine Café | `OlivineCity_Cafe_hns` | Water | – | Olivine | relax, sightsee | public | Trade |
+| 36 | Cianwood shore | `CianwoodCity_hns` | Fighting | – | Cianwood | train | public | Bring me: a healing item |
+| 37 | Johto Safari Zone | `SafariZone_Low_Left_hns` | Normal, Ground | – | – | sightsee | public | Catch me one: Dedenne |
+| 38 | Mt. Mortar | `MtMortar_1F_South_hns` | Fighting, Rock | – | – | train | remote | Catch me one: Tyrogue |
+| 39 | Lake of Rage | `LakeOfRage_hns` | Water, Dragon | – | – | sightsee, relax | remote | Lost something: by the west sign, by the lakeside sign, near the cottage |
+| 40 | Tohjo Falls | `TohjoFalls_Cavern_hns` | Water, Rock | – | – | train, sightsee | remote | One on one |
+| 41 | Mt. Silver | `MtSilver_Outside_hns` | Ice, Dark, Dragon | TR 120 | – | train | remote | One on one |
+
+**Who's likely.** On its open days, from the host mirror over days 2 to
+3000, with badges as the Johto worked examples count them
+([days](#days-badges-and-placement)). Each haunt's worked example quotes
+its own numbers, held to the mirror by test; this table is the overview.
+A range from 0% means the trainer is out of reach, or kept from the haunt,
+at first.
+
+| Haunt | Open | Before 8 badges | From 8 badges |
+| --- | ---: | --- | --- |
+| Cherrygrove City | 16–21% | Whitney 16–49%, Jasmine 11–34%, Falkner 12–21% | Pryce 11–33%, Falkner 12–23%, Whitney 11–28% |
+| Trainer School | 17–22% | Falkner 0–70%, Blue 12–57%, Brock 5–20% | Falkner 56–66%, Blue 12–19%, Will 8–11% |
+| Sprout Tower | 17–22% | Drake 0–49%, Will 0–25%, Koga 0–24% at 0 and 1 badges; empty after | empty |
+| Ruins of Alph | 17–22% | Blue 15–35%, Giovanni 16–24%, Misty 13–26% | Will 20–28%, Misty 17–21%, Blue 15–22% |
+| Union Cave | 17–22% | Chuck 0–36%, Jasmine 11–41%, Giovanni 13–28% | Chuck 18–29%, Giovanni 11–19%, Jasmine 11–19% |
+| Ilex Forest | 17–22% | Bugsy 0–59%, Morty 14–64%, Falkner 11–32% | Bugsy 29–43%, Falkner 11–21%, Koga 10–16% |
+| Route 34 Day-Care | 17–21% | Jasmine 16–47%, Falkner 13–34%, Pryce 0–32% | Pryce 11–35%, Falkner 12–26%, Whitney 10–26% |
+| Goldenrod Game Corner | 17–21% | Falkner 19–57%, Whitney 0–58%, Brock 9–19% | Whitney 35–47%, Falkner 17–31%, Will 10–20% |
+| National Park | 17–20% | Whitney 31–45%, Falkner 28–33%, Bugsy 14–19% | Whitney 28–37%, Falkner 26–39%, Bugsy 9–18% |
+| Burned Tower | 16–21% | Morty 0–75%, Blue 6–44%, Falkner 6–36% | Morty 61–69%, Falkner 6–14%, Koga 5–10% |
+| Moomoo Farm | 16–21% | Whitney 48–68%, Falkner 21–30%, Giovanni 6–11% | Whitney 42–58%, Falkner 20–30%, Pryce 6–16% |
+| Olivine harbour | 16–21% | Chuck 0–63%, Misty 16–32%, Falkner 6–50% | Chuck 26–38%, Misty 21–28%, Will 14–17% |
+| Olivine Café | 17–21% | Chuck 0–47%, Misty 15–32%, Whitney 5–35% | Jasmine 25–29%, Chuck 17–23%, Misty 15–20% |
+| Cianwood shore | 16–20% | Brawly 20–58%, Bugsy 11–35%, Chuck 0–45% | Chuck 41–52%, Bruno 16–23%, Brawly 14–21% |
+| Johto Safari Zone | 16–20% | Falkner 25–32%, Whitney 12–29%, Jasmine 11–23% | Falkner 24–33%, Pryce 11–21%, Brock 9–14% |
+| Mt. Mortar | 17–22% | Brawly 21–40%, Chuck 0–33%, Giovanni 13–26% | Chuck 22–28%, Brawly 17–26%, Bruno 17–24% |
+| Lake of Rage | 17–21% | Chuck 0–49%, Misty 9–22%, Whitney 4–29% | Drake 17–27%, Chuck 15–26%, Misty 13–23% |
+| Tohjo Falls | 16–21% | Chuck 0–49%, Misty 9–18%, Brock 8–20% | Chuck 30–36%, Misty 12–18%, Will 8–14% |
+| Mt. Silver | 20% from 16 badges | – | Clair 24–26%, Drake 13–18%, Karen 11–15% (from 16 badges) |
+
+Notes:
+
+- **Names.** Two exceed 20 characters and shorten: the Violet Trainer
+  School to "TRAINER SCHOOL", and the Goldenrod Game Corner to "GAME
+  CORNER". The café is "OLIVINE CAFE", as the game spells it.
+- **One map each.** Sprout Tower, the Burned Tower, and Mt. Mortar list
+  only the floor their quest uses; the draft's upper and lower floors
+  serve no part of it. The National Park lists only its everyday map: on
+  Bug-Catching Contest days the park loads its contest copy, where no
+  trainer stands.
+- **Regulars.** Falkner holds the Trainer School, Morty the Burned Tower,
+  and Whitney Moomoo Farm on about half to three quarters of their open
+  days once they can, as Erika holds the Celadon rooftop: each is still a
+  draw, with others most days ([design rule 4](#design-rules)).
+- **Handicap at Sprout Tower.** Its pool holds only trainers who pass the
+  gate ([fill](#fill)): at 0 and 1 badges, Drake, Will, Koga, and Bruno,
+  40 to 45 TR ahead. From 2 badges nobody within reach is far enough
+  ahead, and the tower is empty on its open days
+  ([worked example](#worked-example-sprout-tower)).
+- **Catch species** are each a slot's own cap, so they can be caught at
+  every world progress: Smeargle outside the Ruins of Alph, Pichu in Ilex
+  Forest (the draft's Paras sits in a PARASECT-capped slot, which late in
+  the game rolls only Parasect), Dedenne in the Johto Safari Zone's low-left
+  area ([Safari tables](safari-encounter-tables.md#johto-safari-low-left)),
+  and Tyrogue on Mt. Mortar's 1F south.
+- **Mt. Silver** is Johto's elite haunt, from TR 120. Its themes are Ice,
+  Dark, and Dragon, for the mountain's snow and dark and its dragon
+  masters.
+- **Reach.** Cianwood needs Surf or Fly, and the Johto Safari Zone is
+  past Cianwood through the Cliff Edge Gate; Mt. Silver needs its own
+  approach. Before that, a trainer drawn there is out of the player's
+  reach, as at the Seafoam Islands. Tohjo Falls's standing tile is on
+  the Route 26 ledge, (64, 22): the Route 27 ledge has no way in on foot.
+- **Story.** Bugsy stays out of Ilex Forest until his badge, Whitney out
+  of Goldenrod's haunts until the Radio Tower quiz is solved, Jasmine out
+  of Olivine's while she tends AMPHY, and Giovanni away from Tohjo Falls
+  ([qualifier 4](#candidates)). Lance at the Lake of Rage is aloof and
+  never placed there; his story copy stands on the Lake while the
+  Mahogany adventure runs. No haunt stands in the Radio Tower, whose
+  takeover the story owns. The Burned Tower's lines never speak of the
+  beasts or Eusine ([design rule 2](#design-rules)).
+- **Retired cameos.** The HNS Johto leader cameos are retired with the
+  Kanto ones ([cameos](#cameos-and-the-dojo)).
+
 ## Engine notes
 
 Facts about the current build that the design depends on.
@@ -6992,8 +7117,9 @@ with the API the map objects and the talk flow read in
   (the day, world progress, the accepted lineup, the trainer walking with
   the player, the Gym badges, qualifier 4's story flags and Giovanni's Gym
   copy) keeps the saved
-  placement: about 8 scanlines, against about 126 for a recompute with
-  Kanto's four open haunts and 216 with thirteen. The stamp hashes the
+  placement: about 8 scanlines, against about 180 for a recompute with
+  Kanto's four open haunts and Johto's three, and 250 with all sixteen open
+  slots filled. The stamp hashes the
   inputs in words: the day, world progress and the lineup; then the badges
   (one bit per hometown's Gym, a word of their own) and the story flags (a
   word of their own, so up to 32 fit; seven are used); then the walking

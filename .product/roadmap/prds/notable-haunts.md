@@ -16,23 +16,13 @@ Rematches at haunts or at other rematch spots stay open too.
 
 ## Other regions
 
-The Johto, Hoenn, Sevii, and Alola haunt lists are drafts, not in the ROM
+The Hoenn, Sevii, and Alola haunt lists are drafts, not in the ROM
 ([spec](../specs/notable-haunts.md#other-regions)). Until they join the
-catalog, only the travellers among Johto's and Hoenn's trainers are placed,
-all at Kanto's haunts.
-
-Johto has a draft list of nineteen haunts, from Cherrygrove City to Mt.
-Silver, covering all twelve quest types. Wanted gets its first place at
-the National Park, and Handicap at Sprout Tower, whose pool holds only
-trainers far enough ahead to offer one: Drake, Will, Koga, and Bruno in
-the first badges, and nobody after, so the tower stands empty then. Each
-region now opens its own haunts each day, so adding Johto leaves every
-Kanto day as it was. The
-[specification](../specs/notable-haunts.md#johto-haunts) lists them; none is
-worked through yet.
+catalog, only the travellers among Hoenn's trainers are placed, all at
+Kanto's and Johto's haunts.
 
 Hoenn has a draft list of eighteen, from Oldale Town to the Battle
-Frontier, also covering all twelve quest types: Wanted at the Hoenn Safari Zone,
+Frontier, covering all twelve quest types: Wanted at the Hoenn Safari Zone,
 Handicap at Trainer Hill, and Swap battle at the Battle Frontier, where
 rental battles are the place's own game. Norman is never placed for a player who grew up
 in his household, since he is their father, and Wattson stays out of
@@ -53,7 +43,7 @@ Egg sitting. The
 [specification](../specs/notable-haunts.md#sevii-and-alola-haunts) lists
 them.
 
-With the Johto and Hoenn drafts, every Gym Leader and non-aloof Elite Four
+With the Hoenn draft, every Gym Leader and non-aloof Elite Four
 member would have haunts in their region, and travellers are placed in any
 region, Alola only to them. Agatha and Karen, aloof and staying home, fit no
 elite haunt there and are never placed.
