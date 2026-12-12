@@ -20,155 +20,36 @@ excludes nobody until [Sevii Masters](../../specs/sevii-masters.md) resolves one
 
 ## Other regions
 
-The catalog in ROM holds the Kanto haunts only, numbered 1 to 22
-([Kanto haunts](../../specs/notable-haunts.md#kanto-haunts)). The Johto, Hoenn,
-Sevii, and Alola lists below are drafts: none has standing tiles, lost spots
-or walk exits worked out yet. Their numbers follow the League plaza, Kanto's
-haunt 22. Until they join the catalog, only the
-travellers among Johto's and Hoenn's trainers are placed.
+The catalog in ROM holds the Kanto haunts, numbered 1 to 22
+([Kanto haunts](../../specs/notable-haunts.md#kanto-haunts)), and the Johto
+haunts, 23 to 41 ([Johto haunts](../../specs/notable-haunts.md#johto-haunts)).
+The Hoenn, Sevii, and Alola lists below are drafts: none has standing tiles,
+lost spots or walk exits worked out yet. Their numbers follow Mt. Silver,
+Johto's haunt 41. Until they join the catalog, only the travellers among
+Hoenn's trainers are placed.
 
 ### Open haunts in the drafts
 
 With the drafts in the catalog, each region would open one in six of its
 active haunts ([open haunts](../../specs/notable-haunts.md#open-haunts)): 3 of
-Johto's 18 below TR 120, and 4 of 19 from 120; 3 of Hoenn's 16 below TR 80,
-and 3 of 18 from 80; 2 of the islands' 8.
+Hoenn's 16 below TR 80, and 3 of 18 from 80; 2 of the islands' 8.
 
-### Next door in Johto and Hoenn
+### Next door in Hoenn
 
 [Qualifier 5](../../specs/notable-haunts.md#candidates) keeps an unbeaten
-leader away from the draft haunts next door to their Gym.
-In Johto: Falkner is kept from the Trainer School, Sprout Tower, and Union
-Cave (off Route 32), Bugsy from Union Cave (off Route 33), Whitney from the
-Route 34 Day-Care and the Game Corner, Morty from the Burned Tower and Mt.
-Mortar (off Route 42), Pryce from Mt. Mortar, Chuck from the Cianwood shore,
-and Jasmine from Moomoo Farm, the Olivine harbour, and the Olivine Café,
-each until their badge. Ilex Forest is entered from a gate building in
-Azalea, not from a map next to it, so Bugsy may be placed there; the Ruins
-of Alph and the Lake of Rage are two edges from Violet and Mahogany, and
-Oldale Town two from Petalburg, so they are not next door either. In Hoenn:
-Roxanne is kept from the Pokémon School and Petalburg Woods (off Route 104,
-which meets both Rustboro and Petalburg), Norman from Petalburg Woods,
-Brawly from Granite Cave (off Route 106), Wattson from the Game Corner, the
-Route 117 Day-Care, and Trainer Hill (off Route 111), Flannery from the hot
-springs and Fiery Path (off Route 112), and Winona from Fortree City, each
-until their badge.
-
-### Johto haunts
-
-The Johto list, in catalog order after Kanto's. It is a draft, as Kanto's
-was: the tags, quests, and species are content for review, and no Johto
-haunt is worked through yet, so standing tiles, exits, and lost spots are
-chosen when each one is. Every map exists under `game/data/maps/`. Every
-haunt has capacity 1.
-
-| # | Haunt | Maps | Themes | Elite | Hometown | Activities | Setting | Quest |
-| ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 23 | Cherrygrove City | `CherrygroveCity_hns` | – | – | – | sightsee, relax | public | Courier |
-| 24 | Violet Trainer School | `VioletCity_TrainerSchool_hns` | – | – | Violet | study | public | Quiz |
-| 25 | Sprout Tower | `SproutTower_1F_hns`, `SproutTower_2F_hns`, `SproutTower_3F_hns` | Grass, Flying | – | – | train | public | Handicap |
-| 26 | Ruins of Alph | `RuinsOfAlph_Outside_hns` | Psychic, Rock | – | – | study, sightsee | remote | Catch me one: Smeargle |
-| 27 | Union Cave | `UnionCave_1F_hns` | Rock, Ground, Water | – | – | train | remote | Walk with me: from the Route 32 entrance to the Route 33 exit |
-| 28 | Ilex Forest | `IlexForest_hns` | Grass, Bug | – | – | sightsee, lie low | remote | Catch me one: Paras |
-| 29 | Route 34 Day-Care | `Route34_DayCare_hns` | – | – | – | relax, sightsee | public | Egg sitting |
-| 30 | Goldenrod Game Corner | `GoldenrodCity_GameCorner_hns` | – | – | Goldenrod | gamble, sightsee | public | Swap battle |
-| 31 | National Park | `NationalPark_Normal_hns`, `NationalPark_BugContest_hns` | Bug, Normal | – | – | relax, sightsee | public | Wanted |
-| 32 | Burned Tower | `BurnedTower_1F_hns`, `BurnedTower_B1F_hns` | Ghost, Fire | – | – | lie low, sightsee | remote | Lost something |
-| 33 | Moomoo Farm | `Route39_Barn_hns` | Normal | – | – | relax | public | Bring me: a berry |
-| 34 | Olivine harbour | `OlivineCity_PortOutside_hns`, `OlivineCity_PortInside_hns` | Water | – | Olivine | sightsee | public | Walk with me, by sea |
-| 35 | Olivine Café | `OlivineCity_Cafe_hns` | Water | – | Olivine | relax, sightsee | public | Trade |
-| 36 | Cianwood shore | `CianwoodCity_hns` | Fighting | – | Cianwood | train | public | Bring me: a healing item |
-| 37 | Johto Safari Zone | `SafariZone_Low_Left_hns` | Normal, Ground | – | – | sightsee | public | Catch me one: Dedenne |
-| 38 | Mt. Mortar | `MtMortar_1F_South_hns`, `MtMortar_1F_North_hns`, `MtMortar_2F_hns`, `MtMortar_B1F_hns` | Fighting, Rock | – | – | train | remote | Catch me one: Tyrogue |
-| 39 | Lake of Rage | `LakeOfRage_hns` | Water, Dragon | – | – | sightsee, relax | remote | Lost something |
-| 40 | Tohjo Falls | `TohjoFalls_Cavern_hns` | Water, Rock | – | – | train, sightsee | remote | One on one |
-| 41 | Mt. Silver | `MtSilver_Outside_hns` | Ice, Rock, Dragon | TR 120 | – | train | remote | One on one |
-
-**Who's likely.** On its open days, from the simulator over the live
-catalog over days 2 to 1500, filling Kanto, then Johto, Hoenn, and the
-islands, with a Johto-start badge order (Falkner, Bugsy, Whitney, Morty,
-Chuck, Jasmine, Pryce, Clair). A badge count stands for that many badges in
-each region's order at once, an approximation for a player who has
-travelled. A range from 0% means the trainer is out of
-reach, or kept from the haunt, at first.
-
-| Haunt | Open | Before 8 badges | From 8 badges |
-| --- | ---: | --- | --- |
-| Cherrygrove City | 16–21% | Whitney 13–48%, Jasmine 10–37%, Falkner 13–26% | Pryce 11–34%, Falkner 13–33%, Whitney 12–25% |
-| Violet Trainer School | 17–21% | Falkner 0–72%, Blue 15–59%, Brock 5–15% | Falkner 52–65%, Blue 12–22%, Will 7–12% |
-| Sprout Tower | 17–23% | Drake 47–50%, Koga 23%, Will 19–24% at 0 and 1 badges; empty after | empty |
-| Ruins of Alph | 17–21% | Blue 18–32%, Giovanni 16–22%, Misty 13–27% | Misty 19–22%, Will 16–23%, Blue 13–23% |
-| Union Cave | 17–21% | Chuck 0–35%, Jasmine 12–43%, Giovanni 15–29% | Chuck 20–25%, Jasmine 14–18%, Giovanni 12–21% |
-| Ilex Forest | 17–22% | Bugsy 36–63%, Morty 11–31%, Falkner 10–18% | Bugsy 27–49%, Falkner 11–25%, Koga 8–18% |
-| Route 34 Day-Care | 16–21% | Jasmine 14–43%, Falkner 12–35%, Pryce 0–34% | Pryce 13–39%, Falkner 9–24%, Whitney 9–25% |
-| Goldenrod Game Corner | 16–20% | Falkner 16–59%, Whitney 0–59%, Misty 8–18% | Whitney 40–49%, Falkner 16–32%, Will 8–15% |
-| National Park | 17–22% | Whitney 30–48%, Falkner 21–33%, Bugsy 12–23% | Whitney 29–37%, Falkner 28–36%, Bugsy 10–21% |
-| Burned Tower | 16–20% | Morty 0–78%, Blue 4–43%, Falkner 6–36% | Morty 58–69%, Koga 8–13%, Falkner 4–14% |
-| Moomoo Farm | 16–21% | Whitney 50–73%, Falkner 19–32%, Giovanni 5–8% | Whitney 46–54%, Falkner 19–33%, Pryce 6–16% |
-| Olivine harbour | 15–19% | Chuck 0–63%, Misty 15–28%, Falkner 4–45% | Chuck 25–37%, Misty 19–26%, Jasmine 13–21% |
-| Olivine Café | 17–21% | Chuck 0–45%, Misty 14–34%, Whitney 5–34% | Jasmine 23–34%, Chuck 15–25%, Misty 13–20% |
-| Cianwood shore | 17–21% | Brawly 21–54%, Bugsy 8–43%, Chuck 0–44% | Chuck 43–49%, Brawly 18–23%, Bruno 17–22% |
-| Johto Safari Zone | 17–21% | Falkner 21–37%, Whitney 12–23%, Jasmine 9–22% | Falkner 25–30%, Pryce 11–21%, Whitney 11–18% |
-| Mt. Mortar | 17–21% | Chuck 0–38%, Brawly 19–42%, Giovanni 12–24% | Chuck 19–28%, Bruno 17–28%, Brawly 18–26% |
-| Lake of Rage | 18–22% | Chuck 0–43%, Misty 14–23%, Whitney 4–28% | Drake 15–29%, Chuck 15–25%, Misty 15–22% |
-| Tohjo Falls | 16–21% | Chuck 0–47%, Misty 8–26%, Brock 5–16% | Chuck 30–36%, Misty 14–20%, Brock 9–14% |
-| Mt. Silver | 20% | – | Clair 27–31%, Drake 13–16%, Giovanni 10–16% |
-
-- **Names.** Two exceed 20 characters and shorten: Violet Trainer School
-  to "TRAINER SCHOOL", and Goldenrod Game Corner to "GAME CORNER".
-- **Regulars.** Falkner holds the Trainer School, Morty the Burned Tower,
-  and Whitney Moomoo Farm and its MILTANK on about half to three quarters of
-  their open days once they can, as Erika holds the Celadon rooftop: each
-  is still a draw, with others most days ([design rule 4](../../specs/notable-haunts.md#design-rules)).
-- **Handicap at Sprout Tower.** The sages' tower is a training ground, and
-  "Your whole team against my {ACE}" is a strong trainer's test of a
-  beginner ([design rule 1](../../specs/notable-haunts.md#design-rules)). Its pool holds only trainers
-  who pass the gate ([fill](../../specs/notable-haunts.md#fill)): at 0 and 1 badges, Drake, Will, Koga,
-  and Bruno, who stand 40 to 45 TR ahead; Pryce passes at 0 badges but
-  scores nothing here. From 2 badges nobody within reach is far enough
-  ahead, and the tower is empty on its open days.
-- **Wanted at the National Park** reads the park's land tables, day and
-  night pooled. On Bug-Catching Contest days the park loads its contest
-  map; recheck that map's tables when the haunt is worked.
-- **Catch species** come from the
-  [Johto tables](../../specs/johto-encounter-tables.md): Smeargle outside
-  the Ruins of Alph (slots 2 and 9 by day, 8 by night), Paras in Ilex
-  Forest (by day and night), and Tyrogue on every Mt. Mortar floor (4% to
-  5%).
-- **Johto Safari Zone** holds Kalos species, so its catch, Dedenne, comes
-  from the [Johto Safari tables](../../specs/safari-encounter-tables.md#johto-safari-low-left):
-  slot 5 by day and 7 by night in the low-left area, and its trees and
-  rocks. It is reached from Cianwood through the Cliff Edge Gate and Routes
-  47 and 48, not by an edge, so Chuck may be placed there.
-- **Tohjo Falls** is the cave on the old road between the regions. Its
-  two Route 27 entrances, (37, 23) and (68, 23), open onto small ledges
-  with water between them, so its quest is One on one, which needs no
-  Surf ([design rule 5](../../specs/notable-haunts.md#design-rules)). Giovanni is never placed there:
-  his last scene stands in the room behind the falls
-  ([qualifier 4](../../specs/notable-haunts.md#candidates)).
-- **Lake of Rage** has no land table, only Surf, fishing, and trees and
-  rocks, so its quest is Lost something, which needs no wild POKéMON
-  ([design rule 5](../../specs/notable-haunts.md#design-rules)).
-- **Story.** Lance at the Lake of Rage is aloof and never placed there;
-  his story copy stands on the Lake while the Mahogany adventure runs.
-  Jasmine tends AMPHY at the Lighthouse until the medicine is delivered,
-  with her Gym object hidden, so qualifier 4 keeps her out of Olivine's
-  haunts and Moomoo Farm meanwhile, and qualifier 5 from then until her
-  badge. No haunt stands in the Radio Tower,
-  whose takeover the story owns. The Burned Tower's lines never speak of
-  the beasts or Eusine ([design rule 2](../../specs/notable-haunts.md#design-rules)).
-- **Reach.** Cianwood needs Surf or Fly, and Mt. Silver its own approach;
-  before that a trainer drawn there is out of the player's reach, as at
-  the Seafoam Islands. Union Cave's walk stays on 1F, from the Route 32
-  warp at (32, 7) to the Route 33 warp at (32, 45); recheck it, and Mt.
-  Mortar's floors from Route 42, for field moves when they are worked.
-- **Cameos.** The HNS Johto leader cameos are retired with the Kanto ones
-  ([cameos](../../specs/notable-haunts.md#cameos-and-the-dojo)), ahead of the Johto haunts.
+leader away from the draft haunts next door to their Gym. Oldale Town is
+two edges from Petalburg, so it is not next door. Roxanne is kept from the
+Pokémon School and Petalburg Woods (off Route 104, which meets both
+Rustboro and Petalburg), Norman from Petalburg Woods, Brawly from Granite
+Cave (off Route 106), Wattson from the Game Corner, the Route 117
+Day-Care, and Trainer Hill (off Route 111), Flannery from the hot springs
+and Fiery Path (off Route 112), and Winona from Fortree City, each until
+their badge.
 
 ### Hoenn haunts
 
-The Hoenn list, in catalog order after Johto's. It is a draft, like
-Johto's: the tags, quests, and species are content for review, and no
+The Hoenn list, in catalog order after Johto's. It is a draft, as
+Johto's was: the tags, quests, and species are content for review, and no
 Hoenn haunt is worked through yet. Every map exists under
 `game/data/maps/`. Every haunt has capacity 1.
 
@@ -279,7 +160,7 @@ trainer is out of reach, or kept from the haunt, at first.
 ### Sevii and Alola haunts
 
 The islands' list, in catalog order after Hoenn's: six Sevii haunts, then
-two in Alola. It is a draft, like Johto's and Hoenn's. Every map exists
+two in Alola. It is a draft, like Hoenn's. Every map exists
 under `game/data/maps/`; Sevii uses the FRLG port's maps. Every haunt has
 capacity 1.
 
@@ -456,16 +337,16 @@ Lance (TR 200) before 130, so neither faces a new save.
   `NOT_YET` could gate a trainer whose first fight is still ahead.
 - **Gossip at haunts:** a friend telling the player where another trainer
   is, led in by `NEWS`.
-- **Other regions:** worked Johto, Hoenn, Sevii, and Alola haunts, and
+- **Other regions:** worked Hoenn, Sevii, and Alola haunts, and
   Tate &
   Liza at haunts.
 - **Explorer support** for the [balance report](#balance-report).
 - **Favourite species for Wanted:** a per-trainer override of the derived
   wanted species for canon moments, such as Brock's existing Rhyhorn trade.
-- **A worked Wanted haunt**, and its place in the
-  [Kanto list](../../specs/notable-haunts.md#kanto-haunts). Johto's draft has a place for it, the
-  National Park ([Johto haunts](#johto-haunts)), and Hoenn's the Safari
-  Zone ([Hoenn haunts](#hoenn-haunts)). Wanted needs an outdoor haunt with
+- **A Kanto Wanted haunt**: the
+  [Kanto list](../../specs/notable-haunts.md#kanto-haunts) has none. Johto's
+  is the [National Park](../../specs/notable-haunts.md#worked-example-national-park),
+  and Hoenn's draft has the Safari Zone ([Hoenn haunts](#hoenn-haunts)). Wanted needs an outdoor haunt with
   wild tables. Kanto's Handicap haunt is the
   [League plaza](../../specs/notable-haunts.md#worked-example-league-plaza).
 - **Lesson learnability through every predecessor:** a lesson follows the

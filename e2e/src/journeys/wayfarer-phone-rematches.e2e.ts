@@ -163,7 +163,9 @@ describe.sequential("Wayfarer phone rematches", () => {
 
   // Wade is beaten and holds a gift as the day starts, so he is placed and his own script hands it over before any
   // battle; with a full Bag he keeps it (NoRoom). Route 31 has a single slot, so he stands in his own: the hand-off from a
-  // slot on another map is covered by the daily trainers mechanics tests, not here.
+  // slot on another map is covered by the daily trainers mechanics tests, not here. Once the gift is handed over his
+  // slot is no longer done for the day, so he would challenge the player in his sight a few frames after the talk; sight
+  // is off here, so the talk is all these journeys play.
   const talkToWade = async (): Promise<string> => {
     await game.player.interact()
     return (await settle(game)).join("\n")
@@ -179,7 +181,7 @@ describe.sequential("Wayfarer phone rematches", () => {
       party: [{ species: "lapras", level: 100 }],
       bag,
       story: {
-        flags: { hasMatchCall: true, wadeDefeated: true, wadeHasItem: true },
+        flags: { hasMatchCall: true, wadeDefeated: true, wadeHasItem: true, disableTrainers: true },
         vars: { wadeItem: 120 },
       },
       determinism: { rngSeed: 1, textSpeed: "instant" },

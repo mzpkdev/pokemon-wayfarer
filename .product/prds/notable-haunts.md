@@ -14,8 +14,8 @@ the player, its best fit most often. A haunt offers only its own **quest**: no b
 rematches, and no menu. Every talk greets the player by the trainer's
 **friendship** (a stranger, then met, a friend, and close), proposes the quest
 while it is open, and says goodbye. Haunt lines describe only the place and
-activity, and each trainer's **voice bits** supply the personality. v0 ships
-the Kanto list; the Johto, Hoenn, Sevii, and Alola lists are drafts. Weights,
+activity, and each trainer's **voice bits** supply the personality. The ROM
+holds the Kanto and Johto lists; the Hoenn, Sevii, and Alola lists are drafts. Weights,
 gates, and reward pools are placeholders. Terms follow
 the [glossary](player-trainer-rating.md#glossary).
 
@@ -290,8 +290,10 @@ An eighth, Mt. Moon outside, is the summit square where trainers climb up
 for the view and the CLEFAIRY dance at night. Its quest is Lost something:
 the trainer dropped something by the white rock or by the boulders,
 depending on who they are, and the search walks the player round the
-square. Giovanni, Brock, and Misty are its regulars, and Will, for
-Gardevoir's Fairy type, from 6 badges. The
+square. Giovanni, Brock, and Misty are its regulars, and from 6 badges
+Will, for Gardevoir's Fairy type: he holds it on 27% to 37% of its open
+days and leads at 18, 19, and 24 badges, while Misty, on 15% to 23%
+through 4 badges, falls to 6% to 14%. The
 [specification](../specs/notable-haunts.md#worked-example-mt-moon-outside)
 works it through.
 
@@ -419,8 +421,28 @@ badges, Wallace from 9, and Lance from 18. The
 works it through.
 
 The twenty-two worked haunts, every Kanto haunt, cover eleven quest types;
-Wanted has no worked haunt yet. The Johto, Hoenn, Sevii, and Alola lists are
-drafts in the [roadmap](../roadmap/prds/notable-haunts.md#other-regions).
+Kanto has no Wanted haunt.
+
+Johto has nineteen, from Cherrygrove City to Mt. Silver, covering all
+twelve quest types. Each region opens its own haunts each day, 3 of
+Johto's 18 below TR 120 and 4 of its 19 from 120, so adding Johto leaves
+every Kanto day as it was. Wanted gets its first worked haunt at the
+National Park, where a trainer asks for a POKéMON of the park's own grass.
+Handicap is at Sprout Tower, whose pool holds only trainers far enough
+ahead to offer one: Drake, Will, Koga, and Bruno in the first badges, and
+nobody after, so the tower stands empty then. Union Cave is a walk to the
+Azalea side, the Olivine harbour a trip by sea to Vermilion by day or
+Slateport by night, and Mt. Silver,
+Johto's elite haunt from TR 120, is One on one with an Ice, Dark, or
+Dragon master. The story keeps three leaders away where it shows them
+elsewhere: Bugsy stays out of Ilex Forest, a few steps from his Gym, until
+his badge; Whitney stays out of Goldenrod until the Radio Tower quiz is
+solved; and Jasmine out of Olivine while she tends AMPHY. The
+[specification](../specs/notable-haunts.md#johto-haunts) lists them and
+works each one through.
+
+The Hoenn, Sevii, and Alola lists are drafts in the
+[roadmap](../roadmap/prds/notable-haunts.md#other-regions).
 
 Trade is the first slice of the parked
 [trainer roster influence](../roadmap/prds/trainer-roster-influence.md) design. The trainer
@@ -457,7 +479,7 @@ trainer's team, Egg sitting and its follow-up at a later meeting, and
 Courier, its PARCEL key item, and its delivery to a recipient wherever
 they are, and Handicap, offered once per trainer ever and paid win or lose;
 quest rewards from each trainer's reward pool, the voice-bit writing rule,
-buddy and reward pool as trainer values, the Kanto haunt list, retiring the
+buddy and reward pool as trainer values, the Kanto and Johto haunt lists, retiring the
 HNS cameos and the Dojo rematch hub, and the saved state for all of this.
 
 Unchanged: every battle with a notable trainer uses their current TR and team
@@ -481,9 +503,9 @@ reward, so haunts give no TR, no Battle Points, and no prize money beyond a
 quest's fallback. The Dojo
 rematches and their Battle Points are gone. The placement weights, the elite
 gate (player TR 80), the momentum window, and the reward pools and their gates
-are placeholders to tune in playtesting. With only the Kanto list in the
-ROM, Kanto's trainers and the travellers are placed, and Johto's and
-Hoenn's other trainers wait for their regions' haunts
+are placeholders to tune in playtesting. With the Kanto and Johto lists
+in the ROM, Kanto's and Johto's trainers and the travellers are placed,
+and Hoenn's other trainers wait for their region's haunts
 ([roadmap](../roadmap/prds/notable-haunts.md#other-regions)).
 
 ## Presentation

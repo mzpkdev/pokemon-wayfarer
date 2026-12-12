@@ -139,11 +139,19 @@ def species_types():
         text = "\n".join(lines)
         for m in re.finditer(r"#define (\w+_TYPES) \{ ?(TYPE_\w+), ?(TYPE_\w+) ?\}", text):
             macros[m.group(1)] = (m.group(2), m.group(3))
+        # A family's one changed type, such as RALTS_FAMILY_TYPE2 (P_UPDATED_TYPES >= GEN_6 ? TYPE_FAIRY : ...):
+        # its latest, the first branch.
+        for m in re.finditer(r"#define (\w+_TYPE\d) \(P_UPDATED_TYPES >= GEN_\d+ \? (TYPE_\w+) : TYPE_\w+\)", text):
+            macros[m.group(1)] = m.group(2)
         for m in re.finditer(r"\[(SPECIES_\w+)\]\s*=\s*\{(.*?)\n    \},", text, re.S):
             t = re.search(r"\.types = (?:MON_TYPES\(([^)]*)\)|(\w+_TYPES))", m.group(2))
             if not t:
                 continue
-            types = macros[t.group(2)] if t.group(2) else re.findall(r"TYPE_\w+", t.group(1))
+            if t.group(2):
+                types = macros[t.group(2)]
+            else:
+                types = [macros.get(a.strip(), a.strip()) for a in t.group(1).split(",")]
+                assert all(x.startswith("TYPE_") for x in types), (m.group(1), types)
             out[m.group(1)] = {x[len("TYPE_"):].lower() for x in types}
     return out
 
@@ -225,6 +233,8 @@ class Placement:
         slug, maps, near = t["slug"], set(h["maps"]), self.next_door.get(h["slug"], ())
         if slug == "giovanni" and maps & {"MAP_VIRIDIAN_CITY_HNS", "MAP_TOHJO_FALLS_CAVERN_HNS",
                                           "MAP_TOHJO_FALLS_GIOVANNI_ROOM_HNS"}:
+            return False
+        if slug == "bugsy" and "MAP_ILEX_FOREST_HNS" in maps and slug not in world.badges:
             return False
         if slug == "misty" and "MAP_ROUTE25_HNS" in maps and "FLAG_HIDE_CERULEAN_GYM_TRAINERS" in world.flags:
             return False
@@ -308,14 +318,14 @@ class Placement:
 
 
     # --- The spec's worked-example numbers ---------------------------------------------------------------------
-    def badge_stats(self, badges, last_day=3000, mode="start", region="kanto"):
-        """Per badge count (`mode` and `region` as World.with_badges; Kanto's by default; no league event, no
-        partner), for each haunt that opens:
+    def badge_stats(self, badges, last_day=3000, mode="start", region="kanto", flags=frozenset()):
+        """Per badge count (`mode` and `region` as World.with_badges; Kanto's by default; the story `flags` set;
+        no league event, no partner), for each haunt that opens:
         (the share of days 2 to last_day it is open, {who holds it, "(empty)" for no one: their share of its open
         days}). Each badge count is simulated once and kept."""
-        key = (badges, last_day, mode, region)
+        key = (badges, last_day, mode, region, frozenset(flags))
         if key not in self._badge_stats:
-            wp, world = world_progress(badges), World.with_badges(badges, mode, region)
+            wp, world = world_progress(badges), World.with_badges(badges, mode, region, flags=set(flags))
             counts = {}
             for day in range(2, last_day + 1):
                 for h, t, _ in self.place(day, wp, world):

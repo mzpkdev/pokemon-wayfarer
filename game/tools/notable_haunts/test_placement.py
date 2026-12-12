@@ -73,6 +73,69 @@ SCENES = [
     (5, 21, "league_plaza", "Lance", (25, 25)),
 ]
 
+# The scenes the Johto worked examples quote, as SCENES; their badges are that many in each region's order at once,
+# with the Radio Tower quiz solved (the spec's "Days, badges, and placement"). "(empty)" for a haunt open with no one.
+JOHTO_SCENES = [
+    (43, 1, "cherrygrove_city", "Whitney", (9, 13)),
+    (43, 1, "trainer_school", "Falkner", (25, 29)),
+    (213, 4, "cherrygrove_city", "Whitney", (9, 25)),
+    (213, 4, "olivine_cafe", "Misty", None),
+    (45, 1, "trainer_school", "Falkner", (25, 33)),
+    (148, 2, "trainer_school", "Blue", (4, 29)),
+    (296, 8, "trainer_school", "Will", (4, 33)),
+    (11, 0, "sprout_tower", "Drake", (36, 72)),
+    (18, 1, "sprout_tower", "Drake", (49, 108)),
+    (26, 2, "sprout_tower", "(empty)", None),
+    (18, 0, "union_cave", "Jasmine", (16, 20)),
+    (77, 2, "union_cave", "Chuck", (36, 69)),
+    (128, 5, "union_cave", "Drake", (25, 225)),
+    (38, 1, "ruins_of_alph", "Blue", (16, 29)),
+    (47, 3, "ruins_of_alph", "Misty", (49, 94)),
+    (61, 8, "ruins_of_alph", "Will", (36, 124)),
+    (44, 1, "ilex_forest", "Morty", (9, 13)),
+    (44, 2, "ilex_forest", "Bugsy", (25, 33)),
+    (71, 2, "ilex_forest", "Bugsy", (25, 33)),
+    (48, 5, "ilex_forest", "Koga", (4, 32)),
+    (5, 1, "route34_daycare", "Falkner", (4, 8)),
+    (22, 2, "route34_daycare", "Falkner", (4, 8)),
+    (37, 3, "route34_daycare", "Whitney", (9, 21)),
+    (44, 3, "route34_daycare", "Whitney", (9, 30)),
+    (25, 2, "goldenrod_game_corner", "(empty)", None),
+    (27, 2, "goldenrod_game_corner", "Falkner", (4, 13)),
+    (41, 3, "goldenrod_game_corner", "Whitney", (16, 24)),
+    (5, 1, "national_park", "Whitney", (49, 114)),
+    (17, 3, "national_park", "Bugsy", (25, 122)),
+    (28, 3, "national_park", "Whitney", (49, 82)),
+    (24, 2, "burned_tower", "Brock", (4, 12)),
+    (25, 2, "burned_tower", None, None),
+    (30, 2, "burned_tower", "Blue", (4, 13)),
+    (37, 4, "burned_tower", "Morty", (36, 57)),
+    (38, 4, "burned_tower", None, None),
+    (12, 1, "moomoo_farm", "Falkner", (16, 65)),
+    (16, 1, "moomoo_farm", "Whitney", (49, 74)),
+    (51, 4, "moomoo_farm", "Pryce", (4, 69)),
+    (7, 0, "olivine_harbour", "Falkner", (9, 9)),
+    (32, 2, "olivine_harbour", "Chuck", (25, 29)),
+    (56, 6, "olivine_harbour", "Jasmine", (9, 54)),
+    (8, 2, "olivine_cafe", "Chuck", (25, 42)),
+    (130, 6, "olivine_cafe", "Jasmine", (25, 62)),
+    (19, 0, "olivine_cafe", "Whitney", (9, 18)),
+    (11, 3, "cianwood_shore", "Brawly", (36, 40)),
+    (7, 6, "cianwood_shore", "Chuck", (81, 166)),
+    (40, 3, "johto_safari_zone", "Falkner", (36, 113)),
+    (43, 8, "johto_safari_zone", "Pryce", (25, 121)),
+    (21, 2, "mt_mortar", "Giovanni", (36, 88)),
+    (23, 8, "mt_mortar", "Bruno", (36, 201)),
+    (4, 4, "lake_of_rage", "Misty", (49, 86)),
+    (41, 11, "lake_of_rage", "Drake", (25, 114)),
+    (12, 2, "tohjo_falls", "Chuck", (49, 76)),
+    (58, 2, "tohjo_falls", "Brock", (25, 101)),
+    (107, 8, "tohjo_falls", "Will", (25, 61)),
+    (11, 16, "mt_silver", "Clair", (49, 216)),
+    (139, 16, "mt_silver", "Karen", (25, 155)),
+    (40, 15, "mt_silver", None, None),
+]
+
 # Qualifier 5, per region: Gym town -> the haunts next door, as the spec lists them and what the map data adds.
 # A region's entries go in with its content PR; a region with no haunts in the catalog is not checked.
 SPEC_NEXT_DOOR = {
@@ -86,19 +149,29 @@ SPEC_NEXT_DOOR = {
         "cerulean": {"cerulean_cave"},
         "viridian": {"route_1", "viridian_city"},
     },
-    "johto": {},
+    "johto": {
+        "violet": {"trainer_school", "sprout_tower"},
+        "goldenrod": {"route34_daycare", "goldenrod_game_corner"},
+        "ecruteak": {"burned_tower"},
+        "olivine": {"moomoo_farm", "olivine_harbour", "olivine_cafe"},
+        "cianwood": {"cianwood_shore"},
+    },
     "hoenn": {},
 }
 # Seafoam Islands is entered from Route 20, which meets Cinnabar; Diglett's Cave from Route 2, which meets Viridian.
 MAP_ADDS = {
     "kanto": {"cinnabar": {"seafoam_islands"}, "viridian": {"digletts_cave"}},
-    "johto": {},
+    # Union Cave is entered from Routes 32 and 33, which meet Violet and Azalea; Mt. Mortar from Route 42, which
+    # meets Ecruteak and Mahogany.
+    "johto": {"violet": {"union_cave"}, "azalea": {"union_cave"}, "ecruteak": {"mt_mortar"},
+              "mahogany": {"mt_mortar"}},
     "hoenn": {},
 }
 
 # Per region group: (the elite gate's TR, how many open below it, how many open from it). One in six of the
 # active haunts, rounded up, in each group: the roadmap's "Open haunts in the drafts" for the other regions.
-OPEN_COUNTS = {"kanto": (80, 3, 4)}
+# Region: (elite gate, open below it, open from it). Johto: 3 of 18 below TR 120, 4 of 19 from 120.
+OPEN_COUNTS = {"kanto": (80, 3, 4), "johto": (120, 3, 4)}
 
 PLACEMENT = P.shared()
 
@@ -107,15 +180,23 @@ def scene_world(badges):
     return P.World.kanto_badges(min(badges, 8))
 
 
+def johto_scene_world(badges):
+    return P.World.with_badges(badges, "each", "johto", flags={"FLAG_ENABLE_RADIO"})
+
+
 class PlacementSceneTest(unittest.TestCase):
     def test_worked_example_scenes(self):
         haunts = {h["slug"]: h for h in PLACEMENT.haunts}
-        for day, badges, slug, who, weights in SCENES:
+        scenes = [(s, scene_world) for s in SCENES] + [(s, johto_scene_world) for s in JOHTO_SCENES]
+        for (day, badges, slug, who, weights), world in scenes:
             with self.subTest(day=day, badges=badges, haunt=slug):
                 wp = P.world_progress(badges)
-                placed = {h["slug"]: (t, rw) for h, t, rw in PLACEMENT.place(day, wp, scene_world(badges))}
+                placed = {h["slug"]: (t, rw) for h, t, rw in PLACEMENT.place(day, wp, world(badges))}
                 if who is None:
                     self.assertNotIn(slug, placed)
+                    continue
+                if who == "(empty)":
+                    self.assertIsNone(placed[slug][0])
                     continue
                 trainer, roll = placed[slug]
                 self.assertEqual(trainer["name"], who)
@@ -148,10 +229,11 @@ class PlacementSceneTest(unittest.TestCase):
 
     def test_kanto_open_counts(self):
         # 3 of Kanto's 17 below TR 80, 4 of 22 from 80.
-        self.assertEqual(len([h for h in PLACEMENT.haunts if PLACEMENT.active(h, 0)]), 17)
-        self.assertEqual(len([h for h in PLACEMENT.haunts if PLACEMENT.active(h, 80)]), 22)
-        self.assertEqual(len(PLACEMENT.open_haunts(2, 0)), 3)
-        self.assertEqual(len(PLACEMENT.open_haunts(2, 80)), 4)
+        kanto = [h for h in PLACEMENT.haunts if h["region"] == "kanto"]
+        self.assertEqual(len([h for h in kanto if PLACEMENT.active(h, 0)]), 17)
+        self.assertEqual(len([h for h in kanto if PLACEMENT.active(h, 80)]), 22)
+        self.assertEqual(len([h for h in PLACEMENT.open_haunts(2, 0) if h in kanto]), 3)
+        self.assertEqual(len([h for h in PLACEMENT.open_haunts(2, 80) if h in kanto]), 4)
 
     def test_badge_modes(self):
         self.assertEqual(P.World.with_badges(2).badges, {"brock", "misty"})
@@ -200,6 +282,45 @@ class LeaguePlazaTest(unittest.TestCase):
                 self.assertEqual(set(held), hosts)
         _, both = self.shares(18)
         self.assertTrue(0.45 <= both["Lance"] <= 0.55)
+
+
+class JohtoStoryTest(unittest.TestCase):
+    """Qualifier 4's Johto rules."""
+
+    def allows(self, slug, haunt, world):
+        t = next(t for t in PLACEMENT.trainers if t["slug"] == slug)
+        h = next(h for h in PLACEMENT.haunts if h["slug"] == haunt)
+        return PLACEMENT.story_allows(t, h, world)
+
+    def test_bugsy_is_kept_out_of_ilex_forest_until_his_badge(self):
+        # The gate keeps the forest from being next door to Azalea, but his Gym is a few steps past it (user,
+        # 2026-12-12).
+        self.assertFalse(self.allows("bugsy", "ilex_forest", P.World()))
+        self.assertTrue(self.allows("bugsy", "ilex_forest", P.World(badges={"bugsy"})))
+        self.assertTrue(self.allows("bugsy", "national_park", P.World()))
+        # On a new save he is in reach and scores 5 there, so placement is where the rule shows.
+        for badges in (0, 1):
+            world = P.World.with_badges(badges, "each", "johto", flags={"FLAG_ENABLE_RADIO"})
+            for day in range(2, 301):
+                with self.subTest(badges=badges, day=day):
+                    held = {h["slug"]: t for h, t, _ in PLACEMENT.place(day, P.world_progress(badges), world)}
+                    self.assertNotEqual((held.get("ilex_forest") or {}).get("slug"), "bugsy")
+
+    def test_giovanni_is_never_at_tohjo_falls(self):
+        self.assertFalse(self.allows("giovanni", "tohjo_falls", P.World(badges={"giovanni"})))
+
+    def test_whitney_waits_for_the_radio_quiz_next_door_to_goldenrod(self):
+        for haunt in ("goldenrod_game_corner", "route34_daycare"):
+            with self.subTest(haunt=haunt):
+                self.assertFalse(self.allows("whitney", haunt, P.World(badges={"whitney"})))
+                self.assertTrue(self.allows("whitney", haunt, P.World(badges={"whitney"}, flags={"FLAG_ENABLE_RADIO"})))
+
+    def test_jasmine_tends_amphy_away_from_olivine(self):
+        tending = P.World(flags={"FLAG_HIDE_OLIVINE_CITY_GYM_JASMINE"})
+        for haunt in ("olivine_harbour", "olivine_cafe", "moomoo_farm"):
+            with self.subTest(haunt=haunt):
+                self.assertFalse(self.allows("jasmine", haunt, tending))
+                self.assertTrue(self.allows("jasmine", haunt, P.World()))
 
 
 class NextDoorTest(unittest.TestCase):

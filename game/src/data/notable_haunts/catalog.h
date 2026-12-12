@@ -117,6 +117,100 @@ static const u16 sHauntMaps_IndigoPlateau[] = {MAP_INDIGO_PLATEAU_POKEMON_CENTER
 static const u8 sHauntName_LeaguePlaza[] = _("LEAGUE PLAZA");
 static const u16 sHauntMaps_LeaguePlaza[] = {MAP_ROUTE23_HNS};
 
+static const u8 sHauntName_CherrygroveCity[] = _("CHERRYGROVE CITY");
+static const u16 sHauntMaps_CherrygroveCity[] = {MAP_CHERRYGROVE_CITY_HNS};
+
+static const u8 sHauntName_TrainerSchool[] = _("TRAINER SCHOOL");
+static const u16 sHauntMaps_TrainerSchool[] = {MAP_VIOLET_CITY_TRAINER_SCHOOL_HNS};
+
+static const u8 sHauntName_SproutTower[] = _("SPROUT TOWER");
+static const u16 sHauntMaps_SproutTower[] = {MAP_SPROUT_TOWER_1F_HNS};
+
+static const u8 sHauntName_RuinsOfAlph[] = _("RUINS OF ALPH");
+static const u16 sHauntMaps_RuinsOfAlph[] = {MAP_RUINS_OF_ALPH_OUTSIDE_HNS};
+
+static const u8 sHauntName_UnionCave[] = _("UNION CAVE");
+static const u16 sHauntMaps_UnionCave[] = {MAP_UNION_CAVE_1F_HNS};
+static const u8 sHauntDone_UnionCave[] = _("That's the AZALEA side. We made it\nthrough.");
+static const u8 sHauntProposal_UnionCave[] = _("Walk it with me, out to the AZALEA side?");
+static const struct NotableHauntExit sHauntExit_UnionCave = {{MAP_UNION_CAVE_1F_HNS, 32, 45}, HAUNT_EDGE_NONE};
+static const struct NotableHauntExit sHauntWrongExits_UnionCave[] =
+{
+    {{MAP_UNION_CAVE_1F_HNS, 32, 7}, HAUNT_EDGE_NONE},
+    {{MAP_UNION_CAVE_1F_HNS, 10, 30}, HAUNT_EDGE_NONE},
+    {{MAP_UNION_CAVE_1F_HNS, 6, 47}, HAUNT_EDGE_NONE},
+};
+
+static const u8 sHauntName_IlexForest[] = _("ILEX FOREST");
+static const u16 sHauntMaps_IlexForest[] = {MAP_ILEX_FOREST_HNS};
+
+static const u8 sHauntName_Route34Daycare[] = _("ROUTE 34 DAY-CARE");
+static const u16 sHauntMaps_Route34Daycare[] = {MAP_ROUTE34_DAY_CARE_HNS};
+
+static const u8 sHauntName_GoldenrodGameCorner[] = _("GAME CORNER");
+static const u16 sHauntMaps_GoldenrodGameCorner[] = {MAP_GOLDENROD_CITY_GAME_CORNER_HNS};
+
+static const u8 sHauntName_NationalPark[] = _("NATIONAL PARK");
+static const u16 sHauntMaps_NationalPark[] = {MAP_NATIONAL_PARK_NORMAL_HNS};
+
+static const u8 sHauntName_BurnedTower[] = _("BURNED TOWER");
+static const u16 sHauntMaps_BurnedTower[] = {MAP_BURNED_TOWER_1F_HNS};
+static const u8 sHauntDone_BurnedTower[] = _("That's it. I must have dropped it poking\naround the ruins.");
+static const u8 sHauntHint0_BurnedTower[] = _("near the west wall");
+static const u8 sHauntHint1_BurnedTower[] = _("by the stone statue");
+static const u8 sHauntHint2_BurnedTower[] = _("in the east passage");
+static const struct NotableHauntLostSpot sHauntLostSpots_BurnedTower[] =
+{
+    {{MAP_BURNED_TOWER_1F_HNS, 3, 12}, sHauntHint0_BurnedTower},
+    {{MAP_BURNED_TOWER_1F_HNS, 19, 21}, sHauntHint1_BurnedTower},
+    {{MAP_BURNED_TOWER_1F_HNS, 25, 15}, sHauntHint2_BurnedTower},
+};
+
+static const u8 sHauntName_MoomooFarm[] = _("MOOMOO FARM");
+static const u16 sHauntMaps_MoomooFarm[] = {MAP_ROUTE39_BARN_HNS};
+static const u8 sHauntDone_MoomooFarm[] = _("Thanks. You can never have too many of\nthose on a farm.");
+
+static const u8 sHauntName_OlivineHarbour[] = _("OLIVINE HARBOUR");
+static const u16 sHauntMaps_OlivineHarbour[] = {MAP_OLIVINE_CITY_PORT_OUTSIDE_HNS, MAP_OLIVINE_CITY_PORT_INSIDE_HNS};
+static const u8 sHauntDone_OlivineHarbour[] = _("Here we are! Thanks for the company. Go\non, have a look around.");
+static const u8 sHauntProposal_OlivineHarbour[] = _("I'm catching the next boat out. Come\nalong?");
+static const struct NotableHauntExit sHauntWrongExits_OlivineHarbour[] =
+{
+    {{MAP_OLIVINE_CITY_PORT_OUTSIDE_HNS, 0, 0}, HAUNT_EDGE_NORTH},
+};
+
+static const u8 sHauntName_OlivineCafe[] = _("OLIVINE CAFE");
+static const u16 sHauntMaps_OlivineCafe[] = {MAP_OLIVINE_CITY_CAFE_HNS};
+
+static const u8 sHauntName_CianwoodShore[] = _("CIANWOOD SHORE");
+static const u16 sHauntMaps_CianwoodShore[] = {MAP_CIANWOOD_CITY_HNS};
+static const u8 sHauntDone_CianwoodShore[] = _("Thanks. Training by the sea is hard on\nmy team.");
+
+static const u8 sHauntName_JohtoSafariZone[] = _("JOHTO SAFARI ZONE");
+static const u16 sHauntMaps_JohtoSafariZone[] = {MAP_SAFARI_ZONE_LOW_LEFT_HNS};
+
+static const u8 sHauntName_MtMortar[] = _("MT. MORTAR");
+static const u16 sHauntMaps_MtMortar[] = {MAP_MT_MORTAR_1F_SOUTH_HNS};
+
+static const u8 sHauntName_LakeOfRage[] = _("LAKE OF RAGE");
+static const u16 sHauntMaps_LakeOfRage[] = {MAP_LAKE_OF_RAGE_HNS};
+static const u8 sHauntDone_LakeOfRage[] = _("That's the one. I must have dropped it\nwatching the water.");
+static const u8 sHauntHint0_LakeOfRage[] = _("on the west shore");
+static const u8 sHauntHint1_LakeOfRage[] = _("by the lakeside sign");
+static const u8 sHauntHint2_LakeOfRage[] = _("near the cottage");
+static const struct NotableHauntLostSpot sHauntLostSpots_LakeOfRage[] =
+{
+    {{MAP_LAKE_OF_RAGE_HNS, 5, 36}, sHauntHint0_LakeOfRage},
+    {{MAP_LAKE_OF_RAGE_HNS, 31, 35}, sHauntHint1_LakeOfRage},
+    {{MAP_LAKE_OF_RAGE_HNS, 36, 42}, sHauntHint2_LakeOfRage},
+};
+
+static const u8 sHauntName_TohjoFalls[] = _("TOHJO FALLS");
+static const u16 sHauntMaps_TohjoFalls[] = {MAP_TOHJO_FALLS_CAVERN_HNS};
+
+static const u8 sHauntName_MtSilver[] = _("MT. SILVER");
+static const u16 sHauntMaps_MtSilver[] = {MAP_MT_SILVER_OUTSIDE_HNS};
+
 const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT] =
 {
     [NOTABLE_HAUNT_ROUTE_1 - 1] =
@@ -588,6 +682,403 @@ const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT] =
         .hometown = HAUNT_HOMETOWN_NONE,
         .nextDoor = 0,
         .mapCount = ARRAY_COUNT(sHauntMaps_LeaguePlaza),
+    },
+    [NOTABLE_HAUNT_CHERRYGROVE_CITY - 1] =
+    {
+        .name = sHauntName_CherrygroveCity,
+        .maps = sHauntMaps_CherrygroveCity,
+        .themeMask = 0,
+        .stand = {MAP_CHERRYGROVE_CITY_HNS, 35, 10},
+        .buddy = {MAP_CHERRYGROVE_CITY_HNS, 36, 10},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE | HAUNT_ACTIVITY_RELAX,
+        .number = NOTABLE_HAUNT_CHERRYGROVE_CITY,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_COURIER,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_CherrygroveCity),
+    },
+    [NOTABLE_HAUNT_TRAINER_SCHOOL - 1] =
+    {
+        .name = sHauntName_TrainerSchool,
+        .maps = sHauntMaps_TrainerSchool,
+        .themeMask = 0,
+        .stand = {MAP_VIOLET_CITY_TRAINER_SCHOOL_HNS, 3, 4},
+        .buddy = {MAP_VIOLET_CITY_TRAINER_SCHOOL_HNS, 2, 4},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_STUDY,
+        .number = NOTABLE_HAUNT_TRAINER_SCHOOL,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_QUIZ,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_VIOLET,
+        .nextDoor = (1 << HAUNT_HOMETOWN_VIOLET),
+        .mapCount = ARRAY_COUNT(sHauntMaps_TrainerSchool),
+    },
+    [NOTABLE_HAUNT_SPROUT_TOWER - 1] =
+    {
+        .name = sHauntName_SproutTower,
+        .maps = sHauntMaps_SproutTower,
+        .themeMask = (1 << TYPE_GRASS) | (1 << TYPE_FLYING),
+        .stand = {MAP_SPROUT_TOWER_1F_HNS, 7, 12},
+        .buddy = {MAP_SPROUT_TOWER_1F_HNS, 8, 12},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_SPROUT_TOWER,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_HANDICAP,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_VIOLET),
+        .mapCount = ARRAY_COUNT(sHauntMaps_SproutTower),
+    },
+    [NOTABLE_HAUNT_RUINS_OF_ALPH - 1] =
+    {
+        .name = sHauntName_RuinsOfAlph,
+        .maps = sHauntMaps_RuinsOfAlph,
+        .themeMask = (1 << TYPE_PSYCHIC) | (1 << TYPE_ROCK),
+        .stand = {MAP_RUINS_OF_ALPH_OUTSIDE_HNS, 31, 29},
+        .buddy = {MAP_RUINS_OF_ALPH_OUTSIDE_HNS, 32, 29},
+        .questArg = SPECIES_SMEARGLE,
+        .activities = HAUNT_ACTIVITY_STUDY | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_RUINS_OF_ALPH,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_CATCH_ME_ONE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_RuinsOfAlph),
+    },
+    [NOTABLE_HAUNT_UNION_CAVE - 1] =
+    {
+        .name = sHauntName_UnionCave,
+        .maps = sHauntMaps_UnionCave,
+        .exit = &sHauntExit_UnionCave,
+        .wrongExits = sHauntWrongExits_UnionCave,
+        .proposalLine = sHauntProposal_UnionCave,
+        .doneLine = sHauntDone_UnionCave,
+        .themeMask = (1 << TYPE_ROCK) | (1 << TYPE_GROUND) | (1 << TYPE_WATER),
+        .stand = {MAP_UNION_CAVE_1F_HNS, 32, 13},
+        .buddy = {MAP_UNION_CAVE_1F_HNS, 31, 13},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_UNION_CAVE,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_WALK_WITH_ME,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_VIOLET) | (1 << HAUNT_HOMETOWN_AZALEA),
+        .mapCount = ARRAY_COUNT(sHauntMaps_UnionCave),
+        .wrongExitCount = ARRAY_COUNT(sHauntWrongExits_UnionCave),
+    },
+    [NOTABLE_HAUNT_ILEX_FOREST - 1] =
+    {
+        .name = sHauntName_IlexForest,
+        .maps = sHauntMaps_IlexForest,
+        .themeMask = (1 << TYPE_GRASS) | (1 << TYPE_BUG),
+        .stand = {MAP_ILEX_FOREST_HNS, 20, 61},
+        .buddy = {MAP_ILEX_FOREST_HNS, 21, 61},
+        .questArg = SPECIES_PICHU,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE | HAUNT_ACTIVITY_LIE_LOW,
+        .number = NOTABLE_HAUNT_ILEX_FOREST,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_CATCH_ME_ONE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_IlexForest),
+    },
+    [NOTABLE_HAUNT_ROUTE34_DAYCARE - 1] =
+    {
+        .name = sHauntName_Route34Daycare,
+        .maps = sHauntMaps_Route34Daycare,
+        .themeMask = 0,
+        .stand = {MAP_ROUTE34_DAY_CARE_HNS, 1, 6},
+        .buddy = {MAP_ROUTE34_DAY_CARE_HNS, 2, 6},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_RELAX | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_ROUTE34_DAYCARE,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_EGG_SITTING,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_GOLDENROD),
+        .mapCount = ARRAY_COUNT(sHauntMaps_Route34Daycare),
+    },
+    [NOTABLE_HAUNT_GOLDENROD_GAME_CORNER - 1] =
+    {
+        .name = sHauntName_GoldenrodGameCorner,
+        .maps = sHauntMaps_GoldenrodGameCorner,
+        .themeMask = 0,
+        .stand = {MAP_GOLDENROD_CITY_GAME_CORNER_HNS, 1, 11},
+        .buddy = {MAP_GOLDENROD_CITY_GAME_CORNER_HNS, 1, 10},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_GAMBLE | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_GOLDENROD_GAME_CORNER,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_SWAP_BATTLE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_GOLDENROD,
+        .nextDoor = (1 << HAUNT_HOMETOWN_GOLDENROD),
+        .mapCount = ARRAY_COUNT(sHauntMaps_GoldenrodGameCorner),
+    },
+    [NOTABLE_HAUNT_NATIONAL_PARK - 1] =
+    {
+        .name = sHauntName_NationalPark,
+        .maps = sHauntMaps_NationalPark,
+        .themeMask = (1 << TYPE_BUG) | (1 << TYPE_NORMAL),
+        .stand = {MAP_NATIONAL_PARK_NORMAL_HNS, 21, 33},
+        .buddy = {MAP_NATIONAL_PARK_NORMAL_HNS, 22, 33},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_RELAX | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_NATIONAL_PARK,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_WANTED,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_NationalPark),
+    },
+    [NOTABLE_HAUNT_BURNED_TOWER - 1] =
+    {
+        .name = sHauntName_BurnedTower,
+        .maps = sHauntMaps_BurnedTower,
+        .lostSpots = sHauntLostSpots_BurnedTower,
+        .doneLine = sHauntDone_BurnedTower,
+        .themeMask = (1 << TYPE_GHOST) | (1 << TYPE_FIRE),
+        .stand = {MAP_BURNED_TOWER_1F_HNS, 23, 8},
+        .buddy = {MAP_BURNED_TOWER_1F_HNS, 22, 8},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_LIE_LOW | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_BURNED_TOWER,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_LOST_SOMETHING,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_ECRUTEAK),
+        .mapCount = ARRAY_COUNT(sHauntMaps_BurnedTower),
+        .lostSpotCount = ARRAY_COUNT(sHauntLostSpots_BurnedTower),
+    },
+    [NOTABLE_HAUNT_MOOMOO_FARM - 1] =
+    {
+        .name = sHauntName_MoomooFarm,
+        .maps = sHauntMaps_MoomooFarm,
+        .doneLine = sHauntDone_MoomooFarm,
+        .themeMask = (1 << TYPE_NORMAL),
+        .stand = {MAP_ROUTE39_BARN_HNS, 13, 15},
+        .buddy = {MAP_ROUTE39_BARN_HNS, 12, 15},
+        .questArg = HAUNT_ITEM_KIND_BERRY,
+        .activities = HAUNT_ACTIVITY_RELAX,
+        .number = NOTABLE_HAUNT_MOOMOO_FARM,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_BRING_ME,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_OLIVINE),
+        .mapCount = ARRAY_COUNT(sHauntMaps_MoomooFarm),
+    },
+    [NOTABLE_HAUNT_OLIVINE_HARBOUR - 1] =
+    {
+        .name = sHauntName_OlivineHarbour,
+        .maps = sHauntMaps_OlivineHarbour,
+        .wrongExits = sHauntWrongExits_OlivineHarbour,
+        .proposalLine = sHauntProposal_OlivineHarbour,
+        .doneLine = sHauntDone_OlivineHarbour,
+        .themeMask = (1 << TYPE_WATER),
+        .stand = {MAP_OLIVINE_CITY_PORT_OUTSIDE_HNS, 16, 8},
+        .buddy = {MAP_OLIVINE_CITY_PORT_OUTSIDE_HNS, 15, 8},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_OLIVINE_HARBOUR,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = TRUE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_WALK_WITH_ME,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_OLIVINE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_OLIVINE),
+        .mapCount = ARRAY_COUNT(sHauntMaps_OlivineHarbour),
+        .wrongExitCount = ARRAY_COUNT(sHauntWrongExits_OlivineHarbour),
+    },
+    [NOTABLE_HAUNT_OLIVINE_CAFE - 1] =
+    {
+        .name = sHauntName_OlivineCafe,
+        .maps = sHauntMaps_OlivineCafe,
+        .themeMask = (1 << TYPE_WATER),
+        .stand = {MAP_OLIVINE_CITY_CAFE_HNS, 3, 6},
+        .buddy = {MAP_OLIVINE_CITY_CAFE_HNS, 4, 6},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_RELAX | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_OLIVINE_CAFE,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_TRADE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_OLIVINE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_OLIVINE),
+        .mapCount = ARRAY_COUNT(sHauntMaps_OlivineCafe),
+    },
+    [NOTABLE_HAUNT_CIANWOOD_SHORE - 1] =
+    {
+        .name = sHauntName_CianwoodShore,
+        .maps = sHauntMaps_CianwoodShore,
+        .doneLine = sHauntDone_CianwoodShore,
+        .themeMask = (1 << TYPE_FIGHTING),
+        .stand = {MAP_CIANWOOD_CITY_HNS, 16, 40},
+        .buddy = {MAP_CIANWOOD_CITY_HNS, 17, 40},
+        .questArg = HAUNT_ITEM_KIND_HEALING,
+        .activities = HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_CIANWOOD_SHORE,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_BRING_ME,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_CIANWOOD,
+        .nextDoor = (1 << HAUNT_HOMETOWN_CIANWOOD),
+        .mapCount = ARRAY_COUNT(sHauntMaps_CianwoodShore),
+    },
+    [NOTABLE_HAUNT_JOHTO_SAFARI_ZONE - 1] =
+    {
+        .name = sHauntName_JohtoSafariZone,
+        .maps = sHauntMaps_JohtoSafariZone,
+        .themeMask = (1 << TYPE_NORMAL) | (1 << TYPE_GROUND),
+        .stand = {MAP_SAFARI_ZONE_LOW_LEFT_HNS, 30, 16},
+        .buddy = {MAP_SAFARI_ZONE_LOW_LEFT_HNS, 31, 16},
+        .questArg = SPECIES_DEDENNE,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_JOHTO_SAFARI_ZONE,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_CATCH_ME_ONE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_JohtoSafariZone),
+    },
+    [NOTABLE_HAUNT_MT_MORTAR - 1] =
+    {
+        .name = sHauntName_MtMortar,
+        .maps = sHauntMaps_MtMortar,
+        .themeMask = (1 << TYPE_FIGHTING) | (1 << TYPE_ROCK),
+        .stand = {MAP_MT_MORTAR_1F_SOUTH_HNS, 16, 37},
+        .buddy = {MAP_MT_MORTAR_1F_SOUTH_HNS, 17, 37},
+        .questArg = SPECIES_TYROGUE,
+        .activities = HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_MT_MORTAR,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_CATCH_ME_ONE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_ECRUTEAK) | (1 << HAUNT_HOMETOWN_MAHOGANY),
+        .mapCount = ARRAY_COUNT(sHauntMaps_MtMortar),
+    },
+    [NOTABLE_HAUNT_LAKE_OF_RAGE - 1] =
+    {
+        .name = sHauntName_LakeOfRage,
+        .maps = sHauntMaps_LakeOfRage,
+        .lostSpots = sHauntLostSpots_LakeOfRage,
+        .doneLine = sHauntDone_LakeOfRage,
+        .themeMask = (1 << TYPE_WATER) | (1 << TYPE_DRAGON),
+        .stand = {MAP_LAKE_OF_RAGE_HNS, 30, 45},
+        .buddy = {MAP_LAKE_OF_RAGE_HNS, 31, 45},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE | HAUNT_ACTIVITY_RELAX,
+        .number = NOTABLE_HAUNT_LAKE_OF_RAGE,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_LOST_SOMETHING,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_LakeOfRage),
+        .lostSpotCount = ARRAY_COUNT(sHauntLostSpots_LakeOfRage),
+    },
+    [NOTABLE_HAUNT_TOHJO_FALLS - 1] =
+    {
+        .name = sHauntName_TohjoFalls,
+        .maps = sHauntMaps_TohjoFalls,
+        .themeMask = (1 << TYPE_WATER) | (1 << TYPE_ROCK),
+        .stand = {MAP_TOHJO_FALLS_CAVERN_HNS, 64, 22},
+        .buddy = {MAP_TOHJO_FALLS_CAVERN_HNS, 65, 22},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_TRAIN | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_TOHJO_FALLS,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_ONE_ON_ONE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_TohjoFalls),
+    },
+    [NOTABLE_HAUNT_MT_SILVER - 1] =
+    {
+        .name = sHauntName_MtSilver,
+        .maps = sHauntMaps_MtSilver,
+        .themeMask = (1 << TYPE_ICE) | (1 << TYPE_DARK) | (1 << TYPE_DRAGON),
+        .stand = {MAP_MT_SILVER_OUTSIDE_HNS, 30, 16},
+        .buddy = {MAP_MT_SILVER_OUTSIDE_HNS, 31, 16},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_MT_SILVER,
+        .region = HAUNT_REGION_JOHTO,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_ONE_ON_ONE,
+        .eliteTR = 120,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_MtSilver),
     },
 };
 
