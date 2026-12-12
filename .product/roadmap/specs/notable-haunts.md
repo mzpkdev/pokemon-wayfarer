@@ -27,6 +27,33 @@ or walk exits worked out yet. Their numbers follow the League plaza, Kanto's
 haunt 22. Until they join the catalog, only the
 travellers among Johto's and Hoenn's trainers are placed.
 
+### Open haunts in the drafts
+
+With the drafts in the catalog, each region would open one in six of its
+active haunts ([open haunts](../../specs/notable-haunts.md#open-haunts)): 3 of
+Johto's 18 below TR 120, and 4 of 19 from 120; 3 of Hoenn's 16 below TR 80,
+and 3 of 18 from 80; 2 of the islands' 8.
+
+### Next door in Johto and Hoenn
+
+[Qualifier 5](../../specs/notable-haunts.md#candidates) keeps an unbeaten
+leader away from the draft haunts next door to their Gym.
+In Johto: Falkner is kept from the Trainer School, Sprout Tower, and Union
+Cave (off Route 32), Bugsy from Union Cave (off Route 33), Whitney from the
+Route 34 Day-Care and the Game Corner, Morty from the Burned Tower and Mt.
+Mortar (off Route 42), Pryce from Mt. Mortar, Chuck from the Cianwood shore,
+and Jasmine from Moomoo Farm, the Olivine harbour, and the Olivine Café,
+each until their badge. Ilex Forest is entered from a gate building in
+Azalea, not from a map next to it, so Bugsy may be placed there; the Ruins
+of Alph and the Lake of Rage are two edges from Violet and Mahogany, and
+Oldale Town two from Petalburg, so they are not next door either. In Hoenn:
+Roxanne is kept from the Pokémon School and Petalburg Woods (off Route 104,
+which meets both Rustboro and Petalburg), Norman from Petalburg Woods,
+Brawly from Granite Cave (off Route 106), Wattson from the Game Corner, the
+Route 117 Day-Care, and Trainer Hill (off Route 111), Flannery from the hot
+springs and Fiery Path (off Route 112), and Winona from Fortree City, each
+until their badge.
+
 ### Johto haunts
 
 The Johto list, in catalog order after Kanto's. It is a draft, as Kanto's
@@ -471,6 +498,6 @@ Lance (TR 200) before 130, so neither faces a new save.
   trainer card reading the [handicap beaten](../../specs/notable-haunts.md#saved-state) bit.
 - **Short OT names:** an optional per-trainer OT name for the few names
   longer than the OT field's seven characters (GIOVANNI, LT.SURGE,
-  FLANNERY), added with [Trade](../../specs/notable-haunts.md#trade), whose POKéMON keep the name for
-  good. Until then the name is cut, which a [Swap battle](../../specs/notable-haunts.md#swap-battle-engine)'s
-  ace, living only in battle, barely shows.
+  FLANNERY), which a [Trade](../../specs/notable-haunts.md#trade)'s POKéMON
+  keeps for good and a [Swap battle](../../specs/notable-haunts.md#swap-battle-engine)'s
+  ace, living only in battle, barely shows. Today the name is cut.

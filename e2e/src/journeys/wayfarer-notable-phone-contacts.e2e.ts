@@ -9,8 +9,8 @@ import { type RunningSkyEmu } from "../harness/skyemu/server"
 import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
-// Notable trainers as phone contacts (.product/specs/notable-trainers.md#phone-contacts). Nobody reaches Friend until
-// haunts ship, so the journey sets Brock's friendship score directly. The field then owes the number handover's line
+// Notable trainers as phone contacts (.product/specs/notable-trainers.md#phone-contacts). The journey sets Brock's
+// friendship score directly, so it needn't earn Friend. The field then owes the number handover's line
 // and plays it; Brock is in the Pokégear's contact list, and calling him gives his phone greeting, where he is (home-
 // locked in his Gym before the Boulder Badge), and his farewell.
 const brock = 1 // NOTABLE_TRAINER_BROCK

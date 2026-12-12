@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the notable haunt catalog and emit its C tables.
 
-Spec: the notable-haunts spec ("Haunts", the region haunt lists, the worked examples, and
+Spec: the notable-haunts spec ("Haunts", the Kanto haunt list, the worked examples, and
 acceptance item 1, "Catalog"). The catalog lives in catalog.json beside this script, in catalog order; a haunt's
 number is its place in that order, from 1, and is what the save's open slots hold (7 bits).
 

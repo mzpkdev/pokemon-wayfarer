@@ -138,8 +138,8 @@ and every talk goes the same way:
 
 Strangers get the quest too, so a first meeting both introduces them and
 proposes it. Talking adds no friendship; it grows through finished quests and
-through a first win against them elsewhere (Gym, story, league); haunts offer
-no battles of their own. The player can revisit a haunt as often
+through a first win against them elsewhere (Gym, story, league); a battle
+in a haunt quest counts as the quest, not as a win. The player can revisit a haunt as often
 as they like while the trainer is placed there.
 
 ### Quests
@@ -419,40 +419,8 @@ badges, Wallace from 9, and Lance from 18. The
 works it through.
 
 The twenty-two worked haunts, every Kanto haunt, cover eleven quest types;
-Wanted has no worked haunt yet. The other regions' lists below are drafts,
-not yet in the ROM.
-
-Johto has a draft list of nineteen haunts, from Cherrygrove City to Mt.
-Silver, covering all twelve quest types. Wanted gets its first place at
-the National Park, and Handicap at Sprout Tower, whose pool holds only
-trainers far enough ahead to offer one: Drake, Will, Koga, and Bruno in
-the first badges, and nobody after, so the tower stands empty then. Each
-region now opens its own haunts each day, so adding Johto leaves every
-Kanto day as it was. The
-[specification](../roadmap/specs/notable-haunts.md#johto-haunts) lists them; none is
-worked through yet.
-
-Hoenn has a draft list of eighteen, from Oldale Town to the Battle
-Frontier, also covering all twelve quest types: Wanted at the Hoenn Safari Zone,
-Handicap at Trainer Hill, and Swap battle at the Battle Frontier, where
-rental battles are the place's own game. Norman is never placed for a player who grew up
-in his household, since he is their father, and Wattson stays out of
-Mauville City while his New Mauville request stands. The
-[specification](../roadmap/specs/notable-haunts.md#hoenn-haunts) lists them.
-
-The islands have eight: six in Sevii, from the Ember Spa to Tanoby Ruins,
-and two in Alola, Melemele's beach and Akala Forest. Sevii counts as Kanto,
-so its haunts draw Kanto's trainers and travellers; Alola is nobody's
-home, so travellers turn up there on holiday, at the S.S. Anne's secret
-stop. Both open as one group of eight. No island haunt stands where an
-island story plays: Lorelei's Icefall Cave, Moltres's Mt. Ember, Berry
-Forest, Lost Cave, Five Isle Meadow, where Rockets guard the Warehouse, or
-Four and Six Island, where Blue's scene plays. Sevii's Courier is at
-Trainer Tower, where Johto and Hoenn travellers come to train about half
-the time, so a parcel can go home to their region; the Ember Spa holds
-Egg sitting. The
-[specification](../roadmap/specs/notable-haunts.md#sevii-and-alola-haunts) lists
-them.
+Wanted has no worked haunt yet. The Johto, Hoenn, Sevii, and Alola lists are
+drafts in the [roadmap](../roadmap/prds/notable-haunts.md#other-regions).
 
 Trade is the first slice of the parked
 [trainer roster influence](../roadmap/prds/trainer-roster-influence.md) design. The trainer
@@ -507,17 +475,16 @@ haunts, since the duo gives no number and could never become a friend.
 
 ## Balance
 
-Informational for now. Haunts offer no battles of their own, so they give no TR,
-no Battle Points, and no prize money beyond a quest's fallback. The Dojo
+Informational for now. Haunts offer no battles outside their quests, and a
+quest's battle (One on one, Swap battle, Handicap) pays only the quest's
+reward, so haunts give no TR, no Battle Points, and no prize money beyond a
+quest's fallback. The Dojo
 rematches and their Battle Points are gone. The placement weights, the elite
 gate (player TR 80), the momentum window, and the reward pools and their gates
 are placeholders to tune in playtesting. With only the Kanto list in the
 ROM, Kanto's trainers and the travellers are placed, and Johto's and
-Hoenn's other trainers wait for their regions' haunts. With the Johto and
-Hoenn drafts, every Gym Leader and non-aloof Elite Four member would have
-haunts in their region, and travellers are placed in any region, Alola only
-to them. Agatha and Karen, aloof and staying home, fit no elite haunt there
-and are never placed.
+Hoenn's other trainers wait for their regions' haunts
+([roadmap](../roadmap/prds/notable-haunts.md#other-regions)).
 
 ## Presentation
 
@@ -540,7 +507,7 @@ lines and the trainer's voice bits.
   by haunts ([cameos](../specs/notable-haunts.md#cameos-and-the-dojo)).
   Haunts host no rematches, so the Dojo's rematches, Blue's post-Indigo
   battle among them, have no replacement until Gym Leader rematches come
-  ([roadmap](../roadmap/prds/notable-haunts.md#later)).
+  ([roadmap](../roadmap/prds/notable-haunts.md#gym-leader-rematches)).
 
 ## Open risks
 

@@ -312,22 +312,9 @@ holds:
    and Misty from Cerulean Cave, each until their badge. Giovanni's
    Gym object is hidden until his finale, so this keeps him off Route 1
    and Diglett's Cave (off Route 2) only between his finale's prerequisites
-   and his departure (Viridian City he never gets, by qualifier 4). In Johto: Falkner is kept from the
-   Trainer School, Sprout Tower, and Union Cave (off Route 32), Bugsy from
-   Union Cave (off Route 33), Whitney from the Route 34 Day-Care and the
-   Game Corner, Morty from the Burned Tower and Mt. Mortar (off Route 42),
-   Pryce from Mt. Mortar, Chuck from the Cianwood
-   shore, and Jasmine from Moomoo Farm, the Olivine harbour, and the
-   Olivine Café, each until their badge. Ilex Forest is entered from a
-   gate building in Azalea, not from a map next to it, so Bugsy may be
-   placed there; the Ruins of Alph and the Lake of Rage are two edges from
-   Violet and Mahogany, and Oldale Town two from Petalburg, so they are not
-   next door either. In Hoenn: Roxanne is kept from the Pokémon School and Petalburg
-   Woods (off Route 104, which meets both Rustboro and Petalburg), Norman
-   from Petalburg Woods, Brawly from Granite Cave (off Route 106), Wattson
-   from the Game Corner, the Route 117 Day-Care, and Trainer Hill (off
-   Route 111), Flannery from the hot springs and Fiery Path (off Route
-   112), and Winona from Fortree City, each until their badge.
+   and his departure (Viridian City he never gets, by qualifier 4). The
+   other regions' drafts list theirs in the
+   [roadmap](../roadmap/specs/notable-haunts.md#next-door-in-johto-and-hoenn).
 6. **Within reach.** The trainer's TR is at most 30 above world progress:
    `TR(wp) <= wp + 30` ([growth](notable-trainers.md#growth-with-world-progress)).
    A trainer far ahead of the player isn't out yet: on a new save Blue and
@@ -400,9 +387,8 @@ each jump. At world progress 0 everyone is settled.
 
 Each day only some active haunts are **open**, chosen region by region: in
 each region, `k = ceil(n / 6)` of its `n` active haunts, one in six rounded
-up (3 of Kanto's 17 below TR 80, 4 of 22 from 80; 3 of Johto's 18 below TR
-120, and 4 of 19 from 120; 3 of Hoenn's 16 below TR 80, and 3 of 18 from
-80; 2 of the islands' 8). Sevii and Alola, both reached by ship, open as
+up (3 of Kanto's 17 below TR 80, 4 of 22 from 80; the drafts' counts are
+in the [roadmap](../roadmap/specs/notable-haunts.md#open-haunts-in-the-drafts)). Sevii and Alola, both reached by ship, open as
 one group. With `i` a haunt's catalog position, a region's
 open haunts are its `k` active haunts with the lowest
 
@@ -629,7 +615,7 @@ or map edge of its quest maps), and its **wrong-exit triggers** (every
 other warp or map edge that leaves the quest maps).
 
 - **Offered.** Only where a follower can start: no NPC follower already
-  (the engine holds one), neither a Nuzlocke nor a One-Type run, as for
+  (the engine holds one), neither a standard Nuzlocke nor a One-Type run, as for
   the [Notable interactions walk](notable-interactions.md#walk-with-me), and a trainer with
   walking frames ([follower NPCs](#follower-npcs)). Otherwise the haunt
   behaves as if its quest were completed for that talk: the greeting,
@@ -2206,8 +2192,8 @@ The walk ends with no reward and the claim bit clear, and Giovanni is back
 at his standing tile; answering No steps the player back one tile and the walk
 goes on. A whiteout in a tag battle ends the walk the same way, silently:
 the player wakes at the POKéMON Center, and the next talk at the cave is
-`AGAIN` and the proposal again. Stepping through the Vermilion exit with
-Giovanni following completes it:
+`AGAIN` and the proposal again. Reaching the Vermilion exit with Giovanni
+following completes it, on the exit tile before the player passes through:
 
 ```text
 GIOVANNI: That's the VERMILION side. We made it through.      done line
@@ -5552,8 +5538,7 @@ Notes:
   Under [wild encounters v2](../prds/wild-encounters-v2.md) the Kanto Safari
   Zone holds a third of Kalos, so its catch is Furfrou from the
   [Safari tables](safari-encounter-tables.md); the other three are in the
-  [Kanto tables](kanto-encounter-tables.md). Recheck them against those
-  tables before content lands.
+  [Kanto tables](kanto-encounter-tables.md).
 - **No Pallet Town haunt** for now. Its draft, Catch me one: Krabby,
   can't be done early (Krabby lives only in Pallet's water, so it needs
   Surf or a rod), yet the haunt could open on a new save.
@@ -6255,7 +6240,7 @@ script.
 ### Handicap engine
 
 - **Built.** The engine half exists, and the talk runs it at any Handicap
-  haunt, though the catalog has none yet ([quests and rewards](#quests-and-rewards)):
+  haunt, the [League plaza](#worked-example-league-plaza) ([quests and rewards](#quests-and-rewards)):
   [notable_handicap_battle.c](../../game/src/notable_handicap_battle.c).
   A script sets `VAR_0x8004` to the character and `VAR_0x8006` to the
   haunt, then runs `special NotableHandicap_SetUp`, `dotrainerbattle` and
@@ -6380,8 +6365,7 @@ script.
   map-entry script that revealed it, and Chuck's Dojo pointer at Cianwood
   Gym are HNS-only, so no cameo opens a Dojo seat in Wayfarer
   ([test_retired_cameos.py](../../game/tools/notable_haunts/test_retired_cameos.py)).
-  Blue's seat wasn't a cameo's: C opened it after the first Indigo win, and
-  it is retired with the rematch room.
+  Blue's post-Indigo Dojo seat is retired with the rematch room.
   Blaine's cameo stood on `CinnabarIsland_hns`, which Wayfarer doesn't load
   ([Blaine's cameo](../roadmap/prds/frlg-cinnabar-seafoam-port.md#blaines-cameo)).
 - **The Dojo: retired.** In HNS, the rematch room
@@ -6808,7 +6792,7 @@ quests play, and the reward pools they pay from.
 
 ### Challenge modes
 
-- In a Nuzlocke or One-Type run, Walk with me isn't offered, as for the
+- In a standard Nuzlocke or One-Type run, Walk with me isn't offered, as for the
   Notable interactions walk (`notable_interactions.c`), and neither are
   Trade, Wanted, and Egg sitting, which hand the player a POKéMON the run
   didn't choose. The haunt behaves as if its quest were completed for that
@@ -6845,7 +6829,6 @@ quests play, and the reward pools they pay from.
   POKéMON sits it out too, since the fainted ace isn't the player's.
 
 ### Haunt data and saved state
-
 
 - **Catalog.** [catalog.json](../../game/tools/notable_haunts/catalog.json)
   holds the 22 [Kanto haunts](#kanto-haunts) in catalog order, with every tag,
@@ -6972,7 +6955,7 @@ quests that go on past the talk.
 
 - **Offered.** A Walk with me haunt's talk gives `QUIRK`, with the claim bit
   clear, while the walk can't start: the engine holds a follower (either
-  walk's), another quest is in progress, a Nuzlocke or One-Type run is on, the trainer has no world record
+  walk's), another quest is in progress, a standard Nuzlocke or One-Type run is on, the trainer has no world record
   (the thirteen face-only trainers), or, by sea, no ship is at the port's
   berth (`Ferry_GetPortShip`) or the S.S. Ticket isn't in the Bag. A party
   with no able POKéMON still gets the proposal: `YES` answers with the
@@ -7547,7 +7530,7 @@ The acceptance checks:
     no longer fillers; a parcel with a removed sender or recipient is
     settled with the PARCEL removed and nothing paid, and the PARCEL in the
     Bag follows the courier state; a counter past a shortened pool is
-    lowered to its length; and the record pool fits
+    left as it is and reads as used up; and the record pool fits
     `PokemonStorageFreeSpace`.
 
 ## References
