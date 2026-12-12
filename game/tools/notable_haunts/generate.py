@@ -486,6 +486,36 @@ def crowd(objects: list, stand: tuple) -> int:
                and x0 - SPAWN_LEFT <= o["x"] <= x0 + SPAWN_RIGHT and y0 - SPAWN_TOP <= o["y"] <= y0 + SPAWN_BOTTOM)
 
 
+SIDES = ((0, 1), (0, -1), (1, 0), (-1, 0))
+# Where a player stands to read a sign, by its player_facing_dir: facing north is standing south of it.
+SIGN_SIDES = {"BG_EVENT_PLAYER_FACING_NORTH": ((0, 1),), "BG_EVENT_PLAYER_FACING_SOUTH": ((0, -1),),
+              "BG_EVENT_PLAYER_FACING_EAST": ((-1, 0),), "BG_EVENT_PLAYER_FACING_WEST": ((1, 0),)}
+
+
+def event_met(kind: str, event: dict, states: set, blocked=(), counter_at=lambda x, y: False) -> bool:
+    """Whether a player on the flood's states, (x, y, elevation), meets the event as the engine does
+    (src/field_control_avatar.c). An object is faced from a tile beside it, or across a counter from two tiles
+    off, with the two elevations matching (equal, or either 0: ObjectEventDoesElevationMatch). A sign is faced
+    from the sides its player_facing_dir allows, and a hidden item from any side; a trigger is stepped on; for
+    both, the event's elevation is 0 or the player's (GetBackgroundEventAtPosition, GetCoordEventScriptAtPosition).
+    A lost spot is faced from any side at any elevation (NotableHaunt_SearchableSpotAt). A sign, hidden item or
+    spot under a blocked tile is met by no one: the trainer on it answers first."""
+    x, y, elevation = event["x"], event["y"], event.get("elevation", 0)
+    if kind == "object":
+        tiles = [(x - dx, y - dy) for dx, dy in SIDES]
+        tiles += [(x - 2 * dx, y - 2 * dy) for dx, dy in SIDES if counter_at(x - dx, y - dy)]
+        matches = lambda e: e == 0 or elevation == 0 or e == elevation
+    elif kind == "trigger":
+        tiles, matches = [(x, y)], lambda e: elevation == 0 or e == elevation
+    else:
+        if (x, y) in blocked:
+            return False
+        sides = SIGN_SIDES.get(event.get("facing"), SIDES) if kind == "sign" else SIDES
+        tiles = [(x + dx, y + dy) for dx, dy in sides]
+        matches = (lambda e: True) if kind == "spot" else (lambda e: elevation == 0 or e == elevation)
+    return any((tx, ty, e) in states and matches(e) for tx, ty in tiles for e in range(16))
+
+
 def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
     """The map checks. With derive (a dict), a haunt with no buddy tile gets the first good one beside its
     standing tile, recorded in derive[slug] rather than reported."""
@@ -571,9 +601,9 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         doesn't load is taken as reached ground all along the edge."""
         key = (info.name, info.layout["id"])
         if key in edge_cache:
-            return edge_cache[key]
+            return edge_cache[key][0]
         grid = world.grid(info)
-        entries, sea = [], []
+        entries, sea, by_edge = [], [], {}
         for c in info.connections:
             edge = CONNECTION_EDGE.get(c["direction"])
             if edge is None:
@@ -587,6 +617,7 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
                 here = [(x, y) for y in range(grid.h)]
             if other is None or getattr(other, "header", None) is None:
                 entries += here
+                by_edge.setdefault(edge, []).extend(here)
                 continue
             og = world.grid(other)
             if edge in ("north", "south"):
@@ -595,16 +626,24 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
             else:
                 ox = og.w - 1 if edge == "west" else 0
                 pairs = [((x, y), (ox, y - c["offset"])) for x, y in here]
-            entries += [h for h, there in pairs
-                        if og.inside(*there) and og.col[there[1] * og.w + there[0]] == 0
-                        and og.b(*there) not in walk.consts.surfable | walk.fishable]
+            land = [h for h, there in pairs
+                    if og.inside(*there) and og.col[there[1] * og.w + there[0]] == 0
+                    and og.b(*there) not in walk.consts.surfable | walk.fishable]
             # Where water meets water across the edge the player surfs in, and lands on the ground beside that
             # water (Treasure Beach has no other way in).
-            sea += [h for h, there in pairs
-                    if og.inside(*there) and og.b(*there) in plain_surf
-                    and grid.col[h[1] * grid.w + h[0]] == 0 and grid.b(*h) in plain_surf]
-        edge_cache[key] = entries + sorted(landings(info, sea))
-        return edge_cache[key]
+            water_in = [h for h, there in pairs
+                        if og.inside(*there) and og.b(*there) in plain_surf
+                        and grid.col[h[1] * grid.w + h[0]] == 0 and grid.b(*h) in plain_surf]
+            entries += land
+            sea += water_in
+            by_edge.setdefault(edge, []).extend(land + sorted(landings(info, water_in)))
+        edge_cache[key] = (entries + sorted(landings(info, sea)), by_edge)
+        return edge_cache[key][0]
+
+    def edges_of(info):
+        """{edge: the tiles a player arrives on across it}, for each of the map's connected edges."""
+        edge_entries(info)
+        return edge_cache[(info.name, info.layout["id"])][1]
 
     def warp_tiles(w):
         return [(w["x"] + dx, w["y"] + dy) for dx, dy in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0))]
@@ -694,36 +733,59 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
                 if (o["x"], o["y"]) == (x, y) and o["flag"] != world_maps.RETIRED_OBJECT_FLAG]
 
     def entrance_groups(info, blocked):
-        """The map's warps grouped by which can reach which on foot with the blocked tiles solid (elevation
-        ignored: this only asks whether two objects close a way through)."""
+        """The map's entrances, its warps and its connected edges, grouped by which reach which on foot with the
+        blocked tiles solid (elevation ignored: this only asks whether two objects close a way through). An edge
+        is one entrance however many tiles it has."""
         grid = world.grid(info)
 
         def passable(x, y):
             return (grid.inside(x, y) and (x, y) not in blocked and grid.col[y * grid.w + x] == 0
                     and not water(info, x, y))
 
+        entrances = ([(f"warp {n}", [(w["x"], w["y"])]) for n, w in enumerate(info.events["warps"])]
+                     + [(f"{edge} edge", [t for t in tiles if passable(*t)])
+                        for edge, tiles in sorted(edges_of(info).items())])
         label = {}
-        for n, w in enumerate(info.events["warps"]):
-            start = (w["x"], w["y"])
-            if start in label or not grid.inside(*start):
-                continue
-            label[start] = n
-            queue = [start]
-            while queue:
-                x, y = queue.pop()
-                for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-                    nxt = (x + dx, y + dy)
-                    if nxt not in label and passable(*nxt):
-                        label[nxt] = n
-                        queue.append(nxt)
-        return sorted(sorted(n for n, w in enumerate(info.events["warps"]) if label.get((w["x"], w["y"])) == g)
-                      for g in set(label.get((w["x"], w["y"])) for w in info.events["warps"]))
+        for n, (_, tiles) in enumerate(entrances):
+            for start in tiles:
+                if start in label or not grid.inside(*start):
+                    continue
+                label[start] = (n, start)
+                queue = [start]
+                while queue:
+                    x, y = queue.pop()
+                    for dx, dy in SIDES:
+                        nxt = (x + dx, y + dy)
+                        if nxt not in label and passable(*nxt):
+                            label[nxt] = (n, start)
+                            queue.append(nxt)
+        # Entrances that share a reached area are one group.
+        group = list(range(len(entrances)))
+
+        def root(n):
+            while group[n] != n:
+                n = group[n]
+            return n
+        owner = {}
+        for n, (_, tiles) in enumerate(entrances):
+            for t in tiles:
+                if t in label:
+                    area = label[t]
+                    if area in owner:
+                        group[root(n)] = root(owner[area])
+                    else:
+                        owner[area] = n
+        out = {}
+        for n, (name, _) in enumerate(entrances):
+            out.setdefault(root(n), []).append(name)
+        return sorted(sorted(names) for names in out.values())
 
     cut_cache = {}
 
-    def reached_tiles(info, blocked):
-        """The tiles reached on foot from the map's entrances (its connected edges, and the warps that lead in from
-        somewhere reached) with the blocked tiles solid, as the flood moves: elevation, ledges and stairs."""
+    def reached_states(info, blocked):
+        """The states, (x, y, elevation), reached on foot from the map's entrances (its connected edges, and the
+        warps that lead in from somewhere reached) with the blocked tiles solid, as the flood moves: elevation,
+        ledges and stairs."""
         key = (info.name, info.layout["id"], frozenset(blocked))
         if key in cut_cache:
             return cut_cache[key]
@@ -738,25 +800,26 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         for x, y in entries:
             if (x, y) not in blocked and result.in_any(x, y):
                 comps |= {k for _, k in result.states_of(x, y)}
-        cut_cache[key] = {(x, y) for y in range(grid.h) for x in range(grid.w)
-                          if result.in_any(x, y) and any(k in comps for _, k in result.states_of(x, y))}
+        cut_cache[key] = {(x, y, e) for y in range(grid.h) for x in range(grid.w) if result.in_any(x, y)
+                          for e, k in result.states_of(x, y) if k in comps}
         return cut_cache[key]
 
-    def events_cut_off(info, blocked):
-        """The map's events reached before the blocked tiles turn solid and not after: an object or a sign is
-        faced from a tile beside it (or met on its own), a trigger is stepped on."""
-        before, after = reached_tiles(info, ()), reached_tiles(info, blocked)
-        out = []
-        events = ([(f"object {n + 1}", o, True) for n, o in enumerate(info.events["objects"])
+    def events_cut_off(info, blocked, spots=()):
+        """The map's events met before the blocked tiles turn solid and not after (see event_met): its objects,
+        signs, hidden items and triggers, and the haunt's own lost spots on the map, (n, x, y)."""
+        before, after = reached_states(info, ()), reached_states(info, blocked)
+        grid = world.grid(info)
+        counter = walk.consts.mb.get("MB_COUNTER")
+
+        def counter_at(x, y):
+            return grid.inside(x, y) and grid.b(x, y) == counter
+        events = ([(f"object {n + 1}", "object", o) for n, o in enumerate(info.events["objects"])
                    if o["flag"] != world_maps.RETIRED_OBJECT_FLAG]
-                  + [(f"{b.get('kind', 'bg')} event", b, True) for b in info.events["bgs"]]
-                  + [("trigger", c, False) for c in info.events["coords"]])
-        for label, e, faced in events:
-            spots = [(e["x"], e["y"])] + ([(e["x"] + dx, e["y"] + dy) for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))]
-                                          if faced else [])
-            if any(t in before for t in spots) and not any(t in after for t in spots):
-                out.append(f"{label} at ({e['x']}, {e['y']})")
-        return out
+                  + [(f"{b['kind']} event", "sign" if b["kind"] == "sign" else "bg", b) for b in info.events["bgs"]]
+                  + [("trigger", "trigger", c) for c in info.events["coords"]]
+                  + [(f"lost spot {n}", "spot", {"x": x, "y": y}) for n, x, y in spots])
+        return [f"{label} at ({e['x']}, {e['y']})" for label, kind, e in events
+                if event_met(kind, e, before, (), counter_at) and not event_met(kind, e, after, blocked, counter_at)]
 
     layout_cache = {}
 
@@ -804,9 +867,11 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
             return f"{label} ({x}, {y}) is a trigger"
         if label == "buddy":
             stand = (h["stand"]["x"], h["stand"]["y"])
-            if entrance_groups(info, {stand, (x, y)}) != entrance_groups(info, {stand}):
-                return f"buddy ({x}, {y}) closes the only way between the map's warps"
-            cut = events_cut_off(info, {stand, (x, y)})
+            if entrance_groups(info, {stand, (x, y)}) != entrance_groups(info, ()):
+                return f"the pair at {stand} and buddy ({x}, {y}) closes the only way between the map's entrances"
+            spots = [(n, s["x"], s["y"]) for n, s in enumerate(h["quest"].get("spots", ()))
+                     if s["map"] == h["stand"]["map"]]
+            cut = events_cut_off(info, {stand, (x, y)}, spots)
             if cut:
                 return f"the pair at {stand} and buddy ({x}, {y}) cuts off {', '.join(cut)}"
         return None
@@ -826,8 +891,9 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         if missing:
             errors.append(f"{where}: {', '.join(missing)} not compiled in the Wayfarer build")
             continue
-        # The standing and buddy tiles: walkable, reached on foot, and clear of the map's objects, warps, and
-        # triggers; the buddy also leaves every way between the map's warps open. A buddy tile is authored, or
+        # The standing and buddy tiles: walkable, reached on foot, and clear of the map's objects, background
+        # events, warps, and triggers. With both solid, the pair leaves every way between the map's warps and
+        # edges open and cuts off none of its events or the haunt's lost spots. A buddy tile is authored, or
         # derived: the first good tile beside the standing tile, east, west, south, then north.
         stand_info = infos[h["stand"]["map"]]
         problem = tile_problem(h, "stand", stand_info, h["stand"]["x"], h["stand"]["y"])

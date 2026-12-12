@@ -1830,8 +1830,8 @@
       },
       "buddy": {
         "map": "MAP_MAUVILLE_CITY_GAME_CORNER",
-        "x": 1,
-        "y": 9
+        "x": 0,
+        "y": 10
       },
       "buddyDerived": true,
       "quest": {

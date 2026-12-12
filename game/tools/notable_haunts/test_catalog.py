@@ -169,6 +169,60 @@ class CatalogMapTest(unittest.TestCase):
         # One row up the hall's south row stays open, and nothing is cut off.
         self.assertEqual(errors_with(lambda h: None, "burned_tower", maps=True), [])
 
+    def test_a_sign_is_read_only_from_the_side_it_faces(self):
+        # The Game Corner's slot machine at (2, 9) is played only facing east, from (1, 9): a buddy there closes it,
+        # though the tiles north and south of the machine are still reached.
+        errors = errors_with(lambda h: (h["buddy"].update(x=1, y=9), h.pop("buddyDerived")),
+                             "mauville_game_corner", maps=True)
+        self.assertTrue(any("cuts off sign event at (2, 9)" in e for e in errors), errors)
+
+    def test_a_pair_never_cuts_off_its_own_lost_spot(self):
+        # A lost spot on the buddy's tile is searched by no one: facing it meets the buddy.
+        errors = errors_with(lambda h: h["quest"]["spots"][0].update(x=0, y=10), "mauville_game_corner", maps=True)
+        self.assertTrue(any("cuts off lost spot 0 at (0, 10)" in e for e in errors), errors)
+
+    def test_a_pair_never_closes_the_way_between_a_maps_edges(self):
+        # Route 101 has no warps; (10, 17) and (11, 17) are its only way between the north edge (Oldale) and the
+        # south edge (Littleroot). Every event is still reached from one edge or the other, so only the split
+        # check sees it. One row up the path is wider, and the pair passes.
+        route = "MAP_ROUTE101"
+
+        def pair(x, y):
+            def change(h):
+                h["maps"] = [route]
+                h["stand"] = {"map": route, "x": x, "y": y}
+                h["buddy"] = {"map": route, "x": x + 1, "y": y}
+                h.pop("buddyDerived")
+            return [e for e in errors_with(change, maps=True) if "pair at" in e]
+        self.assertTrue(any("closes the only way between the map's entrances" in e for e in pair(10, 17)))
+        self.assertEqual(pair(10, 16), [])
+
+    def test_events_are_met_as_the_engine_meets_them(self):
+        obj = {"x": 5, "y": 5, "elevation": 3}
+        # An object is faced from beside it at a matching elevation: equal, or either 0.
+        self.assertTrue(G.event_met("object", obj, {(5, 6, 3)}))
+        self.assertTrue(G.event_met("object", obj, {(5, 6, 0)}))
+        self.assertTrue(G.event_met("object", dict(obj, elevation=0), {(5, 6, 4)}))
+        self.assertFalse(G.event_met("object", obj, {(5, 6, 4)}))
+        # Two tiles off, only across a counter.
+        self.assertFalse(G.event_met("object", obj, {(5, 7, 3)}))
+        self.assertTrue(G.event_met("object", obj, {(5, 7, 3)}, counter_at=lambda x, y: (x, y) == (5, 6)))
+        # A sign facing north is read from south of it only.
+        sign = {"x": 5, "y": 5, "elevation": 0, "facing": "BG_EVENT_PLAYER_FACING_NORTH"}
+        self.assertTrue(G.event_met("sign", sign, {(5, 6, 3)}))
+        self.assertFalse(G.event_met("sign", sign, {(5, 4, 3), (4, 5, 3), (6, 5, 3)}))
+        # A background event at elevation 3 is met at 3 only: just the event's own 0 matches every elevation.
+        item = {"x": 5, "y": 5, "elevation": 3}
+        self.assertTrue(G.event_met("bg", item, {(4, 5, 3)}))
+        self.assertFalse(G.event_met("bg", item, {(5, 6, 0)}))
+        # A hidden item or a lost spot under the pair is met by no one; a spot is faced at any elevation.
+        self.assertFalse(G.event_met("bg", item, {(4, 5, 3)}, blocked={(5, 5)}))
+        self.assertTrue(G.event_met("spot", {"x": 5, "y": 5}, {(4, 5, 7)}))
+        self.assertFalse(G.event_met("spot", {"x": 5, "y": 5}, {(4, 5, 7)}, blocked={(5, 5)}))
+        # A trigger is stepped on.
+        self.assertTrue(G.event_met("trigger", {"x": 5, "y": 5, "elevation": 0}, {(5, 5, 3)}))
+        self.assertFalse(G.event_met("trigger", {"x": 5, "y": 5, "elevation": 0}, {(5, 6, 3)}))
+
     def test_a_buddy_never_stands_on_a_warp(self):
         # Rock Tunnel B1F's warp at (17, 2), beside a standing tile moved next to it.
         self.assertTrue(errors_with(lambda h: (h["stand"].update(x=18, y=2), h["buddy"].update(x=17, y=2),

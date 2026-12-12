@@ -9943,10 +9943,12 @@ two roulette tables at x 14-15 and x 18-19 on rows 6-8; the coin clerk
 is at (11, 2), the prize clerks at (13, 2) and (14, 2), and nine more
 people walk the floor or stand at the machines. The standing tile is (0,
 9), on the west edge of the floor one row above the south wall, and the
-buddy stands beside it at (1, 9). Both tiles are free of collision and
-of the map's objects and background events: the nearest are the slot
-machines at (2, 9) and (3, 9), two tiles east, and the man at (1, 7),
-two rows north. The room has no triggers, so the pair stands clear of
+buddy stands below it at (0, 10). The pair keeps off (1, 9): the slot
+machine at (2, 9) is played only facing east from that tile, so a buddy
+there would close it. Both tiles are free of collision and of the map's
+objects and background events: the nearest are the slot machines at (2,
+9) and (3, 9), two and three tiles east, and the man at (1, 7), two rows
+north. The room has no triggers, so the pair stands clear of
 everything the story uses, and the haunt's lines say nothing of
 Mauville's own errands ([design rule 2](#design-rules)).
 
@@ -13717,8 +13719,9 @@ quests play, and the reward pools they pay from.
   capacity 1, names of at most 20 characters, existing maps, a standing tile
   reached on foot from the map's warps and open edges (never water, a ledge,
   or a warp) and clear of objects, triggers, and background events (a sign
-  or a hidden item under a trainer can't be read or found), a walk's exit and every
-  other warp or edge out of its quest maps as a wrong exit, two or three lost
+  or a hidden item under a trainer can't be read or found), a walk's exit
+  and every other warp or edge out of its quest maps as a wrong exit, two or
+  three lost
   spots each reached on foot or faced from such a tile and never in water, a
   catch species on a
   land table of the haunt's maps that is its slot's whole range (it steps
@@ -13726,15 +13729,23 @@ quests play, and the reward pools they pay from.
   Forest's Metapod slot rolls Caterpie until late, so Metapod fails; Pikachu
   steps down only to the baby Pichu, which the downward rule never enters,
   so it passes), a Bring me kind from the kind table, and
-  haunt lines that fit one message box. A buddy tile meets the standing tile's
-  rules, sits beside it, and leaves every way between the map's warps open; a
-  derived one must still be the first good tile. With both tiles solid, the
-  pair cuts off none of the map's events: every object and sign reached on
-  foot before (faced from a tile beside it, or met on its own tile) and every
-  trigger stepped on before is still reached from the map's edges and the
-  warps that lead in, with elevation, ledges and stairs as the flood moves.
-  An event no one reaches anyway is not the pair's to keep open. The trainer half (buddy slots and
-  reward pools) is the trainer catalog's. For the other regions it also checks:
+  haunt lines that fit one message box. A buddy tile meets the standing
+  tile's rules and sits beside it; a derived one must still be the first
+  good tile. With both tiles solid, the pair closes no way between the map's
+  entrances (its warps and connected edges, an edge counting as one
+  entrance: a route's north and south stay joined), and cuts off none of
+  the map's events or the haunt's own lost spots on it. Every event met on
+  foot before is still met from the map's edges and the warps that lead in,
+  with elevation, ledges and stairs as the flood moves, and met as the
+  engine meets it: an object from a tile beside it or across a counter from
+  two tiles off, at a matching elevation (equal, or either 0); a sign only
+  from the side its facing allows and a hidden item from any side (in the
+  Game Corner, the slot machine at (2, 9) is played only from (1, 9));
+  a trigger stepped on; a sign, hidden item or trigger at elevation 0 or the
+  player's; a lost spot from any side. Sideways stairs' diagonal talk is not
+  modelled. An event no one meets anyway is not the pair's to keep open.
+  The trainer half (buddy slots and reward pools) is the trainer catalog's.
+  For the other regions it also checks:
   - **Fill order.** Each region's haunts are one block, in fill order:
     Kanto, Johto, Hoenn, Sevii, Alola.
   - **Reach.** Obstacle objects (Strength boulders, Cut trees, Rock Smash
