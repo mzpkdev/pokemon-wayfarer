@@ -273,7 +273,13 @@ OlivineCity_Gym_EventScript_Jasmine_Battle3::
 	goto OlivineCity_Gym_EventScript_JasmineVictory
 
 OlivineCity_Gym_EventScript_Jasmine_Defeated::
+#if IS_WAYFARER
+	goto_if_set FLAG_OLIVINE_GYM_NPC_TRADE_COMPLETED, OlivineCity_Gym_EventScript_JasmineTradeCompleted
+	call OlivineCity_Gym_EventScript_CheckRustyOffer
+	goto_if_eq VAR_RESULT, TRUE, OlivineCity_Gym_EventScript_Jasmine_Trade
+#else
 	goto_if_unset FLAG_HIDE_DOJO_JASMINE, OlivineCity_Gym_EventScript_Jasmine_Trade
+#endif
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_JASMINE
 	call NotableTalk_EventScript_Greeting
@@ -286,6 +292,17 @@ OlivineCity_Gym_EventScript_Jasmine_Defeated::
 	release
 	end
 
+#if IS_WAYFARER
+@ Jasmine offers RUSTY as thanks for AMPHY: once her badge is won and the medicine has reached the
+@ LIGHTHOUSE, until the trade is done. Declining leaves the offer open. VAR_RESULT is TRUE when she offers.
+OlivineCity_Gym_EventScript_CheckRustyOffer::
+	setvar VAR_RESULT, FALSE
+	goto_if_unset FLAG_DEFEATED_OLIVINE_CITY_GYM, Common_EventScript_NopReturn
+	goto_if_lt VAR_OLIVINE_CITY_STATE, 5, Common_EventScript_NopReturn
+	goto_if_set FLAG_OLIVINE_GYM_NPC_TRADE_COMPLETED, Common_EventScript_NopReturn
+	setvar VAR_RESULT, TRUE
+	return
+#endif
 
 #if IS_WAYFARER
 OlivineCity_Gym_Text_JasmineThanksForLighthouse:
@@ -403,6 +420,9 @@ OlivineCity_Gym_EventScript_JasmineTradeCompleted::
 
 OlivineCity_Gym_Text_JasmineWantToTrade:
 	.string "…Um, {PLAYER}…\n"
+#if IS_WAYFARER
+	.string "AMPHY is well again, thanks to you.\p"
+#endif
 	.string "I have something to ask you.\p"
 	.string "I've raised this STEELIX since it\n"
 	.string "was a little ONIX.\p"
