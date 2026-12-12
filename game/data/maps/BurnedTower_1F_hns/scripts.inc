@@ -112,6 +112,10 @@ BurnedTower_1F_EventScript_Eusine::
 BurnedTower_1F_EventScript_Morty::
 	lock
 	faceplayer
+#if IS_WAYFARER
+	@ He names himself here if this is the first meeting, so his Gym greets the player (notable-story-continuity.md#2-introductions)
+	notable_introduce NOTABLE_TRAINER_MORTY, BurnedTower_1F_Text_MortyName
+#endif
 	msgbox BurnedTower_1FMortyText, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -123,10 +127,23 @@ BurnedTower_1FEusineText:
 	.string "came to check it out.\p"
 	.string "But where exactly could it be?$"
 
+#if IS_WAYFARER
+BurnedTower_1F_Text_MortyName:
+	.string "MORTY: Oh, hello.\p"
+	.string "I'm MORTY, the LEADER of\n"
+	.string "ECRUTEAK GYM.$"
+
+#endif
 BurnedTower_1FMortyText:
+#if IS_WAYFARER
+	.string "MORTY: As the GYM LEADER,\n"
+	.string "I have to study what are said\l"
+	.string "to be the legendary POKéMON--\l"
+#else
 	.string "MORTY: ECRUTEAK's GYM LEADER\n"
 	.string "has to study what are said to\l"
 	.string "be the legendary POKéMON--\l"
+#endif
 	.string "SUICUNE, ENTEI and RAIKOU.\p"
 	.string "EUSINE is here, so I've\n"
 	.string "decided to investigate the\l"

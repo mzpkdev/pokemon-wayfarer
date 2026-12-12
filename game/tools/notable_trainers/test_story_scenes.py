@@ -212,31 +212,58 @@ class SceneRunTests(unittest.TestCase):
             self.assertIn("LakeOfRage_Text_LanceIntro2", run.messages)
 
     # The Gym Leaders who once named themselves only in the talk after their battle: map, leader script, character,
-    # their introduction text, and what marks them beaten (a defeated flag or the battle's trainer).
+    # their introduction text, the intro it was split from (None when the whole intro names them), the names that
+    # intro must no longer say, and what marks them beaten (a defeated flag or the battle's trainer).
     GYM_INTRODUCTIONS = (
         ("VermilionCity_Gym_hns", "VermilionCity_Gym_EventScript_Surge", "NOTABLE_TRAINER_LT_SURGE",
-         "VermilionGym_Text_LtSurgeName", {"flags": {"FLAG_DEFEATED_VERMILION_GYM"}}),
+         "VermilionGym_Text_LtSurgeName", "VermilionGym_Text_LtSurgeIntro", ("LT. SURGE", "SURGE"),
+         {"flags": {"FLAG_DEFEATED_VERMILION_GYM"}}),
         ("SaffronCity_Gym_hns", "SaffronCity_Gym_EventScript_Sabrina", "NOTABLE_TRAINER_SABRINA",
-         "SaffronCity_Gym_Text_SabrinaName", {"flags": {"FLAG_DEFEATED_SAFFRON_GYM"}}),
+         "SaffronCity_Gym_Text_SabrinaName", "SaffronCity_Gym_Text_SabrinaIntro", ("SABRINA",),
+         {"flags": {"FLAG_DEFEATED_SAFFRON_GYM"}}),
         ("FuchsiaCity_Gym_hns", "FuchsiaCity_Gym_EventScript_Janine", "NOTABLE_TRAINER_JANINE",
-         "FuchsiaCity_Gym_Text_Janine_DisappointYou", {"flags": {"FLAG_DEFEATED_FUCHSIA_GYM"}}),
+         "FuchsiaCity_Gym_Text_Janine_DisappointYou", None, (), {"flags": {"FLAG_DEFEATED_FUCHSIA_GYM"}}),
         ("EcruteakCity_Gym_hns", "EcruteakCity_Gym_EventScript_Morty", "NOTABLE_TRAINER_MORTY", "MortyNameText",
-         {"flags": {"FLAG_DEFEATED_ECRUTEAK_CITY_GYM"}}),
+         "MortyIntroText", ("MORTY",), {"flags": {"FLAG_DEFEATED_ECRUTEAK_CITY_GYM"}}),
         ("CianwoodGym_hns", "CianwoodGym_EventScript_Chuck", "NOTABLE_TRAINER_CHUCK", "CianwoodGym_Text_ChuckName",
-         {"flags": {"FLAG_DEFEATED_CIANWOOD_GYM", "FLAG_BADGE05_GET"}}),
+         "CianwoodGym_Text_ChuckIntro1", ("CHUCK",), {"flags": {"FLAG_DEFEATED_CIANWOOD_GYM", "FLAG_BADGE05_GET"}}),
         ("MahoganyTown_Gym_hns", "MahoganyTown_Gym_EventScript_Pryce", "NOTABLE_TRAINER_PRYCE",
-         "MahoganyTown_Gym_Text_PryceName", {"flags": {"FLAG_DEFEATED_MAHOGANY_TOWN_GYM"}}),
+         "MahoganyTown_Gym_Text_PryceName", "MahoganyTown_Gym_Text_PryceIntro", ("PRYCE",),
+         {"flags": {"FLAG_DEFEATED_MAHOGANY_TOWN_GYM"}}),
         ("SootopolisCity_Gym_1F", "SootopolisCity_Gym_1F_EventScript_Juan", "NOTABLE_TRAINER_JUAN",
-         "SootopolisCity_Gym_1F_Text_JuanName", {"defeated": "TRAINER_JUAN_1"}),
+         "SootopolisCity_Gym_1F_Text_JuanName", "SootopolisCity_Gym_1F_Text_JuanIntro", ("JUAN",),
+         {"defeated": "TRAINER_JUAN_1"}),
         ("MauvilleCity_Gym", "MauvilleCity_Gym_EventScript_Wattson", "NOTABLE_TRAINER_WATTSON",
-         "MauvilleCity_Gym_Text_WattsonName", {"defeated": "TRAINER_WATTSON_1"}),
+         "MauvilleCity_Gym_Text_WattsonName", "MauvilleCity_Gym_Text_WattsonIntro", ("WATTSON",),
+         {"defeated": "TRAINER_WATTSON_1"}),
         ("MossdeepCity_Gym", "MossdeepCity_Gym_EventScript_TateAndLiza", "NOTABLE_TRAINER_TATE_LIZA",
-         "MossdeepCity_Gym_Text_TateAndLizaName", {"defeated": "TRAINER_TATE_AND_LIZA_1"}),
+         "MossdeepCity_Gym_Text_TateAndLizaName", "MossdeepCity_Gym_Text_TateAndLizaIntro", ("TATE", "LIZA"),
+         {"defeated": "TRAINER_TATE_AND_LIZA_1"}),
     )
 
+    @staticmethod
+    def first_line(text, label):
+        """The first line of a text label, its control codes dropped."""
+        line = re.search(r'\.string "(.*?)"', label_body(text, label)).group(1)
+        return re.split(r"\\[npl]|\$", line)[0]
+
+    def assert_split(self, text, name, intro, names):
+        """The intro a name text was split from no longer names the leader (a speaker tag, "SURGE:", aside) nor
+        repeats the name text's opening line."""
+        body = " ".join(re.findall(r'\.string "(.*?)"', label_body(text, intro)))
+        for leader in names:
+            self.assertNotRegex(body, rf"\b{re.escape(leader)}\b(?!:)", intro)
+        self.assertNotIn(self.first_line(text, name), body, intro)
+
     def test_every_gym_leader_introduces_themselves_before_their_first_battle(self):
-        for map_name, label, character, name, beaten in self.GYM_INTRODUCTIONS:
+        for map_name, label, character, name, intro, names, beaten in self.GYM_INTRODUCTIONS:
             with self.subTest(leader=character):
+                view = script(map_name)
+                # Each text plays once: no doubled opener or second naming.
+                for once in (name, intro) if intro else (name,):
+                    self.assertEqual(len(re.findall(rf"\b{once}\b(?!:)", view)), 1, once)
+                if intro:
+                    self.assert_split(view, name, intro, names)
                 # A stranger hears the leader's name first, is introduced, and the battle follows.
                 stranger = self.play(map_name, label)
                 self.assertEqual(stranger.messages[0], name)
@@ -262,6 +289,23 @@ class SceneRunTests(unittest.TestCase):
                 self.assertNotIn("notable_introduce", label_body(original, label))
                 if f"msgbox {name}," not in original:
                     self.assertNotIn(name + ":", original)
+
+    def test_morty_met_at_the_burned_tower_is_greeted_at_his_gym(self):
+        morty = "NOTABLE_TRAINER_MORTY"
+        tower, name = "BurnedTower_1F_hns", "BurnedTower_1F_Text_MortyName"
+        self.assert_split(script(tower), name, "BurnedTower_1FMortyText", ("MORTY",))
+        known = set()
+        first = self.play(tower, "BurnedTower_1F_EventScript_Morty", introduced=known)
+        self.assertEqual(first.messages, [name, "BurnedTower_1FMortyText"])
+        self.assertEqual(known, {morty})
+        gym = self.play("EcruteakCity_Gym_hns", "EcruteakCity_Gym_EventScript_Morty", introduced=known)
+        self.assertEqual(gym.messages[0], "greeting:" + morty)
+        self.assertNotIn("MortyNameText", gym.messages)
+        # Met at his Gym first, the tower greets instead.
+        again = self.play(tower, "BurnedTower_1F_EventScript_Morty", introduced={morty})
+        self.assertEqual(again.messages, ["greeting:" + morty, "BurnedTower_1FMortyText"])
+        original = wayfarer_view((MAPS / tower / "scripts.inc").read_text(), wayfarer=False)
+        self.assertNotIn("notable_introduce", original)
 
     def test_a_declined_lake_request_pays_nothing_and_an_accepted_one_pays_once(self):
         declined = self.play("LakeOfRage_hns", "LakeOfRage_EventScript_Lance", answers=0)

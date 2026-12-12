@@ -205,7 +205,7 @@ SootopolisCity_Gym_1F_Text_GymGuidePostVictory:
 
 #if IS_WAYFARER
 SootopolisCity_Gym_1F_Text_JuanName:
-	.string "Ah, a challenger. Welcome.\p"
+	.string "Welcome, challenger.\p"
 	.string "I am JUAN, the LEADER of\n"
 	.string "SOOTOPOLIS GYM.$"
 
