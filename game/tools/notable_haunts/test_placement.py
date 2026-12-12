@@ -289,6 +289,52 @@ def island_scene_world(badges):
     return P.World.with_badges(badges, "each", "kanto", flags={"FLAG_ENABLE_RADIO"})
 
 
+def courier_recipient(haunt, sender, wp, placed, ticket, home_gyms):
+    """NotableHaunt_PickRecipient: the recipient list and the pick for `sender` at `haunt`. `placed` maps each placed
+    trainer's name to the region of the haunt they hold; `home_gyms` names the Gym Leaders the player has met who are
+    at home in their Gym (the ROM's HomeGyms, before it drops the placed ones)."""
+    trainers = PLACEMENT.trainers
+    by_name = {t["name"]: t for t in trainers}
+    home = by_name[sender]["_region"]
+    group = {"sevii": "kanto"}
+    region = haunt["region"]
+    away = home != group.get(region, region) if region != "alola" else True
+    reach = lambda name: ticket or group.get(placed[name], placed[name]) == group.get(region, region)
+    i = [t["name"] for t in trainers].index(sender)
+    after = [t["name"] for t in trainers[i + 1:] + trainers[:i]]
+    gyms = {n for n in home_gyms if by_name[n]["_hometown"] and n not in placed}
+    for in_list in (lambda n: by_name[n]["_region"] == home
+                    and ((n in placed and reach(n)) or (away and ticket and n in gyms)),
+                    lambda n: n in placed and reach(n)):
+        names = [n for n in after if in_list(n)]
+        if names:
+            return names, names[wp % len(names)]
+    return [], None
+
+
+# The Courier scenes the worked examples quote: (world, day, badges, haunt, sender, the player holds the S.S. Ticket,
+# the Gym Leaders the player has met who are at home, the recipient list, the recipient).
+COURIER_SCENES = [
+    # Viridian City: Misty's parcel, Brock's, and Drake's, home to Hoenn.
+    ("kanto", 6, 1, "viridian_city", "Misty", False, set(), ["Lt. Surge", "Giovanni", "Brock"], "Giovanni"),
+    ("kanto", 21, 3, "viridian_city", "Brock", False, set(), ["Misty", "Erika", "Blaine"], "Misty"),
+    ("kanto", 36, 5, "viridian_city", "Drake", True, set(), ["Roxanne", "Brawly"], "Roxanne"),
+    # Cherrygrove City: Whitney's two parcels.
+    ("johto", 43, 1, "cherrygrove_city", "Whitney", True, set(), ["Falkner", "Bugsy"], "Falkner"),
+    ("johto", 213, 4, "cherrygrove_city", "Whitney", True, set(),
+     ["Brawly", "Wattson", "Norman", "Brock", "Misty", "Erika", "Blaine", "Blue", "Bruno"], "Misty"),
+    # Oldale Town: Norman's parcel, and Bugsy's, from the fallback list before the Ticket.
+    ("hoenn", 24, 0, "oldale_town", "Norman", False, set(), ["Winona"], "Winona"),
+    ("hoenn", 58, 0, "oldale_town", "Bugsy", False, set(), ["Roxanne", "Juan"], "Roxanne"),
+    # Trainer Tower: Giovanni's parcel and Brawly's; Brock's at Viridian City, delivered at the tower.
+    ("islands", 11, 2, "trainer_tower", "Giovanni", True, set(), ["Brock", "Misty", "Blaine"], "Blaine"),
+    ("islands", 63, 1, "trainer_tower", "Brawly", True, set(), ["Norman", "Roxanne"], "Norman"),
+    ("islands", 92, 5, "viridian_city", "Brock", True, set(), ["Misty", "Giovanni", "Lorelei"], "Lorelei"),
+]
+COURIER_WORLDS = {"kanto": scene_world, "johto": johto_scene_world, "hoenn": hoenn_scene_world,
+                  "islands": island_scene_world}
+
+
 class PlacementSceneTest(unittest.TestCase):
     def test_worked_example_scenes(self):
         haunts = {h["slug"]: h for h in PLACEMENT.haunts}
@@ -309,6 +355,31 @@ class PlacementSceneTest(unittest.TestCase):
                 if weights:
                     weight = PLACEMENT.score(trainer, haunts[slug], wp) ** 2
                     self.assertEqual((weight, roll[1]), weights)
+
+    def test_courier_scenes(self):
+        haunts = {h["slug"]: h for h in PLACEMENT.haunts}
+        for world, day, badges, slug, sender, ticket, home_gyms, names, recipient in COURIER_SCENES:
+            with self.subTest(world=world, day=day, sender=sender):
+                wp = P.world_progress(badges)
+                placed = {t["name"]: h for h, t, _ in PLACEMENT.place(day, wp, COURIER_WORLDS[world](badges)) if t}
+                self.assertEqual(placed[sender]["slug"], slug)
+                regions = {name: h["region"] for name, h in placed.items()}
+                self.assertEqual(courier_recipient(haunts[slug], sender, wp, regions, ticket, home_gyms),
+                                 (names, recipient))
+
+    def test_courier_reach(self):
+        # Without the Ticket, the fallback list keeps to the haunt's region, Sevii counting as Kanto; with it, anyone.
+        haunts = {h["slug"]: h for h in PLACEMENT.haunts}
+        placed = {"Brock": "kanto", "Norman": "hoenn", "Misty": "johto", "Lorelei": "sevii"}
+        tower, oldale = haunts["trainer_tower"], haunts["oldale_town"]
+        self.assertEqual(courier_recipient(tower, "Brawly", 0, placed, True, set()), (["Norman"], "Norman"))
+        self.assertEqual(courier_recipient(tower, "Brawly", 0, placed, False, set()), (["Brock", "Lorelei"], "Brock"))
+        self.assertEqual(courier_recipient(oldale, "Giovanni", 0, placed, False, set()), (["Norman"], "Norman"))
+        # Away with the Ticket, a met leader at home in their Gym counts; without it, never.
+        self.assertEqual(courier_recipient(tower, "Drake", 0, {"Brock": "kanto"}, True, {"Roxanne", "Juan"}),
+                         (["Roxanne", "Juan"], "Roxanne"))
+        self.assertEqual(courier_recipient(tower, "Drake", 0, {"Brock": "kanto"}, False, {"Roxanne", "Juan"}),
+                         (["Brock"], "Brock"))
 
     def test_route_1_first_open_days(self):
         days = [d for d in range(1, 13) if any(h["slug"] == "route_1" for h in PLACEMENT.open_haunts(d, 0))]

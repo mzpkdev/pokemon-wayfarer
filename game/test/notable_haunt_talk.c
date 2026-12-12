@@ -1,4 +1,5 @@
 #include "global.h"
+#include "item.h"
 #include "notable_haunt_talk.h"
 #include "notable_haunts.h"
 #include "notable_trainers.h"
@@ -299,11 +300,38 @@ TEST("Courier's recipient: the sender's region first, then anyone placed, rotati
     EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_BROCK, kanto, &placement, 0, FALSE, 0), NOTABLE_TRAINER_NONE);
 }
 
+TEST("Courier never names a recipient the player can't reach yet: without the Ticket, only one in the haunt's region")
+{
+    struct NotableHauntPlacement placement = {0};
+    const struct NotableHaunt *t = NotableHaunt_Get(NOTABLE_HAUNT_TRAINER_TOWER);
+
+    placement.count = 4;
+    placement.haunt[0] = NOTABLE_HAUNT_TRAINER_TOWER;   placement.characterId[0] = NOTABLE_TRAINER_BRAWLY;
+    placement.haunt[1] = NOTABLE_HAUNT_OLDALE_TOWN;     placement.characterId[1] = NOTABLE_TRAINER_NORMAN;
+    placement.haunt[2] = NOTABLE_HAUNT_VIRIDIAN_CITY;   placement.characterId[2] = NOTABLE_TRAINER_BROCK;
+    placement.haunt[3] = NOTABLE_HAUNT_LAKE_OF_RAGE;    placement.characterId[3] = NOTABLE_TRAINER_MISTY;
+
+    // A Hoenn traveller on Sevii names Norman in Hoenn only with the Ticket.
+    EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_BRAWLY, t, &placement, 0, TRUE, 0), NOTABLE_TRAINER_NORMAN);
+    // Without it, no Hoenn recipient: the fallback takes only those placed in Kanto or Sevii, so Brock, never Misty
+    // at the Lake of Rage.
+    EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_BRAWLY, t, &placement, 0, FALSE, 0), NOTABLE_TRAINER_BROCK);
+    EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_BRAWLY, t, &placement, 1, FALSE, 0), NOTABLE_TRAINER_BROCK);
+    // A Kanto sender's region list drops a Kanto trainer placed abroad, too.
+    EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_GIOVANNI, t, &placement, 1, TRUE, 0), NOTABLE_TRAINER_MISTY);
+    EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_GIOVANNI, t, &placement, 1, FALSE, 0), NOTABLE_TRAINER_BROCK);
+    // With no one in reach, there is no recipient, and the haunt offers no parcel.
+    placement.count = 2;
+    EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_BRAWLY, t, &placement, 0, FALSE, 0), NOTABLE_TRAINER_NONE);
+}
+
 TEST("Every haunt's proposal fits its message boxes for every trainer")
 {
     u32 haunt, id, i;
     static const u16 sProgress[] = {0, 60, 200};
 
+    // With the S.S. Ticket, a Courier can name a recipient in any region.
+    EXPECT(AddBagItem(ITEM_SS_TICKET, 1));
     for (i = 0; i < ARRAY_COUNT(sProgress); i++)
     {
         for (haunt = 1; haunt <= NOTABLE_HAUNT_COUNT; haunt++)
@@ -328,6 +356,7 @@ TEST("Every haunt's proposal fits its message boxes for every trainer")
             }
         }
     }
+    RemoveBagItem(ITEM_SS_TICKET, 1);
     EndHaunts();
 }
 

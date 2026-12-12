@@ -1,6 +1,7 @@
 #include "global.h"
 #include "event_data.h"
 #include "notable_haunts.h"
+#include "notable_haunt_talk.h"
 #include "notable_handicap_battle.h"
 #include "notable_trainers.h"
 #include "trainer_rating.h"
@@ -927,8 +928,9 @@ TEST("Placement reproduces the Hoenn worked examples' scenes")
     FlagClear(FLAG_ENABLE_RADIO);
 }
 
-// The scenes the Sevii and Alola worked examples quote, as the Hoenn ones, by a player who started in Kanto;
-// test_placement.py's ISLAND_SCENES checks the same, with their weights.
+// The scenes the Sevii and Alola worked examples quote, as the Hoenn ones: badges in every region at once, by a player
+// who didn't grow up in Norman's household (any origin but his, here New Bark) and whose New Mauville request isn't
+// standing; test_placement.py's ISLAND_SCENES checks the same, with their weights.
 static const struct HauntScene sIslandHauntScenes[] =
 {
     {3, 2, NOTABLE_HAUNT_EMBER_SPA, NOTABLE_TRAINER_BLAINE},
@@ -961,6 +963,7 @@ static const struct HauntScene sIslandHauntScenes[] =
 TEST("Placement reproduces the Sevii and Alola worked examples' scenes")
 {
     struct NotableHauntPlacement placement;
+    const struct NotableHaunt *tower;
     u8 origin = gSaveBlock3Ptr->wayfarerHoenn.startingOriginId;
     u32 i;
 
@@ -975,6 +978,16 @@ TEST("Placement reproduces the Sevii and Alola worked examples' scenes")
         NotableHaunts_ComputePlacement(scene->day, WorldProgressAt(scene->badges), &placement);
         EXPECT_EQ(HeldAt(&placement, scene->haunt), scene->characterId);
     }
+    // Trainer Tower's Scene 2, Brawly's parcel, on the ROM's own placement (test_placement.py's COURIER_SCENES checks
+    // every Courier scene): Norman at Oldale Town with the Ticket; without it, Janine, from the fallback list.
+    SetBadgesInEachRegion(1);
+    NotableHaunts_ComputePlacement(63, WorldProgressAt(1), &placement);
+    EXPECT_EQ(HeldAt(&placement, NOTABLE_HAUNT_TRAINER_TOWER), NOTABLE_TRAINER_BRAWLY);
+    tower = NotableHaunt_Get(NOTABLE_HAUNT_TRAINER_TOWER);
+    EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_BRAWLY, tower, &placement, WorldProgressAt(1), TRUE, 0),
+              NOTABLE_TRAINER_NORMAN);
+    EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_BRAWLY, tower, &placement, WorldProgressAt(1), FALSE, 0),
+              NOTABLE_TRAINER_JANINE);
     gSaveBlock3Ptr->wayfarerHoenn.startingOriginId = origin;
     FlagClear(FLAG_ENABLE_RADIO);
 }
