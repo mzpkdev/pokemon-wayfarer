@@ -56,6 +56,7 @@ NotableHaunt_EventScript_Proposal:
 	case HAUNT_QUEST_SWAP_BATTLE, NotableHaunt_EventScript_SwapBattle
 	case HAUNT_QUEST_HANDICAP, NotableHaunt_EventScript_Handicap
 	case HAUNT_QUEST_EGG_SITTING, NotableHaunt_EventScript_EggSitting
+	case HAUNT_QUEST_COURIER, NotableHaunt_EventScript_CourierGive
 	@ Lost something's search is open, and the other quests aren't built yet: YES only answers.
 	goto NotableHaunt_EventScript_Farewell
 
@@ -428,12 +429,35 @@ NotableHaunt_EventScript_Owed:
 
 @ --- Follow-ups (spec "Talk flow") --------------------------------------------------------------------------------
 
-@ A quest from an earlier meeting takes the talk's second step: Egg sitting's, else Courier's trail. Courier's
-@ delivery joins them, first.
+@ A quest from an earlier meeting takes the talk's second step: Courier's delivery, else Egg sitting's, else Courier's
+@ trail.
 NotableHaunt_EventScript_FollowUp:
 	specialvar VAR_RESULT, NotableHaunt_GetFollowUp
+	goto_if_eq VAR_RESULT, HAUNT_FOLLOW_UP_DELIVERY, NotableHaunt_EventScript_CourierDelivery
 	goto_if_eq VAR_RESULT, HAUNT_FOLLOW_UP_EGG, NotableHaunt_EventScript_EggFollowUp
 	goto_if_eq VAR_RESULT, HAUNT_FOLLOW_UP_TRAIL, NotableHaunt_EventScript_CourierTrail
+	goto NotableHaunt_EventScript_Farewell
+
+@ Courier's YES (spec "Giving the parcel"): the PARCEL, the courier state and the claim, with no reward; with no room
+@ in Key Items nothing is given, NOT_READY, and the quest stays open.
+NotableHaunt_EventScript_CourierGive:
+	specialvar VAR_RESULT, NotableCourier_Give
+	goto_if_eq VAR_RESULT, FALSE, NotableHaunt_EventScript_NotReady
+	special NotableHaunt_ClearSpeaker
+	playfanfare MUS_RG_OBTAIN_KEY_ITEM
+	message NotableHaunt_Text_ReceivedParcel
+	waitmessage
+	waitfanfare
+	waitbuttonpress
+	goto NotableHaunt_EventScript_Farewell
+
+NotableHaunt_Text_ReceivedParcel:
+	.string "{PLAYER} received the PARCEL.$"
+
+@ The recipient's delivery (spec "Delivery"), through the shared Courier script: the line, PRAISE and the reward with
+@ no haunt, then the parcel settles. The talk step offers it only while the reward can be given now.
+NotableHaunt_EventScript_CourierDelivery:
+	call NotableCourier_EventScript_Deliver
 	goto NotableHaunt_EventScript_Farewell
 
 @ The sender's trail (spec "Refreshing the trail"): where the recipient is, once, until a recompute can have moved them.

@@ -260,7 +260,12 @@ bool8 NotableHaunt_PairFits(u8 freeSlots, u8 freePalettes, u8 palettesNeeded, bo
 
 u8 NotableHaunt_FollowUp(u8 haunt, u8 characterId)
 {
-    // A Courier delivery comes first; it joins with Courier's YES.
+    u8 courier = GetNotableCourierFollowUp(characterId);
+
+    // A delivery settles the parcel and pays, so it comes first; only while the recipient's reward can be given now,
+    // so one that would wait doesn't play again at every talk (the parcel waits, as at their Gym).
+    if (courier == COURIER_FOLLOWUP_DELIVERY && CanGiveNotableRewardNow(characterId))
+        return HAUNT_FOLLOW_UP_DELIVERY;
     // An egg is asked after once per meeting. A hatchling is asked after as soon as its reward can be given now,
     // and not while it would wait: the haunt's own talk plays meanwhile, as for a Courier delivery.
     if (NotableHaunts_IsEggOutstanding(characterId))
@@ -273,7 +278,7 @@ u8 NotableHaunt_FollowUp(u8 haunt, u8 characterId)
             return HAUNT_FOLLOW_UP_EGG;
     }
     // The trail only informs, so it comes last.
-    if (GetNotableCourierFollowUp(characterId) == COURIER_FOLLOWUP_TRAIL)
+    if (courier == COURIER_FOLLOWUP_TRAIL)
         return HAUNT_FOLLOW_UP_TRAIL;
     return HAUNT_FOLLOW_UP_NONE;
 }

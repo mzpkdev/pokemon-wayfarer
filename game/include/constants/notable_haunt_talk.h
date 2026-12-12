@@ -24,7 +24,7 @@
 
 // The follow-ups, in the order they take a talk (spec "Talk flow"; NotableHaunt_GetFollowUp's result).
 #define HAUNT_FOLLOW_UP_NONE     0
-#define HAUNT_FOLLOW_UP_DELIVERY 1   // Courier: the trainer is the active parcel's recipient (not yet played)
+#define HAUNT_FOLLOW_UP_DELIVERY 1   // Courier: the trainer is the active parcel's recipient, and their reward is ready
 #define HAUNT_FOLLOW_UP_EGG      2   // Egg sitting: the trainer's egg is outstanding
 #define HAUNT_FOLLOW_UP_TRAIL    3   // Courier: the trainer sent the active parcel, and its trail is unsaid
 
