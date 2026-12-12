@@ -1176,7 +1176,11 @@ static const struct InGameTrade sIngameTrades[] =
         .heldItem = ITEM_SOOTHE_BELL,
         .mailNum = 0,
         .otName = _("JASMINE"),
+#if IS_WAYFARER
+        .otGender = FEMALE,
+#else
         .otGender = MALE,
+#endif
         .sheen = 10,
         .requestedSpecies = SPECIES_NONE
     },
