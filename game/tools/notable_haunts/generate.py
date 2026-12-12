@@ -118,11 +118,12 @@ def hometown_badges() -> dict:
 
 
 def face_only_gyms(root: Path = ROOT) -> dict:
-    """Hometown -> (MAP_ constant, [local ids]) of the Gym objects of a leader with no world record (a face-only
-    sprite: the routines don't simulate them), as the Wayfarer build numbers them (a wayfarer_exclude object
-    takes no id). The leader's object runs "<map>_EventScript_<Name>", as the routines match a leader's own
-    object; Tate & Liza's Gym has one for each twin. A leader the routines simulate is matched by their world
-    record instead, so they are not listed."""
+    """Hometown -> (MAP_ constant, [local ids], town object) of the Gym objects of a leader with no world record (a
+    face-only sprite: the routines don't simulate them), as the Wayfarer build numbers them (a wayfarer_exclude
+    object takes no id). The leader's object runs "<map>_EventScript_<Name>", as the routines match a leader's own
+    object; Tate & Liza's Gym has one for each twin. The town object is the leader's own object on their home map,
+    (MAP_ constant, local id) or None: Wattson's, out in Mauville during his New Mauville request. A leader the
+    routines simulate is matched by their world record instead, so they are not listed."""
     routines = {t["slug"]: t for t in json.loads(ROUTINES.read_text())["trainers"]}
     names = {t["slug"]: t["name"] for t in json.loads(TRAINERS_CATALOG.read_text())["trainers"]}
     out = {}
@@ -133,14 +134,24 @@ def face_only_gyms(root: Path = ROOT) -> dict:
         gym = routine.get("gym") or EXTRA_GYMS.get(slug)
         if gym is None:
             raise SystemExit(f"hometown {town}: {slug} has no Gym map in {ROUTINES.name} or EXTRA_GYMS")
-        d = json.loads((root / "data/maps" / gym / "map.json").read_text())
         key = re.sub(r"[^A-Za-z]", "", names[slug].replace("&", "And"))
-        kept = [o for o in d["object_events"] if not o.get("wayfarer_exclude")]
-        ids = [n for n, o in enumerate(kept, 1) if o["script"].endswith("_EventScript_" + key)]
+
+        def own(map_name):
+            d = json.loads((root / "data/maps" / map_name / "map.json").read_text())
+            kept = [o for o in d["object_events"] if not o.get("wayfarer_exclude")]
+            return d["id"], [n for n, o in enumerate(kept, 1) if o["script"].endswith("_EventScript_" + key)]
+        gym_id, ids = own(gym)
         if not 1 <= len(ids) <= 2:
             raise SystemExit(f"hometown {town}: {gym} has {len(ids)} objects running *_EventScript_{key}, expected"
                              f" 1 (or 2 for twins)")
-        out[town] = (d["id"], ids)
+        town_object = None
+        if routine.get("home"):
+            home_id, home_ids = own(routine["home"])
+            if len(home_ids) > 1:
+                raise SystemExit(f"hometown {town}: {routine['home']} has {len(home_ids)} objects running"
+                                 f" *_EventScript_{key}, expected at most 1")
+            town_object = (home_id, home_ids[0]) if home_ids else None
+        out[town] = (gym_id, ids, town_object)
     return out
 
 
@@ -151,8 +162,8 @@ def next_door(root: Path = ROOT) -> dict:
     """Gym town -> the maps next door to it (notable haunts spec, "Candidates", qualifier 5): the town's own maps
     (its map section: the town and every building in it), the maps connected to the town by an edge, and the
     buildings and caves entered by a warp from the town or from such a map, with their own floors (warps to maps
-    of the same section and map type), and a route-type map entered by such a warp (a forest: Petalburg Woods,
-    from Route 104). A gate's far side is not next door. From each map.json, so no build is
+    of the same section and map type), and a forest entered by such a warp (`is_side_trip`: Petalburg Woods,
+    off Route 104). A gate's far side is not next door. From each map.json, so no build is
     needed."""
     maps = {}
     for path in (root / "data/maps").glob("*/map.json"):
@@ -173,6 +184,14 @@ def next_door(root: Path = ROOT) -> dict:
                     queue.append(d)
         return seen
 
+    def is_side_trip(d, m):
+        """A forest off map m: a route-type map of another section, with no edges of its own, whose every warp
+        leads back to m (Petalburg Woods, off Route 104). A route on the far side of a seam-warp strip (Route 40
+        to 41) has edges, and a pass that leads on (Jagged Pass, to Mt. Chimney) warps elsewhere: neither counts."""
+        t = maps[d]
+        return (t["map_type"] == "MAP_TYPE_ROUTE" and t["region_map_section"] != maps[m]["region_map_section"]
+                and not t.get("connections") and warps(d) == {m})
+
     out = {}
     for town in HOMETOWNS:
         secs = {d["region_map_section"] for d in maps.values() if d.get("map_type") in OUTDOOR[:2]
@@ -188,8 +207,7 @@ def next_door(root: Path = ROOT) -> dict:
             for d in warps(m):
                 if maps[d]["map_type"] not in OUTDOOR:
                     entered |= floors(d)
-                elif maps[d]["map_type"] == "MAP_TYPE_ROUTE":
-                    # A route-type map entered by a warp, not an edge: a forest such as Petalburg Woods.
+                elif is_side_trip(d, m):
                     entered.add(d)
         out[town] = own | edges | entered
     return out
@@ -451,6 +469,9 @@ RETIRED_FLAG = "FLAG_WAYFARER_RETIRED_OBJECT"
 OBSTACLE_GFX = re.compile(r"^OBJ_EVENT_GFX_(PUSHABLE_BOULDER|CUTTABLE_TREE|BREAKABLE_ROCK)(_HNS|_FRLG)?$|"
                           r"^OBJ_EVENT_GFX_KECLEON$")
 # A map's scripts can load another of the layouts and edit single tiles of the one loaded.
+# Water the Surf landings never cross: a waterfall needs Waterfall, and a current carries the player on.
+NOT_PLAIN_SURF = ("MB_WATERFALL", "MB_EASTWARD_CURRENT", "MB_WESTWARD_CURRENT", "MB_NORTHWARD_CURRENT",
+                  "MB_SOUTHWARD_CURRENT")
 LAYOUT_SWAP = re.compile(r"^\s*setmaplayoutindex\s+(LAYOUT_\w+)", re.M)
 METATILE_SET = re.compile(r"^\s*setmetatile\s+(\d+)\s*,\s*(\d+)\s*,", re.M)
 
@@ -493,6 +514,8 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
     # Tiles nobody stands on: water (surfable or fishable), ledges, and warp tiles.
     not_standing = walk.solid_behaviours | walk.fishable | walk.fireable
     entry_blocked = [walk.blocked[side] for side in ("North", "South", "East", "West")]
+    # Water crossed by Surf alone: never a waterfall (Waterfall) or a current, which carries the player on.
+    plain_surf = set(walk.consts.surfable) - {walk.consts.mb[n] for n in NOT_PLAIN_SURF if n in walk.consts.mb}
     errors = []
 
     def info_of(const):
@@ -519,14 +542,14 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
     def landings(info, seeds):
         """The walkable tiles beside the water the player can surf over from the seed tiles: a Surf landing."""
         grid = world.grid(info)
-        surfable = walk.consts.surfable
-        seen, queue = set(seeds), list(seeds)
+        seen = {t for t in seeds if grid.b(*t) in plain_surf}
+        queue = list(seen)
         while queue:
             x, y = queue.pop()
             for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
                 n = (x + dx, y + dy)
                 if n not in seen and grid.inside(*n) and grid.col[n[1] * grid.w + n[0]] == 0 \
-                        and grid.b(*n) in surfable:
+                        and grid.b(*n) in plain_surf:
                     seen.add(n)
                     queue.append(n)
         return {(x + dx, y + dy) for x, y in seen for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))
@@ -578,8 +601,8 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
             # Where water meets water across the edge the player surfs in, and lands on the ground beside that
             # water (Treasure Beach has no other way in).
             sea += [h for h, there in pairs
-                    if og.inside(*there) and og.b(*there) in walk.consts.surfable
-                    and grid.col[h[1] * grid.w + h[0]] == 0 and grid.b(*h) in walk.consts.surfable]
+                    if og.inside(*there) and og.b(*there) in plain_surf
+                    and grid.col[h[1] * grid.w + h[0]] == 0 and grid.b(*h) in plain_surf]
         edge_cache[key] = entries + sorted(landings(info, sea))
         return edge_cache[key]
 
@@ -620,13 +643,12 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         # A map on the way to a haunt may be crossed by Surf (Route 10's river to the Power Plant): its water
         # beside reached ground lands on more of it. The haunt's own maps are reached on foot from an entrance.
         result, grid = map_flood(info), world.grid(info)
-        surfable = walk.consts.surfable
         while True:
             ground = {s // 16 for s, k in result.comp_of.items() if k in comps}
             shore = [(i % grid.w + dx, i // grid.w + dy) for i in ground
                      for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))]
             shore = [t for t in shore if grid.inside(*t) and grid.col[t[1] * grid.w + t[0]] == 0
-                     and grid.b(*t) in surfable]
+                     and grid.b(*t) in plain_surf]
             more = comps | comps_of(info, landings(info, shore))
             if more == comps:
                 return comps
@@ -982,10 +1004,12 @@ def generate(data: dict, root: Path = ROOT) -> tuple:
               for t in HOMETOWNS]
     lines += ["};", "",
               "// The Gym objects of each leader with no world record (a face-only sprite), by hometown: the Gym's map",
-              "// and the leader's objects (one for each of twins); none for a leader the world records.",
+              "// and the leader's objects (one for each of twins), then their own object on their home map if they",
+              "// have one (Wattson's, out in Mauville); none for a leader the world records.",
               "const struct NotableHauntGymObject gNotableHauntFaceOnlyGyms[HAUNT_HOMETOWN_COUNT] =", "{"]
-    lines += [f"    [{symbol('HAUNT_HOMETOWN_', t)}] = {{{m}, {{{', '.join(str(i) for i in local_ids)}}}}},"
-              for t, (m, local_ids) in sorted(face_only.items(), key=lambda kv: HOMETOWNS.index(kv[0]))]
+    lines += [f"    [{symbol('HAUNT_HOMETOWN_', t)}] = {{{m}, {{{', '.join(str(i) for i in local_ids)}}}"
+              + (f", {town_object[0]}, {town_object[1]}" if town_object else "") + "},"
+              for t, (m, local_ids, town_object) in sorted(face_only.items(), key=lambda kv: HOMETOWNS.index(kv[0]))]
     lines += ["};", ""]
     return "\n".join(ids), "\n".join(lines)
 

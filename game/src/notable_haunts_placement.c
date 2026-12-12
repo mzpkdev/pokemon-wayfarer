@@ -156,6 +156,13 @@ bool8 NotableHaunts_IsFaceOnlyGymObject(u8 characterId, u16 map, u8 localId)
     return FALSE;
 }
 
+bool8 NotableHaunts_IsFaceOnlyTownObject(u8 characterId, u16 map, u8 localId)
+{
+    const struct NotableHauntGymObject *gym = FaceOnlyGym(characterId);
+
+    return gym != NULL && gym->townLocalId != 0 && gym->townMap == map && gym->townLocalId == localId;
+}
+
 // A Gym object's template flag clear, or a temp flag: a temp flag is the Gym map's own, set on entry, so it means
 // nothing elsewhere.
 static bool8 IsTemplateShown(u16 map, u8 localId)

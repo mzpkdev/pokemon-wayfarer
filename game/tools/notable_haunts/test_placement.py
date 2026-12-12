@@ -1,6 +1,7 @@
 """Haunt placement's host mirror against the notable haunts spec: the worked examples' day-by-day scenes, the
 open rates and draw shares they quote, and the "next door" rule (Candidates, qualifier 5)."""
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -202,15 +203,27 @@ class LeaguePlazaTest(unittest.TestCase):
 
 
 class NextDoorTest(unittest.TestCase):
-    def test_a_forest_entered_by_a_warp_is_next_door(self):
-        # Petalburg Woods is a route-type map entered by a warp from Route 104, which edges both Rustboro and
-        # Petalburg: next door to both, so Roxanne and Norman are kept out before their badges (2026-12-10).
-        # The other route-type maps it adds hold no haunt.
+    def test_a_forest_off_an_edge_map_is_next_door_and_nothing_else_is(self):
+        # Petalburg Woods is a route-type map of its own section, with no edges, whose every warp leads back to
+        # Route 104, which edges both Rustboro and Petalburg: next door to both, so Roxanne and Norman are kept out
+        # before their badges (2026-12-10). Route 40 and 41 (a seam-warp strip, with edges of their own) and Jagged
+        # Pass (which leads on to Mt. Chimney) are not.
         near = G.next_door()
         self.assertIn("MAP_PETALBURG_WOODS", near["rustboro"])
         self.assertIn("MAP_PETALBURG_WOODS", near["petalburg"])
-        self.assertIn("MAP_ROUTE40_HNS", near["cianwood"])
-        self.assertNotIn("MAP_PETALBURG_WOODS", near["fortree"])
+        self.assertNotIn("MAP_ROUTE40_HNS", near["cianwood"])
+        self.assertNotIn("MAP_ROUTE41_HNS", near["olivine"])
+        self.assertNotIn("MAP_JAGGED_PASS", near["lavaridge"])
+
+    def test_johto_and_hoenn_next_door_sets_are_pinned(self):
+        # The exact maps next door to each Johto and Hoenn Gym town, before their haunts are in the catalog: a map
+        # or rule change that moves one fails here, naming the town (test_next_door.json).
+        pinned = json.loads((TOOL / "test_next_door.json").read_text())
+        near = G.next_door()
+        for region, towns in pinned.items():
+            for town, maps in towns.items():
+                with self.subTest(region=region, town=town):
+                    self.assertEqual(sorted(near[town]), maps)
 
     def test_next_door_matches_the_spec_and_the_maps(self):
         regions = {h["region"] for h in PLACEMENT.haunts}

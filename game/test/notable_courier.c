@@ -37,6 +37,7 @@
 
 // The world simulation hides a Gym's leader object while they are pinned elsewhere; a test sets that flag itself.
 extern const u8 MossdeepCity_Gym_EventScript_TateAndLiza[];
+extern const u8 MauvilleCity_EventScript_Wattson[];
 
 static void ShowGymObject(u8 characterId, bool32 shown)
 {
@@ -797,6 +798,47 @@ TEST("Courier at home: a face-only leader is at home whenever their Gym object i
     // A traveller away from Hoenn, with the ticket, may send a parcel home to any of them.
     EXPECT(!NotableHaunts_IsFaceOnlyLeader(NOTABLE_TRAINER_NORMAN));
     EXPECT(!NotableHaunts_IsFaceOnlyLeader(NOTABLE_TRAINER_BLUE));
+}
+
+TEST("Courier at home: the home Gyms name only a leader the player has met")
+{
+    ResetCourier(20);
+    NotableFriendship_Reset();
+    AddBagItem(ITEM_SS_TICKET, 1);
+    // Norman, away from Hoenn at a Kanto haunt, with nobody else placed: only Hoenn's home Gyms could take his
+    // parcel, and the player has met none of their leaders.
+    Place(0, NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_NORMAN);
+    EXPECT(WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_ROXANNE));
+    EXPECT_EQ(NotableHaunt_CourierRecipient(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_NORMAN), NOTABLE_TRAINER_NONE);
+    // Once Roxanne has introduced herself, her Gym takes it.
+    NotableFriendship_MarkIntroduced(NOTABLE_TRAINER_ROXANNE);
+    EXPECT_EQ(NotableHaunt_CourierRecipient(NOTABLE_HAUNT_ROUTE_1, NOTABLE_TRAINER_NORMAN), NOTABLE_TRAINER_ROXANNE);
+    NotableFriendship_Reset();
+    EndCourier();
+}
+
+TEST("Courier at Mauville: Wattson's own object out in the city delivers his parcel during his New Mauville request")
+{
+    struct WarpData location = gSaveBlock1Ptr->location;
+    const struct NotableHauntGymObject *gym = &gNotableHauntFaceOnlyGyms[HAUNT_HOMETOWN_MAUVILLE];
+    struct ObjectEvent wattson;
+    const u8 *script;
+
+    ResetCourier(20);
+    EXPECT(NotableHaunts_StartCourier(NOTABLE_TRAINER_NORMAN, NOTABLE_TRAINER_WATTSON));
+    NotableFriendship_MarkIntroduced(NOTABLE_TRAINER_WATTSON);
+    EXPECT_EQ(gym->townMap, MAP_MAUVILLE_CITY);
+    script = StandAtObject(gym->townMap, gym->townLocalId, &wattson);
+    EXPECT(script == MauvilleCity_EventScript_Wattson);
+    EXPECT(NotableCourier_GymObjectScript(&wattson, script) == NotableCourier_EventScript_GymDelivery);
+    // Another of the city's objects doesn't.
+    wattson.localId = gym->townLocalId + 1;
+    EXPECT(NotableCourier_GymObjectScript(&wattson, script) == script);
+    // Only Wattson has one: no other face-only leader stands in their town.
+    EXPECT_EQ(gNotableHauntFaceOnlyGyms[HAUNT_HOMETOWN_RUSTBORO].townLocalId, 0);
+    EXPECT_EQ(gNotableHauntFaceOnlyGyms[HAUNT_HOMETOWN_MOSSDEEP].townLocalId, 0);
+    gSaveBlock1Ptr->location = location;
+    EndCourier();
 }
 
 #endif // IS_WAYFARER

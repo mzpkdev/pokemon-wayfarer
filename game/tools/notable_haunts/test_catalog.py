@@ -268,6 +268,16 @@ class CatalogMapTest(unittest.TestCase):
             return [e for e in errors_with(change, maps=True) if "stand (" in e]
         self.assertEqual(stand(10, 22), [])
 
+    def test_surf_landings_cross_plain_water_only(self):
+        # A waterfall needs Waterfall and a current carries the player on: both are surfable behaviours, and the
+        # landings never cross them.
+        sys.path.insert(0, str(TOOL.parent / "wayfarer_world"))
+        import maps as world_maps  # noqa: E402
+        world = world_maps.World(ROOT, only={"Route104"})
+        for name in G.NOT_PLAIN_SURF:
+            with self.subTest(behaviour=name):
+                self.assertIn(world.consts.mb[name], world.consts.surfable)
+
     def test_wanted_needs_local_species_of_any_method(self):
         def wanted(h):
             h["quest"] = {"type": "wanted"}

@@ -97,6 +97,14 @@ MauvilleCity_Gym_EventScript_DeactivatePuzzle::
 	end
 
 MauvilleCity_Gym_EventScript_Wattson::
+#if IS_WAYFARER
+	@ Before the first battle the leader introduces themselves once (notable-story-continuity.md#2-introductions)
+	goto_if_defeated TRAINER_WATTSON_1, MauvilleCity_Gym_EventScript_WattsonBattle
+	lock
+	faceplayer
+	notable_introduce NOTABLE_TRAINER_WATTSON, MauvilleCity_Gym_Text_WattsonName
+MauvilleCity_Gym_EventScript_WattsonBattle::
+#endif
 	trainerbattle_single TRAINER_WATTSON_1, MauvilleCity_Gym_Text_WattsonIntro, MauvilleCity_Gym_Text_WattsonDefeat, MauvilleCity_Gym_EventScript_WattsonDefeated, NO_MUSIC
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, MauvilleCity_Gym_EventScript_WattsonRematch
@@ -377,6 +385,23 @@ MauvilleCity_Gym_Text_AngeloPostBattle:
 	.string "MAUVILLE GYM's WATTSON has a shiny\n"
 	.string "forehead. It makes me happy!$"
 
+#if IS_WAYFARER
+MauvilleCity_Gym_Text_WattsonName:
+	.string "Oh? Now, what are you doing here?\p"
+	.string "I'm WATTSON, the LEADER of\n"
+	.string "MAUVILLE GYM, I am!$"
+
+MauvilleCity_Gym_Text_WattsonIntro:
+	.string "I've given up on my plans to convert\n"
+	.string "the city, I have.\p"
+	.string "And so, I put my time into making\n"
+	.string "door traps in my GYM.\p"
+	.string "What's that? You say you've gotten\n"
+	.string "past all my rigged doors?\p"
+	.string "Wahahahah!\n"
+	.string "Now, that is amusing!\p"
+	.string "Then I shall electrify you!$"
+#else
 MauvilleCity_Gym_Text_WattsonIntro:
 	.string "I've given up on my plans to convert\n"
 	.string "the city, I have.\p"
@@ -389,6 +414,7 @@ MauvilleCity_Gym_Text_WattsonIntro:
 	.string "Now, that is amusing!\p"
 	.string "Then, I, WATTSON, the LEADER of\n"
 	.string "MAUVILLE GYM, shall electrify you!$"
+#endif
 
 MauvilleCity_Gym_Text_WattsonDefeat:
 	.string "Wahahahah!\n"

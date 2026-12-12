@@ -300,9 +300,13 @@ holds:
    doesn't hold, and whose Gym's leader object is shown, isn't placed at a
    haunt in their Gym's town (the town's map or a building in it), on a
    map connected to it by an edge, or in a building or cave entered from
-   such a map, or a forest (a route-type map) entered by a warp from such
-   a map: that is **next door**. Petalburg Woods, entered from Route 104,
-   is next door to Rustboro and Petalburg both. The
+   such a map, or a forest off such a map: that is **next door**. A forest
+   is a route-type map of another map section, with no edges of its own,
+   whose every warp leads back to the map it is entered from. Petalburg
+   Woods, off Route 104, is next door to Rustboro and Petalburg both. A route
+   beyond a strip of seam warps (Route 40 to Route 41) has edges, and a pass
+   that leads on (Jagged Pass, to Mt. Chimney) warps elsewhere: neither is a
+   forest. The
    [world simulation](notable-world-simulation.md) keeps an
    unbeaten leader's Gym object shown wherever they are, so the badge is
    never blocked; distance keeps that from showing. In Kanto: Brock is
@@ -1654,8 +1658,10 @@ placement only:
    but isn't home, so doesn't count. A face-only leader, with no world
    record (Roxanne, Brawly, Wattson, Flannery, Winona, Tate & Liza), never
    travels, so is at home whenever their Gym object is shown: Wattson isn't
-   while he waits outside with his New Mauville request. So a Hoenn
-   traveller's parcel can go home to any Hoenn Gym. So a traveller can send a
+   while he waits outside with his New Mauville request. A home Gym counts
+   only once the player has met its leader, since the Gym delivers only to
+   a leader already introduced. A Hoenn traveller's parcel can go home to
+   any Hoenn Gym the player has been to. So a traveller can send a
    parcel home, and the player has a reason to go abroad. Without the
    Ticket the abroad part could not be done, so it isn't offered
    ([design rule 5](#design-rules)).
@@ -6184,7 +6190,16 @@ rules. Each special takes the character in `VAR_0x8004`:
   sets; a face-only leader's, which no world record sets, is read from
   their Gym object's own flag. Tate & Liza's Gym has one object for each
   twin, and either delivers their parcel. They receive a parcel but never
-  send one, since they are never placed.
+  send one, since they are never placed. A face-only leader's own object
+  in their home town delivers too: Wattson's in Mauville, so a parcel for
+  him doesn't wait out his New Mauville request, when his Gym object is
+  hidden. He is the only face-only leader with one.
+- **Introductions.** Wattson and Tate & Liza introduce themselves before
+  their first battle (`notable_introduce`), as Roxanne, Brawly, Flannery,
+  Winona and Norman do; under Wayfarer their battle intro no longer names
+  them. A leader without one (Juan, and in Kanto and Johto Lt. Surge,
+  Sabrina, Janine, Morty, Chuck and Pryce) is introduced by the first talk
+  after the battle, so the home Gyms name them only from then on.
 
 Built and tested ([notable_courier.c](../../game/src/notable_courier.c));
 at a haunt, the talk plays the proposal, the gift, the sender's trail and the
@@ -6243,7 +6258,8 @@ world trainer's `leaderLocalId`, visible, on their `gymNode`'s map, the
 same match the walkers use; for a face-only leader, one of the Gym objects
 `gNotableHauntFaceOnlyGyms` holds, which the catalog generator derives from
 the Gym map as the routines derive a leader's object: the one running
-`<map>_EventScript_<Name>`, both twins' at Mossdeep), the leader is introduced, and their reward
+`<map>_EventScript_<Name>`, both twins' at Mossdeep; or their own object on
+their home map, Wattson's in Mauville), the leader is introduced, and their reward
 can be given now (`CanGiveNotableRewardNow`: room for the item, or a
 POKéMON in the party or boxes able to take the lesson; the fallback's
 money always can), the talk runs `NotableCourier_EventScript_GymDelivery`
@@ -6898,7 +6914,9 @@ quests play, and the reward pools they pay from.
     the Power Plant), so a pocket whose only way in is a dead-end Gym's
     door is reached from nowhere (Fortree's, behind the Kecleon). Water
     across a map's edge lands on the shore beside it (Treasure Beach, which
-    has no warps). A map the check doesn't load counts as reached.
+    has no warps). Surf here is plain Surf: never across a waterfall
+    (Waterfall) or a current, and never down (Dive). A map the check doesn't
+    load counts as reached.
   - **Every layout.** A tile must hold in every layout the map's scripts
     load (`setmaplayoutindex`: Shoal Cave's and the Lake of Rage's tides),
     and never on a tile the scripts change (`setmetatile`: Burned Tower's
@@ -6910,7 +6928,10 @@ quests play, and the reward pools they pay from.
     Retired templates and light sprites take no slot; a hide-flagged one
     counts, since its flag may be clear. A following POKéMON isn't counted:
     the walkers take it off while slots run short. Kanto's fullest are the
-    Fighting Dojo and the Safari Zone entrance, at exactly 10.
+    Fighting Dojo and the Safari Zone entrance, at exactly 10: no margin.
+    With a partner walking with the player (one more object), their pair
+    may not show that day. That is safe: the haunt shows no one, as any
+    crowded moment does, and its saved state is untouched.
 - **Saved state.** `struct NotableHauntState` in SaveBlock3 is 105 bytes, as
   [saved state](#saved-state) budgets it, pinned by `STATIC_ASSERT`s in
   save.c. New Game clears it. The sixteen traded-slot records,
@@ -6956,8 +6977,9 @@ with the API the map objects and the talk flow read in
   Seafoam Islands for Blaine (entered from Route 20, which meets Cinnabar)
   and Diglett's Cave for Giovanni (off Route 2, which meets Viridian; it
   applies only while his Gym object shows). In Hoenn it adds Petalburg
-  Woods to Rustboro and Petalburg (a forest entered by a warp from Route
-  104). A Gym object counts as shown while its template's flag is clear; a
+  Woods to Rustboro and Petalburg (a forest off Route 104, as qualifier 5
+  defines one). A test pins every Johto and Hoenn town's next-door maps
+  before their haunts reach the catalog. A Gym object counts as shown while its template's flag is clear; a
   face-only leader's is their own Gym object in `gNotableHauntFaceOnlyGyms`
   (Tate & Liza by the first twin's), so Wattson's is hidden while he waits
   outside Mauville's Gym. Two
@@ -7118,8 +7140,7 @@ quests that go on past the talk.
   clears it too: a failing test can't leave it on for the next.
 - **ROM.** The Wayfarer release build uses 29.03 MiB of 32 MiB, leaving
   2.97 MiB, of which 2.47 MiB is headroom before the 512 KiB protected
-  reserve (the CI's ROM budget report, measured on 2026-12-12 for the
-  shipped docs' merge). The other regions' haunts add about 6 to 12 KB of
+  reserve (the CI's ROM budget report). The other regions' haunts add about 6 to 12 KB of
   catalog and lines, and no save or RAM.
 - **EWRAM.** The test build fills EWRAM to within 32 bytes of its limit
   ([ram_budget.json](../../game/tools/ram_report/ram_budget.json)), so

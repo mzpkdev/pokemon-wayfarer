@@ -69,11 +69,14 @@ struct NotableHauntBadge
     u8 index;
 };
 
-// A Gym's own leader objects: the Gym's map (MAP_*) and their local ids, 0 past the last (twins have two).
+// A Gym's own leader objects: the Gym's map (MAP_*) and their local ids, 0 past the last (twins have two); then
+// the leader's own object on their home map (MAP_*, local id), 0 for none.
 struct NotableHauntGymObject
 {
     u16 map;
     u8 localIds[2];
+    u16 townMap;
+    u8 townLocalId;
 };
 
 extern const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT];
@@ -172,6 +175,9 @@ bool8 NotableHaunts_IsFaceOnlyLeader(u8 characterId);
 // Whether this object (map MAP_*, local id) is one of a face-only leader's own Gym objects: either twin's for
 // Tate & Liza.
 bool8 NotableHaunts_IsFaceOnlyGymObject(u8 characterId, u16 map, u8 localId);
+// Whether this object (map MAP_*, local id) is a face-only leader's own object on their home map, outside their
+// Gym: Wattson's in Mauville while he waits there with his New Mauville request.
+bool8 NotableHaunts_IsFaceOnlyTownObject(u8 characterId, u16 map, u8 localId);
 
 // Per-placement bits of an open haunt (spec "Saved state"). Each reads 0 at a closed haunt, and a write to a
 // closed haunt does nothing. They clear whenever the haunt's trainer changes or the haunt closes.
