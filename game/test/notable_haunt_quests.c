@@ -11,6 +11,7 @@
 #include "notable_haunts.h"
 #include "notable_interactions.h"
 #include "notable_quiz.h"
+#include "notable_trade.h"
 #include "notable_trainers.h"
 #include "pokemon.h"
 #include "pokemon_storage_system.h"
@@ -26,6 +27,7 @@
 #include "constants/notable_haunts.h"
 #include "constants/notable_trainers.h"
 #include "constants/party_menu.h"
+#include "constants/pokeball.h"
 #include "constants/species.h"
 
 #if IS_WAYFARER
@@ -513,14 +515,103 @@ TEST("Handicap's outcome is owed until its reward is given, ahead of the claim, 
 TEST("An owed bit at a quest whose owed completion isn't built yet leaves the talk to the claim and the quest")
 {
     ResetHaunts(20);
+    // Wanted, standing in at the Cinnabar shore: no owed completion that would end in QUIRK every talk.
+    gNotableHauntsDebugHaunt = NOTABLE_HAUNT_CINNABAR_SHORE;
+    gNotableHauntsDebugQuest = HAUNT_QUEST_WANTED;
     Place(0, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
     NotableHaunts_SetOwed(NOTABLE_HAUNT_CINNABAR_SHORE, TRUE);
     EXPECT(NotableHaunts_IsOwed(NOTABLE_HAUNT_CINNABAR_SHORE));
-    // Trade: the proposal, not an owed completion that would end in QUIRK every talk.
+    EXPECT_NE(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_OWED);
+    gNotableHauntsDebugQuest = 0;
+    gNotableHauntsDebugHaunt = 0;
+    EndHaunts();
+}
+
+// A traded-slot record: the player's POKéMON, named to fill the nickname, in the character's offered slot.
+static void PutTradeRecord(u8 characterId)
+{
+    struct NotableTradedSlot *record = &gPokemonStoragePtr->notableTradedSlots[0];
+    u32 i;
+
+    memset(record, 0, sizeof(*record));
+    record->personality = 0xCAFE;
+    record->otId = 0x12345678;
+    record->species = SPECIES_GEODUDE;
+    for (i = 0; i < POKEMON_NAME_LENGTH; i++)
+        record->nickname[i] = CHAR_W;
+    record->otName[0] = CHAR_R;
+    record->otName[1] = EOS;
+    record->characterId = characterId;
+    record->slot = NotableTrade_OfferSlot(characterId) + 1;
+    record->tradeLevel = 20;
+    record->ball = BALL_POKE;
+}
+
+TEST("Trade at a haunt: the filler's proposal, its trade-back's while the trainer holds the player's POKéMON, and QUIRK with no offer")
+{
+    struct ChallengeSettings *cs = &gSaveBlock3Ptr->challengeSettings;
+    const u8 *line;
+
+    ResetHaunts(50);
+    NotableTrade_ResetRecords();
+    Place(0, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
     EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_PROPOSAL);
-    NotableHaunts_SetClaimed(NOTABLE_HAUNT_CINNABAR_SHORE);
+    line = NotableHaunt_PrepareProposal(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    EXPECT(line != NULL);
+    EXPECT_EQ(StringCompare(gStringVar2, GetSpeciesName(NotableTrade_OfferSpecies(NOTABLE_TRAINER_BLUE))), 0);
+    // The spec's worked scene: at world progress 50, Blue's slot 5 is SCYTHER.
+    EXPECT_EQ(NotableTrade_OfferSpecies(NOTABLE_TRAINER_BLUE), SPECIES_SCYTHER);
+    NotableHaunt_BufferProposalText(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    EXPECT(FitsMessageBoxes(gStringVar4));
+
+    // Holding the player's POKéMON: its trade-back, by nickname, at its widest.
+    PutTradeRecord(NOTABLE_TRAINER_BLUE);
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_PROPOSAL);
+    line = NotableHaunt_PrepareProposal(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    EXPECT(line != NULL);
+    EXPECT_EQ(gStringVar2[0], CHAR_W);
+    NotableHaunt_BufferProposalText(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    EXPECT(FitsMessageBoxes(gStringVar4));
+    NotableTrade_ResetRecords();
+
+    // A Nuzlocke run has no trade: QUIRK.
+    FlagSet(FLAG_SYS_POKEMON_GET);
+    FlagSet(FLAG_START_NUZLOCKE);
+    FlagClear(FLAG_END_NUZLOCKE);
+    cs->tx_Challenges_Nuzlocke = TRUE;
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_QUIRK);
+    FlagClear(FLAG_START_NUZLOCKE);
+    cs->tx_Challenges_Nuzlocke = FALSE;
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_PROPOSAL);
+    EndHaunts();
+}
+
+TEST("A Trade whose reward waited plays its done flow at the next talk, ahead of the claim, until it is given")
+{
+    ResetHaunts(20);
+    Place(0, NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE);
+    VarSet(VAR_HAUNT_NUMBER, NOTABLE_HAUNT_CINNABAR_SHORE);
+    EXPECT(NotableHaunt_SetOwed());
+    EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_OWED);
+    // The done line is Trade's own, by default.
+    EXPECT_EQ(StringCompare(NotableHaunt_DoneLine(NOTABLE_HAUNT_CINNABAR_SHORE), COMPOUND_STRING("A fair trade.\nLook after that one.")), 0);
+    NotableHaunts_OnQuestCompleted(NOTABLE_HAUNT_CINNABAR_SHORE, TRUE);
+    EXPECT(!NotableHaunts_IsOwed(NOTABLE_HAUNT_CINNABAR_SHORE));
     EXPECT_EQ(NotableHaunt_TalkStep(NOTABLE_HAUNT_CINNABAR_SHORE, NOTABLE_TRAINER_BLUE), HAUNT_TALK_QUIRK);
     EndHaunts();
+}
+
+TEST("Trade's lines fit the message box")
+{
+    u32 line;
+
+    for (line = 0; line < HAUNT_TRADE_LINE_COUNT; line++)
+    {
+        gSpecialVar_0x8006 = line;
+        NotableHaunt_BufferTradeLine();
+        EXPECT_NE(gStringVar4[0], EOS);
+        EXPECT(FitsMessageBoxes(gStringVar4));
+    }
 }
 
 TEST("Handicap's callback follows the one attempt, by win or loss, sets the claim with no reward, and plays once")

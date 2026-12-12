@@ -931,6 +931,7 @@ gSpecials::
     def_special NotableHaunt_EggGiven
     def_special NotableHaunt_SetFollowUpPlayed
     def_special NotableHaunt_BufferEggLine
+    def_special NotableHaunt_BufferTradeLine
     def_special NotableInteractions_AceOut
     def_special NotableInteractions_AceEmote
     def_special NotableInteractions_FollowerEmote

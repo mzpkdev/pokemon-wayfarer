@@ -17,6 +17,7 @@
 #include "notable_trade.h"
 #include "notable_handicap_battle.h"
 #include "notable_interactions.h"
+#include "notable_trade.h"
 #include "notable_trainers.h"
 #include "pokemon.h"
 #include "region_map.h"
@@ -42,6 +43,7 @@ static const u8 sProposal_BringMe[] = _("Got a {STR_VAR_2} on you?\nBring me one
 static const u8 sProposal_SwapBattle[] = _("One POKéMON each. Pick your best?");
 static const u8 sProposal_Handicap[] = _("Your whole team against my {STR_VAR_3}.\nThink that's enough?");
 static const u8 sProposal_Trade[] = _("I'd trade {STR_VAR_2} for one of yours.\nInterested?");
+static const u8 sProposal_TradeBack[] = _("I'd trade {STR_VAR_2} back\nfor the one you got from me.\lInterested?");
 static const u8 sProposal_EggSitting[] = _("Could you hold on to this egg for a\nwhile?");
 static const u8 sProposal_Courier[] = _("Could you take this to {STR_VAR_1}?\nLast I heard, they were around\l{STR_VAR_2}.");
 
@@ -294,7 +296,7 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
         return HAUNT_TALK_FOLLOW_UP;
     // A reward that waited comes next, ahead of the claim (spec "The handicap outcome"), for a quest whose owed
     // completion is built; any other goes on to the claim and the quest as usual.
-    if (NotableHaunts_IsOwed(haunt) && data->quest == HAUNT_QUEST_HANDICAP)
+    if (NotableHaunts_IsOwed(haunt) && (data->quest == HAUNT_QUEST_HANDICAP || data->quest == HAUNT_QUEST_TRADE))
         return HAUNT_TALK_OWED;
     if (NotableHaunts_IsClaimed(haunt))
         return HAUNT_TALK_QUIRK;
@@ -316,6 +318,11 @@ u8 NotableHaunt_TalkStep(u8 haunt, u8 characterId)
         // Asked: the showing takes the proposal's place (spec "Catch me one").
         if (NotableHaunts_IsAsked(haunt))
             return HAUNT_TALK_SHOW;
+        break;
+    case HAUNT_QUEST_TRADE:
+        // No offer (a double-battle trainer, a Nuzlocke or One-Type run): QUIRK (spec "Trade").
+        if (NotableTrade_OfferFor(characterId, NULL) == NOTABLE_TRADE_OFFER_NONE)
+            return HAUNT_TALK_QUIRK;
         break;
     case HAUNT_QUEST_ONE_ON_ONE:
         // A Nuzlocke run, either mode, is offered no spar (spec "Challenge modes").
@@ -417,8 +424,16 @@ const u8 *NotableHaunt_PrepareProposal(u8 haunt, u8 characterId)
     case HAUNT_QUEST_HANDICAP:
         return line != NULL ? line : sProposal_Handicap;
     case HAUNT_QUEST_TRADE:
-        BufferSpecies(gStringVar2, SlotSpecies(trainer, NotableHaunt_FillerSlot(trainer)));
-        return line != NULL ? line : sProposal_Trade;
+        // While the trainer holds the player's POKéMON, the quest is its trade-back, whatever the haunt's own line.
+        switch (NotableTrade_OfferFor(characterId, gStringVar2))
+        {
+        case NOTABLE_TRADE_OFFER_TRADE:
+            return line != NULL ? line : sProposal_Trade;
+        case NOTABLE_TRADE_OFFER_TRADE_BACK:
+            return sProposal_TradeBack;
+        default:
+            return NULL;
+        }
     case HAUNT_QUEST_EGG_SITTING:
         return line != NULL ? line : sProposal_EggSitting;
     case HAUNT_QUEST_COURIER:

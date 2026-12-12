@@ -33,6 +33,7 @@ static const u8 sDone_Quiz[] = _("All correct.\nYou really know your stuff.");
 static const u8 sDone_BringMe[] = _("That's the one.\nJust what this place calls for.");
 static const u8 sLoss_Quiz[] = _("Not quite.\nBrush up and try again.");
 static const u8 sDone_SwapBattle[] = _("You made it listen.\nNot bad at all.");
+static const u8 sDone_Trade[] = _("A fair trade.\nLook after that one.");
 static const u8 sLoss_SwapBattle[] = _("It had a mind of its own.\nTry again?");
 // Handicap (spec "Handicap"): the gate, the outcome by win or loss, and the callback after the one attempt.
 static const u8 sHandicap_Gate[] = _("Heh. You don't need my handicap\nanymore.");
@@ -55,6 +56,14 @@ static const u8 *const sEggLines[HAUNT_EGG_LINE_COUNT] =
     [HAUNT_EGG_LINE_EXPLAINED] = COMPOUND_STRING("{PLAYER} explained what happened…"),
     [HAUNT_EGG_LINE_WHAT] = COMPOUND_STRING("…You WHAT?!"),
     [HAUNT_EGG_LINE_GOOD_HANDS] = COMPOUND_STRING("…Well. I hope it's in good hands,\nwherever it is."),
+};
+
+static const u8 *const sTradeLines[HAUNT_TRADE_LINE_COUNT] =
+{
+    [HAUNT_TRADE_LINE_UNFAIR] = COMPOUND_STRING("That's not a fair trade."),
+    [HAUNT_TRADE_LINE_FUSED] = COMPOUND_STRING("A fused POKéMON can't be traded.\nIts partner is waiting in the PC."),
+    [HAUNT_TRADE_LINE_BAG_FULL] = COMPOUND_STRING("There's no room in the BAG\nfor its held item."),
+    [HAUNT_TRADE_LINE_MAILBOX_FULL] = COMPOUND_STRING("There's no room in the PC's MAILBOX\nfor its MAIL."),
 };
 
 // --- Rewards -----------------------------------------------------------------------------------------------------
@@ -123,6 +132,7 @@ const u8 *NotableHaunt_DoneLine(u8 haunt)
     case HAUNT_QUEST_QUIZ: return sDone_Quiz;
     case HAUNT_QUEST_BRING_ME: return sDone_BringMe;
     case HAUNT_QUEST_SWAP_BATTLE: return sDone_SwapBattle;
+    case HAUNT_QUEST_TRADE: return sDone_Trade;
     default: return NULL;
     }
 }
@@ -299,6 +309,11 @@ void NotableHaunt_SetFollowUpPlayed(void)
 void NotableHaunt_BufferEggLine(void)
 {
     BufferLine(gSpecialVar_0x8006 < HAUNT_EGG_LINE_COUNT ? sEggLines[gSpecialVar_0x8006] : NULL);
+}
+
+void NotableHaunt_BufferTradeLine(void)
+{
+    BufferLine(gSpecialVar_0x8006 < HAUNT_TRADE_LINE_COUNT ? sTradeLines[gSpecialVar_0x8006] : NULL);
 }
 
 void NotableHaunt_ClaimReward(void)
