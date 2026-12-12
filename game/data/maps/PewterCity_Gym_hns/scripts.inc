@@ -30,13 +30,21 @@ PewterCity_Gym_EventScript_Brock::
 	addvar VAR_NUM_BADGES, 1
 	setvar VAR_0x8008, 9
 	call Common_EventScript_SetGymTrainers_hns
+#if !IS_WAYFARER
 	clearflag FLAG_HIDE_DIGLETT_BROCK
+#endif
 	closemessage
 	release
 	end
 
 PewterCity_Gym_EventScript_Brock_Defeated::
+#if IS_WAYFARER
+@ Brock offers his trade from his badge on, since the Dojo seat that opened it in HNS is retired.
+@ Once it's done he talks as every leader does after the badge.
+	goto_if_unset FLAG_PEWTER_GYM_NPC_TRADE_COMPLETED, PewterCity_Gym_EventScript_Brock_Trade
+#else
 	goto_if_unset FLAG_HIDE_DOJO_BROCK, PewterCity_Gym_EventScript_Brock_Trade
+#endif
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_BROCK
 	call NotableTalk_EventScript_Greeting

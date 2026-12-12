@@ -3,12 +3,15 @@ ViridianForest_hns_MapScripts::
 	.byte 0
 
 ViridianForest_hns_OnTransition::
+#if !IS_WAYFARER
 	call ViridianForest_EventScript_ShowBugsyCameo
+#endif
 	goto_if_ge VAR_VIRIDIAN_FOREST_PICHU, 1, ViridianForest_hns_NoOp
 	specialvar VAR_RESULT, CheckCelebi
 	goto_if_eq VAR_RESULT, TRUE, ViridianForest_EventScript_SetPichu
 	end
 
+#if !IS_WAYFARER
 @ Bugsy tours Kanto after the player has Bugsy's badge and has reached Vermilion City,
 @ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
 ViridianForest_EventScript_ShowBugsyCameo::
@@ -17,6 +20,7 @@ ViridianForest_EventScript_ShowBugsyCameo::
 	goto_if_unset FLAG_HIDE_DOJO_BUGSY, Common_EventScript_NopReturn
 	clearflag FLAG_HIDE_VIRIDIAN_BUGSY
 	return
+#endif
 
 ViridianForest_hns_NoOp::
 	end
@@ -64,6 +68,8 @@ ViridianForest_EventScript_Doug::
 	msgbox Route2_Text_BugCatcherDoug_AfterBattle, MSGBOX_AUTOCLOSE
 	end
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 ViridianForest_EventScript_Bugsy::
 	lock
 	faceplayer
@@ -84,6 +90,7 @@ ViridianForest_Text_Bugsy:
 	.string "TRAINER!\p"
     .string "If you're ready for another match,\n"
     .string "I'll be at the DOJO in SAFFRON!$"
+#endif
 
 ViridianForest_TriggerScript_Pichu1::
 	lock

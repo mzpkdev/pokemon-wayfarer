@@ -2,6 +2,8 @@ DiglettsCave_EntranceNorth_hns_MapScripts::
 	.byte 0
 
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 DiglettsCave_EntranceNorth_EventScript_Brock::
     lock
     faceplayer
@@ -21,6 +23,7 @@ DiglettsCave_EntranceNorth_Text_Brock:
     .string "don't you agree?\p"
 	.string "If you want another match, I'll be\n"
 	.string "at the FIGHTING DOJO.$"
+#endif
 
 
 

@@ -604,8 +604,7 @@
       "lines": {
         "proposal": "Walk it with me, out to the VERMILION side?",
         "done": "That's the VERMILION side. We made it through."
-      },
-      "standReplaces": "DiglettsCave_EntranceNorth_EventScript_Brock"
+      }
     },
     {
       "number": 16,

@@ -49,7 +49,9 @@ SaffronCity_Gym_EventScript_Sabrina::
 	setvar VAR_0x8008, 13
 	call Common_EventScript_SetGymTrainers_hns
 	closemessage
+#if !IS_WAYFARER
 	clearflag FLAG_HIDE_OLIVINE_SABRINA
+#endif
 	release
 	end
 

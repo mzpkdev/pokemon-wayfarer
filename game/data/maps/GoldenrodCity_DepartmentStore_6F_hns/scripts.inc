@@ -4,9 +4,12 @@ GoldenrodCity_DepartmentStore_6F_hns_MapScripts::
 	.byte 0
 
 GoldenrodCity_DepartmentStore_6F_hns_OnTransition:
+#if !IS_WAYFARER
 	call GoldenrodDeptStore6_EventScript_ShowWhitneyCameo
+#endif
 	end
 
+#if !IS_WAYFARER
 @ Whitney tours Kanto after the player has Whitney's badge and has reached Vermilion City,
 @ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
 GoldenrodDeptStore6_EventScript_ShowWhitneyCameo::
@@ -15,7 +18,10 @@ GoldenrodDeptStore6_EventScript_ShowWhitneyCameo::
 	goto_if_unset FLAG_HIDE_DOJO_WHITNEY, Common_EventScript_NopReturn
 	clearflag FLAG_HIDE_DEPTSTORE_WHITNEY
 	return
+#endif
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 GoldenrodDeptStore6_EventScript_Whitney::
 	lock
 	faceplayer
@@ -35,6 +41,7 @@ GoldenrodDeptStore6_Text_Whitney:
 	.string "my MILTANK.\p"
 	.string "If you want another battle, come to\n"
 	.string "the FIGHTING DOJO!$"
+#endif
 
 GoldenrodCity_DepartmentStore_6F_EventScript_Jose::
 	lock

@@ -137,8 +137,8 @@ class CatalogMapTest(unittest.TestCase):
                                                h.pop("buddyDerived")), "rock_tunnel", maps=True))
 
     def test_stand_replaces_the_object_on_its_tile(self):
-        self.assertTrue(errors_with(lambda h: h.update(standReplaces="DiglettsCave_EntranceNorth_EventScript_Nobody"),
-                                    "digletts_cave", maps=True))
+        self.assertTrue(errors_with(lambda h: h.update(standReplaces="SaffronCity_FightingDojoVIP_EventScript_Nobody"),
+                                    "dojo_back_room", maps=True))
 
     def test_every_way_out_of_a_walk_is_an_exit(self):
         self.assertTrue(errors_with(lambda h: h["quest"].update(wrongExits=[]), "digletts_cave", maps=True))

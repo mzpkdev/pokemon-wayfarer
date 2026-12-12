@@ -206,7 +206,9 @@ CeruleanCity_Gym_EventScript_Misty::
 	msgbox CeruleanGym_Text_Misty_GiveTM, MSGBOX_DEFAULT
 	giveitem ITEM_TM_WATER_PULSE
 	msgbox CeruleanGym_Text_Misty_ExplainTM, MSGBOX_DEFAULT
+#if !IS_WAYFARER
 	clearflag FLAG_HIDE_CAPE_MISTY
+#endif
 	call_if_eq VAR_SUICUNE_ENCOUNTERS, 5, CeruleanCity_Gym_SetSuicuneScene
 	closemessage
 	release

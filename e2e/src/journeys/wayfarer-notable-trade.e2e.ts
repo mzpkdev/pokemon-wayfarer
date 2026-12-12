@@ -209,14 +209,14 @@ describe.sequential("Wayfarer notable trade engine", () => {
   it("puts the traded POKéMON on Brock's team, read from the save after a reload", async () => {
     await game.arrange({
       checkpoint: "new-bark-after-intro",
-      // Brock stands at (6, 5); the dojo copy is hidden. At this TR his team reaches slot 5, the traded slot.
+      // Brock stands at (6, 5). At this TR his team reaches slot 5, the traded slot.
       player: { facing: "up", position: { map: "pewter-gym", x: 6, y: 6 } },
       party: [
         { species: "rhyperior", level: 40, moves: ["tackle"] },
         { species: "lapras", level: 100, moves: ["surf"] },
       ],
       story: {
-        flags: { disableTrainers: true, hideDojoBrock: true },
+        flags: { disableTrainers: true },
         vars: { trainerRating: 250 },
       },
       determinism: { rngSeed: 1, textSpeed: "instant" },

@@ -12,6 +12,8 @@ Route25_EventScript_SetSuicuneSceneMid::
 	setobjectxyperm LOCALID_ROUTE25_EUSINE, 98, 14
 	end
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 Route25_EventScript_MistyRematch::
     lock
     faceplayer
@@ -32,6 +34,7 @@ Route25_Text_Misty:
 	.string "Right!\p"
 	.string "If you're ready for a real splash,\n"
 	.string "meet me at the FIGHTING DOJO!$"
+#endif
 
 Route25_EventScript_Dudley::
 	trainerbattle_single TRAINER_DUDLEY_HNS, Route25_Text_SchoolboyDudleySeen, Route25_Text_SchoolboyDudleyBeaten

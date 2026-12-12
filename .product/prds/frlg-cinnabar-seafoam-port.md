@@ -25,9 +25,10 @@ Cinnabar is the full FRLG town exterior with its connected interiors. The island
 and B1F Secret Key. The Secret Key opens the town Gym. The Gym has its six quiz doors,
 Gym Trainers, Blaine battle, Volcano Badge, and TM38 reward. Blaine appears and
 awards the badge only at Cinnabar; the Seafoam and Fighting Dojo relocation
-scenes do not run in Wayfarer. Blaine has no cameo, and nothing else opens his
-Saffron Dojo seat, so his Dojo rematch can't be reached. Not built yet: see
-[roadmap](../roadmap/prds/frlg-cinnabar-seafoam-port.md#blaines-cameo).
+scenes do not run in Wayfarer. Blaine has no cameo, as no Gym Leader has one in
+Wayfarer ([notable haunts](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)),
+and nothing else opens his Saffron Dojo seat, so his Dojo rematch can't be
+reached.
 
 The four Lab rooms keep their trades, Metronome tutor, and fossil revival.
 Helix Fossil, Dome Fossil, and Old Amber each produce their existing species

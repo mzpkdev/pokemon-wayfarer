@@ -30,14 +30,14 @@ reach me here") only plays for a player he has met.
 Out of scope:
 
 - The HNS Johto leader cameos (Falkner, Bugsy, Whitney, Morty, Jasmine,
-  Pryce, Clair), which appear once the player holds the leader's badge and
-  has reached Vermilion City, and point to the Saffron Dojo.
+  Pryce, Clair), which pointed to the Saffron Dojo. Wayfarer retires them
+  ([notable haunts](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)).
 - The Celebi flashbacks of Giovanni.
 - Story TMs that repeat notable lesson rewards.
-- The HNS post-badge cameos that point to the Saffron Dojo: Janine at the
+- The HNS post-badge cameos that pointed to the Saffron Dojo: Janine at the
   Reception Gate, Erika at the Celadon fountain, Misty at Cerulean Cape,
-  Chuck's Dojo pointer, and the Den Clair. Each one stands while the leader's
-  Gym copy and walker also stand.
+  Chuck's Dojo pointer, and the Den Clair. Wayfarer retires them with the
+  Johto ones.
 
 ## Behavior
 

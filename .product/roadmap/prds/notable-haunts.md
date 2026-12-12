@@ -268,7 +268,7 @@ Pikachu lives around here. Catch one and show me?" Pikachu comes from the
 forest's own grass, about one encounter in four; the player catches one,
 shows it from the party or the boxes, and keeps it, and the trainer pays
 their next reward. Bugsy, a Johto traveller on a Bug-hunting trip, is its
-natural regular, as the HNS cameo already has it, and Erika, on her Grass
+natural regular, as the HNS cameo had it, and Erika, on her Grass
 aces, and Janine, on her Venomoth, take it when Bugsy is elsewhere. The
 [specification](../specs/notable-haunts.md#worked-example-viridian-forest)
 works it through.

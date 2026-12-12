@@ -2078,7 +2078,7 @@ train and lie low (trainers come to train in the tunnel or to keep out of
 sight); setting remote; capacity 1; quest Walk with me. Maps
 `DiglettsCave_EntranceNorth_hns`, `DiglettsCave_Tunnel_hns`, and
 `DiglettsCave_EntranceSouth_hns`. The standing tile is in the north
-entrance, where Brock's cameo stands today; the exit is the south
+entrance, where Brock's HNS cameo stood; the exit is the south
 entrance's warp to `MAP_VERMILION_CITY_HNS`. The tunnel's
 [land table](../../specs/kanto-encounter-tables.md#digletts-cave) is mostly
 Diglett and Dugtrio, with Geodude, Sandshrew, Zubat, Onix, and Dunsparce.
@@ -2495,7 +2495,7 @@ Brock's 4. The Cape is open on about 17% of days
 - **Misty** is the iconic pairing: her hometown, her Water theme, and a
   Field marshal's sightsee, plus relax while she is settled. HGSS puts her
   on the cape, on the date that HNS keeps at (100, 17) during the Power
-  Plant story, and HNS's own Misty cameo stands on Route 25 at (81, 17),
+  Plant story, and HNS's own Misty cameo stood on Route 25 at (81, 17),
   just west of Bill's house ("I love the sunset here!"). She scores 10
   while settled and 9 while rising (from 5 badges until near the end),
   which, squared, makes her the Cape's regular: 73% to 80% of its open
@@ -2517,7 +2517,7 @@ Brock's 4. The Cape is open on about 17% of days
 
 What v0 can't say waits for the routine design: a pull that keeps Misty at
 her own Cape rather than another Water or sightseeing haunt, the sunset
-hour the HNS cameo loves, and a reason beyond theme for Lorelei to be
+hour the HNS cameo loved, and a reason beyond theme for Lorelei to be
 here. These counts follow the v0 weights and the current Kanto list, and
 move with them.
 
@@ -2842,7 +2842,7 @@ strip of short grass (x 39-40, y 50-57) that runs through the tall-grass
 clearing south of the forest's centre (x 25-42, y 49-60); the buddy stands
 beside it at (40, 53). Both tiles are free of collision and of the map's
 objects, outside every wandering trainer's range and clear of the Pichu
-scene triggers. HNS's Bugsy cameo stands at (37, 30), on the path north of
+scene triggers. HNS's Bugsy cameo stood at (37, 30), on the path north of
 the clearing ("I came to KANTO to look for BUG-TYPE POKéMON").
 
 **Quest.** PIKACHU is on the forest's own
@@ -2881,7 +2881,7 @@ too little to be drawn. The forest is open on about 18% of days
 ([days](#days-badges-and-placement)); on its open days:
 
 - **Bugsy** is a Johto traveller with Bug aces (Scizor and Heracross), and
-  the HNS cameo already puts him here. He holds it on 20% to 35% of its open
+  the HNS cameo put him here. He holds it on 20% to 35% of its open
   days, more often than anyone from 1 to 12 badges; after that he and Janine
   trade the lead.
 - **Erika** has Grass aces (Vileplume and Victreebel) and is from Kanto.
@@ -2994,7 +2994,7 @@ player into the grass for a species they may not have yet, which pushes
 the POKéDEX along, and they keep what they catch. The species comes from
 the haunt's own wild table, so the ask always fits the place and never
 asks for something that doesn't live there. The forest is a traveller's
-natural home: Bugsy, from Johto, turns up where the HNS cameo already had
+natural home: Bugsy, from Johto, turns up where the HNS cameo had
 him, on theme alone. And it gives the player a reason to linger in an
 early area, and to come back to it later with a new trainer in the
 clearing.
@@ -5534,9 +5534,11 @@ Notes:
 - **No Pallet Town haunt** for now. Its draft, Catch me one: Krabby,
   can't be done early (Krabby lives only in Pallet's water, so it needs
   Surf or a rod), yet the haunt could open on a new save.
-- **Retired cameos.** The cameos at Diglett's Cave (Brock), Route 25
-  (Misty), Route 10 (Lt. Surge), Celadon City (Erika), the Reception Gate
-  (Janine), and Cinnabar (Blaine) fall inside or next to these haunts.
+- **Retired cameos.** The HNS cameos at Diglett's Cave (Brock), Route 25
+  (Misty), Route 10 (Lt. Surge), Celadon City (Erika), and the Reception
+  Gate (Janine) fell inside or next to these haunts, and are retired
+  ([cameos](#cameos-and-the-dojo)); Blaine's stood on HNS Cinnabar, which
+  Wayfarer doesn't load.
 
 ## Johto haunts
 
@@ -5646,8 +5648,8 @@ reach, or kept from the haunt, at first.
   the Seafoam Islands. Union Cave's walk stays on 1F, from the Route 32
   warp at (32, 7) to the Route 33 warp at (32, 45); recheck it, and Mt.
   Mortar's floors from Route 42, for field moves when they are worked.
-- **Cameos.** The HNS Johto leader cameos retire with the Kanto ones
-  ([cameos](#cameos-and-the-dojo)), now that Johto has haunts.
+- **Cameos.** The HNS Johto leader cameos are retired with the Kanto ones
+  ([cameos](#cameos-and-the-dojo)), ahead of the Johto haunts.
 
 ## Hoenn haunts
 
@@ -6648,20 +6650,28 @@ script.
 
 ### Cameos and the Dojo
 
-- **Cameos.** HNS places a one-off cameo of many Gym Leaders on the
-  overworld; talking to it hides the cameo and reveals that leader in the
-  Saffron Dojo's rematch room (`SaffronCity_FightingDojoVIP_hns`), where
-  rematches pay Battle Points (`givebp`). Haunts replace the cameos and
-  absorb the rematch room as the Dojo back room; its rematch seats, nurse,
-  and clerk are retired with it.
-- **When cameos stand.** A Kanto leader's cameo appears after the player
-  beats that leader's Gym. A Johto leader's cameo (Falkner, Bugsy, Whitney,
-  Morty, Jasmine, Pryce, Clair) appears on entering its map once the player
-  holds that leader's badge and has visited Vermilion City, the condition
-  that also sends Chuck to the Dojo. Blaine has no cameo: it stood on
-  `CinnabarIsland_hns`, which Wayfarer replaces with FRLG Cinnabar, and
-  nothing else opens his Dojo seat, so his Dojo rematch can't be reached
+- **Cameos: retired.** HNS placed a one-off cameo of many Gym Leaders on
+  the overworld: a Kanto leader's after the player beat that leader's Gym,
+  and a Johto leader's (Falkner, Bugsy, Whitney, Morty, Jasmine, Pryce,
+  Clair) on entering its map once the player held that leader's badge and
+  had visited Vermilion City, the condition that also sent Chuck to the
+  Dojo. Talking to a cameo hid it and revealed that leader in the Saffron
+  Dojo's rematch room. Wayfarer leaves all thirteen out: each cameo object
+  carries `wayfarer_exclude`, and its script, the Gym line or map-entry
+  script that revealed it, and Chuck's Dojo pointer at Cianwood Gym are
+  HNS-only, so no Wayfarer script opens a Dojo seat
+  ([test_retired_cameos.py](../../../game/tools/notable_haunts/test_retired_cameos.py)).
+  Blaine's cameo stood on `CinnabarIsland_hns`, which Wayfarer doesn't load
   ([Blaine's cameo](../prds/frlg-cinnabar-seafoam-port.md#blaines-cameo)).
+- **The Dojo.** In the rematch room (`SaffronCity_FightingDojoVIP_hns`),
+  rematches pay Battle Points (`givebp`). Haunts absorb the room as the
+  Dojo back room; its rematch seats, nurse, and clerk retire with it.
+- **Old saves.** The cameo and `FLAG_HIDE_DOJO_*` flags stay defined, since
+  HNS uses them, and Wayfarer no longer reads them, nor reuses them: a save
+  that met a cameo or opened a seat loads with no cameo standing.
+- **Brock's trade.** Brock's Bonsly trade at Pewter Gym opened with his
+  Dojo seat. It opens with his badge now; once it's done, he talks as every
+  leader does after the badge.
 - **Jasmine's trade.** RUSTY, a Steelix holding a SOOTHE BELL, for any
   POKéMON from the party or boxes, once, at the Olivine Gym. In HNS it
   opens with her Dojo seat. Wayfarer opens it as her thanks for AMPHY,
@@ -7109,10 +7119,11 @@ Built, and not yet read by anything the player sees:
   [generate.py](../../../game/tools/notable_haunts/generate.py) emits
   `gNotableHaunts` and the `NOTABLE_HAUNT_*` numbers. Numbers 22 and up are
   reserved for the other regions' lists, appended once each haunt is worked
-  through; nothing reads a fixed haunt count. Two standing tiles sit where an
-  HNS object stands today, Brock's Diglett's Cave cameo and Sabrina's Dojo
-  rematch seat, and the catalog names each one it replaces, for the
-  [cameos'](#cameos-and-the-dojo) retirement to remove.
+  through; nothing reads a fixed haunt count. The Dojo back room's standing
+  tile sits where Sabrina's Dojo rematch seat stands today, and the catalog
+  names the seat it replaces (`standReplaces`), for the
+  [Dojo's](#cameos-and-the-dojo) retirement to remove. Diglett's Cave's
+  tile, where Brock's cameo stood, is free now that the cameo is retired.
 - **Validator.** `generate.py --check --maps`, run by `make check`, covers the
   haunt half of [acceptance](#acceptance) item 1: tags from the closed lists,
   capacity 1, names of at most 20 characters, existing maps, a standing tile

@@ -266,7 +266,9 @@ VermilionCity_Gym_EventScript_Surge::
 	checkitem ITEM_TM_SHOCK_WAVE
 	call_if_eq VAR_RESULT, TRUE, VermilionCity_Gym_EventScript_GiveThunderstone
 	call_if_eq VAR_RESULT, FALSE, VermilionCity_Gym_EventScript_GiveTM
+#if !IS_WAYFARER
 	clearflag FLAG_HIDE_PLANT_SURGE
+#endif
 	closemessage
 	release
 	end

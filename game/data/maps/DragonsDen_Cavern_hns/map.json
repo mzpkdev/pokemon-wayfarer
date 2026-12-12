@@ -469,7 +469,8 @@
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
       "script": "DragonsDen_EventScript_ClairRematch",
-      "flag": "FLAG_HIDE_DEN_CLAIR"
+      "flag": "FLAG_HIDE_DEN_CLAIR",
+      "wayfarer_exclude": true
     }
   ],
   "warp_events": [

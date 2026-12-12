@@ -3,6 +3,8 @@
 ReceptionGate_hns_MapScripts::
 	.byte 0
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 ReceptionGate_EventScript_Janine::
     lock
     faceplayer
@@ -24,6 +26,7 @@ ReceptionGate_Text_Janine:
     .string "It's such hard work, you know?\p"
     .string "If you're ready for another battle,\n"
     .string "I'll be at the DOJO later.$"
+#endif
 
 
 ReceptionGate_EventScript_Officer::

@@ -30,8 +30,11 @@ CianwoodGym_EventScript_Chuck::
 #if IS_WAYFARER && WAYFARER_LEAGUE_CIRCUIT_ENABLED
 	goto_if_unset FLAG_BADGE05_GET, CianwoodGym_EventScript_ChuckOfficialChallenge
 #endif
+@ Wayfarer retires the Dojo seats, so Chuck no longer sends the player to Saffron.
+#if !IS_WAYFARER
 	goto_if_unset FLAG_HIDE_DOJO_CHUCK, CianwoodGym_EventScript_ChuckAtDojo
 	goto_if_set FLAG_VISITED_VERMILION_CITY, CianwoodGym_EventScript_ChuckGotoDojo
+#endif
 CianwoodGym_EventScript_ChuckOfficialChallenge::
 	goto_if_set FLAG_DEFEATED_CIANWOOD_GYM, CianwoodGym_EventScript_Chuck_Defeated
 	msgbox CianwoodGym_Text_ChuckIntro1, MSGBOX_DEFAULT
@@ -74,6 +77,7 @@ CianwoodGym_EventScript_ChuckVictory::
 	release
 	end
 
+#if !IS_WAYFARER
 CianwoodGym_EventScript_ChuckGotoDojo::
 	msgbox CianwoodGym_Text_ChuckGotoDojo, MSGBOX_DEFAULT
 	closemessage
@@ -103,6 +107,7 @@ CianwoodGym_EventScript_ChuckAtDojo::
 CianwoodGym_Text_ChuckAtDojo:
 	.string "I will see you at the DOJO!\n"
 	.string "WAHAHAHAHAHA$"
+#endif
 
 CianwoodGym_EventScript_OlivineCheckMahog::
 	goto_if_set FLAG_DEFEATED_MAHOGANY_TOWN_GYM, CianwoodGym_EventScript_Chuck_Battle3

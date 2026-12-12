@@ -2,6 +2,8 @@ OlivineCity_PortOutside_hns_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, OlivineCity_MapScript_OnTransition
 	.byte 0
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 OlivineCity_PortOutside_EventScript_Sabrina::
     lock
     faceplayer
@@ -20,6 +22,7 @@ OlivineCity_PortOutside_Text_Sabrina:
 	.string "I get the urge to see the ocean.\p"
 	.string "I'll see you at the FIGHTING\n"
 	.string "DOJO.$"
+#endif
 
 OlivineCity_PortOutside_EventScript_Fisherman1::
 	lock

@@ -3,9 +3,12 @@ BellchimeTrail_hns_MapScripts::
 	.byte 0
 
 BellchimeTrail_hns_OnTransition:
+#if !IS_WAYFARER
 	call BellchimeTrail_EventScript_ShowMortyCameo
+#endif
 	end
 
+#if !IS_WAYFARER
 @ Morty tours Kanto after the player has Morty's badge and has reached Vermilion City,
 @ as Chuck does. The cameo stands until the player talks to it, which opens the Dojo seat.
 BellchimeTrail_EventScript_ShowMortyCameo::
@@ -14,8 +17,11 @@ BellchimeTrail_EventScript_ShowMortyCameo::
 	goto_if_unset FLAG_HIDE_DOJO_MORTY, Common_EventScript_NopReturn
 	clearflag FLAG_HIDE_BELLCHIME_MORTY
 	return
+#endif
 
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 BellchimeTrail_EventScript_Morty::
 	lock
 	faceplayer
@@ -38,6 +44,7 @@ BellchimeTrail_Text_Morty:
 	.string "I discover a new future for me.\p"
 	.string "If you seek another battle, find\n"
 	.string "me at the FIGHTING DOJO.$"
+#endif
 
 EcruteakBellchimeTrail_EventScript_Item_BigMushroom::
 	finditem ITEM_BIG_MUSHROOM

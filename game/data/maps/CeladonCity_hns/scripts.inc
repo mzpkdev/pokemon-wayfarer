@@ -6,6 +6,8 @@ CeladonCity_EventScript_CityEnter::
 	setflag FLAG_VISITED_CELADON_CITY
 	end
 
+@ Wayfarer retires the HNS leader cameos: haunts take their place, and no Dojo seat opens.
+#if !IS_WAYFARER
 CeladonCity_EventScript_Erika::
     lock
     faceplayer
@@ -24,6 +26,7 @@ CeladonCity_Text_Erika:
 	.string "Isn't the fountain lovely today?\p"
 	.string "If you wish for another battle,\n"
 	.string "I'll be at the FIGHTING DOJO.$"
+#endif
 
 CeladonCity_EventScript_Fatman::
 	msgbox CeladonCity_Text_Fisher, MSGBOX_NPC
