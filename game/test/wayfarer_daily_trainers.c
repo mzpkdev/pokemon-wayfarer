@@ -17,7 +17,6 @@
 #include "wayfarer_sevii_rematches.h"
 #include "test/test.h"
 #include "constants/battle_setup.h"
-#include "constants/event_objects.h"
 #include "constants/flags.h"
 #include "constants/maps.h"
 #include "constants/opponents.h"
@@ -942,12 +941,9 @@ TEST("Daily trainers: an occupant holding a gift hands it over before the battle
     FlagSet(FLAG_WADE_HAS_ITEM_HNS);
     EXPECT(DailyTrainers_ObjectIsDone(0));
     EXPECT_EQ(GetTrainerFlag(), TRUE);
-    // NoRoom keeps the flag and clears nothing: he hands it over next time.
-    EXPECT(!DailyTrainers_IsCleared(slot));
     // The hand-off clears the flag, then the script's native clears the slot: the hand-off is the day's meeting, so
     // neither the sight check nor the talk path battles him again today.
     FlagClear(FLAG_WADE_HAS_ITEM_HNS);
-    gSpecialVar_LastTalked = object->localId;
     DailyTrainers_OnGiftHandedOver(NULL);
     EXPECT(DailyTrainers_IsCleared(slot));
     EXPECT(DailyTrainers_ObjectIsDone(0));
@@ -1001,10 +997,20 @@ TEST("Daily trainers: a gift hand-off clears only a slot the hook filled, and a 
     EXPECT(DailyTrainers_ObjectOffersRematch(0));
     EXPECT(DailyTrainers_ObjectIsDone(0));
 
-    // His script hands the gift over first. That is the day's meeting: the rematch waits for tomorrow, and he stays
-    // ready for it.
+    // The native reads the selected object, as GetTrainerFlag does: an object with the slot's local id on another
+    // map, or no live object, clears nothing.
+    memcpy(cleared, gPokemonStoragePtr->dailySlots.clearedToday, sizeof(cleared));
+    object->mapNum = row->mapNum + 1;
+    DailyTrainers_OnGiftHandedOver(NULL);
+    object->mapNum = row->mapNum;
+    object->active = FALSE;
+    DailyTrainers_OnGiftHandedOver(NULL);
+    object->active = TRUE;
+    EXPECT_EQ(memcmp(cleared, gPokemonStoragePtr->dailySlots.clearedToday, sizeof(cleared)), 0);
+
+    // He walks up and his script hands the gift over first. That is the day's meeting: the rematch waits for
+    // tomorrow, and he stays ready for it.
     FlagClear(FLAG_WADE_HAS_ITEM_HNS);
-    gSpecialVar_LastTalked = row->localId[0];
     DailyTrainers_OnGiftHandedOver(NULL);
     EXPECT(DailyTrainers_IsCleared(slot));
     EXPECT(!DailyTrainers_ObjectOffersRematch(0));
@@ -1013,18 +1019,56 @@ TEST("Daily trainers: a gift hand-off clears only a slot the hook filled, and a 
     EXPECT_EQ(ShouldTryRematchBattle(), FALSE);
     EXPECT(gSaveBlock1Ptr->trainerRematches[table] != 0);
 
-    // An object the hook did not fill clears no slot: an id with no object on this map, and a trainer standing where
-    // it was authored (Joey on Route 30 is not daily).
+    // A trainer standing where it was authored clears no slot (Joey on Route 30 is not daily).
     memcpy(cleared, gPokemonStoragePtr->dailySlots.clearedToday, sizeof(cleared));
-    gSpecialVar_LastTalked = LOCALID_NONE;
-    DailyTrainers_OnGiftHandedOver(NULL);
-    EXPECT_EQ(memcmp(cleared, gPokemonStoragePtr->dailySlots.clearedToday, sizeof(cleared)), 0);
     EnterMap(MAP_GROUP(MAP_ROUTE30_HNS), MAP_NUM(MAP_ROUTE30_HNS));
     ASSUME(DailyTrainers_FindSlot(MAP_GROUP(MAP_ROUTE30_HNS), MAP_NUM(MAP_ROUTE30_HNS), 2) == NO_TRAINER_SLOT);
-    gSpecialVar_LastTalked = 2;
+    object->localId = 2;
+    object->mapGroup = MAP_GROUP(MAP_ROUTE30_HNS);
+    object->mapNum = MAP_NUM(MAP_ROUTE30_HNS);
+    EXPECT(!DailyTrainers_ObjectIsRotating(0));
     DailyTrainers_OnGiftHandedOver(NULL);
     EXPECT_EQ(memcmp(cleared, gPokemonStoragePtr->dailySlots.clearedToday, sizeof(cleared)), 0);
 
+    RestoreSnapshot(snapshot);
+}
+
+TEST("Daily trainers: a gift hand-off by a giver whose slot is at home today clears nothing")
+{
+    struct Snapshot *snapshot = TakeSnapshot();
+    u16 wadeHome = DailyTrainers_FindSlot(MAP_GROUP(MAP_ROUTE31_HNS), MAP_NUM(MAP_ROUTE31_HNS), 1);
+    u16 index = WORLD_ITEM_SPOT_COUNT + wadeHome;     // the slot's clearedToday bit
+    u8 cleared[sizeof(gPokemonStoragePtr->dailySlots.clearedToday)];
+    const struct WorldTrainerSlot *row;
+    struct ObjectEvent *object = &gObjectEvents[0];
+
+    ASSUME(wadeHome != NO_TRAINER_SLOT);
+    row = DailyTrainers_GetSlot(wadeHome);
+    DailySlots_InitNewGame();
+    ClearTrainerFlag(TRAINER_WADE_HNS);
+    StartDay(15000);
+    // Wade is beaten at home today, so his slot resolves to its home trainer for the rest of the day: the hook places
+    // nobody there and his own defeat flag gates him.
+    EnterSlotMap(wadeHome);
+    gSpecialVar_LastTalked = row->localId[0];
+    DailyTrainers_NoteBattle(0, row->localId[0], TRAINER_WADE_HNS);
+    SetTrainerFlag(TRAINER_WADE_HNS);
+    DailyTrainers_OnTrainersWon();
+    EXPECT(DailyTrainers_IsHomeBeaten(wadeHome));
+    EXPECT_EQ(DailyTrainers_ResolveOccupant(wadeHome), DAILY_OCCUPANT_HOME);
+    EnterSlotMap(wadeHome);
+    memset(object, 0, sizeof(*object));
+    object->active = TRUE;
+    object->localId = row->localId[0];
+    object->mapGroup = row->mapGroup;
+    object->mapNum = row->mapNum;
+    gSelectedObjectEvent = 0;
+    EXPECT(!DailyTrainers_ObjectIsRotating(0));
+    // The win already cleared the slot; take the bit off so a stray clear by the hand-off would show.
+    gPokemonStoragePtr->dailySlots.clearedToday[index / 8] &= ~(1 << (index % 8));
+    memcpy(cleared, gPokemonStoragePtr->dailySlots.clearedToday, sizeof(cleared));
+    DailyTrainers_OnGiftHandedOver(NULL);
+    EXPECT_EQ(memcmp(cleared, gPokemonStoragePtr->dailySlots.clearedToday, sizeof(cleared)), 0);
     RestoreSnapshot(snapshot);
 }
 

@@ -786,11 +786,12 @@ void DailyTrainers_OnTrainersWon(void)
 }
 
 // A gift hand-off (callnative from the nine HNS gift scripts, right after they clear the gift flag): the hand-off is
-// the day's meeting, so the slot of the object the player talked to is cleared for the day, as a win clears it. Only
-// a slot the hook filled is touched; a trainer standing where it was authored keeps its own defeat flag as its gate.
+// the day's meeting, so the slot of the giver (the object talked to, or the ready one that walked up) is cleared for
+// the day, as a win clears it. Only a slot the hook filled on this map is touched, as GetTrainerFlag reads it; a
+// trainer at home or where it was authored keeps its own defeat flag as its gate.
 void DailyTrainers_OnGiftHandedOver(struct ScriptContext *ctx)
 {
-    const struct MapOccupant *entry = OccupantOfLocalId(gSpecialVar_LastTalked);
+    const struct MapOccupant *entry = OccupantOfObject(gSelectedObjectEvent);
 
     if (entry != NULL && entry->occupant != DAILY_OCCUPANT_AWAY)
         DailyTrainers_SetCleared(entry->slot);

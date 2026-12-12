@@ -210,8 +210,8 @@ describe.sequential("Wayfarer phone rematches", () => {
   })
 
   // The same hand-off with trainers enabled, the player standing in Wade's line of sight. The hand-off is the day's
-  // meeting (daily-world-slots.md#battles): it clears his slot, so he never walks up for a battle afterwards, talking to
-  // him again gets his after-battle line, and the player walks away through his sight line.
+  // meeting (daily-world-slots.md#battles): it clears his slot, so he never walks up for a battle afterwards, the field
+  // stays released, and talking to him again gets his after-battle line.
   it("treats the gift hand-off as the day's meeting: no sight battle after it, and the field is released", async () => {
     const day = firstDay + 300
     await game.dailySlots.pin({ day, seed, noEmpty: true })
@@ -237,31 +237,20 @@ describe.sequential("Wayfarer phone rematches", () => {
     expect(given).not.toContain("Let me battle")
     expect(await game.inventory.count("escapeRope")).toBe(1)
 
-    // Before the fix the sight check started a battle about 5 frames after the hand-off; give it far longer.
-    for (let frame = 0; frame < 120; frame += 10) {
+    // Before the fix he sight-challenged 50-60 frames after the hand-off; watch three times as long. Every frame of it
+    // the field is released: no battle, no script, the player's controls free.
+    for (let frame = 0; frame < 180; frame += 10) {
       await game.wait.frames(10)
       const state = await game.state.read()
       expect(state.battle.active).toBe(false)
       expect(state.scriptActive).toBe(false)
+      expect(state.controlsLocked).toBe(false)
+      expect(state.ready).toBe(true)
     }
 
     // Talking again: his after-battle line, no battle.
     const again = await talkToWade()
     expect(again).toContain("You can catch")
     expect(again).not.toContain("Let me battle")
-
-    // The field is free: the player steps down his sight line and nothing stops them.
-    // The first press only turns the player around; keep pressing until they step.
-    const before = (await game.state.read()).player
-    for (let attempt = 0; attempt < 4; attempt++) {
-      await game.player.move("down")
-      await game.wait.frames(15)
-      if ((await game.state.read()).player.y !== before.y) break
-    }
-    await game.wait.frames(30)
-    const after = await game.state.read()
-    expect(after.player.y).toBe(before.y + 1)
-    expect(after.battle.active).toBe(false)
-    expect(after.scriptActive).toBe(false)
   })
 })

@@ -191,7 +191,8 @@ longer runs once the home slot rotates, so:
 - **Hand-off.** The occupant's own authored script runs the hand-off whenever
   the player talks to an occupant whose gift flag is set (it doesn't approach
   by sight): the `HasItem` text, `giveitem`, clearing the flag and the
-  `GaveItem` or `NoRoom` text, exactly as the home script does. The daily
+  `GaveItem` or `NoRoom` text, exactly as the home script does. An occupant
+  also ready for a rematch walks up by sight and runs the same script. The daily
   slots read the flag as done, so the script reaches the hand-off before any
   battle. There is no separate shared script.
 - **The hand-off is the day's meeting.** Handing the gift over clears the
@@ -200,8 +201,9 @@ longer runs once the home slot rotates, so:
   post-battle line and battles neither by sight nor when talked to until the
   next day, like a gift giver at home, who is already beaten. A contact that
   was also ready for a rematch loses that day's rematch and stays ready for
-  the next day. `NoRoom` clears nothing. A contact whose slot is fixed has no
-  slot to clear; its own defeat flag already keeps it from battling.
+  the next day. `NoRoom` clears nothing: the slot is cleared only on the
+  branch that gave the item. A contact whose slot is fixed has no slot to
+  clear; its own defeat flag already keeps it from battling.
 - **Text.** The FoundItem call names today's place with `{STR_VAR_2}` instead
   of the home route (the new texts are [below](#hns-battle-and-gift-texts)).
 - **Roll.** The gift roll keeps HNS's 1-in-5 chance. It sets the flag when the
@@ -248,8 +250,10 @@ How the rules above map to the code.
 - **FoundItem needs the gift still held.** A FoundItem call needs the live gift flag for every contact, not only fixed
   ones: a fixed contact has no slot for the hand-off to clear, and the live flag is the one check that covers both.
 - **Hand-off clears the slot.** Each of the nine HNS gift scripts calls `DailyTrainers_OnGiftHandedOver` (Wayfarer
-  only) right after it clears the gift flag. It sets `clearedToday` for the slot the talked-to object stands in, and
-  only when the daily hook placed that object (`OccupantOfLocalId`); for any other object it does nothing.
+  only) right after it clears the gift flag, on the branch that gave the item. It sets `clearedToday` for the slot of
+  the selected object (the one talked to, or the ready one that walked up), and only when the daily hook placed that
+  object on the current map (`OccupantOfObject`, the check `GetTrainerFlag` makes); for any other object it does
+  nothing.
 - **Next team.** With team numbers (1 is the team met first), a ready contact's next team is
   `min(max(fought, unlocked) + 1, last)`, where `unlocked` is 1 plus the rating steps reached (40, 80, 120, 160). A
   Sevii or coast family's teams share one defeat flag, so its fought teams are the rematches won in its registry (a win at
