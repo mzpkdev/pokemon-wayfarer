@@ -21,146 +21,24 @@ excludes nobody until [Sevii Masters](../../specs/sevii-masters.md) resolves one
 ## Other regions
 
 The catalog in ROM holds the Kanto haunts, numbered 1 to 22
-([Kanto haunts](../../specs/notable-haunts.md#kanto-haunts)), and the Johto
-haunts, 23 to 41 ([Johto haunts](../../specs/notable-haunts.md#johto-haunts)).
-The Hoenn, Sevii, and Alola lists below are drafts: none has standing tiles,
-lost spots or walk exits worked out yet. Their numbers follow Mt. Silver,
-Johto's haunt 41. Until they join the catalog, only the travellers among
-Hoenn's trainers are placed.
+([Kanto haunts](../../specs/notable-haunts.md#kanto-haunts)), the Johto
+haunts, 23 to 41 ([Johto haunts](../../specs/notable-haunts.md#johto-haunts)),
+and the Hoenn haunts, 42 to 59
+([Hoenn haunts](../../specs/notable-haunts.md#hoenn-haunts)). The Sevii and
+Alola lists below are drafts: none has standing tiles, lost spots or walk
+exits worked out yet. Their numbers follow the Battle Frontier, Hoenn's
+haunt 59.
 
 ### Open haunts in the drafts
 
-With the drafts in the catalog, each region would open one in six of its
-active haunts ([open haunts](../../specs/notable-haunts.md#open-haunts)): 3 of
-Hoenn's 16 below TR 80, and 3 of 18 from 80; 2 of the islands' 8.
-
-### Next door in Hoenn
-
-[Qualifier 5](../../specs/notable-haunts.md#candidates) keeps an unbeaten
-leader away from the draft haunts next door to their Gym. Oldale Town is
-two edges from Petalburg, so it is not next door. Roxanne is kept from the
-Pokémon School and Petalburg Woods (off Route 104, which meets both
-Rustboro and Petalburg), Norman from Petalburg Woods, Brawly from Granite
-Cave (off Route 106), Wattson from the Game Corner, the Route 117
-Day-Care, and Trainer Hill (off Route 111), Flannery from the hot springs
-and Fiery Path (off Route 112), and Winona from Fortree City, each until
-their badge.
-
-### Hoenn haunts
-
-The Hoenn list, in catalog order after Johto's. It is a draft, as
-Johto's was: the tags, quests, and species are content for review, and no
-Hoenn haunt is worked through yet. Every map exists under
-`game/data/maps/`. Every haunt has capacity 1.
-
-| # | Haunt | Maps | Themes | Elite | Hometown | Activities | Setting | Quest |
-| ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 42 | Oldale Town | `OldaleTown` | – | – | – | sightsee, train | public | Courier |
-| 43 | Petalburg Woods | `PetalburgWoods` | Bug, Grass | – | – | sightsee, relax | remote | Catch me one: Shroomish |
-| 44 | Rustboro Pokémon School | `RustboroCity_PokemonSchool` | – | – | Rustboro | study, sightsee | public | Quiz |
-| 45 | Granite Cave | `GraniteCave_1F` | Rock, Steel, Fighting | – | – | train | remote | Catch me one: Aron |
-| 46 | Seashore House | `Route109_SeashoreHouse` | – | – | – | relax, train | public | Swap battle |
-| 47 | Slateport market | `SlateportCity` | – | – | – | sightsee, gamble | public | Trade |
-| 48 | Mauville Game Corner | `MauvilleCity_GameCorner` | – | – | Mauville | gamble | public | Lost something |
-| 49 | Route 117 Day-Care | `Route117_PokemonDayCare` | – | – | – | study, relax | public | Egg sitting |
-| 50 | Trainer Hill | `TrainerHill_Entrance` | – | – | – | train | public | Handicap |
-| 51 | Fiery Path | `FieryPath` | Fire, Ground | – | – | train | remote | Walk with me: from the south Route 112 entrance to the north one |
-| 52 | Lavaridge hot springs | `LavaridgeTown` | Fire, Ground | – | – | relax, sightsee | public | Bring me: a drink |
-| 53 | Fortree City | `FortreeCity` | Flying, Bug | – | Fortree | sightsee, relax | public | Bring me: a berry |
-| 54 | Mt. Pyre | `MtPyre_1F` | Ghost, Psychic | – | – | lie low, sightsee | remote | Lost something |
-| 55 | Hoenn Safari Zone | `SafariZone_South` | Normal, Flying | – | – | sightsee | public | Wanted |
-| 56 | Lilycove harbour | `LilycoveCity_Harbor` | Water, Flying | – | – | sightsee, relax | public | Walk with me, by sea |
-| 57 | Shoal Cave | `ShoalCave_LowTideEntranceRoom`, `ShoalCave_HighTideEntranceRoom` | Ice, Water | – | – | train | remote | One on one |
-| 58 | Hoenn Victory Road | `VictoryRoad_1F` | Rock, Fighting, Dragon, Steel | TR 80 | – | train | remote | One on one |
-| 59 | Battle Frontier | `BattleFrontier_OutsideWest` | – | TR 80 | – | train, study | public | Swap battle |
-
-**Who's likely.** On its open days, from the simulator over the live
-catalog over days 2 to 1500, filling Kanto, then Johto, Hoenn, and the
-islands, with a Hoenn-start badge
-order (Roxanne, Brawly, Wattson, Flannery, Norman, Winona, Tate & Liza,
-Juan) and a player not from Norman's household. A range from 0% means the
-trainer is out of reach, or kept from the haunt, at first.
-
-| Haunt | Open | Before 8 badges | From 8 badges |
-| --- | ---: | --- | --- |
-| Oldale Town | 16–17% | Norman 14–45%, Brawly 10–22%, Bugsy 9–22% | Sidney 15–23%, Norman 12–20%, Bruno 9–14% |
-| Petalburg Woods | 15–16% | Bugsy 33–53%, Roxanne 0–48%, Brock 5–8% | Bugsy 44–53%, Roxanne 25–35%, Will 5–11% |
-| Rustboro Pokémon School | 17–19% | Roxanne 0–55%, Wattson 0–34%, Blue 14–53% | Roxanne 36–47%, Wattson 23–35%, Blue 10–15% |
-| Granite Cave | 16–19% | Roxanne 11–34%, Bugsy 11–26%, Brawly 0–20% | Bruno 13–20%, Brawly 11–25%, Bugsy 12–19% |
-| Seashore House | 17–20% | Roxanne 11–33%, Norman 17–28%, Brawly 12–17% | Sidney 14–21%, Norman 12–20%, Roxanne 12–19% |
-| Slateport market | 18–19% | Flannery 34–63%, Winona 30–42%, Brock 3–11% | Flannery 33–52%, Winona 22–35%, Will 8–16% |
-| Mauville Game Corner | 18–20% | Flannery 22–59%, Winona 25–49%, Wattson 0–52% | Wattson 50–54%, Winona 25–27%, Flannery 21–25% |
-| Route 117 Day-Care | 15–17% | Roxanne 27–66%, Blue 18–36%, Wattson 0–34% | Wattson 31–53%, Roxanne 17–23%, Blue 9–21% |
-| Trainer Hill | 18–21% | Bruno 35%, Sidney 35%, Drake 30% at 0 badges; Bruno 55% and Drake 45% at 1; empty after | empty |
-| Fiery Path | 16–18% | Giovanni 16–27%, Norman 7–29%, Blue 6–21% | Flannery 16–27%, Giovanni 12–21%, Drake 8–19% |
-| Lavaridge hot springs | 17–19% | Roxanne 5–48%, Giovanni 18–25%, Flannery 0–48% | Flannery 29–46%, Giovanni 11–20%, Brock 12–18% |
-| Fortree City | 16–18% | Bugsy 10–43%, Roxanne 4–48%, Winona 0–48% | Winona 46–57%, Drake 10–20%, Bugsy 6–13% |
-| Mt. Pyre | 17–19% | Phoebe 0–76%, Juan 4–47%, Brawly 6–31% | Phoebe 57–67%, Will 7–16%, Misty 8–12% |
-| Hoenn Safari Zone | 17–19% | Norman 22–46%, Winona 17–47%, Giovanni 5–11% | Norman 22–29%, Winona 18–27%, Drake 17–24% |
-| Lilycove harbour | 16–18% | Winona 18–43%, Juan 21–42%, Roxanne 4–19% | Juan 16–26%, Winona 15–26%, Drake 12–25% |
-| Shoal Cave | 15–18% | Juan 26–64%, Norman 9–24%, Sidney 0–26% | Juan 27–42%, Sidney 17–32%, Norman 8–13% |
-| Hoenn Victory Road | 18% | – | Bruno 7–15%, Brawly 8–16%, Juan 8–15% |
-| Battle Frontier | 16% | – | Norman 13–26%, Blue 7–17%, Sidney 6–19% |
-
-- **Names.** Two exceed 20 characters and shorten: Rustboro Pokémon
-  School to "POKéMON SCHOOL", and Lavaridge hot springs to "HOT SPRINGS".
-  "MAUVILLE GAME CORNER" fits at exactly 20. Two take the region's name,
-  since Kanto has a place of the same name and Courier names the haunt:
-  "HOENN SAFARI ZONE" and "HOENN VICTORY ROAD".
-- **Regulars.** Phoebe holds Mt. Pyre, where she trained, on 51% to 76%
-  of its open days once she is in reach, and Wattson the Game Corner and
-  Winona Fortree on about half, as Morty holds the Burned
-  Tower; each is still a draw ([design rule 4](../../specs/notable-haunts.md#design-rules)).
-- **Retags for rule 4.** The first draft had Flannery at the hot springs
-  and Phoebe at Mt. Pyre on 82% to 87% of open days, Juan on every Water
-  haunt, and Roxanne holding Oldale and the Day-Care: the hot springs
-  dropped Lavaridge as hometown and gained Ground and sightsee, Mt. Pyre
-  gained Psychic and sightsee, the Seashore House and Slateport market
-  lost Water, Oldale traded relax for train, and the Day-Care relax and
-  sightsee for study and relax.
-- **Handicap at Trainer Hill.** A training tower is where "Your whole team
-  against my {ACE}" belongs ([design rule 1](../../specs/notable-haunts.md#design-rules)). As at
-  Sprout Tower, its pool holds only trainers who pass the gate: Bruno,
-  Sidney, and Drake at 0 badges, Drake and Bruno at 1, and nobody after.
-- **Swap battle at the Battle Frontier.** The Battle Factory's rental
-  battles are the Frontier's own game, so the trainer's twist, the two
-  trading POKéMON, is the place's. It is elite (TR 80), as the Frontier
-  opens to league-level players, and public, so no aloof trainer goes
-  there.
-- **Wanted at the Hoenn Safari Zone** reads the
-  [Hoenn Safari tables](../../specs/safari-encounter-tables.md#hoenn-safari-south),
-  which hold Kalos species, so the trainer's pick is worked out from them,
-  day and night pooled.
-- **Catch species** come from the
-  [Hoenn tables](../../specs/hoenn-encounter-tables.md): Shroomish in
-  Petalburg Woods (slot 2 by day and night, and 6 by day) and Aron on Granite
-  Cave 1F (slot 6 by day, 7 by night). Shoal Cave's land and surf tables
-  exist only at low tide, so its quest is One on one, which needs no wild
-  POKéMON ([design rule 5](../../specs/notable-haunts.md#design-rules)).
-- **Story.** No haunt stands in Sootopolis, whose weather crisis the
-  story owns, or in Meteor Falls, whose first room holds the Team Magma
-  scene; Mt. Pyre's haunt is 1F, below the summit where the orbs are
-  taken. Steven's rooms in Granite Cave and Meteor Falls and his Space
-  Center scene are his story's. He, Wallace, and Glacia are aloof, so in
-  Hoenn only the Hoenn Victory Road can draw them: Steven on 4% to 10% of its open
-  days at 11 to 15 and 18 to 23 badges, when his TR is in reach. Wallace
-  and Glacia never, since no ace of theirs fits its themes. Tate & Liza
-  are not placed at haunts.
-- **Reach.** Mt. Pyre and Shoal Cave need Surf, and the Hoenn Victory
-  Road Waterfall; before that a trainer drawn there is out of
-  the player's reach. Fiery Path's walk runs between its two Route 112
-  warps, (26, 36) and (26, 4); recheck it for Strength boulders when it is
-  worked.
-- **Empty early.** At 0 badges Petalburg Woods is empty on 38% of its open
-  days and the Pokémon School on 35%: Roxanne and Norman are kept away
-  until their badges, and few others are in reach yet.
-- **Hoenn Victory Road's themes.** Its draft has four theme types, one over
-  the zero-to-three rule; one goes when Hoenn is worked through.
+With the drafts in the catalog, the islands would open one in six of their
+active haunts as one group ([open haunts](../../specs/notable-haunts.md#open-haunts)):
+2 of their 8.
 
 ### Sevii and Alola haunts
 
 The islands' list, in catalog order after Hoenn's: six Sevii haunts, then
-two in Alola. It is a draft, like Hoenn's. Every map exists
+two in Alola. It is a draft. Every map exists
 under `game/data/maps/`; Sevii uses the FRLG port's maps. Every haunt has
 capacity 1.
 
@@ -182,8 +60,8 @@ Both are reached by ship, and they open as one group
 | 66 | Melemele beach | `MelemeleIsle_hns` | Water, Normal | – | – | relax, train | public | Bring me: a drink |
 | 67 | Akala Forest | `Akala_Forest_hns` | Grass, Bug | – | – | sightsee, train | remote | Catch me one: Fomantis |
 
-**Who's likely.** On its open days, from the same simulator run as
-Johto's and Hoenn's, with a Kanto-start badge order.
+**Who's likely.** On its open days, from a simulator run that fills every
+region, with a Kanto-start badge order.
 
 | Haunt | Open | Before 8 badges | From 8 badges |
 | --- | ---: | --- | --- |
@@ -337,7 +215,7 @@ Lance (TR 200) before 130, so neither faces a new save.
   `NOT_YET` could gate a trainer whose first fight is still ahead.
 - **Gossip at haunts:** a friend telling the player where another trainer
   is, led in by `NEWS`.
-- **Other regions:** worked Hoenn, Sevii, and Alola haunts, and
+- **Other regions:** worked Sevii and Alola haunts, and
   Tate &
   Liza at haunts.
 - **Explorer support** for the [balance report](#balance-report).
@@ -346,7 +224,7 @@ Lance (TR 200) before 130, so neither faces a new save.
 - **A Kanto Wanted haunt**: the
   [Kanto list](../../specs/notable-haunts.md#kanto-haunts) has none. Johto's
   is the [National Park](../../specs/notable-haunts.md#worked-example-national-park),
-  and Hoenn's draft has the Safari Zone ([Hoenn haunts](#hoenn-haunts)). Wanted needs an outdoor haunt with
+  and Hoenn's the [Hoenn Safari Zone](../../specs/notable-haunts.md#worked-example-hoenn-safari-zone). Wanted needs an outdoor haunt with
   wild tables. Kanto's Handicap haunt is the
   [League plaza](../../specs/notable-haunts.md#worked-example-league-plaza).
 - **Lesson learnability through every predecessor:** a lesson follows the

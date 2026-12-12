@@ -3,8 +3,8 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: Yes
 
-Built: the haunt catalog, Kanto's 22 haunts and Johto's 19, and its
-validator; the
+Built: the haunt catalog, Kanto's 22 haunts, Johto's 19, and Hoenn's 18,
+and its validator; the
 haunts' saved state in SaveBlock3 with all four load validation steps; and
 placement, which pins each placed world trainer and tells the phone where
 they are ([haunt data and saved state](#haunt-data-and-saved-state),
@@ -157,8 +157,8 @@ passes. Each rule comes from a draft that broke it.
 A **haunt** is one authored entry in the haunt catalog: a standing tile on
 one map, plus the maps its quest uses. The catalog is an ordered list (the
 **catalog order**) across all regions; the ROM holds
-[Kanto](#kanto-haunts) and [Johto](#johto-haunts), and the other regions'
-lists are drafts in the
+[Kanto](#kanto-haunts), [Johto](#johto-haunts), and
+[Hoenn](#hoenn-haunts), and the islands' lists are drafts in the
 [roadmap](../roadmap/specs/notable-haunts.md#other-regions).
 No haunt names or prefers a specific trainer. Each haunt authors:
 
@@ -330,8 +330,15 @@ holds:
    Cianwood shore, and Jasmine from Moomoo Farm, the Olivine harbour, and
    the Olivine Café, each until their badge. The Ruins of Alph and the
    Lake of Rage are two edges from Violet and Mahogany, so they are not
-   next door. Hoenn's draft lists its own in the
-   [roadmap](../roadmap/specs/notable-haunts.md#next-door-in-hoenn).
+   next door. In Hoenn: Roxanne is kept from the Pokémon School and
+   Petalburg Woods (off Route 104, which meets both Rustboro and
+   Petalburg), Norman from Petalburg Woods, Brawly from Granite Cave (off
+   Route 106), Wattson from the Game Corner, the Route 117 Day-Care, and
+   Trainer Hill (off Route 111), Flannery from the hot springs and Fiery
+   Path (off Route 112), and Winona from Fortree City, each until their
+   badge. Oldale Town is two edges from Petalburg, so it is not next door;
+   Shoal Cave, off Route 125, is next door to Mossdeep, whose Tate & Liza
+   are never placed.
 6. **Within reach.** The trainer's TR is at most 30 above world progress:
    `TR(wp) <= wp + 30` ([growth](notable-trainers.md#growth-with-world-progress)).
    A trainer far ahead of the player isn't out yet: on a new save Blue and
@@ -405,8 +412,9 @@ each jump. At world progress 0 everyone is settled.
 Each day only some active haunts are **open**, chosen region by region: in
 each region, `k = ceil(n / 6)` of its `n` active haunts, one in six rounded
 up (3 of Kanto's 17 below TR 80, 4 of 22 from 80; 3 of Johto's 18 below
-TR 120, 4 of 19 from 120; the drafts' counts are
-in the [roadmap](../roadmap/specs/notable-haunts.md#open-haunts-in-the-drafts)). Sevii and Alola, both reached by ship, open as
+TR 120, 4 of 19 from 120; 3 of Hoenn's 16 below TR 80, 3 of 18 from 80;
+the islands' count is in the
+[roadmap](../roadmap/specs/notable-haunts.md#open-haunts-in-the-drafts)). Sevii and Alola, both reached by ship, open as
 one group. With `i` a haunt's catalog position, a region's
 open haunts are its `k` active haunts with the lowest
 
@@ -472,7 +480,8 @@ each of the first eight, then +5 for each up to 24
 ([formula](player-trainer-rating.md#formula-v0)), so 25 values
 from 0 to 160. In Kanto, below TR 80 the 17 non-elite haunts are active;
 from 80, all 22. In Johto, below TR 120 the 18 non-elite haunts are
-active; from 120, all 19. Each region's elite haunts follow their own
+active; from 120, all 19. In Hoenn, below TR 80 the 16 non-elite haunts
+are active; from 80, all 18. Each region's elite haunts follow their own
 gate.
 
 A haunt that stays open into the next day with the same trainer keeps its
@@ -489,11 +498,13 @@ With no save input, every new save shares the same sequence of days; day 1
 opens nothing ([open haunts](#open-haunts)). The worked examples quote, per
 badge count, how often the haunt is open (over days 2 to 3000) and who holds
 it on its open days, with no league event accepted and no partner. A
-Kanto example's badges are Kanto's, won in story order. A Johto example's
-"N badges" are N in each region's order at once (Johto's: Falkner, Bugsy,
-Whitney, Morty, Chuck, Jasmine, Pryce, Clair), a player who has travelled,
-with the Radio Tower quiz solved, as a Kanto example's Misty is past her
-Route 25 date. A test holds every such percentage to the host mirror
+Kanto example's badges are Kanto's, won in story order. A Johto or Hoenn
+example's "N badges" are N in each region's order at once (Johto's:
+Falkner, Bugsy, Whitney, Morty, Chuck, Jasmine, Pryce, Clair; Hoenn's:
+Roxanne, Brawly, Wattson, Flannery, Norman, Winona, Tate & Liza, Juan), a
+player who has travelled, with the Radio Tower quiz solved, as a Kanto
+example's Misty is past her Route 25 date. The player didn't grow up in
+Norman's household, and Wattson's New Mauville request isn't standing. A test holds every such percentage to the host mirror
 ([test_spec_quotes.py](../../game/tools/notable_haunts/test_spec_quotes.py)):
 a catalog or rule change that moves one fails it, naming the quote, and a
 new percentage in a worked example must be registered there, in its
@@ -6611,8 +6622,8 @@ Registered BUGSY's number in the POKéGEAR.                    system line
 ```
 
 SILVER POWDER is the first entry of his
-[pool](notable-haunt-reward-pools.md#bugsy). The quest adds 10 points (10
-+ 10 = 20), which crosses the Friend threshold, so he hands over his
+[pool](notable-haunt-reward-pools.md#bugsy). The quest adds 10 points (10 +
+10 = 20), which crosses the Friend threshold, so he hands over his
 number. One PICHU has answered for two trainers: showing it moves nothing.
 
 **Scene 3: Koga, too soon** (5 badges, world progress 50, day 48). Koga
@@ -7279,8 +7290,8 @@ placement changed: the search and the claim bit clear, and whatever Brock
 lost there stays lost. Nothing is owed and nothing is taken.
 
 **Scene 2: Blue, no, then yes** (day 30). The tower is open, and its draw
-falls on Blue (4 of 13). His TR is 26, so his fame threshold, `min(80, 26
-- 10) = 16`, is at or below the player's TR 20: he has heard of them. His
+falls on Blue (4 of 13). His TR is 26, so his fame threshold, `min(80, 26 -
+10) = 16`, is at or below the player's TR 20: he has heard of them. His
 position is 8, and `8 mod 3 = 2`, so his spot is the east passage. The
 player declines first:
 
@@ -8763,6 +8774,3330 @@ counter wins, and `{ACE}` names the lead before the pick so the player can
 choose. The mountain belongs to the dragon, ice, and dark trainers, Clair
 most of all, and it stays shut until 16 badges.
 
+## Worked example: Oldale Town
+
+**Tags.** Region Hoenn; no theme; not elite; no hometown; activities
+sightsee and train (trainers stop in the first town on the road out of
+Littleroot to look round and to work their teams on the way); setting
+public; capacity 1; quest Courier. Map `OldaleTown`, 20 by 20 tiles, with
+Route 101 meeting its south edge, Route 102 its west edge, and Route 103
+its north edge. The standing tile is (5, 9), in the west half of the
+town; the buddy's, derived, is (6, 9). Both are free of collision and of
+the map's objects: the nearest are the first house's door at (5, 7), two
+tiles north of the standing tile with the tile between left clear, and the
+footprints man at (8, 9), three tiles east of it. The Pokémon Center's
+doors are at (6, 16) and the Mart's at (14, 6). The story's own scene is
+the rival's, at the south end: his object at (11, 19) and its triggers at
+(8, 19) to (10, 19), ten tiles from the standing tile. The town's sign at
+(11, 9) is untouched.
+
+**No theme, no hometown.** Oldale has no Gym and no type of its own, so a
+trainer scores here on style and momentum alone. It is two edges from
+Petalburg (Route 102 lies between), so it is not next door to any Gym
+([candidates](#candidates)), and no leader is kept off it.
+
+**Quest.** Oldale is the first town every Hoenn journey crosses, on the
+way from Route 101 to Route 102 and Petalburg, and a parcel is an errand
+a trainer might ask of anyone heading the same way: a favour by design,
+never a call for help ([design rule 1](#design-rules)). The haunt uses the
+[Courier](#courier) proposal, which names the recipient and their current
+haunt; the recipient pays when the player meets them, anywhere. The town
+opens on about one day in five or six, never on day 1 and never for long
+([design rule 4](#design-rules)).
+
+**Who's likely, and why.** Norman is never placed for a player raised in
+his household ([qualifier 4](#candidates)), so these examples read a
+player from Kanto or Johto, who meets him as a stranger. Scores at 0
+badges (world progress 0; placeholder weights):
+
+| Trainer | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: |
+| Brock | 2 (Field marshal: sightsee) | 1 (settled) | 3 | 9 |
+| Misty | 2 (Field marshal: sightsee) | 1 (settled) | 3 | 9 |
+| Giovanni | 2 (Brawler: train) | 1 (settled) | 3 | 9 |
+| Bugsy | 2 (Sweeper: train) | 1 (settled) | 3 | 9 |
+| Brawly | 2 (Brawler) | 1 (settled) | 3 | 9 |
+| Norman | 2 (Sweeper) | 1 (settled) | 3 | 9 |
+| Bruno | 2 (Brawler) | 1 (settled) | 3 | out of reach |
+| Will | 2 (Field marshal) | 1 (settled) | 3 | out of reach |
+| Sidney | 2 (Sweeper) | 1 (settled) | 3 | out of reach |
+| Drake | 2 (Sweeper) | 1 (settled) | 3 | out of reach |
+
+Roxanne, Wattson, Flannery, Winona, Juan, and Phoebe play styles that
+neither sightsee nor train, so they score 1 at most, under the 2 a draw
+takes. Steven, Glacia, and Wallace are aloof, and Tate & Liza are never
+placed. Bruno, Will, Sidney, and Drake are more than 30 above the player's
+TR 0 until they come within reach ([candidates](#candidates)). Every
+candidate scores alike here, so the shares come from the fill: Kanto's and
+Johto's haunts fill first and often take Misty, Brock, Giovanni, and Bugsy
+for their own, while Norman and Brawly are drawn nowhere else. The town is
+open on about 19% of days (17% from 8 badges)
+([days](#days-badges-and-placement)); on its open days:
+
+- **Norman** holds it most often through 4 badges, on 41% on a new save
+  and 26% to 34% from 1 to 4 badges.
+- **Bugsy** takes 15% to 23% through 4 badges and 9% to 14% after, and
+  **Brawly** 18% to 20% through 3 badges, then 9% to 17%.
+- **Giovanni** holds it on 13% to 15% through 3 badges, then 6% to 14%.
+- **Bruno** joins at 4 badges, once within reach, with 8% to 19%;
+  **Sidney** and **Drake** join at 5 badges, with 13% to 19% and 9% to 13%,
+  and **Will** at 6, with 3% to 8%. From 5 badges Norman and Sidney trade
+  the lead.
+- **Misty and Brock** take 2% to 9% each through 3 badges. On 1% to 2%
+  of its open days through 3 badges an earlier haunt has drawn the whole
+  pool and the town stands empty.
+
+The scenes below follow one save through two parcels.
+
+**Scene 1: Norman, a parcel for the market** (0 badges, world progress 0,
+day 24). The town is open today, and Norman holds it (9 of 18): Brawly,
+the only other trainer left in the pool, has the same weight, and the roll
+lands on the second 9. His TR is 26, so his fame threshold, `min(80, 26 −
+10) = 16`, is above the player's TR 0, and he introduces himself. The
+day's other trainers are Giovanni, Misty, Brock, Koga, Bugsy, Falkner, and
+Winona. Winona is the only one from Hoenn, so the region list is Winona
+alone, and its entry `0 mod 1 = 0` is Winona, at the Slateport market.
+
+```text
+NORMAN: I'm NORMAN. A GYM LEADER, but a father first.         MEET
+NORMAN: Ahem. Might I have a word?                            ASK
+NORMAN: Could you take this to WINONA? Last I heard, they     quest line
+        were around SLATEPORT MARKET.
+> Yes
+NORMAN: Thank you. I knew you had it in you.                  YES
+{PLAYER} received the PARCEL.                                 system line
+NORMAN: Take care. And keep training hard.                    BYE
+```
+
+The haunt's claim bit is set, with no reward and no friendship yet: both
+wait for the delivery. Talking to Norman again today, the parcel is
+active, so there is no parcel to give: `AGAIN`, `QUIRK`, and `BYE`.
+
+**Scene 2: Winona, a delivery** (the same day). The player makes for
+Slateport and finds the [market](#worked-example-slateport-market) open,
+with Winona holding it (9 of 18). She is a Stranger: her TR is 18, so her
+fame threshold, `min(80, 18 − 10) = 8`, is above the player's TR 0, and
+she introduces herself before the delivery takes the place of the
+market's own Trade proposal:
+
+```text
+WINONA: I am WINONA. I have become one with bird POKéMON.     MEET
+WINONA: A parcel from NORMAN? For me? Thank you!              delivery
+WINONA: Splendid! You soared beautifully.                     PRAISE
+WINONA: Please take this SHARP BEAK. May it lift your         GIFT
+        spirits.
+WINONA: Farewell. May you soar ever higher.                   BYE
+```
+
+SHARP BEAK is the first entry of her
+[pool](notable-haunt-reward-pools.md#winona); her reward counter moves,
+Norman's doesn't. The delivery adds 10 points to each, so both are Met
+(10). The parcel is gone and the courier is settled. Talking to Winona
+again, the market's own [Trade](#trade) is open: the delivery never
+touches her haunt's claim bit.
+
+**Scene 3: Bugsy, with no one from Johto to ask** (0 badges, world
+progress 0, day 58). The town is open, and Bugsy holds it (9 of 27),
+against Brawly's 9 and Norman's 9. His TR is 24, so his fame threshold,
+14, is above the player's TR 0, and he introduces himself. He is from
+Johto, and no other Johto trainer is placed today (the day's others are
+Blue, Lt. Surge, Giovanni, Misty, Bruno, Brock, Juan, and Roxanne); with
+no badges the player has met no Johto leader, so no home Gym counts
+either, and the region list is empty. The fallback list takes every
+trainer placed but Bugsy, in catalog order after him and wrapping round:
+Roxanne, Juan, Brock, Misty, Lt. Surge, Giovanni, Blue, Bruno. Its entry
+`0 mod 8 = 0` is Roxanne, at Fortree City:
+
+```text
+BUGSY: I'm BUGSY! I never lose when it comes to Bug POKéMON!  MEET
+BUGSY: Oh! Hey, hey, wait a second!                           ASK
+BUGSY: Could you take this to ROXANNE? Last I heard, they     quest line
+       were around FORTREE CITY.
+> No
+BUGSY: Aww... Okay. I'll add it to my notes anyway.           NO
+BUGSY: Bye! If you spot a rare bug, tell me first!            BYE
+```
+
+Nothing is saved: the claim bit stays clear, no friendship moves, and the
+next talk proposes again, naming whoever the placement gives then.
+
+**What this example shows.** Oldale is the town that sends the player on:
+a small errand that pays when it lands, from the recipient's pool and at
+whatever haunt they hold. Here a Hoenn sender names the Hoenn trainer
+placed today, so the parcel makes friends of two trainers at once, and
+the delivery can land in a haunt with a quest of its own without touching
+it. A town with no theme and no hometown is still never random: style and
+momentum alone make it Norman's early and Norman's and Sidney's later,
+with Kanto's and Johto's travellers at its edges. And when no one from
+the sender's own region is placed, the fallback list reaches past it, so a
+Johto traveller in Hoenn can name a Hoenn trainer. It is the first Hoenn
+[Courier](#courier) haunt.
+
+## Worked example: Petalburg Woods
+
+**Tags.** Region Hoenn; themes Bug and Grass; not elite; no hometown;
+activities sightsee and relax (trainers wander the shaded wood, or sit
+out of the sun in it); setting remote; capacity 1; quest Catch me one,
+`{LOCAL}` WURMPLE. Map `PetalburgWoods`, 48 by 44 tiles, entered from
+Route 104 by its north warps at (14, 5) and (15, 5) and its south warps at
+(16, 38), (17, 38), (36, 38), and (37, 38). The standing tile is (17, 35),
+in the wood's south end three tiles above the warps at (16, 38) and (17,
+38); the buddy stands beside it at (18, 35). Both tiles are free of
+collision and of the map's objects, and no object stands near them: the
+nearest are the wood's sign at (14, 32) and the bug catcher at (7, 32).
+The story's own scene, the Devon researcher and the Aqua grunt, sits far
+to the north, at (26, 17) to (26, 23), with a trigger at (26, 23), and the
+two cuttable trees stand at (19, 10) and (19, 11). The haunt shows none of
+it and its lines never mention it ([design rule 2](#design-rules)).
+
+**Quest.** The catch species is one the player can show at any world
+progress, so it is a slot's own cap ([design rule 5](#design-rules)):
+not SHROOMISH, which sits in slots capped at BRELOOM and so rolls only
+BRELOOM late in the game, and not CASCOON, whose slot rolls WURMPLE early
+and CASCOON later. WURMPLE is on the wood's own
+[land table](hoenn-encounter-tables.md#petalburg-woods) as a slot of its
+own by day: day slot 1, a WURMPLE-only slot, at 20% of land encounters. At
+night it is found only early, in slot 4, until that slot reaches CASCOON.
+So the quest can always be done by day and, early in the journey, by
+night too. The haunt authors:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "A wild WURMPLE lives around here. Catch one and show me?" |
+| Done line | "That's a fine one. Thanks for showing me." |
+
+`YES` gives the trainer's `YES` and `BYE`. The next talk with a WURMPLE in
+the party or the boxes opens the storage screen with everything else
+dimmed; showing it plays the done line, `PRAISE`, the next reward-pool
+entry through `GIFT`, and `BYE`, worth +10 friendship, and the player
+keeps the WURMPLE. A SILCOON or a CASCOON doesn't count: each has its own
+dex number, so only a WURMPLE that has not evolved can be shown. With none
+to show, it is `NOT_READY` and `BYE`.
+
+**Roxanne is kept out.** The wood is off Route 104, a forest with no edges
+of its own, and every warp leads back to the route, which meets Rustboro
+and Petalburg both. So it is next door to Roxanne's Gym until the player
+beats her, and to Norman's Petalburg Gym until the player beats him
+([qualifier 5](#candidates)). Norman, a sweeper, scores nothing in a wood
+for sightsee and relax, so **Norman** is never placed here either way.
+
+**Who's likely, and why.** The setting is remote and the wood is not
+elite, so no aloof trainer is a candidate. Scores at 1 badge (world
+progress 10; placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bugsy | 4 (Scizor, Bug) | 0 | 1 (settled) | 5 | 25 |
+| Misty | 0 | 2 (Field marshal: sightsee) | 1 (settled) | 3 | 9 |
+| Roxanne | 0 | 2 (Turtle: relax) | 1 (settled) | 3 | 9 |
+| Brock | 0 | 2 (Field marshal) | 0 (rising) | 2 | 4 |
+| Will | 0 | 2 (Field marshal) | 0 (rising) | 2 | out of reach |
+
+Wallace, Steven, and Glacia score 2 or 3 but are aloof, and Will, at TR 50,
+is more than 30 above the player's TR 10 until 6 badges. Roxanne scores 3
+here from her first badge. The wood is open on about 18% of days (16% from
+8 badges) ([days](#days-badges-and-placement)); on its open days:
+
+- **Bugsy** holds it most often, on 39% to 50% of its open days: the wood
+  is his signature Scizor's Bug, and a signature theme scores 4 or 5,
+  against the others' 2 or 3.
+- **Roxanne** joins at 1 badge, once her badge is won, with 41% to 42%
+  through 3 badges and 25% to 35% after.
+- **Misty and Brock** take 3% to 11% each over the whole journey, and
+  **Will** joins at 6 badges, with 4% to 11%.
+- On a new save, with Roxanne kept out, the wood stands empty on 40% of
+  its open days, since Bugsy, Misty, and Brock are the only candidates and
+  an earlier haunt has often drawn all three; it falls to 7% to 8% at 1 to
+  3 badges, and to 4% or less after.
+
+Scenes 1 and 2 follow one save; Scene 3 is a new one.
+
+**Scene 1: Bugsy, a catch for the researcher** (1 badge, world progress
+10, day 5). The wood is open today, and the draw falls on Bugsy (25 of 34),
+against Roxanne's 9. He is a Stranger: his TR is 26, so his fame
+threshold, `min(80, 26 − 10) = 16`, is above the player's TR 10, and he
+introduces himself:
+
+```text
+BUGSY: I'm BUGSY! I never lose when it comes to Bug POKéMON!  MEET
+BUGSY: Oh! Hey, hey, wait a second!                           ASK
+BUGSY: A wild WURMPLE lives around here. Catch one and show   quest line
+       me?
+> Yes
+BUGSY: Yes! Science thanks you! I do, too!                    YES
+BUGSY: Bye! If you spot a rare bug, tell me first!            BYE
+```
+
+The player walks into the grass round the clearing and, after a short
+while (WURMPLE's own slot alone is one encounter in five by day), catches
+a WURMPLE. Back at the standing tile, Bugsy has introduced himself, so he
+greets with `AGAIN`:
+
+```text
+BUGSY: Hi again! I'm starting to learn your habits. For       AGAIN
+       research!
+  (the storage screen opens over the party and boxes, with
+   everything but WURMPLE dimmed; the player picks the
+   WURMPLE, which stays in the party)
+BUGSY: That's a fine one. Thanks for showing me.              done line
+BUGSY: Wow! That was amazing! Can I write it down?            PRAISE
+BUGSY: Take this SILVER POWDER! I found it during my          GIFT
+       research.
+BUGSY: Bye! If you spot a rare bug, tell me first!            BYE
+```
+
+SILVER POWDER is the first entry of his
+[pool](notable-haunt-reward-pools.md#bugsy). The quest adds 10 points (0 +
+10 = 10), and he is now Met.
+
+**Scene 2: Roxanne, the same WURMPLE** (2 badges, world progress 20, day
+20). The wood is open, and its draw falls on Roxanne (4 of 4), the only
+candidate left: Bugsy was drawn first, at Union Cave, and Misty and Brock
+at the Vermilion harbour and Mt. Moon outside. Her badge, won at Rustboro
+(+10), lifted the bar and made her Met, so she greets with `AGAIN`. The
+WURMPLE from Bugsy's talk is still in a box, but the asked bit is set
+only at `YES`:
+
+```text
+ROXANNE: Hello again! I remember you. Your progress is        AGAIN
+         fascinating!
+ROXANNE: Um... excuse me? Sorry!                              ASK
+ROXANNE: A wild WURMPLE lives around here. Catch one and show quest line
+         me?
+> Yes
+ROXANNE: Excellent! Full marks for you!                       YES
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
+```
+
+The next talk opens the storage screen at once, and the player picks the
+same WURMPLE again:
+
+```text
+ROXANNE: Hello again! I remember you. Your progress is        AGAIN
+         fascinating!
+  (the storage screen opens; the player picks the WURMPLE in
+   the box, which stays there)
+ROXANNE: That's a fine one. Thanks for showing me.            done line
+ROXANNE: Wonderful! That was textbook-perfect!                PRAISE
+ROXANNE: Take this HARD STONE. A reward for such a good       GIFT
+         student!
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
+Registered ROXANNE's number in the POKéGEAR.                  system line
+```
+
+HARD STONE is the first entry of her
+[pool](notable-haunt-reward-pools.md#roxanne). The quest adds 10 points
+(10 + 10 = 20), which crosses the Friend threshold, so she hands over her
+number. One WURMPLE has answered for two trainers: showing it moves
+nothing.
+
+**Scene 3: an empty wood** (0 badges, world progress 0, day 5). The wood is
+open today, but no one stands at the standing tile. Roxanne is kept out
+until her badge, and the three candidates left, Bugsy, Misty, and Brock,
+were drawn first, at the National Park, Seafoam Islands, and the
+Goldenrod Game Corner, so the pool is empty and the haunt stays empty. The
+buddy's tile is empty too. On this same day, with the player's first badge
+in hand, Bugsy would hold the wood (Scene 1), so the empty wood is the
+state of a new save, not of the haunt.
+
+**What this example shows.** Catching is the challenge, and the ask sends
+the player into the grass for a WURMPLE: a one-in-five find by day that
+stops answering once it has become a SILCOON or a CASCOON. The player
+keeps the POKéMON, so one can show for any trainer who asks. The wood is
+the Bug and Grass place and Bugsy's by fit, so he holds it on about
+half its open days, but on a new save his lead is not enough: Roxanne is
+next door and kept out, and the pool often runs dry, so the wood is empty
+on two open days in five until her badge brings her in as the wood's
+second host.
+
+## Worked example: Pokémon School
+
+**Tags.** Region Hoenn; no theme; not elite; hometown Rustboro; activities
+study and sightsee (a schoolroom: trainers come to brush up, and to look
+in on a class); setting public; capacity 1; quest Quiz. Map
+`RustboroCity_PokemonSchool`, a room 12 tiles wide and 11 deep whose only
+exits are the two warps at (5, 10) and (6, 10) back to Rustboro City. At
+the head of the class the teacher stands at (5, 3) before four blackboard
+signs at (4, 2) to (7, 2), and a student's notebook sign stands at (3, 5).
+The pupils stand at (3, 6), (8, 6), (9, 6), (3, 8), and (10, 8), and
+Scott's object at (0, 10) is hidden by
+`FLAG_HIDE_RUSTBORO_CITY_POKEMON_SCHOOL_SCOTT`. The standing tile is (6,
+5), two rows below the teacher's elbow; the buddy stands beside it at (7,
+5). Both are free of collision and of the room's objects: the nearest are
+the Game Boy kid at (8, 6), diagonally below the buddy's tile, and the
+teacher, as close above. They block neither the blackboards' reading tiles
+nor the way from the door to the head of the class.
+
+**Quest.** The school uses the shared [Quiz](#quiz) lines:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Three questions on type matchups. Think you can answer them?" |
+| Done line | "All correct. You really know your stuff." |
+| Loss line | "Not quite. Brush up and try again." |
+
+`YES` gives the trainer's `YES` and three questions on their aces at their
+current stages. All three right is the done line, `PRAISE`, the next
+reward-pool entry through `GIFT`, and `BYE`, worth +10 friendship; a wrong
+answer is the loss line and `BYE`, with no penalty, and the quiz stays
+open this placement. The school's own lesson, the blackboards and the
+teacher, stays untouched: the haunt asks only about the trainer's team. A
+classroom is the plainest place there is for a quiz: the ask is a test and
+never a plea ([design rule 1](#design-rules)), and every trainer the
+school can draw has a team to be asked about.
+
+**Who's likely, and why.** The setting is public, so no aloof trainer is a
+candidate: Lance and Steven both score here, but never come. Rustboro is
+Roxanne's hometown, and the school is a building off Rustboro's streets, a
+short walk from her Gym, so she is next door until she has been beaten
+([candidates](#candidates)). Study is a play-style activity only (Bombers,
+Field marshals, and Tacticians). Scores at 2 badges (world progress 20;
+placeholder weights):
+
+| Trainer | Style | Momentum | Hometown | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Misty | 2 (Field marshal: study) | 1 (settled) | 0 | 3 | 9 |
+| Roxanne | 0 | 0 (rising) | 3 (Rustboro) | 3 | 9 |
+| Brock | 2 (Field marshal) | 0 (rising) | 0 | 2 | 4 |
+| Blue | 2 (Tactician: study) | 0 (rising) | 0 | 2 | 4 |
+| Wattson | 2 (Bomber: study) | 0 (rising) | 0 | 2 | 4 |
+| Will | 2 (Field marshal) | 0 (rising) | 0 | 2 | out of reach |
+
+Will, at TR 58, is more than 30 above the player's TR 20 until 6 badges,
+and Wattson, at TR 32 on a new save, until world progress reaches 10. The
+school is open on about 18% of days (16% from 8 badges)
+([days](#days-badges-and-placement)); on its open days:
+
+- **Roxanne** is the home fit: Rustboro is her hometown, and until the
+  player beats her she is at her Gym a short walk away, so she is kept out
+  until her badge. **Roxanne** joins at 1 badge, on 58% of its open days
+  there, and 43% to 48% from 2 to 7 badges.
+- On a new save, with Roxanne kept out, it falls to Blue on 53% of open
+  days, Brock on 9%, and Misty on 4%, and on the days an earlier haunt has
+  drawn all three the school stands empty, on 34% of its open days.
+- **Wattson** joins at 1 badge, once within reach, on 17% to 28% through 9
+  badges, then 34% to 37% from 10 badges, when **Roxanne and Wattson** trade
+  the lead: a Bomber studies, and Roxanne's hometown pulls her up.
+- After the first badge Blue holds it on 12% to 22%, Brock and Misty on 2%
+  to 7% each, and **Will** joins at 6 badges, with 5% to 10%.
+
+The scenes below each follow a different save.
+
+**Scene 1: Brock, one ONIX, three questions** (0 badges, world progress
+0, day 45). The school is open, and the draw falls on Brock (9 of 9), the
+only candidate left: Blue was drawn first, at the Trainer School, and
+Roxanne is kept out. His TR is 25, so his fame threshold, `min(80, 25 −
+10) = 15`, is above the player's TR 0, and he introduces himself. His team
+of two is ONIX (Lv 16; his signature STEELIX steps down to ONIX, which
+becomes STEELIX at Lv 35) and GEODUDE, and the only ace
+is the ONIX, so all three questions are about it, one per template,
+following the [generation rules](#quiz):
+
+| # | Template | Correct | Options (multiplier against ONIX) |
+| ---: | --- | --- | --- |
+| 1 | weakness | FIGHTING | NORMAL (0.5), FIGHTING (2), FLYING (0.5), POISON (0.25) |
+| 2 | resistance | NORMAL | NORMAL (0.5), FIGHTING (2), GROUND (2), STEEL (2) |
+| 3 | immunity | ELECTRIC | FIGHTING (2), GROUND (2), STEEL (2), ELECTRIC (0) |
+
+Fighting, Ground, Water, Grass, Ice, and Steel all hit ONIX super
+effectively, and Fighting comes first in chart order; Normal comes first
+of the types it resists.
+
+```text
+BROCK: I'm BROCK. I train Rock types, and I cook for them     MEET
+       too!
+BROCK: Hey, I've got an idea.                                 ASK
+BROCK: Three questions on type matchups. Think you can answer quest line
+       them?
+> Yes
+BROCK: Great! That's the spirit!                              YES
+BROCK: What type hits ONIX super effectively?                 question 1
+  [NORMAL / FIGHTING / FLYING / POISON]
+> FIGHTING
+BROCK: What does ONIX's type resist?                          question 2
+  [NORMAL / FIGHTING / GROUND / STEEL]
+> NORMAL
+BROCK: Which move type can't touch ONIX?                      question 3
+  [FIGHTING / GROUND / STEEL / ELECTRIC]
+> ELECTRIC
+BROCK: All correct. You really know your stuff.               done line
+BROCK: Nicely done! That's rock-hard willpower if I ever saw  PRAISE
+       it.
+BROCK: Take this PEWTER CRUNCHIES. A good breeder always      GIFT
+       shares supplies.
+BROCK: Take care! And keep your POKéMON well fed!             BYE
+```
+
+PEWTER CRUNCHIES is the first entry of his
+[pool](notable-haunt-reward-pools.md#brock). The quest adds 10 points (0 +
+10 = 10), and he is now Met.
+
+**Scene 2: Roxanne, three questions about one NOSEPASS** (1 badge, world
+progress 10, day 7). The school is open, and the draw falls on Roxanne (16
+of 24), against Blue's 4 and Wattson's 4. The player beat her at the
+Rustboro Gym for their first badge (+10), so she is Met and greets with
+`AGAIN`. Her TR is 28 and her team level 18; her team of two is NOSEPASS
+(her signature PROBOPASS steps down to it) and SUDOWOODO, and the only ace
+on it is the NOSEPASS, a pure Rock type with no immunity. Question 3 can't
+use immunity, and the templates that have answers, weakness and resistance,
+were both asked about NOSEPASS already, so it takes the first template in
+order that still has an unused answer: weakness again, with the next
+type that hits it:
+
+| # | Template | Correct | Options (multiplier against NOSEPASS) |
+| ---: | --- | --- | --- |
+| 1 | weakness | FIGHTING | NORMAL (0.5), FIGHTING (2), FLYING (0.5), POISON (0.5) |
+| 2 | resistance | NORMAL | NORMAL (0.5), FIGHTING (2), GROUND (2), STEEL (2) |
+| 3 | weakness (a second answer) | GROUND | NORMAL (0.5), FLYING (0.5), POISON (0.5), GROUND (2) |
+
+```text
+ROXANNE: Hello again! I remember you. Your progress is        AGAIN
+         fascinating!
+ROXANNE: Um... excuse me? Sorry!                              ASK
+ROXANNE: Three questions on type matchups. Think you can      quest line
+         answer them?
+> Yes
+ROXANNE: Excellent! Full marks for you!                       YES
+ROXANNE: What type hits NOSEPASS super effectively?           question 1
+  [NORMAL / FIGHTING / FLYING / POISON]
+> FIGHTING
+ROXANNE: What does NOSEPASS's type resist?                    question 2
+  [NORMAL / FIGHTING / GROUND / STEEL]
+> NORMAL
+ROXANNE: What type hits NOSEPASS super effectively?           question 3
+  [NORMAL / FLYING / POISON / GROUND]
+> GROUND
+ROXANNE: All correct. You really know your stuff.             done line
+ROXANNE: Wonderful! That was textbook-perfect!                PRAISE
+ROXANNE: Take this HARD STONE. A reward for such a good       GIFT
+         student!
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
+Registered ROXANNE's number in the POKéGEAR.                  system line
+```
+
+HARD STONE is the first entry of her
+[pool](notable-haunt-reward-pools.md#roxanne). The quest adds 10 points
+(10 + 10 = 20), which crosses the Friend threshold, so she hands over her
+number. The questions teach the matchups of the Rock type the player has
+just faced at her Gym.
+
+**Scene 3: Wattson, two aces and a repeat** (2 badges, world progress 20,
+day 45). The school is open, and its draw falls on Wattson (4 of 12),
+against Brock's 4 and Blue's 4. His TR is 45, so his fame threshold,
+`min(80, 45 − 10) = 35`, is above the player's TR 20, and he introduces
+himself. His team of four is MANECTRIC (Lv 26), VOLTORB, MAGNEMITE (Lv 26;
+his MAGNEZONE steps down), and CHINCHOU, and two of them are aces, the
+MANECTRIC (slot 1) and the MAGNEMITE (slot 3). In battle order, aces last
+in reverse slot order, they are MAGNEMITE and MANECTRIC, and the list
+repeats to three, so question 3 asks about the MAGNEMITE again:
+
+| # | Ace | Template | Correct | Options (multiplier) |
+| ---: | --- | --- | --- | --- |
+| 1 | MAGNEMITE (Electric/Steel) | weakness | FIGHTING | NORMAL (0.5), FIGHTING (2), FLYING (0.25), POISON (0) |
+| 2 | MANECTRIC (Electric) | resistance | FLYING | NORMAL (1), FIGHTING (1), FLYING (0.5), GROUND (2) |
+| 3 | MAGNEMITE | immunity | POISON | FIGHTING (2), POISON (0), GROUND (4), FIRE (2) |
+
+MANECTRIC resists Flying, Electric, and Steel, and Flying comes first. It
+has few strong matchups, so the wrong options on question 2 are Ground,
+the one type that hits it hard, and the first two neutral types:
+
+```text
+WATTSON: Wahahahah! I'm WATTSON! Old, but still full of       MEET
+         sparks!
+WATTSON: Hey, hey, listen up!                                 ASK
+WATTSON: Three questions on type matchups. Think you can      quest line
+         answer them?
+> Yes
+WATTSON: Wahahahah! Electrifying!                             YES
+WATTSON: What type hits MAGNEMITE super effectively?          question 1
+  [NORMAL / FIGHTING / FLYING / POISON]
+> FIGHTING
+WATTSON: What does MANECTRIC's type resist?                   question 2
+  [NORMAL / FIGHTING / FLYING / GROUND]
+> FLYING
+WATTSON: Which move type can't touch MAGNEMITE?               question 3
+  [FIGHTING / POISON / GROUND / FIRE]
+> POISON
+WATTSON: All correct. You really know your stuff.             done line
+WATTSON: Wahahahah! Simply shocking! Well done!               PRAISE
+WATTSON: Take this MAGNET! Wahahahah! Don't spend it all at   GIFT
+         once!
+WATTSON: Wahahahah! Off you go! Stay charged!                 BYE
+```
+
+MAGNET is the first entry of his
+[pool](notable-haunt-reward-pools.md#wattson), and the quest makes him
+Met (10).
+
+**What this example shows.** Knowledge is the challenge, and the quiz
+follows the team the trainer fields now: Brock's early school is all
+ONIX, Roxanne's is a pure Rock type that runs out of templates and asks
+twice about weaknesses, and Wattson's covers two different aces and repeats
+one. A hometown is a pull and a rule at once: the school is Roxanne's own
+town, so her lead starts only the day the player has beaten her next door,
+and before that a new save's school belongs to Blue, Brock, and Misty on
+style alone, and stands empty on a third of its open days. Studying is a
+routine step drawn from play style, so Blue, Brock, and Wattson come on
+their style with no ace on theme, and a public room keeps every aloof
+trainer out before a score is read. It is the Hoenn counterpart of the
+[Trainer School](#worked-example-trainer-school)'s lesson.
+
+## Worked example: Granite Cave
+
+**Tags.** Region Hoenn; themes Rock, Steel, and Fighting; not elite; no
+hometown; activity train (trainers come to the cave to work their rock and
+fighting teams); setting remote; capacity 1; quest Catch me one, `{LOCAL}`
+MAWILE. Map `GraniteCave_1F`, 42 by 15 tiles, entered from Route 106 by
+the warp at (37, 12). The standing tile is (35, 12), in the entrance
+pocket two tiles from that warp; the buddy stands beside it at (36, 12).
+Both are free of collision and of the map's objects: the nearest is the
+hiker at (36, 9), three rows north of the buddy, who gives FLASH, and is
+gone only if the player got it elsewhere first. The pocket is reached on
+foot, with no field move, and holds the species' own ground, so the catch
+can be made without leaving it. The floor's other warps, to the basement
+at (35, 3) and (17, 11) and to Steven's room at (5, 10), and the item ball
+at (17, 7), are well away. The basement's darkness and Steven's room
+belong to the story ([design rule 2](#design-rules)), and the haunt's
+lines never speak of them.
+
+**Quest.** "A wild MAWILE lives around here. Catch one and show me?"
+Trainers train in the cave, and a Steel POKéMON whose jaws bite harder
+than they look is what a trainer of rock and fighting teams would want to
+see. MAWILE is on the cave's own
+[1F land table](hoenn-encounter-tables.md#granite-cave) as its own cap,
+with no earlier or later stage, so it can be caught at every world
+progress ([design rule 5](#design-rules)): not ARON, which sits in slots
+capped at AGGRON (day slot 6, night slot 7) and so rolls only AGGRON late
+in the game, and not NOSEPASS, its own cap but by day only. MAWILE is day
+slot 9 at 4% of land encounters and night slot 10 at 4%, so it is a slow
+catch, about one encounter in twenty-five, by either light. The haunt
+authors:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "A wild MAWILE lives around here. Catch one and show me?" |
+| Done line | "That's a fine one. Thanks for showing me." |
+
+`YES` gives the trainer's `YES` and `BYE`. The next talk with a MAWILE in
+the party or the boxes opens the storage screen with everything else
+dimmed; showing it plays the done line, `PRAISE`, the next reward-pool
+entry through `GIFT`, and `BYE`, worth +10 friendship, and the player
+keeps the MAWILE. With none to show, it is `NOT_READY` and `BYE`.
+
+**Brawly is kept out.** The cave is entered from Route 106, which meets
+Dewford Town, so it is next door to Brawly's Gym, and he is never placed
+here until the player has beaten him ([qualifier 5](#candidates)).
+
+**Who's likely, and why.** The setting is remote and the cave is not
+elite, so no aloof trainer is a candidate. Scores at 2 badges (world
+progress 20; placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Giovanni | 4 (Rhyperior, Rock) | 2 (Brawler: train) | 0 (settled) | 6 | 36 |
+| Bugsy | 4 (Scizor, Steel) | 2 (Sweeper: train) | 0 (settled) | 6 | 36 |
+| Brawly | 4 (Hariyama, Fighting) | 2 (Brawler) | 0 (settled) | 6 | 36 |
+| Brock | 4 (Steelix, Steel) | 0 | 1 (rising) | 5 | 25 |
+| Roxanne | 4 (Probopass, Rock) | 0 | 1 (rising) | 5 | 25 |
+| Wattson | 2 (Magnezone, Steel) | 0 | 1 (rising) | 3 | 9 |
+| Norman | 0 | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Winona | 2 (Skarmory, Steel) | 0 | 1 (rising) | 3 | 9 |
+| Bruno | 4 (Machamp, Fighting) | 2 (Brawler) | 1 (rising) | 7 | out of reach |
+
+Steven (Steel) scores 4 but is aloof, Tate & Liza (Rock) score 5 but are
+never placed at haunts, and Bruno, at TR 56, is more than 30 above the
+player's TR 20 until 4 badges ([candidates](#candidates)). Sidney and
+Drake score 3 on style and momentum, and come later. The cave is open on
+about 19% of days (17% from 8 badges)
+([days](#days-badges-and-placement)); on its open days:
+
+- On a new save **Roxanne** leads with 33% and **Bugsy** has 31%, then
+  Giovanni 13%, Winona 11%, and Norman 10%, and Brock 3%. Brawly is kept
+  out, and **Wattson** joins at 1 badge, once within reach, with 1% to 17%.
+- **Bugsy** takes 25% at 1 badge, then 15% to 17% through 4 badges and 13%
+  to 19% after, and **Roxanne** 18% to 21% at 1 to 3 badges, then 8% to
+  16%.
+- **Brawly** joins at 2 badges, once his badge is won, and holds it on 15%
+  to 20% of its open days from then on: his Hariyama's Fighting and a
+  Brawler's style together.
+- **Bruno** joins at 4 badges, once within reach, with 15% to 19%, and
+  leads at 5 to 7 badges; **Sidney** and **Drake** join at 5, with 2% to
+  6% and 1% to 4%.
+- **Giovanni** keeps 10% to 14% from 1 badge on, **Winona** falls to 3% to
+  10% from 2, **Norman** takes 4% to 10% over the journey, and **Brock**
+  3% to 7%.
+
+The scenes below follow one save.
+
+**Scene 1: Roxanne, a catch for the stone-lover** (0 badges, world
+progress 0, day 28). The cave is open today, and the draw falls on Roxanne
+(16 of 24): Giovanni, Brock, and Bugsy were drawn first, at the Safari
+Zone, Viridian City, and the National Park, so Norman's 4 and Winona's 4
+are all that is left beside her 16. Her TR is 24, so her fame threshold,
+`min(80, 24 − 10) = 14`, is above the player's TR 0, and she introduces
+herself:
+
+```text
+ROXANNE: I'm ROXANNE. I study POKéMON battles, and I love to  MEET
+         teach!
+ROXANNE: Um... excuse me? Sorry!                              ASK
+ROXANNE: A wild MAWILE lives around here. Catch one and show  quest line
+         me?
+> Yes
+ROXANNE: Excellent! Full marks for you!                       YES
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
+```
+
+The player works the cave's floor and, after a long while, catches a
+MAWILE. Back at the standing tile, Roxanne has introduced herself, so she
+greets with `AGAIN`:
+
+```text
+ROXANNE: Hello again! I remember you. Your progress is        AGAIN
+         fascinating!
+  (the storage screen opens over the party and boxes, with
+   everything but MAWILE dimmed; the player picks the MAWILE,
+   which stays in the party)
+ROXANNE: That's a fine one. Thanks for showing me.            done line
+ROXANNE: Wonderful! That was textbook-perfect!                PRAISE
+ROXANNE: Take this HARD STONE. A reward for such a good       GIFT
+         student!
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
+```
+
+HARD STONE is the first entry of her
+[pool](notable-haunt-reward-pools.md#roxanne). The quest adds 10 points (0 +
+10 = 10), and she is now Met.
+
+**Scene 2: Brawly, the same MAWILE** (2 badges, world progress 20, day
+39). The cave is open, and its draw falls on Brawly (36 of 99): his badge,
+won at Dewford (+10), lifts the bar, and the player beat him there, so he
+is Met and greets with `AGAIN`. The MAWILE from Roxanne's talk is still in
+the party, but the asked bit is set only at `YES`:
+
+```text
+BRAWLY: Hey, you again! Getting to know you is a total wave!  AGAIN
+BRAWLY: Hey! Quick question!                                  ASK
+BRAWLY: A wild MAWILE lives around here. Catch one and show   quest line
+        me?
+> Yes
+BRAWLY: Awesome! Totally righteous, dude!                     YES
+BRAWLY: Later! Stay stoked!                                   BYE
+```
+
+The next talk opens the storage screen at once, and the player picks the
+same MAWILE again:
+
+```text
+BRAWLY: Hey, you again! Getting to know you is a total wave!  AGAIN
+  (the storage screen opens; the player picks the MAWILE in
+   the party, which stays there)
+BRAWLY: That's a fine one. Thanks for showing me.             done line
+BRAWLY: Whoa! You made a much bigger splash than I expected!  PRAISE
+BRAWLY: Take this BLACK BELT! Keep riding high!               GIFT
+BRAWLY: Later! Stay stoked!                                   BYE
+Registered BRAWLY's number in the POKéGEAR.                   system line
+```
+
+BLACK BELT is the first entry of his
+[pool](notable-haunt-reward-pools.md#brawly). The quest adds 10 points (10 +
+10 = 20), which crosses the Friend threshold, so he hands over his
+number. One MAWILE has answered for two trainers: showing it moves
+nothing.
+
+**Scene 3: Bruno, too soon, then the night** (5 badges, world progress
+50, day 45). Bruno holds the cave (49 of 192). His TR is 68, so his fame
+threshold, `min(80, 68 − 10) = 58`, is above the player's TR 50, and he
+introduces himself. The player asks, and answers Yes. By now the earlier
+MAWILE is long gone from the boxes, released, and none is in the party:
+
+```text
+BRUNO: I am BRUNO! I train with my POKéMON, body and soul!    MEET
+BRUNO: Hey. Listen closely.                                   ASK
+BRUNO: A wild MAWILE lives around here. Catch one and show    quest line
+       me?
+> Yes
+BRUNO: Hoo hah! A true fighter's answer!                      YES
+BRUNO: Train hard! Hoo hah!                                   BYE
+```
+
+On the way past, the player talks to him again, still empty-handed:
+
+```text
+BRUNO: Hoo hah! You again! Your face is familiar now!         AGAIN
+BRUNO: Not yet. Train harder, then face this again!           NOT_READY
+BRUNO: Train hard! Hoo hah!                                   BYE
+```
+
+The storage screen doesn't open, and the quest stays open for the whole
+placement. The player waits for night, when MAWILE is in slot 10 instead
+of slot 9, and catches one there. Showing it plays the done line,
+`PRAISE`, and BLACK BELT, the first entry of his
+[pool](notable-haunt-reward-pools.md#bruno), and makes him Met (10).
+
+**What this example shows.** Catching is the challenge, and the ask sends
+the player into the cave for a rarity: the MAWILE is a one-in-twenty-five
+find by either light, and a trainer of rock and fighting teams is the
+natural one to ask. The player keeps the POKéMON, so one MAWILE can show
+for any trainer who asks. The cave is the Rock, Steel, and Fighting place,
+so every trainer with an ace on those types is drawn, and on a new save
+Roxanne and Bugsy hold it on nearly two open days in three. The Dewford
+Gym is a step from Route 106, so Brawly is kept out until the player has
+beaten him, then takes his share with the others. Bruno comes late, on
+style and theme together, and leads the cave through 5 to 7 badges.
+
+## Worked example: Seashore House
+
+**Tags.** Region Hoenn; no theme; not elite; no hometown; activities
+relax and train (a seaside house on the beach road, where trainers rest
+between bouts and warm up for the next); setting public; capacity 1;
+quest Swap battle. Map `Route109_SeashoreHouse`, a room 15 tiles wide and
+10 deep whose only exits are the two warps at (6, 9) and (7, 9) back to
+Route 109. The owner stands at (6, 2), and the three trainers of his
+challenge, Dwayne, Johanna, and Simon, at (2, 3), (10, 5), and (14, 9).
+The standing tile is (7, 5), in the middle of the room; the buddy stands
+beside it at (8, 5). Both are free of collision and of the room's
+objects, and they block neither the owner's reading tile nor the way from
+the door to him: the nearest object is Johanna, two tiles east of the
+buddy. The haunt adds nothing to the owner's challenge or his prize, and
+its lines say nothing of them ([design rule 2](#design-rules)).
+
+**Quest.** "One POKéMON each. Pick your best?" It reads like a bout, and a
+house with a challenge inside it is a place for bouts. After the pick the
+twist comes: the player fights with the trainer's signature ace, and the
+trainer with a copy of the player's pick. A battle-minded house suits it
+([design rule 1](#design-rules)): any trainer, strong or weak, might set
+the drill of commanding a POKéMON that isn't yours and facing your own
+best from the other side. Nothing can be lost, and every player has a
+POKéMON to pick, so it can always be done
+([design rule 5](#design-rules)). The haunt uses the
+[Swap battle](#swap-battle) default lines:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "One POKéMON each. Pick your best?" |
+| Reveal | "Here's the twist: you take {ACE}, and I'll take yours!" |
+| Done line | "You made it listen. Not bad at all." |
+| Loss line | "It had a mind of its own. Try again?" |
+
+**Who's likely, and why.** The house is public, so no aloof trainer is a
+candidate: Glacia and Wallace score 3 here, but never come. Relax is the
+Turtle's activity, train is the Brawler's and the Sweeper's, and settled
+momentum points at relax too, so every trainer who relaxes or trains scores
+3 on a new save. No Gym stands next door, so nobody is kept off the house
+([candidates](#candidates)). Scores at 0 badges (world progress 0;
+placeholder weights):
+
+| Trainer | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: |
+| Giovanni | 2 (Brawler: train) | 1 (settled) | 3 | 9 |
+| Bugsy | 2 (Sweeper: train) | 1 (settled) | 3 | 9 |
+| Roxanne | 2 (Turtle: relax) | 1 (settled) | 3 | 9 |
+| Brawly | 2 (Brawler) | 1 (settled) | 3 | 9 |
+| Norman | 2 (Sweeper) | 1 (settled) | 3 | 9 |
+| Bruno | 2 (Brawler) | 1 (settled) | 3 | out of reach |
+| Sidney | 2 (Sweeper) | 1 (settled) | 3 | out of reach |
+| Drake | 2 (Sweeper) | 1 (settled) | 3 | out of reach |
+
+Brock and Misty are Field marshals, who sightsee and study, so they score 1
+at most, under the 2 a draw takes. Bruno, Sidney, and Drake are more than
+30 above the player's TR 0 until they come within reach
+([candidates](#candidates)); Norman is never placed for a player raised
+in his household ([qualifier 4](#candidates)), and these examples read a
+player from Kanto or Johto. Every candidate scores alike at first, so the
+shares come from the fill. The house is open on about 20% of days (18%
+from 8 badges) ([days](#days-badges-and-placement)); on its open days:
+
+- **Roxanne and Norman** trade the lead through 3 badges, each on 30% on
+  a new save, and **Norman** holds 24% to 30% from 1 to 4 badges.
+- **Brawly** takes 16% to 17% through 3 badges, **Bugsy** 14% to 17%, and
+  **Giovanni** 9% to 12%.
+- **Bruno** joins at 4 badges, once within reach, with 9% to 18%;
+  **Sidney** and **Drake** join at 5, with 14% to 19% and 8% to 12%. From
+  4 badges **Norman, Roxanne, and Sidney** trade the lead.
+
+Scene 1 is a save of its own; Scenes 2 and 3 follow another.
+
+**Scene 1: Norman, a drill that loafs** (0 badges, world progress 0, day
+16). The house is open, and its draw falls on Norman (9 of 36). His TR is
+26, so his fame threshold, `min(80, 26 − 10) = 16`, is above the player's
+TR 0, and he introduces himself. His signature ace is SLAKING, which at
+his TR is still SLAKOTH, Lv 17. Its ability is Truant, so it loafs every
+other turn whoever commands it, and with the player's level cap at TR 0 at
+15 it stands two levels above the cap, so on its other turns it may
+disobey too:
+
+```text
+NORMAN: I'm NORMAN. A GYM LEADER, but a father first.         MEET
+NORMAN: Ahem. Might I have a word?                            ASK
+NORMAN: One POKéMON each. Pick your best?                     quest line
+> Yes
+NORMAN: Thank you. I knew you had it in you.                  YES
+  (the choose-one screen; the player picks their strongest,
+   Lv 15)
+NORMAN: Here's the twist: you take SLAKOTH, and I'll take     reveal
+        yours!
+  (a singles battle: the player's SLAKOTH against a copy of
+   their own pick; SLAKOTH loafs on its Truant turns, and the
+   player wins)
+NORMAN: You made it listen. Not bad at all.                   done line
+NORMAN: Well done! You've grown. I can see it.                PRAISE
+NORMAN: Take this SILK SCARF. Use it wisely.                  GIFT
+NORMAN: Take care. And keep training hard.                    BYE
+```
+
+The real party comes back untouched, and the player gains no experience.
+SILK SCARF is the first entry of his
+[pool](notable-haunt-reward-pools.md#norman), and the quest makes him Met
+(10 points).
+
+**Scene 2: Roxanne, a party that can't pick** (2 badges, world progress
+20, day 6). The house is open, and its draw falls on Roxanne (9 of 36). The
+player beat her at Rustboro for their first badge (+10), so she is Met and
+greets with `AGAIN`. The player has walked in from a hard fight with every
+POKéMON fainted, so the pick has nothing to offer:
+
+```text
+ROXANNE: Hello again! I remember you. Your progress is        AGAIN
+         fascinating!
+ROXANNE: Um... excuse me? Sorry!                              ASK
+ROXANNE: One POKéMON each. Pick your best?                    quest line
+> Yes
+ROXANNE: Excellent! Full marks for you!                       YES
+ROXANNE: Not quite. You still need to study a little more.    NOT_READY
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
+```
+
+Nothing changes and the quest stays open. After a visit to the Pokémon
+Center the player talks to her again. Her signature ace is NOSEPASS
+(PROBOPASS stepped down), Lv 21, one level above the player's cap of 20.
+Above the cap, obedience is a roll each turn, the cap against the cap plus
+the level, so one level over still ignores orders on about half its turns;
+NOSEPASS's bulk carries the battle anyway:
+
+```text
+ROXANNE: Hello again! I remember you. Your progress is        AGAIN
+         fascinating!
+  (proposal, yes, the pick, the reveal, and the battle; the
+   player picks their strongest, Lv 20, and wins)
+ROXANNE: You made it listen. Not bad at all.                  done line
+ROXANNE: Wonderful! That was textbook-perfect!                PRAISE
+ROXANNE: Take this HARD STONE. A reward for such a good       GIFT
+         student!
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
+Registered ROXANNE's number in the POKéGEAR.                  system line
+```
+
+HARD STONE is the first entry of her
+[pool](notable-haunt-reward-pools.md#roxanne). The quest adds 10 points (10 +
+10 = 20), which crosses the Friend threshold, so she hands over her
+number.
+
+**Scene 3: Sidney, an ace that won't listen** (6 badges, world progress
+60, day 53). Later in the same save, Sidney holds the house (9 of 54). At
+TR 83 his fame threshold, 73, is above the player's 60, so he introduces
+himself. His signature ace, ABSOL, is Lv 36, six levels above the player's
+level cap of 30, so it may loaf or use another move:
+
+```text
+SIDNEY: I'm SIDNEY of the ELITE FOUR. Let's enjoy ourselves,  MEET
+        huh?
+SIDNEY: Hey, hey, ooh, listen!                                ASK
+SIDNEY: One POKéMON each. Pick your best?                     quest line
+> Yes
+SIDNEY: That's good! Looking real good!                       YES
+  (the player picks their strongest, Lv 30)
+SIDNEY: Here's the twist: you take ABSOL, and I'll take       reveal
+        yours!
+  (ABSOL loafs around twice, and the copy wins)
+SIDNEY: It had a mind of its own. Try again?                  loss line
+SIDNEY: Later! Let's have another blast sometime!             BYE
+```
+
+A loss costs nothing: the claim bit stays clear, and the next talk
+proposes again. Knowing the twist now, the player picks a POKéMON ABSOL
+can beat, a Lv 26 Psychic type, whose copy ABSOL's Dark moves hit hard,
+and wins despite one more loafing turn:
+
+```text
+SIDNEY: Hey, it's you again! I like where this is going!      AGAIN
+  (proposal, yes, the pick, the reveal, and the battle)
+SIDNEY: You made it listen. Not bad at all.                   done line
+SIDNEY: How do you like that? Eh, it was fun, so it's all     PRAISE
+        good!
+SIDNEY: Catch! One BLACK GLASSES for you. Don't mention it.   GIFT
+SIDNEY: Later! Let's have another blast sometime!             BYE
+```
+
+BLACK GLASSES is the first entry of his
+[pool](notable-haunt-reward-pools.md#sidney), and he is Met (10 points).
+His `MEET` talk introduced him, so the second talk greeted with `AGAIN`;
+the loss itself added no friendship.
+
+**What this example shows.** A house with a challenge inside it asks for a
+drill, not a bout: the swap turns the player's best against them and hands
+them a POKéMON that obeys only as far as their progress allows, so the
+same quest is easy with Norman and Roxanne early and a real test with
+Sidney. The drill is a surprise once per trainer; after that it is a
+puzzle the player solves by choosing what to pick. And because the party is
+parked and restored, the player can try again for free. Relax and train
+together pull in the Turtles, Brawlers, and Sweepers, so the house is
+Roxanne's and Norman's early and Sidney's later, with no Gym next door to
+keep anyone out.
+
+## Worked example: Slateport market
+
+**Tags.** Region Hoenn; no theme; not elite; no hometown; activities
+sightsee and gamble (the stalls of the harbour town: trainers browse them,
+and haggle for a good swap); setting public; capacity 1; quest Trade. Map
+`SlateportCity`, 40 by 60 tiles, with Route 110 meeting its north edge,
+Route 109 its south edge, and Route 134 its east edge. The standing tile
+is (15, 46), at the market's east edge, just beyond the stalls that stand
+between x 4 and 11 and y 37 and 51; the buddy's, derived, is (15, 47).
+Both are free of collision and of the map's objects: the nearest is the
+man who wanders round his post at (16, 46), beside the standing tile. The
+market's sign at (14, 51) and the cook at (5, 43) are well away. The
+story's own scenes sit north: the museum's doors at (30, 26) and (31, 26),
+the Team Aqua line along y 26 to 27 while its scene shows, Capt. Stern at
+(28, 13), and the reporters at (28, 14) and (29, 13), some thirty rows
+from the standing tile. The haunt shows none of them and its lines never
+speak of them ([design rule 2](#design-rules)).
+
+**Quest.** A market is where a swap is asked as easily as a price, and a
+trade is as casual an ask as there is, made to anyone who walks by
+([design rule 1](#design-rules)). The haunt uses the plain
+[Trade](#trade) proposal and the default done line. It is the Hoenn
+counterpart of the [Olivine Café](#worked-example-olivine-café) and
+the [Cinnabar shore](#worked-example-cinnabar-shore).
+
+**Who's likely, and why.** Gamble is the Gambler style's only activity, so
+Flannery and Winona, the two Hoenn Gamblers, score 2 on style before
+momentum, and the Field marshals sightsee. Neither is next door: Flannery's
+Gym is in Lavaridge and Winona's in Fortree. Scores at 2 badges (world
+progress 20; placeholder weights):
+
+| Trainer | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: |
+| Misty | 2 (Field marshal: sightsee) | 1 (settled) | 3 | 9 |
+| Flannery | 2 (Gambler: gamble) | 1 (settled) | 3 | 9 |
+| Brock | 2 (Field marshal) | 0 (rising) | 2 | 4 |
+| Winona | 2 (Gambler) | 0 (rising) | 2 | 4 |
+| Will | 2 (Field marshal) | 0 (rising) | 2 | out of reach |
+
+Steven is aloof and Tate & Liza are never placed, and Will, at TR 58, is
+more than 30 above the player's TR 20 until 6 badges
+([candidates](#candidates)). The market is open on about 20% of days (18%
+from 8 badges) ([days](#days-badges-and-placement)); on its open days:
+
+- On a new save **Flannery and Winona** each hold it on 46%, with Brock and
+  Misty sharing the rest. **Flannery** holds it most often from 1 to 5
+  badges, on 60% to 67% through 4 badges, with Winona on 27% to 29%.
+- From 6 badges **Flannery and Winona** trade the lead: Flannery on 31% to
+  56%, Winona on 22% to 35%, and Flannery's share jumps from 20 badges.
+- **Will** joins at 6 badges, with 10% to 13%, and **Misty and Brock** take
+  3% to 12% each over the whole journey.
+
+Each trainer takes only POKéMON of their own aces' types (the
+[pick](#the-pick)) and offers their highest-numbered filler. Flannery's
+aces are Fire and Ground, Winona's Dragon, Flying, and Steel, and Misty's
+Water, Psychic, Flying, and Dragon.
+
+The scenes below each follow a different save.
+
+**Scene 1: Flannery, a swap refused and then made** (1 badge, world
+progress 10, day 24). The market is open, and its draw falls on Flannery
+(9 of 13), against Winona's 4. At TR 25 her fame threshold, `min(80, 25 −
+10) = 15`, is above the player's TR 10, so she introduces herself. Her
+offer is slot 6, Rapidash, at member level 14 (team level 16, less 2),
+stepped down to PONYTA, whose line value, Rapidash's, is 500. The party
+screen opens with only the player's Fire and Ground POKéMON lit, and the
+player picks a Lv 14 SANDSHREW:
+
+```text
+FLANNERY: I'm FLANNERY! My grandfather taught me all about    MEET
+          fire!
+FLANNERY: Oh, um... can I say something?                      ASK
+FLANNERY: I'd trade PONYTA for one of yours. Interested?      quest line
+> Yes
+FLANNERY: Yes! That's the fiery spirit I like!                YES
+  (the party screen; the player picks SANDSHREW)
+FLANNERY: That's not a fair trade.                            refused
+FLANNERY: Oh... Right. No, I'm fine! Totally fine!            NO
+FLANNERY: See you! Stay fired up!                             BYE
+```
+
+SANDSHREW's line value is Sandslash's 450, under PONYTA's 500, so the
+[value check](#the-value-check) refuses it. Nothing is lost, and the quest
+stays open. Talking adds no friendship, but she has introduced herself, so
+the next talk greets with `AGAIN`. The player picks VULPIX, a Lv 16 Fire
+type whose line value, Ninetales's, is 505:
+
+```text
+FLANNERY: Oh, hi again! I'm starting to get to know you!      AGAIN
+  (ASK, the proposal, YES, and the party screen; the player
+   picks VULPIX, and the trade scene plays)
+FLANNERY: A fair trade. Look after that one.                  done line
+FLANNERY: Wow! That was hot! You really burned bright!        PRAISE
+FLANNERY: Take this LAVA COOKIE! Keep that fire burning!      GIFT
+FLANNERY: See you! Stay fired up!                             BYE
+```
+
+The player receives a Lv 16 PONYTA, VULPIX's level, with OT FLANNER (her
+name cut to seven letters) and the fixed personality of Flannery's slot 6;
+it holds nothing. LAVA COOKIE is the first entry of her
+[pool](notable-haunt-reward-pools.md#flannery), and she is Met (10
+points). VULPIX now holds her slot 6, which joins her team at team size 6,
+and it [evolves forward](#the-trainers-team-after-a-trade), never back.
+
+**Scene 2: Winona, a swap with no pushback** (6 badges, world progress 60,
+day 4). The market is open, and its draw falls on Winona (4 of 8), against
+Misty's 4: Flannery was drawn first, at the Mauville Game Corner. The
+player beat Winona at Fortree for their sixth Hoenn badge (+10), so she is
+Met and greets with `AGAIN`. Her offer is slot 6, Staraptor, at member
+level 25, stepped down to STARAVIA (Staraptor needs Lv 34), and its line
+value is Staraptor's 485. The pick is limited to Dragon, Flying, and
+Steel POKéMON, and the player picks SWABLU, a Lv 22 Normal and Flying
+type, whose line value, Altaria's, is 490:
+
+```text
+WINONA: Ah, hello again. I remember you well.                 AGAIN
+WINONA: Hmm. Listen carefully.                                ASK
+WINONA: I'd trade STARAVIA for one of yours. Interested?      quest line
+> Yes
+WINONA: Thank you. That was graceful of you.                  YES
+  (the party screen; the player picks SWABLU, and the trade
+   scene plays)
+WINONA: A fair trade. Look after that one.                    done line
+WINONA: Splendid! You soared beautifully.                     PRAISE
+WINONA: Please take this SHARP BEAK. May it lift your         GIFT
+        spirits.
+WINONA: Farewell. May you soar ever higher.                   BYE
+Registered WINONA's number in the POKéGEAR.                   system line
+```
+
+The player receives a Lv 22 STARAVIA, SWABLU's level, and it is never built
+above the stage offered. SHARP BEAK is the first entry of her
+[pool](notable-haunt-reward-pools.md#winona), and the quest makes her a
+Friend (20 points).
+
+**Scene 3: Misty, a MAGIKARP for a LAPRAS** (2 badges, world progress 20,
+day 27). The market is open, and its draw falls on Misty (9 of 22),
+against Flannery's 9 and Winona's 4. The player beat her at Cerulean for
+their second Kanto badge (+10), so she is Met and greets with `AGAIN`. Her
+offer is slot 5, Lapras, at member level 17, which has no earlier stage,
+so it stays LAPRAS, line value 535. The party screen opens with the
+player's Water, Psychic, Flying, and Dragon POKéMON lit, and the player
+picks a Lv 10 MAGIKARP:
+
+```text
+MISTY: Oh, it's you again. Fine, I guess I'm getting used to  AGAIN
+       you.
+MISTY: Okay, listen up!                                       ASK
+MISTY: I'd trade LAPRAS for one of yours. Interested?         quest line
+> Yes
+MISTY: Now that's what I like to hear!                        YES
+  (the party screen; the player picks MAGIKARP, and the trade
+   scene plays)
+MISTY: A fair trade. Look after that one.                     done line
+MISTY: Wow, not bad! You'd almost make a decent Water         PRAISE
+       trainer!
+MISTY: Take this MYSTIC WATER! Don't say I never gave you     GIFT
+       anything!
+MISTY: See ya! ...PSYDUCK, get back in your ball! Not again!  BYE
+Registered MISTY's number in the POKéGEAR.                    system line
+```
+
+MAGIKARP's line value is Gyarados's 540, and 540 is at least LAPRAS's 535,
+so the check passes: it weighs the whole line and nothing else. The player
+receives a Lv 10 LAPRAS, MAGIKARP's level. MYSTIC WATER is the first entry
+of her [pool](notable-haunt-reward-pools.md#misty), and the quest makes her
+a Friend (20 points). MAGIKARP now holds her slot 5; at member level 17 it
+is under GYARADOS's evolution level of 20, so it battles as MAGIKARP and
+evolves forward, never back, once the level reaches 20.
+
+**What this example shows.** A Trade needs a place where trainers browse
+and haggle, and a harbour market is one. The offer is fixed per trainer,
+and the pick is limited to the trainer's own types, so who is at the
+stall decides what the player can offer: Flannery's Fire and Ground,
+Winona's Dragon, Flying, and Steel, Misty's Water. The value check weighs
+the whole evolutionary line, so a SANDSHREW is refused where a VULPIX
+passes, a SWABLU buys a STARAVIA, and a MAGIKARP buys a LAPRAS. A received
+filler is never built above the level given. And because Gambler is the
+only style that gambles, the market belongs to Flannery and Winona, who
+hold it on nearly every open day early, with the Field marshals sharing the
+rest until Will arrives.
+
+## Worked example: Mauville Game Corner
+
+**Tags.** Region Hoenn; no theme types; not elite; hometown Mauville;
+activity gamble (trainers come to try their luck at the machines);
+setting public; capacity 1; quest Lost something. Map
+`MauvilleCity_GameCorner`, 22 by 11 tiles, a single room and the only
+map the haunt lists. Its two doors are the warps at (11, 10) and (12,
+10), side by side on the south wall, onto Mauville City. Twelve slot
+machines stand in two blocks of six, at x 2-3 and x 7-8 on rows 6-9, and
+two roulette tables at x 14-15 and x 18-19 on rows 6-8; the coin clerk
+is at (11, 2), the prize clerks at (13, 2) and (14, 2), and nine more
+people walk the floor or stand at the machines. The standing tile is (0,
+9), on the west edge of the floor one row above the south wall, and the
+buddy stands beside it at (1, 9). Both tiles are free of collision and
+of the map's objects and background events: the nearest are the slot
+machines at (2, 9) and (3, 9), two tiles east, and the man at (1, 7),
+two rows north. The room has no triggers, so the pair stands clear of
+everything the story uses, and the haunt's lines say nothing of
+Mauville's own errands ([design rule 2](#design-rules)).
+
+**Lost spots**, in authored order, each checked against the map's
+collision:
+
+| # | Spot | Tile | Found from | Hint |
+| ---: | --- | --- | --- | --- |
+| 0 | The floor beside the west block of slot machines, next to the cook | (5, 8), walkable | (4, 8), (5, 7), or (5, 9) | "by the slots" |
+| 1 | The aisle between the two roulette tables | (16, 7), walkable | (16, 6), (16, 8), or (17, 7) | "by the roulette" |
+| 2 | The floor in the south-east corner, beside the old man | (21, 9), walkable | (20, 9), (21, 8), or (21, 10) | "in the east corner" |
+
+The active spot is the placed trainer's catalog position mod 3 ([Lost
+something](#lost-something)). The Game Corner draws only three trainers,
+Wattson (position 26), Flannery (27), and Winona (29), so Wattson and
+Winona search the east corner (`26 mod 3 = 2`, `29 mod 3 = 2`) and
+Flannery the slots (`27 mod 3 = 0`). The roulette spot is the active one
+for a trainer at position 1 mod 3, and none of the three is. The Dowsing
+Machine is given on Route 110, the road into Mauville from Slateport, so
+most players arrive with it.
+
+**Quest.** The haunt authors:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Something valuable went missing around here, {HINT}. Find it?" |
+| Done line | "That's it. I must have dropped it at the machines." |
+
+A keepsake dropped among the machines is a small favour any trainer
+might ask, strong or weak, and it walks the player round a room that
+asks for no battle ([design rule 1](#design-rules)). `YES` gives the
+trainer's `YES` and `BYE` and arms the active spot; facing it and
+pressing A finds the keepsake; the next talk is the greeting, the done
+line, `PRAISE`, the next pool entry through `GIFT`, and `BYE`, worth +10
+friendship. The player's reach is the whole floor, so the search needs
+no field move ([design rule 5](#design-rules)).
+
+**Who's likely, and why.** Gamble is the Gambler's one activity, and the
+Game Corner is in Wattson's town. Scores at 2 badges (world progress 20;
+placeholder weights):
+
+| Trainer | Style | Momentum | Hometown | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Flannery | 2 (Gambler) | 0 (settled) | 0 | 2 | 4 |
+| Winona | 2 (Gambler) | 0 (rising) | 0 | 2 | 4 |
+| Wattson | 0 (Bomber) | 0 (rising) | 3 | 3 | kept off |
+
+Flannery and Winona are the two Gamblers Hoenn has, and Wattson's
+Mauville hometown scores 3 by itself, so these three are the only
+trainers the Game Corner ever draws. Wattson's Gym is in Mauville, so
+qualifier 5 keeps him off until his badge, and qualifier 4 keeps him off
+after it for as long as he waits outside with his New Mauville request
+([candidates](#candidates)). These examples assume the request is not
+standing. The Game Corner is open on about 17% of days (15% from 8
+badges) ([days](#days-badges-and-placement)); on its open days:
+
+- **Flannery** holds it most often through 2 badges, on 52% to 53%, with
+  **Winona** on 46% to 48%.
+- **Wattson** joins at 3 badges, his own, and holds it most often from
+  then on, on 48% to 55%: the Game Corner is his town's.
+- After that **Flannery** takes 24% to 29% and **Winona** 21% to 24%.
+
+The scenes below each follow a different save.
+
+**Scene 1: Flannery, a search at the slots** (1 badge, world progress
+10, day 11). The Game Corner is open, and its draw falls on Flannery (4
+of 8). Her TR is 25, so her fame threshold, `min(80, 25 - 10) = 15`, is
+above the player's TR 10, and she introduces herself. Her spot is the
+slots:
+
+```text
+FLANNERY: I'm FLANNERY! My grandfather taught me all about    MEET
+          fire!
+FLANNERY: Oh, um... can I say something?                      ASK
+FLANNERY: Something valuable went missing around here, by the quest line
+          slots. Find it?
+> Yes
+FLANNERY: Yes! That's the fiery spirit I like!                YES
+FLANNERY: See you! Stay fired up!                             BYE
+```
+
+The Dowsing Machine beeps beside the west block of machines. The player
+faces (5, 8) from (4, 8) and presses A, then talks to her again:
+
+```text
+  (the player faces the floor at (5, 8) and presses A)
+HAUNT: {PLAYER} found the lost keepsake!
+FLANNERY: Oh, hi again! I'm starting to get to know you!      AGAIN
+FLANNERY: That's it. I must have dropped it at the machines.  done line
+FLANNERY: Wow! That was hot! You really burned bright!        PRAISE
+FLANNERY: Take this LAVA COOKIE! Keep that fire burning!      GIFT
+FLANNERY: See you! Stay fired up!                             BYE
+```
+
+LAVA COOKIE is the first entry of her
+[pool](notable-haunt-reward-pools.md#flannery), and the quest makes her
+Met (10 points); the player has not yet beaten her at Lavaridge. Talking
+to her again today is `AGAIN`, `QUIRK` ("I was trying to act all cool...
+That's not really me, is it?"), and `BYE`.
+
+**Scene 2: Winona, a search that waits** (2 badges, world progress 20,
+day 15). The Game Corner is open, and its draw falls on Winona (4 of 8).
+Her TR is 26, so her fame threshold, `min(80, 26 - 10) = 16`, is at or
+below the player's TR 20: she has heard of them. Her position is 29, and
+`29 mod 3 = 2`, so her spot is the east corner:
+
+```text
+WINONA: You are {PLAYER}? Word of you has travelled far.      HEARD
+WINONA: Hmm. Listen carefully.                                ASK
+WINONA: Something valuable went missing around here, in the   quest line
+        east corner. Find it?
+> Yes
+WINONA: Thank you. That was graceful of you.                  YES
+WINONA: Farewell. May you soar ever higher.                   BYE
+```
+
+The player steps out to Mauville City to buy a few things and comes
+back. The search is still open, since it holds through leaving the map,
+and the Dowsing Machine beeps again at the east corner. Talking to her
+first proposes again as usual; `YES` changes nothing:
+
+```text
+WINONA: Ah, hello again. I remember you well.                 AGAIN
+WINONA: Hmm. Listen carefully.                                ASK
+WINONA: Something valuable went missing around here, in the   quest line
+        east corner. Find it?
+> Yes
+WINONA: Thank you. That was graceful of you.                  YES
+WINONA: Farewell. May you soar ever higher.                   BYE
+```
+
+The player faces (21, 9) from (20, 9), presses A, and talks to her:
+
+```text
+  (the player faces the floor at (21, 9) and presses A)
+HAUNT: {PLAYER} found the lost keepsake!
+WINONA: Ah, hello again. I remember you well.                 AGAIN
+WINONA: That's it. I must have dropped it at the machines.    done line
+WINONA: Splendid! You soared beautifully.                     PRAISE
+WINONA: Please take this SHARP BEAK. May it lift your         GIFT
+        spirits.
+WINONA: Farewell. May you soar ever higher.                   BYE
+```
+
+SHARP BEAK is the first entry of her
+[pool](notable-haunt-reward-pools.md#winona), and the quest makes her
+Met (10 points). Had the player left for good, the search would have
+lapsed at the next placement change, with nothing owed and nothing
+taken.
+
+**Scene 3: Wattson, back in his own town** (3 badges, world progress 30,
+day 11). The player beat him at Mauville for their third badge (+10), so
+he is Met, and his New Mauville request is no longer standing. The Game
+Corner is open, and its draw falls on Wattson (9 of 17). His position is
+26, and `26 mod 3 = 2`, so his spot is the east corner too:
+
+```text
+WATTSON: Wahahahah! You again! Your face is getting familiar! AGAIN
+WATTSON: Hey, hey, listen up!                                 ASK
+WATTSON: Something valuable went missing around here, in the  quest line
+         east corner. Find it?
+> Yes
+WATTSON: Wahahahah! Electrifying!                             YES
+WATTSON: Wahahahah! Off you go! Stay charged!                 BYE
+```
+
+The player faces (21, 9) from (21, 8), presses A, and talks to him:
+
+```text
+  (the player faces the floor at (21, 9) and presses A)
+HAUNT: {PLAYER} found the lost keepsake!
+WATTSON: Wahahahah! You again! Your face is getting familiar! AGAIN
+WATTSON: That's it. I must have dropped it at the machines.   done line
+WATTSON: Wahahahah! Simply shocking! Well done!               PRAISE
+WATTSON: Take this MAGNET! Wahahahah! Don't spend it all at   GIFT
+         once!
+WATTSON: Wahahahah! Off you go! Stay charged!                 BYE
+Registered WATTSON's number in the POKéGEAR.                  system line
+```
+
+MAGNET is the first entry of his
+[pool](notable-haunt-reward-pools.md#wattson), and the quest adds 10
+points (10 + 10 = 20), which crosses the Friend threshold, so he hands
+over his number. Talking to him again today is `HELLO`, `QUIRK` ("I
+tinker with gadgets and traps for fun! Wahahahah!"), and `BYE`.
+
+**What this example shows.** A room full of machines is a place to lose
+something, so the ask is a search, not a fight, and the proposal points
+at a corner of the floor; the Dowsing Machine, given on the road in,
+helps. The spot comes from the placement: Flannery searches the slots,
+Winona and Wattson the east corner, and the roulette goes unused because
+none of the three sits at its position. A search outlives a trip out of
+the room and lapses with the placement. The cast is as small as Kanto's
+Celadon Game Corner's: Gamblers and a hometown Gym Leader. Wattson is
+kept off until his badge, and until his New Mauville request is settled,
+so the early Game Corner is split between Flannery and Winona and from
+the third badge it is Wattson's.
+## Worked example: Route 117 Day-Care
+
+**Tags.** Region Hoenn; no theme types; not elite; no hometown;
+activities study and relax (trainers come to read up on eggs, and to sit
+a while where they are minded); setting public; capacity 1; quest Egg
+sitting. Map `Route117_PokemonDayCare`, the Day-Care house on Route 117,
+12 by 9 tiles, a single room whose only exits are the two warps at (2,
+8) and (3, 8) on the south wall, onto Route 117. The Day-Care lady
+stands at (2, 2), in the north-west corner. The standing tile is (6, 4),
+in the middle of the open floor, and the buddy stands beside it at (7,
+4). Both tiles are free of collision and of the room's objects and
+warps: the lady is four columns west and two rows north, and the doors
+four rows south. The haunt adds nothing to the Day-Care's own service,
+and its lines say nothing of it ([design rule 2](#design-rules)).
+
+**Quest.** A trainer who looks in at the Day-Care asks the player to
+hold on to an egg: a favour of trust, in the one place on the road where
+eggs are minded. The haunt uses the [Egg sitting](#egg-sitting)
+proposal, "Could you hold on to this egg for a while?", which mentions
+no hatching and no keeping and needs no line of its own. Egg sitting
+asks a favour by design, so every trainer the Day-Care can draw can
+voice it ([design rule 1](#design-rules)), and it can be done whenever
+the Day-Care is open: the egg goes to the party, or to the PC when the
+party is full ([design rule 5](#design-rules)).
+
+**Who's likely, and why.** Scores at 2 badges (world progress 20;
+placeholder weights):
+
+| Trainer | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: |
+| Misty | 2 (Field marshal) | 1 (settled) | 3 | 9 |
+| Brock | 2 (Field marshal) | 0 (rising) | 2 | 4 |
+| Blue | 2 (Tactician) | 0 (rising) | 2 | 4 |
+| Roxanne | 2 (Turtle) | 0 (rising) | 2 | 4 |
+| Wattson | 2 (Bomber) | 0 (rising) | 2 | kept off |
+| Will | 2 (Field marshal) | 0 (rising) | 2 | out of reach |
+
+With no theme and no hometown, only the activities score. Study is the
+Field marshal's, the Tactician's, and the Bomber's, and relax the
+Turtle's, so the Day-Care is theirs, and a settled trainer scores one
+more. Steven, Wallace, and Glacia would score too, but they are aloof,
+and a public haunt never draws them ([candidates](#candidates)); Tate &
+Liza are never placed. Will's TR 58 is more than 30 above the player's
+20, so he is out of reach at 2 badges. Route 117 meets Mauville, so the
+Day-Care is next door to Wattson's Gym: qualifier 5 keeps him off until
+his badge, and qualifier 4 after it for as long as he waits outside with
+his New Mauville request. These examples assume the request is not
+standing. The Day-Care is open on about 19% of days (17% from 8 badges)
+([days](#days-badges-and-placement)); on its open days:
+
+- **Roxanne** holds it most often through 9 badges: on 53% to 60%
+  through 2 badges, and 26% to 34% from 3 to 9. Her Gym is in Rustboro,
+  far from Route 117, so she comes before her badge.
+- **Blue** takes 27% to 35% through 2 badges, then 22% to 27% through 9,
+  and 14% to 19% after.
+- **Wattson** joins at 3 badges, his own, with 24% to 33% through 9
+  badges, and from 10 badges on he holds it most often, on 43% to 51%.
+  Roxanne takes 16% to 20% then.
+- **Will** joins at 6 badges, once within reach, with 6% to 10%, and
+  **Brock** and **Misty** take 4% to 9% each from 3 badges.
+- On 4% to 5% of its open days through 2 badges the Day-Care stands
+  empty, when everyone drawable was drawn elsewhere first.
+
+**The eggs.** Each trainer's egg is their highest-numbered filler slot,
+walked back to what breeding would give ([the egg](#the-egg)):
+
+| Trainer | Filler slot | Egg | Egg cycles | Steps to hatch | Egg move from the pool |
+| --- | --- | --- | ---: | ---: | --- |
+| Roxanne | 5, Bastiodon | SHIELDON | 30 | about 7,900 | COUNTER (her pool's first Shieldon egg move; ROCK BLAST is not in it) |
+| Wattson | 6, Ampharos | MAREEP | 20 | about 5,400 | CHARGE (the only Mareep egg move in his pool) |
+| Blue | 5, Scizor | SCYTHER | 25 | about 6,700 | none: no move in his pool is a Scyther egg move |
+
+Roxanne's slot 6 is Rampardos, an ace, and Blue's is Arcanine, so each
+takes slot 5. Wattson's slot 6 is a filler, Ampharos, so his egg is its
+line's base, Mareep. Scenes 1 and 2 follow one save; Scene 3 another.
+
+**Scene 1: Roxanne, an egg at the Day-Care** (0 badges, world progress
+0, day 18). The Day-Care is open, and its draw falls on Roxanne (9 of
+18). Her TR is 24, so her fame threshold, `min(80, 24 - 10) = 14`, is
+above the player's TR 0, and she introduces herself:
+
+```text
+ROXANNE: I'm ROXANNE. I study POKéMON battles, and I love to  MEET
+         teach!
+ROXANNE: Um... excuse me? Sorry!                              ASK
+ROXANNE: Could you hold on to this egg for a while?           quest line
+> Yes
+ROXANNE: Excellent! Full marks for you!                       YES
+{PLAYER} received an EGG.                                     system line
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
+```
+
+The claim bit is set, with no reward and no friendship yet: both wait
+for the hatching. Roxanne now has an outstanding egg, a SHIELDON that
+knows COUNTER, and the haunt's follow-up bit is set, so this meeting
+never asks after it. She is a Stranger still, and talking to her again
+today is `AGAIN`, `QUIRK`, and `BYE`.
+
+**Scene 2: the hatching** (2 badges, world progress 20, day 62). The
+player has walked about 8,000 steps with the egg in the party, and it
+has hatched into SHIELDON, Lv 1, with COUNTER among its moves. Roxanne
+holds the Day-Care again (4 of 8), a new placement, and the hatched
+follow-up takes the place of the proposal. The player beat her at
+Rustboro for their first badge (+10), so she is Met:
+
+```text
+ROXANNE: Hello again! I remember you. Your progress is        AGAIN
+         fascinating!
+ROXANNE: Still holding on to my egg?                          follow-up
+ROXANNE: It hatched?! ...It's already attached to you. Keep   hatched
+         it. It belongs with you now.
+ROXANNE: Wonderful! That was textbook-perfect!                PRAISE
+ROXANNE: Take this HARD STONE. A reward for such a good       GIFT
+         student!
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
+Registered ROXANNE's number in the POKéGEAR.                  system line
+```
+
+This is the first line that says the player keeps the hatchling. HARD
+STONE is the first entry of her
+[pool](notable-haunt-reward-pools.md#roxanne), and the quest adds 10
+points (10 + 10 = 20), which crosses the Friend threshold, so she hands
+over her number. The follow-up never touched the claim bit, so the
+Day-Care's own quest is still open: the next talk proposes another egg,
+her second.
+
+**Scene 3: Wattson, an egg with no room** (3 badges, world progress 30,
+day 35). Wattson is no longer kept off: the player beat him at Mauville
+for their third badge (+10), so he is Met, and his request is behind
+them. The Day-Care is open, and its draw falls on him (4 of 16). The
+player's party is full:
+
+```text
+WATTSON: Wahahahah! You again! Your face is getting familiar! AGAIN
+WATTSON: Hey, hey, listen up!                                 ASK
+WATTSON: Could you hold on to this egg for a while?           quest line
+> Yes
+WATTSON: Wahahahah! Electrifying!                             YES
+{PLAYER} received an EGG.                                     system line
+There's no room in the party. The EGG was sent to the PC.     system line
+WATTSON: Wahahahah! Off you go! Stay charged!                 BYE
+```
+
+The egg is a MAREEP that knows CHARGE, and it sits in a box. A boxed egg
+doesn't progress, so it hatches only after the player moves it into the
+party and walks about 5,400 steps. Wattson's outstanding bit is set, and
+talking to him again today is `AGAIN`, `QUIRK` ("I tinker with gadgets
+and traps for fun! Wahahahah!"), and `BYE`. His next placement anywhere
+asks "Still holding on to my egg?" first.
+
+**What this example shows.** The ask suits the place: in a Day-Care,
+holding an egg is a small favour of trust, not a test. Egg sitting spans
+meetings, so the egg is given on one day and settled on another,
+wherever the trainer is placed, and a full party only moves the egg to
+the PC. The trainer's touch is small: Roxanne's egg knows COUNTER,
+Wattson's CHARGE, and Blue's, a Scyther, no move at all. And the draw
+follows the story: Wattson, who would otherwise lead, is kept off until
+his badge, so the early Day-Care belongs to Roxanne and Blue, and from
+10 badges it is Wattson's.
+## Worked example: Trainer Hill
+
+**Tags.** Region Hoenn; no theme types; not elite; no hometown; activity
+train (trainers come to put their teams through the hill's gauntlet);
+setting public; capacity 1; quest Handicap. Map `TrainerHill_Entrance`,
+the lobby of the Trainer Hill on Route 111, 19 by 17 tiles, the only map
+the haunt lists. Its doors are the warps at (9, 16) and (10, 16) on the
+south wall, onto Route 111, and the stairs at (9, 1) lead up to the
+challenge floors, which the quest never uses. The attendant Teala stands
+at (11, 6), the nurse at (4, 9), the clerk at (14, 9), and two visitors
+at (5, 14) and (14, 15); the records sign is at (8, 10), and the
+challenge's entry trigger is at (9, 6), in the narrow hall to the
+stairs. The standing tile is (15, 11), in the open east side of the
+lobby, and the buddy stands beside it at (16, 11). Both tiles are free
+of collision and of the map's objects, triggers, and warps: the nearest
+object is the clerk, two rows up and one column west, and the trigger is
+six columns west and five rows up. The haunt's lines speak of neither
+the challenge nor its attendant ([design rule 2](#design-rules)), and
+the Hill's own scripts and the haunt's battle never touch one another.
+
+**Quest.** "Your whole team against my {ACE}. Think that's enough?" The
+[Handicap](#handicap) is the haunt's whole reason: a trainer 40 to 70 TR
+ahead offers the player one humbling battle at a place built for
+training ([design rule 1](#design-rules)). Its hosts are set by [the
+gate](#the-gate), not by the place, and the Hill is not elite, so no
+aloof trainer can stand here. Only the trainers who start the game 40 or
+more TR ahead of a new save are drawn, and the haunt's pool holds only
+candidates who are 40 to 70 ahead of the player at placement:
+
+| Badges | World progress | Passes the gate here |
+| ---: | ---: | --- |
+| 0 | 0 | Bruno and Drake (TR 45), and Sidney (TR 41) |
+| 1 | 10 | Bruno (TR 50, the gate's 50) and Drake (TR 52); Sidney's TR 49 is one short |
+| 2 to 24 | 20 to 160 | no one: at 2 badges the nearest is Drake at TR 59, one short of the 60 the gate asks |
+
+So the Hill has hosts only at 0 and 1 badges, and it is **empty on its
+open days from 2 badges on**, at every badge count to 24. The reason is
+the gate: each badge adds 10 to the player's TR at first, and 5 later,
+faster than these three grow, and no other Hoenn candidate who trains
+starts 40 ahead. At 8 badges Drake's TR is 93 and the gate asks 120;
+Bruno reaches 94 only at 24 badges, when the gate asks 200. A haunt with
+an empty pool stays empty ([fill](#fill)), so the Hill is a first-hours
+Handicap haunt, and an empty open day is the price of the gate.
+Face-only trainers matter only at a walk, so Bruno, Sidney, and Drake
+all offer the battle in their own voices.
+
+**Who's likely, and why.** Scores at 0 badges (world progress 0;
+placeholder weights). Train is the Sweeper's and the Brawler's activity,
+and with no theme and no hometown it is all that scores:
+
+| Trainer | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: |
+| Bruno | 2 (Brawler) | 0 (settled) | 2 | 4 |
+| Sidney | 2 (Sweeper) | 0 (settled) | 2 | 4 |
+| Drake | 2 (Sweeper) | 0 (settled) | 2 | 4 |
+| Norman | 2 (Sweeper) | 0 (settled) | 2 | outside the gate |
+| Giovanni, Bugsy, Brawly | 2 | 0 (settled) | 2 | outside the gate |
+
+Norman's TR 26 and the three Gym Leaders' 24 are nowhere near 40 ahead
+of a new save. The Hill is open on about 18% of days (16% from 8 badges)
+([days](#days-badges-and-placement)); on its open days:
+
+- At 0 badges **Bruno** holds it on 36%, **Sidney** on 35%, and
+  **Drake** on 29%.
+- At 1 badge **Bruno** holds it on 57% and **Drake** on 43%: Sidney is
+  no longer drawn.
+- From 2 badges the Hill stands empty on 100% of its open days. It still
+  takes one of Hoenn's three open slots, so those days show one fewer
+  Hoenn trainer.
+
+**Rules checked.**
+
+- **Rule 1.** A trainer far ahead who offers a handicap is giving a test
+  and an invitation, never a plea, and it reads the same from Bruno,
+  Sidney, or Drake.
+- **Rule 3.** The gate and the band keep every host 40 to 70 TR ahead,
+  and one attempt per trainer, ever, keeps it a moment, not a grind.
+- **Rule 4, bent by the quest type.** Before the first badge the host is
+  one of three, and from the second the Hill draws no one, so a player
+  meets it only on a few days of the first hours.
+- **Rule 5.** A Handicap needs only the player's party and Bag, so it is
+  doable whenever it opens.
+
+**Scene 1: Bruno, beaten and paid anyway** (0 badges, world progress 0,
+day 37). The Hill is open, and its draw falls on Bruno (4 of 12). The
+player hasn't met him, and his fame threshold, `min(80, 45 - 10) = 35`,
+is above the player's TR 0, so he introduces himself. His ace is his
+signature MACHAMP, stepped down to MACHOP at Lv 26 (Machoke needs Lv
+28), with the totem aura on top:
+
+```text
+BRUNO: I am BRUNO! I train with my POKéMON, body and soul!    MEET
+BRUNO: Hey. Listen closely.                                   ASK
+BRUNO: Your whole team against my MACHOP. Think that's        proposal
+       enough?
+> Yes
+BRUNO: Hoo hah! A true fighter's answer!                      YES
+  (the battle: MACHOP alone, Lv 26)
+The opposing MACHOP's aura flared to life!                    totem aura
+  (the player's party falls)
+BRUNO: Not bad for being outnumbered. Take this anyway.       loss line
+BRUNO: Take this BLACK BELT. Use it to grow even stronger!    GIFT
+BRUNO: Train hard! Hoo hah!                                   BYE
+```
+
+The loss pays all the same, with no `PRAISE` ([the handicap
+outcome](#the-handicap-outcome)), and the party is healed before the
+loss line: no whiteout. BLACK BELT is the first entry of his
+[pool](notable-haunt-reward-pools.md#bruno), and the completed quest
+makes him Met (10). His attempt is spent: wherever he is placed at a
+Handicap haunt again, he gives the [callback](#after-a-handicap), "Come
+back when you can take me one-on-one.", once per placement.
+
+**Scene 2: Drake, outnumbered and beaten** (1 badge, world progress 10,
+day 31). The Hill is open, and its draw falls on Drake (9 of 18). Drake
+is a stranger: his fame threshold, `min(80, 52 - 10) = 42`, is above the
+player's TR 10. His signature SALAMENCE steps down to BAGON at Lv 28
+(Shelgon needs Lv 30), and the player wins:
+
+```text
+DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
+       takes?
+DRAKE: Hmph. Listen.                                          ASK
+DRAKE: Your whole team against my BAGON. Think that's enough? proposal
+> Yes
+DRAKE: Good. That took virtue.                                YES
+  (the battle: BAGON alone, Lv 28)
+The opposing BAGON's aura flared to life!                     totem aura
+  (BAGON faints; no prize money is paid)
+DRAKE: …Six against one, and you actually did it.             win line
+DRAKE: Superb! You have earned my respect.                    PRAISE
+DRAKE: Take this DRAGON FANG. A worthy trainer should have    GIFT
+       it.
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+DRAGON FANG is the first entry of his
+[pool](notable-haunt-reward-pools.md#drake), and a win counts as the
+completed quest (10), never as a first win over him. His attempt is
+spent too, so a later Drake at the Hill, or anywhere with a Handicap,
+gives "Still thinking about our six-on-one?" instead.
+
+**Scene 3: an empty open day** (2 badges, world progress 20, day 62).
+The player's second badge has just come in. The Hill is open today, but
+its pool is empty: Bruno's TR is 56, Sidney's 57, and Drake's 59, and
+the gate asks 60. The standing tile shows no one. Hoenn's other two open
+haunts today are the Hoenn Safari Zone (Norman) and the Route 117
+Day-Care (Roxanne). Nothing is saved for the Hill, and from here on no
+one is drawn here.
+
+**What this example shows.** A Handicap haunt is a gate before it is a
+place: the Hill, a public training hall on Route 111, has hosts only
+while the player is new, and goes quiet the day the player's TR passes
+the threshold, with a loss still paying and one attempt per trainer.
+Bruno, Sidney, and Drake are the first three to be 40 ahead of a new
+save, and each offers the same proposal in their own voice, so the
+proposal's {ACE} is BAGON from Drake and MACHOP from Bruno at the same
+TR. The empty days are real, and the simulator shows them from the
+second badge, as it does Johto's [Sprout
+Tower](#worked-example-sprout-tower); the Hill is the third worked
+[Handicap](#handicap) haunt.
+## Worked example: Fiery Path
+
+**Tags.** Region Hoenn; themes Fire and Ground; not elite; no hometown;
+activity train (trainers toughen up their POKéMON in the lava-warmed
+tunnel); setting remote; capacity 1; quest Walk with me. Map
+`FieryPath`, 35 by 38 tiles, the one map the haunt lists. The tunnel
+runs through the ridge that splits Route 112, and its two doors are
+warps onto Route 112: the south door at (26, 36) and the north door, on
+the Mt. Chimney side, at (26, 4).
+
+- **Start.** The standing tile is (26, 32), four tiles inside the south
+  door in the passage along x 25-27, and the buddy's, derived, is (27,
+  32). Both are free of collision and of the map's objects: the six
+  Strength boulders, at (10, 15), (17, 15), (8, 11), (3, 12), (6, 23),
+  and (5, 24), and the two item balls, at (8, 3) and (7, 32), are all in
+  the west pockets, far from the pair.
+- **Exit.** The north warp, at (26, 4).
+- **Wrong exit.** The south warp at (26, 36), four tiles from the start.
+  The map has no other warp.
+- **Doable.** The two doors are in the same on-foot component: the
+  passage from the south door climbs to the large chamber at y 20-22,
+  leads up the narrow hall at x 19-21, and reaches the north chamber, so
+  no boulder is moved and the walk needs no field move ([design rule
+  5](#design-rules)). The boulders block only the west item pockets.
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Walk it with me, out to the north side?" |
+| Done line | "That's the north side. Thanks for the company." |
+
+The tunnel's [land table](hoenn-encounter-tables.md#fiery-path) is a mixed
+crowd for the walk's tag battles: a Numel line, a Timburr line, Torkoal,
+Gulpin, Roggenrola, and Heatmor by day, among others, with Woobat at
+night. The haunt has no story scene to avoid; its lines name only the
+north side ([design rule 2](#design-rules)).
+
+**Quest.** The walk is an invitation, not a plea: the line names the north
+side as where it ends, and reads the same from Norman, Giovanni, or Blue
+([design rule 1](#design-rules)).
+
+**Who's likely, and why.** The setting is remote and the tunnel is not
+elite, so no aloof trainer is a candidate. Scores at 1 badge (world
+progress 10; placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Giovanni | 4 (Rhyperior, Ground) | 2 (Brawler: train) | 0 (settled) | 6 | 36 |
+| Brock | 4 (Steelix, Ground) | 0 | 1 (rising: train) | 5 | 25 |
+| Blue | 2 (Arcanine, Fire) | 0 | 1 (rising) | 3 | 9 |
+| Norman | 0 | 2 (Sweeper: train) | 1 (rising) | 3 | 9 |
+| Bugsy | 0 | 2 (Sweeper) | 0 (settled) | 2 | 4 |
+| Brawly | 0 | 2 (Brawler) | 0 (settled) | 2 | 4 |
+| Flannery | 4 (Torkoal, Fire) | 0 | 0 (settled) | 4 | kept off |
+| Drake | 2 (Flygon, Ground) | 2 (Sweeper) | 1 (rising) | 5 | out of reach |
+| Bruno | 0 | 2 (Brawler) | 1 (rising) | 3 | out of reach |
+
+Norman is placed here only for a player who wasn't raised in his
+household, as these examples assume: a Kanto or Johto start. Route 112
+meets Lavaridge, so the tunnel is next door to Flannery's Gym, and
+qualifier 5 keeps her off until her badge ([candidates](#candidates)).
+Drake's TR 52 and Bruno's 50 are more than 30 above the player's 10, so
+both are out of reach at 1 badge. The tunnel is open on about 19% of
+days (17% from 8 badges) ([days](#days-badges-and-placement)); on its
+open days:
+
+- **Norman** holds it most often through 3 badges, on 26% to 34%, with
+  **Giovanni** on 20% to 23% and **Blue** on 15% to 23%. **Bugsy** takes
+  8% to 16%, **Brawly** 6% to 13%, and **Brock** 6% to 10%.
+- **Flannery** joins at 4 badges, her own, with 19% to 27%, and
+  **Bruno** joins at 4 with 2% to 9%. After that **Giovanni** takes 13%
+  to 25%, **Norman** 6% to 15%, and **Blue** 5% to 11%.
+- **Drake** joins at 5 badges, once within reach, with 10% to 16%, and
+  **Sidney** joins at 5 with 4% to 10%.
+- Brawly, Flannery, Drake, Sidney, and Bruno are face-only, with no
+  walking frames, so Brawly's draws early and, from 5 badges, a large part
+  of the tunnel's open days give `QUIRK` here until their sheets are
+  drawn, as Bruno does at Rock Tunnel; placement and the shares above
+  don't change.
+
+The scenes below each follow a different save.
+
+**Scene 1: Norman, a walk through the tunnel** (1 badge, world progress
+10, day 57). The tunnel is open, and its draw falls on Norman (9 of 22).
+His TR is 34, so his fame threshold, `min(80, 34 - 10) = 24`, is above
+the player's TR 10, and he introduces himself:
+
+```text
+NORMAN: I'm NORMAN. A GYM LEADER, but a father first.         MEET
+NORMAN: Ahem. Might I have a word?                            ASK
+NORMAN: Walk it with me, out to the north side?               quest line
+> Yes
+NORMAN: Thank you. I knew you had it in you.                  YES
+```
+
+Norman follows the player north through the tunnel to the door at (26,
+4):
+
+```text
+  (wild pairs, such as NUMEL and TIMBURR, are tag battles,
+   with NORMAN's team beside the player's first three; at TR
+   34 his team is three: SPINDA Lv 19, ZIGZAGOON Lv 19, and
+   VIGOROTH Lv 21)
+```
+
+His signature SLAKING is stepped down to VIGOROTH, and his LINOONE to
+ZIGZAGOON. At the north door:
+
+```text
+NORMAN: That's the north side. Thanks for the company.        done line
+NORMAN: Well done! You've grown. I can see it.                PRAISE
+NORMAN: Take this SILK SCARF. Use it wisely.                  GIFT
+NORMAN: Take care. And keep training hard.                    BYE
+```
+
+SILK SCARF is the first entry of his
+[pool](notable-haunt-reward-pools.md#norman), and the walk makes him Met
+(10 points). He is back at his standing tile by the south door; the next
+talk there is `AGAIN`, `QUIRK`, and `BYE`.
+
+**Scene 2: Blue, a walk that is given up** (2 badges, world progress 20,
+day 19). The tunnel's draw falls on Blue (9 of 22). His TR is 26, so his
+fame threshold, `min(80, 26 - 10) = 16`, is at or below the player's TR
+20: he has heard of them.
+
+```text
+BLUE: You're {PLAYER}? Everyone's talking about you. Not me,  HEARD
+      though.
+BLUE: Hey, {PLAYER}. A second?                                ASK
+BLUE: Walk it with me, out to the north side?                 quest line
+> Yes
+BLUE: Heh, knew you'd say yes!                                YES
+```
+
+His team is two, beside the player's first three. After a hard fight
+with a wild pair in the first chamber, the player turns back toward the
+south door, and its trigger at (26, 36) stops them:
+
+```text
+Giving up on the walk?                                        system line
+> Yes
+BLUE: Pfft. Whatever. Your loss!                              NO
+```
+
+The walk ends with no reward, and Blue is back at his standing tile with
+the quest still open. The wrong exit costs nothing, and the next talk
+proposes the same walk again.
+
+**Scene 3: Flannery, a talk without a walk** (4 badges, world progress
+40, day 33). Flannery is no longer kept off: the player beat her at
+Lavaridge for their fourth badge (+10), so she is Met. The tunnel is
+open, and its draw falls on her (16 of 34). Her sheet is face-only, so
+the walk can't start, and the haunt behaves as if its quest were
+completed for the talk: the greeting, `QUIRK`, and `BYE`, with the claim
+bit clear:
+
+```text
+FLANNERY: Oh, hi again! I'm starting to get to know you!      AGAIN
+FLANNERY: I was trying to act all cool... That's not really   QUIRK
+          me, is it?
+FLANNERY: See you! Stay fired up!                             BYE
+```
+
+No walk is proposed when it can't be done ([design rule
+5](#design-rules)). When Flannery's sheet is drawn, the same placement
+will offer the walk, with the claim bit still clear.
+
+**What this example shows.** A tunnel through a ridge is better with
+company, and the ask is an invitation that reads the same from a Gym
+Leader at the player's own level and from one well ahead of them. The
+reward is the crossing itself: the exit is the far door, the wrong exit
+is the near one, and a walk given up can be started again. The hosts are
+a regular and a rotation: Norman through 3 badges, with Giovanni, Blue,
+and the small fry steady, and Giovanni, Flannery, Drake, Sidney, and
+Bruno arriving as they come within reach. Flannery's Gym is a short walk
+down Route 112, so she is kept off until she has been beaten, and the
+face-only hosts show that a walk is offered only by a trainer who can
+walk.
+## Worked example: Lavaridge hot springs
+
+**Tags.** Region Hoenn; themes Fire and Ground; not elite; no hometown;
+activities relax and sightsee (trainers come to soak, and to look at the
+town's steam and ash); setting public; capacity 1; quest Bring me, kind
+drink. The haunt's name is `HOT SPRINGS`, which Courier's lines use for
+it. Map `LavaridgeTown`, the town, 20 by 20 tiles, whose one open edge
+is on the east, onto Route 112. The springs are a nook in the north-west
+corner, x 3-6 on rows 3-5, and its one way in is the Pokémon Center's
+back door at (9, 2): a corridor along row 1 leads west to (6, 1), and
+(6, 2) and then (6, 3) lead down into the springs. The two old women who
+tend them stand at (4, 4) and (5, 4), the expert at (5, 1), and a hidden
+ICE HEAL lies at (4, 5). The standing tile is (6, 4), just inside the
+springs, and the buddy stands beside it, derived, at (6, 5). Both tiles
+are free of collision and of the map's objects and background events.
+The springs' own trigger is the tile at (6, 3), directly north of the
+standing tile and the only tile joining the corridor to the nook, so a
+player crosses it on the way in, and the haunt neither reads nor moves
+it. Flannery's Gym door is at (5, 15) and the rival's scene starts at
+(6, 16) and (12, 15), all in the south of the town, far from the pair,
+and the haunt's lines speak of neither ([design rule 2](#design-rules)).
+
+**Quest.** A soak in the springs makes a trainer thirsty, and the ask is
+one cheap item from the player's own Bag. The haunt uses the [Bring
+me](#bring-me) proposal and authors its done line:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Got a drink on you? Bring me one." |
+| Done line | "Thanks. Just the thing after a soak in the springs." |
+
+The kind is drink, a list of five items in the Medicine pocket: FRESH
+WATER, SODA POP, LEMONADE, MOOMOO MILK, and BERRY JUICE. It is a list
+because the drinks share their sort type with the potions, so the Bag
+screen refuses a POTION, a REVIVE, or any other medicine with the system
+line "That's not a drink." and stays open. With no drink in the Bag,
+`YES` is followed by `NOT_READY` and `BYE`, and the Bag doesn't open.
+Cancelling the Bag screen ends the talk with `BYE` and costs nothing.
+The ask is small enough for a beginner to meet and fits a trainer of any
+strength ([design rule 1](#design-rules)), and it needs nothing but the
+Bag ([design rule 5](#design-rules)).
+
+**Who's likely, and why.** Scores at 2 badges (world progress 20;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Brock | 4 (Steelix, Ground) | 2 (Field marshal: sightsee) | 0 (rising) | 6 | 36 |
+| Giovanni | 4 (Rhyperior, Ground) | 0 | 1 (settled: relax) | 5 | 25 |
+| Misty | 0 | 2 (Field marshal) | 1 (settled) | 3 | 9 |
+| Blue | 2 (Arcanine, Fire) | 0 | 0 (rising) | 2 | 4 |
+| Roxanne | 0 | 2 (Turtle: relax) | 0 (rising) | 2 | 4 |
+| Flannery | 4 (Torkoal, Fire) | 0 | 1 (settled) | 5 | kept off |
+| Will | 0 | 2 (Field marshal) | 0 (rising) | 2 | out of reach |
+| Drake | 2 (Flygon, Ground) | 0 | 0 (rising) | 2 | out of reach |
+
+The themes pull the Ground aces, Brock's Steelix and Giovanni's
+Rhyperior, and Flannery's Torkoal and Blue's Arcanine for Fire; relax is
+the Turtle's activity, sightsee the Field marshal's, and a settled
+trainer scores one more. Lance, Steven, Wallace, and Glacia would score
+too, but they are aloof, and a public haunt never draws them
+([candidates](#candidates)); Tate & Liza are never placed. Will's TR 58
+and Drake's 59 are more than 30 above the player's 20, so both are out
+of reach at 2 badges. The springs are in Flannery's own town, so
+qualifier 5 keeps her off until her badge. The springs are open on about
+19% of days (17% from 8 badges) ([days](#days-badges-and-placement)); on
+its open days:
+
+- **Roxanne** holds it most often through 3 badges, on 28% to 45%, with
+  **Giovanni** on 19% to 27%, **Blue** on 15% to 23%, and **Brock** on
+  8% to 16%. Her Gym is in Rustboro, far from Lavaridge, so she comes
+  before her badge.
+- **Flannery** joins at 4 badges, her own, and holds it most often from
+  then on: 55% at 4 badges, and 29% to 44% after. The springs are her
+  town's, as the Cianwood shore is Chuck's.
+- After that **Giovanni** takes 13% to 22%, **Brock** 11% to 19%, and
+  **Roxanne** 6% to 11%.
+- **Drake** joins at 5 badges, once within reach, with 7% to 14%, and
+  **Will** at 6 with 2% to 4%. **Misty** takes 1% to 4% throughout, and
+  through 3 badges the springs stand empty on 1% to 2% of open days.
+
+The scenes below each follow a different save.
+
+**Scene 1: Roxanne, a bad pick first** (0 badges, world progress 0, day
+13). The springs are open, and the draw falls on Roxanne (9 of 18). Her
+TR is 24, so her fame threshold, `min(80, 24 - 10) = 14`, is above the
+player's TR 0, and she introduces herself. The player carries a POTION
+and a FRESH WATER:
+
+```text
+ROXANNE: I'm ROXANNE. I study POKéMON battles, and I love to  MEET
+         teach!
+ROXANNE: Um... excuse me? Sorry!                              ASK
+ROXANNE: Got a drink on you? Bring me one.                    quest line
+> Yes
+ROXANNE: Excellent! Full marks for you!                       YES
+  (the Bag opens on the Medicine pocket; the player tries the
+   POTION)
+That's not a drink.                                           system line
+  (the screen stays open, and the player picks the FRESH
+   WATER, which leaves the Bag)
+ROXANNE: Thanks. Just the thing after a soak in the springs.  done line
+ROXANNE: Wonderful! That was textbook-perfect!                PRAISE
+ROXANNE: Take this HARD STONE. A reward for such a good       GIFT
+         student!
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
+```
+
+HARD STONE is the first entry of her
+[pool](notable-haunt-reward-pools.md#roxanne), and the quest makes her
+Met (10 points). Nothing was lost on the wrong pick: the POTION is still
+in the Bag.
+
+**Scene 2: Blue, with nothing to drink** (2 badges, world progress 20,
+day 28). The springs are open, and the draw falls on Blue (4 of 8). His
+TR is 26, so his fame threshold, `min(80, 26 - 10) = 16`, is at or below
+the player's TR 20: he has heard of them. The player's Medicine pocket
+holds potions and nothing to drink:
+
+```text
+BLUE: You're {PLAYER}? Everyone's talking about you. Not me,  HEARD
+      though.
+BLUE: Hey, {PLAYER}. A second?                                ASK
+BLUE: Got a drink on you? Bring me one.                       quest line
+> Yes
+BLUE: Heh, knew you'd say yes!                                YES
+BLUE: What, that's it? You're not ready. Come back later!     NOT_READY
+BLUE: Smell ya later!                                         BYE
+```
+
+The Bag doesn't open, and nothing changes; the quest stays open this
+placement. The player buys a LEMONADE on the way and comes back the same
+day. He has introduced himself, so he greets with `AGAIN`, then proposes
+again:
+
+```text
+BLUE: Oh, you again. Keep this up and I'll remember you!      AGAIN
+  (ASK, the proposal, YES, and the Bag; the player picks the
+   LEMONADE, and one leaves the Bag)
+BLUE: Thanks. Just the thing after a soak in the springs.     done line
+BLUE: Not bad! ...For someone who isn't me, anyway.           PRAISE
+BLUE: Take this SILK SCARF. Gramps says I should share. Ugh.  GIFT
+BLUE: Smell ya later!                                         BYE
+```
+
+SILK SCARF is the first entry of his
+[pool](notable-haunt-reward-pools.md#blue), and the quest makes him Met
+(10 points); the player has never fought him.
+
+**Scene 3: Flannery, at home** (4 badges, world progress 40, day 22).
+With her badge won, Flannery can hold her own town's springs, and today
+she does (25 of 33). The player beat her for their fourth badge (+10),
+so she is Met. The player has a SODA POP left, the cheapest drink they
+hold:
+
+```text
+FLANNERY: Oh, hi again! I'm starting to get to know you!      AGAIN
+FLANNERY: Oh, um... can I say something?                      ASK
+FLANNERY: Got a drink on you? Bring me one.                   quest line
+> Yes
+FLANNERY: Yes! That's the fiery spirit I like!                YES
+  (the Bag opens on the Medicine pocket; the player picks the
+   SODA POP)
+FLANNERY: Thanks. Just the thing after a soak in the springs. done line
+FLANNERY: Wow! That was hot! You really burned bright!        PRAISE
+FLANNERY: Take this LAVA COOKIE! Keep that fire burning!      GIFT
+FLANNERY: See you! Stay fired up!                             BYE
+Registered FLANNERY's number in the POKéGEAR.                 system line
+```
+
+LAVA COOKIE is the first entry of her
+[pool](notable-haunt-reward-pools.md#flannery), and the quest adds 10
+points (10 + 10 = 20), which crosses the Friend threshold, so she hands
+over her number. Talking to her again today is `HELLO`, `QUIRK` ("I was
+trying to act all cool... That's not really me, is it?"), and `BYE`.
+
+**What this example shows.** A soak in the springs is thirsty work, so
+the ask is one cheap drink from the Bag: the cheapest the player holds,
+or none at all, in which case the trainer waits and the quest stays
+open. Drinks are a list, so a potion is refused with a system line and
+nothing is lost. The nook is the town's quiet corner, and the pair
+stands inside it without moving the springs' own trigger or touching the
+story in the south. The draw follows the place and the story: Ground and
+Fire aces and a Turtle's relax give Roxanne and Giovanni the early
+springs, and Flannery, whose home it is, comes only after her badge,
+then holds it most often.
+## Worked example: Fortree City
+
+**Tags.** Region Hoenn; themes Flying and Bug; not elite; hometown
+Fortree; activities sightsee and relax (trainers come to look at the
+treehouses, and to sit among the birds); setting public; capacity 1;
+quest Bring me, kind berry. Map `FortreeCity`, the town in the trees, 40
+by 20 tiles, with an open edge on the west, onto Route 119, and one on
+the east, onto Route 120. A long walkway runs along row 4 from x 9 to x
+33, and the treehouse doors open off it at (10, 3), (17, 3), (25, 3),
+and (32, 2); the Pokémon Center's door is at (5, 6), the Mart's at (4,
+14), and the decoration shop's at (37, 13). Winona's Gym door is at (22,
+11), in a pocket in the south of the town that the walkway reaches only
+through the path at x 25, where a Kecleon sleeps at (25, 8) and walls it
+off. The standing tile is (19, 4), on the walkway between the doors at
+(17, 3) and (25, 3), and the buddy stands beside it, derived, at (20,
+4). Both tiles are free of collision and of the map's objects: the
+nearest, the Kecleon, is six columns east and four rows south, and the
+man at (31, 3) is twelve columns east. The Kecleon counts as solid
+wherever the tiles are checked, and the pair is on the walkway side of
+it, which reaches both of the town's edges. The haunt's lines say
+nothing of the Kecleon or the Gym ([design rule 2](#design-rules)).
+
+**Quest.** A town in the trees is a place where berries are always
+wanted, and the ask is one cheap item from the player's own Bag. The
+haunt uses the [Bring me](#bring-me) proposal and authors its done line:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Got a BERRY on you? Bring me one." |
+| Done line | "Thanks. The birds up here will be glad of these." |
+
+The kind is berry, the whole Berries pocket, so any berry the player
+holds will do. With no berry in the Bag, `YES` is followed by
+`NOT_READY` and `BYE`, and the Bag doesn't open. And since the pocket
+holds only berries, there is no wrong pick to refuse; cancelling the Bag
+screen ends the talk with `BYE` and costs nothing. The ask is small
+enough for a beginner and fits a trainer of any strength ([design rule
+1](#design-rules)), and it needs nothing but the Bag ([design rule
+5](#design-rules)).
+
+**Who's likely, and why.** Scores at 5 badges (world progress 50;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Hometown | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Brock | 2 (Aerodactyl, Flying) | 2 (Field marshal) | 0 (rising) | 0 | 4 | 16 |
+| Misty | 2 (Gyarados, Flying) | 2 (Field marshal) | 0 (rising) | 0 | 4 | 16 |
+| Bugsy | 4 (Scizor, Bug) | 0 | 0 (rising) | 0 | 4 | 16 |
+| Drake | 4 (Salamence, Flying) | 0 | 0 (rising) | 0 | 4 | 16 |
+| Roxanne | 0 | 2 (Turtle) | 0 (rising) | 0 | 2 | 4 |
+| Winona | 4 (Altaria, Flying) | 0 | 0 (rising) | 3 | 7 | kept off |
+| Will | 4 (Xatu, Flying) | 2 (Field marshal) | 0 (rising) | 0 | 6 | out of reach |
+
+The Flying and Bug themes pull Drake's Salamence, Bugsy's Scizor, and
+the Flying aces behind Brock's Aerodactyl and Misty's Gyarados; sightsee
+is the Field marshal's, relax the Turtle's, and Fortree's own Gym Leader
+scores 3 more for her hometown. Lance, Wallace, Steven, and Glacia would
+score too, but they are aloof, and a public haunt never draws them
+([candidates](#candidates)); Tate & Liza are never placed. Winona's Gym
+is in the town, so qualifier 5 keeps her off until her badge. Will's TR
+81 is more than 30 above the player's 50, so he is out of reach at 5
+badges. The town is open on about 19% of days (17% from 8 badges)
+([days](#days-badges-and-placement)); on its open days:
+
+- **Bugsy** holds it most often from 1 badge through 4, on 39% to 47%,
+  with **Roxanne** on 30% to 42% through 4 badges. **Brock** takes 8% to
+  15% and **Misty** 4% to 8%, and through 4 badges the town stands empty
+  on 2% to 7% of open days.
+- **Drake** joins at 5 badges, once within reach, and holds it most
+  often there, on 31%, with **Bugsy** on 29% and **Roxanne** on 17%.
+- **Winona** joins at 6 badges, her own, and holds it most often from
+  then on, on 45% to 52%: the town is hers, and the player meets her
+  there once she is beaten.
+- After that **Drake** takes 12% to 20%, **Bugsy** 10% to 16%, **Will**
+  5% to 12% (he joins at 6 badges, once within reach), **Brock** 5% to
+  8%, **Misty** 3% to 6%, and **Roxanne** 2% to 6%.
+
+The scenes below each follow a different save.
+
+**Scene 1: Roxanne, an empty Bag of berries** (0 badges, world progress
+0, day 37). The town is open, and its draw falls on Roxanne (9 of 59).
+Her TR is 24, so her fame threshold, `min(80, 24 - 10) = 14`, is above
+the player's TR 0, and she introduces herself. The player has no berry
+on them:
+
+```text
+ROXANNE: I'm ROXANNE. I study POKéMON battles, and I love to  MEET
+         teach!
+ROXANNE: Um... excuse me? Sorry!                              ASK
+ROXANNE: Got a BERRY on you? Bring me one.                    quest line
+> Yes
+ROXANNE: Excellent! Full marks for you!                       YES
+ROXANNE: Not quite. You still need to study a little more.    NOT_READY
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
+```
+
+The Bag doesn't open, and nothing changes; the quest stays open this
+placement. A berry picked up on the way and a second talk the same day
+would complete it: she has introduced herself, so she would greet with
+`AGAIN` and propose again.
+
+**Scene 2: Drake, a Stranger in the trees** (5 badges, world progress
+50, day 11). Drake holds the town (16 of 20). His TR is 79, so his fame
+threshold, `min(80, 79 - 10) = 69`, is above the player's TR 50. The
+player gives an ORAN BERRY, the cheapest berry they hold:
+
+```text
+DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
+       takes?
+DRAKE: Hmph. Listen.                                          ASK
+DRAKE: Got a BERRY on you? Bring me one.                      quest line
+> Yes
+DRAKE: Good. That took virtue.                                YES
+  (the Bag opens on the Berries pocket; the player picks an
+   ORAN BERRY, and one leaves the Bag)
+DRAKE: Thanks. The birds up here will be glad of these.       done line
+DRAKE: Superb! You have earned my respect.                    PRAISE
+DRAKE: Take this DRAGON FANG. A worthy trainer should have    GIFT
+       it.
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+DRAGON FANG is the first entry of his
+[pool](notable-haunt-reward-pools.md#drake), and the quest makes him Met
+(10 points). Talking to him again today is `AGAIN`, `QUIRK` ("Dragons
+heed only those with true virtue. Remember that."), and `BYE`.
+
+**Scene 3: Winona, in her own town** (6 badges, world progress 60, day
+37). With her badge won, Winona can hold her own town, and today she
+does (49 of 101). The player beat her for their sixth badge (+10), so
+she is Met:
+
+```text
+WINONA: Ah, hello again. I remember you well.                 AGAIN
+WINONA: Hmm. Listen carefully.                                ASK
+WINONA: Got a BERRY on you? Bring me one.                     quest line
+> Yes
+WINONA: Thank you. That was graceful of you.                  YES
+  (the Bag opens on the Berries pocket; the player cancels)
+WINONA: Farewell. May you soar ever higher.                   BYE
+```
+
+Nothing changes, and the quest stays open. The player has made up their
+mind and talks to her again:
+
+```text
+WINONA: Ah, hello again. I remember you well.                 AGAIN
+  (ASK, the proposal, YES, and the Bag; the player picks a
+   PECHA BERRY, and one leaves the Bag)
+WINONA: Thanks. The birds up here will be glad of these.      done line
+WINONA: Splendid! You soared beautifully.                     PRAISE
+WINONA: Please take this SHARP BEAK. May it lift your         GIFT
+        spirits.
+WINONA: Farewell. May you soar ever higher.                   BYE
+Registered WINONA's number in the POKéGEAR.                   system line
+```
+
+SHARP BEAK is the first entry of her
+[pool](notable-haunt-reward-pools.md#winona), and the quest adds 10
+points (10 + 10 = 20), which crosses the Friend threshold, so she hands
+over her number. Talking to her again today is `HELLO`, `QUIRK`, and
+`BYE`.
+
+**What this example shows.** A town in the trees wants berries, and the
+ask costs the player one: the cheapest they hold, or none at all, in
+which case the trainer waits and the quest stays open. The place has its
+own business, the Kecleon at (25, 8) and the Gym behind it, and the
+haunt keeps clear of it: the pair stands on the walkway side, the lines
+are about the birds, and the walk to either edge is open. The draw
+follows the place and the story: Bug and Flying aces make Bugsy and then
+Drake the town's regulars, and Winona, whose home it is, is kept off
+until her badge, then holds it most often.
+
+## Worked example: Mt. Pyre
+
+**Tags.** Region Hoenn; themes Ghost and Psychic; not elite; no
+hometown; activities lie low and sightsee (trainers come to the mountain
+for quiet and to walk among its graves); setting remote; capacity 1;
+quest Lost something. Map `MtPyre_1F`, the mountain's ground floor, 22
+tiles wide and 19 high, the one map the catalog lists. It has six warps:
+the two south doors at (17, 18) and (18, 18) to Route 122, the two west
+doors at (3, 6) and (4, 6) to the mountain's outer slope, and the stairs
+up to 2F at (11, 1) in the north and (20, 9) in the east. The player
+comes in from Route 122 by Surf and the south doors, up a two-wide
+passage (x 17 and 18, y 13 to 17) into the hall. The standing tile is
+(15, 11), in the hall's south-west corner, with the buddy at (16, 11),
+clear of the path from the south passage to the stairs. Both tiles are
+free of collision and of the map's objects and warps: the nearest are
+the man at (13, 10), two columns west, and the Pokéfan at (17, 8), three
+rows up, and the old woman at (21, 2) is at the far corner. The summit,
+where the orbs are taken, and everything above 1F are the story's, so
+every spot and the stand are on 1F and the haunt's lines speak only of
+the hall's floor and its doors ([design rule 2](#design-rules)). Mt.
+Pyre needs Surf: before the player has it, a trainer drawn here is out
+of reach and meets nobody, as at the Seafoam Islands.
+
+**Lost spots**, in authored order, each checked against the map's
+collision:
+
+| # | Spot | Tile | Found from | Hint |
+| ---: | --- | --- | --- | --- |
+| 0 | The floor of the north alcove, below the stairs at (11, 1) | (10, 3), walkable | (9, 3), (11, 3), (10, 2), or (10, 4) | "by the north graves" |
+| 1 | The floor at the east end of the hall's row y 8, beside the east stairs' door | (21, 8), walkable | (20, 8) or (21, 9) | "near the east stairs" |
+| 2 | The floor just north of the west doors | (4, 5), walkable | (3, 5) or (5, 5) | "by the west door" |
+
+The active spot is the placed trainer's catalog position mod 3 ([Lost
+something](#lost-something)): Brock (position 0) and Phoebe (33) look by
+the north graves, Misty (1), Will (22), Brawly (25), and Juan (31) near
+the east stairs, and Blue (8) by the west door. The Dowsing Machine is
+given on Route 110, so most players arrive with it.
+
+**Quest.** The haunt authors:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Something valuable went missing around here, {HINT}. Find it?" |
+| Done line | "That's the one. I must have dropped it among the graves." |
+
+It is a small favour any trainer might ask, strong or weak, and it walks
+the player round a quiet hall with no battle ([design rule
+1](#design-rules)). `YES` gives the trainer's `YES` and `BYE` and arms
+the active spot; facing it and pressing A finds the keepsake; the next
+talk is the greeting, the done line, `PRAISE`, the next pool entry
+through `GIFT`, and `BYE`, worth +10 friendship.
+
+**Who's likely, and why.** Scores at 3 badges (world progress 30;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Misty | 4 (Starmie, Psychic) | 2 (Field marshal) | 1 (settled) | 7 | 49 |
+| Brawly | 2 (Medicham, Psychic) | 0 | 1 (settled) | 3 | 9 |
+| Brock | 0 | 2 (Field marshal) | 0 (rising) | 2 | 4 |
+| Blue | 2 (Alakazam, Psychic) | 0 | 0 (rising) | 2 | 4 |
+| Juan | 0 | 2 (Hexer) | 0 (rising) | 2 | 4 |
+| Phoebe | 4 (Dusknoir, Ghost) | 2 (Hexer) | 0 (rising) | 6 | out of reach |
+| Will | 4 (Xatu, Psychic) | 2 (Field marshal) | 0 (rising) | 6 | out of reach |
+
+Lying low is the Hexer's activity and sightsee the Field marshal's, and
+the two themes pull Phoebe (Dusknoir), Misty (Starmie), and Will (Xatu).
+Steven, whose Metagross is Psychic too, is aloof: the mountain is remote
+but not elite, so no aloof trainer is a candidate
+([candidates](#candidates)), and Tate & Liza are never placed. Phoebe's
+TR is 63 at this badge count, more than 30 above the player's 30, so she
+is out of reach until 4 badges, and Will until 6. A trainer already
+seated at a Kanto or Johto haunt that day is not in the pool, so Misty's
+weight of 49 buys her only part of the days. The mountain is open on 17%
+to 19% of days ([days](#days-badges-and-placement)); on its open days:
+
+- **Juan** holds it most often through 3 badges, on 33% to 49%, with
+  **Brawly** on 24% to 31%, **Blue** on 18% to 24%, **Misty** on 5% to
+  8%, and **Brock** on 3% to 6%. On up to 1% of open days it stands
+  empty.
+- **Phoebe** joins at 4 badges, once within reach, and from then on
+  holds it most often, on 50% to 75%: the mountain is where she trained,
+  and she is a regular there.
+- After that **Misty** takes 7% to 13%, **Juan** 4% to 7%, **Brawly** 2%
+  to 9%, **Blue** 2% to 5%, and **Brock** 1% to 4%. **Will** joins at 6
+  badges, once within reach, with 9% to 16%.
+
+The scenes below each follow a different save.
+
+**Scene 1: Juan, a search that is found** (3 badges, world progress 30,
+day 36). The mountain is open, and its draw falls on Juan (4 of 8):
+Brock was drawn first, at the Mt. Moon outside, Misty at Viridian City,
+and Brawly at Mt. Mortar, so Blue's 4 is all that is left beside him.
+His TR is 36, so his fame threshold, `min(80, 36 - 10) = 26`, is at or
+below the player's TR 30: he has heard of them. His position is 31, and
+`31 mod 3 = 1`, so his spot is near the east stairs:
+
+```text
+JUAN: Ah, you are {PLAYER}! Your fame precedes you.           HEARD
+JUAN: Ahem. May I have your attention?                        ASK
+JUAN: Something valuable went missing around here, near the   quest line
+      east stairs. Find it?
+> Yes
+JUAN: Magnificent! Such grace in your answer.                 YES
+JUAN: Farewell! Go forth with elegance!                       BYE
+```
+
+The Dowsing Machine beeps along the hall's east side. The player faces
+(21, 8) from (20, 8) and presses A, then talks to him again:
+
+```text
+  (the player faces the floor at (21, 8) and presses A)
+{PLAYER} found the lost keepsake!                             system line
+JUAN: Ah, hello again! Our paths cross gracefully.            AGAIN
+JUAN: That's the one. I must have dropped it among the        done line
+      graves.
+JUAN: Bravo! Truly, that was a work of art!                   PRAISE
+JUAN: Accept this MYSTIC WATER, a token of my appreciation.   GIFT
+JUAN: Farewell! Go forth with elegance!                       BYE
+```
+
+MYSTIC WATER is the first entry of his
+[pool](notable-haunt-reward-pools.md#juan), and the quest makes him Met
+(10 points); the player has not yet fought him.
+
+**Scene 2: Phoebe, the mountain's regular** (4 badges, world progress
+40, day 18). The mountain is open, and its draw falls on Phoebe (36 of
+48). Her TR is 70, so her fame threshold, `min(80, 70 - 10) = 60`, is
+above the player's TR 40, and she introduces herself. Her position is
+33, and `33 mod 3 = 0`, so her spot is by the north graves:
+
+```text
+PHOEBE: Ahahaha! I'm PHOEBE! I can commune with Ghost         MEET
+        POKéMON!
+PHOEBE: Ooh, wait, wait! Listen!                              ASK
+PHOEBE: Something valuable went missing around here, by the   quest line
+        north graves. Find it?
+> Yes
+PHOEBE: Ahahaha! Yay! Thank you!                              YES
+PHOEBE: Bye-bye! Ahahaha! Watch out for ghosts!               BYE
+```
+
+The player walks up the hall, faces (10, 3) from (10, 4), and finds it:
+
+```text
+  (the player faces the floor at (10, 3) and presses A)
+{PLAYER} found the lost keepsake!                             system line
+PHOEBE: Ahahaha! You again! The ghosts remember you, too!     AGAIN
+PHOEBE: That's the one. I must have dropped it among the      done line
+        graves.
+PHOEBE: Ahahaha! Amazing! Even my ghosts got goosebumps!      PRAISE
+PHOEBE: Take this SPELL TAG! It's not haunted. Probably!      GIFT
+        Ahahaha!
+PHOEBE: Bye-bye! Ahahaha! Watch out for ghosts!               BYE
+```
+
+SPELL TAG is the first entry of her
+[pool](notable-haunt-reward-pools.md#phoebe), and the quest makes her Met
+(10 points). Her next entry, the CLEANSE TAG, is open from world progress
+0, and the one after it, a lesson, from 45, so her third quest anywhere
+teaches a move once world progress reaches 45; before that it pays the
+[fallback](#rewards-and-claims). Talking to her again today is `AGAIN`,
+`QUIRK` ("My grandma taught me to talk with ghosts. She's the best!"), and
+`BYE`.
+
+**Scene 3: Blue, a search that waits** (5 badges, world progress 50, day
+324). The mountain is open, and its draw falls on Blue (4 of 48). His TR
+is 60, so his fame threshold, `min(80, 60 - 10) = 50`, is at or below
+the player's TR 50: he has heard of them, though the player has never
+fought him. His position is 8, and `8 mod 3 = 2`, so his spot is by the
+west door:
+
+```text
+BLUE: You're {PLAYER}? Everyone's talking about you. Not me,  HEARD
+      though.
+BLUE: Hey, {PLAYER}. A second?                                ASK
+BLUE: Something valuable went missing around here, by the     quest line
+      west door. Find it?
+> Yes
+BLUE: Heh, knew you'd say yes!                                YES
+BLUE: Smell ya later!                                         BYE
+```
+
+The player climbs the east stairs to 2F, looks around, and comes back
+down. The search stays open through leaving the map, so nothing is lost.
+At the west doors the player faces (4, 5) from (5, 5), and talks to him
+again:
+
+```text
+  (the player faces the floor at (4, 5) and presses A)
+{PLAYER} found the lost keepsake!                             system line
+BLUE: Oh, you again. Keep this up and I'll remember you!      AGAIN
+BLUE: That's the one. I must have dropped it among the        done line
+      graves.
+BLUE: Not bad! ...For someone who isn't me, anyway.           PRAISE
+BLUE: Take this SILK SCARF. Gramps says I should share. Ugh.  GIFT
+BLUE: Smell ya later!                                         BYE
+```
+
+SILK SCARF is the first entry of his
+[pool](notable-haunt-reward-pools.md#blue), and the quest makes him Met
+(10 points).
+
+**What this example shows.** A quiet hall is a place to look around in,
+so the ask is a search, not a fight: the proposal points at a corner of
+the floor, and the Dowsing Machine, given on Route 110, helps. The spot
+comes from the placement, so Brock and Phoebe search by the north
+graves, Misty, Will, Brawly, and Juan near the east stairs, and Blue by
+the west door, and an open search simply waits while the player comes
+and goes. Every spot and the stand sit on 1F, below the summit the story
+owns, and the lines say nothing of it. The draw follows the place:
+before Phoebe is within reach the hall belongs to Juan and Brawly, and
+from the fourth badge it is hers.
+
+## Worked example: Hoenn Safari Zone
+
+**Tags.** Region Hoenn; themes Normal and Flying; not elite; no
+hometown; activity sightsee; setting public; capacity 1; quest
+[Wanted](#wanted). Maps `Route121_SafariZoneEntrance`, the entrance
+building, 18 tiles wide and 14 high, and `SafariZone_South`, the zone's
+south area, whose tables Wanted reads. The building's doors to Route 121
+are the warps at (14, 13) and (15, 13) on the south wall, and the zone's
+gate is the pair at (2, 5) and (3, 5) on the west. The counter is in the
+north: the attendants at (10, 2) and (8, 2), the entrance trigger at (8,
+4), and the welcome attendant at (17, 9). The standing tile is (12, 11),
+in the west half of the four-wide passage (x 12 to 15, y 6 to 12) that
+runs from the south doors up to the hall, with the buddy at (13, 11):
+the two east columns stay open for the player's way in and out. Both
+tiles are free of collision and of the map's objects and triggers; the
+nearest are the welcome attendant, five columns east, and the counter
+trigger, seven rows up and four columns west, so the haunt adds nothing
+to the counter ([design rule 2](#design-rules)). Entry to the zone needs
+the POKéBLOCK CASE and ¥500, but the haunt is the entrance, which
+doesn't: standing inside `SafariZone_South` would cost ¥500 and Safari
+steps on every visit, and Wanted only reads the tables.
+
+**Quest.** The zone is where Hoenn's trainers come to look at rarities,
+so a trainer asking for a species that lives in it is the one ask that
+reads true from everyone: a trade for a POKéMON of the place ([design
+rule 1](#design-rules)). The haunt uses the [Wanted](#wanted) proposal,
+"I'm looking for {WANTED}. Got one to trade?", and the default done
+line, "A fair trade. Look after that one." It is a [Trade](#trade) with
+a fixed ask, so the held item rule, the trade scene, the received
+filler, the traded slot, and the trade-back are Trade's. The wanted
+species is derived, never authored: the strongest species on the zone's
+land table that shares a type with the trainer's aces, and the offered
+filler is the trainer's best filler worth no more than it. The [Hoenn
+Safari south tables](safari-encounter-tables.md#hoenn-safari-south) hold
+Kalos species, and their land table, day and night pooled, has these
+lines, with each line's value (the best final form's base stat total):
+
+| Line value | Local species |
+| ---: | --- |
+| 534 | FENNEKIN, BRAIXEN, DELPHOX (slot 11, the rarest) |
+| 500 | HONEDGE and DOUBLADE (Aegislash; night), HAWLUCHA (day) |
+| 499 | FLETCHLING and FLETCHINDER (Talonflame; day) |
+| 494 | PUMPKABOO, in its Large and Super sizes (Gourgeist) |
+| 481 | HELIOPTILE (Heliolisk) |
+| 470 | KLEFKI |
+| 423 | BUNNELBY (Diggersby) |
+| 411 | SCATTERBUG and SPEWPA (Vivillon), in its Garden and Monsoon patterns |
+
+**Who's likely, and why.** Scores at 5 badges (world progress 50;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Brock | 2 (Aerodactyl, Flying) | 2 (Field marshal) | 0 (rising) | 4 | 16 |
+| Misty | 2 (Gyarados, Flying) | 2 (Field marshal) | 0 (rising) | 4 | 16 |
+| Norman | 4 (Slaking, Normal) | 0 | 0 (rising) | 4 | 16 |
+| Winona | 4 (Altaria, Flying) | 0 | 0 (rising) | 4 | 16 |
+| Drake | 4 (Salamence, Flying) | 0 | 0 (rising) | 4 | 16 |
+| Giovanni | 2 (Persian, Normal) | 0 | 0 (rising) | 2 | 4 |
+| Will | 4 (Xatu, Flying) | 2 (Field marshal) | 0 (rising) | 6 | out of reach |
+
+The zone's two themes pull Norman, Winona, and Drake to the top, with
+Brock and Misty a step behind on a Flying ace and the Field marshal's
+sightseeing. Lance, Wallace, and Steven are aloof, and a public haunt
+never draws them ([candidates](#candidates)); Tate & Liza are never
+placed. Will's TR of 81 is more than 30 above the player's 50, so he is
+out of reach until 6 badges. Norman is never placed for a player raised
+in his household, and these examples assume a player who wasn't. The
+zone is open on 17% to 19% of days ([days](#days-badges-and-placement));
+on its open days:
+
+- **Norman** and **Winona** hold it between them through 4 badges,
+  Norman on 37% to 47% and Winona on 41% to 43%; neither Gym is next
+  door to Route 121. They trade the lead through 10 badges.
+- After that **Norman** takes 21% to 30% and **Winona** 19% to 30%.
+  **Drake** joins at 5 badges, once within reach, with 13% to 28%, and
+  **Will** at 6 with 11% to 20%.
+- **Brock** takes 2% to 11%, **Misty** 3% to 8%, and **Giovanni** 2% to
+  10%.
+
+What each likely host wants and offers, from the land table and the
+catalog rosters, with each trainer at a badge count where they can be
+drawn here ([days](#days-badges-and-placement)):
+
+| Trainer (ace types) | Wanted | Offer |
+| --- | --- | --- |
+| Norman (Normal) | FLETCHLING, Normal (499) | Slot 5, SWELLOW's line (455), over LINOONE (420) and SPINDA (360) |
+| Winona (Dragon, Flying, Steel) | HONEDGE, Steel (500; ties HAWLUCHA, lower number) | Slot 6, STARAPTOR (485), over TROPIUS (460) |
+| Drake (Dragon, Flying, Ground) | HAWLUCHA, Flying (500) | Slot 2, ALTARIA's line (490); KINGDRA and GYARADOS (540) are above |
+| Will (Psychic, Flying, Water, Fairy) | DELPHOX, Psychic (534) | Slot 4, EXEGGUTOR (530), over BRONZONG (500) |
+| Misty (Water, Psychic, Flying, Dragon) | DELPHOX, Psychic | Slot 4, POLIWRATH's line (510; its POLITOED branch needs a trade), over GOLDUCK (500); LAPRAS (535) is above |
+| Brock (Steel, Ground, Rock, Flying) | HONEDGE, Steel | Slot 5, OMASTAR (495), over GOLEM and KABUTOPS; CROBAT (535) is above |
+| Giovanni (Ground, Rock, Normal, Poison) | FLETCHLING, Normal | Slot 5, MAROWAK (425), over DUGTRIO; NIDOQUEEN (505) is above |
+
+Every host has a fair offer, so [no fair offer](#no-fair-offer) never
+plays here. The scenes below follow one save.
+
+**Scene 1: Norman, FLETCHLING for SWELLOW** (3 badges, world progress
+30, day 14). The zone is open, and its draw falls on Norman (16 of 41).
+His TR is 52, so his fame threshold, `min(80, 52 - 10) = 42`, is above
+the player's TR 30, and he introduces himself. His offered filler is
+slot 5, Swellow, at member level 26, so SWELLOW. The party screen opens
+with only the player's FLETCHLING lit, and the player picks SWIFT, a Lv
+15 FLETCHLING caught in the zone by day:
+
+```text
+NORMAN: I'm NORMAN. A GYM LEADER, but a father first.         MEET
+NORMAN: Ahem. Might I have a word?                            ASK
+NORMAN: I'm looking for FLETCHLING. Got one to trade?         quest line
+> Yes
+NORMAN: Thank you. I knew you had it in you.                  YES
+NORMAN: My SWELLOW for your FLETCHLING, then.                 offer
+  (the party screen; the player picks SWIFT, and the trade
+   scene plays)
+NORMAN: A fair trade. Look after that one.                    done line
+NORMAN: Well done! You've grown. I can see it.                PRAISE
+NORMAN: Take this SILK SCARF. Use it wisely.                  GIFT
+NORMAN: Take care. And keep training hard.                    BYE
+```
+
+There is no value check: SWIFT's line value, Talonflame's 499, is at
+least Swellow's 455 by construction. The player receives a Lv 15
+TAILLOW, SWIFT's level, with OT NORMAN, his fixed personality for that
+slot, and Taillow's level-up moves at Lv 15; Swellow needs Lv 22, so the
+filler is never built above the stage it is offered at. SILK SCARF is
+the first entry of his [pool](notable-haunt-reward-pools.md#norman), and
+the quest makes him Met (10 points). SWIFT now holds his slot 5; as a
+trained member it evolves forward, so at member level 26 it battles as
+FLETCHINDER (Talonflame needs Lv 35).
+
+**Scene 2: Norman again, the trade-back** (4 badges, world progress 40,
+day 31). The zone is open and Norman holds it again (16 of 36), in a new
+placement. He still holds SWIFT's slot, so his quest is the
+[trade-back](#trade-back), whatever the zone's table says. The player's
+TAILLOW has grown to Lv 24 and become SWELLOW:
+
+```text
+NORMAN: Ah, hello again. I'm glad to see you back.            AGAIN
+NORMAN: Ahem. Might I have a word?                            ASK
+NORMAN: I'd trade SWIFT back for the one you got from me.     quest line
+        Interested?
+> Yes
+NORMAN: Thank you. I knew you had it in you.                  YES
+  (the party screen, with only Norman's SWELLOW lit; the
+   trade scene plays)
+NORMAN: A fair trade. Look after that one.                    done line
+NORMAN: Well done! You've grown. I can see it.                PRAISE
+  (the player picks a POKéMON on the storage screen; NORMAN
+   teaches it the first move in his pool it can learn and
+   doesn't know yet)
+NORMAN: Take care. And keep training hard.                    BYE
+Registered NORMAN's number in the POKéGEAR.                   system line
+```
+
+There is no value check on a trade-back. SWIFT comes home at Lv 24, the
+SWELLOW's level, with its nickname, nature, IVs, and ability, and at the
+stage it reaches by evolving forward from FLETCHLING: FLETCHINDER. His
+slot 5 is his own SWELLOW again. The lesson is the second entry of his
+pool, open from world progress 40, so a lesson uses `PRAISE` and no
+`GIFT`. The quest adds 10 points (10 + 10 = 20), which crosses the
+Friend threshold, so he hands over his number.
+
+**Scene 3: Drake, a flier for a flier** (5 badges, world progress 50,
+day 60). The zone is open, and its draw falls on Drake (16 of 48). His
+TR is 79, so his fame threshold, `min(80, 79 - 10) = 69`, is above the
+player's TR 50, and he introduces himself. He wants HAWLUCHA and offers
+his slot 2, Altaria, which at member level 33 is SWABLU (Altaria needs
+Lv 35). The player picks MASK, a Lv 27 HAWLUCHA caught in the zone by
+day:
+
+```text
+DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
+       takes?
+DRAKE: Hmph. Listen.                                          ASK
+DRAKE: I'm looking for HAWLUCHA. Got one to trade?            quest line
+> Yes
+DRAKE: Good. That took virtue.                                YES
+DRAKE: My SWABLU for your HAWLUCHA, then.                     offer
+  (the party screen; the player picks MASK, and the trade
+   scene plays)
+DRAKE: A fair trade. Look after that one.                     done line
+DRAKE: Superb! You have earned my respect.                    PRAISE
+DRAKE: Take this DRAGON FANG. A worthy trainer should have    GIFT
+       it.
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+The player receives a Lv 27 SWABLU, MASK's level, with OT DRAKE. DRAGON
+FANG is the first entry of his
+[pool](notable-haunt-reward-pools.md#drake), and the quest makes him Met
+(10 points). MASK takes his slot 2; it has no evolution, so it battles
+as HAWLUCHA at every level.
+
+**What this example shows.** Wanted turns what lives in the zone into
+the ask: the player catches a POKéMON of the place and trades it for one
+of the trainer's fillers, with no list to author and no value check
+beyond the derivation. The wanted species follows the trainer's aces, so
+Norman and Giovanni want FLETCHLING, Winona and Brock HONEDGE, Drake
+HAWLUCHA, and Will and Misty DELPHOX; the table holds the zone's own
+Kalos species. The offer is always fair by construction, so no host hits
+a dead end. The stand is the entrance, so the haunt costs the player
+nothing, and the zone's day and night tables are read together. The
+Norman scenes show the second worked [Wanted](#wanted) haunt reusing
+Trade's scene and its trade-back, and the Drake scene a filler stepped
+down from Altaria.
+
+## Worked example: Lilycove harbour
+
+**Tags.** Region Hoenn; themes Water and Flying; not elite; no hometown;
+activities sightsee and relax; setting public; capacity 1; quest [Walk
+with me, by sea](#by-sea). Map `LilycoveCity_Harbor`, the harbour and
+its berth in one, 24 tiles wide and 15 high. The walkway is the strip at
+y 11 to 14 along the south, with the gangway running north from the
+attendant at (8, 10) to the ship's object at (8, 9), where the water
+begins. By day the berth holds the S.S. Aqua, whose next stop from
+Lilycove is Olivine (Johto); by night it holds the S.S. Tidal, whose
+next stop is Seven Island (Sevii) ([S.S.
+ferries](ss-ferries.md#at-a-dock-port)). The standing tile is (13, 11),
+five columns east of the gangway, with the buddy at (14, 11), clear of
+the gangway column and of the boarding walk. Both tiles are free of
+collision and of the map's objects: the attendant at (8, 10), the sailor
+at (3, 13), and the departure board at (9, 10). The wrong exits are the
+harbour's two doors, the warps at (11, 14) and (12, 14) to Lilycove
+City.
+
+**Quest.** "I'm catching the next boat out. Come along?" An invitation,
+which reads true from a trainer on shore leave and from one heading home
+([design rule 1](#design-rules)). The haunt authors the by-sea proposal
+and the done line:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "I'm catching the next boat out. Come along?" |
+| Done line | "Here we are! Thanks for the company. Go on, have a look around." |
+
+The walk ends at whichever port the boarded ship reaches next, so the
+player lands in Johto with a friend beside them by day, or in the Sevii
+Islands by night. It is offered only while a ship in service is at the
+berth and the player holds the S.S. Ticket ([design rule
+5](#design-rules), [service](ss-ferries.md#service)); otherwise the talk
+is the greeting, `QUIRK`, and `BYE`, and the claim bit stays clear.
+While a Johto start's maiden voyage is pending, the Aqua is not in
+service and does not berth here at all, so the harbour offers nothing by
+day; the Tidal, always in service, comes in at night. While a walk
+lasts, the attendant boards the player with no menu: every Lilycove
+charter is shut. The harbour's buildings, the Aqua's and Tidal's decks,
+and the story's own scenes at the dock are untouched, and the lines say
+nothing of any of them ([design rule 2](#design-rules)).
+
+**Who's likely, and why.** Scores at 5 badges (world progress 50;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Misty | 4 (Starmie, Water) | 2 (Field marshal) | 0 (rising) | 6 | 36 |
+| Brock | 2 (Aerodactyl, Flying) | 2 (Field marshal) | 0 (rising) | 4 | 16 |
+| Winona | 4 (Altaria, Flying) | 0 | 0 (rising) | 4 | 16 |
+| Juan | 4 (Kingdra, Water) | 0 | 0 (rising) | 4 | 16 |
+| Drake | 4 (Salamence, Flying) | 0 | 0 (rising) | 4 | 16 |
+| Roxanne | 0 | 2 (Turtle) | 0 (rising) | 2 | 4 |
+| Sidney | 2 (Sharpedo, Water) | 0 | 0 (rising) | 2 | 4 |
+| Will | 4 (Xatu, Flying) | 2 (Field marshal) | 0 (rising) | 6 | out of reach |
+
+Water and Flying pull hardest. Glacia and Wallace, whose Water aces fit,
+and Lance, whose Dragonite flies, are aloof, and a public haunt never
+draws them ([candidates](#candidates)); Steven is aloof too, and Tate &
+Liza are never placed. Will's TR of 81 is more than 30 above the
+player's 50, so he is out of reach until 6 badges. No Hoenn Gym is next
+door to the harbour. The harbour is open on 16% to 19% of days
+([days](#days-badges-and-placement)); on its open days:
+
+- **Juan** and **Winona** trade the lead from a new save through 17
+  badges: through 4 badges Juan holds it on 36% to 41% and Winona on 37%
+  to 41%, and after that Juan on 18% to 30% and Winona on 16% to 28%.
+- **Roxanne** takes 10% to 17% through 4 badges and 3% to 7% after,
+  **Misty** 4% to 7% and then 8% to 15%, and **Brock** 3% to 6% and then
+  5% to 8%.
+- **Drake** joins at 5 badges, once within reach, with 15% to 22%,
+  **Sidney** at 5 with 4% to 12%, and **Will** at 6 with 9% to 17%.
+- Winona, Drake, Roxanne, and Sidney are face-only, with no walking
+  frames, so they give `QUIRK` here until their sheets are drawn, as
+  Drake does at Union Cave; placement and the shares above don't change.
+
+The scenes below follow one save.
+
+**Scene 1: Juan, by day to Olivine** (2 badges, world progress 20, day
+15). The harbour is open, and its draw falls on Juan (16 of 20). His TR
+is 31, so his fame threshold, `min(80, 31 - 10) = 21`, is above the
+player's TR 20, and he introduces himself. The voyage is long over and
+the player holds the Ticket. The S.S. Aqua is at the berth:
+
+```text
+JUAN: I am JUAN. It was I who taught WALLACE all he knows.    MEET
+JUAN: Ahem. May I have your attention?                        ASK
+JUAN: I'm catching the next boat out. Come along?             quest line
+> Yes
+JUAN: Magnificent! Such grace in your answer.                 YES
+```
+
+Juan follows the player along the walkway. Near the doors the player has
+second thoughts and heads for Lilycove City:
+
+```text
+Giving up on the walk?                                        system line
+> No
+```
+
+The player is stepped back a tile and walks on, to the attendant. With
+no charter menu, she says "Welcome aboard the S.S. Aqua, next stop
+Olivine.", and both walk aboard. The Aqua casts off, and six hours later
+it arrives. Stepping off at Olivine ends the walk:
+
+```text
+JUAN: Here we are! Thanks for the company. Go on, have a look done line
+      around.
+JUAN: Bravo! Truly, that was a work of art!                   PRAISE
+JUAN: Accept this MYSTIC WATER, a token of my appreciation.   GIFT
+JUAN: Farewell! Go forth with elegance!                       BYE
+```
+
+MYSTIC WATER is the first entry of his
+[pool](notable-haunt-reward-pools.md#juan), and the quest makes him Met
+(10 points). The player is in Johto, free to look around or sail
+straight back; Juan is back on the walkway.
+
+**Scene 2: Winona, a talk without a walk** (3 badges, world progress 30,
+day 25). The harbour is open, and its draw falls on Winona (16 of 32).
+Her TR is 30, so her fame threshold, `min(80, 30 - 10) = 20`, is at or
+below the player's TR 30: she has heard of them. Her sheet is face-only,
+so the walk can't start, and the haunt behaves as if its quest were
+completed for the talk: the greeting, `QUIRK`, and `BYE`, with the claim
+bit clear. Her buddy, ALTARIA, is SWABLU at member level 19:
+
+```text
+WINONA: You are {PLAYER}? Word of you has travelled far.      HEARD
+WINONA: SWABLU hums when it's happy. Listen closely sometime. QUIRK
+WINONA: Farewell. May you soar ever higher.                   BYE
+```
+
+No walk is proposed when it can't be done ([design rule
+5](#design-rules)). When Winona's sheet is drawn, the same placement
+will offer the walk, with the claim bit still clear.
+
+**Scene 3: Misty, by night to Seven Island** (6 badges, world progress
+60, day 146). The harbour is open, and its draw falls on Misty (36 of
+76). The player beat her at Cerulean, so she is Met. It is night, and
+the S.S. Tidal is at the berth:
+
+```text
+MISTY: Oh, it's you again. Fine, I guess I'm getting used to  AGAIN
+       you.
+MISTY: Okay, listen up!                                       ASK
+MISTY: I'm catching the next boat out. Come along?            quest line
+> Yes
+MISTY: Now that's what I like to hear!                        YES
+```
+
+The attendant says "Welcome aboard the S.S. Tidal, next stop Seven
+Island.", and both walk aboard. Once the Tidal casts off, the player
+talks to Misty, who offers her cabin: "Sleep until we reach Seven
+Island?" They sleep. The leg takes six hours and crosses midnight, but
+aboard the day stays the boarding day, and the saved placement holds
+Misty until the walk ends, so she stays beside the player. Stepping off
+at Seven Island ends the walk. Her buddy, GOLDUCK, is PSYDUCK at member
+level 26:
+
+```text
+MISTY: Here we are! Thanks for the company. Go on, have a     done line
+       look around.
+MISTY: Wow, not bad! You'd almost make a decent Water         PRAISE
+       trainer!
+MISTY: Take this MYSTIC WATER! Don't say I never gave you     GIFT
+       anything!
+MISTY: See ya! ...PSYDUCK, get back in your ball! Not again!  BYE
+Registered MISTY's number in the POKéGEAR.                    system line
+```
+
+MYSTIC WATER is the first entry of her
+[pool](notable-haunt-reward-pools.md#misty), and the quest adds 10
+points (10 + 10 = 20), which crosses the Friend threshold, so she hands
+over her number. The player is in the Sevii Islands.
+
+**What this example shows.** A harbour is the one place that can send
+the player abroad, and the quest does it with a friend beside them. The
+ship decides the destination: the Aqua goes to Johto by day, the Tidal
+to the Sevii Islands by night. The ask is made only when it can be done,
+so a trainer without walking frames, or a player without a Ticket or a
+ship in service, hears only `QUIRK`, and the wrong exit, the harbour's
+two doors, asks "Giving up on the walk?" before it lets the player go.
+Winona and Juan, then Drake and Misty as they come within reach, are the
+harbour's regulars, with Roxanne and Brock in the gaps.
+
+## Worked example: Shoal Cave
+
+**Tags.** Region Hoenn; themes Ice and Water; not elite; no hometown;
+activity train; setting remote; capacity 1; quest One on one. Map
+`ShoalCave_LowTideEntranceRoom`, the cave's entrance room, 35 tiles wide
+and 35 high, the one map the catalog lists. High tide is not a second
+map but a layout swap on this one (`setmaplayoutindex`, set when the map
+loads): the map named `ShoalCave_HighTideEntranceRoom` has no objects
+and no warps, so it holds no haunt. The south door at (20, 30) leads to
+Route 125, and three warps, at (19, 5), (6, 2), and (27, 2), go on to
+the inner room. The Shell Bell's expert stands at (18, 15) and an item
+ball at (30, 3). The standing tile is (18, 29), in the cave's south hall
+(x 14 to 25), two steps from the door, with the buddy at (19, 29). Both
+tiles are free of collision and of the map's objects and warps, and both
+are dry and reached on foot from the door in both layouts: at high tide
+the water takes the middle of the room and the part of the cave the door
+opens on shrinks from 315 tiles to 181, but the south hall stays. The
+haunt adds nothing to the expert, and its lines say nothing of the
+cave's tides or its inner rooms ([design rule 2](#design-rules)). Shoal
+Cave needs Surf, from Route 125: before the player has it, a trainer
+drawn here is out of reach and meets nobody, as at the Seafoam Islands.
+
+**Quest.** "Your best POKéMON against {ACE}. Up for it?" A cave of ice
+and water is where a trainer comes to train, and a one-on-one bout is
+what training asks for ([design rule 1](#design-rules)). The haunt
+authors no done line and no loss line, so a win goes straight to
+`PRAISE` and a loss uses `NOT_READY` ([One on one](#one-on-one)). The
+cave's land and surfing tables exist only at low tide, so a quest that
+needs a wild POKéMON, such as Catch me one or Wanted, would vanish and
+return with the tide; One on one needs only one POKéMON of the player's
+own, so it can be done at every tide ([design rule 5](#design-rules)).
+The chosen POKéMON keeps its damage.
+
+**Who's likely, and why.** Scores at 5 badges (world progress 50;
+placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Misty | 4 (Starmie, Water) | 0 | 1 (rising) | 5 | 25 |
+| Juan | 4 (Kingdra, Water) | 0 | 1 (rising) | 5 | 25 |
+| Sidney | 2 (Sharpedo, Water) | 2 (Sweeper) | 1 (rising) | 5 | 25 |
+| Giovanni | 0 | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Bruno | 0 | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Bugsy | 0 | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Brawly | 0 | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Norman | 0 | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Drake | 0 | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Will | 2 (Slowbro, Water) | 0 | 1 (rising) | 3 | out of reach |
+
+Training is the Brawler's and the Sweeper's activity, and the Water
+theme pulls Misty, Juan, and Sidney (Sharpedo) to the top. Glacia and
+Wallace, whose Walrein and Milotic fit the cave best, are aloof: it is
+remote but not elite, so no aloof trainer is a candidate
+([candidates](#candidates)). The cave is next door to Mossdeep, which
+changes nothing, since Tate & Liza are never placed. Will's TR of 81 is
+more than 30 above the player's 50, so he is out of reach until 6
+badges. Norman is never placed for a player raised in his household, and
+these examples assume a player who wasn't. The cave is open on 17% to
+19% of days ([days](#days-badges-and-placement)); on its open days:
+
+- **Juan** holds it most often through 4 badges: on 59% to 62% through 3
+  badges, and on 46% at 4. Sootopolis is not next door to the cave.
+- Through 3 badges **Norman** takes 17% to 24%, **Bugsy** 7% to 9%,
+  **Brawly** 6% to 7%, **Misty** 1% to 5%, and **Giovanni** 1% to 4%.
+- **Sidney** joins at 5 badges, once within reach, and from then on he
+  and Juan trade the lead: Juan on 24% to 38% and Sidney on 21% to 30%.
+- **Bruno** joins at 4 badges with 3% to 11%, **Drake** at 5 with 1% to
+  8%, and **Will** at 6 with 1% to 6%. Over the same range **Norman**
+  holds 9% to 15%, **Brawly** 2% to 12%, **Misty** 3% to 9%, **Bugsy**
+  2% to 8%, and **Giovanni** 1% to 7%.
+
+The scenes below each follow a different save.
+
+**Scene 1: Juan, a bad match first** (2 badges, world progress 20, day
+47, at high tide). The cave is open, and its draw falls on Juan (25 of
+25): everyone else the cave could draw had gone elsewhere first. His TR
+is 31, so his fame threshold, `min(80, 31 - 10) = 21`, is above the
+player's TR 20, and he introduces himself. His lead ace, KINGDRA, is
+HORSEA at Lv 20 (Seadra needs Lv 32); the player's cap is 20. The player
+reaches him from Route 125 by the south door, over the dry hall. They
+send a Lv 20 SQUIRTLE, which HORSEA resists, and lose:
+
+```text
+JUAN: I am JUAN. It was I who taught WALLACE all he knows.    MEET
+JUAN: Ahem. May I have your attention?                        ASK
+JUAN: Your best POKéMON against HORSEA. Up for it?            quest line
+> Yes
+JUAN: Magnificent! Such grace in your answer.                 YES
+  (the choose-one screen; the player picks SQUIRTLE, which
+   faints)
+JUAN: Not yet. True artistry requires more polish.            NOT_READY
+JUAN: Farewell! Go forth with elegance!                       BYE
+```
+
+The loss costs nothing but the fainted POKéMON's health: the claim bit
+stays clear, and the next talk proposes again. The player picks a Lv 20
+MAREEP with an Electric move, which HORSEA's Water takes double, and
+wins:
+
+```text
+JUAN: Ah, hello again! Our paths cross gracefully.            AGAIN
+  (proposal, yes, the pick, and the win)
+JUAN: Bravo! Truly, that was a work of art!                   PRAISE
+JUAN: Accept this MYSTIC WATER, a token of my appreciation.   GIFT
+JUAN: Farewell! Go forth with elegance!                       BYE
+```
+
+MYSTIC WATER is the first entry of his
+[pool](notable-haunt-reward-pools.md#juan), and the quest makes him Met
+(10 points). A fainted pick comes back with 1 HP.
+
+**Scene 2: Norman, a Normal lead** (4 badges, world progress 40, day 38,
+at low tide). The cave is open, and its draw falls on Norman (9 of 65).
+His TR is 61, so his fame threshold, `min(80, 61 - 10) = 51`, is above
+the player's TR 40, and he introduces himself. His lead ace, SLAKING, is
+VIGOROTH at Lv 30 (Slaking needs Lv 36), five levels over the player's
+cap of 25. The player sends a Lv 25 GASTLY, whose Ghost moves a
+Normal-type is immune to, and loses; the next pick, a Lv 25 MACHOP with
+a Fighting move, which VIGOROTH takes double, wins:
+
+```text
+NORMAN: I'm NORMAN. A GYM LEADER, but a father first.         MEET
+NORMAN: Ahem. Might I have a word?                            ASK
+NORMAN: Your best POKéMON against VIGOROTH. Up for it?        quest line
+> Yes
+NORMAN: Thank you. I knew you had it in you.                  YES
+  (the choose-one screen; the player picks GASTLY, which
+   faints)
+NORMAN: Not yet. Strength comes from steady effort.           NOT_READY
+NORMAN: Take care. And keep training hard.                    BYE
+NORMAN: Ah, hello again. I'm glad to see you back.            AGAIN
+  (proposal, yes, the pick, and the win)
+NORMAN: Well done! You've grown. I can see it.                PRAISE
+NORMAN: Take this SILK SCARF. Use it wisely.                  GIFT
+NORMAN: Take care. And keep training hard.                    BYE
+```
+
+SILK SCARF is the first entry of his
+[pool](notable-haunt-reward-pools.md#norman), and he is Met (10 points).
+
+**Scene 3: Sidney, a Dark lead** (8 badges, world progress 80, day 29,
+at low tide). The cave is open, and its draw falls on Sidney (25 of 90).
+At TR 92 his fame threshold, `min(80, 92 - 10) = 80`, is at or below the
+player's TR 80, so he has heard of them. His lead ace is ABSOL, Lv 40;
+the player's level cap at this progress is 35:
+
+```text
+SIDNEY: Hey, you're {PLAYER}? I've heard you're a blast!      HEARD
+SIDNEY: Hey, hey, ooh, listen!                                ASK
+SIDNEY: Your best POKéMON against ABSOL. Up for it?           quest line
+> Yes
+SIDNEY: That's good! Looking real good!                       YES
+  (the choose-one screen; the player picks a Lv 35 MACHAMP
+   with a Fighting move, which ABSOL's Dark typing takes
+   double, and it wins)
+SIDNEY: How do you like that? Eh, it was fun, so it's all     PRAISE
+        good!
+SIDNEY: Catch! One BLACK GLASSES for you. Don't mention it.   GIFT
+SIDNEY: Later! Let's have another blast sometime!             BYE
+```
+
+BLACK GLASSES is the first entry of his
+[pool](notable-haunt-reward-pools.md#sidney), and he is Met (10 points).
+Had the pick lost, the line would have been "Nah, not yet. Come back
+with more guts."
+
+**What this example shows.** A cave of ice and water is a place to
+train, so the ask is a bout: one POKéMON, one fight, and no framing
+beyond the place. `{ACE}` names the lead before the pick, so the player
+can choose the counter: Electric against HORSEA, Fighting against
+VIGOROTH and ABSOL. The quest needs no wild POKéMON, so the tide, which
+takes the cave's wild tables away at high water, changes nothing: the
+stand and the way to it stay dry in both layouts. The cave belongs to
+the Water trainers, with Juan at the front on a new save and Sidney
+beside him from the fifth badge, and Mossdeep's own leaders never stand
+here.
+
+## Worked example: Hoenn Victory Road
+
+**Tags.** Region Hoenn; themes Fighting, Dragon, and Steel; elite, gate TR
+80; no hometown; activity train; setting remote; capacity 1; quest One on
+one. Map `VictoryRoad_1F`, the road's ground floor, 46 tiles wide and 45
+high, the one map the catalog lists. It has five warps: the south door at
+(15, 40) and the north door at (39, 5), both to Ever Grande City, and
+three down to B1F at (21, 32), (42, 38), and (9, 14). The standing tile is
+(15, 36), in the passage (x 14 to 16, y 36 and 37) that leads down to the
+south door, with the buddy at (16, 36). Both tiles are free of collision
+and of the map's objects and triggers: the nearest are the trainer Albert
+at (27, 34), twelve columns east, and the Wally who stands at the entrance
+at (12, 25), as far to the north-west. That Wally and his two battle
+triggers at (2, 23) and (3, 23) are the story's ([design rule
+2](#design-rules)). The road needs Waterfall: before the player has it, a
+trainer drawn here is out of reach and meets nobody, as at the Seafoam
+Islands. Kanto has a Victory Road of its own and Courier names the haunt,
+so the haunt's name is "HOENN VICTORY ROAD".
+
+**Quest.** "Your best POKéMON against {ACE}. Up for it?" The road is
+where the strongest trainers train, and a one-on-one bout is what
+training asks for ([design rule 1](#design-rules)). The haunt authors no
+done line and no loss line, so a win goes straight to `PRAISE` and a
+loss uses `NOT_READY` ([One on one](#one-on-one)). The road opens only
+from world progress 80, and every trainer drawn there is strong: the
+player's level cap at world progress 80 is 35, and the lead aces run
+from the low 30s up. The chosen POKéMON keeps its damage, and the
+nearest Center is in Ever Grande City, a short walk from the south door.
+
+**Who's likely, and why.** It is remote and elite, so the aloof may come
+([candidates](#candidates)), but only one of them fits. Scores at 12
+badges (world progress 100; placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bugsy | 4 (Scizor, Steel) | 2 (Sweeper) | 1 (rising) | 7 | 49 |
+| Bruno | 4 (Machamp, Fighting) | 2 (Brawler) | 0 (settled) | 6 | 36 |
+| Brawly | 4 (Hariyama, Fighting) | 2 (Brawler) | 0 (settled) | 6 | 36 |
+| Drake | 4 (Salamence, Dragon) | 2 (Sweeper) | 0 (settled) | 6 | 36 |
+| Brock | 4 (Steelix, Steel) | 0 | 1 (rising) | 5 | 25 |
+| Roxanne | 4 (Probopass, Steel) | 0 | 1 (rising) | 5 | 25 |
+| Winona | 4 (Altaria, Dragon) | 0 | 1 (rising) | 5 | 25 |
+| Juan | 4 (Kingdra, Dragon) | 0 | 1 (rising) | 5 | 25 |
+| Steven | 4 (Metagross, Steel) | 0 | 0 (settled) | 4 | 16 |
+| Misty | 2 (Kingdra, Dragon) | 0 | 1 (rising) | 3 | 9 |
+| Norman | 0 | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Sidney | 0 | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Giovanni | 0 | 2 (Brawler) | 0 (settled) | 2 | 4 |
+| Wattson | 2 (Magnezone, Steel) | 0 | 0 (settled) | 2 | 4 |
+| Lance | 4 (Dragonite, Dragon) | 0 | 0 (settled) | 4 | out of reach |
+
+Steven is the one aloof trainer the road can draw, with Metagross for
+Steel. Wallace and Glacia never come: no ace of theirs is Fighting,
+Dragon, or Steel. Lance, whose Dragonite fits, has a TR of 200, far more
+than 30 above the player's 100, so he is out of reach. Tate & Liza are
+never placed. Norman is never placed for a player raised in his
+household, and these examples assume a player who wasn't. The road is
+closed below 8 badges, and from then on it is open on 18% of days
+([days](#days-badges-and-placement)); with fourteen trainers in the
+pool, the draw is spread, and on its open days:
+
+- Every trainer holds it on 17% or less of its open days.
+- **Bugsy**, **Drake**, **Juan**, **Bruno**, and **Winona** each take 8%
+  to 15%, and **Brawly** and **Roxanne** 9% to 17%.
+- **Norman** and **Brock** take 3% to 5%, **Sidney** and **Wattson** 1%
+  to 5%, and **Giovanni** and **Misty** 0% to 3%.
+- **Steven** is within reach at 11 to 15 badges and again at 18 to 23,
+  when his TR is no more than 30 above the player's, and holds it on 5%
+  to 9% then. At 16, 17, and 24 badges his TR jumps out of reach.
+
+The scenes below follow one save.
+
+**Scene 1: the road shut** (7 badges, world progress 70, day 40). The
+gate is world progress 80, one badge more, so the road is closed on
+every day, day 40 included. Nobody stands in the passage.
+
+**Scene 2: Bugsy, a bug against a rock** (8 badges, world progress 80,
+day 51). The road is open, and its draw falls on Bugsy (49 of 209). The
+player beat him at Azalea, so he is Met. His TR is 62 and his team level
+31, so his lead ace, SCIZOR, is SCYTHER at Lv 31 (Scizor needs a trade
+holding the right item, so it steps down); the player's cap is 35:
+
+```text
+BUGSY: Hi again! I'm starting to learn your habits. For       AGAIN
+       research!
+BUGSY: Oh! Hey, hey, wait a second!                           ASK
+BUGSY: Your best POKéMON against SCYTHER. Up for it?          quest line
+> Yes
+BUGSY: Yes! Science thanks you! I do, too!                    YES
+  (the choose-one screen; the player picks a Lv 35 GOLEM with
+   a Rock move, which SCYTHER's Bug and Flying both take
+   double, and it wins)
+BUGSY: Wow! That was amazing! Can I write it down?            PRAISE
+BUGSY: Take this SILVER POWDER! I found it during my          GIFT
+       research.
+BUGSY: Bye! If you spot a rare bug, tell me first!            BYE
+Registered BUGSY's number in the POKéGEAR.                    system line
+```
+
+SILVER POWDER is the first entry of his
+[pool](notable-haunt-reward-pools.md#bugsy), and with the badge's 10 the
+quest takes him to 20, a Friend.
+
+**Scene 3: Steven, a bad match first** (12 badges, world progress 100,
+day 330). The road is open, and its draw falls on Steven (16 of 185). He
+is aloof, so only an elite remote haunt draws him. At TR 123 his fame
+threshold is capped at 80, which the player's TR 100 meets, so he has
+heard of them. His lead ace, METAGROSS, is Lv 52, nine above the
+player's cap of 43. The player sends a Lv 43 Psychic-type, which
+METAGROSS's Steel and Psychic typing both resist, and loses:
+
+```text
+STEVEN: You're {PLAYER}? I've heard of you! Like a rare gem!  HEARD
+STEVEN: Oh, pardon me. Something just occurred to me.         ASK
+STEVEN: Your best POKéMON against METAGROSS. Up for it?       quest line
+> Yes
+STEVEN: Splendid. I'm glad you're in.                         YES
+  (the choose-one screen; the player's Psychic-type faints)
+STEVEN: Not yet. Give it more time, then come find me.        NOT_READY
+STEVEN: I'll see you around. Take care.                       BYE
+```
+
+The loss costs nothing but the fainted POKéMON's health: the claim bit
+stays clear, and the next talk proposes again. The player picks a Lv 43
+POKéMON with a Ground move, which METAGROSS's Steel takes double, and
+wins:
+
+```text
+STEVEN: Oh, hello again! Good to see you back.                AGAIN
+  (proposal, yes, the pick, and the win)
+STEVEN: Impressive. You and your POKéMON really shine.        PRAISE
+STEVEN: Take this HARD STONE. Think of it as a token of       GIFT
+        friendship.
+STEVEN: I'll see you around. Take care.                       BYE
+```
+
+HARD STONE is the first entry of his
+[pool](notable-haunt-reward-pools.md#steven), and he is Met (10 points).
+
+**What this example shows.** An elite remote haunt is the only place in
+Hoenn where Steven stands in the open, and the gate keeps the road from
+a player who isn't ready for it: below 8 badges it is shut on every day.
+One on one needs no framing: the cap puts the player's best in the mid
+30s against aces at the low 30s and up, so a wrong pick loses and a
+counter wins, and `{ACE}` names the lead before the pick so the player
+can choose. The road belongs to the fighters, dragons, and steel users,
+with no trainer holding more than a sixth of its open days, and its
+aloof guest comes only when his TR is in reach.
+
+## Worked example: Battle Frontier
+
+**Tags.** Region Hoenn; no theme types; elite, gate TR 80; no hometown;
+activities train and study (trainers come to the Frontier to test
+themselves and to watch the others); setting public; capacity 1; quest
+Swap battle. Map `BattleFrontier_OutsideWest`, the Frontier's western
+grounds, 56 tiles wide and 72 high, the one map the catalog lists; its
+east edge meets `BattleFrontier_OutsideEast`, which the haunt doesn't
+use. The player arrives by ship at the quay in the south, where the S.S.
+Tidal's object stands at (20, 70) and the ferry attendant at (19, 68),
+and walks through the Reception Gate (the warps at (26, 65) and (26,
+61)) onto the causeway that runs north between the water. The standing
+tile is (26, 55), on the causeway six rows north of the gate, with the
+buddy at (27, 55); the causeway is three tiles wide there (x 25 to 27),
+so the west column stays open. Both tiles are free of collision and of
+the map's objects, warps, and signs: the nearest person is a man at (23,
+47), eight rows up, and the facilities' doors, the Battle Dome's at (19,
+17), the Battle Factory's at (11, 38), and the Battle Pike's at (42,
+27), are far off. The Frontier's own lounges, shops, and facilities are
+the story's, and the haunt's lines say nothing of them ([design rule
+2](#design-rules)). The Frontier is reached only by the Lilycove
+charter, which the attendant offers once Scott's invitation has been
+given, after Hoenn's League. A player at TR 80 who hasn't been invited
+can't reach it, and a trainer drawn here is out of reach and meets
+nobody, as at the Seafoam Islands.
+
+**Quest.** "One POKéMON each. Pick your best?" The Battle Factory's
+rental battles are the Frontier's own game, so a twist where the two
+sides trade POKéMON is the place's: the player fights with the trainer's
+signature ace, and the trainer with a copy of the player's pick ([design
+rule 1](#design-rules), [design rule 5](#design-rules)). It is a stunt
+any trainer might pull, strong or weak, and it can always be done: every
+player has a POKéMON to pick, and nothing can be lost. The haunt uses
+the [Swap battle](#swap-battle) default lines:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "One POKéMON each. Pick your best?" |
+| Reveal | "Here's the twist: you take {ACE}, and I'll take yours!" |
+| Done line | "You made it listen. Not bad at all." |
+| Loss line | "It had a mind of its own. Try again?" |
+
+**Who's likely, and why.** The Frontier is public, so no aloof trainer
+is a candidate, however high the gate. With no theme, only the
+activities score. Scores at 8 badges (world progress 80; placeholder
+weights):
+
+| Trainer | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: |
+| Brock | 2 (Field marshal) | 1 (rising) | 3 | 9 |
+| Misty | 2 (Field marshal) | 1 (rising) | 3 | 9 |
+| Giovanni | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Blue | 2 (Tactician) | 1 (rising) | 3 | 9 |
+| Bugsy | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Will | 2 (Field marshal) | 1 (rising) | 3 | 9 |
+| Brawly | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Wattson | 2 (Bomber) | 1 (rising) | 3 | 9 |
+| Norman | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Sidney | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Drake | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Bruno | 2 (Brawler) | 0 (settled) | 2 | 4 |
+
+Training is the Brawler's and the Sweeper's activity, study is the Field
+marshal's, the Bomber's, and the Tactician's, and a rising trainer
+trains too, so nearly everyone scores alike and the draw is nearly flat.
+Steven and Lance are aloof, and a public haunt never draws them
+([candidates](#candidates)); Tate & Liza are never placed. Norman is
+never placed for a player raised in his household, and these examples
+assume a player who wasn't; Wattson's Mauville haunts are not next door
+to the Frontier. The Frontier is closed below 8 badges, and from then on
+it is open on 15% of days ([days](#days-badges-and-placement)); on its
+open days:
+
+- **Norman** and **Sidney** trade the lead from 8 badges on: Norman
+  holds it on 14% to 20% and Sidney on 7% to 18%.
+- **Blue** holds it on 10% to 15%.
+- **Bugsy**, **Drake**, **Wattson**, **Bruno**, and **Brawly** take 4%
+  to 14%, and **Giovanni**, **Brock**, **Misty**, and **Will** 1% to 9%.
+
+The scenes below follow one save.
+
+**Scene 1: the Frontier shut** (7 badges, world progress 70, day 63).
+The gate is world progress 80, one badge more, so the Frontier is closed
+on every day, day 63 included. Nobody stands on the causeway. From 8
+badges the haunt opens on some days, and on those days a player who has
+no invitation and so no charter still can't reach it.
+
+**Scene 2: Norman, a drowsy ace** (8 badges, world progress 80, day 96).
+The Frontier is open, the player has Scott's invitation, and the draw
+falls on Norman (9 of 67). At TR 95 his fame threshold is capped at 80,
+which the player's TR 80 meets, so he has heard of them. His team level is
+41, and `{ACE}` says SLAKING, Lv 41. The player's level cap at TR 80 is
+35, so it stands six levels above the cap and may disobey, and its ability
+is Truant, so it loafs every other turn besides:
+
+```text
+NORMAN: So you're {PLAYER}. I've heard a lot about you.       HEARD
+NORMAN: Ahem. Might I have a word?                            ASK
+NORMAN: One POKéMON each. Pick your best?                     quest line
+> Yes
+NORMAN: Thank you. I knew you had it in you.                  YES
+  (the choose-one screen; the player picks their strongest,
+   Lv 35)
+NORMAN: Here's the twist: you take SLAKING, and I'll take     reveal
+        yours!
+  (SLAKING loafs around twice, and the copy wins)
+NORMAN: It had a mind of its own. Try again?                  loss line
+NORMAN: Take care. And keep training hard.                    BYE
+```
+
+A loss costs nothing: the claim bit stays clear, and the next talk
+proposes again. Knowing the twist now, the player picks a Lv 31 POKéMON
+that SLAKING outclasses, a frail one with no Rock or Steel type to blunt
+its Normal moves, and wins despite one more loafing turn:
+
+```text
+NORMAN: Ah, hello again. I'm glad to see you back.            AGAIN
+  (proposal, yes, the pick, the reveal, and the battle)
+NORMAN: You made it listen. Not bad at all.                   done line
+NORMAN: Well done! You've grown. I can see it.                PRAISE
+NORMAN: Take this SILK SCARF. Use it wisely.                  GIFT
+NORMAN: Take care. And keep training hard.                    BYE
+```
+
+SILK SCARF is the first entry of his
+[pool](notable-haunt-reward-pools.md#norman). The win is the quest
+(+10), and the loss added nothing: he is Met.
+
+**Scene 3: Sidney, a drill that obeys** (16 badges, world progress 120,
+day 111). The Frontier is open, and its draw falls on Sidney (9 of 48).
+At TR 102 his fame threshold, `min(80, 102 - 10) = 80`, is at or below
+the player's TR 120: he has heard of them. His team level is 43, and
+`{ACE}` says ABSOL, Lv 43, which is under the player's cap of 50 and
+always obeys:
+
+```text
+SIDNEY: Hey, you're {PLAYER}? I've heard you're a blast!      HEARD
+SIDNEY: Hey, hey, ooh, listen!                                ASK
+SIDNEY: One POKéMON each. Pick your best?                     quest line
+> Yes
+SIDNEY: That's good! Looking real good!                       YES
+  (the choose-one screen; the player picks their strongest,
+   Lv 50)
+SIDNEY: Here's the twist: you take ABSOL, and I'll take       reveal
+        yours!
+  (a singles battle: the player's ABSOL against a copy of
+   their own pick; the player wins)
+SIDNEY: You made it listen. Not bad at all.                   done line
+SIDNEY: How do you like that? Eh, it was fun, so it's all     PRAISE
+        good!
+SIDNEY: Catch! One BLACK GLASSES for you. Don't mention it.   GIFT
+SIDNEY: Later! Let's have another blast sometime!             BYE
+```
+
+The real party comes back untouched, and the player gains no experience.
+BLACK GLASSES is the first entry of his
+[pool](notable-haunt-reward-pools.md#sidney), and he is Met (10 points).
+
+**What this example shows.** The Frontier's own game is rental battles,
+so a swap, where the player's own best is turned against them, is the
+place's twist: a stunt, not a test, and free to retry. The same quest is
+a real puzzle with Norman and an easy win with Sidney, because the ace
+obeys only up to the player's cap: Norman's SLAKING is six levels over
+it, Sidney's ABSOL seven under. No aloof trainer goes to a public haunt,
+however elite, so the Frontier is the sparring ground of Norman, Sidney,
+Blue, and the rest of the trainers who train. And it is out of reach to
+anyone Scott hasn't invited: the gate opens the haunt at 8 badges, but
+the Lilycove charter opens the way.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order, as the catalog holds it. Every map exists under
@@ -8935,6 +12270,127 @@ Notes:
   beasts or Eusine ([design rule 2](#design-rules)).
 - **Retired cameos.** The HNS Johto leader cameos are retired with the
   Kanto ones ([cameos](#cameos-and-the-dojo)).
+
+## Hoenn haunts
+
+The Hoenn list, in catalog order after Johto's, as the catalog holds it.
+Every map exists under `game/data/maps/`. Every haunt's worked example gives
+its standing tile, and its exits or lost spots where the quest has them,
+checked against collision and the map's objects; the catalog generator
+rechecks them. Every haunt has capacity 1.
+
+| # | Haunt | Maps | Themes | Elite | Hometown | Activities | Setting | Quest |
+| ---: | --- | --- | --- | --- | --- | --- | --- | --- |
+| 42 | Oldale Town | `OldaleTown` | – | – | – | sightsee, train | public | Courier |
+| 43 | Petalburg Woods | `PetalburgWoods` | Bug, Grass | – | – | sightsee, relax | remote | Catch me one: Wurmple |
+| 44 | Pokémon School | `RustboroCity_PokemonSchool` | – | – | Rustboro | study, sightsee | public | Quiz |
+| 45 | Granite Cave | `GraniteCave_1F` | Rock, Steel, Fighting | – | – | train | remote | Catch me one: Mawile |
+| 46 | Seashore House | `Route109_SeashoreHouse` | – | – | – | relax, train | public | Swap battle |
+| 47 | Slateport market | `SlateportCity` | – | – | – | sightsee, gamble | public | Trade |
+| 48 | Mauville Game Corner | `MauvilleCity_GameCorner` | – | – | Mauville | gamble | public | Lost something: by the slots, by the roulette, in the east corner |
+| 49 | Route 117 Day-Care | `Route117_PokemonDayCare` | – | – | – | study, relax | public | Egg sitting |
+| 50 | Trainer Hill | `TrainerHill_Entrance` | – | – | – | train | public | Handicap |
+| 51 | Fiery Path | `FieryPath` | Fire, Ground | – | – | train | remote | Walk with me: from the south Route 112 entrance to the north one |
+| 52 | Lavaridge hot springs | `LavaridgeTown` | Fire, Ground | – | – | relax, sightsee | public | Bring me: a drink |
+| 53 | Fortree City | `FortreeCity` | Flying, Bug | – | Fortree | sightsee, relax | public | Bring me: a berry |
+| 54 | Mt. Pyre | `MtPyre_1F` | Ghost, Psychic | – | – | lie low, sightsee | remote | Lost something: by the north graves, near the east stairs, by the west door |
+| 55 | Hoenn Safari Zone | `Route121_SafariZoneEntrance`, `SafariZone_South` | Normal, Flying | – | – | sightsee | public | Wanted |
+| 56 | Lilycove harbour | `LilycoveCity_Harbor` | Water, Flying | – | – | sightsee, relax | public | Walk with me, by sea |
+| 57 | Shoal Cave | `ShoalCave_LowTideEntranceRoom` | Ice, Water | – | – | train | remote | One on one |
+| 58 | Hoenn Victory Road | `VictoryRoad_1F` | Fighting, Dragon, Steel | TR 80 | – | train | remote | One on one |
+| 59 | Battle Frontier | `BattleFrontier_OutsideWest` | – | TR 80 | – | train, study | public | Swap battle |
+
+**Who's likely.** On its open days, from the host mirror over days 2 to
+3000, with badges as the Johto and Hoenn worked examples count them
+([days](#days-badges-and-placement)). Each haunt's worked example quotes
+its own numbers, held to the mirror by test; this table is the overview.
+A range from 0% means the trainer is out of reach, or kept from the haunt,
+at first.
+
+| Haunt | Open | Before 8 badges | From 8 badges |
+| --- | ---: | --- | --- |
+| Oldale Town | 17–19% | Norman 16–41%, Bugsy 9–23%, Brawly 11–20% | Norman 13–20%, Sidney 15–19%, Bruno 8–13% |
+| Petalburg Woods | 16–18% | Bugsy 43–49%, Roxanne 0–42%, Brock 4–9% | Bugsy 39–50%, Roxanne 25–35%, Brock 6–11% |
+| Pokémon School | 16–18% | Roxanne 0–58%, Blue 14–53%, Wattson 0–28% | Roxanne 31–47%, Wattson 21–37%, Blue 12–15% |
+| Granite Cave | 17–19% | Bugsy 13–31%, Roxanne 8–33%, Brawly 0–20% | Bruno 15–18%, Brawly 15–19%, Bugsy 13–19% |
+| Seashore House | 18–20% | Norman 13–30%, Roxanne 16–30%, Brawly 11–17% | Sidney 14–19%, Roxanne 13–19%, Norman 13–19% |
+| Slateport market | 18–20% | Flannery 31–67%, Winona 27–46%, Brock 3–12% | Flannery 33–56%, Winona 22–35%, Will 10–13% |
+| Mauville Game Corner | 15–17% | Flannery 24–53%, Wattson 0–55%, Winona 21–48% | Wattson 48–52%, Flannery 25–29%, Winona 22–24% |
+| Route 117 Day-Care | 17–19% | Roxanne 26–60%, Blue 22–35%, Wattson 0–33% | Wattson 26–51%, Roxanne 16–27%, Blue 14–23% |
+| Trainer Hill | 16–18% | Bruno 36–57%, Drake 29–43%, Sidney 0–35% at 0 and 1 badges; empty after | empty |
+| Fiery Path | 17–19% | Giovanni 19–24%, Norman 6–34%, Blue 5–23% | Flannery 19–27%, Giovanni 13–25%, Drake 10–15% |
+| Lavaridge hot springs | 17–19% | Roxanne 8–45%, Giovanni 14–27%, Flannery 0–55% | Flannery 29–44%, Giovanni 13–21%, Brock 12–19% |
+| Fortree City | 17–19% | Bugsy 11–47%, Roxanne 4–42%, Winona 0–46% | Winona 45–52%, Drake 12–20%, Bugsy 10–16% |
+| Mt. Pyre | 17–19% | Phoebe 0–75%, Juan 7–49%, Brawly 4–31% | Phoebe 55–68%, Will 9–16%, Misty 8–13% |
+| Hoenn Safari Zone | 17–19% | Winona 24–43%, Norman 21–47%, Brock 2–11% | Norman 21–27%, Drake 15–28%, Winona 19–24% |
+| Lilycove harbour | 16–19% | Winona 18–41%, Juan 18–41%, Roxanne 5–17% | Juan 21–26%, Winona 16–23%, Drake 15–22% |
+| Shoal Cave | 17–19% | Juan 28–62%, Norman 9–24%, Sidney 0–25% | Juan 24–38%, Sidney 21–30%, Norman 9–14% |
+| Hoenn Victory Road | 18% from 8 badges | – | Brawly 10–17%, Bugsy 9–15%, Juan 9–15% (from 8 badges) |
+| Battle Frontier | 15% from 8 badges | – | Norman 14–20%, Blue 10–15%, Sidney 7–18% (from 8 badges) |
+
+Notes:
+
+- **Names.** Two exceed 20 characters and shorten: Rustboro's Pokémon
+  School to "POKéMON SCHOOL", and Lavaridge's hot springs to "HOT
+  SPRINGS". "MAUVILLE GAME CORNER" fits at exactly 20. Two take the
+  region's name, since Kanto has a place of the same name and Courier
+  names the haunt: "HOENN SAFARI ZONE" and "HOENN VICTORY ROAD".
+- **One map each,** but for the Safari Zone. Mt. Pyre and the Hoenn
+  Victory Road list only the floor their quest uses. Shoal Cave lists only
+  its low-tide entrance room: high tide is a layout of the same room, and
+  the haunt's tiles are dry at both. The Hoenn Safari Zone's trainer stands
+  in the Route 121 entrance, which needs no POKéBLOCK CASE or fee, and its
+  Wanted reads the zone's south area
+  ([Safari tables](safari-encounter-tables.md#hoenn-safari-south)), whose
+  Kalos species are pooled day and night.
+- **Regulars.** Phoebe holds Mt. Pyre, where she trained, on 50% to 75%
+  of its open days from 4 badges, when she is in reach; Flannery the Slateport market and
+  Juan Shoal Cave on up to about two thirds early on; and Wattson the Game
+  Corner and Winona Fortree on about half once they can, as Morty holds the
+  Burned Tower. Each is still a draw, with others most days
+  ([design rule 4](#design-rules)).
+- **Handicap at Trainer Hill.** A training tower is where "Your whole team
+  against my {ACE}" belongs ([design rule 1](#design-rules)). As at Sprout
+  Tower, its pool holds only trainers who pass the gate ([fill](#fill)):
+  Bruno, Sidney, and Drake at 0 badges, Bruno and Drake at 1. From 2 badges
+  nobody within reach is far enough ahead, and the hill is empty on its
+  open days ([worked example](#worked-example-trainer-hill)).
+- **Swap battle at the Battle Frontier.** The Battle Factory's rental
+  battles are the Frontier's own game, so the trainer's twist, the two
+  trading POKéMON, is the place's. It is elite (TR 80), as the Frontier
+  opens to league-level players, and public, so no aloof trainer goes
+  there.
+- **Catch species** are each a slot's own cap, so they can be caught at
+  every world progress: Wurmple in Petalburg Woods (day slot 1, Wurmple
+  alone; at night only early, before its slot reaches Cascoon), and Mawile
+  on Granite Cave 1F (day slot 9, night slot 10)
+  ([Hoenn tables](hoenn-encounter-tables.md#petalburg-woods)). Shoal Cave's
+  land and surf tables exist only at low tide, so its quest is One on one,
+  which needs no wild POKéMON ([design rule 5](#design-rules)).
+- **The Hoenn Victory Road** is Hoenn's elite haunt from TR 80, with
+  Fighting, Dragon, and Steel for its Hariyama and Medicham, Druddigon,
+  and Aggron and Mawile. Steven, Wallace, and Glacia are aloof, so in Hoenn
+  only this haunt can draw them: Steven, whose ace is Steel, on up to 9% of
+  its open days at 11 to 15 and 18 to 23 badges, when his TR is in reach;
+  Wallace and Glacia never, since no ace of theirs fits its themes.
+- **Reach.** Mt. Pyre and Shoal Cave need Surf, and the Hoenn Victory
+  Road Waterfall; the Battle Frontier is reached on Scott's invitation,
+  after Hoenn's League. Before that, a trainer drawn there is out of the
+  player's reach, as at the Seafoam Islands. Fiery Path's walk runs between
+  its two Route 112 doors, (26, 36) and (26, 4); its Strength boulders
+  close only the west item pockets.
+- **Empty early.** At 0 badges Petalburg Woods is empty on 40% of its
+  open days and the Pokémon School on 34%: Roxanne and Norman are kept
+  away until their badges, and few others are in reach yet.
+- **Story.** Norman is never placed for a player who grew up in his
+  household, and Wattson stays out of Mauville's haunts while his New
+  Mauville request stands ([qualifier 4](#candidates)). No haunt stands
+  in Sootopolis, whose weather crisis the story owns, or in Meteor Falls,
+  whose first room holds the Team Magma scene; Mt. Pyre's haunt is 1F,
+  below the summit where the orbs are taken. Steven's rooms in Granite
+  Cave and Meteor Falls and his Space Center scene are his story's. Tate
+  & Liza are not placed at haunts. No haunt's lines speak of the story
+  beats around it ([design rule 2](#design-rules)).
 
 ## Engine notes
 
@@ -10345,8 +13801,8 @@ with the API the map objects and the talk flow read in
   and Diglett's Cave for Giovanni (off Route 2, which meets Viridian; it
   applies only while his Gym object shows). In Hoenn it adds Petalburg
   Woods to Rustboro and Petalburg (a forest off Route 104, as qualifier 5
-  defines one). A test pins every Johto and Hoenn town's next-door maps
-  before their haunts reach the catalog. A Gym object counts as shown while its template's flag is clear; a
+  defines one). A test pins every Johto and Hoenn town's next-door maps. A
+  Gym object counts as shown while its template's flag is clear; a
   face-only leader's is their own Gym object in `gNotableHauntFaceOnlyGyms`
   (Tate & Liza by the first twin's), so Wattson's is hidden while he waits
   outside Mauville's Gym. Two
@@ -10360,9 +13816,9 @@ with the API the map objects and the talk flow read in
   (the day, world progress, the accepted lineup, the trainer walking with
   the player, the Gym badges, qualifier 4's story flags and Giovanni's Gym
   copy) keeps the saved
-  placement: about 8 scanlines, against about 180 for a recompute with
-  Kanto's four open haunts and Johto's three, and 250 with all sixteen open
-  slots filled. The stamp hashes the
+  placement: about 8 scanlines, against about 238 for a recompute with
+  Kanto's four open haunts, Johto's three, and Hoenn's three, and 250 with all
+  sixteen open slots filled. The stamp hashes the
   inputs in words: the day, world progress and the lineup; then the badges
   (one bit per hometown's Gym, a word of their own) and the story flags (a
   word of their own, so up to 32 fit; seven are used); then the walking

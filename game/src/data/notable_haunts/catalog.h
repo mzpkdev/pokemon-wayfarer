@@ -211,6 +211,96 @@ static const u16 sHauntMaps_TohjoFalls[] = {MAP_TOHJO_FALLS_CAVERN_HNS};
 static const u8 sHauntName_MtSilver[] = _("MT. SILVER");
 static const u16 sHauntMaps_MtSilver[] = {MAP_MT_SILVER_OUTSIDE_HNS};
 
+static const u8 sHauntName_OldaleTown[] = _("OLDALE TOWN");
+static const u16 sHauntMaps_OldaleTown[] = {MAP_OLDALE_TOWN};
+
+static const u8 sHauntName_PetalburgWoods[] = _("PETALBURG WOODS");
+static const u16 sHauntMaps_PetalburgWoods[] = {MAP_PETALBURG_WOODS};
+
+static const u8 sHauntName_RustboroSchool[] = _("POKéMON SCHOOL");
+static const u16 sHauntMaps_RustboroSchool[] = {MAP_RUSTBORO_CITY_POKEMON_SCHOOL};
+
+static const u8 sHauntName_GraniteCave[] = _("GRANITE CAVE");
+static const u16 sHauntMaps_GraniteCave[] = {MAP_GRANITE_CAVE_1F};
+
+static const u8 sHauntName_SeashoreHouse[] = _("SEASHORE HOUSE");
+static const u16 sHauntMaps_SeashoreHouse[] = {MAP_ROUTE109_SEASHORE_HOUSE};
+
+static const u8 sHauntName_SlateportMarket[] = _("SLATEPORT MARKET");
+static const u16 sHauntMaps_SlateportMarket[] = {MAP_SLATEPORT_CITY};
+
+static const u8 sHauntName_MauvilleGameCorner[] = _("MAUVILLE GAME CORNER");
+static const u16 sHauntMaps_MauvilleGameCorner[] = {MAP_MAUVILLE_CITY_GAME_CORNER};
+static const u8 sHauntDone_MauvilleGameCorner[] = _("That's it. I must have dropped it at the\nmachines.");
+static const u8 sHauntHint0_MauvilleGameCorner[] = _("by the slots");
+static const u8 sHauntHint1_MauvilleGameCorner[] = _("by the roulette");
+static const u8 sHauntHint2_MauvilleGameCorner[] = _("in the east corner");
+static const struct NotableHauntLostSpot sHauntLostSpots_MauvilleGameCorner[] =
+{
+    {{MAP_MAUVILLE_CITY_GAME_CORNER, 5, 8}, sHauntHint0_MauvilleGameCorner},
+    {{MAP_MAUVILLE_CITY_GAME_CORNER, 16, 7}, sHauntHint1_MauvilleGameCorner},
+    {{MAP_MAUVILLE_CITY_GAME_CORNER, 21, 9}, sHauntHint2_MauvilleGameCorner},
+};
+
+static const u8 sHauntName_Route117Daycare[] = _("ROUTE 117 DAY-CARE");
+static const u16 sHauntMaps_Route117Daycare[] = {MAP_ROUTE117_POKEMON_DAY_CARE};
+
+static const u8 sHauntName_TrainerHill[] = _("TRAINER HILL");
+static const u16 sHauntMaps_TrainerHill[] = {MAP_TRAINER_HILL_ENTRANCE};
+
+static const u8 sHauntName_FieryPath[] = _("FIERY PATH");
+static const u16 sHauntMaps_FieryPath[] = {MAP_FIERY_PATH};
+static const u8 sHauntDone_FieryPath[] = _("That's the north side. Thanks for the\ncompany.");
+static const u8 sHauntProposal_FieryPath[] = _("Walk it with me, out to the north side?");
+static const struct NotableHauntExit sHauntExit_FieryPath = {{MAP_FIERY_PATH, 26, 4}, HAUNT_EDGE_NONE};
+static const struct NotableHauntExit sHauntWrongExits_FieryPath[] =
+{
+    {{MAP_FIERY_PATH, 26, 36}, HAUNT_EDGE_NONE},
+};
+
+static const u8 sHauntName_LavaridgeHotSprings[] = _("HOT SPRINGS");
+static const u16 sHauntMaps_LavaridgeHotSprings[] = {MAP_LAVARIDGE_TOWN};
+static const u8 sHauntDone_LavaridgeHotSprings[] = _("Thanks. Just the thing after a soak in\nthe springs.");
+
+static const u8 sHauntName_FortreeCity[] = _("FORTREE CITY");
+static const u16 sHauntMaps_FortreeCity[] = {MAP_FORTREE_CITY};
+static const u8 sHauntDone_FortreeCity[] = _("Thanks. The birds up here will be glad of\nthese.");
+
+static const u8 sHauntName_MtPyre[] = _("MT. PYRE");
+static const u16 sHauntMaps_MtPyre[] = {MAP_MT_PYRE_1F};
+static const u8 sHauntDone_MtPyre[] = _("That's the one. I must have dropped it\namong the graves.");
+static const u8 sHauntHint0_MtPyre[] = _("by the north graves");
+static const u8 sHauntHint1_MtPyre[] = _("near the east stairs");
+static const u8 sHauntHint2_MtPyre[] = _("by the west door");
+static const struct NotableHauntLostSpot sHauntLostSpots_MtPyre[] =
+{
+    {{MAP_MT_PYRE_1F, 10, 3}, sHauntHint0_MtPyre},
+    {{MAP_MT_PYRE_1F, 21, 8}, sHauntHint1_MtPyre},
+    {{MAP_MT_PYRE_1F, 4, 5}, sHauntHint2_MtPyre},
+};
+
+static const u8 sHauntName_HoennSafariZone[] = _("HOENN SAFARI ZONE");
+static const u16 sHauntMaps_HoennSafariZone[] = {MAP_ROUTE121_SAFARI_ZONE_ENTRANCE, MAP_SAFARI_ZONE_SOUTH};
+
+static const u8 sHauntName_LilycoveHarbour[] = _("LILYCOVE HARBOUR");
+static const u16 sHauntMaps_LilycoveHarbour[] = {MAP_LILYCOVE_CITY_HARBOR};
+static const u8 sHauntDone_LilycoveHarbour[] = _("Here we are! Thanks for the company. Go\non, have a look around.");
+static const u8 sHauntProposal_LilycoveHarbour[] = _("I'm catching the next boat out. Come\nalong?");
+static const struct NotableHauntExit sHauntWrongExits_LilycoveHarbour[] =
+{
+    {{MAP_LILYCOVE_CITY_HARBOR, 11, 14}, HAUNT_EDGE_NONE},
+    {{MAP_LILYCOVE_CITY_HARBOR, 12, 14}, HAUNT_EDGE_NONE},
+};
+
+static const u8 sHauntName_ShoalCave[] = _("SHOAL CAVE");
+static const u16 sHauntMaps_ShoalCave[] = {MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM};
+
+static const u8 sHauntName_HoennVictoryRoad[] = _("HOENN VICTORY ROAD");
+static const u16 sHauntMaps_HoennVictoryRoad[] = {MAP_VICTORY_ROAD_1F};
+
+static const u8 sHauntName_BattleFrontier[] = _("BATTLE FRONTIER");
+static const u16 sHauntMaps_BattleFrontier[] = {MAP_BATTLE_FRONTIER_OUTSIDE_WEST};
+
 const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT] =
 {
     [NOTABLE_HAUNT_ROUTE_1 - 1] =
@@ -1079,6 +1169,383 @@ const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT] =
         .hometown = HAUNT_HOMETOWN_NONE,
         .nextDoor = 0,
         .mapCount = ARRAY_COUNT(sHauntMaps_MtSilver),
+    },
+    [NOTABLE_HAUNT_OLDALE_TOWN - 1] =
+    {
+        .name = sHauntName_OldaleTown,
+        .maps = sHauntMaps_OldaleTown,
+        .themeMask = 0,
+        .stand = {MAP_OLDALE_TOWN, 5, 9},
+        .buddy = {MAP_OLDALE_TOWN, 6, 9},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE | HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_OLDALE_TOWN,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_COURIER,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_OldaleTown),
+    },
+    [NOTABLE_HAUNT_PETALBURG_WOODS - 1] =
+    {
+        .name = sHauntName_PetalburgWoods,
+        .maps = sHauntMaps_PetalburgWoods,
+        .themeMask = (1 << TYPE_BUG) | (1 << TYPE_GRASS),
+        .stand = {MAP_PETALBURG_WOODS, 17, 35},
+        .buddy = {MAP_PETALBURG_WOODS, 18, 35},
+        .questArg = SPECIES_WURMPLE,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE | HAUNT_ACTIVITY_RELAX,
+        .number = NOTABLE_HAUNT_PETALBURG_WOODS,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_CATCH_ME_ONE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_RUSTBORO) | (1 << HAUNT_HOMETOWN_PETALBURG),
+        .mapCount = ARRAY_COUNT(sHauntMaps_PetalburgWoods),
+    },
+    [NOTABLE_HAUNT_RUSTBORO_SCHOOL - 1] =
+    {
+        .name = sHauntName_RustboroSchool,
+        .maps = sHauntMaps_RustboroSchool,
+        .themeMask = 0,
+        .stand = {MAP_RUSTBORO_CITY_POKEMON_SCHOOL, 6, 5},
+        .buddy = {MAP_RUSTBORO_CITY_POKEMON_SCHOOL, 7, 5},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_STUDY | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_RUSTBORO_SCHOOL,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_QUIZ,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_RUSTBORO,
+        .nextDoor = (1 << HAUNT_HOMETOWN_RUSTBORO),
+        .mapCount = ARRAY_COUNT(sHauntMaps_RustboroSchool),
+    },
+    [NOTABLE_HAUNT_GRANITE_CAVE - 1] =
+    {
+        .name = sHauntName_GraniteCave,
+        .maps = sHauntMaps_GraniteCave,
+        .themeMask = (1 << TYPE_ROCK) | (1 << TYPE_STEEL) | (1 << TYPE_FIGHTING),
+        .stand = {MAP_GRANITE_CAVE_1F, 35, 12},
+        .buddy = {MAP_GRANITE_CAVE_1F, 36, 12},
+        .questArg = SPECIES_MAWILE,
+        .activities = HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_GRANITE_CAVE,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_CATCH_ME_ONE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_DEWFORD),
+        .mapCount = ARRAY_COUNT(sHauntMaps_GraniteCave),
+    },
+    [NOTABLE_HAUNT_SEASHORE_HOUSE - 1] =
+    {
+        .name = sHauntName_SeashoreHouse,
+        .maps = sHauntMaps_SeashoreHouse,
+        .themeMask = 0,
+        .stand = {MAP_ROUTE109_SEASHORE_HOUSE, 7, 5},
+        .buddy = {MAP_ROUTE109_SEASHORE_HOUSE, 8, 5},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_RELAX | HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_SEASHORE_HOUSE,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_SWAP_BATTLE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_SeashoreHouse),
+    },
+    [NOTABLE_HAUNT_SLATEPORT_MARKET - 1] =
+    {
+        .name = sHauntName_SlateportMarket,
+        .maps = sHauntMaps_SlateportMarket,
+        .themeMask = 0,
+        .stand = {MAP_SLATEPORT_CITY, 15, 46},
+        .buddy = {MAP_SLATEPORT_CITY, 15, 47},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE | HAUNT_ACTIVITY_GAMBLE,
+        .number = NOTABLE_HAUNT_SLATEPORT_MARKET,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_TRADE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_SlateportMarket),
+    },
+    [NOTABLE_HAUNT_MAUVILLE_GAME_CORNER - 1] =
+    {
+        .name = sHauntName_MauvilleGameCorner,
+        .maps = sHauntMaps_MauvilleGameCorner,
+        .lostSpots = sHauntLostSpots_MauvilleGameCorner,
+        .doneLine = sHauntDone_MauvilleGameCorner,
+        .themeMask = 0,
+        .stand = {MAP_MAUVILLE_CITY_GAME_CORNER, 0, 9},
+        .buddy = {MAP_MAUVILLE_CITY_GAME_CORNER, 1, 9},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_GAMBLE,
+        .number = NOTABLE_HAUNT_MAUVILLE_GAME_CORNER,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_LOST_SOMETHING,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_MAUVILLE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_MAUVILLE),
+        .mapCount = ARRAY_COUNT(sHauntMaps_MauvilleGameCorner),
+        .lostSpotCount = ARRAY_COUNT(sHauntLostSpots_MauvilleGameCorner),
+    },
+    [NOTABLE_HAUNT_ROUTE117_DAYCARE - 1] =
+    {
+        .name = sHauntName_Route117Daycare,
+        .maps = sHauntMaps_Route117Daycare,
+        .themeMask = 0,
+        .stand = {MAP_ROUTE117_POKEMON_DAY_CARE, 6, 4},
+        .buddy = {MAP_ROUTE117_POKEMON_DAY_CARE, 7, 4},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_STUDY | HAUNT_ACTIVITY_RELAX,
+        .number = NOTABLE_HAUNT_ROUTE117_DAYCARE,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_EGG_SITTING,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_MAUVILLE),
+        .mapCount = ARRAY_COUNT(sHauntMaps_Route117Daycare),
+    },
+    [NOTABLE_HAUNT_TRAINER_HILL - 1] =
+    {
+        .name = sHauntName_TrainerHill,
+        .maps = sHauntMaps_TrainerHill,
+        .themeMask = 0,
+        .stand = {MAP_TRAINER_HILL_ENTRANCE, 15, 11},
+        .buddy = {MAP_TRAINER_HILL_ENTRANCE, 16, 11},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_TRAINER_HILL,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_HANDICAP,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_MAUVILLE),
+        .mapCount = ARRAY_COUNT(sHauntMaps_TrainerHill),
+    },
+    [NOTABLE_HAUNT_FIERY_PATH - 1] =
+    {
+        .name = sHauntName_FieryPath,
+        .maps = sHauntMaps_FieryPath,
+        .exit = &sHauntExit_FieryPath,
+        .wrongExits = sHauntWrongExits_FieryPath,
+        .proposalLine = sHauntProposal_FieryPath,
+        .doneLine = sHauntDone_FieryPath,
+        .themeMask = (1 << TYPE_FIRE) | (1 << TYPE_GROUND),
+        .stand = {MAP_FIERY_PATH, 26, 32},
+        .buddy = {MAP_FIERY_PATH, 27, 32},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_FIERY_PATH,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_WALK_WITH_ME,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_LAVARIDGE),
+        .mapCount = ARRAY_COUNT(sHauntMaps_FieryPath),
+        .wrongExitCount = ARRAY_COUNT(sHauntWrongExits_FieryPath),
+    },
+    [NOTABLE_HAUNT_LAVARIDGE_HOT_SPRINGS - 1] =
+    {
+        .name = sHauntName_LavaridgeHotSprings,
+        .maps = sHauntMaps_LavaridgeHotSprings,
+        .doneLine = sHauntDone_LavaridgeHotSprings,
+        .themeMask = (1 << TYPE_FIRE) | (1 << TYPE_GROUND),
+        .stand = {MAP_LAVARIDGE_TOWN, 6, 4},
+        .buddy = {MAP_LAVARIDGE_TOWN, 6, 5},
+        .questArg = HAUNT_ITEM_KIND_DRINK,
+        .activities = HAUNT_ACTIVITY_RELAX | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_LAVARIDGE_HOT_SPRINGS,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_BRING_ME,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_LAVARIDGE),
+        .mapCount = ARRAY_COUNT(sHauntMaps_LavaridgeHotSprings),
+    },
+    [NOTABLE_HAUNT_FORTREE_CITY - 1] =
+    {
+        .name = sHauntName_FortreeCity,
+        .maps = sHauntMaps_FortreeCity,
+        .doneLine = sHauntDone_FortreeCity,
+        .themeMask = (1 << TYPE_FLYING) | (1 << TYPE_BUG),
+        .stand = {MAP_FORTREE_CITY, 19, 4},
+        .buddy = {MAP_FORTREE_CITY, 20, 4},
+        .questArg = HAUNT_ITEM_KIND_BERRY,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE | HAUNT_ACTIVITY_RELAX,
+        .number = NOTABLE_HAUNT_FORTREE_CITY,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_BRING_ME,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_FORTREE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_FORTREE),
+        .mapCount = ARRAY_COUNT(sHauntMaps_FortreeCity),
+    },
+    [NOTABLE_HAUNT_MT_PYRE - 1] =
+    {
+        .name = sHauntName_MtPyre,
+        .maps = sHauntMaps_MtPyre,
+        .lostSpots = sHauntLostSpots_MtPyre,
+        .doneLine = sHauntDone_MtPyre,
+        .themeMask = (1 << TYPE_GHOST) | (1 << TYPE_PSYCHIC),
+        .stand = {MAP_MT_PYRE_1F, 15, 11},
+        .buddy = {MAP_MT_PYRE_1F, 16, 11},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_LIE_LOW | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_MT_PYRE,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_LOST_SOMETHING,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_MtPyre),
+        .lostSpotCount = ARRAY_COUNT(sHauntLostSpots_MtPyre),
+    },
+    [NOTABLE_HAUNT_HOENN_SAFARI_ZONE - 1] =
+    {
+        .name = sHauntName_HoennSafariZone,
+        .maps = sHauntMaps_HoennSafariZone,
+        .themeMask = (1 << TYPE_NORMAL) | (1 << TYPE_FLYING),
+        .stand = {MAP_ROUTE121_SAFARI_ZONE_ENTRANCE, 12, 11},
+        .buddy = {MAP_ROUTE121_SAFARI_ZONE_ENTRANCE, 13, 11},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_HOENN_SAFARI_ZONE,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_WANTED,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_HoennSafariZone),
+    },
+    [NOTABLE_HAUNT_LILYCOVE_HARBOUR - 1] =
+    {
+        .name = sHauntName_LilycoveHarbour,
+        .maps = sHauntMaps_LilycoveHarbour,
+        .wrongExits = sHauntWrongExits_LilycoveHarbour,
+        .proposalLine = sHauntProposal_LilycoveHarbour,
+        .doneLine = sHauntDone_LilycoveHarbour,
+        .themeMask = (1 << TYPE_WATER) | (1 << TYPE_FLYING),
+        .stand = {MAP_LILYCOVE_CITY_HARBOR, 13, 11},
+        .buddy = {MAP_LILYCOVE_CITY_HARBOR, 14, 11},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE | HAUNT_ACTIVITY_RELAX,
+        .number = NOTABLE_HAUNT_LILYCOVE_HARBOUR,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = TRUE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_WALK_WITH_ME,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_LilycoveHarbour),
+        .wrongExitCount = ARRAY_COUNT(sHauntWrongExits_LilycoveHarbour),
+    },
+    [NOTABLE_HAUNT_SHOAL_CAVE - 1] =
+    {
+        .name = sHauntName_ShoalCave,
+        .maps = sHauntMaps_ShoalCave,
+        .themeMask = (1 << TYPE_ICE) | (1 << TYPE_WATER),
+        .stand = {MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM, 18, 29},
+        .buddy = {MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM, 19, 29},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_SHOAL_CAVE,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_ONE_ON_ONE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = (1 << HAUNT_HOMETOWN_MOSSDEEP),
+        .mapCount = ARRAY_COUNT(sHauntMaps_ShoalCave),
+    },
+    [NOTABLE_HAUNT_HOENN_VICTORY_ROAD - 1] =
+    {
+        .name = sHauntName_HoennVictoryRoad,
+        .maps = sHauntMaps_HoennVictoryRoad,
+        .themeMask = (1 << TYPE_FIGHTING) | (1 << TYPE_DRAGON) | (1 << TYPE_STEEL),
+        .stand = {MAP_VICTORY_ROAD_1F, 15, 36},
+        .buddy = {MAP_VICTORY_ROAD_1F, 16, 36},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_HOENN_VICTORY_ROAD,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_ONE_ON_ONE,
+        .eliteTR = 80,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_HoennVictoryRoad),
+    },
+    [NOTABLE_HAUNT_BATTLE_FRONTIER - 1] =
+    {
+        .name = sHauntName_BattleFrontier,
+        .maps = sHauntMaps_BattleFrontier,
+        .themeMask = 0,
+        .stand = {MAP_BATTLE_FRONTIER_OUTSIDE_WEST, 26, 55},
+        .buddy = {MAP_BATTLE_FRONTIER_OUTSIDE_WEST, 27, 55},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_TRAIN | HAUNT_ACTIVITY_STUDY,
+        .number = NOTABLE_HAUNT_BATTLE_FRONTIER,
+        .region = HAUNT_REGION_HOENN,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_SWAP_BATTLE,
+        .eliteTR = 80,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_BattleFrontier),
     },
 };
 
