@@ -354,7 +354,7 @@ static void Prune(void)
     ClearBitPadding(state->handicapAttempted, sizeof(state->handicapAttempted));
     ClearBitPadding(state->handicapBeaten, sizeof(state->handicapBeaten));
     // A parcel whose sender or recipient is gone, or whose sender can't be placed, is settled: nothing is paid.
-    if (state->courier.active && !IsCourierPair(state->courier.sender, state->courier.recipient))
+    if (state->courier.active && (!IsPlaceableCharacter(state->courier.sender) || !IsCharacterId(state->courier.recipient)))
         memset(&state->courier, 0, sizeof(state->courier));
     SyncCourierParcel();
 }

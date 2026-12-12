@@ -802,8 +802,22 @@ TEST("A Trade at a haunt shows on the buddy only when the offered slot is the bu
 
 TEST("Trade's lines fit the message box")
 {
-    u32 line;
+    u32 line, species, width, widest = 0;
 
+    // Wanted's lines name two species ({WANTED} in STR_VAR_1, {FILLER} in STR_VAR_2): the widest name in both,
+    // never whatever an earlier test left there.
+    for (species = 1; species < NUM_SPECIES; species++)
+    {
+        if (!IsSpeciesEnabled(species))
+            continue;
+        width = GetStringWidth(FONT_NORMAL, GetSpeciesName(species), 0);
+        if (width > widest)
+        {
+            widest = width;
+            StringCopy(gStringVar1, GetSpeciesName(species));
+        }
+    }
+    StringCopy(gStringVar2, gStringVar1);
     for (line = 0; line < HAUNT_TRADE_LINE_COUNT; line++)
     {
         gSpecialVar_0x8006 = line;
