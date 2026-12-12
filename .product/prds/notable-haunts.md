@@ -15,7 +15,7 @@ rematches, and no menu. Every talk greets the player by the trainer's
 **friendship** (a stranger, then met, a friend, and close), proposes the quest
 while it is open, and says goodbye. Haunt lines describe only the place and
 activity, and each trainer's **voice bits** supply the personality. The ROM
-holds the Kanto, Johto, and Hoenn lists; the Sevii and Alola lists are drafts. Weights,
+holds every region's list: Kanto, Johto, Hoenn, and the Sevii and Alola islands. Weights,
 gates, and reward pools are placeholders. Terms follow
 the [glossary](player-trainer-rating.md#glossary).
 
@@ -159,7 +159,7 @@ it is done:
 | Trade | The trainer offers one of their fillers, never an ace, for a POKéMON of their type from the player's party. It's accepted if its line is worth at least as much as the filler's; the player's POKéMON then takes that filler's place on the trainer's team, keeps who it is, and evolves as the trainer grows. A later Trade quest offers it back. |
 | Wanted | The trainer asks for the strongest wild POKéMON that lives at the haunt and shares a type with their aces, worked out from the haunt's wild tables rather than authored, and offers their best filler worth no more than it. The player gives one from the party; it works like Trade, with no value check, since the offer is fair by construction. If every filler is worth more, the trainer has nothing fair to offer. |
 | Egg sitting | The trainer asks the player to hold on to an egg of one of their filler lines for a while, nothing more. At a later meeting, at any haunt, they ask after it. If the player has hatched it, the trainer is surprised, tells the player to keep it, and pays the reward; if it is still an egg, the player can keep holding it or hand it back; if it is gone, the trainer is shocked, then lets it go. Nothing costs the player anything. |
-| Courier | The trainer asks the player to take a parcel to another trainer from their home region who is out at a haunt right now, or, for a trainer away from home, a Gym Leader at home in their Gym back in their region: "Could you take this to {OTHER}? Last I heard, they were around {PLACE}." The recipient keeps moving as usual, so the place is only a hint; asking the sender again gives the latest, or says the recipient is away at a league. Handing it over at any meeting with the recipient, at any haunt and even a first meeting, pays the recipient's next reward and raises friendship with both trainers. One parcel at a time, with no expiry and no penalty. |
+| Courier | The trainer asks the player to take a parcel to another trainer from their home region who is out at a haunt right now, or, for a trainer away from home, a Gym Leader at home in their Gym back in their region; never one in a region the player can't reach yet: "Could you take this to {OTHER}? Last I heard, they were around {PLACE}." The recipient keeps moving as usual, so the place is only a hint; asking the sender again gives the latest, or says the recipient is away at a league. Handing it over at any meeting with the recipient, at any haunt and even a first meeting, pays the recipient's next reward and raises friendship with both trainers. One parcel at a time, with no expiry and no penalty. |
 | Handicap | Offered only by a trainer whose TR is well above the player's (a placeholder 40 TR ahead): "Your whole team against my {ACE}. Think that's enough?" The player's full party and Bag face the trainer's signature ace alone, never a second ace, at full strength with a +1 totem aura on Attack, Defense, Speed, Sp. Atk, and Sp. Def, and the trainer's smartest AI. Win or lose, the trainer pays their next reward, but each trainer offers it once, ever: the only quest that can't be retried, a humbling one-shot moment rather than a wall. Afterwards the trainer recalls the six-on-one instead. |
 
 Every trainer can give every quest. Haunt quest lines never imply the trainer
@@ -333,10 +333,12 @@ Lt. Surge once his badge is won. The
 works it through.
 
 Courier sends the player abroad without company: a traveller from another
-region, such as Drake at Viridian City, can send the parcel home to one of
-their region's Gym Leaders at their Gym, once the player holds the S.S.
-Ticket. The [Viridian City example](../specs/notable-haunts.md#worked-example-viridian-city)
-adds Drake's parcel to Brawly in Dewford.
+region, such as Drake at Viridian City, can send the parcel home, to a
+trainer of their region out at a haunt there or to one of its Gym Leaders
+the player has met at their Gym, once the player holds the S.S. Ticket.
+Until then a parcel never names anyone the player can't reach. The
+[Viridian City example](../specs/notable-haunts.md#worked-example-viridian-city)
+adds Drake's parcel to Roxanne at Granite Cave.
 
 A thirteenth, the Celadon rooftop, asks for a drink: "Got a drink on you?
 Bring me one." The store's vending machines are a few steps away, so it can
@@ -469,8 +471,22 @@ aloof and staying home, fits no elite haunt there and is never placed;
 Karen, aloof too, comes only to Mt. Silver, Johto's elite haunt, whose
 themes take in her Dark.
 
-The Sevii and Alola lists are drafts in the
-[roadmap](../roadmap/prds/notable-haunts.md#other-regions).
+The islands have eight: six in Sevii, from the Ember Spa to Tanoby Ruins,
+and two in Alola, Melemele's beach and Akala Forest, opening 2 of their 8
+a day as one group. Sevii counts as Kanto, so its haunts draw Kanto's
+trainers and travellers; Alola is nobody's home, so travellers turn up
+there on holiday, at the S.S. Anne's island stop. The islands fill after
+every other region, so before 5 badges their haunts are often empty on
+their open days, Treasure Beach most of all. Four of the six Sevii haunts
+need Surf. No island haunt stands where an island story plays: Lorelei's
+Icefall Cave, Moltres's Mt. Ember, Berry Forest, Lost Cave, Five Isle
+Meadow, where Rockets guard the Warehouse, or Four and Six Island, where
+Blue's scene plays. Sevii's Courier is at Trainer Tower, where Johto and
+Hoenn travellers come to train about half the time, so a parcel can go
+home to their region; the Ember Spa holds Egg sitting. Cape Brink asks for
+a Morpeko and Akala Forest for an Oricorio. The
+[specification](../specs/notable-haunts.md#sevii-and-alola-haunts) lists
+them and works each one through.
 
 Trade is the first slice of the parked
 [trainer roster influence](../roadmap/prds/trainer-roster-influence.md) design. The trainer
@@ -507,7 +523,7 @@ trainer's team, Egg sitting and its follow-up at a later meeting, and
 Courier, its PARCEL key item, and its delivery to a recipient wherever
 they are, and Handicap, offered once per trainer ever and paid win or lose;
 quest rewards from each trainer's reward pool, the voice-bit writing rule,
-buddy and reward pool as trainer values, the Kanto, Johto, and Hoenn haunt lists, retiring the
+buddy and reward pool as trainer values, every region's haunt lists, retiring the
 HNS cameos and the Dojo rematch hub, and the saved state for all of this.
 
 Unchanged: every battle with a notable trainer uses their current TR and team
@@ -531,9 +547,8 @@ reward, so haunts give no TR, no Battle Points, and no prize money beyond a
 quest's fallback. The Dojo
 rematches and their Battle Points are gone. The placement weights, the elite
 gate (player TR 80), the momentum window, and the reward pools and their gates
-are placeholders to tune in playtesting. With the Kanto, Johto, and Hoenn
-lists in the ROM, every region's trainers are placed at home, and the
-travellers abroad.
+are placeholders to tune in playtesting. With every region's list in the
+ROM, every region's trainers are placed at home, and the travellers abroad.
 
 ## Presentation
 

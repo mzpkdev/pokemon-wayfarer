@@ -1,6 +1,7 @@
 #include "global.h"
 #include "event_data.h"
 #include "notable_haunts.h"
+#include "notable_haunt_talk.h"
 #include "notable_handicap_battle.h"
 #include "notable_trainers.h"
 #include "trainer_rating.h"
@@ -56,20 +57,22 @@ static struct NotableHauntSlot *Place(u32 i, u8 haunt, u8 characterId)
     return slot;
 }
 
-TEST("The haunt catalog is numbered in catalog order, Kanto's, Johto's, then Hoenn's, and tagged")
+TEST("The haunt catalog is numbered in catalog order, Kanto's, Johto's, Hoenn's, then the islands', and tagged")
 {
     u32 i;
     const struct NotableHaunt *haunt;
 
-    EXPECT_EQ(NOTABLE_HAUNT_COUNT, 59);
+    EXPECT_EQ(NOTABLE_HAUNT_COUNT, 67);
     for (i = 1; i <= NOTABLE_HAUNT_COUNT; i++)
     {
         haunt = NotableHaunt_Get(i);
         EXPECT(haunt != NULL);
         EXPECT_EQ((u32)haunt->number, i);
-        EXPECT_EQ((u32)haunt->region, i <= NOTABLE_HAUNT_LEAGUE_PLAZA ? HAUNT_REGION_KANTO
-                                    : i <= NOTABLE_HAUNT_MT_SILVER    ? HAUNT_REGION_JOHTO
-                                                                       : HAUNT_REGION_HOENN);
+        EXPECT_EQ((u32)haunt->region, i <= NOTABLE_HAUNT_LEAGUE_PLAZA     ? HAUNT_REGION_KANTO
+                                    : i <= NOTABLE_HAUNT_MT_SILVER        ? HAUNT_REGION_JOHTO
+                                    : i <= NOTABLE_HAUNT_BATTLE_FRONTIER  ? HAUNT_REGION_HOENN
+                                    : i <= NOTABLE_HAUNT_TANOBY_RUINS     ? HAUNT_REGION_SEVII
+                                                                          : HAUNT_REGION_ALOLA);
         EXPECT_EQ((u32)haunt->capacity, 1);
         EXPECT(haunt->name != NULL);
         EXPECT(haunt->mapCount >= 1);
@@ -192,6 +195,18 @@ TEST("The haunt catalog is numbered in catalog order, Kanto's, Johto's, then Hoe
     EXPECT_EQ((u32)NotableHaunt_Get(NOTABLE_HAUNT_FORTREE_CITY)->hometown, HAUNT_HOMETOWN_FORTREE);
     EXPECT_EQ((u32)NotableHaunt_Get(NOTABLE_HAUNT_TRAINER_HILL)->quest, HAUNT_QUEST_HANDICAP);
     EXPECT_EQ((u32)NotableHaunt_Get(NOTABLE_HAUNT_MAUVILLE_GAME_CORNER)->lostSpotCount, 3);
+
+    // The islands': six Sevii haunts, then two in Alola, none elite; the catches are slots that never evolve.
+    EXPECT_EQ(NOTABLE_HAUNT_EMBER_SPA, NOTABLE_HAUNT_BATTLE_FRONTIER + 1);
+    EXPECT_EQ(NOTABLE_HAUNT_AKALA_FOREST, NOTABLE_HAUNT_COUNT);
+    for (i = NOTABLE_HAUNT_EMBER_SPA; i <= NOTABLE_HAUNT_AKALA_FOREST; i++)
+        EXPECT_EQ((u32)NotableHaunt_Get(i)->eliteTR, 0);
+    EXPECT_EQ(NotableHaunt_Get(NOTABLE_HAUNT_CAPE_BRINK)->questArg, SPECIES_MORPEKO);
+    EXPECT_EQ(NotableHaunt_Get(NOTABLE_HAUNT_AKALA_FOREST)->questArg, SPECIES_ORICORIO_POM_POM);
+    EXPECT_EQ(NotableHaunt_Get(NOTABLE_HAUNT_MELEMELE_BEACH)->questArg, HAUNT_ITEM_KIND_DRINK);
+    EXPECT_EQ((u32)NotableHaunt_Get(NOTABLE_HAUNT_TREASURE_BEACH)->lostSpotCount, 3);
+    EXPECT_EQ((u32)NotableHaunt_Get(NOTABLE_HAUNT_TRAINER_TOWER)->quest, HAUNT_QUEST_COURIER);
+    EXPECT_EQ((u32)NotableHaunt_Get(NOTABLE_HAUNT_TRAINER_TOWER)->stand.map, MAP_SEVEN_ISLAND_TRAINER_TOWER);
 }
 
 TEST("An elite haunt is active only from its gate TR")
@@ -913,6 +928,70 @@ TEST("Placement reproduces the Hoenn worked examples' scenes")
     FlagClear(FLAG_ENABLE_RADIO);
 }
 
+// The scenes the Sevii and Alola worked examples quote, as the Hoenn ones: badges in every region at once, by a player
+// who didn't grow up in Norman's household (any origin but his, here New Bark) and whose New Mauville request isn't
+// standing; test_placement.py's ISLAND_SCENES checks the same, with their weights.
+static const struct HauntScene sIslandHauntScenes[] =
+{
+    {3, 2, NOTABLE_HAUNT_EMBER_SPA, NOTABLE_TRAINER_BLAINE},
+    {12, 3, NOTABLE_HAUNT_EMBER_SPA, NOTABLE_TRAINER_BLAINE},
+    {235, 4, NOTABLE_HAUNT_EMBER_SPA, NOTABLE_TRAINER_MISTY},
+    {7, 2, NOTABLE_HAUNT_TREASURE_BEACH, NOTABLE_TRAINER_GIOVANNI},
+    {38, 5, NOTABLE_HAUNT_TREASURE_BEACH, NOTABLE_TRAINER_LORELEI},
+    {46, 5, NOTABLE_HAUNT_TREASURE_BEACH, NOTABLE_TRAINER_DRAKE},
+    {7, 0, NOTABLE_HAUNT_CAPE_BRINK, NOTABLE_TRAINER_ERIKA},
+    {6, 4, NOTABLE_HAUNT_CAPE_BRINK, NOTABLE_TRAINER_LT_SURGE},
+    {9, 6, NOTABLE_HAUNT_CAPE_BRINK, NOTABLE_TRAINER_GIOVANNI},
+    {8, 1, NOTABLE_HAUNT_RESORT_GORGEOUS, NOTABLE_TRAINER_LT_SURGE},
+    {8, 5, NOTABLE_HAUNT_RESORT_GORGEOUS, NOTABLE_TRAINER_LORELEI},
+    {11, 6, NOTABLE_HAUNT_RESORT_GORGEOUS, NOTABLE_TRAINER_LORELEI},
+    {11, 2, NOTABLE_HAUNT_TRAINER_TOWER, NOTABLE_TRAINER_GIOVANNI},
+    {63, 1, NOTABLE_HAUNT_TRAINER_TOWER, NOTABLE_TRAINER_BRAWLY},
+    {92, 5, NOTABLE_HAUNT_VIRIDIAN_CITY, NOTABLE_TRAINER_BROCK},
+    {92, 5, NOTABLE_HAUNT_TRAINER_TOWER, NOTABLE_TRAINER_LORELEI},
+    {13, 2, NOTABLE_HAUNT_TANOBY_RUINS, NOTABLE_TRAINER_BLUE},
+    {51, 6, NOTABLE_HAUNT_TANOBY_RUINS, NOTABLE_TRAINER_WILL},
+    {22, 0, NOTABLE_HAUNT_TANOBY_RUINS, NOTABLE_TRAINER_NONE},
+    {78, 1, NOTABLE_HAUNT_MELEMELE_BEACH, NOTABLE_TRAINER_BRAWLY},
+    {15, 5, NOTABLE_HAUNT_MELEMELE_BEACH, NOTABLE_TRAINER_GIOVANNI},
+    {21, 1, NOTABLE_HAUNT_MELEMELE_BEACH, NOTABLE_TRAINER_NONE},
+    {4, 1, NOTABLE_HAUNT_AKALA_FOREST, NOTABLE_TRAINER_BUGSY},
+    {17, 5, NOTABLE_HAUNT_AKALA_FOREST, NOTABLE_TRAINER_DRAKE},
+    {9, 0, NOTABLE_HAUNT_AKALA_FOREST, NOTABLE_TRAINER_NONE},
+};
+
+TEST("Placement reproduces the Sevii and Alola worked examples' scenes")
+{
+    struct NotableHauntPlacement placement;
+    const struct NotableHaunt *tower;
+    u8 origin = gSaveBlock3Ptr->wayfarerHoenn.startingOriginId;
+    u32 i;
+
+    ResetHaunts();
+    gSaveBlock3Ptr->wayfarerHoenn.startingOriginId = ORIGIN_NEW_BARK;
+    FlagClear(WAYFARER_HOENN_TM_SHOCK_WAVE_FLAG);
+    for (i = 0; i < ARRAY_COUNT(sIslandHauntScenes); i++)
+    {
+        const struct HauntScene *scene = &sIslandHauntScenes[i];
+
+        SetBadgesInEachRegion(scene->badges);
+        NotableHaunts_ComputePlacement(scene->day, WorldProgressAt(scene->badges), &placement);
+        EXPECT_EQ(HeldAt(&placement, scene->haunt), scene->characterId);
+    }
+    // Trainer Tower's Scene 2, Brawly's parcel, on the ROM's own placement (test_placement.py's COURIER_SCENES checks
+    // every Courier scene): Norman at Oldale Town with the Ticket; without it, Janine, from the fallback list.
+    SetBadgesInEachRegion(1);
+    NotableHaunts_ComputePlacement(63, WorldProgressAt(1), &placement);
+    EXPECT_EQ(HeldAt(&placement, NOTABLE_HAUNT_TRAINER_TOWER), NOTABLE_TRAINER_BRAWLY);
+    tower = NotableHaunt_Get(NOTABLE_HAUNT_TRAINER_TOWER);
+    EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_BRAWLY, tower, &placement, WorldProgressAt(1), TRUE, 0),
+              NOTABLE_TRAINER_NORMAN);
+    EXPECT_EQ(NotableHaunt_PickRecipient(NOTABLE_TRAINER_BRAWLY, tower, &placement, WorldProgressAt(1), FALSE, 0),
+              NOTABLE_TRAINER_JANINE);
+    gSaveBlock3Ptr->wayfarerHoenn.startingOriginId = origin;
+    FlagClear(FLAG_ENABLE_RADIO);
+}
+
 TEST("Placement opens one haunt in six in each region, and nothing on day 1")
 {
     struct NotableHauntPlacement placement;
@@ -924,14 +1003,16 @@ TEST("Placement opens one haunt in six in each region, and nothing on day 1")
     NotableHaunts_ComputePlacement(1, 160, &placement);
     EXPECT_EQ(placement.count, 0);
     NotableHaunts_ComputePlacement(2, 0, &placement);
-    EXPECT_EQ(placement.count, 9);
+    EXPECT_EQ(placement.count, 11);
     EXPECT_EQ(OpenBetween(&placement, 1, NOTABLE_HAUNT_LEAGUE_PLAZA), 3);                       // 3 of Kanto's 17 below TR 80
     EXPECT_EQ(OpenBetween(&placement, NOTABLE_HAUNT_CHERRYGROVE_CITY, NOTABLE_HAUNT_MT_SILVER), 3); // 3 of Johto's 18
     EXPECT_EQ(OpenBetween(&placement, NOTABLE_HAUNT_OLDALE_TOWN, NOTABLE_HAUNT_BATTLE_FRONTIER), 3); // 3 of Hoenn's 16
+    EXPECT_EQ(OpenBetween(&placement, NOTABLE_HAUNT_EMBER_SPA, NOTABLE_HAUNT_AKALA_FOREST), 2);     // 2 of the islands' 8
     NotableHaunts_ComputePlacement(2, 80, &placement);
     EXPECT_EQ(OpenBetween(&placement, 1, NOTABLE_HAUNT_LEAGUE_PLAZA), 4);                       // 4 of 22 from 80
     EXPECT_EQ(OpenBetween(&placement, NOTABLE_HAUNT_CHERRYGROVE_CITY, NOTABLE_HAUNT_MT_SILVER), 3);
     EXPECT_EQ(OpenBetween(&placement, NOTABLE_HAUNT_OLDALE_TOWN, NOTABLE_HAUNT_BATTLE_FRONTIER), 3); // 3 of 18 from 80
+    EXPECT_EQ(OpenBetween(&placement, NOTABLE_HAUNT_EMBER_SPA, NOTABLE_HAUNT_AKALA_FOREST), 2);     // no elite haunt there
     NotableHaunts_ComputePlacement(2, 120, &placement);
     EXPECT_EQ(OpenBetween(&placement, NOTABLE_HAUNT_CHERRYGROVE_CITY, NOTABLE_HAUNT_MT_SILVER), 4); // 4 of 19 from 120
     // Route 1's first open days.
@@ -1315,7 +1396,7 @@ TEST("Placement pins a placed world trainer, and the phone finds them at the hau
     EXPECT_EQ(location.mapGroup, MAP_VIRIDIAN_CITY_HNS >> 8);
     EXPECT_EQ(location.mapNum, MAP_VIRIDIAN_CITY_HNS & 0xFF);
     // A trainer at no haunt is not pinned.
-    EXPECT_NE(ctx.derived[WorldSim_SlotForCharacter(NOTABLE_TRAINER_ERIKA)], WORLD_STATE_PINNED);
+    EXPECT_NE(ctx.derived[WorldSim_SlotForCharacter(NOTABLE_TRAINER_SABRINA)], WORLD_STATE_PINNED);
     ResetHaunts();
 }
 
@@ -1352,26 +1433,26 @@ TEST("Placement never places the trainer walking with the player, and the phone 
 
 // Reports what placement costs on a map load, in scanlines (1,232 cycles; 228 a frame): a load that changes none of
 // its inputs reuses the saved placement; a recompute (a new day, a badge, an event) works it out, here with
-// Kanto's 4 open haunts, Johto's 3 and Hoenn's 3, and with every open slot filled (16).
+// Kanto's 4 open haunts, Johto's 3, Hoenn's 3 and the islands' 2, and with every open slot filled (16).
 #define TICKS_TO_SCANLINES(ticks) ((ticks) * 64 / 1232)
 
 TEST("Placement cost on a map load")
 {
     struct NotableHauntPlacement placement;
-    struct Benchmark unchanged, update, open10, open16;
+    struct Benchmark unchanged, update, open12, open16;
 
     ResetHaunts();
     SetWorldProgress(8);
     StampDay(36);
     BENCHMARK(&update) { NotableHaunts_UpdatePlacement(); }
     BENCHMARK(&unchanged) { NotableHaunts_UpdatePlacement(); }
-    BENCHMARK(&open10) { NotableHaunts_ComputePlacement(36, 80, &placement); }
-    EXPECT_EQ(placement.count, 10);
+    BENCHMARK(&open12) { NotableHaunts_ComputePlacement(36, 80, &placement); }
+    EXPECT_EQ(placement.count, 12);
     BENCHMARK(&open16) { NotableHaunts_ComputePlacementOpening(36, 80, NOTABLE_HAUNT_OPEN_SLOTS, &placement); }
     EXPECT_EQ(placement.count, NOTABLE_HAUNT_OPEN_SLOTS);
-    Test_MgbaPrintf("placement cost: unchanged load %d, update (new day) %d, compute (10 open) %d, compute (16 open) %d scanlines",
+    Test_MgbaPrintf("placement cost: unchanged load %d, update (new day) %d, compute (12 open) %d, compute (16 open) %d scanlines",
                     TICKS_TO_SCANLINES(unchanged.ticks), TICKS_TO_SCANLINES(update.ticks),
-                    TICKS_TO_SCANLINES(open10.ticks), TICKS_TO_SCANLINES(open16.ticks));
+                    TICKS_TO_SCANLINES(open12.ticks), TICKS_TO_SCANLINES(open16.ticks));
     EXPECT_LT(TICKS_TO_SCANLINES(unchanged.ticks), 23);   // a tenth of a frame
     ResetHaunts();
 }

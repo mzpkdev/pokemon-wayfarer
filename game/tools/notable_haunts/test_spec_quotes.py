@@ -1176,6 +1176,233 @@ HOENN_NOT_QUOTES = {
 # Per region: its quotes, claims and set-aside percentages (keyed by worked example), and the badge mode and start
 # region its examples read in (placement.World.with_badges), with any story flags they assume set. Johto's and
 # Hoenn's tables read "that many badges in each region's order at once", from their own start region.
+
+
+# The Sevii worked examples' quotes, claims and set-aside percentages, as Kanto's above; their badges read in
+# REGISTRIES["sevii"]'s mode.
+SEVII_QUOTES = {
+    "Ember Spa": ("ember_spa", [
+        (OPEN, ALL, "The spa is open on about 24% of days"),
+        ("Blue", (0, 1), "**Blue** holds it on 29% to 38% of its open days through 1 badge"),
+        ("Giovanni", (0, 1), "**Giovanni** on 13% to 16%"),
+        ("Brock", (0, 1), "**Brock** on 2% to 5%"),
+        ("Misty", (0, 1), "**Misty** on 1%"),
+        (EMPTY, (0, 0), "on 54% of its open days on a new save"),
+        (EMPTY, (1, 1), "and on 39% at 1 badge"),
+        ("Blaine", (2, 5), "on 59% to 69% through 5 badges"),
+        ("Blaine", (6, 24), "46% to 57% after"),
+        ("Giovanni", (2, 24), "**Giovanni** takes 11% to 23% of its open days from 2 badges"),
+        ("Blue", (2, 24), "**Blue** 10% to 15%"),
+        ("Brock", (2, 24), "**Brock** 3% to 9%"),
+        ("Misty", (2, 24), "**Misty** 1% to 4%"),
+        ("Will", (6, 24), "with 3% to 6%"),
+        (EMPTY, (2, 24), "On 1% to 4% of its open days the spa stands empty"),
+    ]),
+    "Treasure Beach": ("treasure_beach", [
+        (OPEN, ALL, "The beach is open on about 26% of days"),
+        (EMPTY, (0, 0), "on 84% of its open days on a new save"),
+        (EMPTY, (1, 3), "75% to 78% from 1 to 3 badges"),
+        (EMPTY, (4, 4), "and 60% at 4"),
+        ("Giovanni", (0, 0), "**Giovanni** holds it on 12% on a new save"),
+        ("Giovanni", (1, 4), "15% to 24% from 1 to 4 badges"),
+        ("Brock", (0, 4), "**Brock** on 2% to 12%"),
+        ("Misty", (0, 4), "**Misty** on 1% to 4%"),
+        ("Lorelei", (5, 24), "on 34% to 49%"),
+        ("Giovanni", (5, 24), "**Giovanni** takes 11% to 21%"),
+        ("Brock", (5, 24), "**Brock** 9% to 14%"),
+        ("Drake", (5, 24), "badges too, 9% to 14%"),
+        ("Misty", (5, 24), "**Misty** on 5% to 10%"),
+        ("Will", (6, 24), "with 4% to 10%"),
+        (EMPTY, (5, 24), "stands empty on 2% to 5% of its open days"),
+    ]),
+    "Cape Brink": ("cape_brink", [
+        (OPEN, ALL, "The cape is open on about 23% of days"),
+        ("Erika", (0, 3), "on 50% to 53% of its open days"),
+        ("Lt. Surge", (0, 3), "on 37% to 41%"),
+        ("Erika", (4, 24), "Erika takes 33% to 43%"),
+        ("Lt. Surge", (4, 5), "Lt. Surge 43% at 4 and 5 badges"),
+        ("Lt. Surge", (6, 24), "36% to 48% from 6"),
+        ("Giovanni", (0, 5), "takes 3% to 7% through 5 badges"),
+        ("Giovanni", (6, 24), "4% to 14% from 6"),
+        ("Brock", ALL, "**Brock** on 1% to 5% throughout"),
+        ("Misty", ALL, "**Misty** on 0% to 4%"),
+        ("Will", (6, 24), "with 2% to 5%"),
+        (EMPTY, ALL, "On 1% to 4% of its open days the cape stands empty"),
+    ]),
+    "Resort Gorgeous": ("resort_gorgeous", [
+        (OPEN, ALL, "The resort is open on about 26% of days"),
+        ("Lt. Surge", (0, 0), "holds it on 69% of its open days on a new save"),
+        ("Lt. Surge", (1, 1), "and 70% at 1 badge"),
+        (EMPTY, (0, 0), "stands empty on 26%"),
+        (EMPTY, (1, 1), "and 24%"),
+        (EMPTY, (2, 4), "1% to 2% through 4 badges"),
+        (EMPTY, (5, 24), "then 0% to 1%"),
+        ("Lt. Surge", (2, 4), "takes 38% to 45% through 4 badges"),
+        ("Lt. Surge", (5, 24), "13% to 22% from 5"),
+        ("Blaine", (2, 4), "with 51% to 52% through 4 badges"),
+        ("Blaine", (5, 24), "9% to 26% from 5"),
+        ("Lorelei", (5, 24), "on 39% to 53%"),
+        ("Misty", (0, 4), "holds it on 1% to 4% through 4 badges"),
+        ("Misty", (5, 24), "5% to 13% from 5"),
+        ("Brock", ALL, "**Brock** on 2% to 4%"),
+        ("Will", (6, 24), "on 5% to 10%"),
+    ]),
+    "Trainer Tower": ("trainer_tower", [
+        (OPEN, ALL, "about 25% of days"),
+        ("Brawly", (0, 3), "on 26% to 28%"),
+        ("Bugsy", (0, 3), "on 20% to 26%"),
+        ("Giovanni", (0, 3), "on 8% to 12%"),
+        (EMPTY, (0, 3), "35% to 43%"),
+        ("Bruno", (4, 4), "on 32%"),
+        ("Brawly", (4, 4), "on 27%"),
+        (EMPTY, (4, 4), "empty on 13%"),
+        ("Lorelei", (5, 10), "on 24% to 34%"),
+        ("Drake", (5, 24), "9% to 19%"),
+        ("Bruno", (5, 24), "12% to 25%"),
+        (EMPTY, (5, 24), "1% or less"),
+    ]),
+    "Tanoby Ruins": ("tanoby_ruins", [
+        (OPEN, ALL, "about 25% of days"),
+        ("Blue", (1, 24), "on 35% to 50%"),
+        ("Blue", (0, 0), "holds it on 27%"),
+        (EMPTY, (0, 0), "with the ruins empty on 40%"),
+        (EMPTY, (0, 0), "they stand empty on 40%"),
+        ("Giovanni", ALL, "takes 9% to 19%"),
+        ("Brawly", (0, 4), "17% to 22%"),
+        ("Brawly", (5, 24), "10% to 19%"),
+        ("Brock", ALL, "1% to 11%"),
+        ("Misty", (0, 4), "2% to 3%"),
+        ("Misty", (5, 24), "5% to 11%"),
+        ("Will", (6, 24), "with 7% to 16%"),
+        (EMPTY, (0, 3), "22% to 40%"),
+    ]),
+}
+
+SEVII_CLAIMS = {
+    "Ember Spa": [
+        ("**Blaine** joins at 2 badges", "ember_spa", ("joins", "Blaine", 2)),
+        ("from then on holds it most often", "ember_spa", ("leads", "Blaine", (2, 24))),
+        ("**Will** joins at 6 badges", "ember_spa", ("joins", "Will", 6)),
+        ("Steven would score 5, but he, Lance, Glacia, and Wallace are aloof", "ember_spa", ("absent", "Steven", ALL)),
+        ("Steven would score 5, but he, Lance, Glacia, and Wallace are aloof", "ember_spa", ("absent", "Lance", ALL)),
+        ("Steven would score 5, but he, Lance, Glacia, and Wallace are aloof", "ember_spa", ("absent", "Glacia", ALL)),
+        ("Steven would score 5, but he, Lance, Glacia, and Wallace are aloof", "ember_spa", ("absent", "Wallace", ALL)),
+        ("Tate & Liza are never placed", "ember_spa", ("absent", "Tate & Liza", ALL)),
+        ("so he is out of reach until 2 badges", "ember_spa", ("absent", "Blaine", (0, 1))),
+    ],
+    "Treasure Beach": [
+        ("**Lorelei** joins at 5 badges", "treasure_beach", ("joins", "Lorelei", 5)),
+        ("from then on holds it most often", "treasure_beach", ("leads", "Lorelei", (5, 24))),
+        ("**Drake**, who joins at 5 badges too", "treasure_beach", ("joins", "Drake", 5)),
+        ("**Will** joins at 6 badges", "treasure_beach", ("joins", "Will", 6)),
+        ("Glacia and Wallace would\nscore 6, but they are aloof", "treasure_beach", ("absent", "Glacia", ALL)),
+        ("Tate & Liza\nare never placed", "treasure_beach", ("absent", "Tate & Liza", ALL)),
+    ],
+    "Cape Brink": [
+        ("**Erika** holds it most often through 3 badges", "cape_brink", ("leads", "Erika", (0, 3))),
+        ("**Will** joins\nat 6 badges", "cape_brink", ("joins", "Will", 6)),
+        ("Steven, Glacia, and Wallace are aloof", "cape_brink", ("absent", "Steven", ALL)),
+        ("Steven, Glacia, and Wallace are aloof", "cape_brink", ("absent", "Glacia", ALL)),
+        ("Steven, Glacia, and Wallace are aloof", "cape_brink", ("absent", "Wallace", ALL)),
+    ],
+    "Resort Gorgeous": [
+        ("**Blaine** joins at 2 badges", "resort_gorgeous", ("joins", "Blaine", 2)),
+        ("**Lorelei** joins at 5 badges and from then\non holds it most often", "resort_gorgeous",
+         ("joins", "Lorelei", 5)),
+        ("**Lorelei** joins at 5 badges and from then\non holds it most often", "resort_gorgeous",
+         ("leads", "Lorelei", (5, 24))),
+        ("**Will**, who joins at 6 badges", "resort_gorgeous", ("joins", "Will", 6)),
+        ("Glacia, Wallace, and Steven are aloof", "resort_gorgeous", ("absent", "Glacia", ALL)),
+        ("Glacia, Wallace, and Steven are aloof", "resort_gorgeous", ("absent", "Wallace", ALL)),
+        ("Glacia, Wallace, and Steven are aloof", "resort_gorgeous", ("absent", "Steven", ALL)),
+        ("Tate & Liza\nare never placed", "resort_gorgeous", ("absent", "Tate & Liza", ALL)),
+    ],
+    "Trainer Tower": [
+        ("**Brawly** holds it most often through 3 badges", "trainer_tower", ("leads", "Brawly", (0, 3))),
+        ("**Bruno** joins at 4 badges", "trainer_tower", ("joins", "Bruno", 4)),
+        ("**Lorelei** and **Drake** join at 5 badges", "trainer_tower", ("joins", "Lorelei", 5)),
+        ("**Lorelei** and **Drake** join at 5 badges", "trainer_tower", ("joins", "Drake", 5)),
+        ("Lorelei holds it most often from 5 to 10 badges", "trainer_tower", ("leads", "Lorelei", (5, 10))),
+    ],
+    "Tanoby Ruins": [
+        ("**Blue** holds it most often from 1 badge on", "tanoby_ruins", ("leads", "Blue", (1, 24))),
+        ("**Will** joins at 6 badges", "tanoby_ruins", ("joins", "Will", 6)),
+    ],
+}
+
+# Percentages in a Sevii worked example that aren't the mirror's numbers, with why: wild encounter slots.
+SEVII_NOT_QUOTES = {
+    "Ember Spa": [
+    ],
+    "Treasure Beach": [
+    ],
+    "Cape Brink": [
+        "4% each",
+        "TOXEL is a 1% slot",
+    ],
+    "Resort Gorgeous": [
+    ],
+}
+
+# The Alola worked examples' quotes, claims and set-aside percentages, as Kanto's above; their badges read in
+# REGISTRIES["alola"]'s mode.
+ALOLA_QUOTES = {
+    "Melemele beach": ("melemele_beach", [
+        (OPEN, ALL, "about 25% of days"),
+        ("Brawly", (0, 3), "on 24% to 26%"),
+        ("Bugsy", (0, 3), "on 19% to 24%"),
+        ("Giovanni", (0, 3), "on 10% to 15%"),
+        (EMPTY, (0, 3), "36% to 44%"),
+        (EMPTY, (4, 4), "on 12% at 4"),
+        ("Bruno", (4, 4), "on 28%"),
+        ("Drake", (5, 24), "with 14% to 18%"),
+        ("Will", (6, 24), "with 3% to 8%"),
+        ("Giovanni", (5, 24), "holds it on 16% to 21%"),
+        ("Bruno", (5, 24), "**Bruno** on 16% to 21%"),
+        ("Brawly", (5, 24), "on 15% to 20%"),
+        ("Bugsy", (5, 24), "on 11% to 18%"),
+        ("Misty", (5, 24), "on 6% to 10%"),
+    ]),
+    "Akala Forest": ("akala_forest", [
+        (OPEN, ALL, "about 26% of days"),
+        ("Bugsy", (4, 24), "on 27% to 36%"),
+        ("Bugsy", (0, 3), "on 22% to 26%"),
+        ("Brawly", (0, 3), "21% to 23%"),
+        (EMPTY, (0, 3), "36% to 45%"),
+        ("Bruno", (4, 24), "with 13% to 21%"),
+        ("Drake", (5, 24), "with 12% to 16%"),
+        ("Giovanni", ALL, "takes 7% to 12%"),
+        ("Brock", ALL, "2% to 7%"),
+        ("Misty", ALL, "1% to 5%"),
+        ("Will", (6, 24), "with 3% to 7%"),
+        (EMPTY, (5, 24), "3% or less"),
+        (EMPTY, (0, 0), "empty on 45%"),
+    ]),
+}
+
+ALOLA_CLAIMS = {
+    "Melemele beach": [
+        ("**Brawly** holds it most often through 3 badges", "melemele_beach", ("leads", "Brawly", (0, 3))),
+        ("**Bruno** joins at 4 badges", "melemele_beach", ("joins", "Bruno", 4)),
+        ("**Drake** joins at 5 badges", "melemele_beach", ("joins", "Drake", 5)),
+        ("**Will** at 6", "melemele_beach", ("joins", "Will", 6)),
+    ],
+    "Akala Forest": [
+        ("**Bugsy** holds it most often from 4 badges", "akala_forest", ("leads", "Bugsy", (4, 24))),
+        ("**Bruno** joins at 4 badges", "akala_forest", ("joins", "Bruno", 4)),
+        ("**Drake** at 5", "akala_forest", ("joins", "Drake", 5)),
+        ("**Will** joins at 6 badges", "akala_forest", ("joins", "Will", 6)),
+    ],
+}
+
+# Percentages in an Alola worked example that aren't the mirror's numbers, with why: wild encounter slots.
+ALOLA_NOT_QUOTES = {
+    "Akala Forest": [
+        "at 4% of land encounters",
+    ],
+}
+
+
 REGISTRIES = {
     "kanto": {"quotes": QUOTES, "claims": CLAIMS, "not_quotes": NOT_QUOTES, "mode": ("start", "kanto")},
     # Johto's examples read with the Radio Tower quiz solved (as Kanto's read with Misty's Route 25 date over).
@@ -1184,8 +1411,11 @@ REGISTRIES = {
     # Hoenn's read as Johto's, by a player who didn't grow up in Norman's household.
     "hoenn": {"quotes": HOENN_QUOTES, "claims": HOENN_CLAIMS, "not_quotes": HOENN_NOT_QUOTES,
               "mode": ("each", "hoenn", frozenset({"FLAG_ENABLE_RADIO"}))},
-    "sevii": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "kanto")},
-    "alola": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "kanto")},
+    # The islands' read as Johto's and Hoenn's, by a player who started in Kanto.
+    "sevii": {"quotes": SEVII_QUOTES, "claims": SEVII_CLAIMS, "not_quotes": SEVII_NOT_QUOTES,
+              "mode": ("each", "kanto", frozenset({"FLAG_ENABLE_RADIO"}))},
+    "alola": {"quotes": ALOLA_QUOTES, "claims": ALOLA_CLAIMS, "not_quotes": ALOLA_NOT_QUOTES,
+              "mode": ("each", "kanto", frozenset({"FLAG_ENABLE_RADIO"}))},
 }
 
 

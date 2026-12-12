@@ -3,8 +3,8 @@
 PRD: [Notable haunts](../prds/notable-haunts.md)
 Implemented: Yes
 
-Built: the haunt catalog, Kanto's 22 haunts, Johto's 19, and Hoenn's 18,
-and its validator; the
+Built: the haunt catalog, Kanto's 22 haunts, Johto's 19, Hoenn's 18, and
+the islands' 8, and its validator; the
 haunts' saved state in SaveBlock3 with all four load validation steps; and
 placement, which pins each placed world trainer and tells the phone where
 they are ([haunt data and saved state](#haunt-data-and-saved-state),
@@ -157,9 +157,8 @@ passes. Each rule comes from a draft that broke it.
 A **haunt** is one authored entry in the haunt catalog: a standing tile on
 one map, plus the maps its quest uses. The catalog is an ordered list (the
 **catalog order**) across all regions; the ROM holds
-[Kanto](#kanto-haunts), [Johto](#johto-haunts), and
-[Hoenn](#hoenn-haunts), and the islands' lists are drafts in the
-[roadmap](../roadmap/specs/notable-haunts.md#other-regions).
+[Kanto](#kanto-haunts), [Johto](#johto-haunts), [Hoenn](#hoenn-haunts),
+and the islands, [Sevii and Alola](#sevii-and-alola-haunts).
 No haunt names or prefers a specific trainer. Each haunt authors:
 
 | Tag | Values | Meaning |
@@ -413,9 +412,8 @@ Each day only some active haunts are **open**, chosen region by region: in
 each region, `k = ceil(n / 6)` of its `n` active haunts, one in six rounded
 up (3 of Kanto's 17 below TR 80, 4 of 22 from 80; 3 of Johto's 18 below
 TR 120, 4 of 19 from 120; 3 of Hoenn's 16 below TR 80, 3 of 18 from 80;
-the islands' count is in the
-[roadmap](../roadmap/specs/notable-haunts.md#open-haunts-in-the-drafts)). Sevii and Alola, both reached by ship, open as
-one group. With `i` a haunt's catalog position, a region's
+2 of the islands' 8). Sevii and Alola, both reached by ship, open as one
+group, with no elite haunt. With `i` a haunt's catalog position, a region's
 open haunts are its `k` active haunts with the lowest
 
 ```text
@@ -481,8 +479,8 @@ each of the first eight, then +5 for each up to 24
 from 0 to 160. In Kanto, below TR 80 the 17 non-elite haunts are active;
 from 80, all 22. In Johto, below TR 120 the 18 non-elite haunts are
 active; from 120, all 19. In Hoenn, below TR 80 the 16 non-elite haunts
-are active; from 80, all 18. Each region's elite haunts follow their own
-gate.
+are active; from 80, all 18. The islands' 8 are always active. Each
+region's elite haunts follow their own gate.
 
 A haunt that stays open into the next day with the same trainer keeps its
 claim; one that closes and reopens, or changes trainer, starts fresh
@@ -495,25 +493,26 @@ day, in step with what the
 trainers already pay.
 
 With no save input, every new save shares the same sequence of days; day 1
-opens nothing ([open haunts](#open-haunts)). The worked examples quote, per
-badge count, how often the haunt is open (over days 2 to 3000) and who holds
-it on its open days, with no league event accepted and no partner. A
-Kanto example's badges are Kanto's, won in story order. A Johto or Hoenn
-example's "N badges" are N in each region's order at once (Johto's:
-Falkner, Bugsy, Whitney, Morty, Chuck, Jasmine, Pryce, Clair; Hoenn's:
-Roxanne, Brawly, Wattson, Flannery, Norman, Winona, Tate & Liza, Juan), a
-player who has travelled, with the Radio Tower quiz solved, as a Kanto
-example's Misty is past her Route 25 date. The player didn't grow up in
-Norman's household, and Wattson's New Mauville request isn't standing. A test holds every such percentage to the host mirror
+opens nothing ([open haunts](#open-haunts)). The worked examples quote,
+per badge count, how often the haunt is open (over days 2 to 3000) and who
+holds it on its open days, with no league event accepted and no partner. A
+Kanto example's badges are Kanto's, won in story order. A Johto, Hoenn,
+Sevii, or Alola example's "N badges" are N in each region's order at once
+(Kanto's: Brock, Misty, Lt. Surge, Erika, Janine, Sabrina, Blaine,
+Giovanni; Johto's: Falkner, Bugsy, Whitney, Morty, Chuck, Jasmine, Pryce,
+Clair; Hoenn's: Roxanne, Brawly, Wattson, Flannery, Norman, Winona, Tate &
+Liza, Juan), a player who has travelled, with the Radio Tower quiz solved,
+as a Kanto example's Misty is past her Route 25 date. The player didn't
+grow up in Norman's household, and Wattson's New Mauville request isn't
+standing. A test holds every such percentage to the host mirror
 ([test_spec_quotes.py](../../game/tools/notable_haunts/test_spec_quotes.py)):
 a catalog or rule change that moves one fails it, naming the quote, and a
 new percentage in a worked example must be registered there, in its
-region's registry, or set
-aside with its reason. The test also checks the claims around the numbers
-that it registers: who holds a haunt most often, who joins at which badge
-count, and who is never there. It can't see a new claim of that kind, so
-one added to a worked example is registered with it; any other prose about
-the draw goes unchecked.
+region's registry, or set aside with its reason. The test also checks the
+claims around the numbers that it registers: who holds a haunt most often,
+who joins at which badge count, and who is never there. It can't see a new
+claim of that kind, so one added to a worked example is registered with
+it; any other prose about the draw goes unchecked.
 
 ## Talk flow
 
@@ -1697,8 +1696,15 @@ placement only:
    send a parcel home, and the player has a reason to go abroad. Without
    the Ticket the abroad part could not be done, so it isn't offered
    ([design rule 5](#design-rules)).
+   **Reach.** A Courier never names a recipient the player can't reach
+   yet. Without the S.S. Ticket, a trainer placed in another region is
+   left out, so only those placed in the haunt's own region count (a Sevii
+   haunt counts as Kanto, since the Seagallop needs no Ticket). This is the
+   same Ticket gate the home Gyms use. With the Ticket, every placed
+   trainer counts. The rule holds for the fallback list below too.
 2. **Fallback list.** If the region list is empty, every trainer placed
-   at a haunt right now, of any region, other than the sender.
+   at a haunt right now, of any region, other than the sender, within the
+   same reach.
 3. **Pick.** Order the list by trainer catalog order (the order that breaks
    [fill](#fill) ties), starting with the first trainer after the sender
    and wrapping around. The recipient is entry `wp mod m` (counting from
@@ -3295,15 +3301,17 @@ about 17% of days (18% from 8 badges); on its open days:
 
 The scenes below follow one save through two parcels.
 
-**Scene 1: Misty, a parcel for the mountain** (1 badge, world progress
-10, day 6). The town is open today, and Misty is its only candidate left
-(9 of 9): Brock was drawn first, at the Safari Zone. She is a Stranger:
-her TR is 29, so her fame threshold, `min(80, 29 − 10) = 19`, is above the
-player's TR 10, and she introduces herself. Two other haunts are open:
-Brock's, and Giovanni's at Mt. Moon outside. Misty is from Kanto, and so
-are both, so the region list, counting from the first trainer after Misty
-in catalog order, is Giovanni and Brock, and its entry `10 mod 2 = 0` is
-Giovanni.
+**Scene 1: Misty, a parcel for the mountain** (1 badge, world progress 10,
+day 6). The town is open today, and Misty is its only candidate left (9 of
+9): Brock was drawn first, at the Safari Zone. She is a Stranger: her TR
+is 29, so her fame threshold, `min(80, 29 − 10) = 19`, is above the
+player's TR 10, and she introduces herself. The player has no S.S. Ticket
+yet, so only a trainer placed in Kanto or on Sevii can be named ([the
+recipient](#the-recipient)): Brock at the Safari Zone, Giovanni at Mt.
+Moon outside, and Lt. Surge at Cape Brink, all three from Kanto, like
+Misty. The region list, counting from the first trainer after Misty in
+catalog order, is Lt. Surge, Giovanni, and Brock, and its entry `10 mod 3
+= 1` is Giovanni.
 
 ```text
 MISTY: I'm MISTY! My policy? An all-out offensive with Water  MEET
@@ -3350,8 +3358,9 @@ never touches his haunt's claim bit.
 day 21). The town is open, and Brock is its only candidate left (36 of
 36): Misty was drawn first, at the Vermilion harbour. The player beat him
 at Pewter for their first badge (+10), so he is Met and greets with
-`AGAIN`. The region list is Misty and Blaine (at the Game
-Corner); `30 mod 2 = 0` gives Misty.
+`AGAIN`. The player has no S.S. Ticket yet, so only trainers placed in
+Kanto or on Sevii count: the region list is Misty, Erika (at Cape Brink),
+and Blaine (at the Game Corner), and `30 mod 3 = 0` gives Misty.
 
 ```text
 BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
@@ -3368,13 +3377,13 @@ The player doesn't get to Vermilion today. On day 22 Viridian is open
 again with Brock, the same placement, so its claim stays set. But the
 harbour's trainer changed (Lt. Surge holds it now), and it held the
 recipient, so the trail bit cleared, and the first talk with Brock is the
-[trail](#refreshing-the-trail). Misty is at no haunt today, so the
-[away line](#away-lines) stands in for the place:
+[trail](#refreshing-the-trail). Misty is at the Route 34 Day-Care in Johto
+today, and the trail names the haunt she holds, wherever it is:
 
 ```text
 BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
 BROCK: Still got my parcel?                                   trail
-BROCK: Nobody's seen MISTY around lately.                     away line
+BROCK: Last I heard, MISTY was around ROUTE 34 DAY-CARE.      trail
 BROCK: Take care! And keep your POKéMON well fed!             BYE
 ```
 
@@ -3405,44 +3414,49 @@ quest is still open on her next talk.
 
 **Scene 5: Drake, a parcel home** (5 badges, world progress 50, day 36).
 Later in the same save, Drake, a Hoenn traveller, holds Viridian City (4
-of 44), and the player holds the S.S. Ticket from Bill. No other Hoenn
-trainer is placed today, so the region list is Hoenn's Gym Leaders at home,
-in catalog order after Drake: Roxanne, Brawly, Wattson, Flannery, Norman,
-Winona, and Juan. Entry `50 mod 7 = 1` is Brawly, at home in the Dewford
-Gym. Drake's fame threshold, 69, is above the player's TR 50, so he
-introduces himself:
+of 44), and the player holds the S.S. Ticket from Bill. Two other Hoenn
+trainers are placed today, Roxanne at Granite Cave and Brawly at Mt.
+Mortar, and the player has met no Hoenn leader, so no [home
+Gym](#the-recipient) adds one. The region list, in catalog order after
+Drake, is Roxanne and Brawly, and entry `50 mod 2 = 0` is Roxanne, at
+Granite Cave. Drake's fame threshold, 69, is above the player's TR 50, so
+he introduces himself:
 
 ```text
 DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
        takes?
 DRAKE: Hmph. Listen.                                          ASK
-DRAKE: Could you take this to BRAWLY? Last I heard, they were quest line
-       around DEWFORD TOWN.
+DRAKE: Could you take this to ROXANNE? Last I heard, they     quest line
+       were around GRANITE CAVE.
 > Yes
 DRAKE: Good. That took virtue.                                YES
 {PLAYER} received the PARCEL.                                 system line
 DRAKE: Go. And keep your heart strong.                        BYE
 ```
 
-Dewford is in Hoenn: the S.S. Aqua from Vermilion reaches Slateport, and
-Dewford lies beyond. The player makes the trip, and in the Dewford Gym
-talks to Brawly, who is still unbeaten and so always at home there. The
-delivery comes before the Gym's own script:
+Granite Cave is on Dewford's island in Hoenn: the S.S. Aqua from Vermilion
+reaches Slateport, and Dewford lies beyond. The player makes the trip
+while Roxanne still holds the cave. Her TR is 44, so her fame threshold,
+`min(80, 44 − 10) = 34`, is at or below the player's TR 50: she has heard
+of them, and the delivery follows her greeting:
 
 ```text
-BRAWLY: Dude, you're {PLAYER}? Everyone's buzzing about you!  HEARD
-BRAWLY: A parcel from DRAKE? For me? Thank you!               delivery
-BRAWLY: Whoa! You made a much bigger splash than I expected!  PRAISE
-BRAWLY: Take this BLACK BELT! Keep riding high!               GIFT
-BRAWLY: Later! Stay stoked!                                   BYE
+ROXANNE: You're {PLAYER}? Your name is in all my notes!       HEARD
+ROXANNE: A parcel from DRAKE? For me? Thank you!              delivery
+ROXANNE: Wonderful! That was textbook-perfect!                PRAISE
+ROXANNE: Take this HARD STONE. A reward for such a good       GIFT
+         student!
+ROXANNE: Goodbye! Don't forget to review your notes!          BYE
 ```
 
-BLACK BELT is the first entry of Brawly's
-[pool](notable-haunt-reward-pools.md#brawly), and both trainers are now Met
-(10 points). The next talk with Brawly runs the Gym's script: the badge
-battle. Had Brawly been placed at a Kanto haunt before the player sailed,
-Drake's trail would have named that haunt instead, and the delivery would
-have worked there too: the parcel never pins him.
+HARD STONE is the first entry of Roxanne's
+[pool](notable-haunt-reward-pools.md#roxanne), and both trainers are now
+Met (10 points). Had no Hoenn trainer been placed today, the region list
+would have been the Hoenn Gym Leaders the player has met who are at home
+in their Gyms, so a parcel can go home to a Gym; this player has met none,
+so it would have fallen back to anyone placed. Had Roxanne moved on before
+the player arrived, Drake's trail would have named her new place, and the
+delivery would have worked there too: the parcel never pins her.
 
 **What this example shows.** Viridian is the town every journey crosses,
 so its quest is the one that sends the player on: a small errand, asked
@@ -3451,9 +3465,10 @@ day's placement, not the map: it can land the same afternoon a forest
 away, or wait days while the recipient drifts round Kanto, with the
 sender's trail telling the player when the news has changed. The reward
 comes from the recipient, at whatever haunt they hold, and both trainers
-grow closer, so one parcel can make two friends. A traveller's parcel
-can go home, to a Gym Leader abroad, which gives the player a reason to
-sail. It is the first worked [Courier](#courier) haunt.
+grow closer, so one parcel can make two friends. A traveller's parcel can
+go home, to a trainer abroad or to a Gym Leader the player has met, which
+gives the player a reason to sail. It is the first worked
+[Courier](#courier) haunt.
 
 ## Worked example: Mt. Moon outside
 
@@ -5606,10 +5621,11 @@ day 43). The town is open today, and Whitney holds it (9 of 13): Falkner
 was drawn first, at the Trainer School, and Misty and Brock are in Kanto,
 so Jasmine's 4 is all that is left beside her 9. She is a Stranger: her TR
 is 28, so her fame threshold, `min(80, 28 − 10) = 18`, is above the
-player's TR 10, and she introduces herself. The day's other trainers are
-Erika, Misty, Brock, Falkner, and Giovanni, and Falkner is the only one
-from Johto, so the region list is Falkner alone and its entry `10 mod 1 =
-0` is Falkner.
+player's TR 10, and she introduces herself. The player holds the S.S.
+Ticket. The day's other trainers are Erika, Misty, Brock, Falkner,
+Giovanni, Blue, Bugsy, and Brawly, and Falkner and Bugsy (at Petalburg
+Woods) are the ones from Johto, so the region list is Falkner and Bugsy
+and its entry `10 mod 2 = 0` is Falkner.
 
 ```text
 WHITNEY: Hi! I'm WHITNEY! Everyone got into POKéMON, so I     MEET
@@ -5657,12 +5673,15 @@ his haunt's claim bit.
 progress 40, day 213). Whitney holds the town again (9 of 25). The parcel
 is settled, and the player beat her at Goldenrod for their third badge
 (+10): with the parcel's 10 she reached 20, a Friend, and her number was
-registered then. She greets with `HELLO`. Today's other trainers are Erika
-(Celadon rooftop), Blue (Viridian Forest), Bruno (Rock Tunnel), and Misty
-(Olivine Café), all four from Kanto, so no other Johto trainer is placed
-and the region list is empty. The fallback list takes every trainer placed
-but Whitney, in catalog order after her and wrapping round: Misty, Erika,
-Blue, Bruno. Its entry `40 mod 4 = 0` is Misty, at a Johto haunt:
+registered then. She greets with `HELLO`. Today's other trainers are
+Brawly (Trainer Tower), Wattson (Route 117 Day-Care), Norman (Oldale
+Town), Brock (the Lavaridge hot springs), Misty (Olivine Café), Erika
+(Celadon rooftop), Blaine (Ember Spa), Blue (Viridian Forest), and Bruno
+(Rock Tunnel), none from Johto, so the region list is empty. The player
+holds the S.S. Ticket, so the fallback list takes every trainer placed but
+Whitney, in catalog order after her and wrapping round: Brawly, Wattson,
+Norman, Brock, Misty, Erika, Blaine, Blue, Bruno. Its entry `40 mod 9 = 4`
+is Misty, at a Johto haunt:
 
 ```text
 WHITNEY: Hiii, {PLAYER}! I'm so glad to see you!              HELLO
@@ -8857,9 +8876,10 @@ day 24). The town is open today, and Norman holds it (9 of 18): Brawly,
 the only other trainer left in the pool, has the same weight, and the roll
 lands on the second 9. His TR is 26, so his fame threshold, `min(80, 26 −
 10) = 16`, is above the player's TR 0, and he introduces himself. The
-day's other trainers are Giovanni, Misty, Brock, Koga, Bugsy, Falkner, and
-Winona. Winona is the only one from Hoenn, so the region list is Winona
-alone, and its entry `0 mod 1 = 0` is Winona, at the Slateport market.
+day's other trainers are Giovanni, Misty, Brock, Koga, Bugsy, Falkner,
+Winona, Lt. Surge, and Blue. Winona is the only one from Hoenn, so the
+region list is Winona alone, and its entry `0 mod 1 = 0` is Winona, at the
+Slateport market.
 
 ```text
 NORMAN: I'm NORMAN. A GYM LEADER, but a father first.         MEET
@@ -8904,12 +8924,12 @@ progress 0, day 58). The town is open, and Bugsy holds it (9 of 27),
 against Brawly's 9 and Norman's 9. His TR is 24, so his fame threshold,
 14, is above the player's TR 0, and he introduces himself. He is from
 Johto, and no other Johto trainer is placed today (the day's others are
-Blue, Lt. Surge, Giovanni, Misty, Bruno, Brock, Juan, and Roxanne); with
-no badges the player has met no Johto leader, so no home Gym counts
-either, and the region list is empty. The fallback list takes every
-trainer placed but Bugsy, in catalog order after him and wrapping round:
-Roxanne, Juan, Brock, Misty, Lt. Surge, Giovanni, Blue, Bruno. Its entry
-`0 mod 8 = 0` is Roxanne, at Fortree City:
+Blue, Lt. Surge, Giovanni, Misty, Bruno, Brock, Juan, Roxanne, and
+Brawly); with no badges the player has met no Johto leader, so no home Gym
+counts either, and the region list is empty. The player has no S.S. Ticket
+yet, so the fallback list takes only the trainers placed in Hoenn, in
+catalog order after him and wrapping round: Roxanne and Juan. Its entry `0
+mod 2 = 0` is Roxanne, at Fortree City:
 
 ```text
 BUGSY: I'm BUGSY! I never lose when it comes to Bug POKéMON!  MEET
@@ -12101,6 +12121,1562 @@ Blue, and the rest of the trainers who train. And it is out of reach to
 anyone Scott hasn't invited: the gate opens the haunt at 8 badges, but
 the Lilycove charter opens the way.
 
+## Worked example: Ember Spa
+
+**Tags.** Region Sevii (which counts as Kanto, so the spa draws Kanto's
+trainers and the travellers: [candidates](#candidates)); themes Fire and
+Rock; not elite; no hometown; activities relax and sightsee (trainers come
+to soak in the hot spring and to look round its cave); setting public;
+capacity 1; quest Egg sitting. Map `OneIsland_KindleRoad_EmberSpa_Frlg`,
+the spa's cave off Kindle Road, 27 by 39 tiles, with one warp, at (13,
+36), onto Kindle Road's spa door at (15, 58). A passage one tile wide runs
+north from the door into the cave's halls, and off the hall at (13, 10)
+lies the spring room, five tiles wide on rows 11 to 14, with the spa's
+heal trigger at (13, 13). The standing tile is (14, 14), in the room's
+bottom row, and the buddy stands beside it at (15, 14), in the corner.
+Both tiles are free of collision and of the map's objects, warps, and
+triggers: the old man at (11, 13) sits three columns west, the balding man
+at (15, 11) three rows above the buddy, and the heal trigger one tile up
+and to the left of the standing tile, where the player still steps freely.
+The room is a dead end and the pair stand in its corner, so the spring,
+the room's two people, and the halls beyond, with the Rock Smash man at
+(10, 5), all stay in reach. The spa's own heal and the Rock Smash man's
+gift are its story's and its service's, and the haunt's lines never speak
+of them ([design rule 2](#design-rules)).
+
+**Reaching it.** One Island is a Seagallop trip from Vermilion's dock,
+which asks for no ticket and no badge
+([ferry](sevii-exploration-map-port.md#ferry-and-recovery)), or a ride on
+the S.S. Anne, which calls there with the S.S. Ticket once she is in
+service ([service](ss-ferries.md#service)). The spa then needs Surf: the
+strip of Kindle Road beside One Island's east edge and the trail that
+climbs to the spa door are separate pockets, so the player crosses the
+water between them and walks the trail north, some 65 rows, to the door at
+(15, 58). Before the player has Surf, a trainer drawn here is out of reach
+and meets nobody, as at the Seafoam Islands.
+
+**Quest.** A trainer soaking in a hot spring asks the player to hold on to
+an egg: a favour of trust, in a place of warmth and rest, where an egg is
+a thing to keep warm. The haunt uses the [Egg sitting](#egg-sitting)
+proposal, "Could you hold on to this egg for a while?", which mentions no
+hatching and no keeping and needs no line of its own. Egg sitting asks a
+favour by design, so every trainer the spa can draw can voice it ([design
+rule 1](#design-rules)), and it can be done whenever the spa is open: the
+egg goes to the party, or to the PC when the party is full ([design rule
+5](#design-rules)).
+
+**Who's likely, and why.** Scores at 3 badges (world progress 30):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Giovanni | 4 (Rhyperior, Rock) | 0 | 1 (settled) | 5 | 25 |
+| Brock | 2 (Aerodactyl, Rock) | 2 (Field marshal) | 0 (rising) | 4 | 16 |
+| Blaine | 4 (Magmortar, Fire) | 0 | 0 (rising) | 4 | 16 |
+| Misty | 0 | 2 (Field marshal) | 1 (settled) | 3 | 9 |
+| Blue | 2 (Arcanine, Fire) | 0 | 0 (rising) | 2 | 4 |
+| Will | 0 | 2 (Field marshal) | 0 (rising) | 2 | out of reach |
+
+Fire and Rock pull Blaine (Magmortar) and Giovanni (Rhyperior) on their
+signature POKéMON, and Brock (Aerodactyl) and Blue (Arcanine) on a second
+ace. Sightsee is the Field marshal's, so Brock, Misty, and Will add 2, and
+a settled trainer adds 1 more. Steven would score 5, but he, Lance,
+Glacia, and Wallace are aloof, and a public haunt never draws one
+([candidates](#candidates)); Tate & Liza are never placed. Blaine's TR is
+37 on a new save and 43 at 1 badge, more than 30 above the player's 0 and
+10, so he is out of reach until 2 badges, and Will's TR 67 is more than 30
+above the player's 30, so he is out of reach until 6. The spa is open on
+about 24% of days ([days](#days-badges-and-placement)), two of the
+islands' eight haunts a day, and the islands fill last: most of Kanto's,
+Johto's, and Hoenn's trainers are seated elsewhere by then. On its open
+days:
+
+- With Blaine out of reach, **Blue** holds it on 29% to 38% of its open
+  days through 1 badge, **Giovanni** on 13% to 16%, **Brock** on 2% to 5%,
+  and **Misty** on 1%, and the rest it stands empty: on 54% of its open
+  days on a new save, and on 39% at 1 badge.
+- **Blaine** joins at 2 badges, once within reach, and from then on holds
+  it most often: on 59% to 69% through 5 badges, and on 46% to 57% after.
+- **Giovanni** takes 11% to 23% of its open days from 2 badges, **Blue**
+  10% to 15%, **Brock** 3% to 9%, and **Misty** 1% to 4%. **Will** joins
+  at 6 badges, once within reach, with 3% to 6%.
+- On 1% to 4% of its open days the spa stands empty from 2 badges on, when
+  everyone drawable was drawn elsewhere first.
+
+**The eggs.** Each trainer's egg is their highest-numbered filler slot,
+walked back to what breeding would give ([the egg](#the-egg)):
+
+| Trainer | Filler slot | Egg | Egg cycles | Steps to hatch | Egg move from the pool |
+| --- | --- | --- | ---: | ---: | --- |
+| Blaine | 6, Flareon | EEVEE | 35 | about 9,200 | none: no move in his pool is an Eevee egg move |
+| Giovanni | 5, Marowak | CUBONE | 20 | about 5,400 | none: no move in his pool is a Cubone egg move |
+| Misty | 5, Lapras | LAPRAS | 40 | about 10,500 | DRAGON DANCE (her pool's first Lapras egg move) |
+
+Blaine's slot 6 is a filler, Flareon, so his egg is its line's base,
+Eevee. Giovanni's slot 6 is Nidoking, an ace, and Misty's is Kingdra, so
+each takes slot 5. Lapras has no earlier stage, so Misty's egg is LAPRAS
+itself. The scenes below follow one save.
+
+**Scene 1: Blaine, an egg in the cave** (2 badges, world progress 20, day
+3). The spa is open, and its draw falls on Blaine (16 of 16): every other
+trainer who suits it is seated elsewhere, so Blaine's 16 is the whole
+pool. His TR is 49, so his fame threshold, `min(80, 49 - 10) = 39`, is
+above the player's TR 20 (world progress), and he introduces himself:
+
+```text
+BLAINE: Hah! I am BLAINE! Quizmaster and red-hot Fire         MEET
+        trainer!
+BLAINE: Hey, kid, hear me out.                                ASK
+BLAINE: Could you hold on to this egg for a while?            quest line
+> Yes
+BLAINE: Hah! Now you're talking! Hah!                         YES
+{PLAYER} received an EGG.                                     system line
+BLAINE: Hah! Better have BURN HEAL next time!                 BYE
+```
+
+The claim bit is set, with no reward and no friendship yet: both wait for
+the hatching. Blaine now has an outstanding egg, an EEVEE with no move
+from his pool, and the spa's follow-up bit is set, so this meeting never
+asks after it. He is a Stranger still, and talking to him again today is
+`AGAIN`, `QUIRK` ("What burns hot but never melts? My fighting spirit!
+Hah!"), and `BYE`.
+
+**Scene 2: the hatching** (3 badges, world progress 30, day 12). The
+player has walked about 9,300 steps with the egg in the party, and it has
+hatched into EEVEE, Lv 1. Blaine holds the spa again (16 of 20), a new
+placement, with only Blue's 4 left beside him. The hatched follow-up takes
+the place of the proposal. He introduced himself in Scene 1, so he greets
+with `AGAIN`:
+
+```text
+BLAINE: Hah! Back again! You're getting to be a familiar      AGAIN
+        face!
+BLAINE: Still holding on to my egg?                           follow-up
+BLAINE: It hatched?! ...It's already attached to you. Keep    hatched
+        it. It belongs with you now.
+BLAINE: Hah! You've got fire! Now that's hot stuff!           PRAISE
+BLAINE: Your prize for a correct answer: BURN HEAL! Hah!      GIFT
+BLAINE: Hah! Better have BURN HEAL next time!                 BYE
+```
+
+This is the first line that says the player keeps the hatchling. BURN HEAL
+is the first entry of his [pool](notable-haunt-reward-pools.md#blaine),
+and the quest makes him Met (10 points). The follow-up never touched the
+claim bit, so the spa's own quest is still open: the next talk proposes
+another egg, his second.
+
+**Scene 3: Misty, an egg with no room** (4 badges, world progress 40, day
+235). Misty holds the spa (9 of 13), with only Blue's 4 beside her. She is
+Met, and her buddy at 4 badges, where her TR is 34, is PSYDUCK. The
+player's party is full:
+
+```text
+MISTY: Oh, it's you again. Fine, I guess I'm getting used to  AGAIN
+       you.
+MISTY: Okay, listen up!                                       ASK
+MISTY: Could you hold on to this egg for a while?             quest line
+> Yes
+MISTY: Now that's what I like to hear!                        YES
+{PLAYER} received an EGG.                                     system line
+There's no room in the party. The EGG was sent to the PC.     system line
+MISTY: See ya! ...PSYDUCK, get back in your ball! Not again!  BYE
+```
+
+The egg is a LAPRAS that knows DRAGON DANCE, and it sits in a box. A boxed
+egg doesn't progress, so it hatches only after the player moves it into
+the party and walks about 10,500 steps. Misty's outstanding bit is set,
+and talking to her again today is `AGAIN`, `QUIRK` ("Just keep Bug POKéMON
+away from me. Seriously. Ugh!"), and `BYE`. Her next placement anywhere
+asks "Still holding on to my egg?" first.
+
+**What this example shows.** The ask suits the place: in a hot spring,
+holding an egg is a small favour of trust, not a test. Egg sitting spans
+meetings, so the egg is given on one day and settled on another, wherever
+the trainer is placed, and a full party only moves the egg to the PC. The
+trainer's touch is small: Misty's LAPRAS knows DRAGON DANCE, and Blaine's
+EEVEE no move at all. And the draw follows the islands' place in the fill:
+Blaine, who suits the spa best, is out of reach until 2 badges, so before
+then the spa is often empty and otherwise mostly Blue's and Giovanni's;
+from 2 badges it is Blaine's, and the others take what is left.
+
+## Worked example: Treasure Beach
+
+**Tags.** Region Sevii; themes Water and Ground; not elite; no hometown;
+activities sightsee and relax (trainers come to comb the sand and to look
+out to sea); setting remote; capacity 1; quest Lost something. Map
+`OneIsland_TreasureBeach_Frlg`, 24 by 40 tiles, an open beach with no
+warps. Its one edge, the north edge, meets One Island across open water,
+and the sand runs from y 18 to y 34 and from about x 3 to x 19, one pocket
+from the north tip to the south end. The standing tile is (10, 22), on the
+sand four rows below the north tip, with the buddy beside it at (11, 22).
+Both tiles are free of collision and of the map's objects: the nearest
+object is the boy who wanders round (13, 20), three columns east and two
+rows up from the standing tile, and the swimmer at (8, 11) stays in the
+water, eleven rows north. The beach holds eight hidden items (STARDUST,
+PEARL, BIG PEARL, ULTRA BALL, and STAR PIECE), the nearest a STARDUST at
+(8, 20), two columns west and two rows up. None is a lost spot, and the
+haunt's lines never speak of them.
+
+**Reaching it.** Treasure Beach needs Surf: it has no warps, and its north
+edge is water, so the player sails to One Island as for the [Ember
+Spa](#worked-example-ember-spa), surfs south from One Island's south shore
+across open water, and comes ashore at the north tip. Before the player
+has Surf, a trainer drawn here is out of reach and meets nobody, as at the
+Seafoam Islands.
+
+**Lost spots**, in authored order, each checked against the map's
+collision:
+
+| # | Spot | Tile | Found from | Hint |
+| ---: | --- | --- | --- | --- |
+| 0 | The sand at the beach's north tip, where the player comes ashore | (9, 18), walkable | (8, 18), (10, 18), or (9, 19) | "at the north tip" |
+| 1 | The sand at the foot of the big rocks on the east side | (17, 26), walkable | (16, 26) or (17, 25) | "by the big rocks" |
+| 2 | The sand at the south end, in its cove | (12, 34), walkable | (11, 34) or (12, 33) | "at the south end" |
+
+The active spot is the placed trainer's catalog position mod 3 ([Lost
+something](#lost-something)): Brock (position 0) and Lorelei (9) look at
+the north tip, Misty (1), Giovanni (7), and Will (22) by the big rocks,
+and Drake (35) at the south end.
+
+**Quest.** The haunt authors:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Something valuable went missing around here, {HINT}. Find it?" |
+| Done line | "That's it. I must have dropped it combing the sand." |
+
+It is a small favour any trainer might ask, strong or weak, and it walks
+the player along a quiet shore with no battle ([design rule
+1](#design-rules)). `YES` gives the trainer's `YES` and `BYE` and arms the
+active spot; facing it and pressing A finds the keepsake; the next talk is
+the greeting, the done line, `PRAISE`, the next pool entry through `GIFT`,
+and `BYE`, worth +10 friendship. The Dowsing Machine beeps near the active
+spot as it does near a hidden item, and the beach's eight hidden items
+make it beep along the whole sand.
+
+**Who's likely, and why.** Scores at 5 badges (world progress 50):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Brock | 4 (Steelix, Ground) | 2 (Field marshal) | 0 (rising) | 6 | 36 |
+| Misty | 4 (Starmie, Water) | 2 (Field marshal) | 0 (rising) | 6 | 36 |
+| Giovanni | 4 (Rhyperior, Ground) | 0 | 0 (rising) | 4 | 16 |
+| Lorelei | 4 (Lapras, Water) | 0 | 0 (rising) | 4 | 16 |
+| Drake | 2 (Flygon, Ground) | 0 | 0 (rising) | 2 | 4 |
+| Will | 2 (Slowbro, Water) | 2 (Field marshal) | 0 (rising) | 4 | out of reach |
+
+Water and Ground pull Brock (Steelix), Giovanni (Rhyperior), Misty
+(Starmie), and Lorelei (Lapras) on their signature POKéMON, and Drake
+(Flygon) and Will (Slowbro) on a second ace. Sightsee is the Field
+marshal's, so Brock, Misty, and Will add 2. Glacia and Wallace would score
+6, but they are aloof, and the beach is remote but not elite, so no aloof
+trainer is a candidate ([candidates](#candidates)); Tate & Liza are never
+placed. Lorelei's TR 77 and Drake's 79 are within reach of the player's
+50, but at 4 badges, with the player's 40, they are more than 30 above it,
+and Will's TR 81 keeps him out until 6. Misty and Brock weigh most, but
+they fit the Kanto, Johto, and Hoenn haunts that fill before the islands
+as well, and are nearly always seated at one of them first. The beach is
+open on about 26% of days ([days](#days-badges-and-placement)), two of the
+islands' eight haunts a day; on its open days:
+
+- Through 4 badges the beach is mostly empty: on 84% of its open days on a
+  new save, 75% to 78% from 1 to 3 badges, and 60% at 4. **Giovanni**
+  holds it on 12% on a new save and 15% to 24% from 1 to 4 badges, with
+  **Brock** on 2% to 12% and **Misty** on 1% to 4%.
+- **Lorelei** joins at 5 badges, once within reach, and from then on holds
+  it most often, on 34% to 49%. **Giovanni** takes 11% to 21%, **Brock**
+  9% to 14%, and **Drake**, who joins at 5 badges too, 9% to 14%, with
+  **Misty** on 5% to 10%.
+- **Will** joins at 6 badges, once within reach, with 4% to 10%. From 5
+  badges the beach stands empty on 2% to 5% of its open days.
+
+The scenes below follow one save.
+
+**Scene 1: Giovanni, a search that is found** (2 badges, world progress
+20, day 7). The beach is open, and its draw falls on Giovanni (25 of 25):
+every other trainer who suits it is seated elsewhere, so his 25 is the
+whole pool. His TR is 24, so his fame threshold, `min(80, 24 - 10) = 14`,
+is at or below the player's TR 20 (world progress): he has heard of them.
+His position is 7, and `7 mod 3 = 1`, so his spot is by the big rocks:
+
+```text
+GIOVANNI: So. You are {PLAYER}. I have heard your name.       HEARD
+          Often.
+GIOVANNI: I have a proposition.                               ASK
+GIOVANNI: Something valuable went missing around here, by the quest line
+          big rocks. Find it?
+> Yes
+GIOVANNI: A wise decision.                                    YES
+GIOVANNI: Go. We will meet again.                             BYE
+```
+
+The Dowsing Machine, if the player has one, beeps along the sand, as at
+the STARDUST hidden at (13, 27). The player walks on to the rocks. At (16,
+26) the player faces (17, 26) and presses A, then talks to him again:
+
+```text
+  (the player faces the sand at (17, 26) and presses A)
+{PLAYER} found the lost keepsake!                             system line
+GIOVANNI: You again. I am beginning to remember your face.    AGAIN
+GIOVANNI: That's it. I must have dropped it combing the sand. done line
+GIOVANNI: Impressive. I rarely have cause to say that.        PRAISE
+GIOVANNI: Take this NUGGET. Consider it a loan, not a         GIFT
+          kindness.
+GIOVANNI: Go. We will meet again.                             BYE
+```
+
+NUGGET is the first entry of his
+[pool](notable-haunt-reward-pools.md#giovanni), and the quest makes him
+Met (10 points).
+
+**Scene 2: Lorelei, the beach's regular** (5 badges, world progress 50,
+day 38). The beach is open, and now that Lorelei is within reach its draw
+falls on her (16 of 20), with only Drake's 4 beside her. Her TR is 77, so
+her fame threshold, `min(80, 77 - 10) = 67`, is above the player's TR 50,
+and she introduces herself. Her position is 9, and `9 mod 3 = 0`, so her
+spot is at the north tip, where the player came ashore:
+
+```text
+LORELEI: I am LORELEI. No one can best me with icy POKéMON.   MEET
+LORELEI: Hmph. I have something to say.                       ASK
+LORELEI: Something valuable went missing around here, at the  quest line
+         north tip. Find it?
+> Yes
+LORELEI: Good. I expected nothing less.                       YES
+LORELEI: Come along, LAPRAS. Until next time.                 BYE
+```
+
+The player walks four rows north to the tip. From (10, 18) the player
+faces (9, 18) and presses A, then talks to her again:
+
+```text
+  (the player faces the sand at (9, 18) and presses A)
+{PLAYER} found the lost keepsake!                             system line
+LORELEI: Ah, you again. I am beginning to know you.           AGAIN
+LORELEI: That's it. I must have dropped it combing the sand.  done line
+LORELEI: Impressive. You kept your cool. I respect that.      PRAISE
+LORELEI: Take this NEVER-MELT ICE. Consider it a cool reward. GIFT
+LORELEI: Come along, LAPRAS. Until next time.                 BYE
+```
+
+NEVER-MELT ICE is the first entry of her
+[pool](notable-haunt-reward-pools.md#lorelei), and the quest makes her Met
+(10 points). Her next entry, a lesson, is open from world progress 45, so
+her next quest anywhere teaches a move.
+
+**Scene 3: Drake, the far end of the sand** (5 badges, world progress 50,
+day 46). The beach is open, and its draw falls on Drake (4 of 4): every
+other trainer who suits it is seated elsewhere, so his 4 is the whole
+pool. His TR is 79, so his fame threshold, `min(80, 79 - 10) = 69`, is
+above the player's TR 50, and he introduces himself. His position is 35,
+and `35 mod 3 = 2`, so his spot is at the south end, twelve rows below the
+standing tile:
+
+```text
+DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
+       takes?
+DRAKE: Hmph. Listen.                                          ASK
+DRAKE: Something valuable went missing around here, at the    quest line
+       south end. Find it?
+> Yes
+DRAKE: Good. That took virtue.                                YES
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+At the cove the player faces (12, 34) from (12, 33), and talks to him
+again:
+
+```text
+  (the player faces the sand at (12, 34) and presses A)
+{PLAYER} found the lost keepsake!                             system line
+DRAKE: You again. I am beginning to take note of you.         AGAIN
+DRAKE: That's it. I must have dropped it combing the sand.    done line
+DRAKE: Superb! You have earned my respect.                    PRAISE
+DRAKE: Take this DRAGON FANG. A worthy trainer should have    GIFT
+       it.
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+DRAGON FANG is the first entry of his
+[pool](notable-haunt-reward-pools.md#drake), and the quest makes him Met
+(10 points).
+
+**What this example shows.** A beach is a place to comb, so the ask is a
+search, not a fight: the proposal points at a corner of the sand, and the
+Dowsing Machine helps, though the eight hidden items of the beach beep as
+loudly as the keepsake. The spot comes from the placement, so Brock and
+Lorelei search at the north tip, Misty, Giovanni, and Will by the big
+rocks, and Drake at the south end, and an open search simply waits while
+the player comes and goes. The draw follows the fill: the islands fill
+last, so the beach stands empty on most of its open days until Lorelei
+comes within reach at 5 badges, and from then on it is hers.
+
+## Worked example: Cape Brink
+
+**Tags.** Region Sevii (which counts as Kanto, so the cape draws Kanto's
+trainers and the travellers: [candidates](#candidates)); themes Normal,
+Grass, and Electric; not elite; no hometown; activities sightsee and relax
+(trainers come to look out from the cape and to rest on it); setting
+remote; capacity 1; quest Catch me one, with MORPEKO. Map
+`TwoIsland_CapeBrink_Frlg`, 24 by 40 tiles, with no objects of its own.
+Its one edge, the south edge, joins Two Island, so the player walks north
+from the town. The standing tile is (11, 18) and the buddy's (12, 18), on
+the open path along the cape's top; the cape house's door, at (12, 16), is
+two rows above the pair, and the rows 17 and 18 stay walkable from x 6 to
+x 16, so the pair do not block the door or the path past it. The nearest
+tall grass is (8, 18), three columns west of the standing tile, and the
+nearest pond is the small one at (10 to 14, 19 to 22), just below it. The
+cape holds two hidden items, a PP MAX at (16, 28) and a RARE CANDY at (15,
+13), and the house is the tutor's, where the starters learn their last
+moves: the haunt's lines never speak of it ([design rule
+2](#design-rules)).
+
+**Reaching it.** The player sails to One Island from Vermilion's dock
+([ferry](sevii-exploration-map-port.md#ferry-and-recovery)), and from the
+first visit the sailors on the numbered islands offer Two Island too. The
+cape is a walk north of Two Island's town, with no Surf needed: the pair
+stand on dry ground, and the tall grass lies along the path.
+
+**Quest.** The haunt authors MORPEKO as `{LOCAL}`:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "A wild MORPEKO lives around here. Catch one and show me?" |
+| Done line | "That's a fine one. Thanks for showing me." |
+
+MORPEKO lives in the cape's tall grass: it is the day table's ninth slot
+and the night table's tenth, 4% each, and nothing else of its line is in
+the cape's tables, so it is never an earlier or later stage of another
+catch and can be caught at every world progress ([design rule
+5](#design-rules)). The other slots are stages of evolving lines, and
+TOXEL is a 1% slot. The player catches a MORPEKO and shows it; nothing is
+handed over, and the player keeps it. Either form counts at the showing,
+since the two share their National Dex number.
+
+**Who's likely, and why.** Scores at 2 badges (world progress 20):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Lt. Surge | 4 (Raichu, Electric) | 0 | 0 (rising) | 4 | 16 |
+| Erika | 4 (Vileplume, Grass) | 0 | 0 (rising) | 4 | 16 |
+| Misty | 0 | 2 (Field marshal) | 1 (settled) | 3 | 9 |
+| Giovanni | 2 (Persian, Normal) | 0 | 1 (settled) | 3 | 9 |
+| Brock | 0 | 2 (Field marshal) | 0 (rising) | 2 | 4 |
+
+Electric and Grass pull Lt. Surge (Raichu) and Erika (Vileplume) on their
+signature POKéMON, and Normal pulls Giovanni (Persian) on a second ace.
+Sightsee is the Field marshal's, so Misty and Brock add 2, and a settled
+trainer adds 1 more. Steven, Glacia, and Wallace are aloof, and a remote
+haunt that isn't elite never draws them ([candidates](#candidates));
+Will's TR 58 is more than 30 above the player's 20, so he is out of reach
+until 6 badges. The cape is open on about 23% of days
+([days](#days-badges-and-placement)), two of the islands' eight haunts a
+day, and the islands fill last. On its open days:
+
+- **Erika** holds it most often through 3 badges, on 50% to 53% of its
+  open days, with **Lt. Surge** on 37% to 41%. From 4 badges Erika takes
+  33% to 43% and Lt. Surge 43% at 4 and 5 badges, then 36% to 48% from 6.
+- **Giovanni** takes 3% to 7% through 5 badges and 4% to 14% from 6, with
+  **Brock** on 1% to 5% throughout and **Misty** on 0% to 4%. **Will**
+  joins at 6 badges, once within reach, with 2% to 5%.
+- On 1% to 4% of its open days the cape stands empty.
+
+The scenes below each follow a different save.
+
+**Scene 1: Erika, a first catch** (0 badges, world progress 0, day 7). The
+cape is open, and its draw falls on Erika (25 of 50), with Lt. Surge (25)
+as the only other trainer in the pool. Her TR is 28, so her fame
+threshold, `min(80, 28 - 10) = 18`, is above the player's TR 0, and she
+introduces herself:
+
+```text
+ERIKA: Pleased to meet you. I am ERIKA. I teach flower        MEET
+       arranging.
+ERIKA: Might I suggest something?                             ASK
+ERIKA: A wild MORPEKO lives around here. Catch one and show   quest line
+       me?
+> Yes
+ERIKA: How kind of you. Thank you ever so much.               YES
+ERIKA: Farewell. Oh... I think I'll close my eyes a moment... BYE
+```
+
+The asked bit is set. The player walks to the grass at (8, 18), catches a
+MORPEKO, and talks to her again. The storage screen opens over the party
+and the boxes, with every POKéMON that isn't a MORPEKO dimmed:
+
+```text
+ERIKA: Oh, hello again. I remember you. Please, relax a       AGAIN
+       while.
+  (the storage screen; the player picks MORPEKO)
+ERIKA: That's a fine one. Thanks for showing me.              done line
+ERIKA: Oh my, how splendid! You have a gardener's patience.   PRAISE
+ERIKA: Please accept this ROSE INCENSE. A small gift, but     GIFT
+       sincere.
+ERIKA: Farewell. Oh... I think I'll close my eyes a moment... BYE
+```
+
+MORPEKO stays in the party. ROSE INCENSE is the first entry of her
+[pool](notable-haunt-reward-pools.md#erika), and the quest makes her Met
+(10 points). Talking to her again today is `AGAIN`, `QUIRK` ("Mm... zzz...
+Oh! Pardon me. I must have dozed off."), and `BYE`.
+
+**Scene 2: Lt. Surge, empty-handed first** (4 badges, world progress 40,
+day 6). The cape is open, and its draw falls on Lt. Surge (16 of 36). The
+player beat him for the third badge, so he is Met, and greets with
+`AGAIN`:
+
+```text
+LT. SURGE: Hey, kid! You again! Starting to grow on me, ya    AGAIN
+           know!
+LT. SURGE: Listen up, soldier!                                ASK
+LT. SURGE: A wild MORPEKO lives around here. Catch one and    quest line
+           show me?
+> Yes
+LT. SURGE: Now that's a soldier!                              YES
+LT. SURGE: Dismissed, kid! Stay sharp!                        BYE
+```
+
+The player comes back before catching one. With no MORPEKO in the party or
+the boxes, the storage screen doesn't open:
+
+```text
+LT. SURGE: Hey, kid! You again! Starting to grow on me, ya    AGAIN
+           know!
+LT. SURGE: Negative, kid! You won't live long in combat like  NOT_READY
+           that!
+LT. SURGE: Dismissed, kid! Stay sharp!                        BYE
+```
+
+The player catches a MORPEKO in the grass and returns:
+
+```text
+LT. SURGE: Hey, kid! You again! Starting to grow on me, ya    AGAIN
+           know!
+  (the storage screen; the player picks MORPEKO)
+LT. SURGE: That's a fine one. Thanks for showing me.          done line
+LT. SURGE: Ahaha! You're the real deal, kid! Outstanding!     PRAISE
+LT. SURGE: Supply drop, kid: one MAGNET! Use it well!         GIFT
+LT. SURGE: Dismissed, kid! Stay sharp!                        BYE
+Registered LT. SURGE's number in the POKéGEAR.                system line
+```
+
+MAGNET is the first entry of his
+[pool](notable-haunt-reward-pools.md#lt-surge), and the quest makes him a
+Friend (20 points), so the player's number is registered.
+
+**Scene 3: Giovanni, shown from a box** (6 badges, world progress 60, day
+9). The cape is open, and its draw falls on Giovanni (9 of 33). His TR is
+60, so his fame threshold, `min(80, 60 - 10) = 50`, is at or below the
+player's TR 60: he has heard of them. The player caught a MORPEKO long
+ago, and it sits in a box:
+
+```text
+GIOVANNI: So. You are {PLAYER}. I have heard your name.       HEARD
+          Often.
+GIOVANNI: I have a proposition.                               ASK
+GIOVANNI: A wild MORPEKO lives around here. Catch one and     quest line
+          show me?
+> Yes
+GIOVANNI: A wise decision.                                    YES
+GIOVANNI: Go. We will meet again.                             BYE
+```
+
+The player needn't catch another: the storage screen covers the boxes as
+well as the party.
+
+```text
+GIOVANNI: You again. I am beginning to remember your face.    AGAIN
+  (the storage screen; the player picks the MORPEKO in the
+   box)
+GIOVANNI: That's a fine one. Thanks for showing me.           done line
+GIOVANNI: Impressive. I rarely have cause to say that.        PRAISE
+GIOVANNI: Take this NUGGET. Consider it a loan, not a         GIFT
+          kindness.
+GIOVANNI: Go. We will meet again.                             BYE
+```
+
+The POKéMON stays in its box. NUGGET is the first entry of his
+[pool](notable-haunt-reward-pools.md#giovanni), and the quest makes him
+Met (10 points).
+
+**What this example shows.** Catch me one asks for a catch, and the cape's
+own table supplies it: a species with no other stage, so it is catchable
+at every world progress. The showing takes the party or the boxes and
+keeps the POKéMON, so a catch from an earlier day counts, and an empty box
+is only `NOT_READY`, which the trainer voices in character. The place fits
+Erika and Lt. Surge, whose Grass and Electric aces suit the cape; and,
+since the islands fill last, the cape is theirs through most of its open
+days, with Giovanni and the field marshals in the gaps.
+
+## Worked example: Resort Gorgeous
+
+**Tags.** Region Sevii (which counts as Kanto, so the resort draws Kanto's
+trainers and the travellers: [candidates](#candidates)); theme Water; not
+elite; no hometown; activities gamble and sightsee (trainers come to try
+their luck at the resort's games and to look at the water); setting
+public; capacity 1; quest Trade. Map `FiveIsland_ResortGorgeous_Frlg`, 72
+by 20 tiles. Its one edge, the south edge, joins the Water Labyrinth, so
+the player arrives by water from Five Island, and a warp at (64, 13) leads
+on to the Lost Cave. The standing tile is (29, 11) and the buddy's (30,
+11), on the open sand south-west of the resort's houses, with the plaza
+around them on every side. The nearest object is the trainer Celina at
+(33, 12), three columns east of the buddy and a row down, who faces up
+column 33, as Gillian at (33, 8) faces down it; the trainer Jacki at (23,
+9) wanders up to two columns and one row from there, so never onto the
+pair. Selphy's house, with its door at (39, 8), lies ten columns east of
+the standing tile. The resort holds four hidden items, a NEST BALL at (10,
+7), two STARDUST at (27, 11) and (27, 5), and a STAR PIECE at (40, 12);
+the nearest, at (27, 11), is two columns west of the standing tile, and
+the pair leave it free. The trainers on the island, and Selphy's story,
+are the map's own, and the haunt's lines never speak of them ([design rule
+2](#design-rules)).
+
+**Reaching it.** The sailors on the numbered islands offer Five Island
+from the first visit
+([ferry](sevii-exploration-map-port.md#ferry-and-recovery)). The resort
+then needs Surf: the Water Labyrinth is open water between Five Island and
+the resort, and the resort's own pocket is an island. Before the player
+has Surf, a trainer drawn here is out of reach and meets nobody, as at the
+Seafoam Islands.
+
+**Quest.** A trainer at a resort has time to spare, and a swap is as
+casual as an ask gets: "I'd trade {FILLER} for one of yours. Interested?"
+The [Trade](#trade) quest offers the trainer's highest-numbered filler,
+stepped down to the stage that trainer's team level calls for ([the
+pick](#the-pick); [the value check](#the-value-check)). The pick is the
+player's party only, limited to the types of the trainer's aces, and a
+pick is accepted when its line's best final form totals at least as many
+base stats as the offer's.
+
+**Who's likely, and why.** Scores at 5 badges (world progress 50):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Misty | 4 (Starmie, Water) | 2 (Field marshal) | 0 (rising) | 6 | 36 |
+| Lorelei | 4 (Lapras, Water) | 0 | 0 (rising) | 4 | 16 |
+| Brock | 0 | 2 (Field marshal) | 0 (rising) | 2 | 4 |
+| Lt. Surge | 0 | 2 (Gambler) | 0 (rising) | 2 | 4 |
+| Blaine | 0 | 2 (Gambler) | 0 (rising) | 2 | 4 |
+| Will | 2 (Slowbro, Water) | 2 (Field marshal) | 0 (rising) | 4 | out of reach |
+
+Water pulls Misty (Starmie) and Lorelei (Lapras) on their signature
+POKéMON, and Will (Slowbro) on a second ace. Sightsee is the Field
+marshal's, so Misty, Brock, and Will add 2, and gamble is the Gambler's,
+so Lt. Surge and Blaine add 2. Glacia, Wallace, and Steven are aloof, and
+a public haunt never draws one ([candidates](#candidates)); Tate & Liza
+are never placed. Will's TR 81 is more than 30 above the player's 50, so
+he is out of reach until 6 badges; Lorelei's TR 50 at 1 badge and 72 at 4
+are more than 30 above the player's 10 and 40, so she is out of reach
+until 5, and Blaine, at TR 37 and 43 before 2 badges, is out of reach
+until 2. The resort is open on about 26% of days
+([days](#days-badges-and-placement)), two of the islands' eight haunts a
+day, and the islands fill last: Misty weighs most, but she is nearly
+always seated elsewhere first. On its open days:
+
+- **Lt. Surge** holds it on 69% of its open days on a new save and 70% at
+  1 badge, when the resort stands empty on 26% and 24%. From 2 badges the
+  resort is rarely empty (1% to 2% through 4 badges, then 0% to 1%), and
+  Lt. Surge takes 38% to 45% through 4 badges and 13% to 22% from 5.
+- **Blaine** joins at 2 badges, once within reach, with 51% to 52% through
+  4 badges and 9% to 26% from 5. **Lorelei** joins at 5 badges and from
+  then on holds it most often, on 39% to 53%.
+- **Misty** holds it on 1% to 4% through 4 badges and 5% to 13% from 5,
+  **Brock** on 2% to 4%, and **Will**, who joins at 6 badges, on 5% to
+  10%.
+
+**The offers.** Each trainer's offer is their highest-numbered filler
+slot, stepped down by the member level the trainer's TR gives ([the
+trainer's team after a trade](#the-trainers-team-after-a-trade)):
+
+| Trainer | Badges | TR | Slot | Member level | Offer | Line value | Pick types |
+| --- | ---: | ---: | --- | ---: | --- | ---: | --- |
+| Lt. Surge | 1 | 40 | 6, Luxray | 23 | LUXIO | 523 | Electric |
+| Blaine | 2 | 49 | 6, Flareon | 25 | EEVEE | 525 | Fire |
+| Lorelei | 5 | 77 | 6, Jynx | 32 | JYNX | 455 | Water, Ice |
+
+Luxray needs Lv 30 and Luxio Lv 15, so Lt. Surge's Lv 23 slot is a LUXIO.
+The scenes below follow two saves: the first is Lt. Surge's, and the other
+two are Lorelei's.
+
+**Scene 1: Lt. Surge, a pick that falls short** (1 badge, world progress
+10, day 8; its own save). The resort is open, and its draw falls on Lt.
+Surge (4 of 4): every other trainer who suits it is seated elsewhere, so
+his 4 is the whole pool. His TR is 40, so his fame threshold, `min(80, 40
+- 10) = 30`, is above the player's TR 10, and he introduces himself:
+
+```text
+LT. SURGE: Name's LT. SURGE, the Lightning American! Nice to  MEET
+           meet ya!
+LT. SURGE: Listen up, soldier!                                ASK
+LT. SURGE: I'd trade LUXIO for one of yours. Interested?      quest line
+> Yes
+LT. SURGE: Now that's a soldier!                              YES
+  (the party screen; the player picks PIKACHU)
+LT. SURGE: That's not a fair trade.                           refused
+LT. SURGE: Hah! Chickened out, huh? Suit yourself, kid.       NO
+LT. SURGE: Dismissed, kid! Stay sharp!                        BYE
+```
+
+PIKACHU is Electric, so it is eligible, but its line value, Raichu's 485,
+is under LUXIO's 523: Luxray's line is the dearer, and the [value
+check](#the-value-check) refuses it. Nothing is lost, and the quest stays
+open. On the next talk the player picks a Lv 14 MAGNEMITE, whose line
+value, Magnezone's 535, clears 523:
+
+```text
+LT. SURGE: Hey, kid! You again! Starting to grow on me, ya    AGAIN
+           know!
+  (ASK, the proposal, YES, and the party screen; the player
+   picks MAGNEMITE, and the trade scene plays)
+LT. SURGE: A fair trade. Look after that one.                 done line
+LT. SURGE: Ahaha! You're the real deal, kid! Outstanding!     PRAISE
+LT. SURGE: Supply drop, kid: one MAGNET! Use it well!         GIFT
+LT. SURGE: Dismissed, kid! Stay sharp!                        BYE
+```
+
+The player receives a Lv 14 SHINX, MAGNEMITE's level: it is below Luxio's
+Lv 15, so the filler steps down a stage, and never above the stage
+offered. Its OT is LT. SUR, his name cut to seven characters, and it holds
+nothing. MAGNET is the first entry of his
+[pool](notable-haunt-reward-pools.md#lt-surge), and the quest makes him
+Met (10 points). His slot 6 is the MAGNEMITE now, a Lv 23 one, below
+Magneton's Lv 30.
+
+**Scene 2: Lorelei, a SLOWPOKE for her JYNX** (5 badges, world progress
+50, day 8; Lorelei's save). The resort is open, and, now that Lorelei is
+within reach, its draw falls on her (16 of 24). Her TR is 77, so her fame
+threshold, `min(80, 77 - 10) = 67`, is above the player's TR 50, and she
+introduces herself. Her slot 6 is JYNX at Lv 32, which stays JYNX, so her
+offer is JYNX. The player picks a Lv 33 SLOWPOKE, Water and Psychic, whose
+line value, Slowking's 490, is over JYNX's 455:
+
+```text
+LORELEI: I am LORELEI. No one can best me with icy POKéMON.   MEET
+LORELEI: Hmph. I have something to say.                       ASK
+LORELEI: I'd trade JYNX for one of yours. Interested?         quest line
+> Yes
+LORELEI: Good. I expected nothing less.                       YES
+  (the party screen; the player picks SLOWPOKE, and the trade
+   scene plays)
+LORELEI: A fair trade. Look after that one.                   done line
+LORELEI: Impressive. You kept your cool. I respect that.      PRAISE
+LORELEI: Take this NEVER-MELT ICE. Consider it a cool reward. GIFT
+LORELEI: Come along, LAPRAS. Until next time.                 BYE
+```
+
+The player receives a Lv 33 JYNX, the SLOWPOKE's level, with OT LORELEI.
+NEVER-MELT ICE is the first entry of her
+[pool](notable-haunt-reward-pools.md#lorelei), and the quest makes her Met
+(10 points). Her slot 6 is the SLOWPOKE now: at member level 32 it is
+below Slowbro's Lv 37, so it battles as SLOWPOKE.
+
+**Scene 3: Lorelei again, the trade-back** (6 badges, world progress 60,
+day 11). Lorelei holds the resort again (16 of 29), in a new placement,
+and she still holds the SLOWPOKE, so her quest is the
+[trade-back](#trade-back). The player's JYNX has reached Lv 35:
+
+```text
+LORELEI: Ah, you again. I am beginning to know you.           AGAIN
+LORELEI: Hmph. I have something to say.                       ASK
+LORELEI: I'd trade SLOWPOKE back for the one you got from me. quest line
+         Interested?
+> Yes
+LORELEI: Good. I expected nothing less.                       YES
+  (the party screen, with only Lorelei's JYNX lit; the trade
+   scene plays)
+LORELEI: A fair trade. Look after that one.                   done line
+LORELEI: Impressive. You kept your cool. I respect that.      PRAISE
+  (the player picks a POKéMON on the storage screen; LORELEI
+   teaches it the first move in her pool it can learn and
+   doesn't know yet)
+LORELEI: Come along, LAPRAS. Until next time.                 BYE
+Registered LORELEI's number in the POKéGEAR.                  system line
+```
+
+There is no value check on a trade-back. SLOWPOKE comes home at Lv 35, the
+JYNX's level, with its nature, IVs, and ability, and, below Lv 37, still a
+SLOWPOKE. The lesson is the second entry of her pool, open from world
+progress 45, so a lesson uses `PRAISE` and no `GIFT`. The quest adds 10
+points (10 + 10 = 20), which makes her a Friend, so she hands over her
+number. Her slot 6 is her own JYNX again.
+
+**What this example shows.** Trade fits a resort, where trainers have time
+to spare: a swap is as casual as an ask gets. The offer is fixed per
+trainer and stepped down to the team level of the day, so Lt. Surge's
+LUXIO is a young stage of a dear line, and a PIKACHU doesn't match it,
+while a MAGNEMITE does. The pick is limited to the trainer's types, so the
+choice is the player's, and the trade-back undoes it, with interest. The
+resort is a Gambler's place, and the draw is mostly Lt. Surge's and
+Blaine's early on, when Brock and Misty are usually seated elsewhere
+first, and Lorelei's from 5 badges.
+
+## Worked example: Trainer Tower
+
+**Tags.** Region Sevii; no theme; not elite; no hometown; activity train
+(trainers come to work their teams on the island outside the tower);
+setting public; capacity 1; quest Courier. Map
+`SevenIsland_TrainerTower_Frlg`, 120 by 40 tiles: the tower's island fills
+its top rows, a sand spit under the tower's door at (58, 7), and Seven
+Island's north shore fills the bottom rows, with nine rows of water
+between them (rows 17 to 25). The standing tile is (58, 9), two tiles
+south of the door with (58, 8) clear between; the buddy's, derived, is
+(59, 9). Both are free of collision and of the map's objects and
+background events: the island holds nothing but the tower's sign at (56,
+8), and the nearest objects stand across the water, the two trainers on
+Seven Island's shore, Dario at (56, 26) and Rodette at (56, 29), seventeen
+and twenty tiles south. The haunt is the island outside the tower. The
+lobby and the floors, the Masters club under Seven Island's battle house,
+and the story of the other islands (Blue's rival scenes, Lorelei's rescue,
+the Rockets' work) are none of its business, and its lines never speak of
+them ([design rule 2](#design-rules)).
+
+**Reach.** Seven Island's harbour is a stop of both the S.S. Anne and the
+S.S. Tidal, and the Seagallop from Vermilion needs no Ticket. The tower's
+island is cut off from Seven Island's north shore by the water, so the
+player needs Surf to reach it. Nothing on the island needs a field move,
+so the quest can be done on any day the player can get there ([design rule
+5](#design-rules)).
+
+**No theme, no hometown.** The tower has no Gym and no type of its own, so
+a trainer scores here on style and momentum alone: train is the Brawler's
+and the Sweeper's activity, and a rising trainer trains too.
+
+**Quest.** Seven Island is where the ships meet, and a trainer passing
+through to the tower may ask anyone heading on to carry a parcel: an
+errand by design, never a call for help ([design rule 1](#design-rules)).
+The haunt uses the [Courier](#courier) proposal, which names the recipient
+and their current haunt; the recipient pays when the player meets them,
+anywhere. Whom it names depends on where the sender is from. Sevii counts
+as Kanto, so Giovanni, Lorelei, and Bruno are at home here and name a
+Kanto trainer placed today, and Bugsy, Brawly, and Drake, travellers, are
+away from home: they name a trainer of their own region who is placed
+today and, once the player holds the S.S. Ticket, may also name a Gym
+Leader of that region at home whom the player has met ([home
+Gyms](#the-recipient)).
+
+**Who's likely, and why.** The setting is public, so no aloof trainer is a
+candidate. Scores at 5 badges (world progress 50; placeholder weights):
+
+| Trainer | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: |
+| Giovanni | 2 (Brawler: train) | 1 (rising: train) | 3 | 9 |
+| Lorelei | 2 (Sweeper: train) | 1 (rising) | 3 | 9 |
+| Bruno | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Bugsy | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Brawly | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Drake | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+
+Every other candidate scores 1 at most, on a rising trainer's training,
+under the 2 a draw takes. Bruno is more than 30 above the player's TR
+until 4 badges, and Lorelei and Drake until 5 ([candidates](#candidates)).
+The six score alike, so the shares come from the fill: Kanto's, Johto's,
+and Hoenn's haunts fill first and often take Giovanni, Bugsy, and Brawly
+for their own, and the islands, two of their eight haunts a day, fill
+last. The island is open on about 25% of days
+([days](#days-badges-and-placement)); on its open days:
+
+- **Brawly** holds it most often through 3 badges, on 26% to 28%, with
+  **Bugsy** on 20% to 26% and **Giovanni** on 8% to 12%: they are the only
+  three within reach.
+- Through 3 badges the island stands empty on 35% to 43% of its open days,
+  since an earlier haunt has drawn all three, and there is no parcel to
+  give.
+- **Bruno** joins at 4 badges, once within reach, and holds it most often
+  there, on 32%, with **Brawly** on 27%; the island is empty on 13%.
+- **Lorelei** and **Drake** join at 5 badges, once within reach. Lorelei
+  holds it most often from 5 to 10 badges, on 24% to 34%, and Drake takes
+  9% to 19% over the rest of the journey. Bruno takes 12% to 25% from 5
+  badges, and the island is empty on 1% or less of its open days.
+
+The scenes below each follow a different save.
+
+**Scene 1: Giovanni, a parcel that stays on the islands** (2 badges, world
+progress 20, day 11). The island is open today, and Giovanni holds it (4
+of 4), the only candidate left: Brawly and Bugsy were drawn first, at the
+Cianwood shore and Viridian Forest, and Lorelei, Bruno, and Drake are out
+of reach. His TR is 24, so his fame threshold, `min(80, 24 − 10) = 14`, is
+at or below the player's TR 20: he has heard of them. He is at home on a
+Sevii haunt. The day's other trainers from Kanto are Brock, Misty, and
+Blaine, so the region list, counting from the first trainer after Giovanni
+in catalog order and wrapping, is Brock, Misty, and Blaine, and its entry
+`20 mod 3 = 2` is Blaine, at Resort Gorgeous:
+
+```text
+GIOVANNI: So. You are {PLAYER}. I have heard your name.       HEARD
+          Often.
+GIOVANNI: I have a proposition.                               ASK
+GIOVANNI: Could you take this to BLAINE? Last I heard, they   quest line
+          were around RESORT GORGEOUS.
+> Yes
+GIOVANNI: A wise decision.                                    YES
+{PLAYER} received the PARCEL.                                 system line
+GIOVANNI: Go. We will meet again.                             BYE
+```
+
+The haunt's claim bit is set, with no reward and no friendship yet: both
+wait for the delivery. Blaine is a Kanto trainer, so the parcel stays in
+Kanto and its islands. Talking to Giovanni again today, the parcel is
+active, so there is no parcel to give: `AGAIN`, `QUIRK`, and `BYE`.
+
+**Scene 2: Brawly, a parcel to Hoenn** (1 badge, world progress 10, day
+63). The island is open, and Brawly holds it (4 of 4), the only candidate
+left: Giovanni and Bugsy were drawn first, at Mt. Moon outside and the
+National Park. He is a Stranger: his TR is 24, so his fame threshold, 14,
+is above the player's TR 10, and he introduces himself. He is a Hoenn
+traveller, away from home. This player holds the S.S. Ticket, since their
+Hoenn badge took a ship, and has met one Hoenn leader, Roxanne. Two other
+Hoenn trainers are placed today, Norman at Oldale Town and Roxanne at
+Petalburg Woods, and the home Gyms add only a leader the player has met
+who isn't placed, so they add no one: Roxanne is placed already. The
+region list, counting from the first trainer after Brawly, is Norman and
+Roxanne, and its entry `10 mod 2 = 0` is Norman:
+
+```text
+BRAWLY: I'm BRAWLY! Fighting and surfing, that's my whole     MEET
+        deal!
+BRAWLY: Hey! Quick question!                                  ASK
+BRAWLY: Could you take this to NORMAN? Last I heard, they     quest line
+        were around OLDALE TOWN.
+> Yes
+BRAWLY: Awesome! Totally righteous, dude!                     YES
+{PLAYER} received the PARCEL.                                 system line
+BRAWLY: Later! Stay stoked!                                   BYE
+```
+
+Oldale Town is in Hoenn, and the S.S. Tidal calls at Seven Island's
+harbour on its loop from Lilycove to Olivine, then back to Slateport.
+Nothing expires: the PARCEL waits in the Key Items pocket.
+
+**Scene 3: Lorelei, a delivery** (5 badges, world progress 50, day 92).
+Earlier today Brock held Viridian City (36 of 44) and, as the player holds
+the S.S. Ticket, from the Kanto trainers placed today (Misty at Tohjo
+Falls, Giovanni at Diglett's Cave, and Lorelei, counting from the first
+after Brock), named the third: `50 mod 3 = 2` is Lorelei, at Trainer
+Tower. The player beat Brock at Pewter for their first badge (+10), so he
+is Met and greets with `AGAIN`:
+
+```text
+BROCK: Oh, hi again! Still getting to know each other, huh?   AGAIN
+BROCK: Hey, I've got an idea.                                 ASK
+BROCK: Could you take this to LORELEI? Last I heard, they     quest line
+       were around TRAINER TOWER.
+> Yes
+BROCK: Great! That's the spirit!                              YES
+{PLAYER} received the PARCEL.                                 system line
+BROCK: Take care! And keep your POKéMON well fed!             BYE
+```
+
+The player surfs to the island, where Lorelei holds it (9 of 18) against
+Bruno's 9; Brawly, Bugsy, Giovanni, and Drake were drawn first, at Akala
+Forest, Viridian Forest, Diglett's Cave, and the Lavaridge hot springs.
+She is a Stranger: her TR is 77, so her fame threshold, `min(80, 77 − 10)
+= 67`, is above the player's TR 50, and she introduces herself before the
+delivery takes the place of the island's own proposal:
+
+```text
+LORELEI: I am LORELEI. No one can best me with icy POKéMON.   MEET
+LORELEI: A parcel from BROCK? For me? Thank you!              delivery
+LORELEI: Impressive. You kept your cool. I respect that.      PRAISE
+LORELEI: Take this NEVER-MELT ICE. Consider it a cool reward. GIFT
+LORELEI: Come along, LAPRAS. Until next time.                 BYE
+Registered BROCK's number in the POKéGEAR.                    system line
+```
+
+NEVER-MELT ICE is the first entry of her
+[pool](notable-haunt-reward-pools.md#lorelei); her reward counter moves,
+Brock's doesn't. The delivery adds 10 points to each: Lorelei is Met (10),
+and Brock reaches 20 (10 + 10), a Friend, so his number is registered on
+the spot, though he is at Viridian City. The PARCEL is gone and the
+courier is settled. Talking to Lorelei again, the island's own Courier
+quest is open: the delivery never touches her haunt's claim bit.
+
+**What this example shows.** The tower's island is where the errands of
+the islands change hands: the ships meet at the harbour, the tower draws
+trainers through, and a parcel is the favour they ask of a player heading
+on. A Kanto trainer is at home here, so the parcel goes to a Kanto trainer;
+a Hoenn or Johto traveller names their own region's trainers instead, and
+with the Ticket, their Gym Leaders, which gives the player a reason to
+sail. On the rare day no one from the sender's region is placed and no
+home Gym is open to them, the parcel goes to anyone placed (the [fallback
+list](#the-recipient)). Nobody is ever pinned: the
+recipient is whoever the day's placement gives, and the sender's trail
+tells the player when it changes. The island also shows how late the
+islands fill: until 4 badges only Brawly, Bugsy, and Giovanni can come,
+and on two open days in five an earlier haunt has taken all three, so the
+island is empty and no parcel is offered. It is the islands' only
+[Courier](#courier) haunt.
+
+## Worked example: Tanoby Ruins
+
+**Tags.** Region Sevii; themes Rock and Psychic; not elite; no hometown;
+activity study (trainers come to look at the old stone chambers and to
+puzzle over them); setting remote; capacity 1; quest Quiz. Map
+`SevenIsland_TanobyRuins_Frlg`, 144 by 20 tiles, a chain of islets in the
+sea with seven chamber warps and one connection, the north edge, onto
+Sevault Canyon's south end. The standing tile is (66, 3), at the east tip
+of the one pocket the canyon reaches on foot: a patch of sand at x 62 to
+66 on rows 2 and 3 and x 61 to 66 on row 4, narrowing to x 62 to 64 on row
+1 and x 63 and 64 on row 0, where it meets the canyon. The buddy stands
+beside it, derived, at (65, 3). Both are free of collision and of the
+map's objects and background events: the nearest object is the gentleman
+Clifford at (85, 5), nineteen tiles east across the water, and the nearest
+warp more than twenty tiles away. The chambers, with their puzzle, are on
+the other islets and are reached by Surf; nobody stands there, and the
+haunt's lines never speak of them or of the Tanoby Key ([design rule
+2](#design-rules)).
+
+**Reach.** The pocket is on foot from Seven Island: through the Sevault
+Canyon, whose south end meets the ruins' north edge at x 63 and 64. A
+trainer drawn here needs no field move of the player's, so the quiz can be
+done on any day the player gets there ([design rule 5](#design-rules)).
+The remote setting keeps the ruins out of the way, and the stone is why
+trainers come.
+
+**Quest.** The ruins use the shared [Quiz](#quiz) lines:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Three questions on type matchups. Think you can answer them?" |
+| Done line | "All correct. You really know your stuff." |
+| Loss line | "Not quite. Brush up and try again." |
+
+`YES` gives the trainer's `YES` and three questions on their aces at their
+current stages. All three right is the done line, `PRAISE`, the next
+reward-pool entry through `GIFT`, and `BYE`, worth +10 friendship; a wrong
+answer is the loss line and `BYE`, with no penalty, and the quiz stays
+open this placement. A test is the plainest thing to ask of a trainer who
+has come to study, of the strongest and the weakest alike ([design rule
+1](#design-rules)), and every trainer the ruins can draw has a team to be
+asked about.
+
+**Who's likely, and why.** The setting is remote and the ruins are not
+elite, so no aloof trainer is a candidate: Steven, Sabrina, and Lance
+would score here, but never come. Study is the Bomber's, the Field
+marshal's, and the Tactician's activity only. Scores at 2 badges (world
+progress 20; placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Misty | 4 (Starmie, Psychic) | 2 (Field marshal: study) | 0 (settled) | 6 | 36 |
+| Brock | 2 (Aerodactyl, Rock) | 2 (Field marshal) | 0 (rising) | 4 | 16 |
+| Giovanni | 4 (Rhyperior, Rock) | 0 | 0 (settled) | 4 | 16 |
+| Blue | 2 (Alakazam, Psychic) | 2 (Tactician: study) | 0 (rising) | 4 | 16 |
+| Brawly | 2 (Medicham, Psychic) | 0 | 0 (settled) | 2 | 4 |
+| Will | 4 (Xatu, Psychic) | 2 (Field marshal) | 0 (rising) | 6 | out of reach |
+
+Will's TR is 58 at 2 badges, more than 30 above the player's 20, until 6
+badges. Misty scores highest, but Kanto's haunts fill first and nearly
+always take her for their own, while Blue, Giovanni, and Brawly are drawn
+nowhere else so often: the ruins are open on about 25% of days
+([days](#days-badges-and-placement)), two of the islands' eight haunts a
+day, and on its open days:
+
+- **Blue** holds it most often from 1 badge on, on 35% to 50%: a Tactician
+  studies, and his Alakazam is Psychic. On a new save haunts that fill
+  earlier often take him first, so he holds it on 27%, with the ruins empty
+  on 40%.
+- **Giovanni** takes 9% to 19% over the journey, **Brawly** 17% to 22%
+  through 4 badges and 10% to 19% after, and **Brock** 1% to 11%.
+- **Misty** takes 2% to 3% through 4 badges and 5% to 11% after, once the
+  rest of Kanto's haunts leave her free more often.
+- **Will** joins at 6 badges, once within reach, with 7% to 16%.
+- Through 3 badges the ruins stand empty on 22% to 40% of their open days,
+  when an earlier haunt has drawn every candidate.
+
+The scenes below each follow a different save.
+
+**Scene 1: Blue, a lone EEVEE** (2 badges, world progress 20, day 13). The
+ruins are open, and the draw falls on Blue (16 of 16), the only candidate
+left: Misty, Brock, Giovanni, and Brawly were drawn first, at the
+Vermilion harbour, Cherrygrove City, the Lavaridge hot springs, and the
+Fiery Path. His TR is 26, so his fame threshold, `min(80, 26 − 10) = 16`,
+is at or below the player's TR 20: he has heard of them. His team of two
+is EEVEE (Lv 17; his signature UMBREON steps down to it) and PIDGEY, and
+the only ace is the EEVEE, a pure Normal type with one weakness, one
+immunity, and no resistance. Question 1 takes the weakness, FIGHTING.
+Question 2 prefers resistance, has no answer, and takes the first template
+in order that is unused, immunity, GHOST. Question 3 prefers immunity,
+which is used, and every template with an answer is used: it repeats
+question 1.
+
+| # | Template | Correct | Options (multiplier against EEVEE) |
+| ---: | --- | --- | --- |
+| 1 | weakness | FIGHTING | NORMAL (1), FIGHTING (2), FLYING (1), GHOST (0) |
+| 2 | immunity | GHOST | NORMAL (1), FIGHTING (2), FLYING (1), GHOST (0) |
+| 3 | weakness (a repeat) | FIGHTING | NORMAL (1), FIGHTING (2), FLYING (1), GHOST (0) |
+
+Nothing resists Normal, so the wrong options on question 1 are Ghost, the
+one type that can't hit it, and the first two neutral types; the ones on
+question 2 are Fighting, the one type that hits it hard, and the same
+neutral two:
+
+```text
+BLUE: You're {PLAYER}? Everyone's talking about you. Not me,  HEARD
+      though.
+BLUE: Hey, {PLAYER}. A second?                                ASK
+BLUE: Three questions on type matchups. Think you can answer  quest line
+      them?
+> Yes
+BLUE: Heh, knew you'd say yes!                                YES
+BLUE: What type hits EEVEE super effectively?                 question 1
+  [NORMAL / FIGHTING / FLYING / GHOST]
+> FIGHTING
+BLUE: Which move type can't touch EEVEE?                      question 2
+  [NORMAL / FIGHTING / FLYING / GHOST]
+> GHOST
+BLUE: What type hits EEVEE super effectively?                 question 3
+  [NORMAL / FIGHTING / FLYING / GHOST]
+> FIGHTING
+BLUE: All correct. You really know your stuff.                done line
+BLUE: Not bad! ...For someone who isn't me, anyway.           PRAISE
+BLUE: Take this SILK SCARF. Gramps says I should share. Ugh.  GIFT
+BLUE: Smell ya later!                                         BYE
+```
+
+SILK SCARF is the first entry of his
+[pool](notable-haunt-reward-pools.md#blue), and the quest makes him Met
+(10 points); the player has never fought him.
+
+**Scene 2: Will, three aces and a wrong answer** (6 badges, world progress
+60, day 51). The ruins are open, and the draw falls on Will (36 of 68),
+against Brock's 16 and Giovanni's 16: Misty, Brawly, and Blue were drawn
+first, at Tohjo Falls, Granite Cave, and the Route 117 Day-Care. His TR is
+86, so his fame threshold, `min(80, 86 − 10) = 76`, is above the player's
+TR 60, and he introduces himself. His team of six has three aces, the XATU
+(slot 1), the SLOWBRO (slot 3), and the GARDEVOIR (slot 6), all Lv 37. In
+battle order, aces last in reverse slot order, they are GARDEVOIR,
+SLOWBRO, and XATU, so each gets one question:
+
+| # | Ace | Template | Correct | Options (multiplier) |
+| ---: | --- | --- | --- | --- |
+| 1 | GARDEVOIR (Psychic/Fairy) | weakness | POISON | FIGHTING (0.25), POISON (2), PSYCHIC (0.5), DRAGON (0) |
+| 2 | SLOWBRO (Water/Psychic) | resistance | FIGHTING | FIGHTING (0.5), BUG (2), GHOST (2), GRASS (2) |
+| 3 | XATU (Psychic/Flying) | immunity | GROUND | GROUND (0), ROCK (2), GHOST (2), ELECTRIC (2) |
+
+The player misses question 3, taking ROCK for the type XATU's Flying half
+turns away. A wrong answer ends the attempt at once:
+
+```text
+WILL: I am WILL. I have trained all around the world.         MEET
+WILL: Hmm. I have something to say.                           ASK
+WILL: Three questions on type matchups. Think you can answer  quest line
+      them?
+> Yes
+WILL: Very good.                                              YES
+WILL: What type hits GARDEVOIR super effectively?             question 1
+  [FIGHTING / POISON / PSYCHIC / DRAGON]
+> POISON
+WILL: What does SLOWBRO's type resist?                        question 2
+  [FIGHTING / BUG / GHOST / GRASS]
+> FIGHTING
+WILL: Which move type can't touch XATU?                       question 3
+  [GROUND / ROCK / GHOST / ELECTRIC]
+> ROCK
+WILL: Not quite. Brush up and try again.                      loss line
+WILL: Farewell. Do not keep me waiting next time.             BYE
+```
+
+Nothing is saved: the claim bit stays clear, no friendship moves, and the
+same questions come at the next talk, since the aces' stages haven't
+changed. Will has introduced himself, so he greets with `AGAIN`:
+
+```text
+WILL: We meet again. I am beginning to know you.              AGAIN
+WILL: Hmm. I have something to say.                           ASK
+WILL: Three questions on type matchups. Think you can answer  quest line
+      them?
+> Yes
+WILL: Very good.                                              YES
+  (the same three questions; the player answers POISON,
+   FIGHTING, and GROUND)
+WILL: All correct. You really know your stuff.                done line
+WILL: ...Impressive. The mask hides a great deal, but not     PRAISE
+      that.
+WILL: Take this STRANGE SOUVENIR. Consider it a courtesy.     GIFT
+WILL: Farewell. Do not keep me waiting next time.             BYE
+```
+
+STRANGE SOUVENIR is the first entry of his
+[pool](notable-haunt-reward-pools.md#will), and the quest makes him Met
+(10 points).
+
+**Scene 3: an empty ruins** (0 badges, world progress 0, day 22). The
+ruins are open today, but no one stands at the standing tile. The five
+candidates, Misty, Brock, Giovanni, Blue, and Brawly, were drawn first, at
+the Vermilion harbour, Viridian City, Route 1, the Burned Tower, and the
+Cianwood shore, so the pool is empty and the haunt stays empty. The
+buddy's tile is empty too. The empty ruins are the state of a new save,
+not of the haunt: they stand empty on 40% of their open days at 0 badges.
+
+**What this example shows.** Knowledge is the challenge, and the quiz
+follows the team the trainer fields now: Blue's early ruins are all EEVEE,
+the one ace that runs out of templates and repeats, and Will's later ones
+cover three aces, one question each, with a wrong answer costing nothing
+but the attempt. The ruins are the Rock and Psychic place, and a Tactician
+or a Field marshal studies, so Blue holds them most often once he is
+within reach, and Misty, whose Starmie scores highest, rarely gets here,
+since the Kanto haunts fill first and take her. Study is a routine step
+drawn from play style, and a remote setting keeps every aloof trainer out
+before a score is read. It is the islands' only [Quiz](#quiz) haunt, and
+the Sevii counterpart of the [Pokémon
+School](#worked-example-pokémon-school)'s lesson.
+
+## Worked example: Melemele beach
+
+**Tags.** Region Alola; themes Water and Normal; not elite; no hometown;
+activities relax and train (trainers come to rest on the sand and to work
+their teams on it); setting public; capacity 1; quest Bring me, kind
+drink. The haunt's name is `MELEMELE BEACH`. Map `MelemeleIsle_hns`, 57 by
+38 tiles, the island's one map; its east, south, and Alola-sea edges all
+meet water. The standing tile is (46, 34), at the south end of the east
+beach, a strip of sand at x 44 to 48 on row 29 that widens to x 42 to 48
+by row 34, with the sea on the next row; the buddy stands beside it,
+derived, at (47, 34). Both are free of collision and of the map's objects,
+warps, and triggers: the nearest object is the swimmer who loops through
+the water at (50, 32), four columns east and two rows up from the standing
+tile, and her sight runs along her own rows and columns, never along
+row 34. The way in from the town is the two-tile gap at x 45 and 46, rows
+27 to 29; the other, a sandy path west along rows 29 to 31, leads only to
+the totem's pocket, where the Tapu sign's fast travel lands. The gap
+carries two of the story's triggers, the Samson Oak reminder at (45, 27)
+and (46, 27) and the Tapu Koko flyover at (45, 29) and (46, 29), five rows
+above the standing tile, and the haunt neither reads nor moves them. The
+rest of the island's story lies elsewhere on the map: Samson Oak's first
+trigger at (20, 31), the totem at (34, 26) with its triggers at (34, 27)
+and (35, 27), and the launch pier with the captain at (24, 33) and the
+boat at (25, 35), twenty-two columns west. The haunt's lines speak of none
+of it ([design rule 2](#design-rules)).
+
+**Reach.** Alola is nobody's home, so the beach draws travellers only. The
+S.S. Anne, with the S.S. Ticket, and the Route 13 boat, which takes only a
+player carrying a STRANGE SOUVENIR, both call at Melemele ([S.S.
+ferries](ss-ferries.md)). The player lands at the launch pier and walks
+east, with no field move: the beach is on foot from the pier, so a player
+who can reach Alola can do the quest on any day it is open ([design rule
+5](#design-rules)).
+
+**Quest.** A hot beach makes a trainer thirsty, and the ask is one cheap
+item from the player's own Bag. The haunt uses the [Bring me](#bring-me)
+proposal and authors its done line:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "Got a drink on you? Bring me one." |
+| Done line | "Thanks. Just the thing on a hot beach." |
+
+The kind is drink, the list of five in the Medicine pocket, as at the
+[Lavaridge hot springs](#worked-example-lavaridge-hot-springs): FRESH
+WATER, SODA POP, LEMONADE, MOOMOO MILK, and BERRY JUICE. A POTION or any
+other medicine is refused with "That's not a drink."; with no drink in the
+Bag, `YES` is followed by `NOT_READY` and `BYE`, and cancelling the Bag
+screen ends the talk with `BYE`. The ask is small enough for a beginner to
+meet and fits a trainer of any strength ([design rule 1](#design-rules)).
+
+**Who's likely, and why.** The setting is public, so no aloof trainer is a
+candidate: Glacia and Wallace, both Turtles with Water aces, would score 7
+here, but never come. Scores at 5 badges (world progress 50; placeholder
+weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Misty | 4 (Starmie, Water) | 0 | 1 (rising: train) | 5 | 25 |
+| Giovanni | 2 (Persian, Normal) | 2 (Brawler: train) | 1 (rising) | 5 | 25 |
+| Bruno | 0 | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Bugsy | 0 | 2 (Sweeper: train) | 1 (rising) | 3 | 9 |
+| Brawly | 0 | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Drake | 0 | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Will | 2 (Slowbro, Water) | 0 | 1 (rising) | 3 | out of reach |
+
+Will's TR is 81, one over the band's 80, until 6 badges, and Bruno and
+Drake are out of reach at 0 to 3 badges and at 0 to 4. Misty's and
+Giovanni's scores are the highest, but Kanto's haunts fill first and
+nearly always take them: the beach is open on about 25% of days
+([days](#days-badges-and-placement)), two of the islands' eight haunts a
+day, and on its open days:
+
+- **Brawly** holds it most often through 3 badges, on 24% to 26%, with
+  **Bugsy** on 19% to 24% and **Giovanni** on 10% to 15%.
+- Through 3 badges the beach stands empty on 36% to 44% of its open days,
+  and on 12% at 4 badges.
+- **Bruno** joins at 4 badges, once within reach, and holds it most often
+  there, on 28%; **Drake** joins at 5 badges with 14% to 18%, and **Will**
+  at 6 with 3% to 8%.
+- From 5 badges the beach is a mix: **Giovanni** holds it on 16% to 21%,
+  **Bruno** on 16% to 21%, **Brawly** on 15% to 20%, **Bugsy** on 11% to
+  18%, and **Misty** on 6% to 10%.
+
+The scenes below each follow a different save.
+
+**Scene 1: Brawly, a SODA POP** (1 badge, world progress 10, day 78). The
+beach is open, and the draw falls on Brawly (9 of 9), the only candidate
+left: Misty, Giovanni, and Bugsy were drawn first, at the Cerulean Cape,
+the Johto Safari Zone, and the Fighting Dojo. He is a Stranger: his TR is
+24, so his fame threshold, `min(80, 24 − 10) = 14`, is above the player's
+TR 10, and he introduces himself. The player's Bag holds a SODA POP, the
+cheapest drink they have, and a POTION:
+
+```text
+BRAWLY: I'm BRAWLY! Fighting and surfing, that's my whole     MEET
+        deal!
+BRAWLY: Hey! Quick question!                                  ASK
+BRAWLY: Got a drink on you? Bring me one.                     quest line
+> Yes
+BRAWLY: Awesome! Totally righteous, dude!                     YES
+  (the Bag opens on the Medicine pocket; the player picks the
+   SODA POP, which leaves the Bag)
+BRAWLY: Thanks. Just the thing on a hot beach.                done line
+BRAWLY: Whoa! You made a much bigger splash than I expected!  PRAISE
+BRAWLY: Take this BLACK BELT! Keep riding high!               GIFT
+BRAWLY: Later! Stay stoked!                                   BYE
+```
+
+BLACK BELT is the first entry of his
+[pool](notable-haunt-reward-pools.md#brawly), and the quest makes him Met
+(10 points). The POTION stays in the Bag.
+
+**Scene 2: Giovanni, a cancelled Bag** (5 badges, world progress 50, day
+15). The beach is open, and the draw falls on Giovanni (25 of 43), against
+Bruno's 9 and Brawly's 9: Misty, Bugsy, and Drake were drawn first, at the
+Lake of Rage, Viridian Forest, and the Lilycove harbour. His TR is 60, so
+his fame threshold, `min(80, 60 − 10) = 50`, is at or below the player's
+TR 50: he has heard of them. The player carries a LEMONADE and opens the
+Bag, then thinks better of it:
+
+```text
+GIOVANNI: So. You are {PLAYER}. I have heard your name.       HEARD
+          Often.
+GIOVANNI: I have a proposition.                               ASK
+GIOVANNI: Got a drink on you? Bring me one.                   quest line
+> Yes
+GIOVANNI: A wise decision.                                    YES
+  (the Bag opens on the Medicine pocket; the player cancels)
+GIOVANNI: Go. We will meet again.                             BYE
+```
+
+Nothing is lost, and the quest stays open this placement. He has
+introduced himself, so on the next talk he greets with `AGAIN`, then
+proposes again:
+
+```text
+GIOVANNI: You again. I am beginning to remember your face.    AGAIN
+  (ASK, the proposal, YES, and the Bag; the player picks the
+   LEMONADE, which leaves the Bag)
+GIOVANNI: Thanks. Just the thing on a hot beach.              done line
+GIOVANNI: Impressive. I rarely have cause to say that.        PRAISE
+GIOVANNI: Take this NUGGET. Consider it a loan, not a         GIFT
+          kindness.
+GIOVANNI: Go. We will meet again.                             BYE
+```
+
+NUGGET is the first entry of his
+[pool](notable-haunt-reward-pools.md#giovanni), and the quest makes him
+Met (10 points).
+
+**Scene 3: an empty beach** (1 badge, world progress 10, day 21). The
+beach is open today, but no one stands at the standing tile. Misty,
+Giovanni, Bugsy, and Brawly were drawn first, at the Vermilion harbour,
+Mt. Mortar, Oldale Town, and Shoal Cave, so the pool is empty and the
+haunt stays empty. The buddy's tile is empty too. No other trainer is a
+candidate on the beach at 1 badge, since Bruno, Drake, and Will are not
+yet within reach.
+
+**What this example shows.** A hot beach is thirsty work, so the ask is
+one cheap drink from the Bag: the cheapest the player holds, handed over
+in one talk, or cancelled with nothing lost. Alola draws travellers only,
+so every trainer on the beach is a long way from home, and the islands
+fill last, so the beach is empty on two open days in five before 4 badges.
+The pair stands off the story's paths on the east beach, past the gap that
+carries the Oak and Tapu Koko triggers, and the lines never mention the
+island's own tale. The draw follows play style: training is the Brawler's
+and the Sweeper's activity, so the early beach is Brawly's and Bugsy's,
+then Bruno's and Giovanni's, with Drake coming at 5 badges.
+
+## Worked example: Akala Forest
+
+**Tags.** Region Alola; themes Grass and Bug; not elite; no hometown;
+activities sightsee and train (trainers wander the forest, and work their
+teams on its wild Pokémon); setting remote; capacity 1; quest Catch me
+one, `{LOCAL}` ORICORIO. Map `Akala_Forest_hns`, 31 by 24 tiles, a forest
+of Akala Isle: a route-type map with no edges of its own, whose four warps
+all lead back to Akala Isle, two at the south, (2, 22) and (3, 22), and
+two at the north-east, (29, 3) and (29, 4). The standing tile is (4, 19),
+in the south-west chamber, three rows above the south warps; the buddy
+stands beside it, derived, at (5, 19). Both are free of collision and of
+the map's objects: the nearest are the Pichu at (2, 15), four rows up, and
+the bug catcher at (8, 16), three rows up and three columns across from
+the buddy's tile. Neither tile shares a row or a column with the bug
+catcher, so neither is on his line of sight. The haunt's lines never speak
+of the island's story ([design rule 2](#design-rules)).
+
+**Reach.** Alola is nobody's home, so the forest draws travellers only.
+The islands are linked only by Surf until the Tapu signs open fast travel
+([Alola encounters](alola-encounters.md)), so the player surfs from
+Melemele to Akala Isle and enters the forest by its south door: the forest
+is a Surf away. The catch itself needs no field move: ORICORIO lives in
+the forest's grass.
+
+**Quest.** The catch species is one the player can show at any world
+progress, so it is a slot's own cap ([design rule 5](#design-rules)): not
+FOMANTIS, whose slot is capped at LURANTIS, and not PASSIMIAN or
+EXEGGCUTE, each found by day only. ORICORIO is on the forest's own [land
+table](alola-encounter-tables.md) as a slot of its own, slot 10, the
+Pom-Pom form alone, by day and by night, at 4% of land encounters, and it
+never evolves, so it can be caught at every stage. It is a one-in-25 find,
+a short wait in the grass. The haunt authors:
+
+| Line | Text |
+| --- | --- |
+| Quest line | "A wild ORICORIO lives around here. Catch one and show me?" |
+| Done line | "That's a fine one. Thanks for showing me." |
+
+`YES` gives the trainer's `YES` and `BYE`. The next talk with an ORICORIO
+in the party or the boxes opens the storage screen with everything else
+dimmed; showing it plays the done line, `PRAISE`, the next reward-pool
+entry through `GIFT`, and `BYE`, worth +10 friendship, and the player
+keeps the ORICORIO. Any form counts: the four styles share one Pokédex
+number, so the Pa'u ORICORIO that lives on Akala Isle answers as well as
+the Pom-Pom one in the forest. With none to show, it is `NOT_READY` and
+`BYE`.
+
+**Who's likely, and why.** The setting is remote and the forest is not
+elite, so no aloof trainer is a candidate. Scores at 5 badges (world
+progress 50; placeholder weights):
+
+| Trainer | Theme | Style | Momentum | Score | Weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bugsy | 4 (Scizor, Bug) | 2 (Sweeper: train) | 1 (rising: train) | 7 | 49 |
+| Brock | 0 | 2 (Field marshal: sightsee) | 1 (rising) | 3 | 9 |
+| Misty | 0 | 2 (Field marshal) | 1 (rising) | 3 | 9 |
+| Giovanni | 0 | 2 (Brawler: train) | 1 (rising) | 3 | 9 |
+| Bruno | 0 | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Brawly | 0 | 2 (Brawler) | 1 (rising) | 3 | 9 |
+| Drake | 0 | 2 (Sweeper) | 1 (rising) | 3 | 9 |
+| Will | 0 | 2 (Field marshal) | 1 (rising) | 3 | out of reach |
+
+Will's TR is 81, one over the band's 80, until 6 badges, and Bruno and
+Drake are out of reach until 4 and 5 badges. Bugsy's signature SCIZOR
+makes the forest his, and the rest score alike: the forest is open on
+about 26% of days ([days](#days-badges-and-placement)), two of the
+islands' eight haunts a day, and on its open days:
+
+- **Bugsy** holds it most often from 4 badges, on 27% to 36%, and through
+  3 badges he leads too, on 22% to 26%, with **Brawly** close behind on
+  21% to 23%, with the forest empty on 36% to 45% of its open days.
+- **Bruno** joins at 4 badges, once within reach, with 13% to 21%, and
+  **Drake** at 5, with 12% to 16%.
+- **Giovanni** takes 7% to 12% over the journey, **Brock** 2% to 7%, and
+  **Misty** 1% to 5%; **Will** joins at 6 badges with 3% to 7%.
+- From 5 badges the forest stands empty on 3% or less of its open days.
+
+The scenes below each follow a different save.
+
+**Scene 1: Bugsy, a catch for the researcher** (1 badge, world progress
+10, day 4). The forest is open, and the draw falls on Bugsy (49 of 49),
+the only candidate left: Brawly, Brock, Misty, and Giovanni were drawn
+first, at Route 1, the Celadon rooftop, the Burned Tower, and the Hoenn
+Safari Zone. He is a Stranger: his TR is 26, so his fame threshold,
+`min(80, 26 − 10) = 16`, is above the player's TR 10, and he introduces
+himself:
+
+```text
+BUGSY: I'm BUGSY! I never lose when it comes to Bug POKéMON!  MEET
+BUGSY: Oh! Hey, hey, wait a second!                           ASK
+BUGSY: A wild ORICORIO lives around here. Catch one and show  quest line
+       me?
+> Yes
+BUGSY: Yes! Science thanks you! I do, too!                    YES
+BUGSY: Bye! If you spot a rare bug, tell me first!            BYE
+```
+
+The player has no ORICORIO yet, so the next talk finds none to show: the
+storage screen doesn't open.
+
+```text
+BUGSY: Hi again! I'm starting to learn your habits. For       AGAIN
+       research!
+BUGSY: Not yet! Every bug has to molt before it grows.        NOT_READY
+BUGSY: Bye! If you spot a rare bug, tell me first!            BYE
+```
+
+The player walks into the grass round the forest, and after a short while
+(the ORICORIO's own slot is one encounter in 25) catches one. Back at the
+standing tile:
+
+```text
+BUGSY: Hi again! I'm starting to learn your habits. For       AGAIN
+       research!
+  (the storage screen opens over the party and boxes, with
+   everything but ORICORIO dimmed; the player picks the
+   ORICORIO, which stays in the party)
+BUGSY: That's a fine one. Thanks for showing me.              done line
+BUGSY: Wow! That was amazing! Can I write it down?            PRAISE
+BUGSY: Take this SILVER POWDER! I found it during my          GIFT
+       research.
+BUGSY: Bye! If you spot a rare bug, tell me first!            BYE
+```
+
+SILVER POWDER is the first entry of his
+[pool](notable-haunt-reward-pools.md#bugsy), and the quest makes him Met
+(10 points).
+
+**Scene 2: Drake, a different form** (5 badges, world progress 50, day
+17). The forest is open, and the draw falls on Drake (9 of 18), against
+Bruno's 9: Bugsy, Brock, Misty, Giovanni, and Brawly were drawn first, at
+Petalburg Woods, the Goldenrod Game Corner, the Cerulean Cape, Mt. Moon
+outside, and Tanoby Ruins. The roll lands on the second 9. His TR is 79,
+so his fame threshold, `min(80, 79 − 10) = 69`, is above the player's TR
+50, and he introduces himself. The player already holds a Pa'u ORICORIO,
+caught on Akala Isle on the way:
+
+```text
+DRAKE: I am DRAKE. I raise dragons. Do you know what that     MEET
+       takes?
+DRAKE: Hmph. Listen.                                          ASK
+DRAKE: A wild ORICORIO lives around here. Catch one and show  quest line
+       me?
+> Yes
+DRAKE: Good. That took virtue.                                YES
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+The asked bit is set, so the next talk opens the storage screen at once:
+
+```text
+DRAKE: You again. I am beginning to take note of you.         AGAIN
+  (the storage screen opens; the player picks the Pa'u
+   ORICORIO in the box, which stays there)
+DRAKE: That's a fine one. Thanks for showing me.              done line
+DRAKE: Superb! You have earned my respect.                    PRAISE
+DRAKE: Take this DRAGON FANG. A worthy trainer should have    GIFT
+       it.
+DRAKE: Go. And keep your heart strong.                        BYE
+```
+
+DRAGON FANG is the first entry of his
+[pool](notable-haunt-reward-pools.md#drake), and the quest makes him Met
+(10 points). The forest's own Pom-Pom form was never needed: the form
+doesn't matter, the species does.
+
+**Scene 3: an empty forest** (0 badges, world progress 0, day 9). The
+forest is open today, but no one stands at the standing tile. The five
+candidates, Brawly, Giovanni, Misty, Bugsy, and Brock, were drawn first,
+at the Fighting Dojo, the Safari Zone, the Olivine Café, Mt. Mortar, and
+the Lavaridge hot springs, so the pool is empty and the haunt stays empty.
+The buddy's tile is empty too. The empty forest is the state of a new
+save, not of the haunt: it stands empty on 45% of its open days at 0
+badges.
+
+**What this example shows.** Catching is the challenge, and the ask sends
+the player into the grass for a Pom-Pom ORICORIO: a slot of its own, found
+by day and by night, that never evolves, so it can be shown at every
+stage. The player keeps the POKéMON, so one can show for any trainer who
+asks, and any form counts, so a Pa'u from the island answers too. The
+forest is the Grass and Bug place and Bugsy's by fit, with the others
+drawn on sightsee and train, but it is Alola, which draws travellers only,
+and the islands fill last, so before 4 badges it stands empty on more than
+a third of its open days. On a new save Bugsy and Brawly hold it about as
+often as each other; from 4 badges it is Bugsy's on about a third of its
+open days.
+
 ## Kanto haunts
 
 The v0 Kanto list, in catalog order, as the catalog holds it. Every map exists under
@@ -12394,6 +13970,116 @@ Notes:
   Cave and Meteor Falls and his Space Center scene are his story's. Tate
   & Liza are not placed at haunts. No haunt's lines speak of the story
   beats around it ([design rule 2](#design-rules)).
+
+## Sevii and Alola haunts
+
+The islands' list, in catalog order after Hoenn's: six Sevii haunts, then
+two in Alola. Every map exists under `game/data/maps/`; Sevii uses the FRLG
+port's maps. Every haunt's worked example gives its standing tile, and its
+lost spots where the quest has them, checked against collision and the
+map's objects; the catalog generator rechecks them. Every haunt has
+capacity 1.
+
+Nobody's home region is Sevii or Alola. Sevii's haunts draw Kanto's
+trainers as well as the travellers, since the islands are Kanto's
+([qualifier 2](#candidates)); Alola's draw travellers only. Both are
+reached by ship, and they open as one group, 2 of their 8 a day, with no
+elite haunt ([open haunts](#open-haunts)).
+
+| # | Haunt | Maps | Themes | Elite | Hometown | Activities | Setting | Quest |
+| ---: | --- | --- | --- | --- | --- | --- | --- | --- |
+| 60 | Ember Spa | `OneIsland_KindleRoad_EmberSpa_Frlg` | Fire, Rock | – | – | relax, sightsee | public | Egg sitting |
+| 61 | Treasure Beach | `OneIsland_TreasureBeach_Frlg` | Water, Ground | – | – | sightsee, relax | remote | Lost something: at the north tip, by the big rocks, at the south end |
+| 62 | Cape Brink | `TwoIsland_CapeBrink_Frlg` | Normal, Grass, Electric | – | – | sightsee, relax | remote | Catch me one: Morpeko |
+| 63 | Resort Gorgeous | `FiveIsland_ResortGorgeous_Frlg` | Water | – | – | gamble, sightsee | public | Trade |
+| 64 | Trainer Tower | `SevenIsland_TrainerTower_Frlg` | – | – | – | train | public | Courier |
+| 65 | Tanoby Ruins | `SevenIsland_TanobyRuins_Frlg` | Rock, Psychic | – | – | study | remote | Quiz |
+| 66 | Melemele beach | `MelemeleIsle_hns` | Water, Normal | – | – | relax, train | public | Bring me: a drink |
+| 67 | Akala Forest | `Akala_Forest_hns` | Grass, Bug | – | – | sightsee, train | remote | Catch me one: Oricorio |
+
+**Who's likely.** On its open days, from the host mirror over days 2 to
+3000, with badges as the Johto, Hoenn, and islands' worked examples count
+them ([days](#days-badges-and-placement)). Each haunt's worked example
+quotes its own numbers, held to the mirror by test; this table is the
+overview. A range from 0% means the trainer is out of reach at first. The
+islands fill last, so the last column gives how often an open haunt has
+nobody to draw.
+
+| Haunt | Open | Before 8 badges | From 8 badges | Empty |
+| --- | ---: | --- | --- | --- |
+| Ember Spa | 24% | Blaine 0–69%, Blue 10–38%, Giovanni 11–21% | Blaine 46–54%, Giovanni 14–23%, Blue 12–15% | 2–54% before 5 badges, 1–3% from 5 |
+| Treasure Beach | 26% | Giovanni 12–24%, Lorelei 0–47%, Brock 2–14% | Lorelei 42–49%, Giovanni 11–18%, Drake 9–14% | 60–84% before 5 badges, 2–5% from 5 |
+| Cape Brink | 23% | Erika 39–53%, Lt. Surge 36–43%, Giovanni 3–14% | Lt. Surge 39–48%, Erika 33–43%, Giovanni 4–11% | 2–4% before 5 badges, 1–2% from 5 |
+| Resort Gorgeous | 26% | Lt. Surge 13–70%, Blaine 0–52%, Lorelei 0–50% | Lorelei 40–53%, Lt. Surge 13–22%, Blaine 9–23% | 1–26% before 5 badges, 0–1% from 5 |
+| Trainer Tower | 25% | Brawly 12–28%, Bugsy 14–26%, Lorelei 0–34% | Lorelei 20–25%, Bruno 12–25%, Brawly 15–20% | 13–43% before 5 badges, 0–1% from 5 |
+| Tanoby Ruins | 25% | Blue 27–50%, Brawly 12–22%, Giovanni 9–19% | Blue 35–42%, Giovanni 13–18%, Brawly 10–14% | 11–40% before 5 badges, 2–9% from 5 |
+| Melemele beach | 25% | Brawly 17–26%, Bugsy 13–24%, Giovanni 10–21% | Bruno 16–21%, Giovanni 16–20%, Brawly 15–20% | 12–44% before 5 badges, 0–4% from 5 |
+| Akala Forest | 26% | Bugsy 22–35%, Brawly 15–23%, Giovanni 7–12% | Bugsy 27–36%, Bruno 13–19%, Brawly 13–17% | 12–45% before 5 badges, 0–3% from 5 |
+
+Notes:
+
+- **Names.** All fit in 20 characters: "EMBER SPA", "TREASURE BEACH",
+  "CAPE BRINK", "RESORT GORGEOUS", "TRAINER TOWER", "TANOBY RUINS",
+  "MELEMELE BEACH", and "AKALA FOREST".
+- **Open more often.** The islands open 2 of their 8 haunts a day, so each
+  is open on about a quarter of days, more than a mainland haunt; a ship
+  ride away, they are still seldom where the player is.
+- **Empty early.** The islands fill after every other region, when most
+  trainers in reach are already placed, so before 5 badges their haunts
+  are often empty on their open days: Treasure Beach on 60% to 84%, the
+  Ember Spa on up to 54%, and the two Alola haunts, Trainer Tower, and
+  Tanoby Ruins on 11% to 45%. Alola draws travellers only, and few are in
+  reach yet. From 5 badges, when Lorelei, Drake, and others come within
+  reach, every island haunt is empty on 9% or less
+  ([design rule 4](#design-rules)).
+- **Regulars.** Blaine holds the Ember Spa on 46% to 69% of its open days
+  from 2 badges, and Lorelei Treasure Beach and Resort Gorgeous on 34% to
+  53% from 5, when her TR comes within reach; Erika and Lt. Surge share
+  Cape Brink at every badge count, Blue holds Tanoby Ruins, and Bugsy
+  Akala Forest. Each is still a draw, with others most days
+  ([design rule 4](#design-rules)).
+- **Catch species** are each a slot of their own that never evolves, so
+  they can be caught at every world progress: Morpeko at Cape Brink (day
+  slot 9, night slot 10, in its
+  [Sevii table](sevii-encounter-tables.md#cape-brink)), and Oricorio in
+  Akala Forest (the Pom-Pom form, slot 10 by day and night, in the
+  [Alola tables](alola-encounter-tables.md#akala-forest); any form counts
+  at the showing). Tanoby Ruins has only Surf and fishing tables, so its
+  quest is a Quiz ([design rule 5](#design-rules)).
+- **Courier at Trainer Tower.** Sevii counts as Kanto, so a Kanto trainer
+  at a Sevii haunt is at home for [Courier](#courier) and sends the parcel
+  to a Kanto trainer placed right now, or, with none placed, to anyone who
+  is; without the S.S. Ticket, only to one placed in Kanto or on Sevii.
+  The tower draws Brawly, Bugsy, and Drake, travellers from Johto and
+  Hoenn, on 41% to 54% of its open days. They are away from home, so once
+  the player holds the S.S. Ticket their parcel can also go to a Gym
+  Leader of their region whom the player has met, and the islands send the
+  player abroad too.
+- **Reach.** Vermilion's sailor runs the Seagallop to the Sevii Islands,
+  and the S.S. Anne calls at One Island, Melemele, and Seven Island ([S.S.
+  ferries](ss-ferries.md)); Alola is reached on the Anne, with the S.S.
+  Ticket, or by the Route 13 boat, which takes only a player carrying a
+  STRANGE SOUVENIR, both landing at Melemele. Cape Brink, Tanoby Ruins,
+  and Melemele beach are reached on foot from their islands. The Ember
+  Spa, Treasure Beach, Resort Gorgeous, Trainer Tower, and Akala Forest
+  need Surf: the spa's Kindle Road door is cut off from One Island by
+  water, Treasure Beach has no door and is reached by landing on its sand,
+  Resort Gorgeous lies past the Water Labyrinth, the tower's island is cut
+  off from Seven Island's north shore, and Akala is linked to Melemele
+  only by sea until the Tapu signs open ([Alola
+  encounters](alola-encounters.md)). Before Surf, a trainer drawn there is
+  out of the player's reach and meets nobody, as at the Seafoam Islands.
+- **Story.** No haunt stands on Four or Six Island, where Blue's rival
+  scene plays; in Icefall Cave, Lorelei's rescue; on Mt. Ember, Moltres's;
+  in Berry Forest, where Lostelle is lost; in Lost Cave, Selphy's; or on
+  Five Isle Meadow, where Rockets stand outside the Warehouse until it is
+  cleared. Resort Gorgeous's Trade is the trainer's own; Selphy's showing
+  requests stay hers. Trainer Tower's haunt is the island outside the
+  tower, not the Masters club under the battle house, where partners never
+  appear at a haunt. Melemele's beach haunt stands on the east beach, clear
+  of the Samson Oak trigger, the totem battle, the Tapu Koko flyover, and
+  the launch pier. No haunt's lines speak of the story beats around it
+  ([design rule 2](#design-rules)).
 
 ## Engine notes
 
@@ -13834,9 +15520,9 @@ with the API the map objects and the talk flow read in
   (the day, world progress, the accepted lineup, the trainer walking with
   the player, the Gym badges, qualifier 4's story flags and Giovanni's Gym
   copy) keeps the saved
-  placement: about 8 scanlines, against about 238 for a recompute with
-  Kanto's four open haunts, Johto's three, and Hoenn's three, and 250 with all
-  sixteen open slots filled. The stamp hashes the
+  placement: about 8 scanlines, against about 263 for a recompute with
+  Kanto's four open haunts, Johto's three, Hoenn's three, and the islands'
+  two, and 252 with all sixteen open slots filled. The stamp hashes the
   inputs in words: the day, world progress and the lineup; then the badges
   (one bit per hometown's Gym, a word of their own) and the story flags (a
   word of their own, so up to 32 fit; seven are used); then the walking

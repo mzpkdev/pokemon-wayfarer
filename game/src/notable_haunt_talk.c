@@ -143,6 +143,26 @@ static bool8 IsPlaced(const struct NotableHauntPlacement *placement, u8 characte
     return FALSE;
 }
 
+// The region a haunt's player can reach without the S.S. Ticket, as a group: a Sevii haunt counts as Kanto, as for the
+// candidates (the Seagallop needs no Ticket), and every other region stands alone.
+static u8 ReachGroup(u8 region)
+{
+    return region == HAUNT_REGION_SEVII ? HAUNT_REGION_KANTO : region;
+}
+
+// The region of the haunt a placed trainer holds, or 0xFF if they hold none.
+static u8 PlacedRegion(const struct NotableHauntPlacement *placement, u8 characterId)
+{
+    u32 i;
+
+    for (i = 0; i < placement->count && i < NOTABLE_HAUNT_OPEN_SLOTS; i++)
+    {
+        if (placement->characterId[i] == characterId && NotableHaunt_Get(placement->haunt[i]) != NULL)
+            return NotableHaunt_Get(placement->haunt[i])->region;
+    }
+    return 0xFF;
+}
+
 u8 NotableHaunt_PickRecipient(u8 sender, const struct NotableHaunt *haunt, const struct NotableHauntPlacement *placement,
                               u32 worldProgress, bool8 hasTicket, u64 homeGyms)
 {
@@ -175,6 +195,10 @@ u8 NotableHaunt_PickRecipient(u8 sender, const struct NotableHaunt *haunt, const
             // Tate & Liza are never placed: only their home Gym names them.
             if (other == NULL)
                 continue;
+            // Never a recipient the player can't reach yet: without the Ticket, only one placed in the haunt's own
+            // region (spec "The recipient").
+            if (placed && !hasTicket && ReachGroup(PlacedRegion(placement, id)) != ReachGroup(haunt->region))
+                placed = FALSE;
             if (pass == 0)
             {
                 // The region list.
