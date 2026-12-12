@@ -283,7 +283,9 @@ played normally. When the player brings the medicine before Jasmine asked:
 - At the lighthouse top, Jasmine's delivery opens with a short variant. She
   explains that Amphy is ill before asking whether the medicine will cure it.
 
-Delivery completes the errand and returns Jasmine to her Gym.
+Delivery completes the errand and returns Jasmine to her Gym. Once her
+badge is won as well, she offers RUSTY there as thanks for AMPHY
+([Jasmine's trade](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)).
 
 ### Lake of Rage, the hideout, and Pryce
 

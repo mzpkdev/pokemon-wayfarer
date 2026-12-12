@@ -6658,13 +6658,22 @@ script.
   beats that leader's Gym. A Johto leader's cameo (Falkner, Bugsy, Whitney,
   Morty, Jasmine, Pryce, Clair) appears on entering its map once the player
   holds that leader's badge and has visited Vermilion City, the condition
-  that also sends Chuck to the Dojo. Jasmine's Steelix trade at Olivine Gym
-  opens with her Dojo seat. Blaine has no cameo: it stood on
+  that also sends Chuck to the Dojo. Blaine has no cameo: it stood on
   `CinnabarIsland_hns`, which Wayfarer replaces with FRLG Cinnabar, and
   nothing else opens his Dojo seat, so his Dojo rematch can't be reached
   ([Blaine's cameo](../prds/frlg-cinnabar-seafoam-port.md#blaines-cameo)).
-- Retiring the cameos moves Jasmine's trade: it needs a new home, since
-  haunt [trades](#trade) are generic, never a trainer's authored offer.
+- **Jasmine's trade.** RUSTY, a Steelix holding a SOOTHE BELL, for any
+  POKéMON from the party or boxes, once, at the Olivine Gym. In HNS it
+  opens with her Dojo seat. Wayfarer opens it as her thanks for AMPHY,
+  once she has given her badge and the medicine has reached the
+  Lighthouse (`VAR_OLIVINE_CITY_STATE` at least 5), so it no longer
+  depends on the cameo. Her offer opens with one line, "AMPHY is well
+  again, thanks to you.", which holds whatever the player's origin and
+  whichever of the badge and the medicine came first. Declining leaves
+  the offer open; after the trade she asks after RUSTY. The saved state
+  is the one-off trade flag. It stays at her Gym rather than becoming a
+  haunt [trade](#trade): a haunt trade is generic, so she would offer her
+  filler, never an authored POKéMON like RUSTY.
 
 ### Quiz engine
 
@@ -7841,7 +7850,6 @@ The acceptance checks:
 - Where Gym Leader rematches go: haunts offer no rematches, so retiring the
   Dojo rematch room leaves no rematches until rematch spots exist
   ([Later](#later)).
-- Where Jasmine's Steelix trade goes once the Dojo seats retire.
 - Whether a trainer whose received filler the player no longer has should
   ever offer something else: today every Trade or Wanted haunt they stand
   at answers `NOT_READY` ([trade-back](#trade-back)).
