@@ -236,8 +236,7 @@ implements them; repeat wins give prize money and the title only.
   in [Sevii Masters](sevii-masters.md#design).
 - Hoenn keeps its own Champion recognition, Hall of Fame, and regional
   cleanup. No league win runs credits: Wayfarer has no ending.
-- Red unlocks after all three leagues have been won. Blue's Saffron Dojo battle
-  unlocks after the first Indigo win.
+- Red unlocks after all three leagues have been won.
 - Whoever fights last is presented as the final opponent without inventing
   Champion history. Dialogue never assumes a fixed person in any room.
 - Each lobby names the reigning champion.
@@ -257,7 +256,7 @@ Out of scope: seeded or reputation-based league choice, news of who won
 the events the player declined (beyond the Masters Gallery), special
 invitational events, balance targets for leagues, and field conditions
 outside the leagues' halls (such as Gym arenas). Red's unlock after all
-three leagues and Blue's Dojo stay as they are. The record, ceremony, and
+three leagues stays as it is. The record, ceremony, and
 unlock rules of the [interregional League
 circuit](wayfarer-interregional-league-circuit.md) apply to first wins. Player TR follows [Player Trainer
 Rating](player-trainer-rating.md), where league wins add nothing. Wild

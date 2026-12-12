@@ -4357,9 +4357,9 @@ player can try again for free.
 **Tags.** Region Kanto; theme Psychic; elite, gate TR 80; hometown
 Saffron; activity study; setting remote; capacity 1; quest Quiz. Map
 `SaffronCity_FightingDojoVIP_hns`, the large lounge behind the Dojo, reached
-through the warp at (14, 4) of the training hall. Today it is HNS's rematch
-room; the haunt absorbs it, and its rematch seats, nurse, and clerk retire
-([cameos and the Dojo](#cameos-and-the-dojo)). The standing tile is (5, 37),
+through the warp at (14, 4) of the training hall. In HNS it is the rematch
+room; the haunt absorbs it, and its rematch seats, nurse, and clerk are
+retired ([cameos and the Dojo](#cameos-and-the-dojo)). The standing tile is (5, 37),
 by the south-west table where Sabrina's rematch seat stood, a quiet corner
 off the way from the door at (22, 40). Nothing in the Dojo's story happens
 here.
@@ -6667,14 +6667,24 @@ script.
   and retires with the rematch room.
   Blaine's cameo stood on `CinnabarIsland_hns`, which Wayfarer doesn't load
   ([Blaine's cameo](../prds/frlg-cinnabar-seafoam-port.md#blaines-cameo)).
-- **The Dojo.** In the rematch room (`SaffronCity_FightingDojoVIP_hns`),
-  rematches pay Battle Points (`givebp`). Haunts absorb the room as the
-  Dojo back room; its rematch seats, nurse, and clerk retire with it.
+- **The Dojo: retired.** In HNS, the rematch room
+  (`SaffronCity_FightingDojoVIP_hns`) seats each leader whose cameo the
+  player met, and its rematches pay Battle Points (`givebp`). Wayfarer keeps
+  the room as the [Dojo back room](#worked-example-dojo-back-room) haunt and
+  retires its sixteen seats, their POKéMON, its nurse, and its clerk as the
+  cameos are retired: they keep their templates, so the shop row keeps its
+  local ids under an old save, but never show, and no Wayfarer script
+  fights or pays a leader there. Blue's seat goes too: his
+  Wayfarer Dojo battle after the first Indigo win is retired with the room,
+  and would return as his Viridian Gym rematch ([Later](#later)). The row of
+  Battle Point exchange clerks and move tutors stays, so Battle Points won
+  in Hoenn are still spent there. The training hall's nurse stays.
 - **Old saves.** The cameo and `FLAG_HIDE_DOJO_*` flags stay defined, since
   HNS uses them, and Wayfarer no longer reads them, nor reuses them: a save
-  that met a cameo or opened a seat loads with no cameo standing. A save
-  made on a cameo's map holds that map's templates with the cameo's old
-  flag, and the cameo itself if it stood on screen. On Continue, Wayfarer
+  that met a cameo or opened a seat loads with no cameo or seat standing,
+  and keeps the Battle Points it won. A save made on a cameo's map or in
+  the rematch room holds that map's templates with the retired object's old
+  flag, and the object itself if it stood on screen. On Continue, Wayfarer
   takes the retired flag from the map header into each retired template and
   drops a live retired object before its sprite is made again
   (`HideRetiredSaveblockObjects` in `overworld.c`). The retired flag is the
@@ -7131,11 +7141,10 @@ Built, and not yet read by anything the player sees:
   [generate.py](../../../game/tools/notable_haunts/generate.py) emits
   `gNotableHaunts` and the `NOTABLE_HAUNT_*` numbers. Numbers 22 and up are
   reserved for the other regions' lists, appended once each haunt is worked
-  through; nothing reads a fixed haunt count. The Dojo back room's standing
-  tile sits where Sabrina's Dojo rematch seat stands today, and the catalog
-  names the seat it replaces (`standReplaces`), for the
-  [Dojo's](#cameos-and-the-dojo) retirement to remove. Diglett's Cave's
-  tile, where Brock's cameo stood, is free now that the cameo is retired.
+  through; nothing reads a fixed haunt count. Two standing tiles sit where
+  an HNS object stood, Brock's Diglett's Cave cameo and Sabrina's Dojo
+  rematch seat; both are [retired](#cameos-and-the-dojo), so every standing
+  tile is free of objects.
 - **Validator.** `generate.py --check --maps`, run by `make check`, covers the
   haunt half of [acceptance](#acceptance) item 1: tags from the closed lists,
   capacity 1, names of at most 20 characters, existing maps, a standing tile
@@ -7872,9 +7881,6 @@ The acceptance checks:
 
 ## Open questions
 
-- Where Gym Leader rematches go: haunts offer no rematches, so retiring the
-  Dojo rematch room leaves no rematches until rematch spots exist
-  ([Later](#later)).
 - Whether a trainer whose received filler the player no longer has should
   ever offer something else: today every Trade or Wanted haunt they stand
   at answers `NOT_READY` ([trade-back](#trade-back)).
@@ -7904,8 +7910,20 @@ The acceptance checks:
   own line.
 - **More friendship sources:** gifts, tag battles beside a trainer, and
   partnering ([friendship](../../specs/notable-trainers.md#friendship)).
-- **Rematches** at haunts or at dedicated rematch spots, where `NOT_YET`
-  could gate a trainer whose first fight is still ahead.
+- **Gym Leader rematches at their own Gym.** Retiring the Dojo rematch room
+  leaves Kanto and Johto leaders with no rematch. The planned home is the
+  leader's own Gym: after the badge, once a day, the leader offers a
+  rematch on the spot at their rematch encounter, resolved from their TR,
+  and pays prize money, not Battle Points. Most HNS Gym scripts already
+  carry an unused rematch line. A leader far above the player answers
+  `NOT_YET`, or is gated on the reach band. Giovanni's Gym is shut after his
+  finale and Blaine's is FRLG Cinnabar's, so both need their own handling.
+  That handling would bring Blue's post-Indigo battle back as Viridian's
+  rematch, which changes the Viridian finale's rules: today Blue is absent
+  from the Viridian Gym, and no Blue successor or Gym rematch follows
+  Giovanni ([Viridian finale](../../specs/frlg-kanto-viridian-finale.md)).
+  Rematches at haunts or at other rematch spots stay open too, where
+  `NOT_YET` could gate a trainer whose first fight is still ahead.
 - **Gossip at haunts:** a friend telling the player where another trainer
   is, led in by `NEWS`.
 - **Other regions:** worked Johto, Hoenn, Sevii, and Alola haunts, and

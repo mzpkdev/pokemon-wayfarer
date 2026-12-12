@@ -6,7 +6,7 @@ Not built yet: see [roadmap](../roadmap/prds/frlg-kanto-story-on-hns-maps.md).
 
 FRLG is Kanto's narrative baseline and HNS is its general geographic base. Wayfarer ships the Mt. Moon, Nugget Bridge, S.S. Anne, Celadon Hideout, Pokémon Tower, Power Plant, Safari and Silph adventures, the Viridian finale, the coastal port, the Pallet-origin opening, the shared Indigo League and the Sevii Masters Challenge, each with its own specification. The full FRLG Cinnabar, Seafoam, and Routes 19–21 port is owned by [its dedicated PRD](frlg-cinnabar-seafoam-port.md). The [S.S. Anne adventure](../specs/frlg-kanto-ss-anne-adventure.md) is a permanently recoverable, one-time adventure. The [Kanto origin opening](wayfarer-kanto-origin-opening.md) owns the native Pallet sequence through Parcel delivery, Pokédex receipt, and five Poké Balls.
 
-League lineups follow the [Leagues](leagues.md) design: the strongest willing trainers by league score. Its [runtime contract](../specs/leagues.md) unlocks Blue's Dojo on the first committed Indigo win. Giovanni's and Blue's battles follow the [notable trainers](notable-trainers.md) design; Blue gains no badge.
+League lineups follow the [Leagues](leagues.md) design: the strongest willing trainers by league score. Giovanni's and Blue's battles follow the [notable trainers](notable-trainers.md) design; Blue gains no badge.
 
 ## Intent
 

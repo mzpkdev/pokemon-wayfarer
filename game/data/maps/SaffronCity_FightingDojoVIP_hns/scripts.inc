@@ -1,15 +1,7 @@
 SaffronCity_FightingDojoVIP_hns_MapScripts::
-#if IS_WAYFARER
-	map_script MAP_SCRIPT_ON_TRANSITION, SaffronCity_FightingDojoVIP_OnTransition
-#endif
 	.byte 0
 
-#if IS_WAYFARER
-SaffronCity_FightingDojoVIP_OnTransition::
-	callnative SyncBlueDojoVisibility
-	end
-#endif
-
+@ The training hall's nurse uses this script too, so it stays in every build.
 SaffronCity_FightingDojoVIP_EventScript_Nurse::
 	lock
 	faceplayer
@@ -35,6 +27,8 @@ SaffronCity_FightingDojoVIP_Text_Nurse2:
 	.string "We hope to see you again!$"
 
 
+@ Wayfarer retires the rematch room's seats: the room is the Dojo back room haunt, and haunts host no rematches.
+#if !IS_WAYFARER
 SaffronCity_FightingDojoVIP_EventScript_Declined::
 	closemessage
 	applymovement2 VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
@@ -806,6 +800,7 @@ SaffronCity_FightingDojo_EventScript_Chased::
 
 SaffronCity_FightingDojoVIP_Text_Chased:
 	.string "Help!$"
+#endif
 
 SaffronCity_FightingDojoVIP_EvetScript_Statue::
 	msgbox SaffronCity_FightingDojoVIP_Text_Statue, MSGBOX_SIGN
@@ -814,6 +809,7 @@ SaffronCity_FightingDojoVIP_EvetScript_Statue::
 SaffronCity_FightingDojoVIP_Text_Statue:
 	.string "FIGHTING DOJO VIP LOUNGE$"
 
+#if !IS_WAYFARER
 SaffronCity_FightingDojoVIP_Text_Falkner_Rematch:
 	.string "Congratulations on defeating\n"
 	.string "the ELITE 4!\p"
@@ -1035,3 +1031,4 @@ SaffronCity_FightingDojoVIP_Text_Blue_Rematch:
 SaffronCity_FightingDojoVIP_Text_Blue_RematchDefeat:
 	.string "BLUE: What?\p"
 	.string "How the heck did I lose again?$"
+#endif

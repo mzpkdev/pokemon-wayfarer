@@ -26,9 +26,8 @@ and B1F Secret Key. The Secret Key opens the town Gym. The Gym has its six quiz 
 Gym Trainers, Blaine battle, Volcano Badge, and TM38 reward. Blaine appears and
 awards the badge only at Cinnabar; the Seafoam and Fighting Dojo relocation
 scenes do not run in Wayfarer. Blaine has no cameo, as no Gym Leader has one in
-Wayfarer ([notable haunts](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)),
-and nothing else opens his Saffron Dojo seat, so his Dojo rematch can't be
-reached.
+Wayfarer, and the Saffron Dojo has no rematch seats
+([notable haunts](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)).
 
 The four Lab rooms keep their trades, Metronome tutor, and fossil revival.
 Helix Fossil, Dome Fossil, and Old Amber each produce their existing species

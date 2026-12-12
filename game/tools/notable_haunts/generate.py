@@ -326,13 +326,8 @@ def validate(data: dict, root: Path = ROOT) -> list:
             if isinstance(text, str) and not any(e.startswith(f"{where} {key} line") for e in errors) \
                     and len(wrap_voice(measure(text, widths), widths)) != 1:
                 errors.append(f"{where}: {key} line does not fit one message box")
-        if "standReplaces" in h and not (isinstance(h["standReplaces"], str)
-                                         and "_EventScript_" in h["standReplaces"]):
-            errors.append(f"{where}: standReplaces names the script of the object (an HNS cameo or rematch seat,"
-                          f" retired with the cameos) whose tile the haunt takes")
         extra = set(h) - {"number", "slug", "name", "region", "themes", "eliteTR", "hometown", "activities",
-                          "setting", "capacity", "maps", "stand", "buddy", "buddyDerived", "quest", "lines",
-                          "standReplaces"}
+                          "setting", "capacity", "maps", "stand", "buddy", "buddyDerived", "quest", "lines"}
         if extra:
             errors.append(f"{where}: unknown field {', '.join(sorted(extra))}")
     return errors
@@ -480,10 +475,7 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         """Why a standing or buddy tile can't be used, or None."""
         if not standable(info, x, y):
             return f"{label} ({x}, {y}) is not a walkable tile reached on foot"
-        replaced = h.get("standReplaces") if label == "stand" else None
-        if replaced and [o["script"] for o in objects_at(info, x, y)] != [replaced]:
-            return f"standReplaces {replaced} is not the object on ({x}, {y})"
-        if [o["script"] for o in objects_at(info, x, y)] not in ([], [replaced]):
+        if objects_at(info, x, y):
             return f"{label} ({x}, {y}) has an object on it"
         if any((w["x"], w["y"]) == (x, y) for w in info.events["warps"]):
             return f"{label} ({x}, {y}) is a warp"

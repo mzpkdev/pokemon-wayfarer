@@ -4,7 +4,6 @@
 #include "global.h"
 
 #if IS_WAYFARER
-void SyncBlueDojoVisibility(void);
 void WayfarerBlueRoadScenesRetired(void);
 #endif
 

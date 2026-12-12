@@ -326,13 +326,11 @@ every origin and a personal rival only for Kanto-origin players.
 
 The [Viridian finale specification](frlg-kanto-viridian-finale.md) selects the
 full FRLG Gym, Giovanni's permanent departure, and no Blue successor or Gym
-rematches. Blue's Dojo battle unlocks on the committed first Indigo Champion
-victory, including when Indigo precedes Giovanni. A battle start or loss does
-not unlock it. This reads Indigo's canonical first-league-win fact and adds no
-circuit reward. Blue's Dojo visibility is projected from
-`HasCommittedFirstIndigoVictory()` on each Dojo entry; league commit and Hall of
-Fame rollback never touch the Dojo flag, so a rolled-back first victory leaves
-Blue hidden.
+rematches. Blue's Dojo battle after the first Indigo Champion victory is
+retired with the Dojo rematch room
+([notable haunts](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)). Bringing
+it back as Viridian's rematch is a [later change](../roadmap/specs/notable-haunts.md#later) to the
+no-successor rule.
 
 ## Validation
 

@@ -100,9 +100,8 @@ class CatalogMapTest(unittest.TestCase):
         self.assertEqual(G.validate_maps(CATALOG), [])
 
     def test_standing_tile_must_be_walkable_and_free(self):
-        # (0, 0) of Route 1 is a tree; the Dojo back room's tile is Sabrina's seat unless the haunt replaces it.
+        # (0, 0) of Route 1 is a tree.
         self.assertTrue(errors_with(lambda h: h["stand"].update(x=0, y=0), maps=True))
-        self.assertTrue(errors_with(lambda h: h.pop("standReplaces"), "dojo_back_room", maps=True))
 
     def test_water_is_never_a_standing_tile(self):
         # Open sea off Cinnabar, the water east of the cape, and the harbour water by the pier.
@@ -135,10 +134,6 @@ class CatalogMapTest(unittest.TestCase):
         # Rock Tunnel B1F's warp at (17, 2), beside a standing tile moved next to it.
         self.assertTrue(errors_with(lambda h: (h["stand"].update(x=18, y=2), h["buddy"].update(x=17, y=2),
                                                h.pop("buddyDerived")), "rock_tunnel", maps=True))
-
-    def test_stand_replaces_the_object_on_its_tile(self):
-        self.assertTrue(errors_with(lambda h: h.update(standReplaces="SaffronCity_FightingDojoVIP_EventScript_Nobody"),
-                                    "dojo_back_room", maps=True))
 
     def test_every_way_out_of_a_walk_is_an_exit(self):
         self.assertTrue(errors_with(lambda h: h["quest"].update(wrongExits=[]), "digletts_cave", maps=True))
