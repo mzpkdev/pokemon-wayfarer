@@ -27,7 +27,7 @@ Gym Trainers, Blaine battle, Volcano Badge, and TM38 reward. Blaine appears and
 awards the badge only at Cinnabar; the Seafoam and Fighting Dojo relocation
 scenes do not run in Wayfarer. Blaine has no cameo, as no Gym Leader has one in
 Wayfarer, and the Saffron Dojo has no rematch seats
-([notable haunts](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)).
+([notable haunts](../specs/notable-haunts.md#cameos-and-the-dojo)).
 
 The four Lab rooms keep their trades, Metronome tutor, and fossil revival.
 Helix Fossil, Dome Fossil, and Old Amber each produce their existing species

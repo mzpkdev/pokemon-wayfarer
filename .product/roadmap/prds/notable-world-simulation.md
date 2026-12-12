@@ -6,7 +6,8 @@ Live doc: [Notable world simulation](../../prds/notable-world-simulation.md). Sp
 
 - **The in-game clock** moving the world while the player stands still. Until
   then the world moves only on map changes.
-- **Haunts as destinations.** A trainer placed at a haunt stays there.
+- **Haunts as destinations.** A trainer's routine takes them to a haunt.
+  Today placement puts them there, and they stay.
 - **The Masters partner.** A trainer who is the player's Sevii Masters partner
   travels with the player and is out of the world.
 - **Momentum.** A trainer on the rise trains as a preparing life event.

@@ -69,7 +69,7 @@ Blue is absent from Viridian's exterior and Gym scripts, objects, guide/statue t
 
 Retired. Wayfarer gave Blue a repeatable Saffron Fighting Dojo battle, with
 an authored party and Battle Point rewards, from the first committed Indigo
-win. [Notable haunts](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)
+win. [Notable haunts](notable-haunts.md#cameos-and-the-dojo)
 retire the Dojo rematch room and every seat in it, Blue's included. Blue
 still appears as Indigo Champion, and at haunts. The rules above stand: no
 Blue at the Viridian Gym, and no successor or rematch there. A later change

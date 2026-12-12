@@ -41,7 +41,7 @@
 #include "constants/species.h"
 #include "constants/wayfarer_origin.h"
 
-// The traded slot on the trainer's team (the Notable haunts roadmap spec: "The trainer's team after a trade", and
+// The traded slot on the trainer's team (the Notable haunts spec: "The trainer's team after a trade", and
 // Engine notes "Trade engine"): the player's POKéMON in the slot the offered filler left, in every battle and as the
 // buddy, read from the saved record.
 

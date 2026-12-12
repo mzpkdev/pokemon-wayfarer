@@ -42,7 +42,7 @@ Each trainer has one filler pool, which may hold more than six options.
 
 ## Trades
 
-The haunts' [Trade quest](notable-haunts.md#trade) is the v0 slice of this
+The haunts' [Trade quest](../../specs/notable-haunts.md#trade) is the v0 slice of this
 section and owns its own rules (a generic offer, a value check, and moves from
 the move pool); what follows stays parked.
 

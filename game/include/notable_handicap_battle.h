@@ -1,7 +1,7 @@
 #ifndef GUARD_NOTABLE_HANDICAP_BATTLE_H
 #define GUARD_NOTABLE_HANDICAP_BATTLE_H
 
-// Handicap battle (the Notable haunts roadmap spec: Handicap, and Engine notes "Handicap engine"): the player's whole
+// Handicap battle (the Notable haunts spec: Handicap, and Engine notes "Handicap engine"): the player's whole
 // team, Bag and all, against a notable trainer's lone signature ace, boosted by a totem aura, under the trainer's
 // smartest AI. One attempt per trainer, ever, won or lost. A script runs, with no save point between:
 //

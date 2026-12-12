@@ -186,8 +186,9 @@ knows everything about your party ([Trainer AI](trainer-ai.md)).
 ### Friendship
 
 Every notable trainer has a friendship with you that only grows. It starts
-at Stranger and moves to **Met** once you have beaten them or seen a story
-beat through with them. It moves to **Friend** after
+at Stranger and moves to **Met** once you have beaten them, finished a
+[haunt](notable-haunts.md) quest for them, or seen a story beat through with
+them. It moves to **Friend** after
 two of those, and to **Close** after a lot more. Talking never moves it: a
 trainer you have only chatted with is still a stranger, though they remember
 having met you, and beating them again adds nothing
@@ -205,7 +206,10 @@ who becomes a Friend gives you their phone number.
 Between their Gym and league battles, notable trainers spend their time at
 everyday [spots](notable-spots.md), such as a Pokémon Center or the edge of a
 pond. The [world simulation](notable-world-simulation.md) moves them between
-those places on routines.
+those places on routines. They also turn up at
+[haunts](notable-haunts.md), where each offers the haunt's quest. A trainer
+who isn't a traveller only appears at haunts in their home region, and the
+traits shape who turns up where.
 
 FRLG, Emerald, and HNS parties are references for recognizable content, not
 required teams. Challenge options such as trainer items, trainer IVs and EVs,

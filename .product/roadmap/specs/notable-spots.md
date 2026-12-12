@@ -3,18 +3,18 @@
 PRD: [Notable spots](../prds/notable-spots.md)
 Implemented: No
 
-Live doc: [Notable spots](../../specs/notable-spots.md). Everything here waits for [haunts](notable-haunts.md).
+Live doc: [Notable spots](../../specs/notable-spots.md). [Haunts](../../specs/notable-haunts.md) are built, but spots don't play their follow-ups or make room for them yet.
 
 ## Follow-ups at spots
 
 A follow-up from an earlier haunt quest plays at a spot in place of the activity
 line, in the same order as at haunts, at most one per talk:
 
-1. [Courier delivery](notable-haunts.md#delivery), while the trainer is the
+1. [Courier delivery](../../specs/notable-haunts.md#delivery), while the trainer is the
    active parcel's recipient;
-2. the [Egg sitting follow-up](notable-haunts.md#the-follow-up), while the
+2. the [Egg sitting follow-up](../../specs/notable-haunts.md#the-follow-up), while the
    trainer has an outstanding egg; and
-3. the [Courier trail](notable-haunts.md#refreshing-the-trail), while the
+3. the [Courier trail](../../specs/notable-haunts.md#refreshing-the-trail), while the
    trainer is the active parcel's sender.
 
 A follow-up's own reward is the only reward at a spot. A **meeting** at a spot
@@ -25,7 +25,7 @@ clear when the trainer arrives somewhere new.
 
 ### Courier recipients at spots
 
-A [Courier recipient](notable-haunts.md#the-recipient)
+A [Courier recipient](../../specs/notable-haunts.md#the-recipient)
 can be a trainer out at a spot, not only one at a haunt. `{PLACE}` then
 says the spot map's own location name: the name of its region-map section,
 such as "CERULEAN CITY" or "ROUTE 2". Spots have no authored name of their

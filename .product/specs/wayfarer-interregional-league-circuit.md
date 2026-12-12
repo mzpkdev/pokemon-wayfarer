@@ -328,7 +328,7 @@ The [Viridian finale specification](frlg-kanto-viridian-finale.md) selects the
 full FRLG Gym, Giovanni's permanent departure, and no Blue successor or Gym
 rematches. Blue's Dojo battle after the first Indigo Champion victory is
 retired with the Dojo rematch room
-([notable haunts](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)). Bringing
+([notable haunts](notable-haunts.md#cameos-and-the-dojo)). Bringing
 it back as Viridian's rematch is a [later change](../roadmap/specs/notable-haunts.md#later) to the
 no-successor rule.
 

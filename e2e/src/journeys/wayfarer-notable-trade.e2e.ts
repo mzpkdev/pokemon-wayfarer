@@ -9,8 +9,8 @@ import { type RunningSkyEmu } from "../harness/skyemu/server"
 import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
-// Trade engine (the Notable haunts roadmap spec: Trade, Trade-back, and Engine notes "Trade engine"). No haunt offers
-// a trade yet, so the overworld debug menu's "Trade with Brock" entry (Scripts…) runs one: Brock's offered filler for
+// Trade engine (the Notable haunts spec: Trade, Trade-back, and Engine notes "Trade engine"). Rather than reach
+// a haunt, the overworld debug menu's "Trade with Brock" entry (Scripts…) runs one: Brock's offered filler for
 // a party POKéMON of his type, through the in-game trade scene, then the trade-back.
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR
 const scriptsRow = 5 // "Scripts…" in the debug menu's main list

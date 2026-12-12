@@ -237,7 +237,7 @@ changes yours.
   ([friendship](../specs/notable-trainers.md#friendship)).
 - **Fame:** whether a stranger has heard of you: your TR is 80 or more, or
   within 10 of theirs, or you hold a league title or are a Master
-  ([notable haunts](../roadmap/specs/notable-haunts.md#talk-flow)).
+  ([notable haunts](../specs/notable-haunts.md#talk-flow)).
 - **Friendship stage:** Stranger, Met, Friend, or Close, read from the
   friendship score against fixed thresholds. Other systems read only the
   stage.
@@ -251,7 +251,7 @@ changes yours.
 - **Haunt:** an authored overworld place, with a quest, where you can meet
   a notable trainer between their Gym and league battles. No haunt belongs
   to one trainer: each is filled by whoever fits it best at the time
-  ([haunts](../roadmap/specs/notable-haunts.md#haunts)).
+  ([haunts](../specs/notable-haunts.md#haunts)).
 - **Spot:** an everyday place, such as a Pokémon Center counter, a Mart
   shelf, or a patch of tall grass, found automatically from map data, where
   a notable trainer spends most of their time once routines and travel
@@ -283,15 +283,15 @@ changes yours.
   ([life events](../specs/notable-world-simulation.md#life-events)).
 - **Buddy:** a notable trainer's companion Pokémon, one slot of their
   roster, named at its current stage, so Brock's buddy is Onix early and
-  Steelix later ([trainer values](../roadmap/specs/notable-haunts.md#trainer-values)).
+  Steelix later ([trainer values](../specs/notable-haunts.md#trainer-values)).
 - **Reward pool:** a notable trainer's short, ordered list of gifts for
   quests at haunts: items, and lessons that teach one of the moves they
   like. Each opens once the trainer's TR is high enough, and each quest
   pays the next one
-  ([rewards and claims](../roadmap/specs/notable-haunts.md#rewards-and-claims)).
+  ([rewards and claims](../specs/notable-haunts.md#rewards-and-claims)).
 - **Momentum:** whether a notable trainer is rising (getting stronger fast
   right now) or settled; rising trainers go training at haunts, settled ones
-  relax or sightsee ([momentum](../roadmap/specs/notable-haunts.md#momentum)).
+  relax or sightsee ([momentum](../specs/notable-haunts.md#momentum)).
 - **Hall:** a league room where one match is fought, named after an Elite
   Four member whose theme the room carries (such as Lorelei's Hall) without
   meaning they fight there. Match 1 is in the first hall, match 2 in the

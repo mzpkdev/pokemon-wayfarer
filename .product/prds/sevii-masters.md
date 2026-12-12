@@ -56,7 +56,7 @@ order, weakest first, in the Masters' themed halls and the Champion's Room.
 ([friendship](notable-trainers.md#friendship)), they give the player their
 phone number and join the phone's contacts for good. A first win over them,
 in any battle, gets halfway; finished quests at haunts do the rest. Tate and
-Liza, a duo, give none. [Notable haunts](../roadmap/prds/notable-haunts.md) read the same
+Liza, a duo, give none. [Notable haunts](notable-haunts.md) read the same
 friendship for their greetings.
 
 **The title.** A loss in a hall, or leaving before the end, crowns the
@@ -99,5 +99,5 @@ title.
 
 - [Leagues](leagues.md)
 - [Notable trainers](notable-trainers.md)
-- [Notable haunts](../roadmap/prds/notable-haunts.md)
+- [Notable haunts](notable-haunts.md)
 - [Player Trainer Rating](player-trainer-rating.md)

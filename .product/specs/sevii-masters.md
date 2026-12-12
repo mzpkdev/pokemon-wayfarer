@@ -82,7 +82,7 @@ keep a score but give no number.
 
 [Notable trainers](notable-trainers.md#phone-contacts) owns contacts on the
 phone: the contact list, and a call (greeting, where they are, farewell).
-[Notable haunts](../roadmap/specs/notable-haunts.md#talk-flow) read the friendship stage, not
+[Notable haunts](notable-haunts.md#talk-flow) read the friendship stage, not
 the phone.
 
 ## Lineup
@@ -220,5 +220,5 @@ Alongside [Leagues acceptance](leagues.md#acceptance):
 - [Sevii Masters PRD](../prds/sevii-masters.md)
 - [Leagues](leagues.md)
 - [Notable trainers](notable-trainers.md)
-- [Notable haunts](../roadmap/specs/notable-haunts.md)
+- [Notable haunts](notable-haunts.md)
 - [Interregional League circuit](wayfarer-interregional-league-circuit.md)

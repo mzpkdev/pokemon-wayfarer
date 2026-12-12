@@ -2,7 +2,7 @@
 #define GUARD_NOTABLE_HAUNTS_H
 
 // Notable haunts: the haunt catalog and the haunts' saved state.
-// Spec: the notable-haunts roadmap spec ("Haunts", "Saved state", "Load validation", "Test hooks and budgets").
+// Spec: the notable-haunts spec ("Haunts", "Saved state", "Load validation", "Test hooks and budgets").
 // The catalog is generated from tools/notable_haunts/catalog.json. Placement decides who holds which haunt; the
 // map objects and the talk flow read it through the placement API below.
 

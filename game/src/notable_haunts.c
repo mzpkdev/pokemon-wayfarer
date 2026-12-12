@@ -16,7 +16,7 @@
 #include "constants/pokemon.h"
 #include "constants/species.h"
 
-// Spec: the notable-haunts roadmap spec ("Haunts", "Saved state", "Load validation").
+// Spec: the notable-haunts spec ("Haunts", "Saved state", "Load validation").
 
 #include "data/notable_haunts/catalog.h"
 

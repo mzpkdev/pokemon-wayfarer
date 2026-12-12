@@ -795,7 +795,7 @@ reloads, and interrupted saves, and must finish before the next call rings.
 Red stays outside the pool. His Mt. Silver admission reads all three saved
 lifetime wins; his encounter and rewards are unchanged. Blue's Saffron Dojo
 battle after the first Indigo win is retired with the Dojo rematch room
-([notable haunts](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)).
+([notable haunts](notable-haunts.md#cameos-and-the-dojo)).
 
 Preserve current travel: the S.S. Aqua maiden voyage and Ticket,
 Olivine–Vermilion–Slateport service, and numbered Sevii service from Vermilion

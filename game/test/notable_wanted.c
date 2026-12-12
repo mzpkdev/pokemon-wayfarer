@@ -19,7 +19,7 @@
 #include "constants/pokeball.h"
 #include "constants/species.h"
 
-// Wanted engine (the Notable haunts roadmap spec: Wanted, acceptance item 10).
+// Wanted engine (the Notable haunts spec: Wanted, acceptance item 10).
 
 #if IS_WAYFARER
 

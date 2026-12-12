@@ -1,7 +1,7 @@
 #ifndef GUARD_NOTABLE_SWAP_BATTLE_H
 #define GUARD_NOTABLE_SWAP_BATTLE_H
 
-// Swap battle (the Notable haunts roadmap spec: Swap battle): the player and a notable trainer trade places
+// Swap battle (the Notable haunts spec: Swap battle): the player and a notable trainer trade places
 // for one singles battle. The player fights with the trainer's signature ace, built from their battle snapshot; the
 // trainer fights with a healed copy of the Pokémon the player picked. The party is parked in the save block for the
 // battle and comes back untouched as the battle ends, before any post-battle evolution check.

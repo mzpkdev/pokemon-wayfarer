@@ -28,7 +28,7 @@ TOOL = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOL))
 import placement as P  # noqa: E402
 
-SPEC = TOOL.parents[2] / ".product/roadmap/specs/notable-haunts.md"
+SPEC = TOOL.parents[2] / ".product/specs/notable-haunts.md"
 OPEN = None          # the haunt's open rate, of days
 EMPTY = "(empty)"    # open days no one holds
 ALL = (0, 24)

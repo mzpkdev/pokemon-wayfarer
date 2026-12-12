@@ -148,7 +148,7 @@ follower faced, and queues a routine advance and a plan, as when a stay
 ends. On a map outside the walker graph the record stays Away: partner until
 the next heartbeat brings the trainer home.
 
-A [haunt walk](../roadmap/specs/notable-haunts.md#walk-with-me) uses the same
+A [haunt walk](notable-haunts.md#walk-with-me) uses the same
 follower, also `PARTNER_NOTABLE`. While one is in progress,
 `NotableInteractions_PartnerSlot` names no partner, so the trainer stays
 Pinned at their haunt and not Away: partner; the battle partner still reads

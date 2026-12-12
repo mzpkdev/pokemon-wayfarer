@@ -59,7 +59,7 @@ row that applies wins:
 | --- | --- | --- |
 | Away: league | They are in the accepted event's [event lineup](leagues.md#event-lineup), from acceptance until the event ends (won, lost, or left). | Not shown anywhere. They are at the league. |
 | Away: partner | They walk with the player ([notable interactions](notable-interactions.md#walk-with-me)): their record says Away: partner and the engine's NPC follower is a notable partner. Later, also the resolved Masters [partner](../roadmap/specs/sevii-masters.md#partner) of a [Master](sevii-masters.md#master). | Shown only as the player's follower. They travel with the player. |
-| Pinned at a haunt | v0 [haunt placement](../roadmap/specs/notable-haunts.md#placement) has placed them at a haunt. | Shown at the haunt. |
+| Pinned at a haunt | v0 [haunt placement](notable-haunts.md#placement) has placed them at a haunt. | Shown at the haunt. |
 | Home-locked | A Gym Leader whose badge the player doesn't hold yet. | In their Gym, as the Gym's own leader object. No local actor. |
 | Simulated | Everyone else. | Travelling or dwelling in the world below. |
 
@@ -547,7 +547,7 @@ only from saved league state and TR:
 | Celebrating | The trainer who became a league's reigning champion at that event's resolution: the strongest of a declined event or of an accepted event the player lost or left, or the Masters partner crowned by a lost final ([reigning champion](leagues.md#reigning-champion)). | relax, then visit, limited to public kinds and the home map first (then the narrow radius). |
 | Brooding | The trainer who lost the final: in an accepted event the player won, the last member in battle order (fought in match 5; at the Masters, the partner). | lie low, then train, limited to remote spots and picking the **farthest** candidate in radius instead of the nearest. |
 | Recovering | Every other member of the resolved event's lineup, accepted or declined. Fatigue (50) applies to the same trainers. | home, then relax. |
-| Preparing | Derived, not stored: either the trainer is in the **provisional lineup** while an invitation waits for an answer, or their [momentum](../roadmap/specs/notable-haunts.md#momentum) is rising. | Provisional lineup: every non-home step becomes train. Rising momentum: a relax or sightsee step becomes train. |
+| Preparing | Derived, not stored: either the trainer is in the **provisional lineup** while an invitation waits for an answer, or their [momentum](notable-haunts.md#momentum) is rising. | Provisional lineup: every non-home step becomes train. Rising momentum: a relax or sightsee step becomes train. |
 
 Momentum is not built, so only the provisional lineup makes a trainer
 Preparing.
