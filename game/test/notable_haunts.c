@@ -31,7 +31,7 @@
 
 #if IS_WAYFARER
 
-// The haunt catalog and the haunts' saved state (the notable-haunts roadmap spec: "Haunts", "Saved state",
+// The haunt catalog and the haunts' saved state (the notable-haunts spec: "Haunts", "Saved state",
 // "Load validation", "Test hooks and budgets").
 
 static struct NotableHauntState *Haunts(void)

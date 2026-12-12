@@ -53,7 +53,7 @@ partner their whole team.
 **The partner.** The partner is whoever the player last asked. Any contact
 (a Friend or closer) can be asked by phone once the player is a Master, and
 the ask always succeeds; there is no asking in person at
-[haunts](notable-haunts.md#design). If the player has never asked anyone,
+[haunts](../../prds/notable-haunts.md#design). If the player has never asked anyone,
 Lorelei steps in: she spoke of the player to the caretaker, and she comes
 along. The partner is never in the lineup, so asking a strong trainer also
 keeps them off the other side. The partner is fixed when the player answers

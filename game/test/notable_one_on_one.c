@@ -19,7 +19,7 @@
 #include "constants/notable_trainers.h"
 #include "constants/species.h"
 
-// One on one (the Notable haunts roadmap spec: One on one).
+// One on one (the Notable haunts spec: One on one).
 
 #if IS_WAYFARER
 

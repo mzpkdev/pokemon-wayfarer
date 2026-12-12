@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from "webanvil/test"
 import { GameSession } from "../harness/game-session"
 import { type RunningSkyEmu } from "../harness/skyemu/server"
 
-// Swap battle engine (.product/roadmap/specs/notable-haunts.md#swap-battle-engine). No haunt offers it yet, so the
+// Swap battle engine (.product/specs/notable-haunts.md#swap-battle-engine). Rather than reach a haunt, the
 // overworld debug menu's "Swap battle" entry (Scripts…) runs one against Brock with the party's first Pokémon: the
 // player fights with Brock's ace (an Onix this early), Brock with a copy of the Lapras, and the party comes back.
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR

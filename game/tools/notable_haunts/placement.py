@@ -1,4 +1,4 @@
-"""Host mirror of haunt placement (the notable-haunts roadmap spec, "Placement").
+"""Host mirror of haunt placement (the notable-haunts spec, "Placement").
 
 The same rules as src/notable_haunts_placement.c, over the same catalogs: Hash32 (wayfarer_daily_slots.c), the
 TR growth curves and EvaluateTrainerScaler's rounding (notable_trainers.c, trainer_scaler.c), and the haunt and

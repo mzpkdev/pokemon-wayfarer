@@ -25,7 +25,7 @@
 #include "constants/notable_trainers.h"
 #include "constants/species.h"
 
-// Handicap battle engine (the Notable haunts roadmap spec: Handicap, and Engine notes "Handicap engine").
+// Handicap battle engine (the Notable haunts spec: Handicap, and Engine notes "Handicap engine").
 
 #if IS_WAYFARER
 

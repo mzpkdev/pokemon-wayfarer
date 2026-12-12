@@ -16,7 +16,7 @@ Not built yet: see [roadmap](../roadmap/prds/notable-interactions.md).
 ## Intent
 
 Running into a trainer you know should be worth stopping for, without turning
-every meeting into a quest. [Haunts](../roadmap/prds/notable-haunts.md) stay
+every meeting into a quest. [Haunts](notable-haunts.md) stay
 the place for quests; spots and walks get small, everyday kindnesses. Every
 interaction has feedback the player can see or hear on the spot: a jingle, an
 item, a battle, a Pokémon coming over. Nothing raises a stat in secret or

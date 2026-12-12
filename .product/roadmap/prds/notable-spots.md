@@ -2,7 +2,7 @@
 
 Implemented: No
 
-Live doc: [Notable spots](../../prds/notable-spots.md). Specification: [roadmap spec](../specs/notable-spots.md). Everything here waits for [haunts](notable-haunts.md).
+Live doc: [Notable spots](../../prds/notable-spots.md). Specification: [roadmap spec](../specs/notable-spots.md). [Haunts](../../prds/notable-haunts.md) are built, but spots don't play their follow-ups or make room for them yet.
 
 ## Follow-ups at spots
 

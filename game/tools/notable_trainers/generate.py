@@ -43,7 +43,7 @@ FRUSTRATION = {move: category for category, moves in {
 TOXIC_MOVES = ("Toxic", "Toxic Spikes")
 
 
-# Voice bits (notable-haunt-voice-bits roadmap spec). The friendship talk flow plays the first six
+# Voice bits (notable-haunt-voice-bits spec). The friendship talk flow plays the first six
 # (notable-spots.md#talk-flow); haunts use the rest, and NOT_YET and NEWS are kept for later uses.
 VOICE_BITS = ("meet", "heard", "again", "hello", "close", "bye",
               "notYet", "news", "ask", "yes", "no", "notReady", "praise", "gift", "quirk")

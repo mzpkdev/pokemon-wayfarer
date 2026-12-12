@@ -285,7 +285,7 @@ played normally. When the player brings the medicine before Jasmine asked:
 
 Delivery completes the errand and returns Jasmine to her Gym. Once her
 badge is won as well, she offers RUSTY there as thanks for AMPHY
-([Jasmine's trade](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)).
+([Jasmine's trade](notable-haunts.md#cameos-and-the-dojo)).
 
 ### Lake of Rage, the hideout, and Pryce
 

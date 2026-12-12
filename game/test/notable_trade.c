@@ -27,7 +27,7 @@
 #include "constants/region_map_sections.h"
 #include "constants/species.h"
 
-// Trade engine (the Notable haunts roadmap spec: Trade, Trade-back, and Engine notes "Trade engine").
+// Trade engine (the Notable haunts spec: Trade, Trade-back, and Engine notes "Trade engine").
 
 #if IS_WAYFARER
 

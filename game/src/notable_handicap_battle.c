@@ -19,7 +19,7 @@
 #include "wayfarer_celadon_hideout.h"
 #include "constants/battle.h"
 
-// Handicap battle (the Notable haunts roadmap spec: Handicap, and Engine notes "Handicap engine"). The state is the
+// Handicap battle (the Notable haunts spec: Handicap, and Engine notes "Handicap engine"). The state is the
 // spar kind (notable_interactions.c), the queued totem boost and the haunts' quest in progress; the one saved bit pair
 // is the haunts' handicap attempted and beaten bits.
 

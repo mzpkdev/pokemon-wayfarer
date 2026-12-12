@@ -4,14 +4,6 @@ Implemented: No
 
 Live doc: [Notable trainers](../../prds/notable-trainers.md). Specification: [roadmap spec](../specs/notable-trainers.md).
 
-## Haunts and quests
-
-Notable trainers also turn up at [haunts](notable-haunts.md) around the
-overworld, where each offers the haunt's quest. A trainer who isn't a traveller
-only appears at haunts in their home region, and the traits shape who turns up
-where. A completed quest moves friendship from Stranger towards Met and Friend
-like a win or a story beat.
-
 ## The Masters partner
 
 A trainer who has become a Friend gives their phone number, which the

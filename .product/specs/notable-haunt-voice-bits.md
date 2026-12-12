@@ -1,9 +1,9 @@
-# Notable trainer voice bits (roadmap)
+# Notable trainer voice bits
 
 PRD: [Notable haunts](../prds/notable-haunts.md)
-Implemented: No
+Implemented: Yes
 
-Specification: [Notable haunts](notable-haunts.md#dialogue). The built bits (`MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE`, `BYE`, and the phone `HELLO`, `CLOSE` and `BYE`) are in `game/tools/notable_trainers/catalog.json` and play at walkers and in phone calls: see the [talk flow](../../specs/notable-spots.md#talk-flow). All fifteen bits for every trainer are now in the catalog too, checked by its generator ([engine notes](notable-haunts.md#voice-bits-and-catalog-fields)), but nothing plays the nine haunt bits until haunts exist. Change a line in the catalog and here together.
+Specification: [Notable haunts](notable-haunts.md#dialogue). The built bits (`MEET`, `HEARD`, `AGAIN`, `HELLO`, `CLOSE`, `BYE`, and the phone `HELLO`, `CLOSE` and `BYE`) are in `game/tools/notable_trainers/catalog.json` and play at walkers and in phone calls: see the [talk flow](notable-spots.md#talk-flow). All fifteen bits for every trainer are in the catalog, checked by its generator ([engine notes](notable-haunts.md#voice-bits-and-catalog-fields)), and the haunts' talk plays seven of the nine haunt bits; `NOT_YET` and `NEWS` stay reserved. Change a line in the catalog and here together.
 
 Voice bits are short reusable lines for the 38 notable trainers. Haunts splice
 them into generic dialogue, so one haunt script works for any trainer. The
@@ -13,7 +13,7 @@ carry personality.
 ## Bits
 
 Every trainer has all 15. A haunt picks the greeting by the trainer's
-[friendship stage](../../specs/notable-trainers.md#friendship): `MEET` or
+[friendship stage](notable-trainers.md#friendship): `MEET` or
 `HEARD` for a stranger, `AGAIN` at Met, `HELLO` at Friend, and `CLOSE` at
 Close. Haunts use 13 of them in v0; `NOT_YET` and `NEWS` are kept for other
 uses (see the table).
@@ -48,7 +48,7 @@ needs help or is asking a favour, so every trainer can voice every quest.
   spec) and the species as authored. It is the trainer's anime companion, or
   their later-game companion, or else their iconic ace. `{BUDDY}` resolves at
   runtime to that slot's current species after the
-  [downward rule](../../specs/player-trainer-rating.md#evolution-stages), even
+  [downward rule](player-trainer-rating.md#evolution-stages), even
   before the slot has joined the team. So Brock's buddy is ONIX early in the
   journey and STEELIX later.
 

@@ -173,9 +173,9 @@ voice bits' `{BUDDY}` slot resolves at runtime to that slot's current species
 after the [downward rule](player-trainer-rating.md#evolution-stages), even
 before the slot has joined the team. Each entry also authors a **reward
 pool**, the ordered items and lessons a haunt quest pays from, and all fifteen
-voice bits; the [haunts spec](../roadmap/specs/notable-haunts.md#voice-bits-and-catalog-fields)
-owns both, and nothing reads the pool or the nine haunt bits until haunts
-exist. Each entry also carries a **home base**, the map a
+voice bits; the [haunts spec](notable-haunts.md#voice-bits-and-catalog-fields)
+owns both: haunt quests pay from the pool, and the haunt talk plays the
+haunt bits. Each entry also carries a **home base**, the map a
 trainer's routine measures from;
 [Notable spots](notable-spots.md#home-base) owns what it means and lists
 each trainer's. The [world simulation](notable-world-simulation.md) moves
@@ -205,12 +205,12 @@ Stranger. Events only add weighted points (placeholders):
 | Event | Points | Bounds |
 | --- | ---: | --- |
 | First win | +10 | Once: the first win over them, in any kind of battle. Later wins add nothing. |
-| Haunt quest completed | +10 | Each completed [quest](../roadmap/specs/notable-haunts.md#quests), at most once per placement. Strangers can take quests too. |
+| Haunt quest completed | +10 | Each completed [quest](notable-haunts.md#quests), at most once per placement. Strangers can take quests too. |
 | Story beat completed | +10 | Once per beat on the [story beat list](notable-story-continuity.md#5-story-beats), when the beat completes. Not on an attempt, a decline or a loss. |
 
-Haunt quests are not built, so wins and story beats are the only events.
-Met means the player has beaten them or shared a story beat with them once,
-and Friend takes two of those: battles alone never make a friend.
+Met means the player has beaten them, finished a haunt quest for them, or
+shared a story beat with them once, and Friend takes two of those: battles
+alone never make a friend.
 
 Rules:
 
@@ -589,7 +589,7 @@ flags are resolved alongside it
 battle never changes it. A retry at the same world progress produces an
 identical team (battle RNG may still differ); a retry after the player gained TR
 uses the higher world progress. A
-[traded slot](../roadmap/specs/notable-haunts.md#the-trainers-team-after-a-trade)
+[traded slot](notable-haunts.md#the-trainers-team-after-a-trade)
 resolves into the snapshot from its saved record: the member is the player's
 POKéMON, at the species the haunts spec gives it, built with the record's
 identity. Accepting a league invitation computes every
@@ -651,7 +651,7 @@ lines). Tate & Liza have none. Placeholders for review.
 | --- | --- | --- |
 | League | They are in the accepted league event's [lineup](leagues.md#event-lineup), from acceptance until the event ends. Read live, for every trainer. | "I'm at the POKéMON LEAGUE, getting ready for you!" |
 | Partner | They walk with the player ([walk with me](notable-interactions.md#walk-with-me), read live), or their record is Away: partner (the [Sevii Masters](../roadmap/specs/sevii-masters.md#partner) partner, not built yet). | "I'm right here with you, remember?" |
-| At a haunt | [Haunt placement](../roadmap/specs/notable-haunts.md#placement) placed them at a haunt today (any trainer, with or without a world record): the haunt's standing map. | "I'm around {PLACE} right now." |
+| At a haunt | [Haunt placement](notable-haunts.md#placement) placed them at a haunt today (any trainer, with or without a world record): the haunt's standing map. | "I'm around {PLACE} right now." |
 | Own Gym | A Gym Leader whose record is Home-locked, or Dwelling at home in their Gym; or a face-only Hoenn Gym Leader (below). | "I'm at my GYM in {PLACE} right now." |
 | League hall | A face-only Elite Four member (below). | "I'm at the POKéMON LEAGUE in {PLACE}." |
 | Travelling | Their record is Travelling: the map of their current node. | "I'm on the road right now, passing through {PLACE}." |

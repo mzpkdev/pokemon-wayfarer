@@ -47,7 +47,7 @@ they last asked. The saved **partner choice** is none or one `characterId`.
   contact list whenever they can make a call (in the overworld, with no
   script, battle, or ceremony running). The contact exists from Friend, so
   any Friend or closer can be asked; there is no in-person ask at
-  [haunts](notable-haunts.md#talk-flow). The ask always succeeds: it
+  [haunts](../../specs/notable-haunts.md#talk-flow). The ask always succeeds: it
   saves that contact as the partner choice, replacing any earlier one, and
   does nothing else. Only a league-eligible contact can be asked (Tate & Liza
   give no number), and no trait, TR, or reign check applies: Friend or above

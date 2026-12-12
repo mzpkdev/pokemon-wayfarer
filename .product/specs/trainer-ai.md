@@ -152,7 +152,7 @@ automatic double-battle flag and the two auto-includes); the resolver
 reproduces them because it writes after that setup. Resolution is a pure
 function of play style, trainer TR, aces, the boss flag, the battle type, and
 trainer-species randomization: no save seed, RNG, player party, or call history.
-Not built yet: the Handicap quest-battle override, see [roadmap](../roadmap/prds/notable-haunts.md).
+Not built yet: the Handicap quest-battle override, see [roadmap](../prds/notable-haunts.md).
 
 Examples (placeholder growth; badges → world progress 0 / 40 / 80 / 120 / 160):
 

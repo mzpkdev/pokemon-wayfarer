@@ -217,6 +217,6 @@ any time.". The thanks line names what you did ("You beat my grandson!",
 - [Johto independent story beats](johto-independent-story-beats.md#who-plays-which-story)
 - [Hoenn independent story beats](hoenn-independent-story-beats.md)
 - [Sevii independent story beats](sevii-independent-story-beats.md)
-- [Notable trainers](notable-trainers.md) and [Notable haunts](../roadmap/prds/notable-haunts.md), for Blue
+- [Notable trainers](notable-trainers.md) and [Notable haunts](notable-haunts.md), for Blue
 - [Kanto Viridian finale](../specs/frlg-kanto-viridian-finale.md), which removed Blue from the Viridian Gym
 - [Home Pokédex lists](home-pokedex-lists.md#completion-and-rewards), whose Hoenn-list reward this changes

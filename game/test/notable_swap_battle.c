@@ -32,7 +32,7 @@
 #include "constants/notable_trainers.h"
 #include "constants/species.h"
 
-// Swap battle engine (the Notable haunts roadmap spec: Swap battle, and Engine notes "Swap battle engine").
+// Swap battle engine (the Notable haunts spec: Swap battle, and Engine notes "Swap battle engine").
 
 #if IS_WAYFARER
 

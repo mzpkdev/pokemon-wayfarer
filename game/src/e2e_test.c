@@ -85,7 +85,7 @@ const struct ChallengeSettings gE2ERetiredFastBattlesMask = { .unusedFastBattle 
 
 #if IS_WAYFARER
 // Where the notable friendship scores and number-shown bits sit, so a journey can make a phone contact directly
-// (nobody reaches Friend until haunts ship): e2e/src/journeys/wayfarer-notable-phone-contacts.e2e.ts.
+// (so a journey needn't earn Friend): e2e/src/journeys/wayfarer-notable-phone-contacts.e2e.ts.
 const u16 gE2ENotableFriendshipScoreOffset = offsetof(struct SaveBlock3, notableFriendship.score);
 const u16 gE2ENotableNumberShownOffset = offsetof(struct SaveBlock3, notableFriendship.numberShown);
 const u16 gE2ENotableIntroducedOffset = offsetof(struct SaveBlock3, notableFriendship.introduced);

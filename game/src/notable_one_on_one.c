@@ -19,7 +19,7 @@
 #include "constants/flags.h"
 #include "constants/trainers.h"
 
-// One on one (the Notable haunts roadmap spec: One on one). The state is the spar kind (notable_interactions.c):
+// One on one (the Notable haunts spec: One on one). The state is the spar kind (notable_interactions.c):
 // ONE_ON_ONE while the party is parked, ONE_ON_ONE_RESTORED once the battle has put it back. The pick's party slot
 // is kept in the frontier's selected order (gSaveBlock2Ptr->frontier.selectedPartyMons), as a follower NPC battle
 // keeps its picks; nothing else is held.

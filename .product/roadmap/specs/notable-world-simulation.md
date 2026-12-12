@@ -9,8 +9,9 @@ Live doc: [Notable world simulation](../../specs/notable-world-simulation.md).
 
 Haunts plug in as a second destination kind (the record's reserved `destKind`
 value): a routine step can pick a haunt as well as a spot, and haunt placement
-becomes the simulation's choice. A placed trainer is Pinned at their haunt, and
-haunt-pinned trainers count towards the occupancy of their haunt's map.
+becomes the simulation's choice. Haunt-pinned trainers count towards the
+occupancy of their haunt's map. Today placement picks the haunt, and a placed
+trainer is [Pinned](../../specs/notable-world-simulation.md#who-is-simulated) there.
 
 ## The Masters partner
 
@@ -21,16 +22,16 @@ once.
 
 ## Momentum
 
-A trainer whose [momentum](notable-haunts.md#momentum) is rising is Preparing:
+A trainer whose [momentum](../../specs/notable-haunts.md#momentum) is rising is Preparing:
 a relax or sightsee step becomes train. Open question: does this make rising
 trainers train too often mid-game, when many are rising? Play style or
 momentum could also shape dwell lengths.
 
 ## Follow-ups and Courier
 
-The [Courier delivery](notable-haunts.md#delivery), the
-[Egg sitting follow-up](notable-haunts.md#the-follow-up) and the
-[Courier trail](notable-haunts.md#refreshing-the-trail) play wherever the
+The [Courier delivery](../../specs/notable-haunts.md#delivery), the
+[Egg sitting follow-up](../../specs/notable-haunts.md#the-follow-up) and the
+[Courier trail](../../specs/notable-haunts.md#refreshing-the-trail) play wherever the
 player finds the trainer, in the haunt talk flow's order. A **stay** is one
 Dwelling period at one spot; the record's once-per-stay bits (`stayBits`) clear
 when the trainer arrives at a new spot.
@@ -56,7 +57,7 @@ SaveBlock3 with the world state:
 
 | State | Owner | Size | Intended home |
 | --- | --- | ---: | --- |
-| Reward counters | [Haunts](notable-haunts.md#saved-state) | 19 | SaveBlock3 |
+| Reward counters | [Haunts](../../specs/notable-haunts.md#saved-state) | 19 | SaveBlock3 |
 | Egg sitting outstanding bits and counts | Haunts | 24 | SaveBlock3 |
 | Handicap bits | Haunts | 10 | SaveBlock3 |
 | Courier state | Haunts | 2 | SaveBlock3 |

@@ -1,7 +1,7 @@
 #ifndef GUARD_NOTABLE_ONE_ON_ONE_H
 #define GUARD_NOTABLE_ONE_ON_ONE_H
 
-// One on one (the Notable haunts roadmap spec: One on one): one able POKéMON of the player's against the trainer's
+// One on one (the Notable haunts spec: One on one): one able POKéMON of the player's against the trainer's
 // lead ace, their signature POKéMON (roster slot 1) as their battle snapshot builds it now. A singles battle with no
 // prize money and no whiteout. The pick keeps its damage, experience and level-ups; the rest of the party is parked in
 // the save block for the battle and comes back around it as the battle ends, before the evolution check.

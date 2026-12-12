@@ -31,7 +31,7 @@ Out of scope:
 
 - The HNS Johto leader cameos (Falkner, Bugsy, Whitney, Morty, Jasmine,
   Pryce, Clair), which pointed to the Saffron Dojo. Wayfarer retires them
-  ([notable haunts](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)).
+  ([notable haunts](notable-haunts.md#cameos-and-the-dojo)).
 - The Celebi flashbacks of Giovanni.
 - Story TMs that repeat notable lesson rewards.
 - The HNS post-badge cameos that pointed to the Saffron Dojo: Janine at the

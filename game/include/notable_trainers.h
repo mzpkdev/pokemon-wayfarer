@@ -48,7 +48,7 @@ struct NotableVoice
     const u8 *hello;
     const u8 *close;
     const u8 *bye;
-    // Haunt bits (notable-haunt-voice-bits roadmap spec).
+    // Haunt bits (notable-haunt-voice-bits spec).
     // NOT_YET and NEWS are reserved: haunts don't play them in v0.
     const u8 *notYet;
     const u8 *news;

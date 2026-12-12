@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from "webanvil/test"
 import { GameSession } from "../harness/game-session"
 import { type RunningSkyEmu } from "../harness/skyemu/server"
 
-// Handicap battle engine (.product/roadmap/specs/notable-haunts.md#handicap-engine). No haunt offers it yet, so the
+// Handicap battle engine (.product/specs/notable-haunts.md#handicap-engine). Rather than reach the League plaza, the
 // overworld debug menu's "Handicap battle" entry (Scripts…) runs one against Brock: the player's whole team against
 // his lone ace, which opens with the totem aura. Brock gives one attempt, won or lost.
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR

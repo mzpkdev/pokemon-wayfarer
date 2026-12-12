@@ -1,9 +1,9 @@
-# Notable haunt reward pools (roadmap)
+# Notable haunt reward pools
 
 PRD: [Notable haunts](../prds/notable-haunts.md)
-Implemented: No
+Implemented: Yes
 
-Specification: [Notable haunts](notable-haunts.md#rewards-and-claims). Every pool here is in the catalog as `rewardPool`, checked by its generator against the pool rules ([engine notes](notable-haunts.md#voice-bits-and-catalog-fields)), but no quest pays from it until haunts exist. Change an entry in the catalog and here together.
+Specification: [Notable haunts](notable-haunts.md#rewards-and-claims). Every pool here is in the catalog as `rewardPool`, checked by its generator against the pool rules ([engine notes](notable-haunts.md#voice-bits-and-catalog-fields)), and every haunt quest pays from it. Change an entry in the catalog and here together.
 
 Starting **reward pools** for the 38 notable trainers. A friend at a
 [haunt](notable-haunts.md#rewards-and-claims) pays for a finished quest from
@@ -17,7 +17,7 @@ trainer carries the reward. Every item is an `ITEM_*` constant in
   cap is 15, the most a 4-bit counter holds). An entry is an **item** or a
   **lesson**.
 - **Lesson.** The trainer teaches the chosen POKéMON the first move in their
-  [move pool](../../specs/notable-trainers.md#move-pools) that it can learn and
+  [move pool](notable-trainers.md#move-pools) that it can learn and
   doesn't know yet. The Why column names the move most learners get first;
   the real move depends on the POKéMON.
 - **From world progress.** Each entry opens once world progress (the

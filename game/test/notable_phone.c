@@ -32,8 +32,8 @@
 
 #if IS_WAYFARER
 
-// Notable trainers as phone contacts (.product/specs/notable-trainers.md#phone-contacts). Nobody reaches Friend
-// until haunts ship, so these tests set the friendship score directly.
+// Notable trainers as phone contacts (.product/specs/notable-trainers.md#phone-contacts). These tests set the
+// friendship score directly, so a test needn't earn Friend.
 
 #define PHONE_LINE_PIXELS 192  // the call box: 28 tiles, text 32 pixels in (pokenav_match_call_gfx.c)
 
