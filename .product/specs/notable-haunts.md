@@ -2170,7 +2170,7 @@ open on about 18% of days, one in six
   ([qualifier 5](#candidates)). Then about a quarter of the time (18% to
   26%) through 4 badges, and 14% to 23% later.
 - **Drake**, a Hoenn traveller, joins at 5 badges, once within reach, and
-  holds it on 12% to 19% of its open days from then on.
+  holds it on 11% to 19% of its open days from then on.
 - **The rest:** Erika, Janine, Brawly, and Bugsy, and from 4 badges
   Bruno, at 2% to 13% each.
 
@@ -2561,8 +2561,8 @@ Brock's 4. The Cape is open on about 17% of days
 - **Lorelei** has Water/Ice aces (Lapras, Cloyster), is from Kanto, and is
   not aloof, so the Cape scores her 4 or 5 on theme and momentum; as a
   Sweeper her play style adds nothing. She is within reach from 5 badges
-  and then holds it on 16% to 24% of its open days.
-- **Will** scores 4 too and joins at 6 badges, with 14% to 22%.
+  and then holds it on 16% to 25% of its open days.
+- **Will** scores 4 too and joins at 6 badges, with 13% to 22%.
 - **Brock** takes the rest on his Field marshal's sightsee: 17% to 20%
   from 2 badges through 4, 5% or less after.
 
@@ -2936,7 +2936,7 @@ too little to be drawn. The forest is open on about 18% of days
   days, more often than anyone from 1 to 12 badges; after that he and Janine
   trade the lead.
 - **Erika** has Grass aces (Vileplume and Victreebel) and is from Kanto.
-  She holds it on 17% to 26%.
+  She holds it on 18% to 26%.
 - **Janine**'s Venomoth scores the same as Erika, and she holds it on 22%
   to 36%.
 - **Misty, Brock, and Blue** take the rest, 4% to 12% each, and Will
@@ -3111,7 +3111,7 @@ It is open on about 17% of days (18% from 8 badges), one in six
 - **Janine, Brock, Bugsy, Brawly, and Misty** share the rest, 2% to 20%
   each, and Bruno joins at 4 badges.
 - **Drake** takes over at 5 badges, once within reach, with 28% to 39%,
-  and **Will** joins at 6 with 11% to 20%. Giovanni stays at 10% to 18%.
+  and **Will** joins at 6 with 11% to 19%. Giovanni stays at 10% to 18%.
 
 No haunt opens on day 1 ([days](#days-badges-and-placement)), so no one
 waits here for a player just leaving Pallet; the route's first open days
@@ -3273,11 +3273,11 @@ about 17% of days (18% from 8 badges); on its open days:
 
 - **Brock** holds it most often: his signature Steelix gives the Ground
   theme, and a Field marshal sightsees. 76% on a new save, 67% to 72%
-  from 1 to 4 badges, 54% to 73% after.
+  from 1 to 4 badges, 55% to 73% after.
 - **Misty** takes most of the rest on her Field marshal style: 20% to 29%
   through 4 badges, 5% to 14% after.
 - **Drake** joins at 5 badges, once within reach, with 10% to 22%, and
-  **Will** at 6, with 10% to 20%.
+  **Will** at 6, with 9% to 20%.
 - On 1% to 5% of its open days through 4 badges, an earlier haunt in the
   day's [fill](#fill) order has drawn both Brock and Misty, and no one is
   left; the town stands empty.
@@ -3492,18 +3492,19 @@ placeholder weights):
 Everyone else scores 0 or 1. The summit is open on about 17% of days
 ([days](#days-badges-and-placement)); on its open days:
 
-- **Giovanni** holds it most often at almost every badge count (Brock edges
-  ahead at 11, 16, and 17): 44% on a new save, 38% to 54% from 1 to 4
-  badges, 35% to 51% after. His grunts are digging for fossils in the cave
+- **Giovanni** holds it most often at most badge counts: 44% on a new
+  save, 38% to 54% from 1 to 4 badges, 30% to 49% after. Brock edges ahead
+  at 8 to 10 badges and draws level at 16 and 17, and Will leads at 18, 19,
+  and 24. His grunts are digging for fossils in the cave
   below; he says nothing of it, and nothing in his lines gives him away
   ([design rule 2](#design-rules)).
 - **Brock** comes for Aerodactyl's Rock type and a Field marshal's
-  sightsee: 41% on a new save, 27% to 41% after. Mt. Moon is on Route 4's
+  sightsee: 41% on a new save, 20% to 39% after. Mt. Moon is on Route 4's
   side, away from Pewter, so he comes before his badge too.
-- **Misty** holds it on 15% to 23% through 4 badges, 7% to 18% after.
+- **Misty** holds it on 15% to 23% through 4 badges, 6% to 14% after.
 - **Will** joins at 6 badges, once within reach, for Gardevoir's Fairy
-  type and a Field marshal's sightsee: 9% to 20%, the summit's third or
-  fourth host.
+  type and a Field marshal's sightsee: 27% to 37%, the summit's second or
+  third host.
 
 The scenes below follow one save.
 
@@ -3650,10 +3651,10 @@ badges ([candidates](#candidates)). The tunnel is open on about 18% of days
   often through 3 badges: 39% to 40%. After that he holds it on 21% to 29%,
   about as often as Giovanni and Bruno. His Gym is a region away, so he
   travels before the player has his badge.
-- **Giovanni** holds it on 32% to 35% through 4 badges, 20% to 28% after.
-- **Bruno** joins at 4 badges, once within reach, with 19% to 29%: the
+- **Giovanni** holds it on 32% to 35% through 4 badges, 20% to 29% after.
+- **Bruno** joins at 4 badges, once within reach, with 18% to 30%: the
   Kanto Elite Four's own fighter, training in the dark.
-- **Bugsy** takes 8% to 21%, **Brock** 3% to 8%, and from 5 badges
+- **Bugsy** takes 9% to 21%, **Brock** 3% to 9%, and from 5 badges
   **Drake** and **Lorelei** up to 7%.
 
 The scenes below follow one save.
@@ -4044,7 +4045,7 @@ The harbour is open on 18% to 19% of days
 ([days](#days-badges-and-placement)); on its open days:
 
 - **Misty** holds it on 69% to 70% before 3 badges, 39% to 41% at 3 and 4,
-  and 21% to 29% after. **Brock** takes 24% to 26% early, then 2% to 5%.
+  and 20% to 30% after. **Brock** takes 24% to 26% early, then 2% to 5%.
 - **Lt. Surge** is kept off his own harbour until his badge
   ([qualifier 5](#candidates)), then holds it on 54% to 56% at 3 and 4
   badges and 40% to 48% after.
@@ -4191,7 +4192,7 @@ The roof is open on 19% to 20% of days
   badges and 66% to 80% after: the roof is hers once she is beaten.
 - **Misty** (44% to 57%) and **Brock** (38% to 52%) share it before
   then, and stay on at 4% to 14% each after.
-- **Will** joins at 6 badges (6% to 16%).
+- **Will** joins at 6 badges (6% to 17%).
 - Before Erika's badge, 4% to 6% of open days find it empty.
 
 **Scene 1: Brock, a thirsty afternoon** (1 badge, world progress 10, day
@@ -4322,7 +4323,7 @@ days:
 - **Brawly**, a Hoenn traveller, holds it on 64% to 65% before 4 badges,
   then 31% to 43%.
 - **Bruno** joins at 4 badges, once within reach, and holds it on 28% to
-  44%.
+  43%.
 - **Bugsy** takes 29% to 31% early and 12% to 27% after.
 - **Giovanni** comes on 2% to 7%, and **Drake** and **Lorelei** join at 5
   badges with up to 9% each.
@@ -4445,12 +4446,12 @@ The room opens only from world progress 80, and then on 18% of days
 it is the one Kanto haunt Sabrina can reach that is hers
 ([candidates](#candidates)). On its open days:
 
-- **Sabrina** holds it on 35% at 8 to 10 badges and 23% to 35% after.
-- **Misty** takes 16% to 24%, **Will** 18% to 24%, and **Blue** 9% to
+- **Sabrina** holds it on 35% at 8 to 10 badges and 24% to 35% after.
+- **Misty** takes 16% to 25%, **Will** 18% to 25%, and **Blue** 9% to
   14%.
 - **Steven**, aloof too, joins at 11 badges with up to 24%, though not at
   16, 17, or 24, where his TR jumps out of reach.
-- **Brock** and **Brawly** come on 2% to 4% each.
+- **Brock** and **Brawly** come on 1% to 4% each.
 
 **Scene 1: Sabrina, a quiz on her own** (8 badges, world progress 80, day
 7). The room is open, and its draw falls on Sabrina (49 of 145). The player
@@ -4589,13 +4590,13 @@ The Safari is open on 17% to 18% of days
 ([days](#days-badges-and-placement)); on its open days:
 
 - **Janine** is kept off her own town's Safari until her badge
-  ([qualifier 5](#candidates)), then holds it on 55% to 65%.
+  ([qualifier 5](#candidates)), then holds it on 54% to 66%.
 - **Erika**, whose Grass aces are half Poison, holds it on 44% to 52%
   before then and 14% to 22% after.
 - **Giovanni** takes 12% to 28% early and 4% to 11% later, **Misty** 13% to
   25% early, and **Brock** 8% to 19%; each falls to a few percent once
   Janine arrives.
-- **Will** joins at 6 badges (4% to 11%).
+- **Will** joins at 6 badges (4% to 10%).
 
 **Scene 1: Erika, two days on the trail** (4 badges, world progress 40,
 day 46). The Safari is open, and its draw falls on Erika (16 of 29). The
@@ -4729,10 +4730,10 @@ Training is the Brawler's and the Sweeper's activity, so the bout-seekers
 spread the rest evenly. The cave is open on 17% to 19% of days
 ([days](#days-badges-and-placement)); on its open days:
 
-- **Misty** holds it on about half before 4 badges, 31% at 4, and 16% to
-  26% after.
-- **Lorelei** joins at 5 badges, once within reach, and holds it on 36% to
-  44%.
+- **Misty** holds it on about half before 4 badges, 31% at 4, and 17% to
+  25% after.
+- **Lorelei** joins at 5 badges, once within reach, and holds it on 37% to
+  45%.
 - **Brawly**, **Giovanni**, and **Bugsy** take 16% to 19% each through 3
   badges, and at 4 badges **Bruno** takes 22%; all four fall to 3% to 12%
   once Lorelei comes.
@@ -4846,12 +4847,12 @@ him ([qualifier 5](#candidates)); after that he scores 7, or 8 while
 settled. The shore is open on 18% to 19% of days
 ([days](#days-badges-and-placement)); on its open days:
 
-- **Misty** (26% to 45%), **Blue** (28% to 38%), and **Brock** (21% to
-  34%) share it before Blaine's badge, and **Will** takes 25% at 6
+- **Misty** (27% to 45%), **Blue** (27% to 38%), and **Brock** (21% to
+  34%) share it before Blaine's badge, and **Will** takes 24% at 6
   badges, once within reach.
 - **Blaine** holds it on 67% to 83% once beaten: the shore is his, as the
   rooftop is Erika's.
-- The other four fall to 4% to 12% each after.
+- The other four fall to 3% to 13% each after.
 
 Each trainer takes only POKéMON of their own types (the
 [pick](#the-pick)), and offers their highest-numbered filler: Blaine takes
@@ -5142,11 +5143,11 @@ off her Gym's town ([qualifier 5](#candidates)). The cave is open on about
 19% of days from 8 badges ([days](#days-badges-and-placement)); on its
 open days:
 
-- **Sabrina** (15% to 22%), **Misty** (11% to 18%), **Brawly** (13% to 20%),
-  and **Will** (9% to 19%) share most of it, and **Steven** takes 12% to 19%
+- **Sabrina** (16% to 23%), **Misty** (11% to 17%), **Brawly** (12% to 21%),
+  and **Will** (8% to 19%) share most of it, and **Steven** takes 12% to 18%
   from 11 badges, though not at 16, 17, or 24, where his TR jumps out of
   reach.
-- **Blue, Giovanni, Bugsy, Drake, Lorelei, and Bruno** take 1% to 10%
+- **Blue, Giovanni, Bugsy, Drake, Lorelei, and Bruno** take 1% to 9%
   each.
 
 **Scene 1: Sabrina, no DITTO yet** (12 badges, world progress 100, day
@@ -5281,8 +5282,8 @@ accepted League lineup is never placed ([candidates](#candidates)), so
 nobody waits in the lobby for a battle they are already in. The lobby is
 open on about 18% of days from 8 badges
 ([days](#days-badges-and-placement)); on its open days **Will** holds it
-on 25% to 40%, **Misty** on 19% to 34%, **Blue** on 19% to 28%, and
-**Brock** on 13% to 23%.
+on 24% to 40%, **Misty** on 19% to 34%, **Blue** on 19% to 29%, and
+**Brock** on 13% to 24%.
 
 **Scene 1: Misty, before a League run** (8 badges, world progress 80, day
 8). The lobby is open, and its draw falls on Misty (4 of 16). The player
@@ -5629,25 +5630,25 @@ at first.
 
 | Haunt | Open | Before 8 badges | From 8 badges |
 | --- | ---: | --- | --- |
-| Cherrygrove City | 16–21% | Whitney 16–49%, Jasmine 11–34%, Falkner 12–21% | Pryce 11–33%, Falkner 12–23%, Whitney 11–28% |
-| Trainer School | 17–22% | Falkner 0–70%, Blue 12–57%, Brock 5–20% | Falkner 56–66%, Blue 12–19%, Will 8–11% |
+| Cherrygrove City | 16–21% | Whitney 16–49%, Jasmine 13–34%, Falkner 12–21% | Pryce 12–33%, Falkner 12–26%, Whitney 11–28% |
+| Trainer School | 17–22% | Falkner 0–70%, Blue 12–57%, Brock 5–20% | Falkner 55–66%, Blue 12–19%, Will 7–11% |
 | Sprout Tower | 17–22% | Drake 0–49%, Will 0–25%, Koga 0–24% at 0 and 1 badges; empty after | empty |
-| Ruins of Alph | 17–22% | Blue 15–35%, Giovanni 16–24%, Misty 13–26% | Will 20–28%, Misty 17–21%, Blue 15–22% |
-| Union Cave | 17–22% | Chuck 0–36%, Jasmine 11–41%, Giovanni 13–28% | Chuck 18–29%, Giovanni 11–19%, Jasmine 11–19% |
-| Ilex Forest | 17–22% | Bugsy 0–59%, Morty 14–64%, Falkner 11–32% | Bugsy 29–43%, Falkner 11–21%, Koga 10–16% |
-| Route 34 Day-Care | 17–21% | Jasmine 16–47%, Falkner 13–34%, Pryce 0–32% | Pryce 11–35%, Falkner 12–26%, Whitney 10–26% |
-| Goldenrod Game Corner | 17–21% | Falkner 19–57%, Whitney 0–58%, Brock 9–19% | Whitney 35–47%, Falkner 17–31%, Will 10–20% |
-| National Park | 17–20% | Whitney 31–45%, Falkner 28–33%, Bugsy 14–19% | Whitney 28–37%, Falkner 26–39%, Bugsy 9–18% |
-| Burned Tower | 16–21% | Morty 0–75%, Blue 6–44%, Falkner 6–36% | Morty 61–69%, Falkner 6–14%, Koga 5–10% |
-| Moomoo Farm | 16–21% | Whitney 48–68%, Falkner 21–30%, Giovanni 6–11% | Whitney 42–58%, Falkner 20–30%, Pryce 6–16% |
-| Olivine harbour | 16–21% | Chuck 0–63%, Misty 16–32%, Falkner 6–50% | Chuck 26–38%, Misty 21–28%, Will 14–17% |
-| Olivine Café | 17–21% | Chuck 0–47%, Misty 15–32%, Whitney 5–35% | Jasmine 25–29%, Chuck 17–23%, Misty 15–20% |
-| Cianwood shore | 16–20% | Brawly 20–58%, Bugsy 11–35%, Chuck 0–45% | Chuck 41–52%, Bruno 16–23%, Brawly 14–21% |
-| Johto Safari Zone | 16–20% | Falkner 25–32%, Whitney 12–29%, Jasmine 11–23% | Falkner 24–33%, Pryce 11–21%, Brock 9–14% |
-| Mt. Mortar | 17–22% | Brawly 21–40%, Chuck 0–33%, Giovanni 13–26% | Chuck 22–28%, Brawly 17–26%, Bruno 17–24% |
-| Lake of Rage | 17–21% | Chuck 0–49%, Misty 9–22%, Whitney 4–29% | Drake 17–27%, Chuck 15–26%, Misty 13–23% |
-| Tohjo Falls | 16–21% | Chuck 0–49%, Misty 9–18%, Brock 8–20% | Chuck 30–36%, Misty 12–18%, Will 8–14% |
-| Mt. Silver | 20% from 16 badges | – | Clair 24–26%, Drake 13–18%, Karen 11–15% (from 16 badges) |
+| Ruins of Alph | 17–22% | Blue 15–35%, Giovanni 16–24%, Misty 13–26% | Will 19–28%, Misty 16–21%, Blue 16–21% |
+| Union Cave | 17–22% | Chuck 0–36%, Jasmine 11–41%, Giovanni 12–28% | Chuck 17–28%, Jasmine 12–20%, Giovanni 11–18% |
+| Ilex Forest | 17–22% | Bugsy 0–59%, Morty 14–64%, Falkner 11–32% | Bugsy 29–43%, Falkner 11–21%, Koga 10–15% |
+| Route 34 Day-Care | 17–21% | Jasmine 16–47%, Falkner 13–34%, Pryce 0–32% | Pryce 11–35%, Falkner 12–26%, Whitney 10–25% |
+| Goldenrod Game Corner | 17–21% | Falkner 19–57%, Whitney 0–58%, Brock 9–19% | Whitney 35–46%, Falkner 17–31%, Will 10–20% |
+| National Park | 17–20% | Whitney 31–45%, Falkner 27–33%, Bugsy 14–19% | Whitney 28–38%, Falkner 26–37%, Bugsy 9–19% |
+| Burned Tower | 16–21% | Morty 0–75%, Blue 6–44%, Falkner 7–36% | Morty 60–69%, Falkner 7–13%, Koga 5–11% |
+| Moomoo Farm | 16–21% | Whitney 47–68%, Falkner 21–30%, Giovanni 6–11% | Whitney 42–57%, Falkner 20–31%, Pryce 6–17% |
+| Olivine harbour | 16–21% | Chuck 0–63%, Misty 16–32%, Falkner 6–50% | Chuck 25–38%, Misty 21–27%, Jasmine 13–18% |
+| Olivine Café | 17–21% | Chuck 0–47%, Misty 15–32%, Whitney 5–35% | Jasmine 25–30%, Chuck 17–23%, Misty 15–20% |
+| Cianwood shore | 16–20% | Brawly 20–58%, Bugsy 11–35%, Chuck 0–45% | Chuck 42–50%, Bruno 14–24%, Brawly 15–21% |
+| Johto Safari Zone | 16–20% | Falkner 24–32%, Whitney 12–29%, Jasmine 11–23% | Falkner 24–33%, Pryce 11–20%, Brock 9–15% |
+| Mt. Mortar | 17–22% | Brawly 21–40%, Chuck 0–33%, Giovanni 13–26% | Chuck 22–28%, Bruno 17–24%, Brawly 16–25% |
+| Lake of Rage | 17–21% | Chuck 0–49%, Misty 9–22%, Whitney 5–29% | Drake 17–27%, Chuck 16–26%, Misty 13–24% |
+| Tohjo Falls | 16–21% | Chuck 0–49%, Misty 9–18%, Brock 10–20% | Chuck 30–36%, Misty 12–18%, Brock 9–14% |
+| Mt. Silver | 20% from 16 badges | – | Clair 24–27%, Drake 13–17%, Karen 12–16% (from 16 badges) |
 
 Notes:
 

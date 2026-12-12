@@ -139,11 +139,19 @@ def species_types():
         text = "\n".join(lines)
         for m in re.finditer(r"#define (\w+_TYPES) \{ ?(TYPE_\w+), ?(TYPE_\w+) ?\}", text):
             macros[m.group(1)] = (m.group(2), m.group(3))
+        # A family's one changed type, such as RALTS_FAMILY_TYPE2 (P_UPDATED_TYPES >= GEN_6 ? TYPE_FAIRY : ...):
+        # its latest, the first branch.
+        for m in re.finditer(r"#define (\w+_TYPE\d) \(P_UPDATED_TYPES >= GEN_\d+ \? (TYPE_\w+) : TYPE_\w+\)", text):
+            macros[m.group(1)] = m.group(2)
         for m in re.finditer(r"\[(SPECIES_\w+)\]\s*=\s*\{(.*?)\n    \},", text, re.S):
             t = re.search(r"\.types = (?:MON_TYPES\(([^)]*)\)|(\w+_TYPES))", m.group(2))
             if not t:
                 continue
-            types = macros[t.group(2)] if t.group(2) else re.findall(r"TYPE_\w+", t.group(1))
+            if t.group(2):
+                types = macros[t.group(2)]
+            else:
+                types = [macros.get(a.strip(), a.strip()) for a in t.group(1).split(",")]
+                assert all(x.startswith("TYPE_") for x in types), (m.group(1), types)
             out[m.group(1)] = {x[len("TYPE_"):].lower() for x in types}
     return out
 
