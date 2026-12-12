@@ -255,13 +255,13 @@ def parse_events(text):
         elif s.startswith("bg_sign_event "):
             a = _args(s, "bg_sign_event")
             events["bgs"].append({"x": int(a[0], 0), "y": int(a[1], 0),
-                                  "kind": "sign", "facing": a[3],
+                                  "elevation": int(a[2], 0), "kind": "sign", "facing": a[3],
                                   "script": a[4]})
         elif s.startswith("bg_") and "_event " in s:
             macro = s.split()[0]
             a = _args(s, macro)
             events["bgs"].append({"x": int(a[0], 0), "y": int(a[1], 0),
-                                  "kind": macro, "facing": "", "script": ""})
+                                  "elevation": int(a[2], 0), "kind": macro, "facing": "", "script": ""})
     return events
 
 

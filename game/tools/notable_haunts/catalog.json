@@ -1220,13 +1220,13 @@
       ],
       "stand": {
         "map": "MAP_BURNED_TOWER_1F_HNS",
-        "x": 23,
-        "y": 8
+        "x": 21,
+        "y": 7
       },
       "buddy": {
         "map": "MAP_BURNED_TOWER_1F_HNS",
         "x": 22,
-        "y": 8
+        "y": 7
       },
       "buddyDerived": true,
       "quest": {
@@ -1830,8 +1830,8 @@
       },
       "buddy": {
         "map": "MAP_MAUVILLE_CITY_GAME_CORNER",
-        "x": 1,
-        "y": 9
+        "x": 0,
+        "y": 10
       },
       "buddyDerived": true,
       "quest": {
