@@ -5983,7 +5983,7 @@ the rows of the [kind table](#bring-me).
   Darmanitan) roots through its base form. Deriving the species costs at
   most 171 scanlines, at the Cerulean Cave (three maps, 66 species with
   their step-downs), and 34 of them are the scan of every wild header
-  (measured by the unit test's benchmark on 2026-12-12), and 208 with
+  (measured by the unit test's benchmark), and 208 with
   the offer's line values and families; that is over
   a third of a frame, so a talk derives it once
   ([Wanted engine](#wanted-engine)).
@@ -6194,12 +6194,11 @@ rules. Each special takes the character in `VAR_0x8004`:
   in their home town delivers too: Wattson's in Mauville, so a parcel for
   him doesn't wait out his New Mauville request, when his Gym object is
   hidden. He is the only face-only leader with one.
-- **Introductions.** Wattson and Tate & Liza introduce themselves before
-  their first battle (`notable_introduce`), as Roxanne, Brawly, Flannery,
-  Winona and Norman do; under Wayfarer their battle intro no longer names
-  them. A leader without one (Juan, and in Kanto and Johto Lt. Surge,
-  Sabrina, Janine, Morty, Chuck and Pryce) is introduced by the first talk
-  after the battle, so the home Gyms name them only from then on.
+- **Introductions.** Every Gym Leader introduces themselves before their
+  first battle (`notable_introduce`), in every region
+  ([story continuity](notable-story-continuity.md#2-introductions)). So
+  the home Gyms name a leader once the player has met them: in their Gym,
+  at a haunt, or walking together.
 
 Built and tested ([notable_courier.c](../../game/src/notable_courier.c));
 at a haunt, the talk plays the proposal, the gift, the sender's trail and the

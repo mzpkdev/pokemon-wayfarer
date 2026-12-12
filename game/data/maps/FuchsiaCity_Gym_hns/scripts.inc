@@ -45,7 +45,12 @@ FuchsiaCity_Gym_EventScript_Janine::
 	lock
 	faceplayer
 	goto_if_set FLAG_DEFEATED_FUCHSIA_GYM, FuchsiaCity_Gym_EventScript_Janine_Defeated
+#if IS_WAYFARER
+	@ Before the first battle the leader introduces themselves once (notable-story-continuity.md#2-introductions)
+	notable_introduce NOTABLE_TRAINER_JANINE, FuchsiaCity_Gym_Text_Janine_DisappointYou
+#else
 	msgbox FuchsiaCity_Gym_Text_Janine_DisappointYou, MSGBOX_DEFAULT
+#endif
 	trainerbattle_no_intro TRAINER_JANINE_HNS, FuchsiaCity_Gym_Text_Janine_ToughOne
 	message FuchsiaCity_Gym_Text_ReceivedSoulBadge
 	waitmessage

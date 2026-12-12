@@ -80,6 +80,14 @@ SootopolisCity_Gym_1F_Movement_FallThroughIce:
 	step_end
 
 SootopolisCity_Gym_1F_EventScript_Juan::
+#if IS_WAYFARER
+	@ Before the first battle the leader introduces themselves once (notable-story-continuity.md#2-introductions)
+	goto_if_defeated TRAINER_JUAN_1, SootopolisCity_Gym_1F_EventScript_JuanBattle
+	lock
+	faceplayer
+	notable_introduce NOTABLE_TRAINER_JUAN, SootopolisCity_Gym_1F_Text_JuanName
+SootopolisCity_Gym_1F_EventScript_JuanBattle::
+#endif
 	trainerbattle_single TRAINER_JUAN_1, SootopolisCity_Gym_1F_Text_JuanIntro, SootopolisCity_Gym_1F_Text_JuanDefeat, SootopolisCity_Gym_1F_EventScript_JuanDefeated, NO_MUSIC
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, SootopolisCity_Gym_1F_EventScript_JuanRematch
@@ -195,6 +203,13 @@ SootopolisCity_Gym_1F_Text_GymGuidePostVictory:
 	.string "If you've gotten all the BADGES, you're\n"
 	.string "set for the POKéMON LEAGUE challenge!$"
 
+#if IS_WAYFARER
+SootopolisCity_Gym_1F_Text_JuanName:
+	.string "Welcome, challenger.\p"
+	.string "I am JUAN, the LEADER of\n"
+	.string "SOOTOPOLIS GYM.$"
+
+#endif
 SootopolisCity_Gym_1F_Text_JuanIntro:
 	.string "Let me ask you.\n"
 	.string "Did you know?\l"

@@ -68,6 +68,10 @@ MahoganyTown_Gym_EventScript_Pryce::
 	lock
 	faceplayer
 	goto_if_set FLAG_DEFEATED_MAHOGANY_TOWN_GYM, MahoganyTown_Gym_EventScript_Pryce_Defeated
+#if IS_WAYFARER
+	@ Before the first battle the leader introduces themselves once (notable-story-continuity.md#2-introductions)
+	notable_introduce NOTABLE_TRAINER_PRYCE, MahoganyTown_Gym_Text_PryceName
+#endif
 	msgbox MahoganyTown_Gym_Text_PryceIntro, MSGBOX_DEFAULT
 	goto_if_set FLAG_DEFEATED_OLIVINE_CITY_GYM, MahoganyTown_Gym_EventScript_OlivineCheckCianwood
 	goto_if_set FLAG_DEFEATED_CIANWOOD_GYM, MahoganyTown_Gym_EventScript_CianwoodCheckOlivine
@@ -123,6 +127,12 @@ MahoganyTown_Gym_EventScript_Pryce_Defeated::
 	release
 	end
 
+#if IS_WAYFARER
+MahoganyTown_Gym_Text_PryceName:
+    .string "I am PRYCE, the winter trainer,\n"
+    .string "LEADER of MAHOGANY GYM.$"
+
+#endif
 MahoganyTown_Gym_Text_PryceIntro:
     .string "POKéMON have many experiences\n"
     .string "in their lives, just like we do.\p"
@@ -133,8 +143,12 @@ MahoganyTown_Gym_Text_PryceIntro:
     .string "I have been with POKéMON since\n"
     .string "before you were born.\p"
     .string "I do not lose easily.\p"
+#if IS_WAYFARER
+    .string "I shall demonstrate my power!$"
+#else
     .string "I, PRYCE--the winter trainer--\n"
     .string "shall demonstrate my power!$"
+#endif
 
 MahoganyTown_Gym_Text_PryceImpressed:
     .string "Ah, I am impressed by your\n"

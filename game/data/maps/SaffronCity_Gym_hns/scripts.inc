@@ -34,6 +34,10 @@ SaffronCity_Gym_EventScript_Sabrina::
 	lock
 	faceplayer
 	goto_if_set FLAG_DEFEATED_SAFFRON_GYM, SaffronCity_Gym_EventScript_Sabrina_Defeated
+#if IS_WAYFARER
+	@ Before the first battle the leader introduces themselves once (notable-story-continuity.md#2-introductions)
+	notable_introduce NOTABLE_TRAINER_SABRINA, SaffronCity_Gym_Text_SabrinaName
+#endif
 	msgbox SaffronCity_Gym_Text_SabrinaIntro, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_SABRINA_HNS, SaffronCity_Gym_Text_SabrinaWinLoss
 	message SaffronCity_Gym_Text_ReceivedMarshBadge
@@ -68,10 +72,22 @@ SaffronCity_Gym_EventScript_Sabrina_Defeated::
 	release
 	end
 
+#if IS_WAYFARER
+SaffronCity_Gym_Text_SabrinaName:
+	.string "SABRINA: I knew you were coming…\p"
+	.string "I am SABRINA, the LEADER of\n"
+	.string "SAFFRON GYM.$"
+
+#endif
 SaffronCity_Gym_Text_SabrinaIntro:
+#if IS_WAYFARER
+	.string "SABRINA: Three years ago I had\n"
+	.string "a vision of your arrival.\p"
+#else
 	.string "SABRINA: I knew you were coming…\p"
 	.string "Three years ago I had a vision\n"
 	.string "of your arrival.\p"
+#endif
 	.string "You're after my BADGE.\p"
 	.string "I don't enjoy battling, but it's\n"
 	.string "my duty as a LEADER to confer\l"

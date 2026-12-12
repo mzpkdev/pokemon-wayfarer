@@ -115,6 +115,7 @@ handles:
 | Blue | Pokémon Tower 2F | The Tower and the S.S. Anne keep separate met flags (`FLAG_WAYFARER_TOWER_BLUE_MET`, `FLAG_WAYFARER_SS_ANNE_BLUE_MET`); the introduced bit decides the introduction. |
 | Elite Four and Masters | `wayfarer_indigo_league.inc` ("I am LORELEI of the ELITE FOUR", "I am BRUNO…") and `wayfarer_masters_league.inc` ("I am WILL, an invited MASTER", "I am BRUNO…", "I am KAREN…") | Introduce the trainer once, by the introduced bit. Bruno is the same trainer in both leagues. |
 | League rooms | `league_circuit.inc` generic "I'm {STR_VAR_1}." intros | Branch on acquaintance for every host. |
+| Gym Leaders | Before each leader's first battle: their Gym's leader script for most; Misty on Route 25 (her date), Blaine in the Cinnabar Gym's Wayfarer script, Giovanni at the Rocket Hideout B4F; Morty also at the Burned Tower | Every Gym Leader is introduced before their first battle, once: Brock's or Roxanne's pattern. A Gym greets a player who met its leader elsewhere first. For Lt. Surge, Sabrina, Morty, Chuck, Pryce, Juan, Wattson and Tate & Liza, a Wayfarer-only name text holds the opening line and the name; their intro keeps the rest, without the name. Janine's whole intro names her ("JANINE of FUCHSIA GYM, that's me!"), so it is her introduction. A leader already met greets the player instead; once beaten, none introduces again. |
 
 ### 3. History claims
 

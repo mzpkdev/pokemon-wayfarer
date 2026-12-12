@@ -37,6 +37,10 @@ CianwoodGym_EventScript_Chuck::
 #endif
 CianwoodGym_EventScript_ChuckOfficialChallenge::
 	goto_if_set FLAG_DEFEATED_CIANWOOD_GYM, CianwoodGym_EventScript_Chuck_Defeated
+#if IS_WAYFARER
+	@ Before the first battle the leader introduces themselves once (notable-story-continuity.md#2-introductions)
+	notable_introduce NOTABLE_TRAINER_CHUCK, CianwoodGym_Text_ChuckName
+#endif
 	msgbox CianwoodGym_Text_ChuckIntro1, MSGBOX_DEFAULT
 	applymovement LOCALID_CIANWOOD_CHUCK, CianwoodGym_Movement_ChuckLeft
 	waitmovement 0
@@ -150,9 +154,19 @@ CianwoodGym_Movement_ChuckRight:
 	jump_in_place_right
 	step_end
 
-CianwoodGym_Text_ChuckIntro1:
+#if IS_WAYFARER
+CianwoodGym_Text_ChuckName:
 	.string "WAHAHAH!\p"
 	.string "So you've come this far!\p"
+	.string "I'm CHUCK, the LEADER of\n"
+	.string "CIANWOOD GYM!$"
+
+#endif
+CianwoodGym_Text_ChuckIntro1:
+#if !IS_WAYFARER
+	.string "WAHAHAH!\p"
+	.string "So you've come this far!\p"
+#endif
 	.string "Let me tell you, I'm tough!\p"
 	.string "My POKéMON will crush stones and\n"
 	.string "shatter bones!\p"
