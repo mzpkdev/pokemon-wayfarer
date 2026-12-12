@@ -16,18 +16,8 @@ Rematches at haunts or at other rematch spots stay open too.
 
 ## Other regions
 
-The Hoenn, Sevii, and Alola haunt lists are drafts, not in the ROM
-([spec](../specs/notable-haunts.md#other-regions)). Until they join the
-catalog, only the travellers among Hoenn's trainers are placed, all at
-Kanto's and Johto's haunts.
-
-Hoenn has a draft list of eighteen, from Oldale Town to the Battle
-Frontier, covering all twelve quest types: Wanted at the Hoenn Safari Zone,
-Handicap at Trainer Hill, and Swap battle at the Battle Frontier, where
-rental battles are the place's own game. Norman is never placed for a player who grew up
-in his household, since he is their father, and Wattson stays out of
-Mauville City while his New Mauville request stands. The
-[specification](../specs/notable-haunts.md#hoenn-haunts) lists them.
+The Sevii and Alola haunt lists are drafts, not in the ROM
+([spec](../specs/notable-haunts.md#other-regions)).
 
 The islands have eight: six in Sevii, from the Ember Spa to Tanoby Ruins,
 and two in Alola, Melemele's beach and Akala Forest. Sevii counts as Kanto,
@@ -42,12 +32,6 @@ the time, so a parcel can go home to their region; the Ember Spa holds
 Egg sitting. The
 [specification](../specs/notable-haunts.md#sevii-and-alola-haunts) lists
 them.
-
-With the Hoenn draft, every Gym Leader and non-aloof Elite Four
-member would have haunts in their region, and travellers are placed in any
-region, Alola only to them. Agatha, aloof and staying home, fits no elite
-haunt there and is never placed; Karen, aloof too, comes only to Mt.
-Silver, Johto's elite haunt, whose themes take in her Dark.
 
 ## Tuning
 

@@ -58,7 +58,9 @@ const brock = 1
 const misty = 2
 const giovanni = 8
 const bugsy = 16
+const roxanne = 25
 const brawly = 26
+const norman = 29
 const koga = 13
 const lance = 14
 const steven = 38
@@ -144,6 +146,14 @@ const ilexForest: Haunt = {
   day: 8,
   trainer: misty,
 }
+// Hoenn's Petalburg Woods: Bugsy there on day 12 at no badges (placement.py).
+const petalburgWoods: Haunt = {
+  haunt: 43,
+  map: "petalburg-woods",
+  stand: { x: 17, y: 35 },
+  day: 12,
+  trainer: bugsy,
+}
 const seafoam: Haunt = {
   haunt: 17,
   map: "seafoam-islands-1f-frlg",
@@ -162,6 +172,7 @@ const lines = {
   quizProposal: "Three questions on type matchups.",
   catchProposal: "A wild PIKACHU lives around here.",
   pichuProposal: "A wild PICHU lives around here.",
+  wurmpleProposal: "A wild WURMPLE lives around here.",
   bringProposal: "Got a healing item on you? Bring me one.",
   oneOnOneProposal: "Your best POKéMON against",
   swapProposal: "One POKéMON each. Pick your best?",
@@ -215,6 +226,7 @@ const lines = {
   courierTrail: "Still got my parcel?",
   courierReceived: "received the PARCEL.",
   courierDelivery: "A parcel from BROCK? For me? Thank you!",
+  courierDeliveryNorman: "A parcel from NORMAN? For me? Thank you!",
   mistyNotReady: "Not yet! Come back when you’ve got some backbone!",
 }
 
@@ -435,6 +447,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
   let hauntsAddress: number
   let scoreAddress: number
   let numberShownAddress: number
+  let introducedAddress: number
   let rewardCountersAddress: number
 
   // The test hook gives the Fighting Dojo the quest (gNotableHauntsDebugQuest), so a journey can place any trainer
@@ -506,6 +519,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     hauntsAddress = saveBlock3 + (await offset("gE2ENotableHauntsOffset"))
     scoreAddress = saveBlock3 + (await offset("gE2ENotableFriendshipScoreOffset"))
     numberShownAddress = saveBlock3 + (await offset("gE2ENotableNumberShownOffset"))
+    introducedAddress = saveBlock3 + (await offset("gE2ENotableIntroducedOffset"))
     rewardCountersAddress = hauntsAddress + rewardCountersOffset
     // The number handover counts as shown, so a +10 that reaches Friend plays no extra line.
     await client.writeBytes(numberShownAddress, new Uint8Array(trainerBytes).fill(0xff))
@@ -754,6 +768,26 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect(await game.inventory.count("mysticWater")).toBe(1)
     expect((await game.storage.slot(0, 0)).mon).toMatchObject({ species: "pichu" })
     await expectPaid(ilexForest, before)
+  })
+
+  it("asks for a WURMPLE in Petalburg Woods, Hoenn's, then pays Bugsy for showing one", async () => {
+    await arrange(petalburgWoods, {
+      pc: {
+        currentBox: 0,
+        observedSlots: [{ box: 0, slot: 0, mon: { species: "wurmple", level: 5 } }],
+      },
+    })
+    const before = await score(bugsy)
+    const ask = await talk(game, "petalburg-ask")
+    expect(ask.text).toContain(lines.wurmpleProposal)
+    expect((await slotOf(petalburgWoods.haunt))?.asked).toBe(true)
+    const show = await talk(game, "petalburg-show")
+    expect(show.screens).toContain("storage")
+    expect(show.text).toContain(lines.catchDone)
+    // Bugsy's first reward-pool entry.
+    expect(await game.inventory.count("silverPowder")).toBe(1)
+    expect((await game.storage.slot(0, 0)).mon).toMatchObject({ species: "wurmple" })
+    await expectPaid(petalburgWoods, before)
   })
 
   it("fights Misty's lead ace one on one at the Seafoam Islands and pays MYSTIC WATER for the win", async () => {
@@ -1315,5 +1349,29 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect((await talk(game, "courier-delivery-after", { answer: "no" })).text).toContain(
       lines.eggProposal,
     )
+  })
+
+  it("delivers Norman's PARCEL home to Roxanne, face-only, at her own Gym object", async () => {
+    await arrange(petalburgWoods, { bag: { items: { courierParcel: 1 } } })
+    await client.writeBytes(
+      hauntsAddress + courierOffset,
+      new Uint8Array([norman | courierActive | courierTrail, roxanne]),
+    )
+    // The Gym delivers only to a leader already introduced: Roxanne's bit in the introduced bitset.
+    const byte = introducedAddress + ((roxanne - 1) >> 3)
+    const bits = (await client.readBytes(byte, 1))[0]!
+    await client.writeBytes(byte, new Uint8Array([bits | (1 << ((roxanne - 1) & 7))]))
+    await game.player.warp("rustboro-gym", 5, 3, "up")
+    await game.wait.frames(30)
+    const roxanneBefore = await score(roxanne)
+    const normanBefore = await score(norman)
+    const delivered = await talk(game, "courier-gym-delivery")
+    expect(delivered.text).toContain(lines.courierDeliveryNorman)
+    // Roxanne's first reward-pool entry, and the parcel settles.
+    expect(await game.inventory.count("hardStone")).toBe(1)
+    expect(Array.from(await client.readBytes(hauntsAddress + courierOffset, 2))).toEqual([0, 0])
+    expect(await game.inventory.count("courierParcel")).toBe(0)
+    expect(await score(roxanne)).toBe(roxanneBefore + questPoints)
+    expect(await score(norman)).toBe(normanBefore + questPoints)
   })
 })

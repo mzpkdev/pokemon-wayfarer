@@ -64,8 +64,8 @@ BADGE_ORDERS = {
 }
 KANTO_BADGE_ORDER = BADGE_ORDERS["kanto"]
 # How a badge count reads: "start", that many badges in the start region's order alone (a player who has only
-# played it); "each", that many in every region's order at once (a player who has travelled; the roadmap's "Who's
-# likely" tables for Johto and Hoenn). Past eight a region holds all eight; world progress still counts every badge.
+# played it); "each", that many in every region's order at once (a player who has travelled; the spec's Johto and
+# Hoenn worked examples). Past eight a region holds all eight; world progress still counts every badge.
 BADGE_MODES = ("start", "each")
 
 

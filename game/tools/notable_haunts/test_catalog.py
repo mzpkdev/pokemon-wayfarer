@@ -40,6 +40,7 @@ class CatalogTagTest(unittest.TestCase):
         self.assertEqual(blocks, sorted(blocks, key=G.REGIONS.index), "regions are out of fill order")
         self.assertEqual([h["number"] for h in haunts if h["region"] == "kanto"], list(range(1, 23)))
         self.assertEqual([h["number"] for h in haunts if h["region"] == "johto"], list(range(23, 42)))
+        self.assertEqual([h["number"] for h in haunts if h["region"] == "hoenn"], list(range(42, 60)))
 
     def test_region_blocks_follow_the_fill_order(self):
         def swap(data):
@@ -86,8 +87,8 @@ class CatalogTagTest(unittest.TestCase):
     def test_elite_gates(self):
         self.assertEqual({h["slug"] for h in CATALOG["haunts"] if h["eliteTR"]},
                          {"dojo_back_room", "victory_road", "cerulean_cave", "indigo_plateau", "league_plaza",
-                          "mt_silver"})
-        self.assertTrue(all(h["eliteTR"] in ((None, 80) if h["region"] == "kanto" else (None, 120))
+                          "mt_silver", "hoenn_victory_road", "battle_frontier"})
+        self.assertTrue(all(h["eliteTR"] in ((None, 120) if h["region"] == "johto" else (None, 80))
                             for h in CATALOG["haunts"]))
 
     def test_walks_author_an_exit_and_wrong_exits(self):
