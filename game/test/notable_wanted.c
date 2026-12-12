@@ -263,6 +263,9 @@ TEST("Every offer is a filler slot worth at most the wanted species, never an ac
 
 TEST("A family is the line from its root, baby forms, branches and regional lines included")
 {
+    EXPECT_EQ(GetSpeciesFamilyRoot(SPECIES_DARMANITAN_ZEN), SPECIES_DARUMAKA);
+    EXPECT_EQ(GetSpeciesFamilyRoot(SPECIES_PIKACHU_COSPLAY), SPECIES_PICHU);
+    EXPECT(NotableWanted_IsSameFamily(SPECIES_DARMANITAN_GALAR_ZEN, SPECIES_DARMANITAN_STANDARD));
     EXPECT(NotableWanted_IsSameFamily(SPECIES_SANDSLASH, SPECIES_SANDSHREW_ALOLA));
     EXPECT(NotableWanted_IsSameFamily(SPECIES_DUGTRIO, SPECIES_DIGLETT_ALOLA));
     EXPECT(NotableWanted_IsSameFamily(SPECIES_CURSOLA, SPECIES_CORSOLA));
@@ -274,6 +277,44 @@ TEST("A family is the line from its root, baby forms, branches and regional line
     EXPECT_EQ(GetSpeciesFamilyRoot(SPECIES_BELLOSSOM), SPECIES_ODDISH);
     EXPECT_EQ(GetSpeciesFamilyRoot(SPECIES_RAICHU), SPECIES_PICHU);
     EXPECT_EQ(GetSpeciesFamilyRoot(SPECIES_LAPRAS), SPECIES_LAPRAS);
+}
+
+static bool32 IsRegionalForm(u16 species)
+{
+    const struct SpeciesInfo *info = &gSpeciesInfo[species];
+
+    return info->isAlolanForm || info->isGalarianForm || info->isHisuianForm || info->isPaldeanForm;
+}
+
+// The family match ties a regional line to its region-less one by name alone, so a regional form whose name breaks
+// the "-A", "-G", "-H", "-P" pattern must fail here rather than silently form a family of its own.
+TEST("Every regional form's line name is a region-less species of its family")
+{
+    u8 name[POKEMON_NAME_BUFFER_SIZE];
+    u32 regional, species, checked = 0;
+
+    for (regional = 1; regional < NUM_SPECIES; regional++)
+    {
+        u16 match = SPECIES_NONE;
+
+        if (!IsSpeciesEnabled(regional) || !IsRegionalForm(regional))
+            continue;
+        NotableWanted_BufferLineName(name, regional);
+        for (species = 1; species < NUM_SPECIES && match == SPECIES_NONE; species++)
+        {
+            if (IsSpeciesEnabled(species) && !IsRegionalForm(species)
+             && StringCompare(GetSpeciesName(species), name) == 0)
+                match = species;
+        }
+        if (match == SPECIES_NONE)
+            Test_MgbaPrintf("%S (%d) names no region-less species", GetSpeciesName(regional), regional);
+        EXPECT_NE(match, SPECIES_NONE);
+        if (!NotableWanted_IsSameFamily(regional, match))
+            Test_MgbaPrintf("%d isn't one family with %S (%d)", regional, GetSpeciesName(match), match);
+        EXPECT(NotableWanted_IsSameFamily(regional, match));
+        checked++;
+    }
+    EXPECT_GT(checked, 0);
 }
 
 TEST("A regional wanted species never gets a filler of its region-less line")

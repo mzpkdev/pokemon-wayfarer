@@ -45,6 +45,9 @@ u8 NotableWanted_OfferSlot(u8 characterId, u16 wantedSpecies);
 // Whether two species are one family: their family roots (GetSpeciesFamilyRoot) are one species or share its name, so
 // a regional line is one family with the region-less one.
 bool32 NotableWanted_IsSameFamily(u16 a, u16 b);
+// A species' name as its region-less line has it: a regional form's "-A", "-G", "-H" or "-P" suffix dropped
+// ("SANDSHREW-A" is SANDSHREW). dst holds POKEMON_NAME_BUFFER_SIZE.
+void NotableWanted_BufferLineName(u8 *dst, u16 species);
 
 // The selection screen's filter: the received filler on a trade-back, else the talk's wanted species (VAR_0x8009).
 bool32 NotableWanted_CanPick(struct BoxPokemon *boxmon);

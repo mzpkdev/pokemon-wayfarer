@@ -195,7 +195,7 @@ u16 NotableWanted_GetWantedSpecies(u8 haunt, u8 characterId)
 // A species' name as its region-less line has it. With P_SEPARATE_REGIONAL_FORMS a regional form is a species of its
 // own, with its own dex number, form table and, sometimes, cry, and its name is the region-less one's plus "-A", "-G",
 // "-H" or "-P" ("SANDSHREW-A"): the name is all that ties it to its region-less line, so the suffix is dropped.
-static void BufferLineName(u8 *dst, u16 species)
+void NotableWanted_BufferLineName(u8 *dst, u16 species)
 {
     const struct SpeciesInfo *info = &gSpeciesInfo[species];
     u32 length;
@@ -215,8 +215,8 @@ bool32 NotableWanted_IsSameFamily(u16 a, u16 b)
     if (rootA == rootB)
         return TRUE;
     // A regional line shares its family with the region-less one: an Alolan Sandshrew's is a Sandslash's.
-    BufferLineName(nameA, rootA);
-    BufferLineName(nameB, rootB);
+    NotableWanted_BufferLineName(nameA, rootA);
+    NotableWanted_BufferLineName(nameB, rootB);
     return StringCompare(nameA, nameB) == 0;
 }
 

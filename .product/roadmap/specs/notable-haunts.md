@@ -6243,7 +6243,10 @@ the rows of the [kind table](#bring-me).
   edges, the table egg moves already read; a regional root matches its
   region-less one by name, its regional suffix ("SANDSHREW-A") dropped,
   since with `P_SEPARATE_REGIONAL_FORMS` its dex number, form table, and
-  sometimes its cry are its own. Deriving the species costs at
+  sometimes its cry are its own. A unit test walks every regional form
+  and fails the build if its name stops naming a region-less species of
+  its family. A form with no pre-evolution of its own (Zen Mode
+  Darmanitan) roots through its base form. Deriving the species costs at
   most 171 scanlines, at the Cerulean Cave (three maps, 66 species with
   their step-downs), and 34 of them are the scan of every wild header
   (measured by the unit test's benchmark on 2026-12-12), and 208 with
