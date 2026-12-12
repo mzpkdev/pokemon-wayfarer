@@ -22,6 +22,7 @@
 #include "string_util.h"
 #include "wayfarer_daily_slots.h"
 #include "constants/characters.h"
+#include "constants/event_objects.h"
 #include "constants/form_change_types.h"
 #include "constants/items.h"
 #include "constants/party_menu.h"
@@ -553,6 +554,27 @@ u16 NotableTrade_TradedSpecies(u8 characterId, u32 slot, u8 memberLevel)
     if (record == NULL)
         return SPECIES_NONE;
     return EvolveSpeciesForwardToLevel(record->species, memberLevel, record->personality);
+}
+
+u16 NotableTrade_TradedObjectFlags(u8 characterId, u32 slot, u16 species)
+{
+    const struct NotableTrainer *trainer = TradeTrainer(characterId);
+    const struct NotableTradedSlot *record = TradedRecordAt(characterId, slot);
+    u16 flags = 0;
+
+    if (trainer == NULL || record == NULL || (trainer->aceMask & (1 << slot)) || species == SPECIES_NONE
+     || species >= NUM_SPECIES)
+        return 0;
+    if (record->shiny)
+        flags |= OBJ_EVENT_MON_SHINY;
+#if P_GENDER_DIFFERENCES
+    // Only with a female palette: the follower palette's tag carries the bit only then, and the haunt's palette count
+    // matches tags.
+    if (gSpeciesInfo[species].overworldShinyPaletteFemale != NULL
+     && GetGenderFromSpeciesAndPersonality(species, record->personality) == MON_FEMALE)
+        flags |= OBJ_EVENT_MON_FEMALE;
+#endif
+    return flags;
 }
 
 void NotableTrade_ApplyTradedIdentity(u8 characterId, struct Pokemon *mon)

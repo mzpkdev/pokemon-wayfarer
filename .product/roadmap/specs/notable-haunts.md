@@ -1208,7 +1208,9 @@ The player's POKéMON **takes the offered filler's roster slot**, its
 - **Buddy and ace.** The signature POKéMON, slot 1, is always an ace, so
   `{ACE}` and the Quiz never read a traded slot. When the traded slot is the
   trainer's buddy slot, the traded POKéMON is the buddy: `{BUDDY}` names its
-  current species on the trainer's team, and it stands beside the trainer.
+  current species on the trainer's team, and it stands beside the trainer
+  as itself, shiny if it is, and with the female look where its species
+  has one.
   It stays the buddy after a trade-back, as the slot's own filler again.
 - **League events.** Accepting a [league event](../../specs/leagues.md#event-lineup)
   freezes the trainer's team, the traded POKéMON included, as it is at
@@ -6253,7 +6255,14 @@ the rows of the [kind table](#bring-me).
   battle order and applies the identity to the member from the traded
   slot. The buddy (`{BUDDY}`, the POKéMON beside the trainer, and its
   cry when talked to) reads `GetNotableTrainerBuddySpecies`, the member species
-  at the buddy slot.
+  at the buddy slot. `NotableTrade_TradedObjectFlags` adds the object's
+  `OBJ_EVENT_MON_SHINY` bit from the record, and `OBJ_EVENT_MON_FEMALE` only
+  when the species has a female overworld palette: the follower palette's
+  tag carries that bit only then, and the haunt's palette count
+  (`NotableHaunt_PalettesNeeded`) matches tags. The test build runs the
+  notable partner too (`GetTrainerStructFromId` in
+  [data.h](../../../game/include/data.h) and `FillPartnerParty`), since no
+  battle test uses `PARTNER_NOTABLE`.
 
 ### Egg engine
 

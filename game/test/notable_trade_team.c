@@ -1,6 +1,7 @@
 #include "global.h"
 #include "battle.h"
 #include "battle_main.h"
+#include "battle_partner.h"
 #include "battle_util2.h"
 #include "data.h"
 #include "event_data.h"
@@ -459,14 +460,10 @@ TEST("The walking partner's party fields the traded POKéMON when its slot is am
     SetFollowerNPCData(FNPC_DATA_IN_PROGRESS, TRUE);
     SetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER, PARTNER_NOTABLE);
     SetFollowerNPCData(FNPC_DATA_GFX_ID, gWayfarerWorldTrainers[WorldSim_SlotForCharacter(NOTABLE_TRAINER_BROCK)].graphicsId);
-    NotableInteractions_FillPartnerParty();
+    // The battle's own build (battle_partner.c): the partner's team into gPlayerParty[3-5], then the traded slot.
+    FillPartnerParty(TRAINER_PARTNER(PARTNER_NOTABLE));
     partner = NotableInteractions_PartnerTrainer();
-    // FillPartnerParty's build (battle_partner.c), reduced to what the identity keeps: species and level.
-    for (i = 0; i < 3; i++)
-        ZeroMonData(&gPlayerParty[i + 3]);
-    for (i = 0; i < partner->partySize && i < 3; i++)
-        CreateMon(&gPlayerParty[i + 3], partner->party[i].species, partner->party[i].lvl, 0, OTID_STRUCT_PLAYER_ID);
-    NotableInteractions_ApplyPartnerTradedSlot(&gPlayerParty[3]);
+    EXPECT_GT(partner->partySize, 1);
     for (i = 0; i < 3; i++)
     {
         if (GetMonData(&gPlayerParty[i + 3], MON_DATA_PERSONALITY) != GetMonData(&given, MON_DATA_PERSONALITY))
@@ -513,9 +510,67 @@ TEST("A traded buddy slot makes the traded POKéMON the buddy: {BUDDY} and the P
         record->ball = BALL_POKE;
         EXPECT_EQ(GetNotableTrainerBuddySpecies(trainer, 100), SPECIES_GOLEM);
         EXPECT_EQ(NotableHaunt_BuddyGraphics(characterId), SPECIES_GOLEM + OBJ_EVENT_MON);
+        // A shiny one shows shiny.
+        record->shiny = TRUE;
+        EXPECT_EQ(NotableHaunt_BuddyGraphics(characterId), SPECIES_GOLEM + OBJ_EVENT_MON + OBJ_EVENT_MON_SHINY);
         checked++;
     }
     EXPECT_GT(checked, 0);
+    EndTeam();
+}
+
+TEST("A female traded buddy takes the female look only where the species has one")
+{
+    const struct NotableTrainer *trainer = NULL;
+    struct NotableTradedSlot *record;
+    u32 characterId, slot, female = 0, male = 0;
+    u16 species = SPECIES_NONE, plain = SPECIES_GOLEM;
+
+    for (characterId = 1; characterId <= NOTABLE_TRAINER_COUNT && trainer == NULL; characterId++)
+    {
+        trainer = GetNotableTrainerById(characterId);
+        if (trainer == NULL || trainer->buddySlot < 1 || trainer->buddySlot > PARTY_SIZE
+         || (trainer->aceMask & (1 << (trainer->buddySlot - 1))))
+            trainer = NULL;
+    }
+    EXPECT(trainer != NULL);
+    if (trainer == NULL)
+        return;
+    slot = trainer->buddySlot - 1;
+    // A fully evolved species with a female overworld palette, so the buddy is that species at any level.
+#if P_GENDER_DIFFERENCES
+    for (species = 1; species < NUM_SPECIES; species++)
+        if (gSpeciesInfo[species].overworldShinyPaletteFemale != NULL && gSpeciesInfo[species].genderRatio != MON_MALE
+         && gSpeciesInfo[species].genderRatio != MON_FEMALE && gSpeciesInfo[species].genderRatio != MON_GENDERLESS
+         && EvolveSpeciesForwardToLevel(species, MAX_LEVEL, 0) == species)
+            break;
+#endif
+    EXPECT_LT(species, NUM_SPECIES);
+    while (GetGenderFromSpeciesAndPersonality(species, female) != MON_FEMALE)
+        female++;
+    while (GetGenderFromSpeciesAndPersonality(species, male) != MON_MALE)
+        male++;
+    ResetTeam();
+    SetWorldProgress(100);
+    record = &gPokemonStoragePtr->notableTradedSlots[0];
+    memset(record, 0, sizeof(*record));
+    record->otId = 0x12345678;
+    record->characterId = trainer->characterId;
+    record->slot = slot + 1;
+    record->tradeLevel = 20;
+    record->ball = BALL_POKE;
+    record->species = species;
+    record->personality = female;
+    EXPECT_EQ(GetNotableTrainerBuddySpecies(trainer, 100), species);
+    EXPECT_EQ(NotableHaunt_BuddyGraphics(trainer->characterId), species + OBJ_EVENT_MON + OBJ_EVENT_MON_FEMALE);
+    record->personality = male;
+    EXPECT_EQ(NotableHaunt_BuddyGraphics(trainer->characterId), species + OBJ_EVENT_MON);
+    // Golem has no female look: a female Golem shows as any Golem.
+    record->species = plain;
+    record->personality = 0;
+    while (GetGenderFromSpeciesAndPersonality(plain, record->personality) != MON_FEMALE)
+        record->personality++;
+    EXPECT_EQ(NotableHaunt_BuddyGraphics(trainer->characterId), plain + OBJ_EVENT_MON);
     EndTeam();
 }
 

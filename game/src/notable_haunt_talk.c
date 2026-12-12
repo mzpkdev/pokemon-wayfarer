@@ -14,6 +14,7 @@
 #include "notable_haunts.h"
 #include "notable_courier.h"
 #include "notable_egg.h"
+#include "notable_trade.h"
 #include "notable_handicap_battle.h"
 #include "notable_interactions.h"
 #include "notable_trainers.h"
@@ -543,10 +544,13 @@ u16 NotableHaunt_TrainerGraphics(u8 characterId)
 u16 NotableHaunt_BuddyGraphics(u8 characterId)
 {
     const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
+    u16 species;
 
     if (trainer == NULL || trainer->buddySlot < 1 || trainer->buddySlot > PARTY_SIZE)
         return OBJ_EVENT_GFX_BOY_1;
-    return GetNotableTrainerBuddySpecies(trainer, HauntWorldProgress()) + OBJ_EVENT_MON;
+    // A traded buddy shows as the individual: shiny, and female where the species looks different.
+    species = GetNotableTrainerBuddySpecies(trainer, HauntWorldProgress());
+    return species + OBJ_EVENT_MON + NotableTrade_TradedObjectFlags(characterId, trainer->buddySlot - 1, species);
 }
 
 // A palette tag the object would load that isn't loaded yet. A POKéMON object's tag is its graphics id.

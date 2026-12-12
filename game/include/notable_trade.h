@@ -71,6 +71,10 @@ u16 NotableTrade_TradedSpecies(u8 characterId, u32 slot, u8 memberLevel);
 // ability, nature, shininess, ball and language, keeping the member's species, level, moves, held item, EVs,
 // friendship and gimmicks. Nothing changes when the trainer holds no record.
 void NotableTrade_ApplyTradedIdentity(u8 characterId, struct Pokemon *mon);
+// The traded POKéMON's object event bits on top of its species + OBJ_EVENT_MON: OBJ_EVENT_MON_SHINY when the record
+// is shiny, OBJ_EVENT_MON_FEMALE when it is female and the species has a female overworld palette. 0 when the slot
+// (never an ace) holds no traded POKéMON.
+u16 NotableTrade_TradedObjectFlags(u8 characterId, u32 slot, u16 species);
 // Load validation step 2 for the records, then step 3: FALSE is an invalid save.
 void NotableTrade_PruneRecords(void);
 bool8 NotableTrade_AreRecordsValid(void);

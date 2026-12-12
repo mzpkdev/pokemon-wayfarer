@@ -263,7 +263,7 @@ static inline u16 GetPartnerIdFromTrainerId(u16 trainerId)
     return (trainerId - TRAINER_PARTNER(PARTNER_NONE));
 }
 
-#if IS_WAYFARER && !TESTING
+#if IS_WAYFARER
 const struct Trainer *NotableInteractions_PartnerTrainer(void);
 #endif
 
@@ -271,7 +271,8 @@ static inline const struct Trainer *GetTrainerStructFromId(u16 trainerId)
 {
     if (gIsDebugBattle) return GetDebugAiTrainer();
 
-#if IS_WAYFARER && !TESTING
+#if IS_WAYFARER
+    // No battle test uses PARTNER_NOTABLE, so the test build runs the notable partner too.
     if (trainerId == TRAINER_PARTNER(PARTNER_NOTABLE))
         return NotableInteractions_PartnerTrainer();
 #endif
