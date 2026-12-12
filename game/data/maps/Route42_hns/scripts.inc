@@ -196,6 +196,10 @@ Route42_EventScript_TullyGiveItem::
 	giveitem VAR_TULLY_ITEM_HNS
 	goto_if_eq VAR_RESULT, FALSE, Route42_EventScript_TullyNoRoom
 	clearflag FLAG_TULLY_HAS_ITEM_HNS
+#if IS_WAYFARER
+	@ The hand-off is the day's meeting: a daily slot is cleared for the day, as by a win.
+	callnative DailyTrainers_OnGiftHandedOver
+#endif
 	msgbox Route42_Text_TullyGaveItem, MSGBOX_AUTOCLOSE
 	end
 

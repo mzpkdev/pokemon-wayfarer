@@ -204,6 +204,10 @@ Route36_EventScript_AlanGiveItem::
 	giveitem VAR_ALAN_ITEM_HNS
 	goto_if_eq VAR_RESULT, FALSE, Route36_EventScript_AlanNoRoom
 	clearflag FLAG_ALAN_HAS_ITEM_HNS
+#if IS_WAYFARER
+	@ The hand-off is the day's meeting: a daily slot is cleared for the day, as by a win.
+	callnative DailyTrainers_OnGiftHandedOver
+#endif
 	msgbox Route36_Text_AlanGaveItem, MSGBOX_AUTOCLOSE
 	end
 

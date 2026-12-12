@@ -341,10 +341,16 @@ class Script(unittest.TestCase):
         gift = sorted(C.gift_flag_names())[0]
         number = C.symbol_numbers({gift}, ('constants/flags.h',))[gift]
         facts = self.analyse({'Script_A': f'\ttrainerbattle_single 100, Text_Intro, Text_Defeat\n\tgoto_if_set {number}, Script_Gift\n\tend\n',
-                              'Script_Gift': f'\tmsgbox Text_Has, MSGBOX_DEFAULT\n\tgiveitem 0x4097\n\tclearflag {number}\n\tend\n',
+                              'Script_Gift': f'\tmsgbox Text_Has, MSGBOX_DEFAULT\n\tgiveitem 0x4097\n\tclearflag {number}\n'
+                                             '\tcallnative DailyTrainers_OnGiftHandedOver\n\tend\n',
                               'Text_Intro': '', 'Text_Defeat': '', 'Text_Has': ''})
         self.assertEqual(facts['problems'], [])
         self.assertTrue(facts['gift'])
+
+    def test_another_native_is_found(self):
+        facts = self.analyse({'Script_A': '\ttrainerbattle_single 100, Text_Intro, Text_Defeat\n\tcallnative SomethingElse\n\tend\n',
+                              'Text_Intro': '', 'Text_Defeat': ''})
+        self.assertIn('callnative SomethingElse', facts['problems'])
 
     def test_a_story_flag_clear_is_found(self):
         facts = self.analyse({'Script_A': '\ttrainerbattle_single 100, Text_Intro, Text_Defeat\n\tclearflag 0x7FF\n\tend\n', 'Text_Intro': '', 'Text_Defeat': ''})

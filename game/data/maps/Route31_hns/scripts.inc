@@ -33,6 +33,10 @@ Route31_EventScript_WadeGiveItem::
 	giveitem VAR_WADE_ITEM_HNS
 	goto_if_eq VAR_RESULT, FALSE, Route31_EventScript_WadeNoRoom
 	clearflag FLAG_WADE_HAS_ITEM_HNS
+#if IS_WAYFARER
+	@ The hand-off is the day's meeting: a daily slot is cleared for the day, as by a win.
+	callnative DailyTrainers_OnGiftHandedOver
+#endif
 	msgbox Route31_Text_WadeGaveItem, MSGBOX_AUTOCLOSE
 	end
 

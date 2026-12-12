@@ -62,6 +62,10 @@ Route45_EventScript_KenjiGiveItem::
 	giveitem VAR_KENJI_ITEM_HNS
 	goto_if_eq VAR_RESULT, FALSE, Route45_EventScript_KenjiNoRoom
 	clearflag FLAG_KENJI_HAS_ITEM_HNS
+#if IS_WAYFARER
+	@ The hand-off is the day's meeting: a daily slot is cleared for the day, as by a win.
+	callnative DailyTrainers_OnGiftHandedOver
+#endif
 	msgbox Route45_Text_KenjiGaveItem, MSGBOX_AUTOCLOSE
 	end
 
