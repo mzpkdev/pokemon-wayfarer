@@ -42,7 +42,8 @@ bool8 CanGiveNotableRewardNow(u8 characterId)
     }
 }
 
-// The recipient's own Gym object on their Gym's map, matched as the walkers match a leader's own object, once they
+// The recipient's own Gym object on their Gym's map, matched as the walkers match a leader's own object (a
+// face-only leader, with no world record, by their generated Gym objects: either twin's for Tate & Liza), once they
 // have been introduced (a first meeting keeps the Gym's own introduction) and while their reward can be given now
 // (else the Gym, its battle and its TM, would be blocked behind a delivery that can't finish).
 bool8 IsNotableCourierGymObject(const struct ObjectEvent *object)
@@ -54,15 +55,22 @@ bool8 IsNotableCourierGymObject(const struct ObjectEvent *object)
 
     if (recipient == NOTABLE_TRAINER_NONE || object == NULL || !object->active || object->invisible)
         return FALSE;
-    slot = WorldSim_SlotForCharacter(recipient);
-    if (slot >= WORLD_SIM_TRAINER_COUNT)
-        return FALSE;
-    trainer = &gWayfarerWorldTrainers[slot];
-    if (trainer->leaderLocalId == 0 || trainer->gymNode == WORLD_NODE_NONE || object->localId != trainer->leaderLocalId)
-        return FALSE;
     map = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
-    if (WorldSim_NodeMap(trainer->gymNode) != map)
-        return FALSE;
+    if (NotableHaunts_IsFaceOnlyLeader(recipient))
+    {
+        if (!NotableHaunts_IsFaceOnlyGymObject(recipient, map, object->localId))
+            return FALSE;
+    }
+    else
+    {
+        slot = WorldSim_SlotForCharacter(recipient);
+        if (slot >= WORLD_SIM_TRAINER_COUNT)
+            return FALSE;
+        trainer = &gWayfarerWorldTrainers[slot];
+        if (trainer->leaderLocalId == 0 || trainer->gymNode == WORLD_NODE_NONE
+         || object->localId != trainer->leaderLocalId || WorldSim_NodeMap(trainer->gymNode) != map)
+            return FALSE;
+    }
     return NotableFriendship_IsIntroduced(recipient) && CanGiveNotableRewardNow(recipient);
 }
 

@@ -100,6 +100,8 @@ TRAINERS_CATALOG = TOOL.parent / "notable_trainers/catalog.json"
 ROUTINES = TOOL.parent / "wayfarer_world/routines.json"
 # Badges the routines don't author (Tate & Liza have no world record): (region, index).
 EXTRA_BADGES = {"tate-liza": ("Hoenn", 6)}
+# Gyms the routines don't author: the map folder.
+EXTRA_GYMS = {"tate-liza": "MossdeepCity_Gym"}
 
 
 def hometown_badges() -> dict:
@@ -113,6 +115,35 @@ def hometown_badges() -> dict:
             raise SystemExit(f"hometown {town}: {slug} has no badge in {ROUTINES.name}")
         out[town] = badges[slug]
     return out
+
+
+def face_only_gyms(root: Path = ROOT) -> dict:
+    """Hometown -> (MAP_ constant, [local ids]) of the Gym objects of a leader with no world record (a face-only
+    sprite: the routines don't simulate them), as the Wayfarer build numbers them (a wayfarer_exclude object
+    takes no id). The leader's object runs "<map>_EventScript_<Name>", as the routines match a leader's own
+    object; Tate & Liza's Gym has one for each twin. A leader the routines simulate is matched by their world
+    record instead, so they are not listed."""
+    routines = {t["slug"]: t for t in json.loads(ROUTINES.read_text())["trainers"]}
+    names = {t["slug"]: t["name"] for t in json.loads(TRAINERS_CATALOG.read_text())["trainers"]}
+    out = {}
+    for slug, town in TRAINER_HOMETOWNS.items():
+        routine = routines.get(slug, {})
+        if routine.get("simulated"):
+            continue
+        gym = routine.get("gym") or EXTRA_GYMS.get(slug)
+        if gym is None:
+            raise SystemExit(f"hometown {town}: {slug} has no Gym map in {ROUTINES.name} or EXTRA_GYMS")
+        d = json.loads((root / "data/maps" / gym / "map.json").read_text())
+        key = re.sub(r"[^A-Za-z]", "", names[slug].replace("&", "And"))
+        kept = [o for o in d["object_events"] if not o.get("wayfarer_exclude")]
+        ids = [n for n, o in enumerate(kept, 1) if o["script"].endswith("_EventScript_" + key)]
+        if not 1 <= len(ids) <= 2:
+            raise SystemExit(f"hometown {town}: {gym} has {len(ids)} objects running *_EventScript_{key}, expected"
+                             f" 1 (or 2 for twins)")
+        out[town] = (d["id"], ids)
+    return out
+
+
 OUTDOOR = ("MAP_TYPE_CITY", "MAP_TYPE_TOWN", "MAP_TYPE_ROUTE", "MAP_TYPE_OCEAN_ROUTE")
 
 
@@ -688,6 +719,7 @@ def generate(data: dict, root: Path = ROOT) -> tuple:
     if unknown:
         raise SystemExit(f"hometowns name trainers the catalog doesn't hold: {', '.join(sorted(unknown))}")
     badges = hometown_badges()
+    face_only = face_only_gyms(root)
     widths = glyph_widths()
     ids = ["// Generated from game/tools/notable_haunts/catalog.json. Do not edit by hand.",
            "#ifndef GUARD_CONSTANTS_NOTABLE_HAUNTS_H", "#define GUARD_CONSTANTS_NOTABLE_HAUNTS_H", "",
@@ -799,6 +831,12 @@ def generate(data: dict, root: Path = ROOT) -> tuple:
               "const struct NotableHauntBadge gNotableHauntHometownBadges[HAUNT_HOMETOWN_COUNT] =", "{"]
     lines += [f"    [{symbol('HAUNT_HOMETOWN_', t)}] = {{{symbol('REGION_', badges[t][0])}, {badges[t][1]}}},"
               for t in HOMETOWNS]
+    lines += ["};", "",
+              "// The Gym objects of each leader with no world record (a face-only sprite), by hometown: the Gym's map",
+              "// and the leader's objects (one for each of twins); none for a leader the world records.",
+              "const struct NotableHauntGymObject gNotableHauntFaceOnlyGyms[HAUNT_HOMETOWN_COUNT] =", "{"]
+    lines += [f"    [{symbol('HAUNT_HOMETOWN_', t)}] = {{{m}, {{{', '.join(str(i) for i in local_ids)}}}}},"
+              for t, (m, local_ids) in sorted(face_only.items(), key=lambda kv: HOMETOWNS.index(kv[0]))]
     lines += ["};", ""]
     return "\n".join(ids), "\n".join(lines)
 

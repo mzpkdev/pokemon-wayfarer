@@ -69,6 +69,13 @@ struct NotableHauntBadge
     u8 index;
 };
 
+// A Gym's own leader objects: the Gym's map (MAP_*) and their local ids, 0 past the last (twins have two).
+struct NotableHauntGymObject
+{
+    u16 map;
+    u8 localIds[2];
+};
+
 extern const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT];
 
 #if TESTING || defined(E2E_TESTING)
@@ -81,6 +88,7 @@ extern u8 gNotableHauntsDebugQuest;
 #endif
 extern const u8 gNotableHauntTrainerHometowns[];                    // by characterId: HAUNT_HOMETOWN_*
 extern const struct NotableHauntBadge gNotableHauntHometownBadges[];  // by HAUNT_HOMETOWN_*
+extern const struct NotableHauntGymObject gNotableHauntFaceOnlyGyms[]; // by HAUNT_HOMETOWN_*: no world record
 
 // The haunt with this catalog number, or NULL for 0 or a number the catalog doesn't hold.
 const struct NotableHaunt *NotableHaunt_Get(u8 number);
@@ -158,6 +166,12 @@ u8 NotableHaunts_GetTrainerHometown(u8 characterId);
 // Whether a Gym Leader's own Gym object shows, as the story has it (its template's flag clear): Giovanni's stays
 // hidden until his finale. FALSE for anyone but a Gym Leader.
 bool8 NotableHaunts_IsGymObjectShown(u8 characterId);
+// A Gym Leader with no world record (a face-only sprite: Roxanne, Brawly, Wattson, Flannery, Winona, Tate & Liza).
+// They never travel, so they are at home whenever their Gym object is shown.
+bool8 NotableHaunts_IsFaceOnlyLeader(u8 characterId);
+// Whether this object (map MAP_*, local id) is one of a face-only leader's own Gym objects: either twin's for
+// Tate & Liza.
+bool8 NotableHaunts_IsFaceOnlyGymObject(u8 characterId, u16 map, u8 localId);
 
 // Per-placement bits of an open haunt (spec "Saved state"). Each reads 0 at a closed haunt, and a write to a
 // closed haunt does nothing. They clear whenever the haunt's trainer changes or the haunt closes.

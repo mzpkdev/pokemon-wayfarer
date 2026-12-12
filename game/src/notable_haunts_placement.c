@@ -125,15 +125,54 @@ u8 NotableHaunts_GetTrainerHometown(u8 characterId)
     return gNotableHauntTrainerHometowns[characterId];
 }
 
+// A face-only leader's Gym objects (no world record), or NULL for anyone else.
+static const struct NotableHauntGymObject *FaceOnlyGym(u8 characterId)
+{
+    u8 hometown = NotableHaunts_GetTrainerHometown(characterId);
+
+    if (hometown == HAUNT_HOMETOWN_NONE || WorldSim_SlotForCharacter(characterId) < WORLD_SIM_TRAINER_COUNT
+     || gNotableHauntFaceOnlyGyms[hometown].localIds[0] == 0)
+        return NULL;
+    return &gNotableHauntFaceOnlyGyms[hometown];
+}
+
+bool8 NotableHaunts_IsFaceOnlyLeader(u8 characterId)
+{
+    return FaceOnlyGym(characterId) != NULL;
+}
+
+bool8 NotableHaunts_IsFaceOnlyGymObject(u8 characterId, u16 map, u8 localId)
+{
+    const struct NotableHauntGymObject *gym = FaceOnlyGym(characterId);
+    u32 i;
+
+    if (gym == NULL || gym->map != map || localId == 0)
+        return FALSE;
+    for (i = 0; i < ARRAY_COUNT(gym->localIds); i++)
+    {
+        if (gym->localIds[i] == localId)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// A Gym object's template flag clear, or a temp flag: a temp flag is the Gym map's own, set on entry, so it means
+// nothing elsewhere.
+static bool8 IsTemplateShown(u16 map, u8 localId)
+{
+    u16 flag = GetObjectEventFlagIdByLocalIdAndMap(localId, map & 0xFF, map >> 8);
+    return flag == 0 || flag <= TEMP_FLAGS_END || !FlagGet(flag);
+}
+
 // The Gym's own leader object, as the story shows it (its template's flag): Giovanni's stays hidden until his
-// finale. The world simulation keeps an unbeaten leader's object shown wherever they are; that is not this. A
-// leader with no world record (a face-only sprite) keeps their Gym object. A temp flag is the Gym map's own,
-// set on entry, so it means nothing elsewhere: Giovanni's and Whitney's Gym copies (the only two) follow the
-// story's rules their Gyms stage them by.
+// finale, Wattson's while he waits outside with his New Mauville request. The world simulation keeps an unbeaten
+// leader's object shown wherever they are; that is not this. A face-only leader (no world record) is read from
+// their own Gym objects (gNotableHauntFaceOnlyGyms: Tate & Liza by the first twin's). Giovanni's and Whitney's
+// Gym copies (the only two with a temp flag) follow the story's rules their Gyms stage them by.
 bool8 NotableHaunts_IsGymObjectShown(u8 characterId)
 {
+    const struct NotableHauntGymObject *faceOnly;
     const struct WayfarerWorldTrainer *trainer;
-    u16 map, flag;
     u8 slot;
 
     if (NotableHaunts_GetTrainerHometown(characterId) == HAUNT_HOMETOWN_NONE)
@@ -144,15 +183,16 @@ bool8 NotableHaunts_IsGymObjectShown(u8 characterId)
     // then, so the time of day never changes a placement).
     if (characterId == NOTABLE_TRAINER_WHITNEY)
         return !NotableStory_IsWhitneyAtTower();
+    faceOnly = FaceOnlyGym(characterId);
+    if (faceOnly != NULL)
+        return IsTemplateShown(faceOnly->map, faceOnly->localIds[0]);
     slot = WorldSim_SlotForCharacter(characterId);
     if (slot >= WORLD_SIM_TRAINER_COUNT)
         return TRUE;
     trainer = &gWayfarerWorldTrainers[slot];
     if (trainer->leaderLocalId == 0 || trainer->gymNode == WORLD_NODE_NONE)
         return TRUE;
-    map = WorldSim_NodeMap(trainer->gymNode);
-    flag = GetObjectEventFlagIdByLocalIdAndMap(trainer->leaderLocalId, map & 0xFF, map >> 8);
-    return flag == 0 || flag <= TEMP_FLAGS_END || !FlagGet(flag);
+    return IsTemplateShown(WorldSim_NodeMap(trainer->gymNode), trainer->leaderLocalId);
 }
 
 static bool8 HasHometownBadge(u8 hometown)

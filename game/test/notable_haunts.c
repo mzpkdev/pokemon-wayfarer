@@ -272,10 +272,10 @@ TEST("Load validation prunes what the catalog and the registry no longer hold")
     // Padding past the last trainer is cleared.
     Haunts()->eggOutstanding[sizeof(Haunts()->eggOutstanding) - 1] = 0xC0;
     Haunts()->handicapAttempted[sizeof(Haunts()->handicapAttempted) - 1] = 0x80;
-    // A parcel to Tate & Liza, who are never placed, is settled.
+    // A parcel from Tate & Liza, who are never placed, is settled.
     Haunts()->courier.active = TRUE;
-    Haunts()->courier.sender = NOTABLE_TRAINER_BROCK;
-    Haunts()->courier.recipient = NOTABLE_TRAINER_TATE_LIZA;
+    Haunts()->courier.sender = NOTABLE_TRAINER_TATE_LIZA;
+    Haunts()->courier.recipient = NOTABLE_TRAINER_BROCK;
     Haunts()->courier.trail = TRUE;
 
     EXPECT(!NotableHaunts_IsValid());

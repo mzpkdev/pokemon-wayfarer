@@ -171,7 +171,8 @@ u8 NotableHaunt_PickRecipient(u8 sender, const struct NotableHaunt *haunt, const
             const struct NotableTrainer *other = GetNotableTrainerById(id);
             bool8 placed = IsPlaced(placement, id);
 
-            if (other == NULL || id == NOTABLE_TRAINER_TATE_LIZA)
+            // Tate & Liza are never placed: only their home Gym names them.
+            if (other == NULL)
                 continue;
             if (pass == 0)
             {

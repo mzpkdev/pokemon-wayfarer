@@ -16,6 +16,7 @@
 #include "string_util.h"
 #include "text.h"
 #include "wayfarer_daily_slots.h"
+#include "wayfarer_walkers.h"
 #include "wayfarer_world_data.h"
 #include "wayfarer_world_sim.h"
 #include "test/overworld_script.h"
@@ -35,6 +36,8 @@
 #define MESSAGE_LINE_PIXELS 208
 
 // The world simulation hides a Gym's leader object while they are pinned elsewhere; a test sets that flag itself.
+extern const u8 MossdeepCity_Gym_EventScript_TateAndLiza[];
+
 static void ShowGymObject(u8 characterId, bool32 shown)
 {
     const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[WorldSim_SlotForCharacter(characterId)];
@@ -370,9 +373,9 @@ TEST("Courier: on load the Bag follows the courier state")
     NotableHaunts_ClearCourier();
     EXPECT(NotableHaunts_OnLoad());
     EXPECT(!CheckBagHasItem(ITEM_COURIER_PARCEL, 1));
-    // A parcel whose recipient can't be placed is settled, its PARCEL removed and nothing paid.
+    // A parcel whose sender can't be placed is settled, its PARCEL removed and nothing paid.
     GiveBrockToMisty();
-    gSaveBlock3Ptr->notableHaunts.courier.recipient = NOTABLE_TRAINER_TATE_LIZA;
+    gSaveBlock3Ptr->notableHaunts.courier.sender = NOTABLE_TRAINER_TATE_LIZA;
     EXPECT(NotableHaunts_OnLoad());
     EXPECT(!NotableHaunts_IsCourierActive());
     EXPECT(!CheckBagHasItem(ITEM_COURIER_PARCEL, 1));
@@ -420,8 +423,6 @@ TEST("Courier: every trail and delivery line fits the message box")
     }
     for (recipient = 1; recipient <= NOTABLE_TRAINER_COUNT; recipient++)
     {
-        if (recipient == NOTABLE_TRAINER_TATE_LIZA)
-            continue;
         sender = recipient == NOTABLE_TRAINER_BROCK ? NOTABLE_TRAINER_MISTY : NOTABLE_TRAINER_BROCK;
         NotableHaunts_ClearCourier();
         EXPECT(NotableHaunts_StartCourier(sender, recipient));
@@ -471,10 +472,9 @@ TEST("Courier: the specials run from a script")
 }
 
 // A Gym Leader's own object on their Gym's map, as the overworld would have it loaded, and that object's own script.
-static const u8 *StandInGym(u8 characterId, struct ObjectEvent *object)
+// Stands the player on a map with one of its objects (by local id) spawned in object; returns the object's script.
+static const u8 *StandAtObject(u16 map, u8 localId, struct ObjectEvent *object)
 {
-    const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[WorldSim_SlotForCharacter(characterId)];
-    u16 map = WorldSim_NodeMap(trainer->gymNode);
     const struct MapEvents *events = Overworld_GetMapHeaderByGroupAndId(map >> 8, map & 0xFF)->events;
     u32 i;
 
@@ -482,13 +482,28 @@ static const u8 *StandInGym(u8 characterId, struct ObjectEvent *object)
     gSaveBlock1Ptr->location.mapNum = map & 0xFF;
     memset(object, 0, sizeof(*object));
     object->active = TRUE;
-    object->localId = trainer->leaderLocalId;
+    object->localId = localId;
     for (i = 0; i < events->objectEventCount; i++)
     {
-        if (events->objectEvents[i].localId == trainer->leaderLocalId)
+        if (events->objectEvents[i].localId == localId)
             return events->objectEvents[i].script;
     }
     return NULL;
+}
+
+// The leader's own Gym object: the world record's, or a face-only leader's first.
+static const u8 *StandInGym(u8 characterId, struct ObjectEvent *object)
+{
+    const struct WayfarerWorldTrainer *trainer;
+    const struct NotableHauntGymObject *gym;
+
+    if (NotableHaunts_IsFaceOnlyLeader(characterId))
+    {
+        gym = &gNotableHauntFaceOnlyGyms[NotableHaunts_GetTrainerHometown(characterId)];
+        return StandAtObject(gym->map, gym->localIds[0], object);
+    }
+    trainer = &gWayfarerWorldTrainers[WorldSim_SlotForCharacter(characterId)];
+    return StandAtObject(WorldSim_NodeMap(trainer->gymNode), trainer->leaderLocalId, object);
 }
 
 // A parcel for Misty, out while she's home in her Gym as the game would have it: not placed, her Gym object shown,
@@ -692,27 +707,23 @@ TEST("Courier at a Gym: Giovanni's Viridian Gym object delivers a parcel for him
     EndCourier();
 }
 
-TEST("Courier at a Gym: every Gym Leader with a world record takes a parcel at their own Gym, in every region")
+TEST("Courier at a Gym: every Gym Leader takes a parcel at their own Gym, in every region, face-only or not")
 {
     struct WarpData location = gSaveBlock1Ptr->location;
     struct ObjectEvent leader;
     const u8 *gymScript;
-    u64 noRecord = 0;
+    u64 faceOnly = 0;
     u32 regions = 0;
     u8 id;
 
     for (id = 1; id <= NOTABLE_TRAINER_COUNT; id++)
     {
         u8 sender = id == NOTABLE_TRAINER_BROCK ? NOTABLE_TRAINER_MISTY : NOTABLE_TRAINER_BROCK;
-        u8 hometown = NotableHaunts_GetTrainerHometown(id);
 
-        if (hometown == HAUNT_HOMETOWN_NONE)
+        if (NotableHaunts_GetTrainerHometown(id) == HAUNT_HOMETOWN_NONE)
             continue;
-        if (WorldSim_SlotForCharacter(id) >= WORLD_SIM_TRAINER_COUNT)
-        {
-            noRecord |= 1ull << (id - 1);
-            continue;
-        }
+        if (NotableHaunts_IsFaceOnlyLeader(id))
+            faceOnly |= 1ull << (id - 1);
         ResetCourier(20);
         gymScript = StandInGym(id, &leader);
         EXPECT(gymScript != NULL);
@@ -720,6 +731,11 @@ TEST("Courier at a Gym: every Gym Leader with a world record takes a parcel at t
         NotableFriendship_MarkIntroduced(id);
         EXPECT(CanGiveNotableRewardNow(id));
         EXPECT(NotableCourier_GymObjectScript(&leader, gymScript) == NotableCourier_EventScript_GymDelivery);
+        // Another object of the same Gym (not a twin's) doesn't deliver.
+        leader.localId = leader.localId == 2 ? 3 : 2;
+        EXPECT(NotableCourier_GymObjectScript(&leader, gymScript) == gymScript);
+        leader.localId = 0;
+        gymScript = StandInGym(id, &leader);
         NotableHaunts_ClearCourier();
         EXPECT(NotableCourier_GymObjectScript(&leader, gymScript) == gymScript);
         regions |= 1 << GetNotableTrainerById(id)->homeRegion;
@@ -727,11 +743,60 @@ TEST("Courier at a Gym: every Gym Leader with a world record takes a parcel at t
         EndCourier();
     }
     EXPECT_EQ(regions, (1 << NOTABLE_REGION_KANTO) | (1 << NOTABLE_REGION_JOHTO) | (1 << NOTABLE_REGION_HOENN));
-    // The face-only Hoenn leaders have no world record, so no Gym object of theirs takes a parcel, and the home
-    // Gyms never name them: a parcel reaches them only while they are placed at a haunt.
-    EXPECT_EQ(noRecord, (1ull << (NOTABLE_TRAINER_ROXANNE - 1)) | (1ull << (NOTABLE_TRAINER_BRAWLY - 1))
+    // The face-only Hoenn leaders have no world record: their Gym objects come from the generated table.
+    EXPECT_EQ(faceOnly, (1ull << (NOTABLE_TRAINER_ROXANNE - 1)) | (1ull << (NOTABLE_TRAINER_BRAWLY - 1))
                       | (1ull << (NOTABLE_TRAINER_WATTSON - 1)) | (1ull << (NOTABLE_TRAINER_FLANNERY - 1))
                       | (1ull << (NOTABLE_TRAINER_WINONA - 1)) | (1ull << (NOTABLE_TRAINER_TATE_LIZA - 1)));
+}
+
+TEST("Courier at a Gym: Tate & Liza's parcel is delivered by either twin's object at the Mossdeep Gym")
+{
+    struct WarpData location = gSaveBlock1Ptr->location;
+    const struct NotableHauntGymObject *gym = &gNotableHauntFaceOnlyGyms[HAUNT_HOMETOWN_MOSSDEEP];
+    struct ObjectEvent twin;
+    const u8 *script;
+    u32 i;
+
+    ResetCourier(20);
+    EXPECT(NotableHaunts_StartCourier(NOTABLE_TRAINER_NORMAN, NOTABLE_TRAINER_TATE_LIZA));
+    NotableFriendship_MarkIntroduced(NOTABLE_TRAINER_TATE_LIZA);
+    EXPECT_EQ(gym->map, MAP_MOSSDEEP_CITY_GYM);
+    for (i = 0; i < ARRAY_COUNT(gym->localIds); i++)
+    {
+        EXPECT(gym->localIds[i] != 0);
+        script = StandAtObject(gym->map, gym->localIds[i], &twin);
+        EXPECT(script == MossdeepCity_Gym_EventScript_TateAndLiza);
+        EXPECT(NotableCourier_GymObjectScript(&twin, script) == NotableCourier_EventScript_GymDelivery);
+    }
+    // Tate & Liza are never placed, so they never send one.
+    NotableHaunts_ClearCourier();
+    EXPECT(!NotableHaunts_StartCourier(NOTABLE_TRAINER_TATE_LIZA, NOTABLE_TRAINER_NORMAN));
+    gSaveBlock1Ptr->location = location;
+    EndCourier();
+}
+
+TEST("Courier at home: a face-only leader is at home whenever their Gym object is shown; Wattson not while he's outside")
+{
+    u16 flag = GetObjectEventFlagIdByLocalIdAndMap(gNotableHauntFaceOnlyGyms[HAUNT_HOMETOWN_MAUVILLE].localIds[0],
+                                                   MAP_NUM(MAP_MAUVILLE_CITY_GYM), MAP_GROUP(MAP_MAUVILLE_CITY_GYM));
+    bool32 hidden = FlagGet(flag);
+
+    // His Gym object's hide flag (FLAG_HIDE_MAUVILLE_GYM_WATTSON, under Wayfarer's Hoenn ids).
+    EXPECT(flag != 0);
+    EXPECT(WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_ROXANNE));
+    EXPECT(WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_TATE_LIZA));
+    FlagClear(flag);
+    EXPECT(WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_WATTSON));
+    EXPECT(NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_WATTSON));
+    // Out in Mauville with his New Mauville request: his Gym object is hidden, and he isn't home.
+    FlagSet(flag);
+    EXPECT(!WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_WATTSON));
+    EXPECT(!NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_WATTSON));
+    if (!hidden)
+        FlagClear(flag);
+    // A traveller away from Hoenn, with the ticket, may send a parcel home to any of them.
+    EXPECT(!NotableHaunts_IsFaceOnlyLeader(NOTABLE_TRAINER_NORMAN));
+    EXPECT(!NotableHaunts_IsFaceOnlyLeader(NOTABLE_TRAINER_BLUE));
 }
 
 #endif // IS_WAYFARER
