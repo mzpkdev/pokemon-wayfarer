@@ -403,6 +403,11 @@ OlivineCity_Gym_EventScript_Jasmine_Trade::
 
 OlivineCity_Gym_EventScript_JasmineDeclineTrade::
 	msgbox OlivineCity_Gym_Text_JasmineDeclineTrade, MSGBOX_DEFAULT
+#if IS_WAYFARER
+	@ A NO or a cancelled pick ends as her other post-badge talks do. The pick leaves its result in VAR_0x8004.
+	setvar VAR_0x8004, NOTABLE_TRAINER_JASMINE
+	call NotableTalk_EventScript_Farewell
+#endif
 	release
 	end
 
@@ -421,7 +426,7 @@ OlivineCity_Gym_EventScript_JasmineTradeCompleted::
 OlivineCity_Gym_Text_JasmineWantToTrade:
 	.string "…Um, {PLAYER}…\n"
 #if IS_WAYFARER
-	.string "AMPHY is well again, thanks to you.\p"
+	.string "…AMPHY is well again, thanks to you.\p"
 #endif
 	.string "I have something to ask you.\p"
 	.string "I've raised this STEELIX since it\n"
