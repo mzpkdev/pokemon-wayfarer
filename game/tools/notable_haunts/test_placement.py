@@ -238,8 +238,8 @@ MAP_ADDS = {
 
 # Per region: (the elite gate's TR, how many open below it, how many open from it), one in six of the active haunts,
 # rounded up. Kanto: 3 of 17 below TR 80, 4 of 22 from 80. Johto: 3 of 18 below TR 120, 4 of 19 from 120. Hoenn: 3 of
-# 16 below TR 80, 3 of 18 from 80.
-OPEN_COUNTS = {"kanto": (80, 3, 4), "johto": (120, 3, 4), "hoenn": (80, 3, 3)}
+# 16 below TR 80, 3 of 18 from 80. The islands, Sevii and Alola as one group with no elite haunt: 2 of 8 throughout.
+OPEN_COUNTS = {"kanto": (80, 3, 4), "johto": (120, 3, 4), "hoenn": (80, 3, 3), "islands": (80, 2, 2)}
 
 PLACEMENT = P.shared()
 
