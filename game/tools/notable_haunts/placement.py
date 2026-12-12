@@ -175,6 +175,7 @@ class Placement:
             near = catalog.next_door(ROOT)
             next_door = {h["slug"]: {town for town, maps in near.items() if set(h["maps"]) & maps} for h in self.haunts}
         self.next_door = next_door
+        self._badge_stats = {}
 
     # --- Candidates ---------------------------------------------------------------------------------------------
     def qualifies(self, t, h, wp, world):
@@ -289,6 +290,37 @@ class Placement:
         return out
 
 
+    # --- The spec's worked-example numbers ---------------------------------------------------------------------
+    def badge_stats(self, badges, last_day=3000):
+        """Per badge count (Kanto badges in story order, no league event, no partner), for each haunt that opens:
+        (the share of days 2 to last_day it is open, {who holds it, "(empty)" for no one: their share of its open
+        days}). Each badge count is simulated once and kept."""
+        key = (badges, last_day)
+        if key not in self._badge_stats:
+            wp, world = world_progress(badges), World.kanto_badges(min(badges, 8))
+            counts = {}
+            for day in range(2, last_day + 1):
+                for h, t, _ in self.place(day, wp, world):
+                    held = counts.setdefault(h["slug"], {})
+                    name = t["name"] if t else "(empty)"
+                    held[name] = held.get(name, 0) + 1
+            self._badge_stats[key] = {
+                slug: (sum(held.values()) / (last_day - 1), {n: c / sum(held.values()) for n, c in held.items()})
+                for slug, held in counts.items()}
+        return self._badge_stats[key]
+
+
+_SHARED = None
+
+
+def shared():
+    """One Placement for every caller in a process, so a test run simulates each badge count once."""
+    global _SHARED
+    if _SHARED is None:
+        _SHARED = Placement()
+    return _SHARED
+
+
 def world_progress(badges):
     """v0 world progress: +10 for each of the first eight badges, then +5 each."""
     return badges * 10 if badges <= 8 else 80 + (badges - 8) * 5
@@ -299,17 +331,9 @@ def report(pl, slug, last_day=3000, badge_counts=range(0, 13)):
     last_day, and who holds it on its open days (no league event, no partner, Kanto badges in story order)."""
     lines = []
     for badges in badge_counts:
-        wp = world_progress(badges)
-        world = World.kanto_badges(min(badges, 8))
-        held, open_days = {}, 0
-        for day in range(2, last_day + 1):
-            for h, t, _ in pl.place(day, wp, world):
-                if h["slug"] == slug:
-                    open_days += 1
-                    name = t["name"] if t else "(empty)"
-                    held[name] = held.get(name, 0) + 1
-        shares = ", ".join(f"{n} {100 * c / open_days:.0f}%" for n, c in sorted(held.items(), key=lambda kv: -kv[1]))
-        lines.append(f"{badges:2} badges (wp {wp:3}): open {100 * open_days / (last_day - 1):.1f}%: {shares}")
+        rate, held = pl.badge_stats(badges, last_day).get(slug, (0, {}))
+        shares = ", ".join(f"{n} {100 * s:.0f}%" for n, s in sorted(held.items(), key=lambda kv: -kv[1]))
+        lines.append(f"{badges:2} badges (wp {world_progress(badges):3}): open {100 * rate:.1f}%: {shares}")
     return "\n".join(lines)
 
 
