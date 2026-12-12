@@ -301,6 +301,41 @@ static const u16 sHauntMaps_HoennVictoryRoad[] = {MAP_VICTORY_ROAD_1F};
 static const u8 sHauntName_BattleFrontier[] = _("BATTLE FRONTIER");
 static const u16 sHauntMaps_BattleFrontier[] = {MAP_BATTLE_FRONTIER_OUTSIDE_WEST};
 
+static const u8 sHauntName_EmberSpa[] = _("EMBER SPA");
+static const u16 sHauntMaps_EmberSpa[] = {MAP_ONE_ISLAND_KINDLE_ROAD_EMBER_SPA};
+
+static const u8 sHauntName_TreasureBeach[] = _("TREASURE BEACH");
+static const u16 sHauntMaps_TreasureBeach[] = {MAP_ONE_ISLAND_TREASURE_BEACH};
+static const u8 sHauntDone_TreasureBeach[] = _("That's it. I must have dropped it\ncombing the sand.");
+static const u8 sHauntHint0_TreasureBeach[] = _("at the north tip");
+static const u8 sHauntHint1_TreasureBeach[] = _("by the big rocks");
+static const u8 sHauntHint2_TreasureBeach[] = _("at the south end");
+static const struct NotableHauntLostSpot sHauntLostSpots_TreasureBeach[] =
+{
+    {{MAP_ONE_ISLAND_TREASURE_BEACH, 9, 18}, sHauntHint0_TreasureBeach},
+    {{MAP_ONE_ISLAND_TREASURE_BEACH, 17, 26}, sHauntHint1_TreasureBeach},
+    {{MAP_ONE_ISLAND_TREASURE_BEACH, 12, 34}, sHauntHint2_TreasureBeach},
+};
+
+static const u8 sHauntName_CapeBrink[] = _("CAPE BRINK");
+static const u16 sHauntMaps_CapeBrink[] = {MAP_TWO_ISLAND_CAPE_BRINK};
+
+static const u8 sHauntName_ResortGorgeous[] = _("RESORT GORGEOUS");
+static const u16 sHauntMaps_ResortGorgeous[] = {MAP_FIVE_ISLAND_RESORT_GORGEOUS};
+
+static const u8 sHauntName_TrainerTower[] = _("TRAINER TOWER");
+static const u16 sHauntMaps_TrainerTower[] = {MAP_SEVEN_ISLAND_TRAINER_TOWER};
+
+static const u8 sHauntName_TanobyRuins[] = _("TANOBY RUINS");
+static const u16 sHauntMaps_TanobyRuins[] = {MAP_SEVEN_ISLAND_TANOBY_RUINS};
+
+static const u8 sHauntName_MelemeleBeach[] = _("MELEMELE BEACH");
+static const u16 sHauntMaps_MelemeleBeach[] = {MAP_MELEMELE_ISLE_HNS};
+static const u8 sHauntDone_MelemeleBeach[] = _("Thanks. Just the thing on a hot beach.");
+
+static const u8 sHauntName_AkalaForest[] = _("AKALA FOREST");
+static const u16 sHauntMaps_AkalaForest[] = {MAP_AKALA_FOREST_HNS};
+
 const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT] =
 {
     [NOTABLE_HAUNT_ROUTE_1 - 1] =
@@ -1546,6 +1581,170 @@ const struct NotableHaunt gNotableHaunts[NOTABLE_HAUNT_COUNT] =
         .hometown = HAUNT_HOMETOWN_NONE,
         .nextDoor = 0,
         .mapCount = ARRAY_COUNT(sHauntMaps_BattleFrontier),
+    },
+    [NOTABLE_HAUNT_EMBER_SPA - 1] =
+    {
+        .name = sHauntName_EmberSpa,
+        .maps = sHauntMaps_EmberSpa,
+        .themeMask = (1 << TYPE_FIRE) | (1 << TYPE_ROCK),
+        .stand = {MAP_ONE_ISLAND_KINDLE_ROAD_EMBER_SPA, 13, 31},
+        .buddy = {MAP_ONE_ISLAND_KINDLE_ROAD_EMBER_SPA, 13, 32},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_RELAX | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_EMBER_SPA,
+        .region = HAUNT_REGION_SEVII,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_EGG_SITTING,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_EmberSpa),
+    },
+    [NOTABLE_HAUNT_TREASURE_BEACH - 1] =
+    {
+        .name = sHauntName_TreasureBeach,
+        .maps = sHauntMaps_TreasureBeach,
+        .lostSpots = sHauntLostSpots_TreasureBeach,
+        .doneLine = sHauntDone_TreasureBeach,
+        .themeMask = (1 << TYPE_WATER) | (1 << TYPE_GROUND),
+        .stand = {MAP_ONE_ISLAND_TREASURE_BEACH, 10, 22},
+        .buddy = {MAP_ONE_ISLAND_TREASURE_BEACH, 11, 22},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE | HAUNT_ACTIVITY_RELAX,
+        .number = NOTABLE_HAUNT_TREASURE_BEACH,
+        .region = HAUNT_REGION_SEVII,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_LOST_SOMETHING,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_TreasureBeach),
+        .lostSpotCount = ARRAY_COUNT(sHauntLostSpots_TreasureBeach),
+    },
+    [NOTABLE_HAUNT_CAPE_BRINK - 1] =
+    {
+        .name = sHauntName_CapeBrink,
+        .maps = sHauntMaps_CapeBrink,
+        .themeMask = (1 << TYPE_NORMAL) | (1 << TYPE_GRASS) | (1 << TYPE_ELECTRIC),
+        .stand = {MAP_TWO_ISLAND_CAPE_BRINK, 11, 18},
+        .buddy = {MAP_TWO_ISLAND_CAPE_BRINK, 12, 18},
+        .questArg = SPECIES_MORPEKO,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE | HAUNT_ACTIVITY_RELAX,
+        .number = NOTABLE_HAUNT_CAPE_BRINK,
+        .region = HAUNT_REGION_SEVII,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_CATCH_ME_ONE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_CapeBrink),
+    },
+    [NOTABLE_HAUNT_RESORT_GORGEOUS - 1] =
+    {
+        .name = sHauntName_ResortGorgeous,
+        .maps = sHauntMaps_ResortGorgeous,
+        .themeMask = (1 << TYPE_WATER),
+        .stand = {MAP_FIVE_ISLAND_RESORT_GORGEOUS, 22, 10},
+        .buddy = {MAP_FIVE_ISLAND_RESORT_GORGEOUS, 23, 10},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_GAMBLE | HAUNT_ACTIVITY_SIGHTSEE,
+        .number = NOTABLE_HAUNT_RESORT_GORGEOUS,
+        .region = HAUNT_REGION_SEVII,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_TRADE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_ResortGorgeous),
+    },
+    [NOTABLE_HAUNT_TRAINER_TOWER - 1] =
+    {
+        .name = sHauntName_TrainerTower,
+        .maps = sHauntMaps_TrainerTower,
+        .themeMask = 0,
+        .stand = {MAP_SEVEN_ISLAND_TRAINER_TOWER, 58, 9},
+        .buddy = {MAP_SEVEN_ISLAND_TRAINER_TOWER, 59, 9},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_TRAINER_TOWER,
+        .region = HAUNT_REGION_SEVII,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_COURIER,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_TrainerTower),
+    },
+    [NOTABLE_HAUNT_TANOBY_RUINS - 1] =
+    {
+        .name = sHauntName_TanobyRuins,
+        .maps = sHauntMaps_TanobyRuins,
+        .themeMask = (1 << TYPE_ROCK) | (1 << TYPE_PSYCHIC),
+        .stand = {MAP_SEVEN_ISLAND_TANOBY_RUINS, 66, 3},
+        .buddy = {MAP_SEVEN_ISLAND_TANOBY_RUINS, 65, 3},
+        .questArg = 0,
+        .activities = HAUNT_ACTIVITY_STUDY,
+        .number = NOTABLE_HAUNT_TANOBY_RUINS,
+        .region = HAUNT_REGION_SEVII,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_QUIZ,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_TanobyRuins),
+    },
+    [NOTABLE_HAUNT_MELEMELE_BEACH - 1] =
+    {
+        .name = sHauntName_MelemeleBeach,
+        .maps = sHauntMaps_MelemeleBeach,
+        .doneLine = sHauntDone_MelemeleBeach,
+        .themeMask = (1 << TYPE_WATER) | (1 << TYPE_NORMAL),
+        .stand = {MAP_MELEMELE_ISLE_HNS, 46, 34},
+        .buddy = {MAP_MELEMELE_ISLE_HNS, 47, 34},
+        .questArg = HAUNT_ITEM_KIND_DRINK,
+        .activities = HAUNT_ACTIVITY_RELAX | HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_MELEMELE_BEACH,
+        .region = HAUNT_REGION_ALOLA,
+        .setting = HAUNT_SETTING_PUBLIC,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_BRING_ME,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_MelemeleBeach),
+    },
+    [NOTABLE_HAUNT_AKALA_FOREST - 1] =
+    {
+        .name = sHauntName_AkalaForest,
+        .maps = sHauntMaps_AkalaForest,
+        .themeMask = (1 << TYPE_GRASS) | (1 << TYPE_BUG),
+        .stand = {MAP_AKALA_FOREST_HNS, 4, 19},
+        .buddy = {MAP_AKALA_FOREST_HNS, 5, 19},
+        .questArg = SPECIES_ORICORIO_POM_POM,
+        .activities = HAUNT_ACTIVITY_SIGHTSEE | HAUNT_ACTIVITY_TRAIN,
+        .number = NOTABLE_HAUNT_AKALA_FOREST,
+        .region = HAUNT_REGION_ALOLA,
+        .setting = HAUNT_SETTING_REMOTE,
+        .bySea = FALSE,
+        .capacity = 1,
+        .quest = HAUNT_QUEST_CATCH_ME_ONE,
+        .eliteTR = 0,
+        .hometown = HAUNT_HOMETOWN_NONE,
+        .nextDoor = 0,
+        .mapCount = ARRAY_COUNT(sHauntMaps_AkalaForest),
     },
 };
 

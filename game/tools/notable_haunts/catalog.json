@@ -2298,6 +2298,310 @@
       "quest": {
         "type": "swap_battle"
       }
+    },
+    {
+      "number": 60,
+      "slug": "ember_spa",
+      "name": "EMBER SPA",
+      "region": "sevii",
+      "themes": [
+        "fire",
+        "rock"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "relax",
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_ONE_ISLAND_KINDLE_ROAD_EMBER_SPA"
+      ],
+      "stand": {
+        "map": "MAP_ONE_ISLAND_KINDLE_ROAD_EMBER_SPA",
+        "x": 13,
+        "y": 31
+      },
+      "buddy": {
+        "map": "MAP_ONE_ISLAND_KINDLE_ROAD_EMBER_SPA",
+        "x": 13,
+        "y": 32
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "egg_sitting"
+      }
+    },
+    {
+      "number": 61,
+      "slug": "treasure_beach",
+      "name": "TREASURE BEACH",
+      "region": "sevii",
+      "themes": [
+        "water",
+        "ground"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee",
+        "relax"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_ONE_ISLAND_TREASURE_BEACH"
+      ],
+      "stand": {
+        "map": "MAP_ONE_ISLAND_TREASURE_BEACH",
+        "x": 10,
+        "y": 22
+      },
+      "buddy": {
+        "map": "MAP_ONE_ISLAND_TREASURE_BEACH",
+        "x": 11,
+        "y": 22
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "lost_something",
+        "spots": [
+          {
+            "map": "MAP_ONE_ISLAND_TREASURE_BEACH",
+            "x": 9,
+            "y": 18,
+            "hint": "at the north tip"
+          },
+          {
+            "map": "MAP_ONE_ISLAND_TREASURE_BEACH",
+            "x": 17,
+            "y": 26,
+            "hint": "by the big rocks"
+          },
+          {
+            "map": "MAP_ONE_ISLAND_TREASURE_BEACH",
+            "x": 12,
+            "y": 34,
+            "hint": "at the south end"
+          }
+        ]
+      },
+      "lines": {
+        "done": "That's it. I must have dropped it combing the sand."
+      }
+    },
+    {
+      "number": 62,
+      "slug": "cape_brink",
+      "name": "CAPE BRINK",
+      "region": "sevii",
+      "themes": [
+        "normal",
+        "grass",
+        "electric"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee",
+        "relax"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_TWO_ISLAND_CAPE_BRINK"
+      ],
+      "stand": {
+        "map": "MAP_TWO_ISLAND_CAPE_BRINK",
+        "x": 11,
+        "y": 18
+      },
+      "buddy": {
+        "map": "MAP_TWO_ISLAND_CAPE_BRINK",
+        "x": 12,
+        "y": 18
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "catch_me_one",
+        "species": "SPECIES_MORPEKO"
+      }
+    },
+    {
+      "number": 63,
+      "slug": "resort_gorgeous",
+      "name": "RESORT GORGEOUS",
+      "region": "sevii",
+      "themes": [
+        "water"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "gamble",
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_FIVE_ISLAND_RESORT_GORGEOUS"
+      ],
+      "stand": {
+        "map": "MAP_FIVE_ISLAND_RESORT_GORGEOUS",
+        "x": 22,
+        "y": 10
+      },
+      "buddy": {
+        "map": "MAP_FIVE_ISLAND_RESORT_GORGEOUS",
+        "x": 23,
+        "y": 10
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "trade"
+      }
+    },
+    {
+      "number": 64,
+      "slug": "trainer_tower",
+      "name": "TRAINER TOWER",
+      "region": "sevii",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_SEVEN_ISLAND_TRAINER_TOWER"
+      ],
+      "stand": {
+        "map": "MAP_SEVEN_ISLAND_TRAINER_TOWER",
+        "x": 58,
+        "y": 9
+      },
+      "buddy": {
+        "map": "MAP_SEVEN_ISLAND_TRAINER_TOWER",
+        "x": 59,
+        "y": 9
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "courier"
+      }
+    },
+    {
+      "number": 65,
+      "slug": "tanoby_ruins",
+      "name": "TANOBY RUINS",
+      "region": "sevii",
+      "themes": [
+        "rock",
+        "psychic"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "study"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_SEVEN_ISLAND_TANOBY_RUINS"
+      ],
+      "stand": {
+        "map": "MAP_SEVEN_ISLAND_TANOBY_RUINS",
+        "x": 66,
+        "y": 3
+      },
+      "buddy": {
+        "map": "MAP_SEVEN_ISLAND_TANOBY_RUINS",
+        "x": 65,
+        "y": 3
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "quiz"
+      }
+    },
+    {
+      "number": 66,
+      "slug": "melemele_beach",
+      "name": "MELEMELE BEACH",
+      "region": "alola",
+      "themes": [
+        "water",
+        "normal"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "relax",
+        "train"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_MELEMELE_ISLE_HNS"
+      ],
+      "stand": {
+        "map": "MAP_MELEMELE_ISLE_HNS",
+        "x": 46,
+        "y": 34
+      },
+      "buddy": {
+        "map": "MAP_MELEMELE_ISLE_HNS",
+        "x": 47,
+        "y": 34
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "bring_me",
+        "kind": "drink"
+      },
+      "lines": {
+        "done": "Thanks. Just the thing on a hot beach."
+      }
+    },
+    {
+      "number": 67,
+      "slug": "akala_forest",
+      "name": "AKALA FOREST",
+      "region": "alola",
+      "themes": [
+        "grass",
+        "bug"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee",
+        "train"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_AKALA_FOREST_HNS"
+      ],
+      "stand": {
+        "map": "MAP_AKALA_FOREST_HNS",
+        "x": 4,
+        "y": 19
+      },
+      "buddy": {
+        "map": "MAP_AKALA_FOREST_HNS",
+        "x": 5,
+        "y": 19
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "catch_me_one",
+        "species": "SPECIES_ORICORIO_POM_POM"
+      }
     }
   ]
 }
