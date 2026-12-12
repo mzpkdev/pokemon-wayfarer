@@ -6922,7 +6922,11 @@ the proposal's `YES`, and pay the reward.
   be given now, the Courier trail after an egg follow-up, the delivery's
   readiness gate and order, and Trade's talk step (the filler's proposal,
   the trade-back's while the trainer holds a record, `QUIRK` with no
-  offer), its owed done flow and its line widths. A
+  offer), its owed done flow, its line widths, its script from `YES` to
+  the first line for each way it ends with nothing traded (a full record
+  pool, a cancelled pick, an unfair or fused pick, no room in the Bag or
+  the mailbox), and the buddy after a trade, which shows the traded
+  POKéMON only when the offered slot is the buddy's. A
   journey
   ([wayfarer-notable-haunts-quests.e2e.ts](../../../e2e/src/journeys/wayfarer-notable-haunts-quests.e2e.ts))
   plays each quest through to the reward: the Pewter Museum's Quiz with
@@ -6955,7 +6959,7 @@ the proposal's `YES`, and pay the reward.
   Blue on day 9 at world progress 50: a SLUGMA refused as unfair, a Lv 23
   HOUNDOUR traded for his SCYTHER (the done line, `PRAISE`, the reward,
   the claim), `QUIRK` for the rest of the placement, then at his next
-  placement the trade-back, HOUNDOUR home, and his SCYTHER offered again;
+  placement the trade-back, with only his SCYTHER lit at the pick, HOUNDOUR home, and his SCYTHER offered again;
   and with a full Bag the trade stands, SILK SCARF is owed, the next talk
   plays the done flow again with no pick, and once a slot frees it pays
   and claims. The haunt

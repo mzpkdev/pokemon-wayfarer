@@ -214,8 +214,9 @@ type Drive = {
   // The option to take at each multichoice prompt, by the prompt's index in the talk.
   choose?: (prompt: number) => number
   battle?: "win" | "lose"
-  // A party-only pick (Trade): the storage screen's party, its first POKéMON, then the trade scene.
-  partyPick?: boolean
+  // A party-only pick (Trade): on each storage screen, the party's first POKéMON, then the trade scene. The
+  // refused party slots must be dimmed: A on one opens no menu.
+  partyPick?: boolean | { refused: number[] }
 }
 type Talk = { text: string; prompts: number; screens: string[] }
 
@@ -224,8 +225,12 @@ type Talk = { text: string; prompts: number; screens: string[] }
 // screen) with A, and ends a battle as asked. Returns each distinct text seen (line breaks as spaces), how many
 // multichoice prompts were answered, and the screens that opened; captures each box and screen.
 // Picks the first party POKéMON on the storage screen, as a party-only pick needs: down to the party button, the
-// slot, then SELECT.
-const pickFirstPartyMon = async (game: GameSession, name: string): Promise<void> => {
+// slot, then SELECT. Each refused slot is tried first: a dimmed POKéMON opens no menu.
+const pickFirstPartyMon = async (
+  game: GameSession,
+  name: string,
+  refused: number[] = [],
+): Promise<void> => {
   await game.storage.waitForReady()
   for (let row = 0; row < 5; row++) {
     await game.controls.press("down")
@@ -238,6 +243,30 @@ const pickFirstPartyMon = async (game: GameSession, name: string): Promise<void>
   )
   await game.wait.frames(30)
   await capture(game, `${name}-pick`)
+  for (const slot of refused) {
+    for (let i = 0; i < slot; i++) {
+      await game.controls.press("down")
+      await game.wait.frames(12)
+    }
+    await game.wait.until(
+      (state) => state.storage.cursor.position === slot,
+      `party slot ${slot} on the selection screen`,
+    )
+    await game.controls.press("a")
+    await game.wait.frames(40)
+    const state = await game.state.read()
+    if (state.storage.ui === "mon-menu")
+      throw new Error(`${name}: party slot ${slot} opened a menu; it should be dimmed`)
+    await capture(game, `${name}-refused-${slot}`)
+    for (let i = 0; i < slot; i++) {
+      await game.controls.press("up")
+      await game.wait.frames(12)
+    }
+    await game.wait.until(
+      (state) => state.storage.cursor.position === 0,
+      "party slot 0 on the selection screen",
+    )
+  }
   await game.controls.press("a")
   await game.wait.until((state) => state.storage.ui === "mon-menu", "the picked POKéMON's menu")
   await game.wait.frames(60)
@@ -255,7 +284,8 @@ const talk = async (game: GameSession, name: string, drive: Drive = {}): Promise
   let prompts = 0
   let battled = false
   let picked = false
-  let partyPicked = false
+  // After a party pick: the dialogue sequence it left, so a field box that opens after it is told from the scene.
+  let pickSequence: number | undefined
   let scene = false
   let offField = 0
   // A page break inside one message (\l scrolls, \p clears) waits in the text printer, which awaitingButton doesn't
@@ -346,15 +376,15 @@ const talk = async (game: GameSession, name: string, drive: Drive = {}): Promise
       }
       await game.wait.frames(12)
     } else if (mode === "storage" && drive.partyPick) {
-      if (!partyPicked) {
-        partyPicked = true
-        await pickFirstPartyMon(game, name)
-      } else await game.wait.frames(12)
-    } else if (state.phase === "boot" && partyPicked) {
+      // Each pick screen in the talk gets its own pick; the screen has closed when this returns.
+      await pickFirstPartyMon(game, name, drive.partyPick === true ? [] : drive.partyPick.refused)
+      pickSequence = (await game.state.read()).dialogue.sequence
+    } else if (state.phase === "boot" && pickSequence !== undefined) {
       // The trade scene, off the field: its own messages take A, as the player reads them through. Coming back
       // from the pick, the phase reads off the field for a few frames after the field's next box opens, so only a
-      // screen that stays off the field gets a press.
-      if (offField >= 8) {
+      // screen that stays off the field, with no field box since the pick, gets a press; a field box waits for the
+      // branches above, and their guard against a second wait on one message.
+      if (offField >= 8 && state.dialogue.sequence === pickSequence) {
         if (!scene) {
           scene = true
           await capture(game, `${name}-scene`)
@@ -900,7 +930,11 @@ describe.sequential("Wayfarer notable haunt quests", () => {
 
     // His next placement there: the trade-back, only his SCYTHER lit, and HOUNDOUR comes home.
     await clearClaim(cinnabarShore.haunt)
-    const back = await talk(game, "trade-back", { answer: "yes", partyPick: true })
+    const back = await talk(game, "trade-back", {
+      answer: "yes",
+      // Only his SCYTHER is lit: the PIKACHU behind it is dimmed.
+      partyPick: { refused: [1] },
+    })
     for (const line of [
       lines.tradeBackProposal,
       lines.blueYes,

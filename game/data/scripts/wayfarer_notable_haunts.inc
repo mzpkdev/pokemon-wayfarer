@@ -435,13 +435,15 @@ NotableHaunt_EventScript_Owed:
 @ the scene and the traded-slot record, with no save point between them. The trade specials read the character in
 @ VAR_0x8006 and the pick in VAR_0x8004, so no voice line plays from the pick to the record. Once traded, the reward
 @ is owed until it is given, so one that waits plays the done flow again at the next talk.
-NotableHaunt_EventScript_Trade:
+NotableHaunt_EventScript_Trade::
 	copyvar VAR_0x8006, VAR_HAUNT_CHARACTER
 	specialvar VAR_RESULT, NotableTrade_SetUp
 	goto_if_ne VAR_RESULT, NOTABLE_TRADE_REFUSAL_NONE, NotableHaunt_EventScript_NotReady
 	closemessage
 	chooseboxmon SELECT_PC_MON_NOTABLE_TRADE
 	waitstate
+@ The pick's result in VAR_0x8004; the mechanics tests start here.
+NotableHaunt_EventScript_TradePicked::
 	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, NotableHaunt_EventScript_TradeCancelled
 	specialvar VAR_RESULT, NotableTrade_CheckValue
 	goto_if_eq VAR_RESULT, NOTABLE_TRADE_PICK_UNFAIR, NotableHaunt_EventScript_TradeUnfair
