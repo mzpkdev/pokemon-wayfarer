@@ -56,8 +56,17 @@ CURVES = {
 }
 STEPPED = {"burst"}
 
-# Kanto's badges in story order, for the worked examples' badge counts.
-KANTO_BADGE_ORDER = ("brock", "misty", "lt-surge", "erika", "janine", "sabrina", "blaine", "giovanni")
+# Each region's badges in story order, for the worked examples' badge counts. Alola has no Gym badges.
+BADGE_ORDERS = {
+    "kanto": ("brock", "misty", "lt-surge", "erika", "janine", "sabrina", "blaine", "giovanni"),
+    "johto": ("falkner", "bugsy", "whitney", "morty", "chuck", "jasmine", "pryce", "clair"),
+    "hoenn": ("roxanne", "brawly", "wattson", "flannery", "norman", "winona", "tate-liza", "juan"),
+}
+KANTO_BADGE_ORDER = BADGE_ORDERS["kanto"]
+# How a badge count reads: "start", that many badges in the start region's order alone (a player who has only
+# played it); "each", that many in every region's order at once (a player who has travelled; the roadmap's "Who's
+# likely" tables for Johto and Hoenn). Past eight a region holds all eight; world progress still counts every badge.
+BADGE_MODES = ("start", "each")
 
 
 def rotr(v, bits):
@@ -157,6 +166,14 @@ class World:
     @classmethod
     def kanto_badges(cls, count, **kw):
         return cls(badges=set(KANTO_BADGE_ORDER[:count]), **kw)
+
+    @classmethod
+    def with_badges(cls, count, mode="start", region="kanto", **kw):
+        """`count` badges: in `region`'s order alone ("start"), or in every region's order at once ("each")."""
+        if mode not in BADGE_MODES:
+            raise ValueError(f"badge mode {mode!r}: expected one of {BADGE_MODES}")
+        orders = [BADGE_ORDERS[region]] if mode == "start" else BADGE_ORDERS.values()
+        return cls(badges={slug for order in orders for slug in order[:count]}, **kw)
 
 
 class Placement:
@@ -291,13 +308,14 @@ class Placement:
 
 
     # --- The spec's worked-example numbers ---------------------------------------------------------------------
-    def badge_stats(self, badges, last_day=3000):
-        """Per badge count (Kanto badges in story order, no league event, no partner), for each haunt that opens:
+    def badge_stats(self, badges, last_day=3000, mode="start", region="kanto"):
+        """Per badge count (`mode` and `region` as World.with_badges; Kanto's by default; no league event, no
+        partner), for each haunt that opens:
         (the share of days 2 to last_day it is open, {who holds it, "(empty)" for no one: their share of its open
         days}). Each badge count is simulated once and kept."""
-        key = (badges, last_day)
+        key = (badges, last_day, mode, region)
         if key not in self._badge_stats:
-            wp, world = world_progress(badges), World.kanto_badges(min(badges, 8))
+            wp, world = world_progress(badges), World.with_badges(badges, mode, region)
             counts = {}
             for day in range(2, last_day + 1):
                 for h, t, _ in self.place(day, wp, world):
@@ -326,12 +344,12 @@ def world_progress(badges):
     return badges * 10 if badges <= 8 else 80 + (badges - 8) * 5
 
 
-def report(pl, slug, last_day=3000, badge_counts=range(0, 13)):
+def report(pl, slug, last_day=3000, badge_counts=range(0, 13), mode="start", region="kanto"):
     """The spec's worked-example numbers for a haunt: per badge count, how often it opens over days 2 to
-    last_day, and who holds it on its open days (no league event, no partner, Kanto badges in story order)."""
+    last_day, and who holds it on its open days (no league event, no partner, badges as World.with_badges)."""
     lines = []
     for badges in badge_counts:
-        rate, held = pl.badge_stats(badges, last_day).get(slug, (0, {}))
+        rate, held = pl.badge_stats(badges, last_day, mode, region).get(slug, (0, {}))
         shares = ", ".join(f"{n} {100 * s:.0f}%" for n, s in sorted(held.items(), key=lambda kv: -kv[1]))
         lines.append(f"{badges:2} badges (wp {world_progress(badges):3}): open {100 * rate:.1f}%: {shares}")
     return "\n".join(lines)
@@ -340,16 +358,20 @@ def report(pl, slug, last_day=3000, badge_counts=range(0, 13)):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--day", type=int, help="print the placement of this day")
-    p.add_argument("--badges", type=int, default=0, help="Kanto badges in story order, then others")
+    p.add_argument("--badges", type=int, default=0, help="badges held, in story order (see --badge-mode)")
+    p.add_argument("--badge-mode", choices=BADGE_MODES, default="start",
+                   help="start: that many badges in the start region's order; each: in every region's order at once")
+    p.add_argument("--start-region", choices=tuple(BADGE_ORDERS), default="kanto",
+                   help="the region whose badge order 'start' mode follows (default kanto)")
     p.add_argument("--report", metavar="SLUG", help="open rate and draw shares of a haunt, per badge count")
     args = p.parse_args()
     pl = Placement()
     if args.report:
-        print(report(pl, args.report))
+        print(report(pl, args.report, mode=args.badge_mode, region=args.start_region))
         return 0
     if args.day is None:
         p.error("give --day or --report")
-    for h, t, rw in pl.place(args.day, world_progress(args.badges), World.kanto_badges(min(args.badges, 8))):
+    for h, t, rw in pl.place(args.day, world_progress(args.badges), World.with_badges(args.badges, args.badge_mode, args.start_region)):
         print(f"{h['slug']:22} {t['name'] if t else '-':10} {'%d of %d' % rw if rw else ''}")
     return 0
 

@@ -17,6 +17,7 @@ exits and wrong exits, and each Catch me one species on its haunt's land tables.
 """
 
 import argparse
+import copy
 import importlib.util
 import json
 import re
@@ -196,6 +197,16 @@ def validate(data: dict, root: Path = ROOT) -> list:
     species = known_species(root)
     widths = glyph_widths()
     slugs, names = set(), set()
+    # Regions come in fill order, one block each (placement fills Kanto, then Johto, Hoenn, the islands).
+    seen = []
+    for index, h in enumerate(haunts, 1):
+        region = h.get("region")
+        if region not in REGIONS or (seen and region == seen[-1]):
+            continue
+        if region in seen or (seen and REGIONS.index(region) < REGIONS.index(seen[-1])):
+            errors.append(f"haunt {index} ({h.get('slug', '?')}): region {region} breaks the fill order "
+                          f"{', '.join(REGIONS)} (one block each, never interleaved)")
+        seen.append(region)
     for index, h in enumerate(haunts, 1):
         where = f"haunt {index} ({h.get('slug', '?')})"
         if h.get("number") != index:
@@ -341,7 +352,10 @@ WILD_METHODS = ("land", "surf", "fish", "rock")
 
 
 def wild_species(map_const: str, methods=WILD_METHODS) -> set:
-    """Every species of a map's v2 tables of the methods, day and night."""
+    """Every species of a map's v2 tables of the methods, day and night.
+
+    Reads the base map key only. Wanted's pool is the map's base header: a weekday header (`MAP_X:TUESDAY`) is
+    never read here, and the runtime engine reads the base header alone to match."""
     out = set()
     for path in sorted(WILD_TABLES.glob("*.json")):
         if path.stem in ("meta", "tiles", "safari_tiles"):
@@ -361,6 +375,41 @@ def land_species(map_const: str) -> set:
 
 
 BUDDY_ORDER = ((1, 0), (-1, 0), (0, 1), (0, -1))   # E, W, S, N of the standing tile
+
+# Crowding: the runtime spawns the haunt pair only if NotableHaunt_PairFits (notable_haunt_talk.c): 2 free object
+# slots beyond the WALKER_SPAWN_FREE_SLOTS (3, wayfarer_walkers.h) the walkers keep, of OBJECT_EVENTS_COUNT (16).
+OBJECT_SLOTS = 16
+PAIR_SLOTS = 2
+WALKER_RESERVE = 3
+# The player's own object takes one. The POKéMON follower (OW_FOLLOWERS_ENABLED) is not counted: it is the
+# lowest-priority object, and the walker layer takes it off while slots run short (UpdateFollower). A follower
+# that stays out costs a tight map one more slot.
+PLAYER_SLOTS = 1
+MAX_CROWD = OBJECT_SLOTS - PAIR_SLOTS - WALKER_RESERVE - PLAYER_SLOTS   # live templates the pair can sit among: 10
+# The engine spawns a map's templates inside TrySpawnObjectEvents' window around the camera position (event_object_
+# movement.c: left pos.x-2, right pos.x+MAP_OFFSET_W+2, top pos.y, bottom pos.y+MAP_OFFSET_H+2, tested against
+# template + MAP_OFFSET), which is the player's tile in map coordinates: 20 tiles wide, 17 tall, from
+# (x-9, y-7) to (x+10, y+9). The pair is spawned when its tiles are in that window (NotableHaunt_TrySpawnObjects,
+# IsInView), retried at every camera step, and the talk happens with the player beside the standing tile, so the
+# crowd to count is the window of a player on the standing tile: the objects the engine keeps in view there.
+SPAWN_LEFT, SPAWN_RIGHT, SPAWN_TOP, SPAWN_BOTTOM = 9, 10, 7, 9
+# Templates that take no object slot: light sprites (IsLightSpriteGfxId).
+LIGHT_GFX = {"OBJ_EVENT_GFX_LIGHT_SPRITE", "OBJ_EVENT_GFX_LIGHT_HNS", "OBJ_EVENT_GFX_POKE_CENTER_LIGHT_HNS",
+             "OBJ_EVENT_GFX_MART_LIGHT_HNS", "OBJ_EVENT_GFX_SMALL_LIGHT_HNS"}
+RETIRED_FLAG = "FLAG_WAYFARER_RETIRED_OBJECT"
+# A map's scripts can load another of the layouts and edit single tiles of the one loaded.
+LAYOUT_SWAP = re.compile(r"^\s*setmaplayoutindex\s+(LAYOUT_\w+)", re.M)
+METATILE_SET = re.compile(r"^\s*setmetatile\s+(\d+)\s*,\s*(\d+)\s*,", re.M)
+
+
+def crowd(objects: list, stand: tuple) -> int:
+    """How many of the map's templates are live in the spawn window around the standing tile. `objects` are the
+    map's templates as built for Wayfarer (wayfarer_exclude ones are already gone); retired ones and light sprites
+    take no slot. A template with a hide flag counts: its flag may be clear when the player is there."""
+    x0, y0 = stand
+    return sum(1 for o in objects
+               if o["flag"] != RETIRED_FLAG and o["gfx"] not in LIGHT_GFX
+               and x0 - SPAWN_LEFT <= o["x"] <= x0 + SPAWN_RIGHT and y0 - SPAWN_TOP <= o["y"] <= y0 + SPAWN_BOTTOM)
 
 
 def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
@@ -404,7 +453,8 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
     def flood(info):
         """The walker's flood of one map (wayfarer_world graph.MapFlood: elevation, ledges and stairs as the engine
         moves), and the components a player arrives in: those touching a warp or a connected edge."""
-        if info.name not in flood_cache:
+        key = (info.name, info.layout["id"])
+        if key not in flood_cache:
             grid = world.grid(info)
             result = world_graph.MapFlood(info, grid, set(), walk)
             entries = [(w["x"] + dx, w["y"] + dy) for w in info.events["warps"]
@@ -430,8 +480,8 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
             for x, y in entries:
                 if result.in_any(x, y):
                     reached |= {k for _, k in result.states_of(x, y)}
-            flood_cache[info.name] = (result, reached)
-        return flood_cache[info.name]
+            flood_cache[key] = (result, reached)
+        return flood_cache[key]
 
     def reached(info, x, y):
         result, comps = flood(info)
@@ -471,8 +521,39 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         return sorted(sorted(n for n, w in enumerate(info.events["warps"]) if label.get((w["x"], w["y"])) == g)
                       for g in set(label.get((w["x"], w["y"])) for w in info.events["warps"]))
 
+    layout_cache = {}
+
+    def layouts_of(info):
+        """[(map, layout id or None)]: the map with its own layout, then a copy for each other layout its scripts
+        load (setmaplayoutindex), which has the same events and its own grid."""
+        if info.name not in layout_cache:
+            out = [(info, None)]
+            for layout_id in dict.fromkeys(LAYOUT_SWAP.findall(world.scripts_text(info))):
+                layout = world.layouts.get(layout_id)
+                if layout is None or layout_id == info.layout["id"]:
+                    continue
+                alt = copy.copy(info)
+                alt.layout, alt.family, alt.grid = layout, world_maps.layout_family(layout), None
+                out.append((alt, layout_id))
+            layout_cache[info.name] = out
+        return layout_cache[info.name]
+
+    def edited_tiles(info):
+        """The tiles the map's scripts change with setmetatile: a tile that looks one way may be another."""
+        return {(int(x), int(y)) for x, y in METATILE_SET.findall(world.scripts_text(info))}
+
     def tile_problem(h, label, info, x, y):
-        """Why a standing or buddy tile can't be used, or None."""
+        """Why a standing or buddy tile can't be used in the map's layout, in every layout its scripts can load, or
+        on a tile its scripts edit; None if it can."""
+        if (x, y) in edited_tiles(info):
+            return f"{label} ({x}, {y}) is a tile the map's scripts change with setmetatile"
+        for alt, layout_id in layouts_of(info):
+            problem = tile_problem_in(h, label, alt, x, y)
+            if problem:
+                return problem + (f" in layout {layout_id}" if layout_id else "")
+        return None
+
+    def tile_problem_in(h, label, info, x, y):
         if not standable(info, x, y):
             return f"{label} ({x}, {y}) is not a walkable tile reached on foot"
         if objects_at(info, x, y):
@@ -509,6 +590,11 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
         problem = tile_problem(h, "stand", stand_info, h["stand"]["x"], h["stand"]["y"])
         if problem:
             errors.append(f"{where}: {problem} on {h['stand']['map']}")
+        crowded = crowd(stand_info.events["objects"], (h["stand"]["x"], h["stand"]["y"]))
+        if crowded > MAX_CROWD:
+            errors.append(f"{where}: {crowded} live objects of {h['stand']['map']} stand within the spawn window"
+                          f" of the standing tile; the pair needs the count at {MAX_CROWD} or less (the player"
+                          f" and the walkers' {WALKER_RESERVE} slots stay free of {OBJECT_SLOTS})")
         if derive is not None and "buddy" not in h:
             derive[h["slug"]] = first_buddy(h, stand_info)
             if derive[h["slug"]] is None:
@@ -523,18 +609,22 @@ def validate_maps(data: dict, root: Path = ROOT, derive: dict = None) -> list:
                               f" generate.py --maps --derive-buddies")
         if quest["type"] == "lost_something":
             for n, spot in enumerate(quest["spots"]):
-                info, x, y = infos[spot["map"]], spot["x"], spot["y"]
-                grid = world.grid(info)
-                if not grid.inside(x, y):
-                    errors.append(f"{where}: lost spot {n} ({x}, {y}) is off {spot['map']}")
-                    continue
-                # Walkable, or a dry tile faced from a walkable tile beside it: never water, which needs Surf.
-                if water(info, x, y) or (not standable(info, x, y)
-                                         and not any(standable(info, x + dx, y + dy)
-                                                     for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)))):
-                    errors.append(f"{where}: lost spot {n} ({x}, {y}) can't be reached or faced")
-                if objects_at(info, x, y) or any((b["x"], b["y"]) == (x, y) for b in info.events["bgs"]):
-                    errors.append(f"{where}: lost spot {n} ({x}, {y}) already has an object or a background event")
+                base, x, y = infos[spot["map"]], spot["x"], spot["y"]
+                for info, layout_id in layouts_of(base):
+                    grid = world.grid(info)
+                    where_spot = f"{where}: lost spot {n} ({x}, {y})" + (f" in layout {layout_id}" if layout_id else "")
+                    if not grid.inside(x, y):
+                        errors.append(f"{where_spot} is off {spot['map']}")
+                        continue
+                    # Walkable, or a dry tile faced from a walkable tile beside it: never water, which needs Surf.
+                    if water(info, x, y) or (not standable(info, x, y)
+                                             and not any(standable(info, x + dx, y + dy)
+                                                         for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)))):
+                        errors.append(f"{where_spot} can't be reached or faced")
+                    if objects_at(info, x, y) or any((b["x"], b["y"]) == (x, y) for b in info.events["bgs"]):
+                        errors.append(f"{where_spot} already has an object or a background event")
+                if (x, y) in edited_tiles(base):
+                    errors.append(f"{where}: lost spot {n} ({x}, {y}) is a tile the map's scripts change with setmetatile")
         if quest["type"] == "walk_with_me":
             authored = set()
             for e in ([quest["exit"]] if "exit" in quest else []) + quest["wrongExits"]:
