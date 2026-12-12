@@ -15,6 +15,7 @@ const seed = 0x51ab1e5
 const firstDay = 23_000
 const roseContact = 90
 const wadeSlotRow = 2 // Wade's row in sWorldTrainerSlots (src/data/trainer_slots/slots.h)
+const wadeLocalId = 1 // Wade's object on Route 31 (data/maps/Route31_hns/map.json), spawning at (23, 17)
 
 const gameOf = (game: GameSession): RunningSkyEmu =>
   (game as unknown as { running: RunningSkyEmu }).running
@@ -248,8 +249,20 @@ describe.sequential("Wayfarer phone rematches", () => {
       expect(state.ready).toBe(true)
     }
 
-    // Talking again: his after-battle line, no battle.
-    const again = await talkToWade()
+    // Talking again: his after-battle line, no battle. He wanders left and right once the talk is over, and where he
+    // stands now depends on the day's random draws, so wait until he is still and in front of the player, and read
+    // only what this talk says: the last talk's line stays in the text buffer until a new one prints.
+    let again = ""
+    for (let attempt = 0; attempt < 200 && !again; attempt++) {
+      const state = await game.state.read()
+      const wade = state.objects.find((object) => object.localId === wadeLocalId && object.visible)
+      if (wade && !wade.moving && wade.x === state.player.x && wade.y === state.player.y - 1) {
+        const stale = state.dialogue.fullText
+        await game.player.interact()
+        // A talk that reached no one (he set off as A was pressed) prints nothing new: try again.
+        again = (await settle(game)).filter((text) => text !== stale).join("\n")
+      } else await game.wait.frames(5)
+    }
     expect(again).toContain("You can catch")
     expect(again).not.toContain("Let me battle")
   })
