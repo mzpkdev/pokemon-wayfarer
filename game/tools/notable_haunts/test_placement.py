@@ -136,6 +136,65 @@ JOHTO_SCENES = [
     (40, 15, "mt_silver", None, None),
 ]
 
+# The scenes the Hoenn worked examples quote, as JOHTO_SCENES, by a player who didn't grow up in Norman's household
+# and whose New Mauville request isn't standing.
+HOENN_SCENES = [
+    (24, 0, "oldale_town", "Norman", (9, 18)),
+    (24, 0, "slateport_market", "Winona", (9, 18)),
+    (58, 0, "oldale_town", "Bugsy", (9, 27)),
+    (5, 1, "petalburg_woods", "Bugsy", (25, 34)),
+    (20, 2, "petalburg_woods", "Roxanne", (4, 4)),
+    (5, 0, "petalburg_woods", "(empty)", None),
+    (45, 0, "rustboro_school", "Brock", (9, 9)),
+    (7, 1, "rustboro_school", "Roxanne", (16, 24)),
+    (45, 2, "rustboro_school", "Wattson", (4, 12)),
+    (28, 0, "granite_cave", "Roxanne", (16, 24)),
+    (39, 2, "granite_cave", "Brawly", (36, 99)),
+    (45, 5, "granite_cave", "Bruno", (49, 192)),
+    (16, 0, "seashore_house", "Norman", (9, 36)),
+    (6, 2, "seashore_house", "Roxanne", (9, 36)),
+    (53, 6, "seashore_house", "Sidney", (9, 54)),
+    (24, 1, "slateport_market", "Flannery", (9, 13)),
+    (4, 6, "slateport_market", "Winona", (4, 8)),
+    (27, 2, "slateport_market", "Misty", (9, 22)),
+    (11, 1, "mauville_game_corner", "Flannery", (4, 8)),
+    (15, 2, "mauville_game_corner", "Winona", (4, 8)),
+    (11, 3, "mauville_game_corner", "Wattson", (9, 17)),
+    (18, 0, "route117_daycare", "Roxanne", (9, 18)),
+    (62, 2, "route117_daycare", "Roxanne", (4, 8)),
+    (35, 3, "route117_daycare", "Wattson", (4, 16)),
+    (37, 0, "trainer_hill", "Bruno", (4, 12)),
+    (31, 1, "trainer_hill", "Drake", (9, 18)),
+    (62, 2, "trainer_hill", "(empty)", None),
+    (57, 1, "fiery_path", "Norman", (9, 22)),
+    (19, 2, "fiery_path", "Blue", (9, 22)),
+    (33, 4, "fiery_path", "Flannery", (16, 34)),
+    (13, 0, "lavaridge_hot_springs", "Roxanne", (9, 18)),
+    (28, 2, "lavaridge_hot_springs", "Blue", (4, 8)),
+    (22, 4, "lavaridge_hot_springs", "Flannery", (25, 33)),
+    (37, 0, "fortree_city", "Roxanne", (9, 59)),
+    (11, 5, "fortree_city", "Drake", (16, 20)),
+    (37, 6, "fortree_city", "Winona", (49, 101)),
+    (36, 3, "mt_pyre", "Juan", (4, 8)),
+    (18, 4, "mt_pyre", "Phoebe", (36, 48)),
+    (324, 5, "mt_pyre", "Blue", (4, 48)),
+    (14, 3, "hoenn_safari_zone", "Norman", (16, 41)),
+    (31, 4, "hoenn_safari_zone", "Norman", (16, 36)),
+    (60, 5, "hoenn_safari_zone", "Drake", (16, 48)),
+    (15, 2, "lilycove_harbour", "Juan", (16, 20)),
+    (25, 3, "lilycove_harbour", "Winona", (16, 32)),
+    (146, 6, "lilycove_harbour", "Misty", (36, 76)),
+    (47, 2, "shoal_cave", "Juan", (25, 25)),
+    (38, 4, "shoal_cave", "Norman", (9, 65)),
+    (29, 8, "shoal_cave", "Sidney", (25, 90)),
+    (40, 7, "hoenn_victory_road", None, None),
+    (51, 8, "hoenn_victory_road", "Bugsy", (49, 209)),
+    (330, 12, "hoenn_victory_road", "Steven", (16, 185)),
+    (63, 7, "battle_frontier", None, None),
+    (96, 8, "battle_frontier", "Norman", (9, 67)),
+    (111, 16, "battle_frontier", "Sidney", (9, 48)),
+]
+
 # Qualifier 5, per region: Gym town -> the haunts next door, as the spec lists them and what the map data adds.
 # A region's entries go in with its content PR; a region with no haunts in the catalog is not checked.
 SPEC_NEXT_DOOR = {
@@ -177,10 +236,9 @@ MAP_ADDS = {
               "mauville": {"trainer_hill"}, "lavaridge": {"fiery_path"}, "mossdeep": {"shoal_cave"}},
 }
 
-# Per region group: (the elite gate's TR, how many open below it, how many open from it). One in six of the
-# active haunts, rounded up, in each group: the roadmap's "Open haunts in the drafts" for the other regions.
-# Region: (elite gate, open below it, open from it). Johto: 3 of 18 below TR 120, 4 of 19 from 120. Hoenn: 3 of 16
-# below TR 80, 3 of 18 from 80.
+# Per region: (the elite gate's TR, how many open below it, how many open from it), one in six of the active haunts,
+# rounded up. Kanto: 3 of 17 below TR 80, 4 of 22 from 80. Johto: 3 of 18 below TR 120, 4 of 19 from 120. Hoenn: 3 of
+# 16 below TR 80, 3 of 18 from 80.
 OPEN_COUNTS = {"kanto": (80, 3, 4), "johto": (120, 3, 4), "hoenn": (80, 3, 3)}
 
 PLACEMENT = P.shared()
@@ -194,10 +252,15 @@ def johto_scene_world(badges):
     return P.World.with_badges(badges, "each", "johto", flags={"FLAG_ENABLE_RADIO"})
 
 
+def hoenn_scene_world(badges):
+    return P.World.with_badges(badges, "each", "hoenn", flags={"FLAG_ENABLE_RADIO"})
+
+
 class PlacementSceneTest(unittest.TestCase):
     def test_worked_example_scenes(self):
         haunts = {h["slug"]: h for h in PLACEMENT.haunts}
-        scenes = [(s, scene_world) for s in SCENES] + [(s, johto_scene_world) for s in JOHTO_SCENES]
+        scenes = ([(s, scene_world) for s in SCENES] + [(s, johto_scene_world) for s in JOHTO_SCENES]
+                  + [(s, hoenn_scene_world) for s in HOENN_SCENES])
         for (day, badges, slug, who, weights), world in scenes:
             with self.subTest(day=day, badges=badges, haunt=slug):
                 wp = P.world_progress(badges)
