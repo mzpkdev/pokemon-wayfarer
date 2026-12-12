@@ -173,6 +173,7 @@ const lines = {
   courierTrail: "Still got my parcel?",
   courierReceived: "received the PARCEL.",
   courierDelivery: "A parcel from BROCK? For me? Thank you!",
+  mistyNotReady: "Not yet! Come back when you’ve got some backbone!",
 }
 
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR
@@ -899,6 +900,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     const before = await score(misty)
     const given = await talk(game, "courier-give", { answer: "yes" })
     expect(given.text).toContain(lines.courierReceived)
+    expect(await game.inventory.count("courierParcel")).toBe(1)
     const courier = await client.readBytes(hauntsAddress + courierOffset, 2)
     // Misty sent it, it is active, and its trail is told; the recipient is someone else.
     expect(courier[0]! & 0x3f).toBe(misty)
@@ -913,11 +915,24 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     const again = await talk(game, "courier-give-again")
     expect(again.text).not.toContain(lines.courierReceived)
     expect(again.prompts).toBe(0)
+    expect(await game.inventory.count("courierParcel")).toBe(1)
+  })
+
+  it("has no room for Misty's PARCEL with Key Items full: YES is NOT_READY, and her Courier stays open", async () => {
+    await arrange(viridianCity, { bag: { fullPockets: ["keyItems"] } })
+    const before = await score(misty)
+    const refused = await talk(game, "courier-give-full", { answer: "yes" })
+    expect(refused.text).toContain(lines.mistyNotReady)
+    expect(refused.text).not.toContain(lines.courierReceived)
+    expect(await game.inventory.count("courierParcel")).toBe(0)
+    expect(Array.from(await client.readBytes(hauntsAddress + courierOffset, 2))).toEqual([0, 0])
+    expect((await slotOf(viridianCity.haunt))?.claimed).toBe(false)
+    expect(await score(misty)).toBe(before)
   })
 
   it("delivers Brock's PARCEL to Janine only while her reward can be given, and pays both with no claim", async () => {
     // Her reward is a POISON BARB, and the Items pocket is full: the parcel waits, and her own proposal plays.
-    await arrange(soulHouse, { bag: { items: { potion: 2 }, fullPockets: ["items"] } })
+    await arrange(soulHouse, { bag: { items: { potion: 2, courierParcel: 1 }, fullPockets: ["items"] } })
     await client.writeBytes(
       hauntsAddress + courierOffset,
       new Uint8Array([brock | courierActive | courierTrail, janine]),
@@ -928,9 +943,10 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect((await client.readBytes(hauntsAddress + courierOffset, 1))[0]! & courierActive).not.toBe(
       0,
     )
+    expect(await game.inventory.count("courierParcel")).toBe(1)
 
-    // Room again: the delivery, PRAISE and her reward, then the parcel settles.
-    await arrange(soulHouse)
+    // Room again: the delivery, PRAISE and her reward, then the parcel settles and leaves the Bag.
+    await arrange(soulHouse, { bag: { items: { courierParcel: 1 } } })
     await client.writeBytes(
       hauntsAddress + courierOffset,
       new Uint8Array([brock | courierActive | courierTrail, janine]),
@@ -942,6 +958,7 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect(delivered.text).not.toContain(lines.eggProposal)
     expect(await game.inventory.count("poisonBarb")).toBe(1)
     expect(Array.from(await client.readBytes(hauntsAddress + courierOffset, 2))).toEqual([0, 0])
+    expect(await game.inventory.count("courierParcel")).toBe(0)
     expect(await rewardCounter(janine)).toBe(1)
     expect(await score(janine)).toBe(janineBefore + questPoints)
     expect(await score(brock)).toBe(brockBefore + questPoints)

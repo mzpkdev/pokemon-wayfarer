@@ -6924,9 +6924,11 @@ the proposal's `YES`, and pay the reward.
   plays, and once a slot frees the next talk asks after it, pays her with no
   claim, settles it, and ends on her `BYE`. An egg's next meeting is a new
   placement, the claim and the per-placement bits cleared. Courier's gift
-  plays with Misty at Viridian City (the courier state and the claim, with
-  no reward), and a delivery to Janine waits while her reward's pocket is
-  full and then pays her and the sender with no claim. The haunt
+  plays with Misty at Viridian City (the PARCEL in the Bag, the courier
+  state and the claim, with no reward), and with Key Items full its `YES`
+  is `NOT_READY` and leaves the quest open; a delivery to Janine waits
+  while her reward's pocket is full, then pays her and the sender with no
+  claim and takes the PARCEL from the Bag. The haunt
   journeys fail on a script that waits for a button twice on one message,
   and turn a page only for a message's own page breaks.
 

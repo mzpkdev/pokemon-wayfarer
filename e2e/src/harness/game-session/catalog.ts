@@ -1236,6 +1236,7 @@ export const items = {
   escapeRope: 120,
   pokeFlute: 724,
   silphCardKey: 902,
+  courierParcel: 903, // ITEM_COURIER_PARCEL, after ITEM_SILPH_CARD_KEY
   goldenrodCardKey: 750,
   helixFossil: 165,
   domeFossil: 166,
