@@ -51,9 +51,9 @@ both Kanto and Johto. The win performs one Hall of Fame registration and one
 first-league-win ceremony; it is not two league wins merely because two regions
 recognize the title.
 
-Blue's Saffron Dojo battle is available after the first committed Indigo
-victory, independently of Giovanni's badge ([Viridian finale
-specification](../specs/frlg-kanto-viridian-finale.md)).
+Blue's Saffron Dojo battle after the first committed Indigo victory is
+retired with the Dojo rematch room ([Viridian finale
+specification](../specs/frlg-kanto-viridian-finale.md#blue-at-the-saffron-dojo)).
 
 ### Sevii Masters
 

@@ -159,19 +159,15 @@ class ViridianSourceContracts(unittest.TestCase):
         self.assertNotIn('ITEM_TM26', active)
 
 
-class BlueDojoUnlockContracts(unittest.TestCase):
-    def test_dojo_visibility_is_derived_only_from_the_indigo_seam(self):
+class BlueDojoRetired(unittest.TestCase):
+    def test_wayfarer_has_no_blue_dojo_battle(self):
+        # The rematch room is the Dojo back room haunt in Wayfarer: Blue's seat and its first-Indigo unlock are gone.
+        self.assertNotIn('SyncBlueDojoVisibility', (ROOT / 'src/wayfarer_blue_dojo.c').read_text())
+        self.assertNotIn('SyncBlueDojoVisibility', (ROOT / 'include/wayfarer_blue_dojo.h').read_text())
         dojo = (ROOT / 'data/maps/SaffronCity_FightingDojoVIP_hns/scripts.inc').read_text()
-        self.assertIn('callnative SyncBlueDojoVisibility', dojo)
-        self.assertIn('trainerbattle_no_intro TRAINER_BLUE_DOJO_HNS', dojo)
-        rematch = dojo.split('SaffronCity_FightingDojoVIP_EventScript_Blue_Rematch::', 1)[1].split('\n\n', 1)[0]
-        self.assertIn('givebp 10', rematch)
-        self.assertNotIn('VIRIDIAN battle', dojo)
-        sync = (ROOT / 'src/wayfarer_blue_dojo.c').read_text()
-        self.assertIn('HasCommittedFirstIndigoVictory()', sync)
-        # League commit and rollback paths must not own the Dojo projection.
+        self.assertNotIn('SyncBlueDojoVisibility', dojo)
+        # tools/notable_haunts/test_retired_cameos.py checks that Wayfarer builds no seat or Battle Point payout.
         self.assertNotIn('FLAG_HIDE_DOJO_BLUE', (ROOT / 'src/league_circuit.c').read_text())
-
 
 if __name__ == '__main__':
     unittest.main()

@@ -51,8 +51,7 @@ Pallet player ends with the opening trio plus six gifts, as does every origin.
 `NOTABLE_TRAINER_BLUE` is set (`NotableFriendship_CountFirstWin`
 in `game/src/notable_friendship.c`). Every Wayfarer battle against Blue
 counts through it: the Pallet lab rival (`TRAINER_WAYFARER_KANTO_BLUE_*`),
-Indigo and its league events (`TRAINER_WAYFARER_INDIGO_BLUE`), and the Saffron
-Dojo rematch (`TRAINER_BLUE_DOJO_HNS`), all aliased to Blue in
+and Indigo and its league events (`TRAINER_WAYFARER_INDIGO_BLUE`), all aliased to Blue in
 `game/src/data/notable_trainers/catalog.h`. A loss never counts. A public
 read, `NotableFriendship_HasFirstWin(characterId)`, exposes the bit to C. The
 friendship score is not used: quest points also raise it. Oak offers the gift in

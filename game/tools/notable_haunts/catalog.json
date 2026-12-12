@@ -548,7 +548,6 @@
         "y": 37
       },
       "buddyDerived": true,
-      "standReplaces": "SaffronCity_FightingDojoVIP_EventScript_Sabrina",
       "quest": {
         "type": "quiz"
       }

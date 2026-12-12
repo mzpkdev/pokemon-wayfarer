@@ -54,31 +54,6 @@ const finishVictoryScript = async (game: GameSession, description: string): Prom
   )
 }
 
-const declineDojoBattle = async (game: GameSession): Promise<void> => {
-  await game.player.interact()
-  await game.wait.until((state) => state.controlsLocked || state.dialogueOpen, "Blue Dojo prompt")
-  for (let attempt = 0; attempt < 360; attempt++) {
-    const state = await game.state.read()
-    if (state.battle.active) throw new Error("Declining Blue unexpectedly started a battle")
-    if (state.ready) return
-    await game.controls.press("b")
-    await game.wait.frames(10)
-  }
-  throw new Error(`Blue Dojo decline did not finish: ${JSON.stringify(await game.state.read())}`)
-}
-
-const finishDojoWin = async (game: GameSession): Promise<void> => {
-  const before = await game.inventory.battlePoints()
-  await game.battle.win()
-  await finishVictoryScript(game, "Blue Dojo victory and BP")
-  await expect(game.inventory.battlePoints()).resolves.toBe(before + 10)
-}
-
-const enterDojo = async (game: GameSession): Promise<void> => {
-  await game.player.warp("fighting-dojo-vip", 18, 21, "up")
-  await game.wait.forMap("fighting-dojo-vip")
-}
-
 const finishPendingArrange = async (
   game: GameSession,
   arrange: Promise<void>,
@@ -412,9 +387,6 @@ const finishRoomChain = async (
       circuit: { run: { active: true, stage, replay, ratingAtEntry: rating } },
     })
     await expectHallCondition(game, stage, index)
-    // Starting the Champion battle is not a committed Indigo victory.
-    if (stage === "indigo" && index === 4 && !replay)
-      await expect(game.story.flag("hideDojoBlue")).resolves.toBe(true)
     if (index === 4 && champion === "lose") {
       await game.battle.lose()
       for (let attempt = 0; attempt < 900; attempt++) {
@@ -546,38 +518,7 @@ describe.sequential("Wayfarer League Circuit", () => {
     expect(battle.hazardMasks).toEqual([0, 0])
   })
 
-  it("keeps Dojo Blue hidden until the committed Indigo clear", async () => {
-    const dojoFixture = {
-      checkpoint: "new-bark-after-intro",
-      player: { position: { map: "fighting-dojo-vip", x: 18, y: 21 }, facing: "up" },
-    } as const
-    const earthBadgeFlags = {
-      badge16: true,
-      defeatedViridianGym: true,
-      viridianGiovanniDeparted: true,
-    } as const
-    // Badges, Giovanni, and a regional title projection are not a committed
-    // Indigo victory.
-    await game.arrange({
-      ...dojoFixture,
-      story: { flags: { ...earthBadgeFlags, isKantoChampion: true, hideDojoBlue: false } },
-      circuit: { badges: { kanto: 8 } },
-    })
-    await expect(game.story.flag("hideDojoBlue")).resolves.toBe(true)
-    await game.saveAndReload()
-    await expect(game.story.flag("hideDojoBlue")).resolves.toBe(true)
-
-    await game.arrange({
-      ...dojoFixture,
-      story: { flags: { ...earthBadgeFlags, hideDojoBlue: true } },
-      circuit: { badges: { kanto: 8 }, clears: { indigo: true } },
-    })
-    await expect(game.story.flag("hideDojoBlue")).resolves.toBe(false)
-    await game.saveAndReload()
-    await expect(game.story.flag("hideDojoBlue")).resolves.toBe(false)
-  })
-
-  it("keeps Blue hidden after Giovanni, then unlocks him on the first Indigo commit", async () => {
+  it("clears Indigo after Giovanni's finale with no Battle Points", async () => {
     await game.arrange({
       checkpoint: "new-bark-after-intro",
       player: { position: { map: "viridian-gym", x: 2, y: 3 }, facing: "up" },
@@ -586,10 +527,7 @@ describe.sequential("Wayfarer League Circuit", () => {
       determinism: { textSpeed: "instant" },
     })
     await finishGiovanniFinale(game)
-    await enterDojo(game)
-    await expect(game.story.flag("hideDojoBlue")).resolves.toBe(true)
     await game.saveAndReload()
-    await expect(game.story.flag("hideDojoBlue")).resolves.toBe(true)
 
     await game.player.warp("indigo-league-lobby", 32, 4, "up")
     await game.wait.forMap("indigo-league-lobby")
@@ -600,13 +538,6 @@ describe.sequential("Wayfarer League Circuit", () => {
     await expect(game.story.flag("isKantoChampion")).resolves.toBe(true)
     await expect(game.story.flag("kantoLatiRoaming")).resolves.toBe(false)
     await expect(game.inventory.battlePoints()).resolves.toBe(0)
-    await enterDojo(game)
-    await expect(game.story.flag("hideDojoBlue")).resolves.toBe(false)
-    await startTrainerBattle(game, "Blue Dojo after Giovanni then Indigo")
-    await expect(game.state.read()).resolves.toMatchObject({
-      battle: { enemy: { species: "scyther" } },
-    })
-    await finishDojoWin(game)
   }, 600_000)
 
   it("qualifies Indigo and Hoenn independently at TR 80, then unlocks Masters after both clears", async () => {
@@ -905,41 +836,16 @@ describe.sequential("Wayfarer League Circuit", () => {
       })
       await expect(game.inventory.battlePoints()).resolves.toBe(0)
       if (route.name === "mixed eight badges") {
-        // This route has no Earth Badge or Giovanni victory. The committed
-        // Indigo clear alone makes Blue available for a repeatable match.
+        // This route has no Earth Badge or Giovanni victory, and the Indigo clear doesn't award the badge.
         await expect(game.story.flag("badge16")).resolves.toBe(false)
-        // Dojo entry projects the committed victory onto Blue's visibility.
-        await enterDojo(game)
-        await expect(game.story.flag("hideDojoBlue")).resolves.toBe(false)
-        await declineDojoBattle(game)
-        await expect(game.inventory.battlePoints()).resolves.toBe(0)
-        await expect(game.story.flag("hideDojoBlue")).resolves.toBe(false)
-        await startTrainerBattle(game, "Blue Dojo loss after Indigo")
-        await game.battle.lose()
-        await finishVictoryScript(game, "Blue Dojo loss")
-        await expect(game.inventory.battlePoints()).resolves.toBe(0)
-        await enterDojo(game)
-        await expect(game.story.flag("hideDojoBlue")).resolves.toBe(false)
-        await startTrainerBattle(game, "Blue Dojo battle after Indigo")
-        await expect(game.state.read()).resolves.toMatchObject({
-          battle: { enemy: { species: "scyther" } },
-        })
-        await finishDojoWin(game)
-        await game.saveAndReload()
-        await expect(game.story.flag("hideDojoBlue")).resolves.toBe(false)
-        await expect(game.inventory.battlePoints()).resolves.toBe(10)
-        await startTrainerBattle(game, "Blue Dojo repeat battle")
-        await expect(game.state.read()).resolves.toMatchObject({
-          battle: { enemy: { species: "scyther" } },
-        })
-        await finishDojoWin(game)
-        await expect(game.inventory.battlePoints()).resolves.toBe(20)
+        // Indigo before Giovanni: the finale still plays after the committed clear, and leaves the clear as it was.
         await finishGiovanniFinale(game)
-        await enterDojo(game)
-        await expect(game.story.flag("hideDojoBlue")).resolves.toBe(false)
         await game.saveAndReload()
-        await expect(game.story.flag("hideDojoBlue")).resolves.toBe(false)
-        await expect(game.inventory.battlePoints()).resolves.toBe(20)
+        await expect(game.story.flag("badge16")).resolves.toBe(true)
+        await expect(game.state.read()).resolves.toMatchObject({
+          circuit: { clears: { indigo: true } },
+        })
+        await expect(game.inventory.battlePoints()).resolves.toBe(0)
       }
     }, 600_000)
   }
@@ -1171,7 +1077,7 @@ describe.sequential("Wayfarer League Circuit", () => {
     await expect(game.story.var("leagueState")).resolves.toBe(1)
   }, 240_000)
 
-  it("does not unlock Dojo Blue when the Indigo Champion battle starts or is lost", async () => {
+  it("records no clear when the Indigo Champion battle is lost", async () => {
     await game.arrange({
       checkpoint: "new-bark-after-intro",
       player: { facing: "up", position: { map: "indigo-league-lobby", x: 32, y: 4 } },
@@ -1190,8 +1096,9 @@ describe.sequential("Wayfarer League Circuit", () => {
       },
     })
     await game.saveAndReload()
-    await enterDojo(game)
-    await expect(game.story.flag("hideDojoBlue")).resolves.toBe(true)
+    await expect(game.state.read()).resolves.toMatchObject({
+      circuit: { clears: { indigo: false } },
+    })
   }, 600_000)
 
   it("recovers inconsistent saved room progression without awarding a clear", async () => {

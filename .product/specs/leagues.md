@@ -782,9 +782,9 @@ The player's first-ever win at each league keeps the one-time effects as the
 [interregional circuit](wayfarer-interregional-league-circuit.md) implements
 them: Indigo's shared Kanto/Johto Champion recognition with one Hall of Fame
 registration, Hoenn's own recognition, Hall of Fame, and regional cleanup (no
-credits: Wayfarer has no ending), Red's unlock once all three leagues have a lifetime win, and
-Blue's Saffron Dojo battle after the first Indigo win; the Masters' wins
-bring only what [Sevii Masters](sevii-masters.md#masters-gallery) lists. A
+credits: Wayfarer has no ending), and Red's unlock once all three leagues
+have a lifetime win; the Masters' wins bring only what
+[Sevii Masters](sevii-masters.md#masters-gallery) lists. A
 repeat win gives the prize money of its battles and the reigning-champion
 title and nothing else: the one-time effects never repeat, and whether a
 repeat win shows a short ceremony follows the circuit's replay presentation. Wins grant no TR. Ceremony handling stays idempotent across callbacks,
@@ -794,8 +794,8 @@ reloads, and interrupted saves, and must finish before the next call rings.
 
 Red stays outside the pool. His Mt. Silver admission reads all three saved
 lifetime wins; his encounter and rewards are unchanged. Blue's Saffron Dojo
-battle keeps its current unlock on the first committed Indigo win, whether or
-not Blue was in the lineup.
+battle after the first Indigo win is retired with the Dojo rematch room
+([notable haunts](../roadmap/specs/notable-haunts.md#cameos-and-the-dojo)).
 
 Preserve current travel: the S.S. Aqua maiden voyage and Ticket,
 Olivine–Vermilion–Slateport service, and numbered Sevii service from Vermilion
@@ -833,8 +833,7 @@ Existing code to review, not new APIs:
   [post-battle ceremonies](../../game/src/post_battle_event_funcs.c).
 - [Trainer Card](../../game/src/trainer_card.c),
   [circuit status](../../game/src/league_circuit_status.c),
-  [Sevii content manifest](../../game/src/data/wayfarer_sevii_maps.json), and
-  [Blue Dojo scripts](../../game/data/maps/SaffronCity_FightingDojoVIP_hns/scripts.inc).
+  and [Sevii content manifest](../../game/src/data/wayfarer_sevii_maps.json).
 - The Masters' tag match path, listed in [Sevii
   Masters](../roadmap/specs/sevii-masters.md#tag-matches).
 

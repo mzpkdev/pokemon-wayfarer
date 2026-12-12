@@ -742,7 +742,7 @@ NotableHaunt_EventScript_RewardWaits:
 NotableHaunt_Text_ReceivedMoney:
 	.string "{PLAYER} received ¥{STR_VAR_1}.$"
 
-@ The buddy POKéMON: its cry, as the Dojo's rematch room POKéMON do.
+@ The buddy POKéMON: it faces the player and cries, as a standing overworld POKéMON does.
 NotableHaunt_EventScript_Buddy::
 	lock
 	specialvar VAR_RESULT, NotableHaunt_PrepareBuddy

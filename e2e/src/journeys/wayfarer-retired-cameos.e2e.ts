@@ -5,8 +5,8 @@ import { type RunningSkyEmu } from "../harness/skyemu/server"
 import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
-// Wayfarer retires the HNS leader cameos. Each save below is one HNS would have shown a cameo on, or one whose
-// Dojo seat a cameo already opened: the cameo's tile stays empty, and Brock's trade no longer waits for his seat.
+// Wayfarer retires the HNS leader cameos and the Dojo rematch room's seats. Each save below is one HNS would have
+// shown a cameo or a seat on: the tiles stay empty, and Brock's trade no longer waits for his seat.
 const diglettBrock = { x: 2, y: 3 }
 const cafeJasmine = { x: 5, y: 4 }
 const fountainErika = { x: 11, y: 21 }
@@ -15,15 +15,22 @@ const HIDE_FOUNTAIN_ERIKA = 0x0c1
 
 // Turns the current map's saved template at a tile back to an old save's: its HNS hide flag in place of the
 // retired flag. The templates sit in SaveBlock1; each is 0x18 bytes, x and y at 4 and 6, the flag at 0x14.
-const restoreOldTemplateFlag = async (game: GameSession, tile: { x: number; y: number }, flag: number) => {
+const restoreOldTemplateFlag = async (
+  game: GameSession,
+  tile: { x: number; y: number },
+  flag: number,
+) => {
   const symbols = await readSkyEmuSymbols(requireSymbolsPath())
   const client = (game as unknown as { running: RunningSkyEmu }).running.client
-  const saveBlock = new DataView((await client.readBytes(symbols.address("gSaveBlock1Ptr"), 4)).buffer).getUint32(0, true)
+  const saveBlock = new DataView(
+    (await client.readBytes(symbols.address("gSaveBlock1Ptr"), 4)).buffer,
+  ).getUint32(0, true)
   const span = 0x4000
   const bytes = await client.readBytes(saveBlock, span)
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   for (let offset = 0; offset + 0x18 <= span; offset += 4) {
-    if (view.getInt16(offset + 4, true) !== tile.x || view.getInt16(offset + 6, true) !== tile.y) continue
+    if (view.getInt16(offset + 4, true) !== tile.x || view.getInt16(offset + 6, true) !== tile.y)
+      continue
     if (view.getUint16(offset + 0x14, true) !== RETIRED_OBJECT_FLAG) continue
     await client.writeBytes(saveBlock + offset + 0x14, new Uint8Array([flag & 0xff, flag >> 8]))
     return
@@ -36,6 +43,12 @@ const step = async (game: GameSession, direction: "left" | "right") => {
   await game.wait.forReady()
   await game.wait.frames(10)
 }
+// The Dojo back room's seats (Brock, Jasmine, Blue), its nurse, and the Battle Point clerk that stays.
+const dojoBrock = { x: 41, y: 24 }
+const dojoJasmine = { x: 20, y: 33 }
+const dojoBlue = { x: 18, y: 20 }
+const dojoNurse = { x: 22, y: 5 }
+const dojoPowerClerk = { x: 20, y: 5 }
 
 const visibleObjects = async (game: GameSession) => {
   const symbols = await readSkyEmuSymbols(requireSymbolsPath())
@@ -55,8 +68,10 @@ const declineAll = async (game: GameSession): Promise<string[]> => {
   const said: string[] = []
   for (let attempt = 0; attempt < 240; attempt++) {
     const state = await game.state.read()
-    if (state.dialogue.fullText && said.at(-1) !== state.dialogue.fullText) said.push(state.dialogue.fullText)
-    if (state.ready && !state.scriptActive && !state.dialogueOpen && !state.controlsLocked) return said
+    if (state.dialogue.fullText && said.at(-1) !== state.dialogue.fullText)
+      said.push(state.dialogue.fullText)
+    if (state.ready && !state.scriptActive && !state.dialogueOpen && !state.controlsLocked)
+      return said
     if (state.dialogueOpen || state.scriptActive || state.controlsLocked)
       await game.controls.press("b", { holdFrames: 2, releaseFrames: 2 })
     else await game.wait.frames(6)
@@ -90,7 +105,8 @@ const pickFirstPartyMon = async (game: GameSession): Promise<string[]> => {
   const said: string[] = []
   for (let attempt = 0; attempt < 600; attempt++) {
     const state = await game.state.read()
-    if (state.dialogue.fullText && said.at(-1) !== state.dialogue.fullText) said.push(state.dialogue.fullText)
+    if (state.dialogue.fullText && said.at(-1) !== state.dialogue.fullText)
+      said.push(state.dialogue.fullText)
     if (state.ready && !state.dialogueOpen && !state.scriptActive) return said
     await game.wait.frames(20)
     // The field fades back in after the pick screen: a press then would skip the next line unread. After the
@@ -100,7 +116,7 @@ const pickFirstPartyMon = async (game: GameSession): Promise<string[]> => {
   throw new Error(`The talk did not release the field: ${JSON.stringify(await game.state.read())}`)
 }
 
-describe.sequential("Wayfarer retired leader cameos", () => {
+describe.sequential("Wayfarer retired leader cameos and Dojo seats", () => {
   let game: GameSession
 
   beforeEach(async () => {
@@ -114,7 +130,14 @@ describe.sequential("Wayfarer retired leader cameos", () => {
         checkpoint: "new-bark-after-intro",
         player: { position: { map: "digletts-cave-entrance-north", x: 2, y: 5 }, facing: "up" },
         // Unmet: the cameo's flag is clear, as HNS clears it at the badge. Met: the cameo is gone and the seat open.
-        story: { flags: { badge1: true, defeatedPewterGym: true, hideDiglettBrock: met, hideDojoBrock: !met } },
+        story: {
+          flags: {
+            badge1: true,
+            defeatedPewterGym: true,
+            hideDiglettBrock: met,
+            hideDojoBrock: !met,
+          },
+        },
         determinism: { textSpeed: "instant" },
       })
       // The tile is also the Diglett's Cave haunt's standing tile: day 2 at 1 badge leaves the haunt closed, so
@@ -131,7 +154,12 @@ describe.sequential("Wayfarer retired leader cameos", () => {
       checkpoint: "new-bark-after-intro",
       player: { position: { map: "olivine-cafe", x: 5, y: 5 }, facing: "up" },
       story: {
-        flags: { badge6: true, visitedVermilionCity: true, hideCafeJasmine: true, hideDojoJasmine: true },
+        flags: {
+          badge6: true,
+          visitedVermilionCity: true,
+          hideCafeJasmine: true,
+          hideDojoJasmine: true,
+        },
       },
       determinism: { textSpeed: "instant" },
     })
@@ -163,6 +191,30 @@ describe.sequential("Wayfarer retired leader cameos", () => {
     expect(await game.story.flag("hideFountainErika")).toBe(false)
   })
 
+  it("shows only the Battle Point shop in the Dojo back room on a save with every seat open", async () => {
+    await game.arrange({
+      checkpoint: "new-bark-after-intro",
+      player: { position: { map: "fighting-dojo-vip", x: 18, y: 21 }, facing: "up" },
+      // Seats an old save opened: Brock's and Jasmine's cameos, and Blue's first Indigo win.
+      story: { flags: { hideDojoBrock: false, hideDojoJasmine: false, hideDojoBlue: false } },
+      determinism: { textSpeed: "instant" },
+    })
+    // The haunt is closed on day 2 at 1 badge, so nothing stands at its tile either.
+    await game.dailySlots.pin({ day: 2, worldProgress: 10 })
+    // Objects only spawn near the camera, so the player stands two tiles below each one checked.
+    const near = async (tile: { x: number; y: number }) => {
+      await game.player.warp("fighting-dojo-vip", tile.x, tile.y + 2, "up")
+      await game.wait.frames(30)
+      return visibleObjects(game)
+    }
+    for (const seat of [dojoBrock, dojoJasmine, dojoBlue])
+      expect(await near(seat)).not.toContainEqual(seat)
+    const counter = await near(dojoNurse)
+    expect(counter).not.toContainEqual(dojoNurse)
+    expect(counter).toContainEqual(dojoPowerClerk)
+    expect(await game.story.flag("hideDojoBlue")).toBe(false)
+  })
+
   it("offers Brock's trade after his badge on a save that never met his cameo", async () => {
     await game.arrange({
       checkpoint: "new-bark-after-intro",
@@ -170,7 +222,12 @@ describe.sequential("Wayfarer retired leader cameos", () => {
       player: { facing: "up", position: { map: "pewter-gym", x: 6, y: 6 } },
       party: [{ species: "lapras", level: 30, moves: ["surf"] }],
       story: {
-        flags: { disableTrainers: true, badge1: true, defeatedPewterGym: true, hideDojoBrock: true },
+        flags: {
+          disableTrainers: true,
+          badge1: true,
+          defeatedPewterGym: true,
+          hideDojoBrock: true,
+        },
       },
       determinism: { textSpeed: "instant" },
     })

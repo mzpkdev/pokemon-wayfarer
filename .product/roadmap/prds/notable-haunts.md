@@ -539,8 +539,9 @@ lines and the trainer's voice bits.
 - **Existing cameos.** The HNS cameos, one-off meetings that send the player
   to the Saffron Dojo for a rematch, and the Dojo's rematch room are replaced
   by haunts ([cameos](../specs/notable-haunts.md#cameos-and-the-dojo)).
-  Haunts host no rematches, so the Dojo's rematches have no replacement
-  until rematch spots come ([Later](#later)).
+  Haunts host no rematches, so the Dojo's rematches, Blue's post-Indigo
+  battle among them, have no replacement until Gym Leader rematches come
+  ([Later](#later)).
 
 ## Open risks
 
@@ -582,7 +583,9 @@ lines and the trainer's voice bits.
   canon moments such as Brock's Rhyhorn trade.
 - Haunts behind access conditions, such as a key item or a story beat.
 - More ways to raise friendship: gifts and tag battles.
-- Rematches at haunts or at dedicated rematch spots.
+- Gym Leader rematches at the leader's own Gym, after the badge (the
+  [spec](../specs/notable-haunts.md#later) sketches them), or at haunts or
+  other rematch spots.
 - Gossip at haunts: a friend telling the player where another trainer is.
 - More ways to find a Courier recipient: phone calls to the sender, gossip,
   a Gym guide saying they're out somewhere, and routines the player can

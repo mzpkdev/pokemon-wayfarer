@@ -30,8 +30,7 @@ cap reaches with eight badges.
 
 A trainer's TR decides every battle with them: their Gym, a story battle, a
 rematch, or a league. Story battles include Blue's
-rival fights, Giovanni's Rocket battles, and the Saffron Dojo. There are no
-special cases.
+rival fights and Giovanni's Rocket battles. There are no special cases.
 
 ### They keep pace with your journey
 

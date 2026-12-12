@@ -268,8 +268,8 @@ points.
   wins, or another trainer.
 - **Source of truth for every battle.** Gym, rematch, league, and story
   battles with a trainer all build from that trainer's TR and roster.
-  Story battles include Blue's rival fights, Giovanni's Rocket battles, and the
-  Saffron Dojo. There is no battle-specific adjustment, role bonus, or
+  Story battles include Blue's rival fights and Giovanni's Rocket battles.
+  There is no battle-specific adjustment, role bonus, or
   exception. Every encounter ID of a character resolves to one canonical
   `characterId`, one TR, and one roster. The first one listed is the
   character's own League encounter (the league source), never a namesake

@@ -14,7 +14,6 @@
 #include "test/test.h"
 #include "trainer_party_scaling.h"
 #include "trainer_rating.h"
-#include "wayfarer_blue_dojo.h"
 #include "wayfarer_local_adventures.h"
 #include "wayfarer_persistence.h"
 #include "constants/battle.h"
@@ -174,62 +173,4 @@ TEST("Viridian Gym victories use distinct saved flags from local and Tower train
     ClearTrainerFlag(TRAINER_CELADON_HIDEOUT_GIOVANNI_HNS);
 }
 
-// Bit 2 of leagueFlags is CIRCUIT_CLEAR_INDIGO, the stored first committed
-// Indigo victory. Writing it directly fails this case if the seam ever reads
-// another bit.
-#define FIRST_INDIGO_VICTORY_BIT (1 << 2)
-
-TEST("Dojo Blue visibility follows the committed first Indigo victory")
-{
-    u8 saved = gSaveBlock3Ptr->wayfarerHoenn.leagueFlags;
-
-    gSaveBlock3Ptr->wayfarerHoenn.leagueFlags = saved & ~FIRST_INDIGO_VICTORY_BIT;
-    FlagClear(FLAG_HIDE_DOJO_BLUE);
-    EXPECT(!HasCommittedFirstIndigoVictory());
-    SyncBlueDojoVisibility();
-    EXPECT(FlagGet(FLAG_HIDE_DOJO_BLUE));
-
-    gSaveBlock3Ptr->wayfarerHoenn.leagueFlags |= FIRST_INDIGO_VICTORY_BIT;
-    EXPECT(HasCommittedFirstIndigoVictory());
-    SyncBlueDojoVisibility();
-    EXPECT(!FlagGet(FLAG_HIDE_DOJO_BLUE));
-
-    // A rolled-back or never-committed victory hides Blue again on Dojo entry.
-    gSaveBlock3Ptr->wayfarerHoenn.leagueFlags &= ~FIRST_INDIGO_VICTORY_BIT;
-    SyncBlueDojoVisibility();
-    EXPECT(FlagGet(FLAG_HIDE_DOJO_BLUE));
-
-    gSaveBlock3Ptr->wayfarerHoenn.leagueFlags = saved;
-}
-
-
-#if WAYFARER_LEAGUE_CIRCUIT_ENABLED
-TEST("Dojo Blue stays hidden after a rolled-back first Indigo victory")
-{
-    u8 badge;
-
-    WayfarerInitPersistentState();
-    gSaveBlock3Ptr->wayfarerHoenn.startingOriginId = ORIGIN_NEW_BARK;
-    gSaveBlock3Ptr->wayfarerHoenn.fallbackHealLocation = HEAL_LOCATION_NEW_BARK_TOWN_HNS;
-    for (badge = 0; badge < 8; badge++)
-        SetBadgeStateForRegion(REGION_JOHTO, badge, TRUE);
-    SetTrainerRating(0);
-
-    EXPECT_EQ(Test_CompleteAndCommitCircuit(CIRCUIT_STAGE_INDIGO), CIRCUIT_COMMIT_FIRST_CLEAR);
-    SyncBlueDojoVisibility();
-    EXPECT(!FlagGet(FLAG_HIDE_DOJO_BLUE));
-
-    // A failed Hall of Fame save rolls the commit back without a Dojo hook.
-    RollbackIndigoHallOfFameCommit(0, 0);
-    EXPECT(!HasCommittedFirstIndigoVictory());
-    SyncBlueDojoVisibility();
-    EXPECT(FlagGet(FLAG_HIDE_DOJO_BLUE));
-
-    EndLeagueRun();
-    ConsumeRecordedCircuitClearStage();
-    for (badge = 0; badge < 8; badge++)
-        SetBadgeStateForRegion(REGION_JOHTO, badge, FALSE);
-    WayfarerInitPersistentState();
-}
-#endif
 #endif

@@ -60,12 +60,11 @@ class UpstreamRematchTests(unittest.TestCase):
             self.assertEqual(manifest[trainer]['policy'], 'EXCLUDED')
             self.assertTrue(manifest[trainer]['reason'])
 
-    def test_wayfarer_dojo_keeps_authored_rematches_for_every_leader(self):
+    def test_wayfarer_dojo_has_no_rematch_seats(self):
+        # The rematch room is the Dojo back room haunt in Wayfarer: no leader is fought there.
         source = script('SaffronCity_FightingDojoVIP_hns', True)
-        self.assertNotIn('PostOBC', source)
-        expected = {f'TRAINER_{leader}_DOJO_HNS' for leader in KANTO}
-        expected.update(f'TRAINER_{leader}_2_HNS' for leader in JOHTO)
-        self.assertEqual(battle_ids(source), expected)
+        self.assertEqual(battle_ids(source), set())
+        self.assertNotIn('givebp', source)
 
     def test_hns_dojo_keeps_standard_and_postobc_routes(self):
         source = script('SaffronCity_FightingDojoVIP_hns', False)
