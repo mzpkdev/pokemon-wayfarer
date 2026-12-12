@@ -58,6 +58,7 @@ const brock = 1
 const misty = 2
 const giovanni = 8
 const bugsy = 16
+const erika = 4
 const roxanne = 25
 const brawly = 26
 const norman = 29
@@ -154,6 +155,16 @@ const petalburgWoods: Haunt = {
   day: 12,
   trainer: bugsy,
 }
+// Sevii's Cape Brink: Erika there on day 7 at no badges (placement.py). The tile south of the standing tile is
+// water, so the player talks from the north.
+const capeBrink: Haunt = {
+  haunt: 62,
+  map: "sevii-two-island-cape-brink",
+  stand: { x: 11, y: 18 },
+  from: { x: 11, y: 17, facing: "down" },
+  day: 7,
+  trainer: erika,
+}
 const seafoam: Haunt = {
   haunt: 17,
   map: "seafoam-islands-1f-frlg",
@@ -173,6 +184,7 @@ const lines = {
   catchProposal: "A wild PIKACHU lives around here.",
   pichuProposal: "A wild PICHU lives around here.",
   wurmpleProposal: "A wild WURMPLE lives around here.",
+  morpekoProposal: "A wild MORPEKO lives around here.",
   bringProposal: "Got a healing item on you? Bring me one.",
   oneOnOneProposal: "Your best POKéMON against",
   swapProposal: "One POKéMON each. Pick your best?",
@@ -788,6 +800,26 @@ describe.sequential("Wayfarer notable haunt quests", () => {
     expect(await game.inventory.count("silverPowder")).toBe(1)
     expect((await game.storage.slot(0, 0)).mon).toMatchObject({ species: "wurmple" })
     await expectPaid(petalburgWoods, before)
+  })
+
+  it("asks for a MORPEKO at Cape Brink, Sevii's, then pays Erika for showing one", async () => {
+    await arrange(capeBrink, {
+      pc: {
+        currentBox: 0,
+        observedSlots: [{ box: 0, slot: 0, mon: { species: "morpeko", level: 20 } }],
+      },
+    })
+    const before = await score(erika)
+    const ask = await talk(game, "cape-brink-ask")
+    expect(ask.text).toContain(lines.morpekoProposal)
+    expect((await slotOf(capeBrink.haunt))?.asked).toBe(true)
+    const show = await talk(game, "cape-brink-show")
+    expect(show.screens).toContain("storage")
+    expect(show.text).toContain(lines.catchDone)
+    // Erika's first reward-pool entry.
+    expect(await game.inventory.count("roseIncense")).toBe(1)
+    expect((await game.storage.slot(0, 0)).mon).toMatchObject({ species: "morpeko" })
+    await expectPaid(capeBrink, before)
   })
 
   it("fights Misty's lead ace one on one at the Seafoam Islands and pays MYSTIC WATER for the win", async () => {
