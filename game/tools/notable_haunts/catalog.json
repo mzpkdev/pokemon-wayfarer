@@ -2321,13 +2321,13 @@
       ],
       "stand": {
         "map": "MAP_ONE_ISLAND_KINDLE_ROAD_EMBER_SPA",
-        "x": 13,
-        "y": 31
+        "x": 14,
+        "y": 14
       },
       "buddy": {
         "map": "MAP_ONE_ISLAND_KINDLE_ROAD_EMBER_SPA",
-        "x": 13,
-        "y": 32
+        "x": 15,
+        "y": 14
       },
       "buddyDerived": true,
       "quest": {
@@ -2450,13 +2450,13 @@
       ],
       "stand": {
         "map": "MAP_FIVE_ISLAND_RESORT_GORGEOUS",
-        "x": 22,
-        "y": 10
+        "x": 29,
+        "y": 11
       },
       "buddy": {
         "map": "MAP_FIVE_ISLAND_RESORT_GORGEOUS",
-        "x": 23,
-        "y": 10
+        "x": 30,
+        "y": 11
       },
       "buddyDerived": true,
       "quest": {
