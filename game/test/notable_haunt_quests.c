@@ -20,6 +20,7 @@
 #include "script.h"
 #include "string_util.h"
 #include "text.h"
+#include "window.h"
 #include "wayfarer_daily_slots.h"
 #include "test/test.h"
 #include "constants/characters.h"
@@ -634,6 +635,12 @@ extern const u8 NotableHaunt_EventScript_TradePicked[];
 // main loop the box never prints, so the script stops at its first line.
 static void RunToFirstWait(const u8 *script)
 {
+    static const struct WindowTemplate sNoWindows[] = { DUMMY_WIN_TEMPLATE };
+
+    // The runner gives each test a fresh heap but keeps gWindows: a window an earlier test left on bg 0 would keep
+    // the name plate's RemoveWindow from freeing the tilemap buffer its AddWindow allocates. Forget them; there is
+    // nothing to free.
+    InitWindows(sNoWindows);
     ScriptContext_SetupScript(script);
     ScriptContext_RunScript();
     ScriptContext_Init();
