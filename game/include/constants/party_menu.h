@@ -123,6 +123,7 @@ enum PcMonSelectionType
     SELECT_PC_MON_SPECIES_ANY_FORM, // Catch me one: any form of the species in VAR_0x8009, never an Egg
     SELECT_PC_MON_HAUNT_LESSON,     // a lesson from the notable trainer in VAR_0x8006; picks the move into VAR_0x8005
     SELECT_PC_MON_NOTABLE_TRADE,    // a trade or trade-back with the notable trainer in VAR_0x8006: the party only
+    SELECT_PC_MON_NOTABLE_WANTED,   // Wanted: the species in VAR_0x8009 (or a trade-back), as Trade's: the party only
 #endif
 };
 

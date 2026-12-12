@@ -143,6 +143,29 @@ u16 GetSpeciesStepDownPredecessor(u16 species, u8 *evolutionLevel)
     return edge->predecessor;
 }
 
+u16 GetSpeciesFamilyRoot(u16 species)
+{
+    u32 depth;
+
+    for (depth = 0; depth < MAX_NOTABLE_ANCESTRY; depth++)
+    {
+        const struct NotablePredecessor *edge = FindEggMovePredecessor(species);
+        u16 base;
+
+        if (edge != NULL)
+        {
+            species = edge->predecessor;
+            continue;
+        }
+        // A form with no pre-evolution of its own (Zen Mode Darmanitan, a cosplay Pikachu) roots through its base form.
+        base = GET_BASE_SPECIES_ID(species);
+        if (base == species)
+            break;
+        species = base;
+    }
+    return species;
+}
+
 bool32 IsBabySpecies(u16 species)
 {
     u32 i;

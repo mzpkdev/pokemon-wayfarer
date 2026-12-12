@@ -147,6 +147,13 @@ class CatalogMapTest(unittest.TestCase):
         self.assertTrue(errors_with(lambda h: h["quest"].update(species="SPECIES_MEWTWO"), "viridian_forest",
                                     maps=True))
 
+    def test_wanted_needs_local_species_of_any_method(self):
+        def wanted(h):
+            h["quest"] = {"type": "wanted"}
+        # The Pewter Museum has no wild table; the Cinnabar shore has surfing and fishing tables only.
+        self.assertTrue([e for e in errors_with(wanted, "pewter_museum", maps=True) if "Wanted" in e])
+        self.assertFalse([e for e in errors_with(wanted, "cinnabar_shore", maps=True) if "Wanted" in e])
+
 
 if __name__ == "__main__":
     unittest.main()

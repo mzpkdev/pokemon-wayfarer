@@ -985,4 +985,9 @@ gSpecials::
     def_special NotableTrade_TakeHeldItem
     def_special NotableTrade_Prepare
     def_special NotableTrade_Finish
+    def_special NotableWanted_GetOffer
+    def_special NotableWanted_SetUp
+    def_special NotableWanted_CheckPick
+    def_special NotableWanted_Prepare
+    def_special NotableWanted_Finish
 #endif
