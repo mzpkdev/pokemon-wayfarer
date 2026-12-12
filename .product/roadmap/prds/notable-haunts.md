@@ -45,8 +45,9 @@ them.
 
 With the Hoenn draft, every Gym Leader and non-aloof Elite Four
 member would have haunts in their region, and travellers are placed in any
-region, Alola only to them. Agatha and Karen, aloof and staying home, fit no
-elite haunt there and are never placed.
+region, Alola only to them. Agatha, aloof and staying home, fits no elite
+haunt there and is never placed; Karen, aloof too, comes only to Mt.
+Silver, Johto's elite haunt, whose themes take in her Dark.
 
 ## Tuning
 

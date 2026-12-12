@@ -6475,9 +6475,10 @@ free of collision and of the map's objects; the nearest is the Hoothoot at
 shrine paths in the middle, and the forest's sign at (23, 27) and the
 shrine's at (32, 36) are well away.
 
-**Quest.** The draft asked for PARAS, which sits in a PARASECT-capped slot
-(day slot 4, night slot 5) and so rolls only PARASECT late in the game:
-nothing the player could show ([design rule 5](#design-rules)). PICHU is
+**Quest.** The catch species is one the player can show at any world
+progress, so it is a slot's own cap ([design rule 5](#design-rules)): not
+PARAS, which sits in a PARASECT-capped slot (day slot 4, night slot 5) and
+so rolls only PARASECT late in the game. PICHU is
 on the forest's own [land table](johto-encounter-tables.md#ilex-forest) as
 its own cap in day slots 9 and 12 and night slot 9: by day slot 9 at 4%
 and slot 12 at 1%, so 5% of land encounters, and at night slot 9 again at
@@ -7003,8 +7004,7 @@ sends everyone to the normal map, and only a player who enters the contest
 is warped to `NationalPark_BugContest_hns`, whose tables sit under
 day-suffixed keys that Wanted never reads (it reads the base header
 alone). So the catalog lists the normal map alone, and the haunt adds
-nothing to the contest or its gate ([design rule 2](#design-rules)). The
-catalog's first draft listed both maps and was corrected.
+nothing to the contest or its gate ([design rule 2](#design-rules)).
 
 **Quest.** The park is where Johto's bug catchers and trainers meet, so a
 trainer asking for a species that lives on its lawns is the one ask that
@@ -8823,7 +8823,7 @@ Notes:
   Zone holds a third of Kalos, so its catch is Furfrou from the
   [Safari tables](safari-encounter-tables.md); the other three are in the
   [Kanto tables](kanto-encounter-tables.md).
-- **No Pallet Town haunt** for now. Its draft, Catch me one: Krabby,
+- **No Pallet Town haunt** for now. A Catch me one for Krabby there
   can't be done early (Krabby lives only in Pallet's water, so it needs
   Surf or a rod), yet the haunt could open on a new save.
 - **Retired cameos.** The HNS cameos at Diglett's Cave (Brock), Route 25
@@ -8897,8 +8897,8 @@ Notes:
   School to "TRAINER SCHOOL", and the Goldenrod Game Corner to "GAME
   CORNER". The café is "OLIVINE CAFE", as the game spells it.
 - **One map each.** Sprout Tower, the Burned Tower, and Mt. Mortar list
-  only the floor their quest uses; the draft's upper and lower floors
-  serve no part of it. The National Park lists only its everyday map: a
+  only the floor their quest uses; their upper and lower floors serve no
+  part of it. The National Park lists only its everyday map: a
   player who enters the Bug-Catching Contest is taken to its contest copy,
   where no trainer stands.
 - **Regulars.** Falkner holds the Trainer School, Morty the Burned Tower,
@@ -8912,8 +8912,8 @@ Notes:
   ([worked example](#worked-example-sprout-tower)).
 - **Catch species** are each a slot's own cap, so they can be caught at
   every world progress: Smeargle outside the Ruins of Alph, Pichu in Ilex
-  Forest (the draft's Paras sits in a PARASECT-capped slot, which late in
-  the game rolls only Parasect), Dedenne in the Johto Safari Zone's low-left
+  Forest (not Paras, whose slot is PARASECT-capped and late in the game
+  rolls only Parasect), Dedenne in the Johto Safari Zone's low-left
   area ([Safari tables](safari-encounter-tables.md#johto-safari-low-left)),
   and Tyrogue on Mt. Mortar's 1F south.
 - **Mt. Silver** is Johto's elite haunt, from TR 120. Its themes are Ice,

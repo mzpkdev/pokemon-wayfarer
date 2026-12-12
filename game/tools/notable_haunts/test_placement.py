@@ -298,6 +298,13 @@ class JohtoStoryTest(unittest.TestCase):
         self.assertFalse(self.allows("bugsy", "ilex_forest", P.World()))
         self.assertTrue(self.allows("bugsy", "ilex_forest", P.World(badges={"bugsy"})))
         self.assertTrue(self.allows("bugsy", "national_park", P.World()))
+        # On a new save he is in reach and scores 5 there, so placement is where the rule shows.
+        for badges in (0, 1):
+            world = P.World.with_badges(badges, "each", "johto", flags={"FLAG_ENABLE_RADIO"})
+            for day in range(2, 301):
+                with self.subTest(badges=badges, day=day):
+                    held = {h["slug"]: t for h, t, _ in PLACEMENT.place(day, P.world_progress(badges), world)}
+                    self.assertNotEqual((held.get("ilex_forest") or {}).get("slug"), "bugsy")
 
     def test_giovanni_is_never_at_tohjo_falls(self):
         self.assertFalse(self.allows("giovanni", "tohjo_falls", P.World(badges={"giovanni"})))

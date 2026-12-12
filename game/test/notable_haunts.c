@@ -896,6 +896,10 @@ TEST("Placement keeps Bugsy out of Ilex Forest until his badge")
     ResetHaunts();
     for (day = 2; day <= 300; day++)
     {
+        // A new save: in reach and scoring 5 there, he would hold it on 17 of these days without the rule.
+        SetBadgesInEachRegion(0);
+        NotableHaunts_ComputePlacement(day, 0, &placement);
+        EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_ILEX_FOREST), NOTABLE_TRAINER_BUGSY);
         SetBadgesInEachRegion(1);
         NotableHaunts_ComputePlacement(day, 10, &placement);
         EXPECT_NE(HeldAt(&placement, NOTABLE_HAUNT_ILEX_FOREST), NOTABLE_TRAINER_BUGSY);

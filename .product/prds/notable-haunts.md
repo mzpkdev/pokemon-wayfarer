@@ -290,8 +290,10 @@ An eighth, Mt. Moon outside, is the summit square where trainers climb up
 for the view and the CLEFAIRY dance at night. Its quest is Lost something:
 the trainer dropped something by the white rock or by the boulders,
 depending on who they are, and the search walks the player round the
-square. Giovanni, Brock, and Misty are its regulars, and Will, for
-Gardevoir's Fairy type, from 6 badges. The
+square. Giovanni, Brock, and Misty are its regulars, and from 6 badges
+Will, for Gardevoir's Fairy type: he holds it on 27% to 37% of its open
+days and leads at 18, 19, and 24 badges, while Misty, on 15% to 23%
+through 4 badges, falls to 6% to 14%. The
 [specification](../specs/notable-haunts.md#worked-example-mt-moon-outside)
 works it through.
 
