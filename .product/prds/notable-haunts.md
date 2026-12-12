@@ -455,11 +455,11 @@ The Hoenn Victory Road, from TR 80, is One on one with a Fighting, Dragon,
 or Steel master: the one Hoenn haunt an aloof trainer can reach, so
 Steven turns up there, while Wallace and Glacia, whose aces fit none of
 its themes, never do. Oldale Town holds Courier, and a Hoenn trainer's
-parcel can go home to any Hoenn Gym the player has been to, even to a
-leader who never travels, such as Roxanne. The story keeps two leaders away: Norman is
-never placed for a player who grew up in his household, since he is their
-father, and Wattson stays out of Mauville's haunts while his New Mauville
-request stands. The
+parcel can go home to any Hoenn Gym whose leader the player has met,
+even to a leader who never travels, such as Roxanne. The story keeps two
+leaders away: Norman is never placed for a player who grew up in his
+household, since he is their father, and Wattson stays out of Mauville's
+haunts while his New Mauville request stands. The
 [specification](../specs/notable-haunts.md#hoenn-haunts) lists them and
 works each one through.
 

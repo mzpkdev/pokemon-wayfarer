@@ -1693,9 +1693,9 @@ placement only:
    while he waits outside with his New Mauville request. A home Gym counts
    only once the player has met its leader, since the Gym delivers only to
    a leader already introduced. A Hoenn traveller's parcel can go home to
-   any Hoenn Gym the player has been to. So a traveller can send a
-   parcel home, and the player has a reason to go abroad. Without the
-   Ticket the abroad part could not be done, so it isn't offered
+   any Hoenn Gym whose leader the player has met. So a traveller can
+   send a parcel home, and the player has a reason to go abroad. Without
+   the Ticket the abroad part could not be done, so it isn't offered
    ([design rule 5](#design-rules)).
 2. **Fallback list.** If the region list is empty, every trainer placed
    at a haunt right now, of any region, other than the sender.
@@ -9970,7 +9970,7 @@ most players arrive with it.
 | Line | Text |
 | --- | --- |
 | Quest line | "Something valuable went missing around here, {HINT}. Find it?" |
-| Done line | "That's it. I must have dropped it at the machines." |
+| Done line | "That's it. I must have dropped it trying my luck." |
 
 A keepsake dropped among the machines is a small favour any trainer
 might ask, strong or weak, and it walks the player round a room that
@@ -10032,7 +10032,7 @@ faces (5, 8) from (4, 8) and presses A, then talks to her again:
   (the player faces the floor at (5, 8) and presses A)
 HAUNT: {PLAYER} found the lost keepsake!
 FLANNERY: Oh, hi again! I'm starting to get to know you!      AGAIN
-FLANNERY: That's it. I must have dropped it at the machines.  done line
+FLANNERY: That's it. I must have dropped it trying my luck.   done line
 FLANNERY: Wow! That was hot! You really burned bright!        PRAISE
 FLANNERY: Take this LAVA COOKIE! Keep that fire burning!      GIFT
 FLANNERY: See you! Stay fired up!                             BYE
@@ -10081,7 +10081,7 @@ The player faces (21, 9) from (20, 9), presses A, and talks to her:
   (the player faces the floor at (21, 9) and presses A)
 HAUNT: {PLAYER} found the lost keepsake!
 WINONA: Ah, hello again. I remember you well.                 AGAIN
-WINONA: That's it. I must have dropped it at the machines.    done line
+WINONA: That's it. I must have dropped it trying my luck.     done line
 WINONA: Splendid! You soared beautifully.                     PRAISE
 WINONA: Please take this SHARP BEAK. May it lift your         GIFT
         spirits.
@@ -10116,7 +10116,7 @@ The player faces (21, 9) from (21, 8), presses A, and talks to him:
   (the player faces the floor at (21, 9) and presses A)
 HAUNT: {PLAYER} found the lost keepsake!
 WATTSON: Wahahahah! You again! Your face is getting familiar! AGAIN
-WATTSON: That's it. I must have dropped it at the machines.   done line
+WATTSON: That's it. I must have dropped it trying my luck.    done line
 WATTSON: Wahahahah! Simply shocking! Well done!               PRAISE
 WATTSON: Take this MAGNET! Wahahahah! Don't spend it all at   GIFT
          once!
@@ -11040,7 +11040,7 @@ given on Route 110, so most players arrive with it.
 | Line | Text |
 | --- | --- |
 | Quest line | "Something valuable went missing around here, {HINT}. Find it?" |
-| Done line | "That's the one. I must have dropped it among the graves." |
+| Done line | "That's the one. I must have dropped it looking around." |
 
 It is a small favour any trainer might ask, strong or weak, and it walks
 the player round a quiet hall with no battle ([design rule
@@ -11111,8 +11111,7 @@ The Dowsing Machine beeps along the hall's east side. The player faces
   (the player faces the floor at (21, 8) and presses A)
 {PLAYER} found the lost keepsake!                             system line
 JUAN: Ah, hello again! Our paths cross gracefully.            AGAIN
-JUAN: That's the one. I must have dropped it among the        done line
-      graves.
+JUAN: That's the one. I must have dropped it looking around.  done line
 JUAN: Bravo! Truly, that was a work of art!                   PRAISE
 JUAN: Accept this MYSTIC WATER, a token of my appreciation.   GIFT
 JUAN: Farewell! Go forth with elegance!                       BYE
@@ -11145,8 +11144,8 @@ The player walks up the hall, faces (10, 3) from (10, 4), and finds it:
   (the player faces the floor at (10, 3) and presses A)
 {PLAYER} found the lost keepsake!                             system line
 PHOEBE: Ahahaha! You again! The ghosts remember you, too!     AGAIN
-PHOEBE: That's the one. I must have dropped it among the      done line
-        graves.
+PHOEBE: That's the one. I must have dropped it looking        done line
+        around.
 PHOEBE: Ahahaha! Amazing! Even my ghosts got goosebumps!      PRAISE
 PHOEBE: Take this SPELL TAG! It's not haunted. Probably!      GIFT
         Ahahaha!
@@ -11189,8 +11188,7 @@ again:
   (the player faces the floor at (4, 5) and presses A)
 {PLAYER} found the lost keepsake!                             system line
 BLUE: Oh, you again. Keep this up and I'll remember you!      AGAIN
-BLUE: That's the one. I must have dropped it among the        done line
-      graves.
+BLUE: That's the one. I must have dropped it looking around.  done line
 BLUE: Not bad! ...For someone who isn't me, anyway.           PRAISE
 BLUE: Take this SILK SCARF. Gramps says I should share. Ugh.  GIFT
 BLUE: Smell ya later!                                         BYE
@@ -11941,11 +11939,11 @@ use. The player arrives by ship at the quay in the south, where the S.S.
 Tidal's object stands at (20, 70) and the ferry attendant at (19, 68),
 and walks through the Reception Gate (the warps at (26, 65) and (26,
 61)) onto the causeway that runs north between the water. The standing
-tile is (26, 55), on the causeway six rows north of the gate, with the
-buddy at (27, 55); the causeway is three tiles wide there (x 25 to 27),
-so the west column stays open. Both tiles are free of collision and of
+tile is (27, 56), on the causeway five rows north of the gate, with the
+buddy at (28, 56); the causeway is five tiles wide there (x 24 to 28), so
+its three west columns stay open. Both tiles are free of collision and of
 the map's objects, warps, and signs: the nearest person is a man at (23,
-47), eight rows up, and the facilities' doors, the Battle Dome's at (19,
+47), nine rows up, and the facilities' doors, the Battle Dome's at (19,
 17), the Battle Factory's at (11, 38), and the Battle Pike's at (42,
 27), are far off. The Frontier's own lounges, shops, and facilities are
 the story's, and the haunt's lines say nothing of them ([design rule

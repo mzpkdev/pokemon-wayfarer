@@ -1858,7 +1858,7 @@
         ]
       },
       "lines": {
-        "done": "That's it. I must have dropped it at the machines."
+        "done": "That's it. I must have dropped it trying my luck."
       }
     },
     {
@@ -2108,7 +2108,7 @@
         ]
       },
       "lines": {
-        "done": "That's the one. I must have dropped it among the graves."
+        "done": "That's the one. I must have dropped it looking around."
       }
     },
     {
@@ -2286,13 +2286,13 @@
       ],
       "stand": {
         "map": "MAP_BATTLE_FRONTIER_OUTSIDE_WEST",
-        "x": 26,
-        "y": 55
+        "x": 27,
+        "y": 56
       },
       "buddy": {
         "map": "MAP_BATTLE_FRONTIER_OUTSIDE_WEST",
-        "x": 27,
-        "y": 55
+        "x": 28,
+        "y": 56
       },
       "buddyDerived": true,
       "quest": {
