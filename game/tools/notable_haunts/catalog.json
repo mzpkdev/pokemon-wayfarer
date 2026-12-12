@@ -868,6 +868,745 @@
       "quest": {
         "type": "handicap"
       }
+    },
+    {
+      "number": 23,
+      "slug": "cherrygrove_city",
+      "name": "CHERRYGROVE CITY",
+      "region": "johto",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee",
+        "relax"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_CHERRYGROVE_CITY_HNS"
+      ],
+      "stand": {
+        "map": "MAP_CHERRYGROVE_CITY_HNS",
+        "x": 35,
+        "y": 10
+      },
+      "buddy": {
+        "map": "MAP_CHERRYGROVE_CITY_HNS",
+        "x": 36,
+        "y": 10
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "courier"
+      }
+    },
+    {
+      "number": 24,
+      "slug": "trainer_school",
+      "name": "TRAINER SCHOOL",
+      "region": "johto",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": "violet",
+      "activities": [
+        "study"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_VIOLET_CITY_TRAINER_SCHOOL_HNS"
+      ],
+      "stand": {
+        "map": "MAP_VIOLET_CITY_TRAINER_SCHOOL_HNS",
+        "x": 3,
+        "y": 4
+      },
+      "buddy": {
+        "map": "MAP_VIOLET_CITY_TRAINER_SCHOOL_HNS",
+        "x": 2,
+        "y": 4
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "quiz"
+      }
+    },
+    {
+      "number": 25,
+      "slug": "sprout_tower",
+      "name": "SPROUT TOWER",
+      "region": "johto",
+      "themes": [
+        "grass",
+        "flying"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_SPROUT_TOWER_1F_HNS"
+      ],
+      "stand": {
+        "map": "MAP_SPROUT_TOWER_1F_HNS",
+        "x": 7,
+        "y": 12
+      },
+      "buddy": {
+        "map": "MAP_SPROUT_TOWER_1F_HNS",
+        "x": 8,
+        "y": 12
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "handicap"
+      }
+    },
+    {
+      "number": 26,
+      "slug": "ruins_of_alph",
+      "name": "RUINS OF ALPH",
+      "region": "johto",
+      "themes": [
+        "psychic",
+        "rock"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "study",
+        "sightsee"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_RUINS_OF_ALPH_OUTSIDE_HNS"
+      ],
+      "stand": {
+        "map": "MAP_RUINS_OF_ALPH_OUTSIDE_HNS",
+        "x": 31,
+        "y": 29
+      },
+      "buddy": {
+        "map": "MAP_RUINS_OF_ALPH_OUTSIDE_HNS",
+        "x": 32,
+        "y": 29
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "catch_me_one",
+        "species": "SPECIES_SMEARGLE"
+      }
+    },
+    {
+      "number": 27,
+      "slug": "union_cave",
+      "name": "UNION CAVE",
+      "region": "johto",
+      "themes": [
+        "rock",
+        "ground",
+        "water"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_UNION_CAVE_1F_HNS"
+      ],
+      "stand": {
+        "map": "MAP_UNION_CAVE_1F_HNS",
+        "x": 32,
+        "y": 13
+      },
+      "buddy": {
+        "map": "MAP_UNION_CAVE_1F_HNS",
+        "x": 31,
+        "y": 13
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "walk_with_me",
+        "bySea": false,
+        "exit": {
+          "map": "MAP_UNION_CAVE_1F_HNS",
+          "x": 32,
+          "y": 45
+        },
+        "wrongExits": [
+          {
+            "map": "MAP_UNION_CAVE_1F_HNS",
+            "x": 32,
+            "y": 7
+          },
+          {
+            "map": "MAP_UNION_CAVE_1F_HNS",
+            "x": 10,
+            "y": 30
+          },
+          {
+            "map": "MAP_UNION_CAVE_1F_HNS",
+            "x": 6,
+            "y": 47
+          }
+        ]
+      },
+      "lines": {
+        "proposal": "Walk it with me, out to the AZALEA side?",
+        "done": "That's the AZALEA side. We made it through."
+      }
+    },
+    {
+      "number": 28,
+      "slug": "ilex_forest",
+      "name": "ILEX FOREST",
+      "region": "johto",
+      "themes": [
+        "grass",
+        "bug"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee",
+        "lie_low"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_ILEX_FOREST_HNS"
+      ],
+      "stand": {
+        "map": "MAP_ILEX_FOREST_HNS",
+        "x": 20,
+        "y": 61
+      },
+      "buddy": {
+        "map": "MAP_ILEX_FOREST_HNS",
+        "x": 21,
+        "y": 61
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "catch_me_one",
+        "species": "SPECIES_PICHU"
+      }
+    },
+    {
+      "number": 29,
+      "slug": "route34_daycare",
+      "name": "ROUTE 34 DAY-CARE",
+      "region": "johto",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "relax",
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_ROUTE34_DAY_CARE_HNS"
+      ],
+      "stand": {
+        "map": "MAP_ROUTE34_DAY_CARE_HNS",
+        "x": 1,
+        "y": 6
+      },
+      "buddy": {
+        "map": "MAP_ROUTE34_DAY_CARE_HNS",
+        "x": 2,
+        "y": 6
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "egg_sitting"
+      }
+    },
+    {
+      "number": 30,
+      "slug": "goldenrod_game_corner",
+      "name": "GAME CORNER",
+      "region": "johto",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": "goldenrod",
+      "activities": [
+        "gamble",
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_GOLDENROD_CITY_GAME_CORNER_HNS"
+      ],
+      "stand": {
+        "map": "MAP_GOLDENROD_CITY_GAME_CORNER_HNS",
+        "x": 1,
+        "y": 11
+      },
+      "buddy": {
+        "map": "MAP_GOLDENROD_CITY_GAME_CORNER_HNS",
+        "x": 2,
+        "y": 11
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "swap_battle"
+      }
+    },
+    {
+      "number": 31,
+      "slug": "national_park",
+      "name": "NATIONAL PARK",
+      "region": "johto",
+      "themes": [
+        "bug",
+        "normal"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "relax",
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_NATIONAL_PARK_NORMAL_HNS"
+      ],
+      "stand": {
+        "map": "MAP_NATIONAL_PARK_NORMAL_HNS",
+        "x": 21,
+        "y": 33
+      },
+      "buddy": {
+        "map": "MAP_NATIONAL_PARK_NORMAL_HNS",
+        "x": 22,
+        "y": 33
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "wanted"
+      }
+    },
+    {
+      "number": 32,
+      "slug": "burned_tower",
+      "name": "BURNED TOWER",
+      "region": "johto",
+      "themes": [
+        "ghost",
+        "fire"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "lie_low",
+        "sightsee"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_BURNED_TOWER_1F_HNS"
+      ],
+      "stand": {
+        "map": "MAP_BURNED_TOWER_1F_HNS",
+        "x": 23,
+        "y": 8
+      },
+      "buddy": {
+        "map": "MAP_BURNED_TOWER_1F_HNS",
+        "x": 22,
+        "y": 8
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "lost_something",
+        "spots": [
+          {
+            "map": "MAP_BURNED_TOWER_1F_HNS",
+            "x": 3,
+            "y": 12,
+            "hint": "along the west wall"
+          },
+          {
+            "map": "MAP_BURNED_TOWER_1F_HNS",
+            "x": 19,
+            "y": 21,
+            "hint": "by the stone statue"
+          },
+          {
+            "map": "MAP_BURNED_TOWER_1F_HNS",
+            "x": 25,
+            "y": 15,
+            "hint": "in the east passage"
+          }
+        ]
+      },
+      "lines": {
+        "done": "That's it. I must have dropped it poking around the ruins."
+      }
+    },
+    {
+      "number": 33,
+      "slug": "moomoo_farm",
+      "name": "MOOMOO FARM",
+      "region": "johto",
+      "themes": [
+        "normal"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "relax"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_ROUTE39_BARN_HNS"
+      ],
+      "stand": {
+        "map": "MAP_ROUTE39_BARN_HNS",
+        "x": 13,
+        "y": 15
+      },
+      "buddy": {
+        "map": "MAP_ROUTE39_BARN_HNS",
+        "x": 12,
+        "y": 15
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "bring_me",
+        "kind": "berry"
+      },
+      "lines": {
+        "done": "Thanks. You can never have too many of those on a farm."
+      }
+    },
+    {
+      "number": 34,
+      "slug": "olivine_harbour",
+      "name": "OLIVINE HARBOUR",
+      "region": "johto",
+      "themes": [
+        "water"
+      ],
+      "eliteTR": null,
+      "hometown": "olivine",
+      "activities": [
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_OLIVINE_CITY_PORT_OUTSIDE_HNS",
+        "MAP_OLIVINE_CITY_PORT_INSIDE_HNS"
+      ],
+      "stand": {
+        "map": "MAP_OLIVINE_CITY_PORT_OUTSIDE_HNS",
+        "x": 16,
+        "y": 8
+      },
+      "buddy": {
+        "map": "MAP_OLIVINE_CITY_PORT_OUTSIDE_HNS",
+        "x": 15,
+        "y": 8
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "walk_with_me",
+        "bySea": true,
+        "wrongExits": [
+          {
+            "map": "MAP_OLIVINE_CITY_PORT_OUTSIDE_HNS",
+            "edge": "north"
+          }
+        ]
+      },
+      "lines": {
+        "proposal": "I'm catching the next boat out. Come along?",
+        "done": "Here we are! Thanks for the company. Go on, have a look around."
+      }
+    },
+    {
+      "number": 35,
+      "slug": "olivine_cafe",
+      "name": "OLIVINE CAFE",
+      "region": "johto",
+      "themes": [
+        "water"
+      ],
+      "eliteTR": null,
+      "hometown": "olivine",
+      "activities": [
+        "relax",
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_OLIVINE_CITY_CAFE_HNS"
+      ],
+      "stand": {
+        "map": "MAP_OLIVINE_CITY_CAFE_HNS",
+        "x": 3,
+        "y": 6
+      },
+      "buddy": {
+        "map": "MAP_OLIVINE_CITY_CAFE_HNS",
+        "x": 4,
+        "y": 6
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "trade"
+      }
+    },
+    {
+      "number": 36,
+      "slug": "cianwood_shore",
+      "name": "CIANWOOD SHORE",
+      "region": "johto",
+      "themes": [
+        "fighting"
+      ],
+      "eliteTR": null,
+      "hometown": "cianwood",
+      "activities": [
+        "train"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_CIANWOOD_CITY_HNS"
+      ],
+      "stand": {
+        "map": "MAP_CIANWOOD_CITY_HNS",
+        "x": 16,
+        "y": 40
+      },
+      "buddy": {
+        "map": "MAP_CIANWOOD_CITY_HNS",
+        "x": 17,
+        "y": 40
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "bring_me",
+        "kind": "healing"
+      },
+      "lines": {
+        "done": "Thanks. Training by the sea is hard on my team."
+      }
+    },
+    {
+      "number": 37,
+      "slug": "johto_safari_zone",
+      "name": "JOHTO SAFARI ZONE",
+      "region": "johto",
+      "themes": [
+        "normal",
+        "ground"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_SAFARI_ZONE_LOW_LEFT_HNS"
+      ],
+      "stand": {
+        "map": "MAP_SAFARI_ZONE_LOW_LEFT_HNS",
+        "x": 30,
+        "y": 16
+      },
+      "buddy": {
+        "map": "MAP_SAFARI_ZONE_LOW_LEFT_HNS",
+        "x": 31,
+        "y": 16
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "catch_me_one",
+        "species": "SPECIES_DEDENNE"
+      }
+    },
+    {
+      "number": 38,
+      "slug": "mt_mortar",
+      "name": "MT. MORTAR",
+      "region": "johto",
+      "themes": [
+        "fighting",
+        "rock"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_MT_MORTAR_1F_SOUTH_HNS"
+      ],
+      "stand": {
+        "map": "MAP_MT_MORTAR_1F_SOUTH_HNS",
+        "x": 16,
+        "y": 37
+      },
+      "buddy": {
+        "map": "MAP_MT_MORTAR_1F_SOUTH_HNS",
+        "x": 17,
+        "y": 37
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "catch_me_one",
+        "species": "SPECIES_TYROGUE"
+      }
+    },
+    {
+      "number": 39,
+      "slug": "lake_of_rage",
+      "name": "LAKE OF RAGE",
+      "region": "johto",
+      "themes": [
+        "water",
+        "dragon"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee",
+        "relax"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_LAKE_OF_RAGE_HNS"
+      ],
+      "stand": {
+        "map": "MAP_LAKE_OF_RAGE_HNS",
+        "x": 30,
+        "y": 45
+      },
+      "buddy": {
+        "map": "MAP_LAKE_OF_RAGE_HNS",
+        "x": 31,
+        "y": 45
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "lost_something",
+        "spots": [
+          {
+            "map": "MAP_LAKE_OF_RAGE_HNS",
+            "x": 5,
+            "y": 36,
+            "hint": "by the west sign"
+          },
+          {
+            "map": "MAP_LAKE_OF_RAGE_HNS",
+            "x": 31,
+            "y": 35,
+            "hint": "by the lakeside sign"
+          },
+          {
+            "map": "MAP_LAKE_OF_RAGE_HNS",
+            "x": 36,
+            "y": 42,
+            "hint": "near the cottage"
+          }
+        ]
+      },
+      "lines": {
+        "done": "That's the one. I must have dropped it watching the water."
+      }
+    },
+    {
+      "number": 40,
+      "slug": "tohjo_falls",
+      "name": "TOHJO FALLS",
+      "region": "johto",
+      "themes": [
+        "water",
+        "rock"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train",
+        "sightsee"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_TOHJO_FALLS_CAVERN_HNS"
+      ],
+      "stand": {
+        "map": "MAP_TOHJO_FALLS_CAVERN_HNS",
+        "x": 64,
+        "y": 22
+      },
+      "buddy": {
+        "map": "MAP_TOHJO_FALLS_CAVERN_HNS",
+        "x": 65,
+        "y": 22
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "one_on_one"
+      }
+    },
+    {
+      "number": 41,
+      "slug": "mt_silver",
+      "name": "MT. SILVER",
+      "region": "johto",
+      "themes": [
+        "ice",
+        "dark",
+        "dragon"
+      ],
+      "eliteTR": 120,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_MT_SILVER_OUTSIDE_HNS"
+      ],
+      "stand": {
+        "map": "MAP_MT_SILVER_OUTSIDE_HNS",
+        "x": 30,
+        "y": 16
+      },
+      "buddy": {
+        "map": "MAP_MT_SILVER_OUTSIDE_HNS",
+        "x": 31,
+        "y": 16
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "one_on_one"
+      }
     }
   ]
 }

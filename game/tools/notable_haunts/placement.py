@@ -226,6 +226,8 @@ class Placement:
         if slug == "giovanni" and maps & {"MAP_VIRIDIAN_CITY_HNS", "MAP_TOHJO_FALLS_CAVERN_HNS",
                                           "MAP_TOHJO_FALLS_GIOVANNI_ROOM_HNS"}:
             return False
+        if slug == "bugsy" and "MAP_ILEX_FOREST_HNS" in maps and slug not in world.badges:
+            return False
         if slug == "misty" and "MAP_ROUTE25_HNS" in maps and "FLAG_HIDE_CERULEAN_GYM_TRAINERS" in world.flags:
             return False
         if slug == "whitney" and "goldenrod" in near and "FLAG_ENABLE_RADIO" not in world.flags:

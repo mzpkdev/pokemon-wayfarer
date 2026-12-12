@@ -220,6 +220,10 @@ static bool8 StoryAllows(u8 characterId, const struct NotableHaunt *haunt)
         // Never in Viridian City, and never at Tohjo Falls, beside the room where his last scene stands.
         return !HauntHasMap(haunt, MAP_VIRIDIAN_CITY_HNS)
             && !HauntHasMap(haunt, MAP_TOHJO_FALLS_CAVERN_HNS) && !HauntHasMap(haunt, MAP_TOHJO_FALLS_GIOVANNI_ROOM_HNS);
+    case NOTABLE_TRAINER_BUGSY:
+        // Not in Ilex Forest until his badge: its gate opens a few steps from his Gym, though the gate keeps the
+        // forest from being next door (qualifier 5).
+        return !(HauntHasMap(haunt, MAP_ILEX_FOREST_HNS) && !HasHometownBadge(HAUNT_HOMETOWN_AZALEA));
     case NOTABLE_TRAINER_MISTY:
         // Not on Route 25 while her date there is showing.
         return !(HauntHasMap(haunt, MAP_ROUTE25_HNS) && FlagGet(FLAG_HIDE_CERULEAN_GYM_TRAINERS));
