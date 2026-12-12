@@ -1606,6 +1606,698 @@
       "quest": {
         "type": "one_on_one"
       }
+    },
+    {
+      "number": 42,
+      "slug": "oldale_town",
+      "name": "OLDALE TOWN",
+      "region": "hoenn",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee",
+        "train"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_OLDALE_TOWN"
+      ],
+      "stand": {
+        "map": "MAP_OLDALE_TOWN",
+        "x": 5,
+        "y": 9
+      },
+      "buddy": {
+        "map": "MAP_OLDALE_TOWN",
+        "x": 6,
+        "y": 9
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "courier"
+      }
+    },
+    {
+      "number": 43,
+      "slug": "petalburg_woods",
+      "name": "PETALBURG WOODS",
+      "region": "hoenn",
+      "themes": [
+        "bug",
+        "grass"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee",
+        "relax"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_PETALBURG_WOODS"
+      ],
+      "stand": {
+        "map": "MAP_PETALBURG_WOODS",
+        "x": 17,
+        "y": 35
+      },
+      "buddy": {
+        "map": "MAP_PETALBURG_WOODS",
+        "x": 18,
+        "y": 35
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "catch_me_one",
+        "species": "SPECIES_WURMPLE"
+      }
+    },
+    {
+      "number": 44,
+      "slug": "rustboro_school",
+      "name": "POKéMON SCHOOL",
+      "region": "hoenn",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": "rustboro",
+      "activities": [
+        "study",
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_RUSTBORO_CITY_POKEMON_SCHOOL"
+      ],
+      "stand": {
+        "map": "MAP_RUSTBORO_CITY_POKEMON_SCHOOL",
+        "x": 6,
+        "y": 5
+      },
+      "buddy": {
+        "map": "MAP_RUSTBORO_CITY_POKEMON_SCHOOL",
+        "x": 7,
+        "y": 5
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "quiz"
+      }
+    },
+    {
+      "number": 45,
+      "slug": "granite_cave",
+      "name": "GRANITE CAVE",
+      "region": "hoenn",
+      "themes": [
+        "rock",
+        "steel",
+        "fighting"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_GRANITE_CAVE_1F"
+      ],
+      "stand": {
+        "map": "MAP_GRANITE_CAVE_1F",
+        "x": 35,
+        "y": 12
+      },
+      "buddy": {
+        "map": "MAP_GRANITE_CAVE_1F",
+        "x": 36,
+        "y": 12
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "catch_me_one",
+        "species": "SPECIES_MAWILE"
+      }
+    },
+    {
+      "number": 46,
+      "slug": "seashore_house",
+      "name": "SEASHORE HOUSE",
+      "region": "hoenn",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "relax",
+        "train"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_ROUTE109_SEASHORE_HOUSE"
+      ],
+      "stand": {
+        "map": "MAP_ROUTE109_SEASHORE_HOUSE",
+        "x": 7,
+        "y": 5
+      },
+      "buddy": {
+        "map": "MAP_ROUTE109_SEASHORE_HOUSE",
+        "x": 8,
+        "y": 5
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "swap_battle"
+      }
+    },
+    {
+      "number": 47,
+      "slug": "slateport_market",
+      "name": "SLATEPORT MARKET",
+      "region": "hoenn",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee",
+        "gamble"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_SLATEPORT_CITY"
+      ],
+      "stand": {
+        "map": "MAP_SLATEPORT_CITY",
+        "x": 15,
+        "y": 46
+      },
+      "buddy": {
+        "map": "MAP_SLATEPORT_CITY",
+        "x": 15,
+        "y": 47
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "trade"
+      }
+    },
+    {
+      "number": 48,
+      "slug": "mauville_game_corner",
+      "name": "MAUVILLE GAME CORNER",
+      "region": "hoenn",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": "mauville",
+      "activities": [
+        "gamble"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_MAUVILLE_CITY_GAME_CORNER"
+      ],
+      "stand": {
+        "map": "MAP_MAUVILLE_CITY_GAME_CORNER",
+        "x": 0,
+        "y": 9
+      },
+      "buddy": {
+        "map": "MAP_MAUVILLE_CITY_GAME_CORNER",
+        "x": 1,
+        "y": 9
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "lost_something",
+        "spots": [
+          {
+            "map": "MAP_MAUVILLE_CITY_GAME_CORNER",
+            "x": 5,
+            "y": 8,
+            "hint": "by the slots"
+          },
+          {
+            "map": "MAP_MAUVILLE_CITY_GAME_CORNER",
+            "x": 16,
+            "y": 7,
+            "hint": "by the roulette"
+          },
+          {
+            "map": "MAP_MAUVILLE_CITY_GAME_CORNER",
+            "x": 21,
+            "y": 9,
+            "hint": "in the east corner"
+          }
+        ]
+      },
+      "lines": {
+        "done": "That's it. I must have dropped it at the machines."
+      }
+    },
+    {
+      "number": 49,
+      "slug": "route117_daycare",
+      "name": "ROUTE 117 DAY-CARE",
+      "region": "hoenn",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "study",
+        "relax"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_ROUTE117_POKEMON_DAY_CARE"
+      ],
+      "stand": {
+        "map": "MAP_ROUTE117_POKEMON_DAY_CARE",
+        "x": 6,
+        "y": 4
+      },
+      "buddy": {
+        "map": "MAP_ROUTE117_POKEMON_DAY_CARE",
+        "x": 7,
+        "y": 4
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "egg_sitting"
+      }
+    },
+    {
+      "number": 50,
+      "slug": "trainer_hill",
+      "name": "TRAINER HILL",
+      "region": "hoenn",
+      "themes": [],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_TRAINER_HILL_ENTRANCE"
+      ],
+      "stand": {
+        "map": "MAP_TRAINER_HILL_ENTRANCE",
+        "x": 15,
+        "y": 11
+      },
+      "buddy": {
+        "map": "MAP_TRAINER_HILL_ENTRANCE",
+        "x": 16,
+        "y": 11
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "handicap"
+      }
+    },
+    {
+      "number": 51,
+      "slug": "fiery_path",
+      "name": "FIERY PATH",
+      "region": "hoenn",
+      "themes": [
+        "fire",
+        "ground"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_FIERY_PATH"
+      ],
+      "stand": {
+        "map": "MAP_FIERY_PATH",
+        "x": 26,
+        "y": 32
+      },
+      "buddy": {
+        "map": "MAP_FIERY_PATH",
+        "x": 27,
+        "y": 32
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "walk_with_me",
+        "bySea": false,
+        "exit": {
+          "map": "MAP_FIERY_PATH",
+          "x": 26,
+          "y": 4
+        },
+        "wrongExits": [
+          {
+            "map": "MAP_FIERY_PATH",
+            "x": 26,
+            "y": 36
+          }
+        ]
+      },
+      "lines": {
+        "proposal": "Walk it with me, out to the north side?",
+        "done": "That's the north side. Thanks for the company."
+      }
+    },
+    {
+      "number": 52,
+      "slug": "lavaridge_hot_springs",
+      "name": "HOT SPRINGS",
+      "region": "hoenn",
+      "themes": [
+        "fire",
+        "ground"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "relax",
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_LAVARIDGE_TOWN"
+      ],
+      "stand": {
+        "map": "MAP_LAVARIDGE_TOWN",
+        "x": 6,
+        "y": 4
+      },
+      "buddy": {
+        "map": "MAP_LAVARIDGE_TOWN",
+        "x": 6,
+        "y": 5
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "bring_me",
+        "kind": "drink"
+      },
+      "lines": {
+        "done": "Thanks. Just the thing after a soak in the springs."
+      }
+    },
+    {
+      "number": 53,
+      "slug": "fortree_city",
+      "name": "FORTREE CITY",
+      "region": "hoenn",
+      "themes": [
+        "flying",
+        "bug"
+      ],
+      "eliteTR": null,
+      "hometown": "fortree",
+      "activities": [
+        "sightsee",
+        "relax"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_FORTREE_CITY"
+      ],
+      "stand": {
+        "map": "MAP_FORTREE_CITY",
+        "x": 19,
+        "y": 4
+      },
+      "buddy": {
+        "map": "MAP_FORTREE_CITY",
+        "x": 20,
+        "y": 4
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "bring_me",
+        "kind": "berry"
+      },
+      "lines": {
+        "done": "Thanks. The birds up here will be glad of these."
+      }
+    },
+    {
+      "number": 54,
+      "slug": "mt_pyre",
+      "name": "MT. PYRE",
+      "region": "hoenn",
+      "themes": [
+        "ghost",
+        "psychic"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "lie_low",
+        "sightsee"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_MT_PYRE_1F"
+      ],
+      "stand": {
+        "map": "MAP_MT_PYRE_1F",
+        "x": 15,
+        "y": 11
+      },
+      "buddy": {
+        "map": "MAP_MT_PYRE_1F",
+        "x": 16,
+        "y": 11
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "lost_something",
+        "spots": [
+          {
+            "map": "MAP_MT_PYRE_1F",
+            "x": 10,
+            "y": 3,
+            "hint": "by the north graves"
+          },
+          {
+            "map": "MAP_MT_PYRE_1F",
+            "x": 21,
+            "y": 8,
+            "hint": "near the east stairs"
+          },
+          {
+            "map": "MAP_MT_PYRE_1F",
+            "x": 4,
+            "y": 5,
+            "hint": "by the west door"
+          }
+        ]
+      },
+      "lines": {
+        "done": "That's the one. I must have dropped it among the graves."
+      }
+    },
+    {
+      "number": 55,
+      "slug": "hoenn_safari_zone",
+      "name": "HOENN SAFARI ZONE",
+      "region": "hoenn",
+      "themes": [
+        "normal",
+        "flying"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_ROUTE121_SAFARI_ZONE_ENTRANCE",
+        "MAP_SAFARI_ZONE_SOUTH"
+      ],
+      "stand": {
+        "map": "MAP_ROUTE121_SAFARI_ZONE_ENTRANCE",
+        "x": 12,
+        "y": 11
+      },
+      "buddy": {
+        "map": "MAP_ROUTE121_SAFARI_ZONE_ENTRANCE",
+        "x": 13,
+        "y": 11
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "wanted"
+      }
+    },
+    {
+      "number": 56,
+      "slug": "lilycove_harbour",
+      "name": "LILYCOVE HARBOUR",
+      "region": "hoenn",
+      "themes": [
+        "water",
+        "flying"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "sightsee",
+        "relax"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_LILYCOVE_CITY_HARBOR"
+      ],
+      "stand": {
+        "map": "MAP_LILYCOVE_CITY_HARBOR",
+        "x": 13,
+        "y": 11
+      },
+      "buddy": {
+        "map": "MAP_LILYCOVE_CITY_HARBOR",
+        "x": 14,
+        "y": 11
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "walk_with_me",
+        "bySea": true,
+        "wrongExits": [
+          {
+            "map": "MAP_LILYCOVE_CITY_HARBOR",
+            "x": 11,
+            "y": 14
+          },
+          {
+            "map": "MAP_LILYCOVE_CITY_HARBOR",
+            "x": 12,
+            "y": 14
+          }
+        ]
+      },
+      "lines": {
+        "proposal": "I'm catching the next boat out. Come along?",
+        "done": "Here we are! Thanks for the company. Go on, have a look around."
+      }
+    },
+    {
+      "number": 57,
+      "slug": "shoal_cave",
+      "name": "SHOAL CAVE",
+      "region": "hoenn",
+      "themes": [
+        "ice",
+        "water"
+      ],
+      "eliteTR": null,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM"
+      ],
+      "stand": {
+        "map": "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
+        "x": 18,
+        "y": 29
+      },
+      "buddy": {
+        "map": "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
+        "x": 19,
+        "y": 29
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "one_on_one"
+      }
+    },
+    {
+      "number": 58,
+      "slug": "hoenn_victory_road",
+      "name": "HOENN VICTORY ROAD",
+      "region": "hoenn",
+      "themes": [
+        "fighting",
+        "dragon",
+        "steel"
+      ],
+      "eliteTR": 80,
+      "hometown": null,
+      "activities": [
+        "train"
+      ],
+      "setting": "remote",
+      "capacity": 1,
+      "maps": [
+        "MAP_VICTORY_ROAD_1F"
+      ],
+      "stand": {
+        "map": "MAP_VICTORY_ROAD_1F",
+        "x": 15,
+        "y": 36
+      },
+      "buddy": {
+        "map": "MAP_VICTORY_ROAD_1F",
+        "x": 16,
+        "y": 36
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "one_on_one"
+      }
+    },
+    {
+      "number": 59,
+      "slug": "battle_frontier",
+      "name": "BATTLE FRONTIER",
+      "region": "hoenn",
+      "themes": [],
+      "eliteTR": 80,
+      "hometown": null,
+      "activities": [
+        "train",
+        "study"
+      ],
+      "setting": "public",
+      "capacity": 1,
+      "maps": [
+        "MAP_BATTLE_FRONTIER_OUTSIDE_WEST"
+      ],
+      "stand": {
+        "map": "MAP_BATTLE_FRONTIER_OUTSIDE_WEST",
+        "x": 26,
+        "y": 55
+      },
+      "buddy": {
+        "map": "MAP_BATTLE_FRONTIER_OUTSIDE_WEST",
+        "x": 27,
+        "y": 55
+      },
+      "buddyDerived": true,
+      "quest": {
+        "type": "swap_battle"
+      }
     }
   ]
 }
