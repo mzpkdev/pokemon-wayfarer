@@ -17,6 +17,7 @@ ROOT_DOCS = {"AGENTS.md", "README.md", "CONTRIBUTING.md", "CHANGELOG.md"}
 # CI. test_ci_changes.py keeps this list in sync with the references in game/.
 BUILD_INPUT_DOCS = frozenset({
     ".product/prds/wayfarer-hoenn-integration.md",
+    ".product/roadmap/specs/notable-haunts.md",
     ".product/specs/daily-world-slots.md",
     ".product/specs/home-pokedex-lists.md",
     ".product/specs/in-game-clock.md",
