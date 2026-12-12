@@ -754,7 +754,8 @@ REGISTRIES = {
     # Johto's examples read with the Radio Tower quiz solved (as Kanto's read with Misty's Route 25 date over).
     "johto": {"quotes": JOHTO_QUOTES, "claims": JOHTO_CLAIMS, "not_quotes": JOHTO_NOT_QUOTES,
               "mode": ("each", "johto", frozenset({"FLAG_ENABLE_RADIO"}))},
-    "hoenn": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "hoenn")},
+    "hoenn": {"quotes": {}, "claims": {}, "not_quotes": {},
+              "mode": ("each", "hoenn", frozenset({"FLAG_ENABLE_RADIO"}))},
     "sevii": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "kanto")},
     "alola": {"quotes": {}, "claims": {}, "not_quotes": {}, "mode": ("each", "kanto")},
 }

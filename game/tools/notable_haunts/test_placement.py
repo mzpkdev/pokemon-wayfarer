@@ -156,7 +156,12 @@ SPEC_NEXT_DOOR = {
         "olivine": {"moomoo_farm", "olivine_harbour", "olivine_cafe"},
         "cianwood": {"cianwood_shore"},
     },
-    "hoenn": {},
+    "hoenn": {
+        "rustboro": {"rustboro_school"},
+        "mauville": {"mauville_game_corner", "route117_daycare"},
+        "lavaridge": {"lavaridge_hot_springs"},
+        "fortree": {"fortree_city"},
+    },
 }
 # Seafoam Islands is entered from Route 20, which meets Cinnabar; Diglett's Cave from Route 2, which meets Viridian.
 MAP_ADDS = {
@@ -165,13 +170,18 @@ MAP_ADDS = {
     # meets Ecruteak and Mahogany.
     "johto": {"violet": {"union_cave"}, "azalea": {"union_cave"}, "ecruteak": {"mt_mortar"},
               "mahogany": {"mt_mortar"}},
-    "hoenn": {},
+    # Petalburg Woods is a forest off Route 104, which meets Rustboro and Petalburg; Granite Cave is entered from
+    # Route 106, which meets Dewford; Trainer Hill from Route 111, which meets Mauville; Fiery Path from Route 112,
+    # which meets Lavaridge; Shoal Cave from Route 125, which meets Mossdeep (Tate & Liza are never placed).
+    "hoenn": {"rustboro": {"petalburg_woods"}, "petalburg": {"petalburg_woods"}, "dewford": {"granite_cave"},
+              "mauville": {"trainer_hill"}, "lavaridge": {"fiery_path"}, "mossdeep": {"shoal_cave"}},
 }
 
 # Per region group: (the elite gate's TR, how many open below it, how many open from it). One in six of the
 # active haunts, rounded up, in each group: the roadmap's "Open haunts in the drafts" for the other regions.
-# Region: (elite gate, open below it, open from it). Johto: 3 of 18 below TR 120, 4 of 19 from 120.
-OPEN_COUNTS = {"kanto": (80, 3, 4), "johto": (120, 3, 4)}
+# Region: (elite gate, open below it, open from it). Johto: 3 of 18 below TR 120, 4 of 19 from 120. Hoenn: 3 of 16
+# below TR 80, 3 of 18 from 80.
+OPEN_COUNTS = {"kanto": (80, 3, 4), "johto": (120, 3, 4), "hoenn": (80, 3, 3)}
 
 PLACEMENT = P.shared()
 
@@ -284,13 +294,15 @@ class LeaguePlazaTest(unittest.TestCase):
         self.assertTrue(0.45 <= both["Lance"] <= 0.55)
 
 
-class JohtoStoryTest(unittest.TestCase):
-    """Qualifier 4's Johto rules."""
-
+class StoryRules:
     def allows(self, slug, haunt, world):
         t = next(t for t in PLACEMENT.trainers if t["slug"] == slug)
         h = next(h for h in PLACEMENT.haunts if h["slug"] == haunt)
         return PLACEMENT.story_allows(t, h, world)
+
+
+class JohtoStoryTest(StoryRules, unittest.TestCase):
+    """Qualifier 4's Johto rules."""
 
     def test_bugsy_is_kept_out_of_ilex_forest_until_his_badge(self):
         # The gate keeps the forest from being next door to Azalea, but his Gym is a few steps past it (user,
@@ -321,6 +333,25 @@ class JohtoStoryTest(unittest.TestCase):
             with self.subTest(haunt=haunt):
                 self.assertFalse(self.allows("jasmine", haunt, tending))
                 self.assertTrue(self.allows("jasmine", haunt, P.World()))
+
+
+class HoennStoryTest(StoryRules, unittest.TestCase):
+    """Qualifier 4's Hoenn rules."""
+
+    def test_wattson_stays_outside_for_new_mauville_next_door_to_mauville(self):
+        outside = P.World(badges={"wattson"}, flags={"WATTSON_OUTSIDE"})
+        for haunt in ("mauville_game_corner", "route117_daycare", "trainer_hill"):
+            with self.subTest(haunt=haunt):
+                self.assertFalse(self.allows("wattson", haunt, outside))
+                self.assertTrue(self.allows("wattson", haunt, P.World(badges={"wattson"})))
+        self.assertTrue(self.allows("wattson", "slateport_market", outside))
+
+    def test_norman_is_never_placed_for_a_player_raised_in_his_household(self):
+        home = P.World(badges={"norman"}, native_hoenn_household=True)
+        for haunt in ("oldale_town", "seashore_house", "hoenn_safari_zone", "battle_frontier"):
+            with self.subTest(haunt=haunt):
+                self.assertFalse(self.allows("norman", haunt, home))
+                self.assertTrue(self.allows("norman", haunt, P.World(badges={"norman"})))
 
 
 class NextDoorTest(unittest.TestCase):
