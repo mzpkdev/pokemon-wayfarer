@@ -18214,7 +18214,7 @@
   "baseline": {
     "projection_sha256": "47b97c6d5911ed1d19029ef858c9a26d6f62c170901ca508221234a69d098095",
     "wild_encounters_sha256": "a2264a3346ae5ac0a37cdc22169a1455b2a51a9b7b626f3090504d84eaabb0b7",
-    "event_island_baseline_sha256": "b397d86f01f3ed4f42926806595b38dfb98d9fb003fcb8edd7bbe79bd7e00d58"
+    "event_island_baseline_sha256": "7e8cce93b6d425c0369537b234f72130829104f70e6fa4245a9fc120d701e8bc"
   },
   "content_domains": {
     "exploration": {

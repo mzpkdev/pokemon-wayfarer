@@ -55,10 +55,11 @@ the HNS B1F encounter cannot become a second capture. Its battle is
 level 50 before any separately approved scaling rule. Apply the Kanto
 legendary-readiness rule to starting the battle, not to entering or exploring
 Seafoam. An ineligible interaction explains that Articuno cannot yet be
-challenged and leaves it present. Preserve FRLG's battle outcomes: a run or
-teleport removes Articuno for the current map visit without setting its fought
-flag, so it returns on reentry; a catch, defeat, or player loss sets the fought
-flag and resolves the encounter. Map the source flags to the single Wayfarer
+challenged and leaves it present. A run or teleport removes Articuno for the
+current map visit without setting its fought flag, so it returns on reentry; a
+catch or defeat sets the fought flag and resolves the encounter. A player loss
+whites out before the script resumes, so it sets nothing and Articuno waits on
+B4F for another try (a departure from FRLG, kept as the kinder outcome). Map the source flags to the single Wayfarer
 Articuno state without changing these outcomes.
 
 Preserve FRLG floor items and hidden items, including Ice Heal, Water Stone,
