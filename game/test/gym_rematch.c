@@ -241,9 +241,8 @@ TEST("Each wired seat battles a rematch alias of its own leader, with both lines
         // Not the badge encounter: that one is the leader's first alias.
         EXPECT_NE(info->trainerId, GetNotableTrainerEncounterForCharacter(info->characterId));
         EXPECT(info->offerText != NULL && info->defeatText != NULL);
-        // Singles, but for Tate & Liza's double, and only their seat is held.
+        // Singles, but for Tate & Liza's double.
         EXPECT_EQ(GymRematch_IsDoubleSeat(seat), info->characterId == NOTABLE_TRAINER_TATE_LIZA);
-        EXPECT_EQ(info->held, info->characterId == NOTABLE_TRAINER_TATE_LIZA);
     }
     // Kanto's six HNS Gyms, Johto's eight and Hoenn's eight. Blaine and Blue are wired by a later slice.
     EXPECT_EQ(wired, 22);
@@ -280,7 +279,7 @@ static void TearDownTateAndLiza(void)
     SetHometownBadge(NOTABLE_TRAINER_ROXANNE, FALSE);
 }
 
-TEST("Tate & Liza's seat is held: their double offers nowhere until it can be played")
+TEST("Tate & Liza offer their rematch double at home, and it battles TATE_AND_LIZA_2")
 {
     struct GymRematchInputs inputs;
 
@@ -289,11 +288,14 @@ TEST("Tate & Liza's seat is held: their double offers nowhere until it can be pl
     ASSUME(WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_TATE_LIZA));
     GiveAbleMons(2);
     GymRematch_GatherInputs(NOTABLE_TRAINER_TATE_LIZA, &inputs);
-    EXPECT(!inputs.wired);
+    EXPECT(inputs.wired);
     EXPECT(inputs.badgeHeld && inputs.atHome);
+    EXPECT(GymRematch_CanOffer(NOTABLE_TRAINER_TATE_LIZA));
     gSpecialVar_0x8004 = NOTABLE_TRAINER_TATE_LIZA;
-    EXPECT_EQ(GymRematch_BufferOffer(), GYM_REMATCH_OFFER_NONE);
-    EXPECT(!GymRematch_SetUpBattle());
+    EXPECT_EQ(GymRematch_BufferOffer(), GYM_REMATCH_OFFER_YES_NO);
+    EXPECT(GymRematch_SetUpBattle());
+    EXPECT_EQ(TRAINER_BATTLE_PARAM.opponentA, TRAINER_TATE_AND_LIZA_2);
+    EXPECT_EQ(GetTrainerBattleType(TRAINER_BATTLE_PARAM.opponentA), TRAINER_BATTLE_TYPE_DOUBLES);
     TearDownTateAndLiza();
 }
 

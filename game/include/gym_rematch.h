@@ -49,13 +49,12 @@ struct GymRematchSeatInfo
     u16 trainerId;          // the rematch encounter; TRAINER_NONE while the seat's Gym isn't wired yet
     const u8 *offerText;    // the leader's own "want a rematch?" line, from their Gym's script
     const u8 *defeatText;   // the leader's rematch defeat line, from their Gym's script
-    bool8 held;             // wired, but offered nowhere until its battle can be played (Tate & Liza's double)
 };
 
 // The facts the offer is decided from (spec "When it's offered").
 struct GymRematchInputs
 {
-    bool8 wired;        // the seat has a rematch encounter and isn't held
+    bool8 wired;        // the seat has a rematch encounter
     bool8 badgeHeld;
     bool8 atHome;       // really at home in their Gym (WayfarerWalkers_IsLeaderAtHome)
     bool8 placed;       // placed at a haunt today
