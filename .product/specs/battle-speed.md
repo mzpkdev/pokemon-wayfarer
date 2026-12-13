@@ -7,7 +7,8 @@ Implemented: Yes
 
 This spec makes the PRD's [fast battles](../roadmap/prds/quality-of-life.md#fast-battles-full-speed-music)
 precise. It covers the BATTLE SPEED option, the retired FAST BATTLES option,
-what runs faster, which battles it applies to, and how it is tested. The PRD's
+what runs faster, which battles it applies to, how ball-open particles share
+the sprite table, and how it is tested. The PRD's
 other conveniences are not part of it.
 
 ## Behavior
@@ -127,6 +128,31 @@ printing, and HP and Exp. bar movement.
   override skips the battle-type rule.
 - The E2E build (`make e2e`) is a normal playable ROM, and the option works
   there as in a release.
+
+### Ball-open particles share the sprite table
+
+A battle has 64 sprite slots (`MAX_SPRITES`), at every speed. In a double,
+about 32 are in use when the send-out's balls open. Each ball's open burst
+takes up to 16 particle sprites for up to 51 frames, so four balls' particles
+could fill the table. The send-out's own sprites (each POKéMON, its ball and its
+controller sprite) need `CreateSprite`, which can't fail without halting the
+game or, in a release build, softlocking it.
+
+- In battle, particles use only the room above 16 free slots
+  (`BALL_PARTICLE_RESERVED_SPRITES`, `include/battle_anim.h`). The send-out and
+  the ability pop-ups that follow it need at most 6 new sprites within a
+  particle lifetime; shiny stars wait until every particle is gone.
+- In a double, each burst takes at most half of the room it finds when its
+  ball opens (`GetBallParticleBudget`, `src/battle_anim_throw.c`), so the
+  partner's ball, opening alongside or just after, still gets particles. A
+  single battle's ball gets the whole room.
+- A busy double shows fewer particles: Tate & Liza's send-outs peak at about 50
+  of 64 slots. Outside battle, particles are unlimited, as before.
+- The particle graphics are freed once no particle is left and no burst is
+  running, whether the last particle died or the last burst ended with none.
+- Tests: `game/test/battle_ball_particles.c`, and the E2E journey
+  `wayfarer-hoenn-twins-double`, which plays Tate & Liza's double through the
+  send-out and a full turn.
 
 ### RAM and save
 

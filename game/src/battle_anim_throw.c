@@ -1609,6 +1609,43 @@ static void SpriteCB_Ball_Block_Step(struct Sprite *sprite)
 
 #undef sFrame
 
+// How many particles a ball-open burst may still create (see GetBallParticleBudget).
+#define tParticleBudget data[14]
+
+static u32 CountFreeSpriteSlots(void)
+{
+    u32 i, count = 0;
+
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (!gSprites[i].inUse)
+            count++;
+    }
+    return count;
+}
+
+// Ball-open particles are decoration, and each burst takes up to 16 sprites
+// for up to 51 frames. A double battle's send-outs open four balls in about
+// that time, and with the battle's own sprites the particles would fill all
+// MAX_SPRITES slots. The send-out then can't create the Pokémon, its ball or
+// its controller sprite, which CreateSprite requires. So in battle particles
+// only use the room above BALL_PARTICLE_RESERVED_SPRITES free slots, and in a
+// double each burst takes at most half of the room it finds, so the partner's
+// ball, opening alongside, still gets particles.
+static s16 GetBallParticleBudget(void)
+{
+    u32 free;
+
+    if (!gMain.inBattle)
+        return INT16_MAX;
+    free = CountFreeSpriteSlots();
+    if (free <= BALL_PARTICLE_RESERVED_SPRITES)
+        return 0;
+    if (gBattleTypeFlags & BATTLE_TYPE_DOUBLE)
+        return (free - BALL_PARTICLE_RESERVED_SPRITES) / 2;
+    return free - BALL_PARTICLE_RESERVED_SPRITES;
+}
+
 static void LoadBallParticleGfx(u8 ballId)
 {
     if (GetSpriteTileStartByTag(sBallParticles[ballId].pic.tag) == 0xFFFF)
@@ -1628,6 +1665,7 @@ u8 AnimateBallOpenParticles(u8 x, u8 y, u8 priority, u8 subpriority, u8 ballId)
     gTasks[taskId].data[2] = y;
     gTasks[taskId].data[3] = priority;
     gTasks[taskId].data[4] = subpriority;
+    gTasks[taskId].tParticleBudget = GetBallParticleBudget();
     gTasks[taskId].data[15] = ballId;
     PlaySE(SE_BALL_OPEN);
 
@@ -1638,6 +1676,52 @@ static void IncrBallParticleCount(void)
 {
     if (gMain.inBattle)
         gBattleSpritesDataPtr->animationData->numBallParticles++;
+}
+
+static u32 CreateBallParticleSprite(u8 taskId, enum PokeBall ballId, s16 x, s16 y, u32 subpriority)
+{
+    u32 spriteId;
+
+    if (gMain.inBattle
+     && (gTasks[taskId].tParticleBudget <= 0 || CountFreeSpriteSlots() <= BALL_PARTICLE_RESERVED_SPRITES))
+        return MAX_SPRITES;
+    spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+    if (spriteId != MAX_SPRITES && gMain.inBattle)
+        gTasks[taskId].tParticleBudget--;
+    return spriteId;
+}
+
+// In battle, the particle graphics are freed once no particle is left and no
+// burst is still running: when the last particle dies, or when the last burst
+// ends, which may have created no particle at all.
+static void TryFreeBallParticleGfx(void)
+{
+    u32 i;
+
+    if (!gMain.inBattle || gBattleSpritesDataPtr->animationData->numBallParticles != 0)
+        return;
+    for (i = 0; i < POKEBALL_COUNT; i++)
+    {
+        if (FuncIsActiveTask(sBallParticles[i].particleAnimationFunc) == TRUE)
+            return;
+    }
+    for (i = 0; i < POKEBALL_COUNT; i++)
+    {
+        FreeSpriteTilesByTag(sBallParticles[i].pic.tag);
+        FreeSpritePaletteByTag(sBallParticles[i].palette.tag);
+    }
+}
+
+static void EndBallParticleTask(u8 taskId)
+{
+    DestroyTask(taskId);
+    TryFreeBallParticleGfx();
+}
+
+bool32 IsBallParticleGfxLoaded(enum PokeBall ballId)
+{
+    return GetSpriteTileStartByTag(sBallParticles[ballId].pic.tag) != 0xFFFF
+        || IndexOfSpritePaletteTag(sBallParticles[ballId].palette.tag) != 0xFF;
 }
 
 static void PokeBallOpenParticleAnimation(u8 taskId)
@@ -1656,7 +1740,7 @@ static void PokeBallOpenParticleAnimation(u8 taskId)
         priority = gTasks[taskId].data[3];
         subpriority = gTasks[taskId].data[4];
 
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(taskId, ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -1676,7 +1760,7 @@ static void PokeBallOpenParticleAnimation(u8 taskId)
             if (!gMain.inBattle)
                 gSprites[spriteId].data[7] = 1;
 
-            DestroyTask(taskId);
+            EndBallParticleTask(taskId);
             return;
         }
     }
@@ -1715,7 +1799,7 @@ static void TimerBallOpenParticleAnimation(u8 taskId)
 
     for (i = 0; i < 8; i++)
     {
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(taskId, ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -1732,7 +1816,7 @@ static void TimerBallOpenParticleAnimation(u8 taskId)
     if (!gMain.inBattle)
         gSprites[spriteId].data[7] = 1;
 
-    DestroyTask(taskId);
+    EndBallParticleTask(taskId);
 }
 
 static void DiveBallOpenParticleAnimation(u8 taskId)
@@ -1749,7 +1833,7 @@ static void DiveBallOpenParticleAnimation(u8 taskId)
 
     for (i = 0; i < 8; i++)
     {
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(taskId, ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -1766,7 +1850,7 @@ static void DiveBallOpenParticleAnimation(u8 taskId)
     if (!gMain.inBattle)
         gSprites[spriteId].data[7] = 1;
 
-    DestroyTask(taskId);
+    EndBallParticleTask(taskId);
 }
 
 // Also used for Net Ball
@@ -1784,7 +1868,7 @@ static void SafariBallOpenParticleAnimation(u8 taskId)
 
     for (i = 0; i < 8; i++)
     {
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(taskId, ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -1801,7 +1885,7 @@ static void SafariBallOpenParticleAnimation(u8 taskId)
     if (!gMain.inBattle)
         gSprites[spriteId].data[7] = 1;
 
-    DestroyTask(taskId);
+    EndBallParticleTask(taskId);
 }
 
 // Also used for Nest Ball
@@ -1819,7 +1903,7 @@ static void UltraBallOpenParticleAnimation(u8 taskId)
 
     for (i = 0; i < 10; i++)
     {
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(taskId, ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -1836,7 +1920,7 @@ static void UltraBallOpenParticleAnimation(u8 taskId)
     if (!gMain.inBattle)
         gSprites[spriteId].data[7] = 1;
 
-    DestroyTask(taskId);
+    EndBallParticleTask(taskId);
 }
 
 // Also used for Luxury Ball
@@ -1860,7 +1944,7 @@ static void GreatBallOpenParticleAnimation(u8 taskId)
 
         for (i = 0; i < 8; i++)
         {
-            spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+            spriteId = CreateBallParticleSprite(taskId, ballId, x, y, subpriority);
             if (spriteId != MAX_SPRITES)
             {
                 IncrBallParticleCount();
@@ -1880,7 +1964,7 @@ static void GreatBallOpenParticleAnimation(u8 taskId)
             if (!gMain.inBattle)
                 gSprites[spriteId].data[7] = 1;
 
-            DestroyTask(taskId);
+            EndBallParticleTask(taskId);
         }
     }
 }
@@ -1910,7 +1994,7 @@ static void RepeatBallOpenParticleAnimation(u8 taskId)
 
     for (i = 0; i < 12; i++)
     {
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(taskId, ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -1924,7 +2008,7 @@ static void RepeatBallOpenParticleAnimation(u8 taskId)
     if (!gMain.inBattle)
         gSprites[spriteId].data[7] = 1;
 
-    DestroyTask(taskId);
+    EndBallParticleTask(taskId);
 }
 
 static void RepeatBallOpenParticleAnimation_Step1(struct Sprite *sprite)
@@ -1954,7 +2038,7 @@ static void MasterBallOpenParticleAnimation(u8 taskId)
     {
         for (i = 0; i < 8; i++)
         {
-            spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+            spriteId = CreateBallParticleSprite(taskId, ballId, x, y, subpriority);
             if (spriteId != MAX_SPRITES)
             {
                 IncrBallParticleCount();
@@ -1981,7 +2065,7 @@ static void MasterBallOpenParticleAnimation(u8 taskId)
     if (!gMain.inBattle)
         gSprites[spriteId].data[7] = 1;
 
-    DestroyTask(taskId);
+    EndBallParticleTask(taskId);
 }
 
 static void PremierBallOpenParticleAnimation(u8 taskId)
@@ -1998,7 +2082,7 @@ static void PremierBallOpenParticleAnimation(u8 taskId)
 
     for (i = 0; i < 8; i++)
     {
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(taskId, ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -2012,7 +2096,7 @@ static void PremierBallOpenParticleAnimation(u8 taskId)
     if (!gMain.inBattle)
         gSprites[spriteId].data[7] = 1;
 
-    DestroyTask(taskId);
+    EndBallParticleTask(taskId);
 }
 
 static void PremierBallOpenParticleAnimation_Step1(struct Sprite *sprite)
@@ -2028,8 +2112,6 @@ static void PremierBallOpenParticleAnimation_Step1(struct Sprite *sprite)
 
 static void DestroyBallOpenAnimationParticle(struct Sprite *sprite)
 {
-    s32 i, j;
-
     if (!gMain.inBattle)
     {
         if (sprite->data[7] == 1)
@@ -2040,29 +2122,8 @@ static void DestroyBallOpenAnimationParticle(struct Sprite *sprite)
     else
     {
         gBattleSpritesDataPtr->animationData->numBallParticles--;
-        if (gBattleSpritesDataPtr->animationData->numBallParticles == 0)
-        {
-            for (i = 0; i < POKEBALL_COUNT; i++)
-            {
-                if (FuncIsActiveTask(sBallParticles[i].particleAnimationFunc) == TRUE)
-                    break;
-            }
-
-            if (i == POKEBALL_COUNT)
-            {
-                for (j = 0; j < POKEBALL_COUNT; j++)
-                {
-                    FreeSpriteTilesByTag(sBallParticles[j].pic.tag);
-                    FreeSpritePaletteByTag(sBallParticles[j].palette.tag);
-                }
-            }
-
-            DestroySprite(sprite);
-        }
-        else
-        {
-            DestroySprite(sprite);
-        }
+        DestroySprite(sprite);
+        TryFreeBallParticleGfx();
     }
 }
 
