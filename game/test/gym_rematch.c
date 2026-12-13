@@ -3,6 +3,7 @@
 #include "battle_setup.h"
 #include "event_data.h"
 #include "gym_rematch.h"
+#include "league_circuit.h"
 #include "league_event_types.h"
 #include "league_events.h"
 #include "league_run_helpers.h"
@@ -114,7 +115,6 @@ static void SetHometownBadge(u8 characterId, bool8 held)
 
 TEST("The offer reads the badge, home, haunt, today's win and the run from the live state")
 {
-    struct GymRematchInputs blueInputs;
     struct WayfarerWorldRecord *record;
     u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_MISTY);
     u8 seat = GymRematch_SeatFor(NOTABLE_TRAINER_MISTY);
@@ -152,9 +152,6 @@ TEST("The offer reads the badge, home, haunt, today's win and the run from the l
     SetNuzlocke(TRUE, FALSE);
     EXPECT_EQ(GymRematch_CanOffer(NOTABLE_TRAINER_MISTY), GYM_REMATCH_OFFERED_IN_NUZLOCKE);
     SetNuzlocke(FALSE, FALSE);
-    // A seat whose Gym isn't wired yet reads as unwired, so it never offers whatever its leader's state.
-    GymRematch_GatherInputs(NOTABLE_TRAINER_BLUE, &blueInputs);
-    EXPECT(!blueInputs.wired);
     SetHometownBadge(NOTABLE_TRAINER_MISTY, FALSE);
 }
 
@@ -246,8 +243,8 @@ TEST("Each wired seat battles a rematch alias of its own leader, with both lines
         // Singles, but for Tate & Liza's double.
         EXPECT_EQ(GymRematch_IsDoubleSeat(seat), info->characterId == NOTABLE_TRAINER_TATE_LIZA);
     }
-    // Kanto's six HNS Gyms and Cinnabar, Johto's eight and Hoenn's eight. Blue is wired by a later slice.
-    EXPECT_EQ(wired, 23);
+    // Kanto's six HNS Gyms, Cinnabar and Viridian, Johto's eight and Hoenn's eight: every seat.
+    EXPECT_EQ(wired, GYM_REMATCH_SEAT_COUNT);
 }
 
 static void GiveAbleMons(u32 count)
@@ -348,6 +345,150 @@ TEST("A single leader's rematch needs only one POKéMON, and a lost one leaves t
     EXPECT(!GymRematch_IsWonToday(seat));
     gBattleOutcome = outcome;
     TearDownTateAndLiza();
+}
+
+static void SetTotalBadges(u8 count)
+{
+    u8 i;
+    for (i = 0; i < 24; i++)
+        SetBadgeStateForRegion(REGION_KANTO + i / 8, i % 8, i < count);
+}
+
+static void SetUpBlue(void)
+{
+    WayfarerInitPersistentState();
+    WayfarerWorld_InitNewGame();
+    NotableHaunts_Reset();
+    ClearDailyFlags();
+    SetNuzlocke(FALSE, FALSE);
+    FlagClear(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
+}
+
+static void TearDownBlue(void)
+{
+    FlagClear(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
+    SetTotalBadges(0);
+    WayfarerInitPersistentState();
+    WayfarerWorld_InitNewGame();
+}
+
+static void StandInViridianGym(void)
+{
+    gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(MAP_VIRIDIAN_CITY_GYM);
+    gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_VIRIDIAN_CITY_GYM);
+}
+
+// Blue dwelling at home in the Viridian Gym, as his Gym object shows him.
+static void PutBlueInGym(struct WayfarerWorldRecord *record, const struct WayfarerWorldTrainer *blue)
+{
+    record->node = blue->gymNode;
+    record->state = WORLD_STATE_DWELLING;
+    record->destKind = WORLD_DEST_HOME;
+    record->destId = WORLD_SPOT_NONE;
+    record->activity = WORLD_ACTIVITY_HOME;
+}
+
+TEST("Blue is seated at Viridian once Giovanni has left and the Indigo League is won")
+{
+    struct WayfarerWorldContext ctx;
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_BLUE);
+
+    ASSUME(slot < WORLD_SIM_TRAINER_COUNT);
+    SetUpBlue();
+    WayfarerWorld_BuildContext(&ctx);
+    EXPECT(!WayfarerWorld_IsBlueSeated());
+    EXPECT_EQ(ctx.seatedMask, 0);
+    // Giovanni gone, but no Indigo win yet.
+    FlagSet(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
+    WayfarerWorld_BuildContext(&ctx);
+    EXPECT(!WayfarerWorld_IsBlueSeated());
+    EXPECT_EQ(ctx.seatedMask, 0);
+    // The Indigo win in, but Giovanni still leads.
+    FlagClear(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
+    SetTotalBadges(8);
+    EXPECT_EQ(Test_CompleteAndCommitCircuit(CIRCUIT_STAGE_INDIGO), CIRCUIT_COMMIT_FIRST_CLEAR);
+    ASSUME(HasCommittedFirstIndigoVictory());
+    WayfarerWorld_BuildContext(&ctx);
+    EXPECT(!WayfarerWorld_IsBlueSeated());
+    EXPECT_EQ(ctx.seatedMask, 0);
+    // Both: the world seats him (the next heartbeat latches it into his record).
+    FlagSet(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
+    WayfarerWorld_BuildContext(&ctx);
+    EXPECT(WayfarerWorld_IsBlueSeated());
+    EXPECT_EQ(ctx.seatedMask, 1u << slot);
+    TearDownBlue();
+}
+
+TEST("Blue's Gym object and rematch follow his latched seat, not his badge")
+{
+    struct GymRematchInputs inputs;
+    struct ObjectEventTemplate template = {0};
+    struct WarpData location = gSaveBlock1Ptr->location;
+    struct WayfarerWorldRecord *record;
+    const struct WayfarerWorldTrainer *blue;
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_BLUE);
+    u8 seat = GymRematch_SeatFor(NOTABLE_TRAINER_BLUE);
+
+    ASSUME(slot < WORLD_SIM_TRAINER_COUNT);
+    blue = &gWayfarerWorldTrainers[slot];
+    SetUpBlue();
+    record = &WayfarerWorld_GetState()->records[slot];
+    StandInViridianGym();
+    template.localId = blue->leaderLocalId;
+    EXPECT_EQ(WorldSim_NodeMap(blue->gymNode), MAP_VIRIDIAN_CITY_GYM);
+
+    // Unseated, standing on the Gym's node anyway: his object stays hidden and he isn't home there.
+    PutBlueInGym(record, blue);
+    EXPECT(!WorldSim_HoldsGym(WayfarerWorld_GetState(), slot));
+    EXPECT(WayfarerWalkers_HideTemplate(&template));
+    EXPECT(!WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_BLUE));
+    GymRematch_GatherInputs(NOTABLE_TRAINER_BLUE, &inputs);
+    EXPECT(inputs.wired);
+    EXPECT(!inputs.badgeHeld);
+    EXPECT(!inputs.atHome);
+    EXPECT(!GymRematch_CanOffer(NOTABLE_TRAINER_BLUE));
+
+    // Seated (latched) with the condition met: shown at home, and offered.
+    FlagSet(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
+    SetTotalBadges(8);
+    EXPECT_EQ(Test_CompleteAndCommitCircuit(CIRCUIT_STAGE_INDIGO), CIRCUIT_COMMIT_FIRST_CLEAR);
+    StandInViridianGym();  // the commit leaves the player in the Hall of Fame
+    record->seated = TRUE;
+    PutBlueInGym(record, blue);
+    EXPECT(WorldSim_HoldsGym(WayfarerWorld_GetState(), slot));
+    EXPECT(!WayfarerWalkers_HideTemplate(&template));
+    EXPECT(WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_BLUE));
+    EXPECT(GymRematch_CanOffer(NOTABLE_TRAINER_BLUE));
+    GiveAbleMons(1);
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_BLUE;
+    EXPECT_EQ(GymRematch_BufferOffer(), GYM_REMATCH_OFFER_YES_NO);
+    EXPECT(GymRematch_SetUpBattle());
+    EXPECT_EQ(TRAINER_BATTLE_PARAM.opponentA, TRAINER_BLUE_DOJO_HNS);
+    // Beaten today: no second offer.
+    FlagSet(gGymRematchDailyFlags[seat]);
+    EXPECT(!GymRematch_CanOffer(NOTABLE_TRAINER_BLUE));
+    ClearDailyFlags();
+
+    // Out of the Gym on a trip, his object hides as any leader's does.
+    record->node = blue->homeNode;
+    record->destKind = WORLD_DEST_SPOT;
+    EXPECT(WayfarerWalkers_HideTemplate(&template));
+    EXPECT(!GymRematch_CanOffer(NOTABLE_TRAINER_BLUE));
+    PutBlueInGym(record, blue);
+
+    // His seat reads no Kanto badge: holding every badge but no Indigo win doesn't seat him.
+    TearDownBlue();
+    SetUpBlue();
+    record = &WayfarerWorld_GetState()->records[slot];
+    StandInViridianGym();
+    SetTotalBadges(24);
+    PutBlueInGym(record, blue);
+    EXPECT(!GymRematch_CanOffer(NOTABLE_TRAINER_BLUE));
+    EXPECT(WayfarerWalkers_HideTemplate(&template));
+
+    ZeroPlayerPartyMons();
+    gSaveBlock1Ptr->location = location;
+    TearDownBlue();
 }
 
 TEST("Norman offers as the player's father in the native Hoenn household, and says no farewell there")

@@ -489,7 +489,7 @@ class Routines(unittest.TestCase):
         _, _, rt = full()
         by_name = {t.name: t for t in rt.trainers}
         for t in rt.trainers:
-            if not t.leader:
+            if not t.leader and not t.flags & routines.FLAG_SUCCESSOR:
                 self.assertEqual(t.leader_local_id, 0)
                 continue
             objects = {o["local_id"]: o for o in t.gym_map.events["objects"]}
@@ -501,6 +501,24 @@ class Routines(unittest.TestCase):
         self.assertTrue(leader["script"].endswith("_EventScript_Janine"))
         # Viridian's Gym draws Giovanni with FireRed's sprite.
         self.assertIn("OBJ_EVENT_GFX_GIOVANNI", by_name["Giovanni"].alt_graphics)
+
+    def test_blue_succeeds_giovanni_at_viridian(self):
+        # Blue's row names Giovanni's Gym (gym-leader-rematches.md, Viridian): its node and visitor spot, and Blue's
+        # own object there. He stays a non-leader with Pallet's home place; the runtime holds the Gym for him only once
+        # seated.
+        _, wg, rt = full()
+        by_name = {t.name: t for t in rt.trainers}
+        blue, giovanni = by_name["Blue"], by_name["Giovanni"]
+        self.assertTrue(blue.flags & routines.FLAG_SUCCESSOR)
+        self.assertFalse(blue.leader)
+        self.assertEqual((blue.gym_node, blue.own_gym_spot), (giovanni.gym_node, giovanni.own_gym_spot))
+        self.assertIs(blue.gym_map, giovanni.gym_map)
+        self.assertNotEqual(blue.home_place, routines.SPOT_NONE)
+        self.assertIs(wg.spots[blue.home_place].map, blue.home)
+        blue_object = {o["local_id"]: o for o in blue.gym_map.events["objects"]}[blue.leader_local_id]
+        self.assertTrue(blue_object["script"].endswith("_EventScript_Blue"))
+        self.assertNotEqual(blue.leader_local_id, giovanni.leader_local_id)
+        self.assertEqual([t.name for t in rt.trainers if t.flags & routines.FLAG_SUCCESSOR], ["Blue"])
 
     def test_rom_paths_stay_in_region(self):
         # The ROM's search has no region limit; the build checks that each

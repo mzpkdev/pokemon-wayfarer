@@ -91,7 +91,7 @@ class ViridianSourceContracts(unittest.TestCase):
         self.assertEqual((selected_layout['width'], selected_layout['height']), (20, 24))
         self.assertEqual(selected_layout['blockdata_filepath'],
                          'data/layouts/ViridianCity_Gym_Frlg/map.bin')
-        self.assertEqual(len(gym['object_events']), 10)  # Eight Trainers, Giovanni, guide.
+        self.assertEqual(len(gym['object_events']), 11)  # Eight Trainers, Giovanni, guide, and Blue (his successor).
         for warp in gym['warp_events']:
             self.assertEqual(warp['wayfarer_dest_map'], 'MAP_VIRIDIAN_CITY_HNS')
             self.assertEqual(warp['wayfarer_dest_warp_id'], '1')

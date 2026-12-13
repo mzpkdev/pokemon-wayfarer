@@ -14929,7 +14929,7 @@ script.
   local ids under an old save, but never show, and no Wayfarer script
   fights or pays a leader there. Blue's seat goes too: his
   Wayfarer Dojo battle after the first Indigo win is retired with the room,
-  and is planned as his Viridian Gym rematch ([Gym Leader rematches](../roadmap/specs/gym-leader-rematches.md#viridian)). The row of
+  and returns as his Viridian Gym rematch ([Gym Leader rematches](gym-leader-rematches.md#seats)). The row of
   Battle Point exchange clerks and move tutors stays, so Battle Points won
   in Hoenn are still spent there. The training hall's nurse stays.
 - **Old saves.** The cameo and `FLAG_HIDE_DOJO_*` flags stay defined, since

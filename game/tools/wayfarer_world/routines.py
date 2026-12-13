@@ -19,7 +19,7 @@ RADIUS_NARROW, RADIUS_TRAVELLER = 3, 8
 NODE_NONE, SPOT_NONE = 0xFFF, 0x3FFF
 REGION_NONE = 0xFF
 REGION_INDEX = {"Kanto": 0, "Johto": 1, "Hoenn": 2, "Sevii": 3}
-FLAG_TRAVELLER, FLAG_ALOOF, FLAG_GYM_LEADER = 1, 2, 4
+FLAG_TRAVELLER, FLAG_ALOOF, FLAG_GYM_LEADER, FLAG_SUCCESSOR = 1, 2, 4, 8
 
 # Activity -> detected kinds (notable spots spec, activities and kinds);
 # every activity also takes the named spots that list it.
@@ -134,6 +134,21 @@ class Routines:
             except BuildError as err:
                 self.problems.append(str(err))
 
+    def gym_object(self, t, gym, tag):
+        """The Gym's own object for a leader (the badge battle's) or a
+        successor, by local id: Fuchsia's Gym has four decoys with Janine's
+        sprite, so the sprite alone can't tell. Among the objects drawn with
+        the trainer's sprite family, the one running "<map>_EventScript_<Name>"."""
+        family = sprite_family(self.root, t.graphics)
+        drawn = [o for o in gym.events["objects"] if o["gfx"] in family]
+        key = re.sub(r"[^A-Za-z]", "", t.name)
+        named = [o for o in drawn if o["script"].endswith("_EventScript_" + key)]
+        pick = named or drawn
+        if len(pick) != 1:
+            raise BuildError("%s: %s has %d leader objects (%s), expected 1"
+                             % (tag, gym.name, len(pick), ", ".join(o["script"] for o in pick)))
+        return pick[0]["local_id"]
+
     # Graph search ---------------------------------------------------------
 
     def allowed(self, t):
@@ -234,19 +249,7 @@ class Routines:
             if len(own) != 1:
                 raise BuildError("%s: %s has %d Gym spots, expected 1" % (tag, gym.name, len(own)))
             t.own_gym_spot = own[0]
-            # The Gym's own leader object (the badge battle's), by local id:
-            # Fuchsia's Gym has four decoys with Janine's sprite, so the
-            # sprite alone can't tell. Among the objects drawn with the
-            # leader's sprite family, the one running "<map>_EventScript_<Name>".
-            family = sprite_family(self.root, t.graphics)
-            drawn = [o for o in gym.events["objects"] if o["gfx"] in family]
-            key = re.sub(r"[^A-Za-z]", "", t.name)
-            named = [o for o in drawn if o["script"].endswith("_EventScript_" + key)]
-            pick = named or drawn
-            if len(pick) != 1:
-                raise BuildError("%s: %s has %d leader objects (%s), expected 1"
-                                 % (tag, gym.name, len(pick), ", ".join(o["script"] for o in pick)))
-            t.leader_local_id = pick[0]["local_id"]
+            t.leader_local_id = self.gym_object(t, gym, tag)
             badge = e.get("badge") or {}
             if badge.get("region") not in ("Kanto", "Johto", "Hoenn") or \
                     not 0 <= badge.get("index", -1) <= 7:
@@ -254,6 +257,25 @@ class Routines:
             t.badge_region, t.badge_index = REGION_INDEX[badge["region"]], badge["index"]
         else:
             t.badge_region, t.badge_index = REGION_NONE, 0
+
+        # Successor: takes a Gym Leader's Gym once seated (the record's seated
+        # bit; Blue at Viridian once Giovanni has gone). The Gym's node and
+        # visitor spot are the leader's; the Gym object is the successor's own.
+        # Until seated the runtime treats them as having no Gym at all.
+        succeeds = e.get("succeeds")
+        if succeeds:
+            lead = next((x for x in self.trainers if x.slug == succeeds), None)
+            if t.leader:
+                raise BuildError("%s: a Gym Leader can't succeed %s" % (tag, succeeds))
+            if lead is None or not lead.leader:
+                raise BuildError("%s: succeeds %r, which is not a Gym Leader listed before it" % (tag, succeeds))
+            t.flags |= FLAG_SUCCESSOR
+            t.gym_node, t.own_gym_spot, t.gym_map = lead.gym_node, lead.own_gym_spot, lead.gym_map
+            if t.gym_node not in self.bfs(t.home_node, neighbours) or \
+                    t.home_node not in self.bfs(t.gym_node, neighbours):
+                raise BuildError("%s: no way between %s and %s over this trainer's edges"
+                                 % (tag, home.name, lead.gym_map.name))
+            t.leader_local_id = self.gym_object(t, lead.gym_map, tag)
 
         # Home place (non-leaders), by spot order on the home map.
         t.home_place = SPOT_NONE

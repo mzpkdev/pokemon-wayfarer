@@ -56,6 +56,7 @@ void WayfarerWorld_FinishHeartbeat(void);
 void WayfarerWorld_FinishHeartbeatEarly(void);  // the same, counted in forcedFinishes
 // A Gym Leader whose badge the player doesn't hold yet.
 bool8 WayfarerWorld_IsLeaderUnbeaten(u8 slot);
+bool8 WayfarerWorld_IsBlueSeated(void);
 // League event resolution (ResolveLeagueEvent); lineup in battle order.
 void WayfarerWorld_OnLeagueResolved(const u16 *lineup, u8 count, bool8 playerWon, u16 championId);
 

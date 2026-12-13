@@ -25,7 +25,8 @@ struct WayfarerWorldRecord
     u32 lifeEvent:2;  // enum WorldLifeEvent
     u32 lifeSteps:2;
     u32 stayBits:2;   // WORLD_STAY_*
-    u32 reserved:3;
+    u32 seated:1;     // a successor holds their Gym now (latched; zero in older saves)
+    u32 reserved:2;
 };
 
 // Local actor block entry, 3 bytes: trainer (6 bits) and facing (2 bits, DIR - 1),
@@ -113,8 +114,8 @@ struct WayfarerWorldTrainer
     u16 homeMap;         // MAP_* home base
     u16 homeNode;        // the home map's node holding most of its spots
     u16 homePlace;       // non-leaders: home place spot, or WORLD_SPOT_NONE
-    u16 gymNode;         // Gym Leaders: their Gym's interior node; else WORLD_NODE_NONE
-    u16 ownGymSpot;      // Gym Leaders: their own Gym's visitor spot; else WORLD_SPOT_NONE
+    u16 gymNode;         // Gym Leaders and successors: their Gym's interior node; else WORLD_NODE_NONE
+    u16 ownGymSpot;      // Gym Leaders and successors: their Gym's visitor spot; else WORLD_SPOT_NONE
     u16 candidateStart;  // into gWayfarerWorldCandidates / gWayfarerWorldCandidateHops
     u16 candidateCount;
     u8 searchBound;      // path search depth limit (hops)
@@ -125,7 +126,7 @@ struct WayfarerWorldTrainer
     u8 cycleLength;      // 3 or 4
     u8 cycle[WORLD_CYCLE_MAX_STEPS];
     u8 favouriteCount;
-    u8 leaderLocalId;    // Gym Leaders: their own Gym object's local id; else 0
+    u8 leaderLocalId;    // Gym Leaders and successors: their own Gym object's local id; else 0
     u8 padding[2];
     struct WayfarerWorldFavourite favourites[WORLD_FAVOURITE_MAX];
     u16 altGraphicsIds[2]; // the same character's other sprites (FRLG, HNS), or 0

@@ -13,8 +13,9 @@ MAPS = GAME / "data/maps"
 SCRIPT_FILES = {"CinnabarIsland_Gym_Frlg": MAPS / "wayfarer_cinnabar_full_scripts.inc"}
 # Giovanni leaves for good with the TM: his object is removed, so no post-battle line is left to wrap.
 NO_POST_BATTLE_LINE = {"NOTABLE_TRAINER_GIOVANNI"}
-# Leaders outside the simulated roster whose Gym still greets (one id for the pair; both objects share a script).
-EXTRA = {"MossdeepCity_Gym": "NOTABLE_TRAINER_TATE_LIZA"}
+# Gyms whose greeter isn't a routine's own Gym: Tate & Liza, outside the simulated roster (one id for the pair; both
+# objects share a script), and Blue, who holds Viridian's once Giovanni has left it.
+EXTRA = {"MossdeepCity_Gym": "NOTABLE_TRAINER_TATE_LIZA", "ViridianCity_Gym_Frlg": "NOTABLE_TRAINER_BLUE"}
 # The day's rematch offer, where the Gym has one, sits between the greeting and the Gym's own line.
 REMATCH_HOOK = "\tcall GymRematch_EventScript_TryOffer\n"
 GREETING = re.compile(
@@ -39,16 +40,16 @@ class GymTalkTests(unittest.TestCase):
             ids = set(GREETING.findall(path.read_text()))
             self.assertEqual(ids, {character}, f"{gym}: greeting ids {ids}, expected {character}")
             count += 1
-        self.assertEqual(count, 23)
+        self.assertEqual(count, 24)
 
     def test_rematch_gyms_offer_after_the_greeting(self):
-        # The wired seats of src/gym_rematch.c: Kanto's Gyms on HNS maps and Cinnabar, Johto's, and Hoenn's.
+        # The wired seats of src/gym_rematch.c: Kanto's Gyms on HNS maps, Cinnabar and Viridian, Johto's, and Hoenn's.
         wired = {
             "NOTABLE_TRAINER_" + name
             for name in (
                 "BROCK MISTY LT_SURGE ERIKA JANINE SABRINA BLAINE "
                 "FALKNER BUGSY WHITNEY MORTY CHUCK JASMINE PRYCE CLAIR "
-                "ROXANNE BRAWLY WATTSON FLANNERY NORMAN WINONA TATE_LIZA JUAN"
+                "ROXANNE BRAWLY WATTSON FLANNERY NORMAN WINONA TATE_LIZA JUAN BLUE"
             ).split()
         }
         seats = (GAME / "src/gym_rematch.c").read_text()

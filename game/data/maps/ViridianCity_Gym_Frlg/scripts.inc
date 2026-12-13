@@ -227,6 +227,8 @@ ViridianCity_Gym_EventScript_OrdinaryNoParty::
 ViridianCity_FrlgGym_EventScript_GymGuy::
 	lock
 	faceplayer
+	specialvar VAR_RESULT, WayfarerWorld_IsBlueSeated
+	goto_if_eq VAR_RESULT, TRUE, ViridianCity_Gym_EventScript_GymGuyBlue
 	goto_if_set FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS, ViridianCity_Gym_EventScript_GymGuyPostVictory
 	goto_if_set FLAG_DEFEATED_VIRIDIAN_GYM, ViridianCity_Gym_EventScript_GymGuyBadgeWon
 	goto_if_not_defeated TRAINER_CELADON_HIDEOUT_GIOVANNI_HNS, ViridianCity_Gym_EventScript_GymGuyEarly
@@ -245,6 +247,24 @@ ViridianCity_Gym_EventScript_GymGuyBadgeWon::
 	end
 ViridianCity_Gym_EventScript_GymGuyPostVictory::
 	msgbox ViridianCity_Gym_Text_GymGuyPostVictoryWayfarer, MSGBOX_DEFAULT
+	release
+	end
+ViridianCity_Gym_EventScript_GymGuyBlue::
+	msgbox ViridianCity_Gym_Text_GymGuyBlue, MSGBOX_DEFAULT
+	release
+	end
+
+@ BLUE holds this GYM once GIOVANNI has left it and the player has won at INDIGO (gym-leader-rematches.md,
+@ Viridian). The world shows his object at GIOVANNI's old post only while he is home here; he awards no badge, so
+@ his talk is the greeting, the day's rematch offer and his own line.
+ViridianCity_Gym_EventScript_Blue::
+	lock
+	faceplayer
+	setvar VAR_0x8004, NOTABLE_TRAINER_BLUE
+	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
+	msgbox ViridianCity_Gym_Text_BluePost
+	call NotableTalk_EventScript_Farewell
 	release
 	end
 
@@ -433,6 +453,24 @@ ViridianCity_Gym_Text_GymGuyReadyWayfarer::
 ViridianCity_Gym_Text_GymGuyRewardPending::
 	.string "You won the EARTHBADGE!\n"
 	.string "GIOVANNI still has a TM for you.$"
+ViridianCity_Gym_Text_GymGuyBlue::
+	.string "BLUE runs this GYM now!\p"
+	.string "He's battled all over, so he can\n"
+	.string "throw anything at you.$"
+ViridianCity_Gym_Text_BluePost::
+	.string "BLUE: GIOVANNI left this GYM\n"
+	.string "behind, so I'm running it now.$"
+@ The day's rematch offer (gym-leader-rematches.md), answered YES or NO, and its defeat line. He holds the GYM only
+@ after the player's INDIGO win, so the offer may say so.
+ViridianCity_Gym_Text_BlueRematch::
+	.string "BLUE: So you made it through\n"
+	.string "the INDIGO LEAGUE.\p"
+	.string "This GYM's mine now, and I won't\n"
+	.string "go easy on you here.\p"
+	.string "Want to have a rematch with me?$"
+ViridianCity_Gym_Text_BlueRematchDefeat::
+	.string "BLUE: What?\p"
+	.string "How the heck did I lose?$"
 ViridianCity_Gym_Text_GymGuyPostVictoryWayfarer::
 	.string "GIOVANNI has left, but this\n"
 	.string "GYM and its maze remain open.$"

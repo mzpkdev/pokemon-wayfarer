@@ -231,13 +231,13 @@ TEST("Activity candidate lists hold exactly the offering candidates in order")
     }
 }
 
-TEST("Gym Leaders name their own Gym object by local id")
+TEST("Gym Leaders and successors name their own Gym object by local id")
 {
     u8 slot;
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
     {
         const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[slot];
-        if (trainer->flags & WORLD_TRAINER_FLAG_GYM_LEADER)
+        if (trainer->flags & (WORLD_TRAINER_FLAG_GYM_LEADER | WORLD_TRAINER_FLAG_SUCCESSOR))
             EXPECT(trainer->leaderLocalId != 0);
         else
             EXPECT_EQ(trainer->leaderLocalId, 0);

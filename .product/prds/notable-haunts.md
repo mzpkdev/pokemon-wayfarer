@@ -571,7 +571,7 @@ lines and the trainer's voice bits.
   by haunts ([cameos](../specs/notable-haunts.md#cameos-and-the-dojo)).
   Haunts host no rematches: Gym Leaders rematch at their own Gym
   ([Gym Leader rematches](../specs/gym-leader-rematches.md)), and Blue's
-  post-Indigo battle is planned as Viridian's rematch.
+  post-Indigo battle is Viridian's rematch.
 
 ## Open risks
 

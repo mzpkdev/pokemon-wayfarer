@@ -439,7 +439,7 @@ and this spec owns what it means.
 
 | Trainer | Home map | Why |
 | --- | --- | --- |
-| Blue | `PalletTown_hns` | His hometown. |
+| Blue | `PalletTown_hns` | His hometown. It stays his home base after he succeeds Giovanni; only his [home place](notable-world-simulation.md#home-places) moves to the Viridian Gym. |
 | Lorelei | `FourIsland_Frlg` | Her home in FireRed and LeafGreen. |
 | Bruno | `OneIsland_Frlg` | Where he appears in FireRed and LeafGreen. |
 | Agatha | `LavenderTown_hns` | The ghost town, home of the Pokémon Tower. |

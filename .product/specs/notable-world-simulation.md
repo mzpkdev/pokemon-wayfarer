@@ -96,6 +96,16 @@ These changes take effect at the next heartbeat, never under the player's
 eyes, except that winning a badge changes nothing visible in the Gym: the
 leader object stays where it is.
 
+**Successors.** Blue succeeds Giovanni at the Viridian Gym once Giovanni has
+departed and the player has a committed first Indigo win
+([Viridian finale](frlg-kanto-viridian-finale.md#blue-succeeds-giovanni)).
+From the first heartbeat after both hold, his record is **seated**, for good:
+he then holds the Gym as its leader does, with its [home place](#home-places),
+its own Gym object, and its capacity rule below. He is never Home-locked, as
+he holds no badge. Seating him mid-trip home ends the trip where he stands, as
+a dwell of 1. Until then his row's Gym changes nothing: he goes home to
+Pallet Town and may visit the Viridian Gym like anyone else.
+
 **Gym Leaders' own Gym object.** A Gym's leader object is the existing map
 object the badge battle uses. It is shown while the leader is
 **Home-locked** (always, so the badge battle is never blocked) or while
@@ -513,7 +523,8 @@ place**:
 
 - **Gym Leaders:** their own Gym, shown by the Gym's leader object, not a
   local actor ([who is simulated](#who-is-simulated)). It is always
-  available.
+  available. So is a seated successor's: Blue's, once he holds the Viridian
+  Gym.
 - **Everyone else:** on the home map only, the first of: a named spot
   listing home (none in the starting list), the home map's first town
   square, the home map's first spot of any kind, in spot-table order.
@@ -703,7 +714,8 @@ else spawns at a spot, an edge, or a door.
 | `lifeSteps` | 2 | Override steps left (0-3). |
 | `stayBits` | 2 | Reserved, always zero. |
 | `waited` | 1 | Blocked last heartbeat. |
-| reserved | 3 | Zero. |
+| `seated` | 1 | A successor holds their Gym ([successors](#who-is-simulated)); latched once set. Zero in older saves. |
+| reserved | 2 | Zero. |
 
 **Local actor block, 9 bytes:** 3 entries, one per actor on the player's
 map at save time: the trainer (6 bits), x and y (8 bits each), and facing
@@ -780,12 +792,14 @@ On every load, before the overworld runs:
 
 1. **Content change.** If the saved content hash differs from the build's
    (the graph or spot table changed), re-seat every record as New Game
-   does, keeping each trainer's cycle step and life event. It is never an
+   does, keeping each trainer's cycle step and life event (a successor is
+   seated again while the succession holds). It is never an
    invalid save.
 2. **Checks.** Each record's node exists; a spot destination exists and
    its node is reachable; `destKind` is never the reserved value; arrival
    is a known value and is none while Dwelling; activity is a known value;
-   `lifeSteps` is 0 when `lifeEvent` is none; the reserved bits are zero.
+   `lifeSteps` is 0 when `lifeEvent` is none; `seated` is set only on a
+   successor's record; the reserved bits are zero.
    Each local actor block entry names a simulated trainer at most once.
    A failed check is an invalid save. An entry that no longer fits the
    saved location (its trainer isn't simulated or isn't on that map, or

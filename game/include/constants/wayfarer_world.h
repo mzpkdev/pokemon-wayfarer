@@ -173,6 +173,8 @@ enum WorldRegion
 #define WORLD_TRAINER_FLAG_TRAVELLER    (1 << 0)
 #define WORLD_TRAINER_FLAG_ALOOF        (1 << 1)
 #define WORLD_TRAINER_FLAG_GYM_LEADER   (1 << 2)
+// Takes over a leader's Gym once seated (the record's seated bit): Blue at Viridian.
+#define WORLD_TRAINER_FLAG_SUCCESSOR    (1 << 3)
 
 // stayBits
 #define WORLD_STAY_EGG_FOLLOW_UP        (1 << 0)

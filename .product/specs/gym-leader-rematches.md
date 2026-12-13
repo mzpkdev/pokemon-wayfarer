@@ -1,9 +1,7 @@
 # Gym Leader rematches
 
 PRD: [Notable trainers](../prds/notable-trainers.md)
-Implemented: Partial
-
-Not built yet: see [roadmap](../roadmap/specs/gym-leader-rematches.md).
+Implemented: Yes
 
 ## Scope
 
@@ -22,9 +20,9 @@ lines. `IS_WAYFARER` only.
   first win over a leader always counts, whatever the battle, and repeat
   rematch wins add nothing.
 
-Built: the fourteen Kanto and Johto Gyms on HNS maps, Blaine's FRLG Cinnabar
-Gym, and Hoenn's eight Gyms, Tate & Liza's double at Mossdeep included. Blue at
-Viridian is on the roadmap.
+Built: every seat. The fourteen Kanto and Johto Gyms on HNS maps, Blaine's FRLG
+Cinnabar Gym, Blue's at the FRLG Viridian Gym once he succeeds Giovanni, and
+Hoenn's eight Gyms, Tate & Liza's double at Mossdeep included.
 
 ## Behavior
 
@@ -41,6 +39,7 @@ One **seat** per rematch, each with its own rematch encounter and daily bit:
 | Kanto | Janine | `FuchsiaCity_Gym_hns` | `TRAINER_JANINE_DOJO_HNS` |
 | Kanto | Sabrina | `SaffronCity_Gym_hns` | `TRAINER_SABRINA_DOJO_HNS` |
 | Kanto | Blaine | `CinnabarIsland_Gym_Frlg` | `TRAINER_BLAINE_DOJO_HNS` |
+| Kanto | Blue | `ViridianCity_Gym_Frlg` | `TRAINER_BLUE_DOJO_HNS` |
 | Johto | Falkner | `VioletCity_Gym_hns` | `TRAINER_FALKNER_2_HNS` |
 | Johto | Bugsy | `AzaleaTown_Gym_hns` | `TRAINER_BUGSY_2_HNS` |
 | Johto | Whitney | `GoldenrodCity_Gym_hns` | `TRAINER_WHITNEY_2_HNS` |
@@ -66,7 +65,9 @@ and Wayfarer makes the seven single leaders' singles, since nothing else
 fights them. Wattson offers only from his Gym object, never from his Mauville
 City one. Giovanni has no seat: his departure from the Viridian Gym is
 permanent ([Viridian finale](frlg-kanto-viridian-finale.md#victory-reward-and-departure)).
-Blue's seat holds its daily bit but no encounter yet, so it offers nothing.
+Blue's seat is Viridian's once he
+[succeeds Giovanni](frlg-kanto-viridian-finale.md#blue-succeeds-giovanni);
+his object stands at Giovanni's old post.
 
 ### When it's offered
 
@@ -74,7 +75,9 @@ Talking to a leader's own Gym object after their badge plays their greeting by
 [friendship](notable-trainers.md#friendship), then offers the rematch when
 all of these hold:
 
-1. The player holds the leader's badge.
+1. The player holds the leader's badge. Blue awards none: his gate is that
+   he holds the Viridian Gym, once Giovanni has departed and the first Indigo
+   win is committed.
 2. The leader is **really at home** in their Gym: home-locked, or a walker
    dwelling at home there; a face-only leader whose Gym object is shown. This
    is the test the [Courier](notable-haunts.md#the-recipient) uses.
@@ -141,7 +144,8 @@ rematch defeat line, in their Gym's script. The HNS lines that assumed the
 player was Champion read true after one badge; Brock and Janine have new ones.
 Blaine's HNS offer hails the Kanto Champion, so his opens with "Hah! A battle
 only stokes my fire POKéMON!" instead, true whether or not his badge battle
-just ended; his defeat line is HNS's.
+just ended; his defeat line is HNS's. Blue's is new: he holds the Gym only
+after the player's Indigo win, so it may say so.
 The Hoenn offers are Emerald's pre-rematch lines, ending in a question;
 Winona's no longer calls the player Champion.
 `NOT_YET` stays reserved: it means the first fight is still ahead, which is
