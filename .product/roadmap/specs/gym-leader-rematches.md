@@ -6,6 +6,14 @@ Live doc: [Gym Leader rematches](../../specs/gym-leader-rematches.md)
 The remaining seats follow the live rules unchanged; each already holds its
 daily bit.
 
+## Mossdeep
+
+Tate & Liza's seat is wired (`TRAINER_TATE_AND_LIZA_2`, their double, and the
+two-Pokémon rule) but held, so it offers nothing: on the live build their
+double runs out of sprite slots once the player's Pokémon are sent out. Once
+that is fixed, the seat is un-held, and an E2E journey plays the double to its
+end.
+
 ## Cinnabar
 
 Blaine rematches at the FRLG Cinnabar Gym (`CinnabarIsland_Gym_Frlg`) at

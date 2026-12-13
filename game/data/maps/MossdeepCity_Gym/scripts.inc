@@ -675,7 +675,15 @@ MossdeepCity_Gym_Text_TateAndLizaRematchNeedTwoMons::
 	.string "LIZA: To give us a rematch.\p"
 	.string "TATE: But…\n"
 	.string "LIZA: For our match…\p"
+#if IS_WAYFARER
+	@ The party may hold more, fainted or still Eggs: what counts is the POKéMON that can battle.
+	.string "TATE: You have only one POKéMON…\n"
+	.string "LIZA: …that can battle!\p"
+	.string "TATE: We need you to bring at least…\n"
+	.string "LIZA: Two of them when you come back.$"
+#else
 	.string "TATE: You brought just one POKéMON!\n"
 	.string "LIZA: You brought just one POKéMON!\p"
 	.string "TATE: We need you to bring at least…\n"
 	.string "LIZA: Two POKéMON when you come back.$"
+#endif

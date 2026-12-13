@@ -22,8 +22,9 @@ lines. `IS_WAYFARER` only.
   first win over a leader always counts, whatever the battle, and repeat
   rematch wins add nothing.
 
-Built: the fourteen Kanto and Johto Gyms on HNS maps and Hoenn's eight Gyms.
-Blaine at Cinnabar and Blue at Viridian are on the roadmap.
+Built: the fourteen Kanto and Johto Gyms on HNS maps and Hoenn's Gyms but
+Mossdeep, where Tate & Liza's seat is held until their double battle can be
+played. Mossdeep, Blaine at Cinnabar and Blue at Viridian are on the roadmap.
 
 ## Behavior
 
@@ -53,7 +54,7 @@ One **seat** per rematch, each with its own rematch encounter and daily bit:
 | Hoenn | Flannery | `LavaridgeTown_Gym_1F` | `TRAINER_FLANNERY_2` |
 | Hoenn | Norman | `PetalburgCity_Gym` | `TRAINER_NORMAN_2` |
 | Hoenn | Winona | `FortreeCity_Gym` | `TRAINER_WINONA_2` |
-| Hoenn | Tate & Liza | `MossdeepCity_Gym` | `TRAINER_TATE_AND_LIZA_2` (double) |
+| Hoenn | Tate & Liza | `MossdeepCity_Gym` | `TRAINER_TATE_AND_LIZA_2` (double; held) |
 | Hoenn | Juan | `SootopolisCity_Gym_1F` | `TRAINER_JUAN_2` |
 
 Kanto's encounters are the retired Dojo room's, Johto's the HNS second
@@ -65,7 +66,11 @@ fights them. Wattson offers only from his Gym object, never from his Mauville
 City one. Giovanni has no seat: his departure from the Viridian Gym is
 permanent ([Viridian finale](frlg-kanto-viridian-finale.md#victory-reward-and-departure)).
 The seats of Blaine and Blue hold their daily bits but no encounter yet, so
-they offer nothing.
+they offer nothing. Tate & Liza's seat is wired but **held**: it offers
+nothing, because their double crashes once the player's Pokémon are sent out
+(out of sprite slots). Their Gym already calls the offer, so un-holding the
+seat is all that wires it back
+([roadmap](../roadmap/specs/gym-leader-rematches.md#mossdeep)).
 
 ### When it's offered
 
@@ -103,8 +108,10 @@ The leader says their rematch line, then YES/NO.
 - **YES** starts the battle at the seat's rematch encounter, with the
   leader's rematch defeat line. A player with no Pokémon able to battle gets
   `BYE` instead, with nothing changed.
-- **Tate & Liza's double** needs two Pokémon able to battle. With fewer, the
-  twins ask the player to come back with two, then `BYE`, with no YES/NO.
+- **Tate & Liza's double**, once their seat is no longer held, needs two
+  Pokémon able to battle; a fainted Pokémon or an Egg doesn't count. With
+  fewer, the twins say the party has only one Pokémon that can battle and ask
+  for two, then `BYE`, with no YES/NO.
 
 **Norman** in the native Hoenn household is the player's father: his offer is
 his father's line, with no greeting before it and no `BYE` after, as his Gym
@@ -141,12 +148,19 @@ never true here.
 
 ### Emerald's leader rematches
 
-Emerald's Match Call rematches stay off: Wayfarer's rematch table has no
-leader rows, and notable contacts have no rematches
-([phone contacts](notable-trainers.md#phone-contacts)). The Hoenn Gyms'
-`ShouldTryRematchBattle` branches, Norman's readiness check and his rematch
-state, and the leader rematch counter that `UpdateGymLeaderRematch` advances
-are compiled out of Wayfarer, so the daily offer is the only leader rematch.
+Emerald's Match Call rematches stay off: Wayfarer's rematch table
+(`gRematchTable`, from HNS) has no leader rows, and notable contacts have no
+rematches ([phone contacts](notable-trainers.md#phone-contacts)). Compiled
+out of Wayfarer as well:
+
+- the Hoenn Gyms' `ShouldTryRematchBattle` branches;
+- Norman's readiness check, and his state-8 rematch stance: the check that
+  keeps him at the back of his Gym, the write that sets it, and the rematch
+  it starts. After game clear he always moves to the front;
+- every call of `UpdateGymLeaderRematch`, from the wild, trainer and Battle
+  Frontier battle counts.
+
+So the daily offer is the only leader rematch.
 
 ### Saved state
 

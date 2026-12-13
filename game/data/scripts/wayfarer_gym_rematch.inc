@@ -5,11 +5,13 @@
 @ the leader's offer, YES/NO, and on YES a battle at their rematch encounter for prize money. A win sets the day's
 @ bit; a loss whites out as any trainer battle does, and the offer stands. NO plays the leader's NO voice bit.
 @ A double the party can't fill (Tate & Liza's) asks the player to come back with two POKéMON instead, with no
-@ YES/NO. BufferOffer's results: 0 no offer, 1 an offer to answer, 2 the ask for two (enum GymRematchOffer).
+@ YES/NO. BufferOffer's results are GYM_REMATCH_OFFER_* (include/constants/gym_rematch.h).
+#include "constants/gym_rematch.h"
+
 GymRematch_EventScript_TryOffer::
 	specialvar VAR_RESULT, GymRematch_BufferOffer
-	goto_if_eq VAR_RESULT, 0, GymRematch_EventScript_NoOffer
-	goto_if_eq VAR_RESULT, 2, GymRematch_EventScript_NeedTwo
+	goto_if_eq VAR_RESULT, GYM_REMATCH_OFFER_NONE, GymRematch_EventScript_NoOffer
+	goto_if_eq VAR_RESULT, GYM_REMATCH_OFFER_NEED_TWO, GymRematch_EventScript_NeedTwo
 	msgbox gStringVar4, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, GymRematch_EventScript_Declined
 	specialvar VAR_RESULT, GymRematch_SetUpBattle

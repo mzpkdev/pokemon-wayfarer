@@ -53,12 +53,13 @@ PetalburgCity_Gym_EventScript_MoveNormanToEntrance::
 
 PetalburgCity_Gym_EventScript_CheckNormanForRematch::
 #if !IS_WAYFARER
-	@ Wayfarer's rematch is the day's offer at his Gym object (gym-leader-rematches.md), never Match Call readiness.
+	@ Wayfarer's rematch is the day's offer at his Gym object (gym-leader-rematches.md), never Match Call readiness
+	@ or the state-8 rematch stance it sets, so after game clear he always moves to the front.
 	setorcopyvar VAR_TRAINER_BATTLE_OPPONENT_A, TRAINER_NORMAN_1
 	specialvar VAR_RESULT, IsTrainerReadyForRematch
 	goto_if_eq VAR_RESULT, TRUE, PetalburgCity_Gym_EventScript_DontMoveNormanToFront
-#endif
 	goto_if_eq VAR_PETALBURG_GYM_STATE, 8, PetalburgCity_Gym_EventScript_DontMoveNormanToFront
+#endif
 	setobjectxyperm LOCALID_PETALBURG_GYM_NORMAN, 4, 107
 	return
 

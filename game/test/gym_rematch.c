@@ -31,6 +31,8 @@
 #include "constants/species.h"
 #include "constants/wayfarer_persistence.h"
 
+extern const u8 PetalburgCity_Gym_Text_NormanRematchOffer[];
+
 #if IS_WAYFARER
 
 // .product/specs/gym-leader-rematches.md
@@ -239,8 +241,9 @@ TEST("Each wired seat battles a rematch alias of its own leader, with both lines
         // Not the badge encounter: that one is the leader's first alias.
         EXPECT_NE(info->trainerId, GetNotableTrainerEncounterForCharacter(info->characterId));
         EXPECT(info->offerText != NULL && info->defeatText != NULL);
-        // Singles, but for Tate & Liza's double.
+        // Singles, but for Tate & Liza's double, and only their seat is held.
         EXPECT_EQ(GymRematch_IsDoubleSeat(seat), info->characterId == NOTABLE_TRAINER_TATE_LIZA);
+        EXPECT_EQ(info->held, info->characterId == NOTABLE_TRAINER_TATE_LIZA);
     }
     // Kanto's six HNS Gyms, Johto's eight and Hoenn's eight. Blaine and Blue are wired by a later slice.
     EXPECT_EQ(wired, 22);
@@ -259,44 +262,88 @@ static void GiveAbleMons(u32 count)
     CalculatePlayerPartyCount();
 }
 
-TEST("Tate & Liza offer their double only to a party of two able POKéMON, and ask for two otherwise")
+static void SetUpTateAndLizaAtHome(void)
 {
-    u8 seat = GymRematch_SeatFor(NOTABLE_TRAINER_TATE_LIZA);
-    u8 outcome = gBattleOutcome;
-
     WayfarerInitPersistentState();
     WayfarerWorld_InitNewGame();
     NotableHaunts_Reset();
     ClearDailyFlags();
     FlagClear(FLAG_START_NUZLOCKE);
     SetHometownBadge(NOTABLE_TRAINER_TATE_LIZA, TRUE);
+    SetHometownBadge(NOTABLE_TRAINER_ROXANNE, TRUE);
+}
+
+static void TearDownTateAndLiza(void)
+{
+    ZeroPlayerPartyMons();
+    SetHometownBadge(NOTABLE_TRAINER_TATE_LIZA, FALSE);
+    SetHometownBadge(NOTABLE_TRAINER_ROXANNE, FALSE);
+}
+
+TEST("Tate & Liza's seat is held: their double offers nowhere until it can be played")
+{
+    struct GymRematchInputs inputs;
+
+    SetUpTateAndLizaAtHome();
     // Face-only: at home while their Gym object stands.
     ASSUME(WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_TATE_LIZA));
-    gSpecialVar_0x8004 = NOTABLE_TRAINER_TATE_LIZA;
-    GiveAbleMons(1);
-    EXPECT_EQ(GymRematch_BufferOffer(), GYM_REMATCH_OFFER_NEED_TWO);
-    EXPECT_NE(gStringVar4[0], EOS);
-    EXPECT(!GymRematch_SetUpBattle());
     GiveAbleMons(2);
-    EXPECT_EQ(GymRematch_BufferOffer(), GYM_REMATCH_OFFER_YES_NO);
-    EXPECT(GymRematch_SetUpBattle());
-    EXPECT_EQ(TRAINER_BATTLE_PARAM.opponentA, TRAINER_TATE_AND_LIZA_2);
-    // A single leader needs only one.
+    GymRematch_GatherInputs(NOTABLE_TRAINER_TATE_LIZA, &inputs);
+    EXPECT(!inputs.wired);
+    EXPECT(inputs.badgeHeld && inputs.atHome);
+    gSpecialVar_0x8004 = NOTABLE_TRAINER_TATE_LIZA;
+    EXPECT_EQ(GymRematch_BufferOffer(), GYM_REMATCH_OFFER_NONE);
+    EXPECT(!GymRematch_SetUpBattle());
+    TearDownTateAndLiza();
+}
+
+TEST("Tate & Liza's double asks for two POKéMON that can battle: a fainted one or an Egg doesn't count")
+{
+    u8 seat = GymRematch_SeatFor(NOTABLE_TRAINER_TATE_LIZA);
+    u16 hp = 0;
+    u8 isEgg = TRUE;
+
+    SetUpTateAndLizaAtHome();
     GiveAbleMons(1);
-    SetHometownBadge(NOTABLE_TRAINER_ROXANNE, TRUE);
+    EXPECT(!GymRematch_CanBattleSeat(seat));
+    gStringVar4[0] = EOS;
+    EXPECT_EQ(GymRematch_BufferSeatOffer(seat), GYM_REMATCH_OFFER_NEED_TWO);
+    EXPECT_NE(gStringVar4[0], EOS);
+    // Two in the party, but the second has fainted.
+    GiveAbleMons(2);
+    SetMonData(&gPlayerParty[1], MON_DATA_HP, &hp);
+    EXPECT(!GymRematch_CanBattleSeat(seat));
+    EXPECT_EQ(GymRematch_BufferSeatOffer(seat), GYM_REMATCH_OFFER_NEED_TWO);
+    // Two in the party, but the second is an Egg.
+    GiveAbleMons(2);
+    SetMonData(&gPlayerParty[1], MON_DATA_IS_EGG, &isEgg);
+    EXPECT(!GymRematch_CanBattleSeat(seat));
+    EXPECT_EQ(GymRematch_BufferSeatOffer(seat), GYM_REMATCH_OFFER_NEED_TWO);
+    // Two that can battle: the offer.
+    GiveAbleMons(2);
+    EXPECT(GymRematch_CanBattleSeat(seat));
+    EXPECT_EQ(GymRematch_BufferSeatOffer(seat), GYM_REMATCH_OFFER_YES_NO);
+    TearDownTateAndLiza();
+}
+
+TEST("A single leader's rematch needs only one POKéMON, and a lost one leaves the day's bit clear")
+{
+    u8 seat = GymRematch_SeatFor(NOTABLE_TRAINER_ROXANNE);
+    u8 outcome = gBattleOutcome;
+
+    SetUpTateAndLizaAtHome();
+    GiveAbleMons(1);
     ASSUME(WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_ROXANNE));
+    EXPECT(GymRematch_CanBattleSeat(seat));
     gSpecialVar_0x8004 = NOTABLE_TRAINER_ROXANNE;
     EXPECT_EQ(GymRematch_BufferOffer(), GYM_REMATCH_OFFER_YES_NO);
     EXPECT(GymRematch_SetUpBattle());
     EXPECT_EQ(TRAINER_BATTLE_PARAM.opponentA, TRAINER_ROXANNE_2);
-    // Clear the set-up without a win.
     gBattleOutcome = B_OUTCOME_LOST;
     GymRematch_EndBattle();
     EXPECT(!GymRematch_IsWonToday(seat));
     gBattleOutcome = outcome;
-    ZeroPlayerPartyMons();
-    SetHometownBadge(NOTABLE_TRAINER_TATE_LIZA, FALSE);
-    SetHometownBadge(NOTABLE_TRAINER_ROXANNE, FALSE);
+    TearDownTateAndLiza();
 }
 
 TEST("Norman offers as the player's father in the native Hoenn household, and says no farewell there")
@@ -307,6 +354,7 @@ TEST("Norman offers as the player's father in the native Hoenn household, and sa
     gSpecialVar_0x8004 = NOTABLE_TRAINER_NORMAN;
     gSaveBlock3Ptr->wayfarerHoenn.startingOriginId = ORIGIN_LITTLEROOT;
     ASSUME(WayfarerUsesNativeHoennHousehold());
+    EXPECT(GymRematch_OfferTextFor(seat) == PetalburgCity_Gym_Text_NormanRematchOffer);
     EXPECT(GymRematch_OfferTextFor(seat) != gGymRematchSeats[seat].offerText);
     EXPECT(!GymRematch_SaysFarewell());
     gSaveBlock3Ptr->wayfarerHoenn.startingOriginId = ORIGIN_NEW_BARK;

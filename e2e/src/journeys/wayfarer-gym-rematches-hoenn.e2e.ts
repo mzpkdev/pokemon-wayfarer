@@ -9,26 +9,17 @@ import { type RunningSkyEmu } from "../harness/skyemu/server"
 import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
-// Hoenn's Gym Leader rematches (gym-leader-rematches.md). Each journey wins the badge battle on the spot, as the
+// Hoenn's Gym Leader rematches (gym-leader-rematches.md). The journey wins the badge battle on the spot, as the
 // player would, then talks again: the face-only leaders are at home whenever their Gym object stands. Roxanne's
-// rematch is a single battle, as are all but one; Tate & Liza's is their double, offered only to a party of two
-// able POKéMON.
+// rematch is a single battle, as are all Hoenn's offered ones. Tate & Liza's double is held until it can be played
+// (their double runs out of sprite slots at the player's send-out); its journey comes with it.
 const lines = {
   roxanneOffer: "Shall we battle again?",
   roxanneNo: "revisit it later",
-  twinsOffer: "our combination again?",
-  twinsNeedTwo: "You brought just one POKéMON!",
 }
 
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR
-// struct Pokemon: the BoxPokemon (80 bytes), status, level and mail, then the current HP.
-const partyMonBytes = 100
-const partyHpOffset = 86
 const battleTypeDouble = 1
-// TRAINER_TATE_AND_LIZA_2: Emerald's 794 past WAYFARER_HOENN_TRAINER_OFFSET (638).
-const tateAndLiza2 = 794 + 638
-// gTrainerBattleParameter.params.opponentA, after the packed flag byte and objEventLocalIdA.
-const opponentAOffset = 2
 
 const gameOf = (game: GameSession): RunningSkyEmu =>
   (game as unknown as { running: RunningSkyEmu }).running
@@ -62,21 +53,11 @@ const settle = async (game: GameSession, description: string): Promise<string[]>
   )
 }
 
-// Presses through the talk until the battle: for a single, on to its action menu; a double is handed back at its
-// first battle message, once the battle runs (a win sent earlier is reset as the battle starts) and before the
-// send-out.
-const pressToBattle = async (
-  game: GameSession,
-  description: string,
-  double = false,
-): Promise<void> => {
+// Presses through the talk until the battle's action menu.
+const pressToBattle = async (game: GameSession, description: string): Promise<void> => {
   for (let attempt = 0; attempt < 1500; attempt++) {
     const state = await game.state.read()
-    if (
-      state.battle.ui === "action-menu" ||
-      (double && state.battle.active && state.battle.dialogue.text !== "")
-    )
-      return
+    if (state.battle.ui === "action-menu") return
     if (state.battle.active || state.dialogueOpen || state.scriptActive)
       await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
     else await game.wait.frames(4)
@@ -111,15 +92,12 @@ const talkThrough = async (game: GameSession, description: string): Promise<stri
   return settle(game, description)
 }
 
-// Resolves gBattleTypeFlags first, so the check right after a battle starts is a single read.
-const doubleBattleCheck = async (game: GameSession): Promise<() => Promise<boolean>> => {
+const battleIsDouble = async (game: GameSession): Promise<boolean> => {
   const address = (await readSkyEmuSymbols(requireSymbolsPath())).address("gBattleTypeFlags")
-  return async () => {
-    const bytes = await gameOf(game).client.readBytes(address, 4)
-    return (
-      (new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0, true) & battleTypeDouble) !== 0
-    )
-  }
+  const bytes = await gameOf(game).client.readBytes(address, 4)
+  return (
+    (new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0, true) & battleTypeDouble) !== 0
+  )
 }
 
 const hauntSlotsBytes = 16 * 3 // NOTABLE_HAUNT_OPEN_SLOTS of struct NotableHauntSlot
@@ -138,17 +116,11 @@ const clearHaunts = async (game: GameSession): Promise<void> => {
   await client.writeBytes(haunts, new Uint8Array(hauntSlotsBytes))
 }
 
-const arrangeAt = async (
-  game: GameSession,
-  map: GameMap,
-  x: number,
-  party: number,
-): Promise<void> => {
+const arrangeAt = async (game: GameSession, map: GameMap, x: number, y: number): Promise<void> => {
   await game.arrange({
-    // Mossdeep's Gym is arranged from a Hoenn save, as the villain-order journey does.
-    checkpoint: map === "rustboro-gym" ? "new-bark-after-intro" : "hoenn-before-rescue",
-    player: { facing: "up", position: { map, x, y: map === "rustboro-gym" ? 3 : 8 } },
-    party: Array.from({ length: party }, () => ({ species: "lapras" as const, level: 100 })),
+    checkpoint: "new-bark-after-intro",
+    player: { facing: "up", position: { map, x, y } },
+    party: [{ species: "lapras", level: 100 }],
     story: { flags: { disableEncounters: true, disableTrainers: true } },
     determinism: { rngSeed: 1, textSpeed: "instant" },
   })
@@ -165,7 +137,7 @@ describe.sequential("Wayfarer Hoenn Gym rematches", () => {
 
   it("Roxanne offers a single-battle rematch after her badge: NO keeps it, a win pays and ends the day's offer", async () => {
     // Roxanne stands at (5, 2).
-    await arrangeAt(game, "rustboro-gym", 5, 1)
+    await arrangeAt(game, "rustboro-gym", 5, 3)
     await game.player.interact()
     await pressToBattle(game, "Roxanne's badge battle")
     await game.battle.win()
@@ -183,7 +155,7 @@ describe.sequential("Wayfarer Hoenn Gym rematches", () => {
     await game.controls.press("a")
     await pressToBattle(game, "Roxanne's rematch")
     await capture(game, "hoenn-rematch-2-roxanne-battle")
-    expect(await (await doubleBattleCheck(game))()).toBe(false)
+    expect(await battleIsDouble(game)).toBe(false)
     await game.battle.win()
     await settle(game, "Roxanne's rematch win")
     expect((await game.state.read()).money).toBeGreaterThan(moneyBefore)
@@ -191,43 +163,5 @@ describe.sequential("Wayfarer Hoenn Gym rematches", () => {
     // Won today: the ordinary own-Gym talk, with no offer.
     const after = await talkThrough(game, "Roxanne after the rematch")
     expect(after.join("\n")).not.toContain(lines.roxanneOffer)
-  })
-
-  it("Tate & Liza offer their double only to two able POKéMON, and ask for two otherwise", async () => {
-    // The twins stand at (23, 7) and (24, 7).
-    await arrangeAt(game, "mossdeep-gym", 23, 2)
-    await game.player.interact()
-    await pressToBattle(game, "Tate & Liza's badge battle", true)
-    await game.battle.win()
-    await settle(game, "Tate & Liza's badge and TM")
-
-    // One able POKéMON (the second has fainted): the twins ask for two, with nothing to answer, and no battle.
-    const symbols = await readSkyEmuSymbols(requireSymbolsPath())
-    const secondHp = symbols.address("gPlayerParty") + partyMonBytes + partyHpOffset
-    const hp = await gameOf(game).client.readBytes(secondHp, 2)
-    await gameOf(game).client.writeBytes(secondHp, new Uint8Array([0, 0]))
-    const needTwo = await talkThrough(game, "the twins with one able POKéMON")
-    expect(needTwo.join("\n")).toContain(lines.twinsNeedTwo)
-    expect(needTwo.join("\n")).not.toContain(lines.twinsOffer)
-    expect((await game.state.read()).battle.active).toBe(false)
-
-    // Two able POKéMON again: the offer, and a double.
-    await gameOf(game).client.writeBytes(secondHp, hp)
-    const battleIsDouble = await doubleBattleCheck(game)
-    await talkUntilChoice(game, "the twins' offer")
-    await capture(game, "hoenn-rematch-3-twins-offer")
-    expect((await game.state.read()).dialogue.fullText).toContain(lines.twinsOffer)
-    await game.controls.press("a")
-    await pressToBattle(game, "the twins' rematch", true)
-    expect(await battleIsDouble()).toBe(true)
-    const opponent = await gameOf(game).client.readBytes(
-      (await readSkyEmuSymbols(requireSymbolsPath())).address("gTrainerBattleParameter") +
-        opponentAOffset,
-      2,
-    )
-    expect(opponent[0]! | (opponent[1]! << 8)).toBe(tateAndLiza2)
-    // The journey stops here. On main too, the twins' double runs out of sprite slots once the player's POKéMON are
-    // sent out (SRC/SPRITE.C:434), and a shortcut win can't outrun that animation. Roxanne's journey plays a rematch
-    // win and its prize; the mechanics tests cover the double's set-up and end.
   })
 })

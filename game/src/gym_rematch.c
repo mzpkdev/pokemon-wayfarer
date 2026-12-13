@@ -77,12 +77,15 @@ extern const u8 SootopolisCity_Gym_1F_Text_JuanRematchOffer[];
 extern const u8 SootopolisCity_Gym_1F_Text_JuanRematchDefeat[];
 
 #define SEAT(seat, character, trainer, offer, defeat) \
-    [GYM_REMATCH_SEAT_##seat] = { NOTABLE_TRAINER_##character, trainer, offer, defeat }
-#define UNWIRED(seat, character) [GYM_REMATCH_SEAT_##seat] = { NOTABLE_TRAINER_##character, TRAINER_NONE, NULL, NULL }
+    [GYM_REMATCH_SEAT_##seat] = { NOTABLE_TRAINER_##character, trainer, offer, defeat, FALSE }
+#define HELD(seat, character, trainer, offer, defeat) \
+    [GYM_REMATCH_SEAT_##seat] = { NOTABLE_TRAINER_##character, trainer, offer, defeat, TRUE }
+#define UNWIRED(seat, character) [GYM_REMATCH_SEAT_##seat] = { NOTABLE_TRAINER_##character, TRAINER_NONE, NULL, NULL, FALSE }
 
 // Kanto's rematch encounters are the retired Dojo room's, Johto's the HNS second battles, Hoenn's Emerald's second
 // battles (singles, but for Tate & Liza's double): catalog aliases of the leader, so each battle resolves from the
-// leader's own TR and roster. Blaine and Blue are not wired yet. Norman's offer is the visitor's; in the native
+// leader's own TR and roster. Blaine and Blue are not wired yet. Tate & Liza's seat is held: their double crashes once
+// the player's POKéMON are sent out (out of sprite slots), so it offers nothing until that is fixed. Norman's offer is the visitor's; in the native
 // Hoenn household his father's line replaces it (GymRematch_BufferOffer).
 const struct GymRematchSeatInfo gGymRematchSeats[GYM_REMATCH_SEAT_COUNT] =
 {
@@ -108,11 +111,12 @@ const struct GymRematchSeatInfo gGymRematchSeats[GYM_REMATCH_SEAT_COUNT] =
     SEAT(FLANNERY, FLANNERY, TRAINER_FLANNERY_2, LavaridgeTown_Gym_1F_Text_FlanneryRematchOffer, LavaridgeTown_Gym_1F_Text_FlanneryRematchDefeat),
     SEAT(NORMAN, NORMAN, TRAINER_NORMAN_2, PetalburgCity_Gym_Text_VisitorNormanRematchOffer, PetalburgCity_Gym_Text_NormanRematchDefeat),
     SEAT(WINONA, WINONA, TRAINER_WINONA_2, FortreeCity_Gym_Text_WinonaRematchOffer, FortreeCity_Gym_Text_WinonaRematchDefeat),
-    SEAT(TATE_LIZA, TATE_LIZA, TRAINER_TATE_AND_LIZA_2, MossdeepCity_Gym_Text_TateAndLizaRematchOffer, MossdeepCity_Gym_Text_TateAndLizaRematchDefeat),
+    HELD(TATE_LIZA, TATE_LIZA, TRAINER_TATE_AND_LIZA_2, MossdeepCity_Gym_Text_TateAndLizaRematchOffer, MossdeepCity_Gym_Text_TateAndLizaRematchDefeat),
     SEAT(JUAN, JUAN, TRAINER_JUAN_2, SootopolisCity_Gym_1F_Text_JuanRematchOffer, SootopolisCity_Gym_1F_Text_JuanRematchDefeat),
 };
 
 #undef SEAT
+#undef HELD
 #undef UNWIRED
 
 // One daily bit per seat, in the Hoenn bank's daily range (0x920-0x95F), which the daily reset clears. They take the
@@ -208,7 +212,8 @@ void GymRematch_GatherInputs(u8 characterId, struct GymRematchInputs *inputs)
 {
     u8 seat = GymRematch_SeatFor(characterId);
 
-    inputs->wired = seat != GYM_REMATCH_SEAT_NONE && gGymRematchSeats[seat].trainerId != TRAINER_NONE;
+    inputs->wired = seat != GYM_REMATCH_SEAT_NONE && gGymRematchSeats[seat].trainerId != TRAINER_NONE
+                 && !gGymRematchSeats[seat].held;
     inputs->badgeHeld = HoldsBadge(characterId);
     inputs->atHome = WayfarerWalkers_IsLeaderAtHome(characterId);
     inputs->placed = NotableHaunts_GetCharacterHaunt(characterId) != 0;
@@ -231,8 +236,7 @@ bool8 GymRematch_IsDoubleSeat(u8 seat)
         && GetTrainerBattleType(gGymRematchSeats[seat].trainerId) == TRAINER_BATTLE_TYPE_DOUBLES;
 }
 
-// Whether the party can take on this seat's battle: one able POKéMON, two for a double.
-static bool8 CanBattleSeat(u8 seat)
+bool8 GymRematch_CanBattleSeat(u8 seat)
 {
     if (GymRematch_IsDoubleSeat(seat))
         return GetMonsStateToDoubles() == PLAYER_HAS_TWO_USABLE_MONS;
@@ -248,20 +252,23 @@ const u8 *GymRematch_OfferTextFor(u8 seat)
     return gGymRematchSeats[seat].offerText;
 }
 
-u16 GymRematch_BufferOffer(void)
+u16 GymRematch_BufferSeatOffer(u8 seat)
 {
-    u8 seat = GymRematch_SeatFor(gSpecialVar_0x8004);
-
-    if (!GymRematch_CanOffer(gSpecialVar_0x8004))
-        return GYM_REMATCH_OFFER_NONE;
     // A double the party can't fill: the leaders ask the player to come back with two, with nothing to answer.
-    if (GymRematch_IsDoubleSeat(seat) && !CanBattleSeat(seat))
+    if (GymRematch_IsDoubleSeat(seat) && !GymRematch_CanBattleSeat(seat))
     {
         StringExpandPlaceholders(gStringVar4, MossdeepCity_Gym_Text_TateAndLizaRematchNeedTwoMons);
         return GYM_REMATCH_OFFER_NEED_TWO;
     }
     StringExpandPlaceholders(gStringVar4, GymRematch_OfferTextFor(seat));
     return GYM_REMATCH_OFFER_YES_NO;
+}
+
+u16 GymRematch_BufferOffer(void)
+{
+    if (!GymRematch_CanOffer(gSpecialVar_0x8004))
+        return GYM_REMATCH_OFFER_NONE;
+    return GymRematch_BufferSeatOffer(GymRematch_SeatFor(gSpecialVar_0x8004));
 }
 
 u16 GymRematch_SaysFarewell(void)
@@ -274,7 +281,8 @@ u16 GymRematch_SetUpBattle(void)
     u8 seat = GymRematch_SeatFor(gSpecialVar_0x8004);
 
     sBattleSeatPlusOne = 0;
-    if (seat == GYM_REMATCH_SEAT_NONE || gGymRematchSeats[seat].trainerId == TRAINER_NONE || !CanBattleSeat(seat))
+    if (seat == GYM_REMATCH_SEAT_NONE || gGymRematchSeats[seat].trainerId == TRAINER_NONE || gGymRematchSeats[seat].held
+     || !GymRematch_CanBattleSeat(seat))
         return FALSE;
     InitTrainerBattleParameter();
     TRAINER_BATTLE_PARAM.opponentA = gGymRematchSeats[seat].trainerId;
