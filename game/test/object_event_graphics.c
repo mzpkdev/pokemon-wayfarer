@@ -18,35 +18,6 @@ extern const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPoint
 // An object whose graphics kind has no graphics info never spawns: its sprite template comes from address 0 and the
 // engine frees it. Wayfarer builds without IS_FRLG, so each FRLG kind its maps place needs its own row in the
 // pointer table's IS_WAYFARER block. Blaine stood missing from the Cinnabar Gym that way, with his badge out of reach.
-//
-// Known gaps stay unspawned on purpose until their map is ready for them; each has its reason.
-struct KnownGraphicsGap
-{
-    u16 map;
-    u16 graphicsId;
-};
-
-static const struct KnownGraphicsGap sKnownGaps[] =
-{
-    // Mt Ember's Strength boulders gate the Summit Path, Moltres's summit and the Ruby Path's descent, which are
-    // open today with no boulder there; they wait until each push route is checked in the game.
-    {MAP_MT_EMBER_EXTERIOR, OBJ_EVENT_GFX_PUSHABLE_BOULDER_FRLG},
-    {MAP_MT_EMBER_RUBY_PATH_B2F, OBJ_EVENT_GFX_PUSHABLE_BOULDER_FRLG},
-    {MAP_MT_EMBER_RUBY_PATH_B3F, OBJ_EVENT_GFX_PUSHABLE_BOULDER_FRLG},
-    {MAP_MT_EMBER_SUMMIT, OBJ_EVENT_GFX_PUSHABLE_BOULDER_FRLG},
-};
-
-static bool32 IsKnownGap(u16 map, u16 graphicsId)
-{
-    u32 i;
-
-    for (i = 0; i < ARRAY_COUNT(sKnownGaps); i++)
-    {
-        if (sKnownGaps[i].map == map && sKnownGaps[i].graphicsId == graphicsId)
-            return TRUE;
-    }
-    return FALSE;
-}
 
 // Whether the map places an object of that graphics kind.
 static bool32 MapPlaces(u16 map, u16 graphicsId)
@@ -64,7 +35,7 @@ static bool32 MapPlaces(u16 map, u16 graphicsId)
     return FALSE;
 }
 
-TEST("Every object a Wayfarer map places has graphics info, but for the known gaps")
+TEST("Every object a Wayfarer map places has graphics info")
 {
     u32 group, num, i, missing = 0;
 
@@ -73,7 +44,6 @@ TEST("Every object a Wayfarer map places has graphics info, but for the known ga
         for (num = 0; num < MAP_GROUP_COUNT[group]; num++)
         {
             const struct MapHeader *header = gMapGroups[group][num];
-            u16 map = num | (group << 8);
 
             // Wayfarer's map groups keep empty slots for maps it leaves out.
             if (header == NULL || header->events == NULL)
@@ -85,7 +55,7 @@ TEST("Every object a Wayfarer map places has graphics info, but for the known ga
                 // Graphics vars and Pokémon resolve at runtime.
                 if (graphicsId >= NUM_OBJ_EVENT_GFX)
                     continue;
-                if (gObjectEventGraphicsInfoPointers[graphicsId] == NULL && !IsKnownGap(map, graphicsId))
+                if (gObjectEventGraphicsInfoPointers[graphicsId] == NULL)
                 {
                     DebugPrintf("Map %d.%d object %d: graphics %d has no info", group, num, i + 1, graphicsId);
                     missing++;
@@ -94,17 +64,6 @@ TEST("Every object a Wayfarer map places has graphics info, but for the known ga
         }
     }
     EXPECT_EQ(missing, 0);
-}
-
-TEST("A known graphics gap is still a gap on a map that places it")
-{
-    u32 i;
-
-    for (i = 0; i < ARRAY_COUNT(sKnownGaps); i++)
-    {
-        EXPECT(MapPlaces(sKnownGaps[i].map, sKnownGaps[i].graphicsId));
-        EXPECT(gObjectEventGraphicsInfoPointers[sKnownGaps[i].graphicsId] == NULL);
-    }
 }
 
 // Graphics Wayfarer code picks at runtime, outside any map's objects: the ship each berth shows
