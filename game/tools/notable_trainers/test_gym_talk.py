@@ -42,12 +42,13 @@ class GymTalkTests(unittest.TestCase):
         self.assertEqual(count, 23)
 
     def test_rematch_gyms_offer_after_the_greeting(self):
-        # The wired seats of src/gym_rematch.c: Kanto's and Johto's Gyms on HNS maps.
+        # The wired seats of src/gym_rematch.c: Kanto's and Johto's Gyms on HNS maps, and Hoenn's.
         wired = {
             "NOTABLE_TRAINER_" + name
             for name in (
                 "BROCK MISTY LT_SURGE ERIKA JANINE SABRINA "
-                "FALKNER BUGSY WHITNEY MORTY CHUCK JASMINE PRYCE CLAIR"
+                "FALKNER BUGSY WHITNEY MORTY CHUCK JASMINE PRYCE CLAIR "
+                "ROXANNE BRAWLY WATTSON FLANNERY NORMAN WINONA TATE_LIZA JUAN"
             ).split()
         }
         seats = (GAME / "src/gym_rematch.c").read_text()

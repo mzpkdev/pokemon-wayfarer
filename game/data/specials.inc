@@ -945,6 +945,7 @@ gSpecials::
     def_special GymRematch_SetUpBattle
     def_special GymRematch_EndBattle
     def_special GymRematch_BufferDeclined
+    def_special GymRematch_SaysFarewell
     def_special NotableSwap_SetUp
     def_special NotableSwap_End
     def_special NotableHandicap_SetUp

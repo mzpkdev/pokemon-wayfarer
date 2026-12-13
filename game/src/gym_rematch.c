@@ -2,22 +2,26 @@
 #include "gym_rematch.h"
 #include "battle.h"
 #include "battle_setup.h"
+#include "data.h"
 #include "event_data.h"
 #include "league_event_types.h"
 #include "league_events.h"
 #include "notable_haunt_talk.h"
 #include "notable_haunts.h"
 #include "notable_interactions.h"
+#include "pokemon.h"
 #include "string_util.h"
 #include "wayfarer_local_adventures.h"
 #include "wayfarer_persistence.h"
 #include "wayfarer_walkers.h"
+#include "wayfarer_origin.h"
 #include "constants/battle.h"
 #include "constants/flags.h"
 #include "constants/notable_haunt_talk.h"
 #include "constants/notable_haunts.h"
 #include "constants/notable_trainers.h"
 #include "constants/opponents.h"
+#include "constants/pokemon.h"
 #include "constants/wayfarer_persistence.h"
 
 #if IS_WAYFARER
@@ -53,13 +57,33 @@ extern const u8 MahoganyTown_Gym_Text_PryceRematch[];
 extern const u8 MahoganyTown_Gym_Text_PryceRematchDefeat[];
 extern const u8 BlackthornGym_Text_ClairRematchText[];
 extern const u8 BlackthornGym_Text_ClairRematchDefeatText[];
+extern const u8 RustboroCity_Gym_Text_RoxanneRematchOffer[];
+extern const u8 RustboroCity_Gym_Text_RoxanneRematchDefeat[];
+extern const u8 DewfordTown_Gym_Text_BrawlyRematchOffer[];
+extern const u8 DewfordTown_Gym_Text_BrawlyRematchDefeat[];
+extern const u8 MauvilleCity_Gym_Text_WattsonRematchOffer[];
+extern const u8 MauvilleCity_Gym_Text_WattsonRematchDefeat[];
+extern const u8 LavaridgeTown_Gym_1F_Text_FlanneryRematchOffer[];
+extern const u8 LavaridgeTown_Gym_1F_Text_FlanneryRematchDefeat[];
+extern const u8 PetalburgCity_Gym_Text_VisitorNormanRematchOffer[];
+extern const u8 PetalburgCity_Gym_Text_NormanRematchOffer[];
+extern const u8 PetalburgCity_Gym_Text_NormanRematchDefeat[];
+extern const u8 FortreeCity_Gym_Text_WinonaRematchOffer[];
+extern const u8 FortreeCity_Gym_Text_WinonaRematchDefeat[];
+extern const u8 MossdeepCity_Gym_Text_TateAndLizaRematchOffer[];
+extern const u8 MossdeepCity_Gym_Text_TateAndLizaRematchDefeat[];
+extern const u8 MossdeepCity_Gym_Text_TateAndLizaRematchNeedTwoMons[];
+extern const u8 SootopolisCity_Gym_1F_Text_JuanRematchOffer[];
+extern const u8 SootopolisCity_Gym_1F_Text_JuanRematchDefeat[];
 
 #define SEAT(seat, character, trainer, offer, defeat) \
     [GYM_REMATCH_SEAT_##seat] = { NOTABLE_TRAINER_##character, trainer, offer, defeat }
 #define UNWIRED(seat, character) [GYM_REMATCH_SEAT_##seat] = { NOTABLE_TRAINER_##character, TRAINER_NONE, NULL, NULL }
 
-// Kanto's rematch encounters are the retired Dojo room's, Johto's the HNS second battles: catalog aliases of the
-// leader, so each battle resolves from the leader's own TR and roster. Blaine, Blue and Hoenn are not wired yet.
+// Kanto's rematch encounters are the retired Dojo room's, Johto's the HNS second battles, Hoenn's Emerald's second
+// battles (singles, but for Tate & Liza's double): catalog aliases of the leader, so each battle resolves from the
+// leader's own TR and roster. Blaine and Blue are not wired yet. Norman's offer is the visitor's; in the native
+// Hoenn household his father's line replaces it (GymRematch_BufferOffer).
 const struct GymRematchSeatInfo gGymRematchSeats[GYM_REMATCH_SEAT_COUNT] =
 {
     SEAT(BROCK, BROCK, TRAINER_BROCK_DOJO_HNS, PewterCity_Gym_Text_BrockRematch, PewterCity_Gym_Text_BrockRematchDefeat),
@@ -78,14 +102,14 @@ const struct GymRematchSeatInfo gGymRematchSeats[GYM_REMATCH_SEAT_COUNT] =
     SEAT(JASMINE, JASMINE, TRAINER_JASMINE_2_HNS, OlivineCity_Gym_Text_JasmineRematchText, OlivineCity_Gym_Text_JasmineRematchDefeatText),
     SEAT(PRYCE, PRYCE, TRAINER_PRYCE_2_HNS, MahoganyTown_Gym_Text_PryceRematch, MahoganyTown_Gym_Text_PryceRematchDefeat),
     SEAT(CLAIR, CLAIR, TRAINER_CLAIR_2_HNS, BlackthornGym_Text_ClairRematchText, BlackthornGym_Text_ClairRematchDefeatText),
-    UNWIRED(ROXANNE, ROXANNE),
-    UNWIRED(BRAWLY, BRAWLY),
-    UNWIRED(WATTSON, WATTSON),
-    UNWIRED(FLANNERY, FLANNERY),
-    UNWIRED(NORMAN, NORMAN),
-    UNWIRED(WINONA, WINONA),
-    UNWIRED(TATE_LIZA, TATE_LIZA),
-    UNWIRED(JUAN, JUAN),
+    SEAT(ROXANNE, ROXANNE, TRAINER_ROXANNE_2, RustboroCity_Gym_Text_RoxanneRematchOffer, RustboroCity_Gym_Text_RoxanneRematchDefeat),
+    SEAT(BRAWLY, BRAWLY, TRAINER_BRAWLY_2, DewfordTown_Gym_Text_BrawlyRematchOffer, DewfordTown_Gym_Text_BrawlyRematchDefeat),
+    SEAT(WATTSON, WATTSON, TRAINER_WATTSON_2, MauvilleCity_Gym_Text_WattsonRematchOffer, MauvilleCity_Gym_Text_WattsonRematchDefeat),
+    SEAT(FLANNERY, FLANNERY, TRAINER_FLANNERY_2, LavaridgeTown_Gym_1F_Text_FlanneryRematchOffer, LavaridgeTown_Gym_1F_Text_FlanneryRematchDefeat),
+    SEAT(NORMAN, NORMAN, TRAINER_NORMAN_2, PetalburgCity_Gym_Text_VisitorNormanRematchOffer, PetalburgCity_Gym_Text_NormanRematchDefeat),
+    SEAT(WINONA, WINONA, TRAINER_WINONA_2, FortreeCity_Gym_Text_WinonaRematchOffer, FortreeCity_Gym_Text_WinonaRematchDefeat),
+    SEAT(TATE_LIZA, TATE_LIZA, TRAINER_TATE_AND_LIZA_2, MossdeepCity_Gym_Text_TateAndLizaRematchOffer, MossdeepCity_Gym_Text_TateAndLizaRematchDefeat),
+    SEAT(JUAN, JUAN, TRAINER_JUAN_2, SootopolisCity_Gym_1F_Text_JuanRematchOffer, SootopolisCity_Gym_1F_Text_JuanRematchDefeat),
 };
 
 #undef SEAT
@@ -201,14 +225,48 @@ bool8 GymRematch_CanOffer(u8 characterId)
     return GymRematch_OfferFor(&inputs);
 }
 
+bool8 GymRematch_IsDoubleSeat(u8 seat)
+{
+    return seat < GYM_REMATCH_SEAT_COUNT && gGymRematchSeats[seat].trainerId != TRAINER_NONE
+        && GetTrainerBattleType(gGymRematchSeats[seat].trainerId) == TRAINER_BATTLE_TYPE_DOUBLES;
+}
+
+// Whether the party can take on this seat's battle: one able POKéMON, two for a double.
+static bool8 CanBattleSeat(u8 seat)
+{
+    if (GymRematch_IsDoubleSeat(seat))
+        return GetMonsStateToDoubles() == PLAYER_HAS_TWO_USABLE_MONS;
+    return WayfarerCanStartOrdinaryBattleForScript();
+}
+
+const u8 *GymRematch_OfferTextFor(u8 seat)
+{
+    if (seat >= GYM_REMATCH_SEAT_COUNT)
+        return NULL;
+    if (seat == GYM_REMATCH_SEAT_NORMAN && WayfarerUsesNativeHoennHousehold())
+        return PetalburgCity_Gym_Text_NormanRematchOffer;
+    return gGymRematchSeats[seat].offerText;
+}
+
 u16 GymRematch_BufferOffer(void)
 {
     u8 seat = GymRematch_SeatFor(gSpecialVar_0x8004);
 
     if (!GymRematch_CanOffer(gSpecialVar_0x8004))
-        return FALSE;
-    StringExpandPlaceholders(gStringVar4, gGymRematchSeats[seat].offerText);
-    return TRUE;
+        return GYM_REMATCH_OFFER_NONE;
+    // A double the party can't fill: the leaders ask the player to come back with two, with nothing to answer.
+    if (GymRematch_IsDoubleSeat(seat) && !CanBattleSeat(seat))
+    {
+        StringExpandPlaceholders(gStringVar4, MossdeepCity_Gym_Text_TateAndLizaRematchNeedTwoMons);
+        return GYM_REMATCH_OFFER_NEED_TWO;
+    }
+    StringExpandPlaceholders(gStringVar4, GymRematch_OfferTextFor(seat));
+    return GYM_REMATCH_OFFER_YES_NO;
+}
+
+u16 GymRematch_SaysFarewell(void)
+{
+    return !(gSpecialVar_0x8004 == NOTABLE_TRAINER_NORMAN && WayfarerUsesNativeHoennHousehold());
 }
 
 u16 GymRematch_SetUpBattle(void)
@@ -216,8 +274,7 @@ u16 GymRematch_SetUpBattle(void)
     u8 seat = GymRematch_SeatFor(gSpecialVar_0x8004);
 
     sBattleSeatPlusOne = 0;
-    if (seat == GYM_REMATCH_SEAT_NONE || gGymRematchSeats[seat].trainerId == TRAINER_NONE
-     || !WayfarerCanStartOrdinaryBattleForScript())
+    if (seat == GYM_REMATCH_SEAT_NONE || gGymRematchSeats[seat].trainerId == TRAINER_NONE || !CanBattleSeat(seat))
         return FALSE;
     InitTrainerBattleParameter();
     TRAINER_BATTLE_PARAM.opponentA = gGymRematchSeats[seat].trainerId;

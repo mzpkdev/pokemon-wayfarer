@@ -106,13 +106,16 @@ MauvilleCity_Gym_EventScript_Wattson::
 MauvilleCity_Gym_EventScript_WattsonBattle::
 #endif
 	trainerbattle_single TRAINER_WATTSON_1, MauvilleCity_Gym_Text_WattsonIntro, MauvilleCity_Gym_Text_WattsonDefeat, MauvilleCity_Gym_EventScript_WattsonDefeated, NO_MUSIC
+#if !IS_WAYFARER
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, MauvilleCity_Gym_EventScript_WattsonRematch
+#endif
 	goto_if_unset FLAG_RECEIVED_TM_SHOCK_WAVE, MauvilleCity_Gym_EventScript_GiveShockWave2
 	goto_if_eq VAR_NEW_MAUVILLE_STATE, 2, MauvilleCity_Gym_EventScript_CompletedNewMauville
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_WATTSON
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox MauvilleCity_Gym_Text_WattsonPostBattle, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -458,6 +461,17 @@ MauvilleCity_Gym_Text_GymStatueCertified:
 	.string "WATTSON'S CERTIFIED TRAINERS:\n"
 	.string "{PLAYER}$"
 
+#if IS_WAYFARER
+@ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
+MauvilleCity_Gym_Text_WattsonRematchOffer::
+	.string "WATTSON: Ah-ha! Here at last!\n"
+	.string "I know what you want.\l"
+	.string "You want to battle my POKéMON!\p"
+	.string "Wahahahaha!\p"
+	.string "Shall I make sparks fly from you\n"
+	.string "once again?$"
+#endif
+
 MauvilleCity_Gym_Text_WattsonPreRematch:
 	.string "WATTSON: Ah-ha! Here at last!\n"
 	.string "I know what you want.\l"
@@ -466,7 +480,7 @@ MauvilleCity_Gym_Text_WattsonPreRematch:
 	.string "I'll make sparks fly from you!\n"
 	.string "Don't say I didn't warn you!$"
 
-MauvilleCity_Gym_Text_WattsonRematchDefeat:
+MauvilleCity_Gym_Text_WattsonRematchDefeat::
 	.string "Oof…\n"
 	.string "Our batteries ran dry…$"
 

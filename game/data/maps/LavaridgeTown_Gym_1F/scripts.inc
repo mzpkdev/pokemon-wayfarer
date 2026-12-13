@@ -53,12 +53,15 @@ LavaridgeTown_Gym_1F_EventScript_Flannery::
 LavaridgeTown_Gym_1F_EventScript_FlanneryBattle::
 #endif
 	trainerbattle_single TRAINER_FLANNERY_1, LavaridgeTown_Gym_1F_Text_FlanneryIntro, LavaridgeTown_Gym_1F_Text_FlanneryDefeat, LavaridgeTown_Gym_1F_EventScript_FlanneryDefeated, NO_MUSIC
+#if !IS_WAYFARER
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, LavaridgeTown_Gym_1F_EventScript_FlanneryRematch
+#endif
 	goto_if_unset FLAG_RECEIVED_TM_OVERHEAT, LavaridgeTown_Gym_1F_EventScript_GiveOverheat2
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_FLANNERY
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox LavaridgeTown_Gym_1F_Text_FlanneryPostBattle, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -385,6 +388,18 @@ LavaridgeTown_Gym_1F_Text_GymStatueCertified:
 	.string "FLANNERY'S CERTIFIED TRAINERS:\n"
 	.string "{PLAYER}$"
 
+#if IS_WAYFARER
+@ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
+LavaridgeTown_Gym_1F_Text_FlanneryRematchOffer::
+	.string "FLANNERY: Losing a battle isn't going\n"
+	.string "to deflate me.\p"
+	.string "I love POKéMON.\n"
+	.string "I love to battle.\l"
+	.string "And… I love this GYM!\p"
+	.string "Want to exchange superhot moves\n"
+	.string "in another battle?$"
+#endif
+
 LavaridgeTown_Gym_1F_Text_FlanneryPreRematch:
 	.string "FLANNERY: Losing a battle isn't going\n"
 	.string "to deflate me.\p"
@@ -394,7 +409,7 @@ LavaridgeTown_Gym_1F_Text_FlanneryPreRematch:
 	.string "Let's exchange superhot moves\n"
 	.string "in another battle!$"
 
-LavaridgeTown_Gym_1F_Text_FlanneryRematchDefeat:
+LavaridgeTown_Gym_1F_Text_FlanneryRematchDefeat::
 	.string "Whew!\n"
 	.string "On the verge of eruption!$"
 

@@ -41,6 +41,14 @@ enum GymRematchSeat
     GYM_REMATCH_SEAT_NONE = 0xFF,
 };
 
+// GymRematch_BufferOffer's result, as data/scripts/wayfarer_gym_rematch.inc reads it.
+enum GymRematchOffer
+{
+    GYM_REMATCH_OFFER_NONE,       // no offer: the talk goes on unchanged
+    GYM_REMATCH_OFFER_YES_NO,     // gStringVar4 holds the offer, answered YES or NO
+    GYM_REMATCH_OFFER_NEED_TWO,   // a double the party can't fill: gStringVar4 asks for two POKéMON
+};
+
 struct GymRematchSeatInfo
 {
     u8 characterId;
@@ -71,11 +79,16 @@ void GymRematch_GatherInputs(u8 characterId, struct GymRematchInputs *inputs);
 // Whether this leader offers a rematch right now, from the live state.
 bool8 GymRematch_CanOffer(u8 characterId);
 bool8 GymRematch_IsWonToday(u8 seat);
+// Whether the seat's rematch is a double battle (Tate & Liza's).
+bool8 GymRematch_IsDoubleSeat(u8 seat);
+// The seat's offer line as the player hears it now (Norman's follows the household).
+const u8 *GymRematch_OfferTextFor(u8 seat);
 // The seat's own rematch decline line, or NULL where the leader's NO voice bit answers.
 const u8 *GymRematch_DeclineTextFor(u8 seat);
 
 // Specials. VAR_0x8004 is the leader's characterId.
 u16 GymRematch_BufferOffer(void);       // FALSE: no offer. TRUE: the offer line is in gStringVar4.
+u16 GymRematch_SaysFarewell(void);
 u16 GymRematch_SetUpBattle(void);       // FALSE, with nothing set up, when no battle can start
 void GymRematch_EndBattle(void);        // after a won battle: the daily bit, and VAR_0x8004 back to the leader
 void GymRematch_BufferDeclined(void);   // the leader's NO voice bit in gStringVar4

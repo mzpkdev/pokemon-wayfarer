@@ -1502,16 +1502,22 @@ static void CB2_EndFirstBattle(void)
     SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
 }
 
+// Wayfarer's leaders rematch at their Gyms once a day (gym-leader-rematches.md), never through Match Call, so the
+// rematch rows these would fill are never read.
 static void TryUpdateGymLeaderRematchFromWild(void)
 {
+#if !IS_WAYFARER
     if (GetGameStat(GAME_STAT_WILD_BATTLES) % 60 == 0)
         UpdateGymLeaderRematch();
+#endif
 }
 
 static void TryUpdateGymLeaderRematchFromTrainer(void)
 {
+#if !IS_WAYFARER
     if (GetGameStat(GAME_STAT_TRAINER_BATTLES) % 20 == 0)
         UpdateGymLeaderRematch();
+#endif
 }
 
 static bool32 IsPlayerDefeated(u32 battleOutcome)

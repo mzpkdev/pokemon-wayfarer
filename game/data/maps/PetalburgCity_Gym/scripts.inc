@@ -52,9 +52,12 @@ PetalburgCity_Gym_EventScript_MoveNormanToEntrance::
 	return
 
 PetalburgCity_Gym_EventScript_CheckNormanForRematch::
+#if !IS_WAYFARER
+	@ Wayfarer's rematch is the day's offer at his Gym object (gym-leader-rematches.md), never Match Call readiness.
 	setorcopyvar VAR_TRAINER_BATTLE_OPPONENT_A, TRAINER_NORMAN_1
 	specialvar VAR_RESULT, IsTrainerReadyForRematch
 	goto_if_eq VAR_RESULT, TRUE, PetalburgCity_Gym_EventScript_DontMoveNormanToFront
+#endif
 	goto_if_eq VAR_PETALBURG_GYM_STATE, 8, PetalburgCity_Gym_EventScript_DontMoveNormanToFront
 	setobjectxyperm LOCALID_PETALBURG_GYM_NORMAN, 4, 107
 	return
@@ -132,7 +135,9 @@ PetalburgCity_Gym_EventScript_Norman::
 	faceplayer
 	goto_if_eq VAR_PETALBURG_GYM_STATE, 6, PetalburgCity_Gym_EventScript_NormanBattle
 	goto_if_eq VAR_PETALBURG_GYM_STATE, 7, PetalburgCity_Gym_EventScript_NormanPostBattle
+#if !IS_WAYFARER
 	goto_if_eq VAR_PETALBURG_GYM_STATE, 8, PetalburgCity_Gym_EventScript_NormanRematch
+#endif
 #if IS_WAYFARER
 	specialvar VAR_RESULT, WayfarerUsesNativeHoennHousehold
 	goto_if_eq VAR_RESULT, TRUE, PetalburgCity_Gym_EventScript_ShowDadYoureHereWithYourPokemonNative
@@ -389,10 +394,14 @@ PetalburgCity_Gym_EventScript_NormanPostBattle::
 	goto_if_eq VAR_RESULT, TRUE, PetalburgCity_Gym_EventScript_ShowDadGoingToKeepTrainingNative
 	setvar VAR_0x8004, NOTABLE_TRAINER_NORMAN
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 	msgbox PetalburgCity_Gym_Text_VisitorDadGoingToKeepTraining, MSGBOX_DEFAULT
 	call NotableTalk_EventScript_Farewell
 	goto PetalburgCity_Gym_EventScript_ShowDadGoingToKeepTrainingDone
 PetalburgCity_Gym_EventScript_ShowDadGoingToKeepTrainingNative::
+	@ At home he is the player's father: the day's rematch offer comes first, with no greeting.
+	setvar VAR_0x8004, NOTABLE_TRAINER_NORMAN
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox PetalburgCity_Gym_Text_DadGoingToKeepTraining, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -875,10 +884,14 @@ PetalburgCity_Gym_EventScript_NoAmountOfTrainingIsEnough::
 	goto_if_eq VAR_RESULT, TRUE, PetalburgCity_Gym_EventScript_ShowDadNoAmountOfTrainingIsEnoughNative
 	setvar VAR_0x8004, NOTABLE_TRAINER_NORMAN
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 	msgbox PetalburgCity_Gym_Text_VisitorDadNoAmountOfTrainingIsEnough, MSGBOX_DEFAULT
 	call NotableTalk_EventScript_Farewell
 	goto PetalburgCity_Gym_EventScript_ShowDadNoAmountOfTrainingIsEnoughDone
 PetalburgCity_Gym_EventScript_ShowDadNoAmountOfTrainingIsEnoughNative::
+	@ At home he is the player's father: the day's rematch offer comes first, with no greeting.
+	setvar VAR_0x8004, NOTABLE_TRAINER_NORMAN
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox PetalburgCity_Gym_Text_DadNoAmountOfTrainingIsEnough, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -1726,6 +1739,19 @@ PetalburgCity_Gym_Text_GymStatueCertified:
 	.string "NORMAN'S CERTIFIED TRAINERS:\n"
 	.string "{PLAYER}$"
 
+#if IS_WAYFARER
+@ The day's rematch offer (gym-leader-rematches.md), answered YES or NO: his father's line in the native household.
+PetalburgCity_Gym_Text_NormanRematchOffer::
+	.string "DAD: {PLAYER}…\n"
+	.string "I had a feeling that you would come.\p"
+	.string "I would never refuse to accept\n"
+	.string "a challenge from you.\p"
+	.string "Inside a GYM, it doesn't matter that\n"
+	.string "we are a parent and child.\p"
+	.string "We owe it to each other to do\n"
+	.string "the best we can. Shall we battle?$"
+#endif
+
 PetalburgCity_Gym_Text_NormanPreRematch:
 	.string "DAD: {PLAYER}…\n"
 	.string "I had a feeling that you would come.\p"
@@ -1738,7 +1764,7 @@ PetalburgCity_Gym_Text_NormanPreRematch:
 	.string "we owe it to each other to do the best\l"
 	.string "we can. Isn't that right, {PLAYER}?$"
 
-PetalburgCity_Gym_Text_NormanRematchDefeat:
+PetalburgCity_Gym_Text_NormanRematchDefeat::
 	.string "Uh… Haha…\n"
 	.string "Maybe that was going too hard…$"
 
@@ -1804,6 +1830,17 @@ PetalburgCity_Gym_Text_VisitorDadGoingToKeepTraining:
 	.string "redouble my training.\p"
 	.string "It would bother me as a TRAINER to\n"
 	.string "not avenge my loss to you, {PLAYER}!$"
+
+#if IS_WAYFARER
+@ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
+PetalburgCity_Gym_Text_VisitorNormanRematchOffer::
+	.string "NORMAN: {PLAYER}…\n"
+	.string "I had a feeling that you would come.\p"
+	.string "I would never refuse to accept\n"
+	.string "a challenge from you.\p"
+	.string "Shall we both give a rematch\n"
+	.string "everything we've got?$"
+#endif
 
 PetalburgCity_Gym_Text_VisitorNormanPreRematch:
 	.string "NORMAN: {PLAYER}…\n"
