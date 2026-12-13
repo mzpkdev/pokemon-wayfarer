@@ -294,12 +294,11 @@ SootopolisCity_Gym_1F_Text_GymStatueCertified:
 #if IS_WAYFARER
 @ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
 SootopolisCity_Gym_1F_Text_JuanRematchOffer::
-	.string "JUAN: Ah, this GYM had returned to its\n"
-	.string "usual state of serenity…\p"
-	.string "But our young typhoon has returned\n"
-	.string "to put us to the test again!\p"
-	.string "Well, my friend, shall we dance\n"
-	.string "once more?$"
+	.string "JUAN: Ah, the serenity of this GYM\n"
+	.string "is about to be stirred…\p"
+	.string "Our young typhoon wishes to put\n"
+	.string "us to the test!\p"
+	.string "Well, my friend, shall we dance?$"
 #endif
 
 SootopolisCity_Gym_1F_Text_JuanPreRematch:

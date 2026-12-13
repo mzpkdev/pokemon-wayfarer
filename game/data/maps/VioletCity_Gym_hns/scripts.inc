@@ -120,11 +120,10 @@ VioletGym_Text_Falkner_AfterFight:
 	.string "become the greatest bird master!$"
 
 VioletGym_Text_Falkner_Rematch::
-	.string "I've been training my\n"
-	.string "FLYING-type POKéMON even harder\l"
-	.string "since our battle.\p"
+	.string "I train my FLYING-type POKéMON\n"
+	.string "harder every day.\p"
 	.string "Think you can take on the power\n"
-	.string "of the skies again?$"
+	.string "of the skies?$"
 
 VioletGym_Text_Falkner_RematchLoss::
 	.string "Wow… You beat me again.\p"

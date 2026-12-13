@@ -456,12 +456,12 @@ DewfordTown_Gym_Text_GymStatueCertified:
 #if IS_WAYFARER
 @ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
 DewfordTown_Gym_Text_BrawlyRematchOffer::
-	.string "BRAWLY: A wave may draw back, but it\n"
-	.string "always returns to the shore.\p"
+	.string "BRAWLY: A big wave never stops\n"
+	.string "at just one crash on the shore.\p"
 	.string "A giant wave of a talent like you…\n"
-	.string "I knew you would return!\p"
-	.string "Will you show me how much higher\n"
-	.string "you've gone?$"
+	.string "I knew you'd want another!\p"
+	.string "Will you show me how high\n"
+	.string "you can go?$"
 #endif
 
 DewfordTown_Gym_Text_BrawlyPreRematch:

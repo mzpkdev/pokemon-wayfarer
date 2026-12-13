@@ -729,9 +729,8 @@ AzaleaTown_Gym_Text_BugsyAdvice:
 
 AzaleaTown_Gym_Text_BugsyRematch::
 	.string "Your skills are truly impressive!\p"
-	.string "I've been busy with my research.\p"
-	.string "I'm ready to show you my new\n"
-	.string "findings.\p"
+	.string "My research never stops, and\n"
+	.string "there's always more to show you.\p"
 	.string "Want to have a rematch with me?$"
 
 AzaleaTown_Gym_Text_BugsyRematchDefeat::

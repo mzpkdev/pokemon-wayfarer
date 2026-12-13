@@ -283,10 +283,9 @@ CeruleanGym_Text_MistyFightDone:
 	.string "trainers.$"
 
 CeruleanGym_Text_MistyRematch::
-	.string "MISTY: Back again, {PLAYER}?\p"
-	.string "You've come a long way since\n"
-	.string "our battle.\p"
-	.string "But I'm not backing down.\p"
+	.string "MISTY: Hey, {PLAYER}!\p"
+	.string "You've got my BADGE, but I'm\n"
+	.string "not backing down.\p"
 	.string "Want to have a rematch with me?$"
 
 CeruleanGym_Text_MistyRematchDefeat::

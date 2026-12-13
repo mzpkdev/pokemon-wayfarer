@@ -149,13 +149,11 @@ MortyFightDoneText:
 	.string "I envy you for that...$"
 
 MortyRematchText::
-	.string "You've shown strength and skill,\n"
-	.string "but have you grown since we\l"
-	.string "last battled?\p"
-	.string "I've trained with my GHOST-type\n"
-	.string "POKéMON ever since.\p"
+	.string "You've shown strength and skill.\p"
+	.string "My GHOST-type POKéMON and I\n"
+	.string "train in the shadows every day.\p"
 	.string "Let's see if you can overcome\n"
-	.string "the shadows again.\p"
+	.string "the shadows.\p"
 	.string "Want to have a rematch?$"
 
 Morty_RematchDefeatText::

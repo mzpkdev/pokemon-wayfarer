@@ -276,11 +276,12 @@ RustboroCity_Gym_Text_RegisteredRoxanne:
 #if IS_WAYFARER
 @ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
 RustboroCity_Gym_Text_RoxanneRematchOffer::
-	.string "ROXANNE: I'm so glad to see you again.\p"
-	.string "I'm sure we've both experienced many\n"
-	.string "battles since we last met.\p"
-	.string "I would like to see how much better\n"
-	.string "we've become. Shall we battle again?$"
+	.string "ROXANNE: You would like to have\n"
+	.string "a rematch with me?\p"
+	.string "Every battle teaches us something\n"
+	.string "new about ourselves.\p"
+	.string "Let's see what this one will teach\n"
+	.string "us. Shall we battle?$"
 #endif
 
 RustboroCity_Gym_Text_RoxannePreRematch:

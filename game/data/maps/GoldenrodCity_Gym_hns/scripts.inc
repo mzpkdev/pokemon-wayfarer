@@ -214,10 +214,10 @@ GoldenrodCity_Gym_Text_WhitneyGoodCry:
     .string "Ah, that was a good cry!$"
 
 GoldenrodCity_Gym_Text_WhitneyRematch::
-	.string "I've been training really hard,\n"
+	.string "I train really hard every day,\n"
 	.string "you know!\p"
-	.string "I want to see how strong you are\n"
-	.string "now.\p"
+	.string "I wanna see just how strong\n"
+	.string "you are!\p"
 	.string "Want to have a rematch with me?$"
 
 GoldenrodCity_Gym_Text_WhitneyRematchDefeat::

@@ -140,14 +140,23 @@ player's choice and has real stakes, unlike a
 ### Lines
 
 Each leader has an offer line ("Want to have a rematch with me?") and a
-rematch defeat line, in their Gym's script. The HNS lines that assumed the
-player was Champion read true after one badge; Brock and Janine have new ones.
-Blaine's HNS offer hails the Kanto Champion, so his opens with "Hah! A battle
-only stokes my fire POKéMON!" instead, true whether or not his badge battle
-just ended; his defeat line is HNS's. Blue's is new: he holds the Gym only
-after the player's Indigo win, so it may say so.
-The Hoenn offers are Emerald's pre-rematch lines, ending in a question;
-Winona's no longer calls the player Champion.
+rematch defeat line, in their Gym's script. The offer may come right after
+the badge battle or days later, so every offer reads true in both: none
+assumes the player left and came back, or that time has passed since the
+badge ("back again", "I sensed your return", "since our battle", "at last").
+A second battle is always true, so "again" in that sense stays in Clair's,
+Winona's and Tate & Liza's lines. `tools/notable_trainers/test_rematch_offers.py`
+holds every wired offer, the father's line included, to this and to the
+message box's 208 pixels.
+
+The HNS lines that assumed the player was Champion read true after one
+badge; Brock and Janine have new ones. Blaine's HNS offer hails the Kanto
+Champion, so his opens with "Hah! A battle only stokes my fire POKéMON!"
+instead, true whether or not his badge battle just ended; his defeat line is
+HNS's. Blue's is new: he holds the Gym only after the player's Indigo win, so
+it may say so. The Hoenn offers are Emerald's pre-rematch lines, ending in a
+question, reworded where they assumed a return: Roxanne, Brawly, Wattson,
+Norman (both lines) and Juan. Winona's no longer calls the player Champion.
 `NOT_YET` stays reserved: it means the first fight is still ahead, which is
 never true here.
 
