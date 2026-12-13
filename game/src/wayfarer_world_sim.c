@@ -245,14 +245,7 @@ bool8 WorldSim_HoldsGym(const struct WayfarerWorldState *state, u8 slot)
     u8 flags = Trainer(slot)->flags;
     if (flags & WORLD_TRAINER_FLAG_GYM_LEADER)
         return TRUE;
-#ifdef WORLD_SIM_NO_SUCCESSORS
-    // The offline report's no-successor build, the world before successors: an unseated successor must match it
-    // byte for byte (tools/wayfarer_world_report/test_successor.py).
-    (void)state;
-    return FALSE;
-#else
     return (flags & WORLD_TRAINER_FLAG_SUCCESSOR) && state->records[slot].seated;
-#endif
 }
 
 // The node a record is heading for: its spot's node, or the Gym of whoever holds one.
@@ -1201,7 +1194,9 @@ static u32 ApplyDerived(struct WayfarerWorldState *state, const struct WayfarerW
         u8 want = ctx->derived[slot];
         u8 current;
 
-        if ((ctx->seatedMask & (1u << slot)) && !record->seated)
+        // Seated at a heartbeat that doesn't show him: while he has a local actor or shows in a connection strip
+        // (frozen), the seat waits, so a visible walk home never stops where he stands.
+        if ((ctx->seatedMask & (1u << slot)) && !record->seated && !(ctx->frozenMask & (1u << slot)))
         {
             TakeGym(record);
             changed |= 1u << slot;

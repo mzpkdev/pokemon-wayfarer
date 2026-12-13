@@ -1075,6 +1075,42 @@ TEST("Seating Blue mid-way home ends that trip where he stands")
     Free(workspace);
 }
 
+TEST("Blue's seat waits while he is in view, and takes effect at the next heartbeat out of view")
+{
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_BLUE);
+    const struct WayfarerWorldTrainer *blue = &gWayfarerWorldTrainers[slot];
+    struct WayfarerWorldRecord *record = &sState.records[slot];
+    struct WayfarerWorldRecord before;
+    u16 node;
+
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    // Walking home to Pallet, in view: a local actor holds him (frozen).
+    node = gWayfarerWorldEdges[gWayfarerWorldNodes[blue->homeNode].firstEdge].target;
+    record->node = node;
+    record->state = WORLD_STATE_TRAVELLING;
+    record->destKind = WORLD_DEST_HOME;
+    record->destId = blue->homePlace;
+    record->activity = WORLD_ACTIVITY_HOME;
+    ASSUME(WorldSim_IsValid(&sState, workspace));
+    ctx.seatedMask = 1u << slot;
+    ctx.frozenMask = 1u << slot;
+    before = *record;
+    EXPECT_EQ(WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL) & (1u << slot), 0);
+    EXPECT(!record->seated);
+    EXPECT(memcmp(record, &before, sizeof(before)) == 0);
+    // Out of view: seated now, the trip ending where he stands.
+    ctx.frozenMask = 0;
+    WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
+    EXPECT(record->seated);
+    EXPECT_EQ((u32)record->state, WORLD_STATE_DWELLING);
+    EXPECT_EQ((u32)record->destKind, WORLD_DEST_NONE);
+    EXPECT(WorldSim_IsValid(&sState, workspace));
+    Free(workspace);
+}
+
 TEST("Only a successor's record may be seated")
 {
     struct WayfarerWorldContext ctx;

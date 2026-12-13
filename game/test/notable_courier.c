@@ -17,6 +17,7 @@
 #include "text.h"
 #include "wayfarer_daily_slots.h"
 #include "wayfarer_walkers.h"
+#include "wayfarer_world.h"
 #include "wayfarer_world_data.h"
 #include "wayfarer_world_sim.h"
 #include "test/overworld_script.h"
@@ -256,6 +257,31 @@ TEST("Courier: an unplaced recipient is named by their Gym's town, or by why the
     EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
     EXPECT(Contains(gStringVar4, COMPOUND_STRING("Nobody")));
     EXPECT(Contains(gStringVar4, NotableHaunt_TrainerName(NOTABLE_TRAINER_LANCE)));
+    EndCourier();
+}
+
+TEST("Courier: Blue, unplaced, is named by Viridian City once he holds its Gym, and by nobody before")
+{
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_BLUE);
+    struct WayfarerWorldRecord *record = &WayfarerWorld_GetState()->records[slot];
+    bool8 seated = record->seated;
+
+    ASSUME(slot < WORLD_SIM_TRAINER_COUNT);
+    ResetCourier(20);
+    GiveBrockToMisty();
+    gSaveBlock3Ptr->notableHaunts.courier.recipient = NOTABLE_TRAINER_BLUE;
+    // Giovanni still leads, or Blue not yet seated: no Gym of his, so nobody knows where he is.
+    record->seated = FALSE;
+    EXPECT(!NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_BLUE));
+    EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
+    EXPECT(Contains(gStringVar4, COMPOUND_STRING("Nobody")));
+    // Seated: his Gym's town, as for any Gym Leader.
+    record->seated = TRUE;
+    EXPECT(NotableHaunts_IsGymObjectShown(NOTABLE_TRAINER_BLUE));
+    EXPECT(BufferNotableCourierTrail(NOTABLE_TRAINER_BROCK));
+    EXPECT(Contains(gStringVar4, COMPOUND_STRING("VIRIDIAN CITY")));
+    EXPECT(Contains(gStringVar4, NotableHaunt_TrainerName(NOTABLE_TRAINER_BLUE)));
+    record->seated = seated;
     EndCourier();
 }
 

@@ -14,7 +14,7 @@ struct WayfarerWorldRecord
 {
     u32 node:12;      // current walker-graph node
     u32 destKind:2;   // enum WorldDestKind
-    u32 destId:14;    // spot id (WORLD_DEST_SPOT, or WORLD_DEST_HOME for non-leaders)
+    u32 destId:14;    // spot id (WORLD_DEST_SPOT, or WORLD_DEST_HOME for a trainer who holds no Gym)
     u32 state:3;      // enum WorldState
     u32 waited:1;     // blocked at the last heartbeat
     u32 arrival:3;    // enum WorldArrival

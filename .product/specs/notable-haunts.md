@@ -1791,7 +1791,9 @@ bit** is clear, the trail follow-up takes the place of the proposal or
 `QUIRK`: "Still got my parcel?" and where the recipient is, checked in
 this order: travelling with the player or in the accepted lineup (the
 [away line](#away-lines)); their Gym's town while their Gym object is
-shown, or their current haunt ("Last I heard, {OTHER} was around
+shown (Blue's is Viridian City once he
+[holds its Gym](frlg-kanto-viridian-finale.md#blue-succeeds-giovanni)),
+or their current haunt ("Last I heard, {OTHER} was around
 {PLACE}."); else "Nobody's seen {OTHER} around lately." Then `BYE`. It sets the trail bit, so it plays
 once and the next talk returns to the haunt's own quest.
 

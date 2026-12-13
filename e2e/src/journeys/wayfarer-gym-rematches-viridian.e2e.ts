@@ -25,8 +25,8 @@ const lines = {
   statue: "LEADER: GIOVANNI",
 }
 
-// LOCALID_VIRIDIAN_GYM_BLUE, at Giovanni's old post (2, 2).
-const blueObject = { localId: 11, x: 2, y: 2 }
+// LOCALID_VIRIDIAN_GYM_BLUE, on the dais beside Giovanni's old post (2, 2).
+const blueObject = { localId: 11, x: 3, y: 2 }
 const notableTrainerBlue = 9
 // TRAINER_BLUE_DOJO_HNS, the rematch's encounter.
 const blueDojo = 638

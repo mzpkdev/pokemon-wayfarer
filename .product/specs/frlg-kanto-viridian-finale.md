@@ -70,8 +70,9 @@ a committed first Indigo win, in either order. Until both hold, Blue is
 absent from Viridian's exterior and Gym scripts, objects, guide text, and
 dependent dialogue. Once both hold he keeps the Gym for good:
 
-- His own object stands at Giovanni's post, shown as a Gym Leader's own Gym
-  object is: while he is dwelling at home in the Gym
+- His own object stands on the dais beside Giovanni's post, at (3, 2), so the
+  hidden find on Giovanni's tile stays in reach. It is shown as a Gym
+  Leader's own Gym object is: while he is dwelling at home in the Gym
   ([notable world simulation](notable-world-simulation.md#who-is-simulated)).
   His home place becomes the Gym; his home base stays Pallet Town
   ([home base](notable-spots.md#home-base)). He is never Home-locked, since
@@ -101,7 +102,7 @@ Viridian's rematch ([Blue succeeds Giovanni](#blue-succeeds-giovanni)).
   loss/retry.
 - Confirm the exact five-species source team and Wayfarer Gym scaling. Win once; verify one Earth Badge/TR contribution, one Earthquake TM, a full-Bag retry, prior TM ownership, and permanent departure only after delivery. No repeated battle or reward follows.
 - Finish Indigo before Giovanni and Giovanni before Indigo. Shared Indigo admission still requires at least eight global badges, with no Viridian badge prerequisite.
-- Verify no Blue object or invitation in Viridian or Cinnabar until Giovanni has departed and the first Indigo win is committed; after both, Blue stands at Giovanni's post and offers his rematch, the guide names him, and Blue still appears as Indigo Champion. Leave Tower/Fuji, Snorlax, optional Rocket scenes, and unrelated League/region state untouched by the Gym finale.
+- Verify no Blue object or invitation in Viridian or Cinnabar until Giovanni has departed and the first Indigo win is committed; after both, Blue stands beside Giovanni's post and offers his rematch, the guide names him, and Blue still appears as Indigo Champion. Leave Tower/Fuji, Snorlax, optional Rocket scenes, and unrelated League/region state untouched by the Gym finale.
 - Selected maps, warps, and Trainer and item dependencies generate cleanly, and the release ROM builds; the rendered FRLG maze and HNS city doorway match.
 
 Giovanni's and Blue's battles follow the [notable trainers](notable-trainers.md) design; Blue gains no badge.

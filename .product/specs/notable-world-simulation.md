@@ -103,7 +103,8 @@ From the first heartbeat after both hold, his record is **seated**, for good:
 he then holds the Gym as its leader does, with its [home place](#home-places),
 its own Gym object, and its capacity rule below. He is never Home-locked, as
 he holds no badge. Seating him mid-trip home ends the trip where he stands, as
-a dwell of 1. Until then his row's Gym changes nothing: he goes home to
+a dwell of 1; while he is in view (a local actor, or shown in a connection
+strip), the seat waits for a heartbeat that doesn't show him. Until then his row's Gym changes nothing: he goes home to
 Pallet Town and may visit the Viridian Gym like anyone else.
 
 **Gym Leaders' own Gym object.** A Gym's leader object is the existing map

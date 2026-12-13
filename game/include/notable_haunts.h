@@ -167,7 +167,7 @@ u8 NotableHaunts_GetOpenHaunts(u8 *haunts);
 // A trainer's hometown (HAUNT_HOMETOWN_*, NONE for all but Gym Leaders): the city of their badge encounter.
 u8 NotableHaunts_GetTrainerHometown(u8 characterId);
 // Whether a Gym Leader's own Gym object shows, as the story has it (its template's flag clear): Giovanni's stays
-// hidden until his finale. FALSE for anyone but a Gym Leader.
+// hidden until his finale. A successor's (Blue's at Viridian) only once they hold the Gym. FALSE for anyone else.
 bool8 NotableHaunts_IsGymObjectShown(u8 characterId);
 // A Gym Leader with no world record (a face-only sprite: Roxanne, Brawly, Wattson, Flannery, Winona, Tate & Liza).
 // They never travel, so they are at home whenever their Gym object is shown.

@@ -254,10 +254,14 @@ void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
     ctx->seatedMask = SeatedMask();
 }
 
-// Blue holds the Viridian Gym: its Gym Guy names him, and his rematch seat opens (he awards no badge).
+// Blue holds the Viridian Gym: its Gym Guy names him, and his rematch seat opens (he awards no badge). It reads his
+// record's latched seat, as his Gym object, his home and the phone do: one fact, set by the heartbeat that seats him.
 bool8 WayfarerWorld_IsBlueSeated(void)
 {
-    return SeatedMask() != 0;
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_BLUE);
+
+    return slot < WORLD_SIM_TRAINER_COUNT && (gWayfarerWorldTrainers[slot].flags & WORLD_TRAINER_FLAG_SUCCESSOR)
+        && WorldSim_HoldsGym(WayfarerWorld_GetState(), slot);
 }
 
 bool8 WayfarerWorld_IsLeaderUnbeaten(u8 slot)

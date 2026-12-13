@@ -255,7 +255,7 @@ ViridianCity_Gym_EventScript_GymGuyBlue::
 	end
 
 @ BLUE holds this GYM once GIOVANNI has left it and the player has won at INDIGO (gym-leader-rematches.md,
-@ Viridian). The world shows his object at GIOVANNI's old post only while he is home here; he awards no badge, so
+@ Viridian). The world shows his object beside GIOVANNI's old post only while he is home here; he awards no badge, so
 @ his talk is the greeting, the day's rematch offer and his own line.
 ViridianCity_Gym_EventScript_Blue::
 	lock

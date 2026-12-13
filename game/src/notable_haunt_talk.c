@@ -26,12 +26,14 @@
 #include "string_util.h"
 #include "wayfarer_walkers.h"
 #include "wayfarer_world_data.h"
+#include "wayfarer_world_sim.h"
 #include "constants/characters.h"
 #include "constants/event_objects.h"
 #include "constants/items.h"
 #include "constants/notable_haunts.h"
 #include "constants/notable_trainers.h"
 #include "constants/region_map_sections.h"
+#include "constants/wayfarer_world.h"
 
 // --- Shared haunt lines (notable haunts spec, "Quests": each quest type's proposal) ------------------------------
 // Line breaks are placed for the longest value each slot takes; a mechanics test measures every haunt's line.
@@ -245,9 +247,28 @@ static u64 HomeGyms(const struct NotableHauntPlacement *placement)
     return mask;
 }
 
-bool8 NotableHaunt_BufferHometown(u8 *dest, u8 characterId)
+// A successor's Gym town is their predecessor's hometown: Blue's, once he holds it, is Giovanni's Viridian City.
+static u8 GymHometown(u8 characterId)
 {
     u8 hometown = NotableHaunts_GetTrainerHometown(characterId);
+    u8 slot = WorldSim_SlotForCharacter(characterId);
+    u8 leader;
+
+    if (hometown != HAUNT_HOMETOWN_NONE || slot >= WORLD_SIM_TRAINER_COUNT
+     || !(gWayfarerWorldTrainers[slot].flags & WORLD_TRAINER_FLAG_SUCCESSOR))
+        return hometown;
+    for (leader = 0; leader < WORLD_SIM_TRAINER_COUNT; leader++)
+    {
+        if ((gWayfarerWorldTrainers[leader].flags & WORLD_TRAINER_FLAG_GYM_LEADER)
+         && gWayfarerWorldTrainers[leader].gymNode == gWayfarerWorldTrainers[slot].gymNode)
+            return NotableHaunts_GetTrainerHometown(gWayfarerWorldTrainers[leader].characterId);
+    }
+    return HAUNT_HOMETOWN_NONE;
+}
+
+bool8 NotableHaunt_BufferHometown(u8 *dest, u8 characterId)
+{
+    u8 hometown = GymHometown(characterId);
 
     if (hometown == HAUNT_HOMETOWN_NONE || hometown >= ARRAY_COUNT(sHometownSections))
     {

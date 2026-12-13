@@ -411,11 +411,18 @@ TEST("Blue is seated at Viridian once Giovanni has left and the Indigo League is
     WayfarerWorld_BuildContext(&ctx);
     EXPECT(!WayfarerWorld_IsBlueSeated());
     EXPECT_EQ(ctx.seatedMask, 0);
-    // Both: the world seats him (the next heartbeat latches it into his record).
+    // Both: the world seats him, but only once a heartbeat latches it into his record. The Gym Guy and his seat read
+    // that record, as his Gym object does, so none of them runs ahead of the others.
     FlagSet(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
     WayfarerWorld_BuildContext(&ctx);
-    EXPECT(WayfarerWorld_IsBlueSeated());
     EXPECT_EQ(ctx.seatedMask, 1u << slot);
+    EXPECT(!WayfarerWorld_IsBlueSeated());
+    WorldSim_ApplyDerived(WayfarerWorld_GetState(), &ctx, NULL, NULL);
+    EXPECT(WayfarerWorld_IsBlueSeated());
+    // Latched: nothing the context says later unseats him.
+    ctx.seatedMask = 0;
+    WorldSim_ApplyDerived(WayfarerWorld_GetState(), &ctx, NULL, NULL);
+    EXPECT(WayfarerWorld_IsBlueSeated());
     TearDownBlue();
 }
 

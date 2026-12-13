@@ -67,7 +67,7 @@ City one. Giovanni has no seat: his departure from the Viridian Gym is
 permanent ([Viridian finale](frlg-kanto-viridian-finale.md#victory-reward-and-departure)).
 Blue's seat is Viridian's once he
 [succeeds Giovanni](frlg-kanto-viridian-finale.md#blue-succeeds-giovanni);
-his object stands at Giovanni's old post.
+his object stands on the dais beside Giovanni's old post.
 
 ### When it's offered
 
