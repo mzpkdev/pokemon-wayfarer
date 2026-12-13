@@ -6996,9 +6996,23 @@ u8 GetCollisionInDirection(struct ObjectEvent *objectEvent, enum Direction direc
     MoveCoords(direction, &x, &y);
     u8 collision = GetCollisionAtCoords(objectEvent, x, y, direction);
     if (collision && GetLedgeJumpDirection(x, y, direction) != DIR_NONE)
+    {
+        // A patrol turns at its range limit. Jumping beyond it can advance
+        // the direction sequence past its last entry before it returns home.
+        MoveCoords(direction, &x, &y);
+        if (IsCoordOutsideObjectEventMovementRange(objectEvent, x, y))
+            return COLLISION_OUTSIDE_RANGE;
         return COLLISION_LEDGE_JUMP;
+    }
     return collision;
 }
+
+#if TESTING
+enum Collision Test_GetCollisionInDirection(struct ObjectEvent *objectEvent, enum Direction direction)
+{
+    return GetCollisionInDirection(objectEvent, direction);
+}
+#endif
 
 enum Collision GetSidewaysStairsCollision(struct ObjectEvent *objectEvent, enum Direction dir, u8 currentBehavior, u8 nextBehavior, enum Collision collision)
 {

@@ -19274,7 +19274,7 @@
           "label": "UpdateFollowingPokemon",
           "kind": "native",
           "path": "src/event_object_movement.c",
-          "sha256": "a0be6b267498c3d90ead6fc1caf05e49158c8fc7e40f272fd20bf7d9f8b40234"
+          "sha256": "04e6e58eb564d15f83b7f69b7a7f9bc5423203e960336a26c5653d6b08877516"
         },
         {
           "label": "gText_HowMayIServeYou",
