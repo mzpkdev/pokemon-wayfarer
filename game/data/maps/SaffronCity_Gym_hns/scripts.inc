@@ -134,9 +134,9 @@ SaffronCity_Gym_Text_SabrinaPostBattle:
 	.string "also a kind of psychic power…$"
 
 SaffronCity_Gym_Text_SabrinaRematch::
-	.string "SABRINA: I sensed your return.\p"
-	.string "Your power has grown since our\n"
-	.string "battle.\p"
+	.string "SABRINA: I foresaw this battle.\p"
+	.string "Your power is beyond what I\n"
+	.string "first sensed.\p"
 	.string "Even now, I feel your aura.\p"
 	.string "Want to have a rematch with me?$"
 

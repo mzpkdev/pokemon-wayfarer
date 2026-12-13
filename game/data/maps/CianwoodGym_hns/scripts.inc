@@ -210,9 +210,8 @@ CianwoodGym_Text_ChuckAfter:
 	.string "24 hours a day!$"
 
 CianwoodGym_Text_ChuckRematch::
-	.string "WAHAHAH! You've come back for\n"
-	.string "more!\p"
-	.string "I see your skills have improved!\p"
+	.string "WAHAHAH! You want more?\p"
+	.string "I like your fighting spirit!\p"
 	.string "Ready to see who's stronger?$"
 
 CianwoodGym_Text_ChuckRematchDefeat::

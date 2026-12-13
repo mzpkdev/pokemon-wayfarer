@@ -359,10 +359,10 @@ VermilionGym_Text_LtSurgePostBattle:
 	.string "My POKéMON and I are still at it!$"
 
 VermilionGym_Text_SurgeRematch::
-	.string "SURGE: Back for more, kid?\p"
+	.string "SURGE: Itching for more, kid?\p"
 	.string "Don't think I'm done just\n"
 	.string "because you've got my BADGE!\p"
-	.string "How about we have a go again?$"
+	.string "How about we have another go?$"
 
 VermilionGym_Text_SurgeRematchDefeat::
 	.string "SURGE: Arrrgh! You're still just\n"

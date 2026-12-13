@@ -315,7 +315,7 @@ FuchsiaCity_Gym_Text_GuideWin:
 
 #if IS_WAYFARER
 FuchsiaCity_Gym_Text_JanineRematch::
-	.string "JANINE: Back again? Good!\p"
+	.string "JANINE: A rematch? Good!\p"
 	.string "I've trained every day to become\n"
 	.string "as great as my father.\p"
 	.string "Want to have a rematch with me?$"

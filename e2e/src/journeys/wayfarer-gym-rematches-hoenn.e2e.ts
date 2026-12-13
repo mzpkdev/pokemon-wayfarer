@@ -15,7 +15,7 @@ import { requireSymbolsPath } from "../harness/skyemu/utils"
 // rematch is a single battle, as are all but one; Tate & Liza's is their double, offered only to a party of two
 // able POKéMON.
 const lines = {
-  roxanneOffer: "Shall we battle again?",
+  roxanneOffer: "Every battle teaches us something",
   roxanneNo: "revisit it later",
   twinsOffer: "our combination again?",
   // The need-two line's opening page; its later pages say there is only one that can battle.

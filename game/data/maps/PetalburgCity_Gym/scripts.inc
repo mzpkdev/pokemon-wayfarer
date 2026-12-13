@@ -1744,7 +1744,7 @@ PetalburgCity_Gym_Text_GymStatueCertified:
 @ The day's rematch offer (gym-leader-rematches.md), answered YES or NO: his father's line in the native household.
 PetalburgCity_Gym_Text_NormanRematchOffer::
 	.string "DAD: {PLAYER}…\n"
-	.string "I had a feeling that you would come.\p"
+	.string "I had a feeling you would ask.\p"
 	.string "I would never refuse to accept\n"
 	.string "a challenge from you.\p"
 	.string "Inside a GYM, it doesn't matter that\n"
@@ -1836,7 +1836,7 @@ PetalburgCity_Gym_Text_VisitorDadGoingToKeepTraining:
 @ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
 PetalburgCity_Gym_Text_VisitorNormanRematchOffer::
 	.string "NORMAN: {PLAYER}…\n"
-	.string "I had a feeling that you would come.\p"
+	.string "I had a feeling you would ask.\p"
 	.string "I would never refuse to accept\n"
 	.string "a challenge from you.\p"
 	.string "Shall we both give a rematch\n"

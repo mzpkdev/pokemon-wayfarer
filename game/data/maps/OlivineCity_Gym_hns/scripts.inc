@@ -353,7 +353,7 @@ OlivineCity_Gym_Text_JasmineGoodLuck:
 	.string "but good luck…$"
 
 OlivineCity_Gym_Text_JasmineRematchText::
-	.string "…You have become so strong…\p"
+	.string "…You are so strong…\p"
 	.string "I wonder if I have improved.\p"
 	.string "Would you like to have a\n"
 	.string "rematch with me?$"

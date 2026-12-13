@@ -464,12 +464,11 @@ MauvilleCity_Gym_Text_GymStatueCertified:
 #if IS_WAYFARER
 @ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
 MauvilleCity_Gym_Text_WattsonRematchOffer::
-	.string "WATTSON: Ah-ha! Here at last!\n"
+	.string "WATTSON: Ah-ha!\n"
 	.string "I know what you want.\l"
 	.string "You want to battle my POKéMON!\p"
 	.string "Wahahahaha!\p"
-	.string "Shall I make sparks fly from you\n"
-	.string "once again?$"
+	.string "Shall I make some sparks fly?$"
 #endif
 
 MauvilleCity_Gym_Text_WattsonPreRematch:

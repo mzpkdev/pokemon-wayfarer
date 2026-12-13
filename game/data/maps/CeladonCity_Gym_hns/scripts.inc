@@ -94,10 +94,9 @@ CeladonCity_Gym_Text_ErikaAfterBattle:
 	.string "trainers spurs me to do better…$"
 
 CeladonCity_Gym_Text_ErikaRematch::
-	.string "ERIKA: It's so lovely to see\n"
-	.string "you again.\p"
-	.string "Your journey must have been so\n"
-	.string "exciting.\p"
+	.string "ERIKA: Oh, how lovely…\p"
+	.string "You and your POKéMON bloom\n"
+	.string "so beautifully together.\p"
 	.string "Even I enjoy a challenge now\n"
 	.string "and then.\p"
 	.string "Want to have a rematch with me?$"
