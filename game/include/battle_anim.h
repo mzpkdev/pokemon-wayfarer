@@ -260,6 +260,9 @@ extern const union AnimCmd *const sAnims_MudSlapMud[];
 extern const union AffineAnimCmd *const gAffineAnims_SpinningBone[];
 
 // battle_anim_throw.c
+// In battle, ball-open particles leave at least this many sprite slots free for
+// the sprites a send-out needs (see CreateBallParticleSprite).
+#define BALL_PARTICLE_RESERVED_SPRITES 16
 void TryShinyAnimation(enum BattlerId battler, struct Pokemon *mon);
 u8 AnimateBallOpenParticles(u8 x, u8 y, u8 priority, u8 subpriority, u8 ballId);
 u8 LaunchBallFadeMonTask(bool8 unfadeLater, u8 spritePalNum, u32 selectedPalettes, u8 ballId);

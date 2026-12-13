@@ -1640,6 +1640,31 @@ static void IncrBallParticleCount(void)
         gBattleSpritesDataPtr->animationData->numBallParticles++;
 }
 
+static u32 CountFreeSpriteSlots(void)
+{
+    u32 i, count = 0;
+
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (!gSprites[i].inUse)
+            count++;
+    }
+    return count;
+}
+
+// Ball-open particles are decoration, and each burst takes up to 16 sprites
+// for up to 51 frames. A double battle's send-outs open four balls in about
+// that time, and with the battle's own sprites the particles would fill all
+// MAX_SPRITES slots. The send-out then can't create the Pokémon, its ball or
+// its controller sprite, which CreateSprite requires. So in battle a particle
+// takes a slot only while BALL_PARTICLE_RESERVED_SPRITES other slots stay free.
+static u32 CreateBallParticleSprite(enum PokeBall ballId, s16 x, s16 y, u32 subpriority)
+{
+    if (gMain.inBattle && CountFreeSpriteSlots() <= BALL_PARTICLE_RESERVED_SPRITES)
+        return MAX_SPRITES;
+    return CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+}
+
 static void PokeBallOpenParticleAnimation(u8 taskId)
 {
     u8 spriteId;
@@ -1656,7 +1681,7 @@ static void PokeBallOpenParticleAnimation(u8 taskId)
         priority = gTasks[taskId].data[3];
         subpriority = gTasks[taskId].data[4];
 
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -1715,7 +1740,7 @@ static void TimerBallOpenParticleAnimation(u8 taskId)
 
     for (i = 0; i < 8; i++)
     {
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -1749,7 +1774,7 @@ static void DiveBallOpenParticleAnimation(u8 taskId)
 
     for (i = 0; i < 8; i++)
     {
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -1784,7 +1809,7 @@ static void SafariBallOpenParticleAnimation(u8 taskId)
 
     for (i = 0; i < 8; i++)
     {
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -1819,7 +1844,7 @@ static void UltraBallOpenParticleAnimation(u8 taskId)
 
     for (i = 0; i < 10; i++)
     {
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -1860,7 +1885,7 @@ static void GreatBallOpenParticleAnimation(u8 taskId)
 
         for (i = 0; i < 8; i++)
         {
-            spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+            spriteId = CreateBallParticleSprite(ballId, x, y, subpriority);
             if (spriteId != MAX_SPRITES)
             {
                 IncrBallParticleCount();
@@ -1910,7 +1935,7 @@ static void RepeatBallOpenParticleAnimation(u8 taskId)
 
     for (i = 0; i < 12; i++)
     {
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
@@ -1954,7 +1979,7 @@ static void MasterBallOpenParticleAnimation(u8 taskId)
     {
         for (i = 0; i < 8; i++)
         {
-            spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+            spriteId = CreateBallParticleSprite(ballId, x, y, subpriority);
             if (spriteId != MAX_SPRITES)
             {
                 IncrBallParticleCount();
@@ -1998,7 +2023,7 @@ static void PremierBallOpenParticleAnimation(u8 taskId)
 
     for (i = 0; i < 8; i++)
     {
-        spriteId = CreateSpriteUnchecked(&sBallParticles[ballId].spriteTemplate, x, y, subpriority);
+        spriteId = CreateBallParticleSprite(ballId, x, y, subpriority);
         if (spriteId != MAX_SPRITES)
         {
             IncrBallParticleCount();
