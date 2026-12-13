@@ -113,6 +113,13 @@ class CatalogValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "charmap"):
             generate.validate(self.with_voice(meet="*Poof!*"))
 
+    def test_again_can_play_immediately_after_a_badge_battle(self):
+        for line in ("Hah! Back again! You're getting to be a familiar face!",
+                     "I sensed your return.", "You've returned!", "Since last time...",
+                     "I missed you!", "It's been a while."):
+            with self.subTest(line=line), self.assertRaisesRegex(ValueError, "voice again must not assume"):
+                generate.validate(self.with_voice(again=line))
+
     def test_voice_must_fit_one_message_box(self):
         with self.assertRaisesRegex(ValueError, "one message box"):
             # 69 characters, within the length rule, but too wide in pixels.

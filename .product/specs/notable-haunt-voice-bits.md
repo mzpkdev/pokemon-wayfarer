@@ -89,9 +89,10 @@ needs help or is asking a favour, so every trainer can voice every quest.
   hooks (cooking, Water types, war stories) are fine.
 - **Greetings by friendship.** `HEARD` knows the player only by fame,
   so it makes no claim about what they did and always holds `{PLAYER}`.
-  `AGAIN` is polite and still getting acquainted; `CLOSE` is the warmest
-  greeting. All three follow the haunt-safe rules above and assume no
-  activity.
+  `AGAIN` is polite and still getting acquainted. It can play right after
+  a badge battle, so it never assumes the player left or that time passed.
+  `CLOSE` is the warmest greeting. All three follow the haunt-safe rules
+  above and assume no activity.
 - **Tate & Liza** alternate halves of every line ("TATE: … LIZA: …").
 
 ## Source priority
@@ -275,7 +276,7 @@ Buddy: slot 1, Magmortar (MAGMAR early). His RBY and FRLG ace.
 | Bit | Line |
 | --- | --- |
 | HELLO | Hah! {PLAYER}! Got your BURN HEAL handy? |
-| AGAIN | Hah! Back again! You're getting to be a familiar face! |
+| AGAIN | Hah! You again! I know that spark! |
 | CLOSE | Hah! {PLAYER}, my friend! Always a hot time with you! |
 | MEET | Hah! I am BLAINE! Quizmaster and red-hot Fire trainer! |
 | HEARD | Hah! You're {PLAYER}! Heard you're a real hot shot! |
@@ -852,7 +853,7 @@ Buddy: slot 1, Slaking (SLAKOTH, then VIGOROTH). Anime and RSE Slaking.
 | Bit | Line |
 | --- | --- |
 | HELLO | Ah, {PLAYER}. Good to see you. Keeping strong? |
-| AGAIN | Ah, hello again. I'm glad to see you back. |
+| AGAIN | Ah, hello again. I'm glad we can talk. |
 | CLOSE | {PLAYER}. You're like family. I am always glad to see you. |
 | MEET | I'm NORMAN. A GYM LEADER, but a father first. |
 | HEARD | So you're {PLAYER}. I've heard a lot about you. |
@@ -1088,7 +1089,7 @@ partner.
 | Bit | Line |
 | --- | --- |
 | HELLO | {PLAYER}! Good to see you. Found any rare stones? |
-| AGAIN | Oh, hello again! Good to see you back. |
+| AGAIN | Oh, hello again! A pleasure to see you. |
 | CLOSE | {PLAYER}! My friend! I saved you a special stone to see. |
 | MEET | I'm STEVEN. I'm crazy about rare stones. Nice to meet you. |
 | HEARD | You're {PLAYER}? I've heard of you! Like a rare gem! |

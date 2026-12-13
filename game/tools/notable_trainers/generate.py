@@ -71,6 +71,7 @@ TALK_FLOW_BITS = VOICE_BITS[:6]
 TALK_FLOW_SLOTS = {"PLAYER", "BUDDY"}
 PHONE_SLOTS = {"PLAYER", "BUDDY"}
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
+AGAIN_RETURN_WORDING = re.compile(r"\b(back|return(?:s|ed|ing)?|last time|missed you|been a while)\b", re.I)
 
 
 def glyph_widths() -> dict[str, int]:
@@ -153,6 +154,8 @@ def validate_voice(name: str, voice: dict, widths: dict[str, int], bits=VOICE_BI
             raise ValueError(f"{name}: {kind} {bit} may use only " + ", ".join(f"{{{s}}}" for s in sorted(slots)))
         if kind == "voice" and bit == "heard" and "{PLAYER}" not in text:
             raise ValueError(f"{name}: voice heard must address {{PLAYER}}")
+        if bit == "again" and AGAIN_RETURN_WORDING.search(text):
+            raise ValueError(f"{name}: voice again must not assume the player left and came back")
         if kind == "voice" and (bit == "gift") != ("ITEM" in used):
             raise ValueError(f"{name}: voice gift must name {{ITEM}}, and only gift may")
         if kind == "voice" and tate_liza and not (text.startswith("TATE: ") and " LIZA: " in text):
