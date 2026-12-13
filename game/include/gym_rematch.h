@@ -4,6 +4,8 @@
 // Gym Leader rematches (.product/specs/gym-leader-rematches.md): after their badge, each leader offers one rematch a
 // day at their own Gym, at their rematch encounter, for prize money. IS_WAYFARER only.
 
+#include "constants/gym_rematch.h"
+
 #if IS_WAYFARER
 
 // Whether a Nuzlocke run, either mode, is offered rematches. They are: a rematch is an opt-in battle with stakes,
@@ -47,12 +49,13 @@ struct GymRematchSeatInfo
     u16 trainerId;          // the rematch encounter; TRAINER_NONE while the seat's Gym isn't wired yet
     const u8 *offerText;    // the leader's own "want a rematch?" line, from their Gym's script
     const u8 *defeatText;   // the leader's rematch defeat line, from their Gym's script
+    bool8 held;             // wired, but offered nowhere until its battle can be played (Tate & Liza's double)
 };
 
 // The facts the offer is decided from (spec "When it's offered").
 struct GymRematchInputs
 {
-    bool8 wired;        // the seat has a rematch encounter
+    bool8 wired;        // the seat has a rematch encounter and isn't held
     bool8 badgeHeld;
     bool8 atHome;       // really at home in their Gym (WayfarerWalkers_IsLeaderAtHome)
     bool8 placed;       // placed at a haunt today
@@ -71,11 +74,21 @@ void GymRematch_GatherInputs(u8 characterId, struct GymRematchInputs *inputs);
 // Whether this leader offers a rematch right now, from the live state.
 bool8 GymRematch_CanOffer(u8 characterId);
 bool8 GymRematch_IsWonToday(u8 seat);
+// Whether the seat's rematch is a double battle (Tate & Liza's).
+bool8 GymRematch_IsDoubleSeat(u8 seat);
+// Whether the party can take on the seat's battle: one able POKéMON, two for a double.
+bool8 GymRematch_CanBattleSeat(u8 seat);
+// The seat's offer, whatever the day: GYM_REMATCH_OFFER_YES_NO with the offer line in gStringVar4, or
+// GYM_REMATCH_OFFER_NEED_TWO with the ask for two when the party can't fill its double.
+u16 GymRematch_BufferSeatOffer(u8 seat);
+// The seat's offer line as the player hears it now (Norman's follows the household).
+const u8 *GymRematch_OfferTextFor(u8 seat);
 // The seat's own rematch decline line, or NULL where the leader's NO voice bit answers.
 const u8 *GymRematch_DeclineTextFor(u8 seat);
 
 // Specials. VAR_0x8004 is the leader's characterId.
-u16 GymRematch_BufferOffer(void);       // FALSE: no offer. TRUE: the offer line is in gStringVar4.
+u16 GymRematch_BufferOffer(void);       // GYM_REMATCH_OFFER_*: NONE when no offer, else as BufferSeatOffer
+u16 GymRematch_SaysFarewell(void);
 u16 GymRematch_SetUpBattle(void);       // FALSE, with nothing set up, when no battle can start
 void GymRematch_EndBattle(void);        // after a won battle: the daily bit, and VAR_0x8004 back to the leader
 void GymRematch_BufferDeclined(void);   // the leader's NO voice bit in gStringVar4

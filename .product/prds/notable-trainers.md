@@ -263,8 +263,9 @@ path; other randomizer and challenge options keep their precedence.
 After their badge, a leader at home in their Gym offers one rematch a day,
 right there: the same leader at their current TR, for prize money and nothing
 else. Turning it down keeps the offer open, and a loss can be tried again the
-same day. Kanto's and Johto's Gyms offer them; Hoenn's, Blaine's, and Blue's at
-Viridian after Giovanni leaves are planned
+same day. Kanto's, Johto's and Hoenn's Gyms offer them, but for Tate &
+Liza's double at Mossdeep, held until it can be played; theirs, Blaine's, and
+Blue's at Viridian after Giovanni leaves, are planned
 ([Gym Leader rematches](../specs/gym-leader-rematches.md)).
 
 ## Boundaries

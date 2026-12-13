@@ -11,12 +11,15 @@ RustboroCity_Gym_EventScript_Roxanne::
 RustboroCity_Gym_EventScript_RoxanneBattle::
 #endif
 	trainerbattle_single TRAINER_ROXANNE_1, RustboroCity_Gym_Text_RoxanneIntro, RustboroCity_Gym_Text_RoxanneDefeat, RustboroCity_Gym_EventScript_RoxanneDefeated, NO_MUSIC
+#if !IS_WAYFARER
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, RustboroCity_Gym_EventScript_RoxanneRematch
+#endif
 	goto_if_unset FLAG_RECEIVED_TM_ROCK_TOMB, RustboroCity_Gym_EventScript_GiveRockTomb
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_ROXANNE
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox RustboroCity_Gym_Text_RoxannePostBattle, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -270,6 +273,16 @@ RustboroCity_Gym_Text_RegisteredRoxanne:
 	.string "Registered GYM LEADER ROXANNE\n"
 	.string "in the POKéNAV.$"
 
+#if IS_WAYFARER
+@ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
+RustboroCity_Gym_Text_RoxanneRematchOffer::
+	.string "ROXANNE: I'm so glad to see you again.\p"
+	.string "I'm sure we've both experienced many\n"
+	.string "battles since we last met.\p"
+	.string "I would like to see how much better\n"
+	.string "we've become. Shall we battle again?$"
+#endif
+
 RustboroCity_Gym_Text_RoxannePreRematch:
 	.string "ROXANNE: I'm so glad to see you again.\n"
 	.string "I'm ROXANNE, the GYM LEADER here.\p"
@@ -278,7 +291,7 @@ RustboroCity_Gym_Text_RoxannePreRematch:
 	.string "I would like to see how much better\n"
 	.string "we've become. Let us battle!$"
 
-RustboroCity_Gym_Text_RoxanneRematchDefeat:
+RustboroCity_Gym_Text_RoxanneRematchDefeat::
 	.string "Grr…\n"
 	.string "Again, I have lost…$"
 

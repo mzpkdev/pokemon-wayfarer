@@ -47,8 +47,11 @@ static void HandleFacilityTrainerBattleEnd(void)
         if (gSaveBlock2Ptr->frontier.battlesCount < 0xFFFFFF)
         {
             gSaveBlock2Ptr->frontier.battlesCount++;
+#if !IS_WAYFARER
+            // Wayfarer's leader rematches are the day's offer at their Gyms (gym-leader-rematches.md).
             if (gSaveBlock2Ptr->frontier.battlesCount % 20 == 0)
                 UpdateGymLeaderRematch();
+#endif
         }
         else
         {
@@ -61,8 +64,11 @@ static void HandleFacilityTrainerBattleEnd(void)
         if (gSaveBlock2Ptr->frontier.battlesCount < 0xFFFFFF)
         {
             gSaveBlock2Ptr->frontier.battlesCount++;
+#if !IS_WAYFARER
+            // Wayfarer's leader rematches are the day's offer at their Gyms (gym-leader-rematches.md).
             if (gSaveBlock2Ptr->frontier.battlesCount % 20 == 0)
                 UpdateGymLeaderRematch();
+#endif
         }
         else
         {

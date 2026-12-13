@@ -142,12 +142,15 @@ DewfordTown_Gym_EventScript_Brawly::
 DewfordTown_Gym_EventScript_BrawlyBattle::
 #endif
 	trainerbattle_single TRAINER_BRAWLY_1, DewfordTown_Gym_Text_BrawlyIntro, DewfordTown_Gym_Text_BrawlyDefeat, DewfordTown_Gym_EventScript_BrawlyDefeated, NO_MUSIC
+#if !IS_WAYFARER
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, DewfordTown_Gym_EventScript_BrawlyRematch
+#endif
 	goto_if_unset FLAG_RECEIVED_TM_BULK_UP, DewfordTown_Gym_EventScript_GiveBulkUp2
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_BRAWLY
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox DewfordTown_Gym_Text_BrawlyPostBattle, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -450,6 +453,17 @@ DewfordTown_Gym_Text_GymStatueCertified:
 	.string "BRAWLY'S CERTIFIED TRAINERS:\n"
 	.string "{PLAYER}$"
 
+#if IS_WAYFARER
+@ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
+DewfordTown_Gym_Text_BrawlyRematchOffer::
+	.string "BRAWLY: A wave may draw back, but it\n"
+	.string "always returns to the shore.\p"
+	.string "A giant wave of a talent like you…\n"
+	.string "I knew you would return!\p"
+	.string "Will you show me how much higher\n"
+	.string "you've gone?$"
+#endif
+
 DewfordTown_Gym_Text_BrawlyPreRematch:
 	.string "BRAWLY: A wave may draw back, but it\n"
 	.string "always returns to the shore.\p"
@@ -458,7 +472,7 @@ DewfordTown_Gym_Text_BrawlyPreRematch:
 	.string "Show me how much higher\n"
 	.string "you've gone!$"
 
-DewfordTown_Gym_Text_BrawlyRematchDefeat:
+DewfordTown_Gym_Text_BrawlyRematchDefeat::
 	.string "Wow!\n"
 	.string "Swamped again!$"
 

@@ -89,12 +89,15 @@ SootopolisCity_Gym_1F_EventScript_Juan::
 SootopolisCity_Gym_1F_EventScript_JuanBattle::
 #endif
 	trainerbattle_single TRAINER_JUAN_1, SootopolisCity_Gym_1F_Text_JuanIntro, SootopolisCity_Gym_1F_Text_JuanDefeat, SootopolisCity_Gym_1F_EventScript_JuanDefeated, NO_MUSIC
+#if !IS_WAYFARER
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, SootopolisCity_Gym_1F_EventScript_JuanRematch
+#endif
 	goto_if_unset FLAG_RECEIVED_TM_WATER_PULSE, SootopolisCity_Gym_1F_EventScript_GiveWaterPulse2
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_JUAN
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox SootopolisCity_Gym_1F_Text_JuanPostBattle, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -288,6 +291,17 @@ SootopolisCity_Gym_1F_Text_GymStatueCertified:
 	.string "JUAN'S CERTIFIED TRAINERS:\n"
 	.string "{PLAYER}$"
 
+#if IS_WAYFARER
+@ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
+SootopolisCity_Gym_1F_Text_JuanRematchOffer::
+	.string "JUAN: Ah, this GYM had returned to its\n"
+	.string "usual state of serenity…\p"
+	.string "But our young typhoon has returned\n"
+	.string "to put us to the test again!\p"
+	.string "Well, my friend, shall we dance\n"
+	.string "once more?$"
+#endif
+
 SootopolisCity_Gym_1F_Text_JuanPreRematch:
 	.string "JUAN: Ah, this GYM had returned to its\n"
 	.string "usual state of serenity…\p"
@@ -297,7 +311,7 @@ SootopolisCity_Gym_1F_Text_JuanPreRematch:
 	.string "I shall be delighted to dance with you\n"
 	.string "as often as you wish!$"
 
-SootopolisCity_Gym_1F_Text_JuanRematchDefeat:
+SootopolisCity_Gym_1F_Text_JuanRematchDefeat::
 	.string "Ahahaha, you are the winner!\n"
 	.string "You have defeated me again!$"
 

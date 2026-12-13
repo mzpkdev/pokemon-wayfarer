@@ -63,12 +63,15 @@ MossdeepCity_Gym_EventScript_TateAndLiza::
 MossdeepCity_Gym_EventScript_TateAndLizaBattle::
 #endif
 	trainerbattle_double TRAINER_TATE_AND_LIZA_1, MossdeepCity_Gym_Text_TateAndLizaIntro, MossdeepCity_Gym_Text_TateAndLizaDefeat, MossdeepCity_Gym_Text_TateAndLizaNeedTwoMons, MossdeepCity_Gym_EventScript_TateAndLizaDefeated, NO_MUSIC
+#if !IS_WAYFARER
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, MossdeepCity_Gym_EventScript_TateAndLizaRematch
+#endif
 	goto_if_unset FLAG_RECEIVED_TM_CALM_MIND, MossdeepCity_Gym_EventScript_GiveCalmMind2
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_TATE_LIZA
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox MossdeepCity_Gym_Text_TateAndLizaPostBattle, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -628,6 +631,21 @@ MossdeepCity_Gym_Text_GymStatueCertified:
 	.string "LIZA AND TATE'S CERTIFIED TRAINERS:\n"
 	.string "{PLAYER}$"
 
+#if IS_WAYFARER
+@ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
+MossdeepCity_Gym_Text_TateAndLizaRematchOffer::
+	.string "TATE: POKéMON…\n"
+	.string "LIZA: POKéMON…\p"
+	.string "TATE: By changing the party's mix…\n"
+	.string "LIZA: The battle style changes.\p"
+	.string "TATE: But me…\n"
+	.string "LIZA: But me…\p"
+	.string "TATE: I'll always be with LIZA!\n"
+	.string "LIZA: I'll always be with TATE!\p"
+	.string "TATE: Will you face…\n"
+	.string "LIZA: …our combination again?$"
+#endif
+
 MossdeepCity_Gym_Text_TateAndLizaPreRematch:
 	.string "TATE: POKéMON…\n"
 	.string "LIZA: POKéMON…\p"
@@ -640,7 +658,7 @@ MossdeepCity_Gym_Text_TateAndLizaPreRematch:
 	.string "TATE: Our combination…\n"
 	.string "LIZA: We'll show you again and again!$"
 
-MossdeepCity_Gym_Text_TateAndLizaRematchDefeat:
+MossdeepCity_Gym_Text_TateAndLizaRematchDefeat::
 	.string "TATE: You and your POKéMON…\n"
 	.string "LIZA: It's as if you were siblings!$"
 
@@ -650,14 +668,22 @@ MossdeepCity_Gym_Text_TateAndLizaPostRematch:
 	.string "LIZA: Because the two of us,\n"
 	.string "we always support each other!$"
 
-MossdeepCity_Gym_Text_TateAndLizaRematchNeedTwoMons:
+MossdeepCity_Gym_Text_TateAndLizaRematchNeedTwoMons::
 	.string "TATE: You're back again…\n"
 	.string "LIZA: You're back again…\p"
 	.string "TATE: To give us a rematch.\n"
 	.string "LIZA: To give us a rematch.\p"
 	.string "TATE: But…\n"
 	.string "LIZA: For our match…\p"
+#if IS_WAYFARER
+	@ The party may hold more, fainted or still Eggs: what counts is the POKéMON that can battle.
+	.string "TATE: You have only one POKéMON…\n"
+	.string "LIZA: …that can battle!\p"
+	.string "TATE: We need you to bring at least…\n"
+	.string "LIZA: Two of them when you come back.$"
+#else
 	.string "TATE: You brought just one POKéMON!\n"
 	.string "LIZA: You brought just one POKéMON!\p"
 	.string "TATE: We need you to bring at least…\n"
 	.string "LIZA: Two POKéMON when you come back.$"
+#endif

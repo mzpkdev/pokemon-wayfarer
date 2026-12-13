@@ -629,7 +629,7 @@
     },
     {
       "path": "game/src/data/trainers.party",
-      "sha256": "9ab0b8ac3224be41408fd5a5ac2df6df9932c65145e1f529c24d39244a452aff"
+      "sha256": "0270dd3841375ea0212380c8fea86c98353769a55c9188fcfd166e53400ce1b7"
     }
   ],
   "allowed_global_insertions": [

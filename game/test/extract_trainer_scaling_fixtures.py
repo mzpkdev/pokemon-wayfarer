@@ -8,7 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 RECORDS = {
     "trainers_hns.h": ("TRAINER_ABE_HNS", "TRAINER_QUINN_HNS", "TRAINER_BROCK_HNS", "TRAINER_BROCK_DOJO_HNS",
                       "TRAINER_MISTY_DOJO_HNS"),
-    "trainers.h": ("TRAINER_SAWYER_1", "TRAINER_TATE_AND_LIZA_1"),
+    "trainers.h": ("TRAINER_SAWYER_1", "TRAINER_TATE_AND_LIZA_1",
+                   # Hoenn's Gym rematches: their battle formats (gym_rematch.c).
+                   "TRAINER_ROXANNE_2", "TRAINER_BRAWLY_2", "TRAINER_WATTSON_2", "TRAINER_FLANNERY_2",
+                   "TRAINER_NORMAN_2", "TRAINER_WINONA_2", "TRAINER_TATE_AND_LIZA_2", "TRAINER_JUAN_2"),
     "trainers_wayfarer_local.h": ("TRAINER_VIRIDIAN_GYM_GIOVANNI_HNS",),
     "trainers_wayfarer_kanto.h": ("TRAINER_WAYFARER_KANTO_BLUE_BULBASAUR",),
     "trainers_wayfarer_celadon_hideout.h": ("TRAINER_CELADON_HIDEOUT_GIOVANNI_HNS",),

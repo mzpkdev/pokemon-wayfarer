@@ -42,17 +42,21 @@ class GymTalkTests(unittest.TestCase):
         self.assertEqual(count, 23)
 
     def test_rematch_gyms_offer_after_the_greeting(self):
-        # The wired seats of src/gym_rematch.c: Kanto's and Johto's Gyms on HNS maps.
+        # The wired seats of src/gym_rematch.c: Kanto's and Johto's Gyms on HNS maps, and Hoenn's.
         wired = {
             "NOTABLE_TRAINER_" + name
             for name in (
                 "BROCK MISTY LT_SURGE ERIKA JANINE SABRINA "
-                "FALKNER BUGSY WHITNEY MORTY CHUCK JASMINE PRYCE CLAIR"
+                "FALKNER BUGSY WHITNEY MORTY CHUCK JASMINE PRYCE CLAIR "
+                "ROXANNE BRAWLY WATTSON FLANNERY NORMAN WINONA TATE_LIZA JUAN"
             ).split()
         }
         seats = (GAME / "src/gym_rematch.c").read_text()
-        wired_in_c = set(re.findall(r"^    SEAT\(\w+, (\w+),", seats, re.M))
+        # A held seat is wired but offers nowhere yet; its Gym keeps the hook, so wiring it back is the seat alone.
+        wired_in_c = set(re.findall(r"^    (?:SEAT|HELD)\(\w+, (\w+),", seats, re.M))
+        held_in_c = set(re.findall(r"^    HELD\(\w+, (\w+),", seats, re.M))
         self.assertEqual({"NOTABLE_TRAINER_" + name for name in wired_in_c}, wired)
+        self.assertEqual(held_in_c, {"TATE_LIZA"})
         hooked = re.compile(
             r"setvar VAR_0x8004, (NOTABLE_TRAINER_\w+)\n\tcall NotableTalk_EventScript_Greeting\n" + re.escape(REMATCH_HOOK)
         )
@@ -63,6 +67,20 @@ class GymTalkTests(unittest.TestCase):
                 self.assertIn(character, hooked.findall(text), f"{gym}: no rematch offer after the greeting")
             else:
                 self.assertNotIn(REMATCH_HOOK, text, f"{gym}: a rematch offer with no seat")
+
+    def test_norman_offers_in_both_native_household_talks(self):
+        # At home he is the player's father: no greeting, the offer first, in each of his post-badge talks.
+        text = (MAPS / "PetalburgCity_Gym/scripts.inc").read_text()
+        for label in (
+            "PetalburgCity_Gym_EventScript_ShowDadGoingToKeepTrainingNative",
+            "PetalburgCity_Gym_EventScript_ShowDadNoAmountOfTrainingIsEnoughNative",
+        ):
+            hook = re.search(
+                re.escape(label) + r"::\n(?:\t@[^\n]*\n)*"
+                r"\tsetvar VAR_0x8004, NOTABLE_TRAINER_NORMAN\n" + re.escape(REMATCH_HOOK),
+                text,
+            )
+            self.assertIsNotNone(hook, f"{label}: no rematch offer")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises"
-import path from "node:path"
+import * as path from "node:path"
 
 import { beforeAll, describe, expect, it } from "webanvil/test"
 
@@ -24,14 +24,18 @@ const settle = async (game: GameSession, description: string): Promise<string[]>
   const seen: string[] = []
   for (let attempt = 0; attempt < 600; attempt++) {
     const state = await game.state.read()
-    if (state.dialogue.fullText && seen.at(-1) !== state.dialogue.fullText) seen.push(state.dialogue.fullText)
-    if (state.ready && !state.dialogueOpen && !state.scriptActive && !state.battle.active) return seen
+    if (state.dialogue.fullText && seen.at(-1) !== state.dialogue.fullText)
+      seen.push(state.dialogue.fullText)
+    if (state.ready && !state.dialogueOpen && !state.scriptActive && !state.battle.active)
+      return seen
     if (state.battle.active || state.dialogueOpen || state.scriptActive || state.controlsLocked) {
       await game.wait.frames(20)
       await game.controls.press("a")
     } else await game.wait.frames(12)
   }
-  throw new Error(`${description} did not release the field: ${JSON.stringify(await game.state.read())}`)
+  throw new Error(
+    `${description} did not release the field: ${JSON.stringify(await game.state.read())}`,
+  )
 }
 
 const capture = async (game: GameSession, name: string): Promise<void> => {
@@ -46,11 +50,13 @@ const talkUntilChoice = async (game: GameSession, description: string): Promise<
   await game.player.interact()
   for (let attempt = 0; attempt < 400; attempt++) {
     const state = await game.state.read()
-    if (state.dialogue.fullText && seen.at(-1) !== state.dialogue.fullText) seen.push(state.dialogue.fullText)
+    if (state.dialogue.fullText && seen.at(-1) !== state.dialogue.fullText)
+      seen.push(state.dialogue.fullText)
     if (state.choice.kind === "yes-no") return seen
     if (state.ready && !state.dialogueOpen && !state.scriptActive && seen.length > 0)
       throw new Error(`${description} ended without a YES/NO: ${JSON.stringify(seen)}`)
-    if (state.dialogueOpen || state.scriptActive) await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
+    if (state.dialogueOpen || state.scriptActive)
+      await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
     await game.wait.frames(20)
   }
   throw new Error(`${description} never reached a YES/NO: ${JSON.stringify(seen)}`)
@@ -59,9 +65,16 @@ const talkUntilChoice = async (game: GameSession, description: string): Promise<
 // Answers YES to the offer on screen and presses through to the battle's action menu.
 const acceptRematch = async (game: GameSession): Promise<void> => {
   await game.controls.press("a")
-  for (let attempt = 0; attempt < 600 && (await game.state.read()).battle.ui !== "action-menu"; attempt++) {
+  for (
+    let attempt = 0;
+    attempt < 600 && (await game.state.read()).battle.ui !== "action-menu";
+    attempt++
+  ) {
     const state = await game.state.read()
-    if (state.battle.ui === "text" || (!state.battle.active && (state.dialogueOpen || state.scriptActive)))
+    if (
+      state.battle.ui === "text" ||
+      (!state.battle.active && (state.dialogueOpen || state.scriptActive))
+    )
       await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
     else await game.wait.frames(4)
   }
@@ -88,10 +101,13 @@ const talkThrough = async (game: GameSession): Promise<string[]> => {
   const texts: string[] = []
   for (let attempt = 0; attempt < 400; attempt++) {
     const state = await game.state.read()
-    if (state.choice.kind === "yes-no") throw new Error(`an unexpected offer: ${JSON.stringify(texts)}`)
-    if (state.dialogue.fullText && texts.at(-1) !== state.dialogue.fullText) texts.push(state.dialogue.fullText)
+    if (state.choice.kind === "yes-no")
+      throw new Error(`an unexpected offer: ${JSON.stringify(texts)}`)
+    if (state.dialogue.fullText && texts.at(-1) !== state.dialogue.fullText)
+      texts.push(state.dialogue.fullText)
     if (state.ready && !state.dialogueOpen && !state.scriptActive && texts.length > 0) break
-    if (state.dialogueOpen || state.scriptActive) await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
+    if (state.dialogueOpen || state.scriptActive)
+      await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
     await game.wait.frames(20)
   }
   return texts
@@ -120,9 +136,13 @@ describe.sequential("Wayfarer own-Gym talk", () => {
     const said: string[] = []
     for (let attempt = 0; attempt < 600; attempt++) {
       const state = await game.state.read()
-      if (state.dialogue.fullText && said.at(-1) !== state.dialogue.fullText) said.push(state.dialogue.fullText)
+      if (state.dialogue.fullText && said.at(-1) !== state.dialogue.fullText)
+        said.push(state.dialogue.fullText)
       if (state.battle.ui === "action-menu") break
-      if (state.battle.ui === "text" || (!state.battle.active && (state.dialogueOpen || state.scriptActive)))
+      if (
+        state.battle.ui === "text" ||
+        (!state.battle.active && (state.dialogueOpen || state.scriptActive))
+      )
         await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
       else await game.wait.frames(4)
     }

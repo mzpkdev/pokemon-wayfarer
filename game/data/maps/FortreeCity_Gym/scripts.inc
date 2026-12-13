@@ -27,12 +27,15 @@ FortreeCity_Gym_EventScript_Winona::
 FortreeCity_Gym_EventScript_WinonaBattle::
 #endif
 	trainerbattle_single TRAINER_WINONA_1, FortreeCity_Gym_Text_WinonaIntro, FortreeCity_Gym_Text_WinonaDefeat, FortreeCity_Gym_EventScript_WinonaDefeated, NO_MUSIC
+#if !IS_WAYFARER
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, FortreeCity_Gym_EventScript_WinonaRematch
+#endif
 	goto_if_unset FLAG_RECEIVED_TM_AERIAL_ACE, FortreeCity_Gym_EventScript_GiveAerialAce2
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_WINONA
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox FortreeCity_Gym_Text_WinonaPostBattle, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -305,6 +308,17 @@ FortreeCity_Gym_Text_GymStatueCertified:
 	.string "WINONA'S CERTIFIED TRAINERS:\n"
 	.string "{PLAYER}$"
 
+#if IS_WAYFARER
+@ The day's rematch offer (gym-leader-rematches.md), answered YES or NO.
+FortreeCity_Gym_Text_WinonaRematchOffer::
+	.string "WINONA: We humans can never escape\n"
+	.string "gravity's pull on the ground.\p"
+	.string "But by striving for excellence,\n"
+	.string "we have the power to soar!\p"
+	.string "Will you show me your power\n"
+	.string "at full flight once more?$"
+#endif
+
 FortreeCity_Gym_Text_WinonaPreRematch:
 	.string "WINONA: We humans can never escape\n"
 	.string "gravity's pull on the ground.\p"
@@ -315,7 +329,7 @@ FortreeCity_Gym_Text_WinonaPreRematch:
 	.string "Please, allow me to see your power\n"
 	.string "at full flight!$"
 
-FortreeCity_Gym_Text_WinonaRematchDefeat:
+FortreeCity_Gym_Text_WinonaRematchDefeat::
 	.string "I failed to reach your height again…$"
 
 FortreeCity_Gym_Text_WinonaPostRematch:
