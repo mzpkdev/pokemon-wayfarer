@@ -177,6 +177,50 @@ TEST("Notable battle keeps Tate and Liza a double with alternating ace order")
     FreeBattleResources();
 }
 
+// The notable catalog authors no balls. Its POKéMON come out of their trainer
+// class's ball (as trainerproc's parties without a Ball: do), never the
+// BALL_STRANGE that an unset ball field would mean.
+TEST("Notable catalog leaves every roster slot's ball to the trainer class")
+{
+    u32 characterId, slot;
+
+    for (characterId = 1; characterId <= NOTABLE_TRAINER_COUNT; characterId++)
+    {
+        const struct NotableTrainer *trainer = GetNotableTrainerById(characterId);
+
+        for (slot = 0; slot < PARTY_SIZE; slot++)
+            EXPECT_EQ(trainer->roster[slot].ball, POKEBALL_COUNT);
+    }
+}
+
+// The ball CreateNPCTrainerParty gives a mon with no authored ball.
+static enum PokeBall GetClassBall(u16 trainerId)
+{
+    return gTrainerClasses[GetTrainerClassFromId(trainerId)].ball ?: BALL_POKE;
+}
+
+static void ExpectNotablePartyInClassBall(u16 trainerId, u32 battleTypeFlags)
+{
+    u32 i, count;
+
+    BeginNotableConstruction(160, battleTypeFlags);
+    TRAINER_BATTLE_PARAM.opponentA = trainerId;
+    TRAINER_BATTLE_PARAM.opponentB = 0;
+    count = CreateNPCTrainerPartyForOpponent(gEnemyParty, trainerId, TRUE, gBattleTypeFlags);
+    EXPECT_EQ(count, PARTY_SIZE);
+    for (i = 0; i < count; i++)
+        EXPECT_EQ(GetMonData(&gEnemyParty[i], MON_DATA_POKEBALL), GetClassBall(trainerId));
+    FreeBattleResources();
+}
+
+TEST("Notable battle sends Tate and Liza's and Brock's POKéMON out of their class's ball")
+{
+    EXPECT_EQ(GetClassBall(TRAINER_TATE_AND_LIZA_1), BALL_ULTRA);
+    ExpectNotablePartyInClassBall(TRAINER_TATE_AND_LIZA_1, BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE);
+    EXPECT_NE(GetClassBall(TRAINER_BROCK_HNS), BALL_STRANGE);
+    ExpectNotablePartyInClassBall(TRAINER_BROCK_HNS, BATTLE_TYPE_TRAINER);
+}
+
 TEST("Notable battle species randomizer uses the source party and disables ace protection")
 {
     u16 trainerId = TRAINER_VIRIDIAN_GYM_GIOVANNI_HNS;
