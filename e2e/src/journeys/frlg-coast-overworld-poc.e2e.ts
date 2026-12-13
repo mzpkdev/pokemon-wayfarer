@@ -152,3 +152,51 @@ it("enters and exits both Seafoam doors and traverses all five FRLG floors", asy
     await crossFromFixture(from, direction, destination, index === passages.length - 1)
   }
 })
+
+// Articuno's FRLG graphics once had no graphics info in Wayfarer, so it never stood on B4F
+// (test/object_event_graphics.c). Below the legendary Trainer Rating it refuses; at it, the battle starts.
+it("stands Articuno on Seafoam B4F, refused below the legendary rating and battled at it", async () => {
+  const game = await GameSession.launch()
+  try {
+    await game.arrange({
+      checkpoint: "new-bark-after-intro",
+      // Articuno stands at (9, 2).
+      player: { facing: "up", position: { map: "seafoam-islands-b4f-frlg", x: 9, y: 3 } },
+      party: [{ species: "lapras", level: 100 }],
+      story: { flags: { disableEncounters: true }, vars: { trainerRating: 119 } },
+      determinism: { rngSeed: 1, textSpeed: "instant" },
+    })
+    const objects = (await game.state.read()).objects
+    expect(objects.some((object) => object.x === 9 && object.y === 2 && object.visible)).toBe(true)
+
+    await game.player.interact()
+    const said: string[] = []
+    for (let attempt = 0; attempt < 120; attempt++) {
+      const state = await game.state.read()
+      if (state.dialogue.fullText && said.at(-1) !== state.dialogue.fullText)
+        said.push(state.dialogue.fullText)
+      if (said.length > 0 && state.ready && !state.dialogueOpen && !state.scriptActive) break
+      await game.wait.frames(20)
+      await game.controls.press("b")
+    }
+    expect(said.join("\n")).toContain("more experience")
+    expect((await game.state.read()).battle.active).toBe(false)
+
+    await game.story.setVar("trainerRating", 120)
+    await game.player.interact()
+    // Read through the cry text into the battle, then let the intro play without input.
+    for (let attempt = 0; attempt < 300 && !(await game.state.read()).battle.active; attempt++) {
+      await game.wait.frames(20)
+      await game.controls.press("a")
+    }
+    for (
+      let attempt = 0;
+      attempt < 120 && (await game.state.read()).battle.enemy?.species !== "articuno";
+      attempt++
+    )
+      await game.wait.frames(10)
+    expect((await game.state.read()).battle.enemy).toMatchObject({ species: "articuno", level: 50 })
+  } finally {
+    await game.close()
+  }
+})

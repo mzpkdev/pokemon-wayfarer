@@ -51,8 +51,8 @@ TEST("Wayfarer resolves every projected ordinary Sevii Trainer graphics family")
 
 TEST("Wayfarer does not expose unrelated FRLG object graphics")
 {
+    // The S.S. Anne is no longer unrelated: the Vermilion berth shows her (wayfarer_ferry.c).
     EXPECT(GetObjectEventGraphicsInfo(OBJ_EVENT_GFX_RED_NORMAL) == NULL);
-    EXPECT(GetObjectEventGraphicsInfo(OBJ_EVENT_GFX_SS_ANNE) == NULL);
 }
 
 TEST("Wayfarer exposes the selected Hideout Giovanni object graphics")

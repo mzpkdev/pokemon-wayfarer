@@ -911,25 +911,25 @@ CinnabarIsland_PokemonCenter_1F_Text_Journal::
 CinnabarIsland_PokemonCenter_2F_Frlg_MapScripts::
 	.byte 0
 CinnabarIsland_PokemonCenter_2F_EventScript_Colosseum::
-	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_DEFAULT
+	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_NPC
 	end
 CinnabarIsland_PokemonCenter_2F_EventScript_TradeCenter::
-	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_DEFAULT
+	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_NPC
 	end
 CinnabarIsland_PokemonCenter_2F_EventScript_RecordCorner::
-	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_DEFAULT
+	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_NPC
 	end
 CinnabarIsland_PokemonCenter_2F_EventScript_UnionRoomAttendant::
-	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_DEFAULT
+	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_NPC
 	end
 CinnabarIsland_PokemonCenter_2F_EventScript_WirelessClubAttendant::
-	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_DEFAULT
+	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_NPC
 	end
 CinnabarIsland_PokemonCenter_2F_EventScript_DirectCornerAttendant::
-	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_DEFAULT
+	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_NPC
 	end
 CinnabarIsland_PokemonCenter_2F_EventScript_MysteryGiftMan::
-	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_DEFAULT
+	msgbox CinnabarIsland_PokemonCenter_2F_Text_Unavailable, MSGBOX_NPC
 	end
 CinnabarIsland_PokemonCenter_2F_Text_Unavailable::
 	.string "This facility is not available\nright now.$"

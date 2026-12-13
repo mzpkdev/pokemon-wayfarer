@@ -1196,6 +1196,7 @@ export const species = {
   weavile: 461,
   nidoqueen: 31,
   nidoking: 34,
+  articuno: 144,
   zapdos: 145,
   moltres: 146,
   mewtwo: 150,

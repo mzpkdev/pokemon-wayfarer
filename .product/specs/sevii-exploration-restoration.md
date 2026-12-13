@@ -104,6 +104,13 @@ Strength one. Rocks and trees keep FRLG's behavior of coming back when the map
 reloads, and need no flags.
 
 Field use follows Wayfarer's [badge-free HM rules](../prds/hm-field-use.md).
+
+Mt Ember's Strength boulders (the exterior, the summit, and Ruby Path B2F and
+B3F) are held off the map for now. They gate the Summit Path, Moltres's summit
+and the Ruby's descent, all open while no boulder stands there, so they stay
+unspawned until each push route is checked in the game
+(`test/object_event_graphics.c` lists them as known gaps). Rocks and trees
+stand as authored.
 Smashing a rock can start a wild encounter from the map's Rock Smash table,
 which makes Sevii's Rock Smash tables reachable. Ferry access to every island
 hub still needs no field move, as the port requires.

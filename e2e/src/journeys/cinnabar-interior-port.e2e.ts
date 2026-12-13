@@ -86,7 +86,11 @@ it("keeps the Gym locked until the Mansion Secret Key is taken, including after 
     await game.player.warp("pokemon-mansion-b1f-frlg", 5, 8, "up")
     await game.wait.forReady()
     await game.player.interact()
-    for (let attempt = 0; attempt < 12 && !(await game.inventory.contains("secretKey")); attempt++) {
+    for (
+      let attempt = 0;
+      attempt < 12 && !(await game.inventory.contains("secretKey"));
+      attempt++
+    ) {
       await game.wait.frames(20)
       await game.controls.press("a")
     }
@@ -107,6 +111,33 @@ it("keeps the Gym locked until the Mansion Secret Key is taken, including after 
       "Secret Key opens the Cinnabar Gym",
       1_200,
     )
+  } finally {
+    await game.close()
+  }
+})
+
+// Blaine's FRLG graphics once had no graphics info in Wayfarer, so his Gym object never spawned and his badge battle
+// was out of reach (test/object_event_graphics.c).
+it("stands Blaine in his Gym and starts his badge battle", async () => {
+  const game = await GameSession.launch()
+  try {
+    await game.arrange({
+      checkpoint: "new-bark-after-intro",
+      // Blaine stands at (5, 4).
+      player: { facing: "up", position: { map: "cinnabar-gym-frlg", x: 5, y: 5 } },
+      party: [{ species: "lapras", level: 100 }],
+      story: { flags: { disableEncounters: true, disableTrainers: true } },
+      determinism: { rngSeed: 1, textSpeed: "instant" },
+    })
+    const objects = (await game.state.read()).objects
+    expect(objects.some((object) => object.x === 5 && object.y === 4 && object.visible)).toBe(true)
+
+    await game.player.interact()
+    for (let attempt = 0; attempt < 300 && !(await game.state.read()).battle.active; attempt++) {
+      await game.wait.frames(20)
+      await game.controls.press("a")
+    }
+    expect((await game.state.read()).battle.active, "Blaine's badge battle").toBe(true)
   } finally {
     await game.close()
   }
