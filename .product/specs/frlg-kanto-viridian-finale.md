@@ -57,9 +57,13 @@ reads the Radio Tower's resolution
 ([Team Rocket across regions](team-rocket-across-regions.md)). He departs only after delivery
 succeeds, and his departure from the Gym is permanent: he never leads it again, and
 his Gym copy never returns. From then on he is a [notable trainer](notable-trainers.md)
-walker like any Leader whose badge the player holds, roaming his routine (see
-[notable story continuity](notable-story-continuity.md)). The badge is not granted a second time
-during a deferred TM claim.
+walker with no home: a drifter between the Celadon Game Corner and the Burned
+Tower who holds no Gym, never goes home, and never stops in Viridian City
+([departure](notable-world-simulation.md#departure)). The phone and the
+at-home checks name where he really is, never the Viridian Gym, and his contact
+entry names no home. He still turns up at haunts outside Viridian City and in
+league lineups (see [notable story continuity](notable-story-continuity.md)).
+The badge is not granted a second time during a deferred TM claim.
 
 Giovanni's defeat does not run the source script's broad `FLAG_HIDE_MISC_KANTO_ROCKETS` cleanup, mark optional Rocket incidents complete, erase unfinished rewards, or make the Tower or Silph story state regress. The Gym, guide, arrows, and entrance stay usable after departure. No Giovanni rematch or repeat Earth Badge/TM path follows, and no other Leader awards a badge here: [Blue's succession](#blue-succeeds-giovanni) awards none. FRLG Gym Trainer post-victory handling is mapped to stable Wayfarer state and creates no repeatable ordinary battles.
 

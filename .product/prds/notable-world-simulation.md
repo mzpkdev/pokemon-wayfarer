@@ -99,7 +99,7 @@ Examples:
 | Misty | relax → train → fish → home |
 | Lt. Surge | home → visit (the harbour) → gamble → train |
 | Erika | home → shop → relax |
-| Giovanni | gamble → lie low → home |
+| Giovanni | gamble → lie low → home; after his finale, a drifter with no home: gamble → lie low |
 
 **Life events** break the routine for a little while:
 

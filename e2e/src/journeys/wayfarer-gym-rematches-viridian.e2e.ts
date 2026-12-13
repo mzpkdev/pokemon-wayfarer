@@ -12,7 +12,9 @@ import { requireSymbolsPath } from "../harness/skyemu/utils"
 // departed and the first Indigo win is committed, and offers his rematch there (gym-leader-rematches.md). Before
 // both, the Gym has no Blue and its guide says Giovanni has left. The world shows his object only while he dwells at
 // home in the Gym, so the seated journey stands his record there before walking in: a walker's own trips are the
-// world simulation's to test.
+// world simulation's to test. Giovanni, once departed, is a drifter with no home: both journeys stand his record at
+// home in the Gym too, as a save from before his departure was latched would have it, and the Gym's own load moves
+// him out of Viridian City for good (the phone and the at-home checks read that record).
 const gym = "viridian-gym" as const
 const city = "viridian-city" as const
 
@@ -27,6 +29,7 @@ const lines = {
 
 // LOCALID_VIRIDIAN_GYM_BLUE, on the dais beside Giovanni's old post (2, 2).
 const blueObject = { localId: 11, x: 3, y: 2 }
+const notableTrainerGiovanni = 8
 const notableTrainerBlue = 9
 // TRAINER_BLUE_DOJO_HNS, the rematch's encounter.
 const blueDojo = 638
@@ -42,6 +45,11 @@ const worldStateDwelling = 1
 const worldActivityHome = 8
 const worldSpotNone = 0x3fff
 const worldTrainerCount = 25
+const worldDestSpot = 1
+const worldSeatedBit = 29 // in the record's second word
+const worldDepartedBit = 30
+// Viridian City and its buildings (MAP_* values, group << 8 | num): the city, the FRLG Gym, and group 12's interiors.
+const viridianMaps = new Set([0x0020, 0x4601, 0x0c00, 0x0c01, 0x0c02, 0x0c03, 0x0c04])
 
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR
 
@@ -72,9 +80,11 @@ const clearHaunts = async (game: GameSession): Promise<void> => {
   await gameOf(game).client.writeBytes(haunts, new Uint8Array(hauntSlotsBytes))
 }
 
-// Blue's world record (save blocks move on a warp, so it is written just before walking in): dwelling at home in the Viridian Gym, seated, with the longest dwell, so the heartbeat of the
-// Gym's own load keeps him there.
-const standBlueInGym = async (game: GameSession): Promise<void> => {
+// A trainer's world record address and Gym node (save blocks move on a warp, so read it just before use).
+const worldRecord = async (
+  game: GameSession,
+  character: number,
+): Promise<{ record: number; gymNode: number }> => {
   const symbols = await readSkyEmuSymbols(requireSymbolsPath())
   const trainers = symbols.address("gWayfarerWorldTrainers")
   const size = await readWord(game, symbols.address("gE2EWayfarerWorldTrainerSize"), 2)
@@ -90,7 +100,7 @@ const standBlueInGym = async (game: GameSession): Promise<void> => {
   )
   let slot = -1
   for (let index = 0; index < worldTrainerCount && slot < 0; index++) {
-    if ((await readWord(game, trainers + index * size + characterOffset, 2)) === notableTrainerBlue)
+    if ((await readWord(game, trainers + index * size + characterOffset, 2)) === character)
       slot = index
   }
   expect(slot).toBeGreaterThanOrEqual(0)
@@ -99,15 +109,40 @@ const standBlueInGym = async (game: GameSession): Promise<void> => {
     (await readWord(game, symbols.address("gPokemonStoragePtr"), 4)) +
     (await readWord(game, symbols.address("gE2EWayfarerWorldRecordsOffset"), 4)) +
     slot * 8
+  return { record, gymNode }
+}
+
+// A world record dwelling at home in the Viridian Gym, with the longest dwell, so the heartbeat of the Gym's own load
+// keeps a Gym holder there: Blue seated, or Giovanni as a save from before his departure latched (not departed yet).
+const standInGym = async (game: GameSession, character: number, seated: boolean): Promise<void> => {
+  const { record, gymNode } = await worldRecord(game, character)
   // node:12 destKind:2 destId:14 state:3 waited:1 | arrival:3 crossing:8 step:2 activity:4 dwell:6 lifeEvent:2
-  // lifeSteps:2 stayBits:2 seated:1 reserved:2
+  // lifeSteps:2 stayBits:2 seated:1 departed:1 reserved:1
   const first = gymNode | (worldDestHome << 12) | (worldSpotNone << 14) | (worldStateDwelling << 28)
-  const second = (worldActivityHome << 13) | (63 << 17) | (1 << 29)
+  const second = (worldActivityHome << 13) | (63 << 17) | (seated ? 1 << worldSeatedBit : 0)
   const bytes = new Uint8Array(8)
   const view = new DataView(bytes.buffer)
   view.setUint32(0, first >>> 0, true)
   view.setUint32(4, second >>> 0, true)
   await gameOf(game).client.writeBytes(record, bytes)
+}
+
+const standBlueInGym = (game: GameSession): Promise<void> =>
+  standInGym(game, notableTrainerBlue, true)
+
+// Giovanni, departed: his record latched it, holds no home, and stands and heads nowhere in Viridian City.
+const expectGiovanniDrifting = async (game: GameSession): Promise<void> => {
+  const symbols = await readSkyEmuSymbols(requireSymbolsPath())
+  const { record } = await worldRecord(game, notableTrainerGiovanni)
+  const first = await readWord(game, record, 4)
+  const second = await readWord(game, record + 4, 4)
+  const node = first & 0xfff
+  const destKind = (first >>> 12) & 3
+  const nodeMap = async (index: number): Promise<number> =>
+    readWord(game, symbols.address("gWayfarerWorldNodes") + index * 8, 2)
+  expect((second >>> worldDepartedBit) & 1).toBe(1)
+  expect(destKind).toBe(worldDestSpot)
+  expect(viridianMaps.has(await nodeMap(node))).toBe(false)
 }
 
 // Whether the Gym object with this local id is spawned and visible; objects spawn only near the player.
@@ -216,11 +251,13 @@ describe.sequential("Wayfarer Viridian Gym rematch", () => {
     return () => game.close()
   })
 
-  it("Giovanni gone without the Indigo win: no Blue, and the guide says Giovanni has left", async () => {
+  it("Giovanni gone without the Indigo win: no Blue, the guide says Giovanni has left, and he has left for good", async () => {
     // His record is the world's: unseated, no record of his shows the Gym's Blue object (the unit tests stand him on
     // the Gym's node to prove it).
     await arrangeInCity(game, false)
+    await standInGym(game, notableTrainerGiovanni, false)
     await enterGym(game)
+    await expectGiovanniDrifting(game)
     await game.player.warp(gym, blueObject.x, blueObject.y + 1, "up")
     await game.wait.frames(60)
     await capture(game, "viridian-rematch-0-unseated")
@@ -235,7 +272,9 @@ describe.sequential("Wayfarer Viridian Gym rematch", () => {
   it("Blue holds the Gym after the Indigo win: his offer, NO keeps it, a win pays and ends the day's offer", async () => {
     await arrangeInCity(game, true)
     await standBlueInGym(game)
+    await standInGym(game, notableTrainerGiovanni, false)
     await enterGym(game)
+    await expectGiovanniDrifting(game)
 
     await game.player.warp(gym, 16, 21, "up")
     await game.wait.frames(60)

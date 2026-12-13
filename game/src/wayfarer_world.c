@@ -54,6 +54,7 @@ struct DeferredContext
     u32 risingMask;
     u32 frozenMask;
     u32 seatedMask;
+    u32 departedMask;
     u16 playerMap;
     u8 derived[(WORLD_SIM_TRAINER_COUNT + 1) / 2];
 };
@@ -101,6 +102,7 @@ static void PackContext(struct DeferredContext *packed, const struct WayfarerWor
     packed->risingMask = ctx->risingMask;
     packed->frozenMask = ctx->frozenMask;
     packed->seatedMask = ctx->seatedMask;
+    packed->departedMask = ctx->departedMask;
     packed->playerMap = ctx->playerMap;
     memset(packed->derived, 0, sizeof(packed->derived));
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
@@ -119,6 +121,7 @@ static void UnpackContext(struct WayfarerWorldContext *ctx, const struct Deferre
     ctx->risingMask = packed->risingMask;
     ctx->frozenMask = packed->frozenMask;
     ctx->seatedMask = packed->seatedMask;
+    ctx->departedMask = packed->departedMask;
     ctx->playerMap = packed->playerMap;
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
     {
@@ -210,6 +213,18 @@ static u32 SeatedMask(void)
     return 1u << slot;
 }
 
+// Giovanni leaves the Viridian Gym for good at his finale (frlg-kanto-viridian-finale.md, Victory, reward, and
+// departure). The record latches it, as it does a successor's seat: the flag never clears.
+static u32 DepartedMask(void)
+{
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_GIOVANNI);
+
+    if (slot >= WORLD_SIM_TRAINER_COUNT || !(gWayfarerWorldTrainers[slot].flags & WORLD_TRAINER_FLAG_GYM_LEADER)
+     || !FlagGet(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS))
+        return 0;
+    return 1u << slot;
+}
+
 void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
 {
     u8 slot, match;
@@ -237,10 +252,13 @@ void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
         if (NotableHaunts_GetCharacterHaunt(gWayfarerWorldTrainers[slot].characterId) != 0)
             MarkSlot(ctx, gWayfarerWorldTrainers[slot].characterId, WORLD_STATE_PINNED);
     }
+    ctx->departedMask = DepartedMask();
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
     {
         const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[slot];
-        if (!(trainer->flags & WORLD_TRAINER_FLAG_GYM_LEADER) || trainer->badgeRegion >= ARRAY_COUNT(sBadgeRegions))
+        // A leader who has left their Gym is never locked in it, badge or not.
+        if (!(trainer->flags & WORLD_TRAINER_FLAG_GYM_LEADER) || trainer->badgeRegion >= ARRAY_COUNT(sBadgeRegions)
+         || (ctx->departedMask & (1u << slot)))
             continue;
         if (!GetBadgeStateForRegion(sBadgeRegions[trainer->badgeRegion], trainer->badgeIndex))
             MarkSlot(ctx, trainer->characterId, WORLD_STATE_HOME_LOCKED);

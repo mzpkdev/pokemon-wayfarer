@@ -250,6 +250,8 @@ def main(argv=None):
     parser.add_argument("--resolve-won", action="store_true")
     parser.add_argument("--provisional", default="")
     parser.add_argument("--rising", default="")
+    parser.add_argument("--seated", default="", help="successors whose Gym is theirs (Blue at Viridian)")
+    parser.add_argument("--departed", default="", help="Gym Leaders who have left their Gym for good (Giovanni)")
     parser.add_argument("--json", type=Path, help="write the summary JSON here")
     parser.add_argument("--itinerary", type=Path, help="write the per-heartbeat itinerary TSV here")
     parser.add_argument("--binary", type=Path, default=GAME / "build/wayfarer_world_report/sim_report")
@@ -261,7 +263,8 @@ def main(argv=None):
     cli = ["--heartbeats", str(args.heartbeats), "--wp", str(args.wp), "--badges", badges]
     if args.path:
         cli += ["--path", ",".join(str(m) for m in resolve_maps(args.path.split(","), maps))]
-    for flag, value in (("--lineup", args.lineup), ("--provisional", args.provisional), ("--rising", args.rising)):
+    for flag, value in (("--lineup", args.lineup), ("--provisional", args.provisional), ("--rising", args.rising),
+                        ("--seated", args.seated), ("--departed", args.departed)):
         if value:
             cli += [flag, ",".join(str(i) for i in resolve_ids(value.split(","), notables))]
     if args.resolve_at >= 0:

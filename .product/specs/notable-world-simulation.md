@@ -60,7 +60,7 @@ row that applies wins:
 | Away: league | They are in the accepted event's [event lineup](leagues.md#event-lineup), from acceptance until the event ends (won, lost, or left). | Not shown anywhere. They are at the league. |
 | Away: partner | They walk with the player ([notable interactions](notable-interactions.md#walk-with-me)): their record says Away: partner and the engine's NPC follower is a notable partner. Later, also the resolved Masters [partner](../roadmap/specs/sevii-masters.md#partner) of a [Master](sevii-masters.md#master). | Shown only as the player's follower. They travel with the player. |
 | Pinned at a haunt | v0 [haunt placement](notable-haunts.md#placement) has placed them at a haunt. | Shown at the haunt. |
-| Home-locked | A Gym Leader whose badge the player doesn't hold yet. | In their Gym, as the Gym's own leader object. No local actor. |
+| Home-locked | A Gym Leader whose badge the player doesn't hold yet, unless they have [departed](#departure). | In their Gym, as the Gym's own leader object. No local actor. |
 | Simulated | Everyone else. | Travelling or dwelling in the world below. |
 
 The first four are **derived**: recomputed from league state, the partner,
@@ -84,7 +84,8 @@ Either one is **inside** when the trainer's current node is an interior
 
 - **From a league:** they reappear at their home base and pick their next
   step at once, as if a dwell had just run out. Their
-  [life event](#life-events) starts with it.
+  [life event](#life-events) starts with it. A departed leader has no home
+  base: see [departure](#departure).
 - **From the partner role** (another contact was asked): the same, with
   their routine at its first step.
 - **From a haunt:** they start dwelling on the haunt's map with dwell 0, so
@@ -114,6 +115,43 @@ their record is dwelling at home in their Gym, and hidden otherwise. A leader
 at home in their Gym takes no local actor and doesn't count towards the
 Gym's [capacity](notable-spots.md#capacity). While a leader is pinned at
 a haunt or away and still unbeaten, their Gym object stays shown.
+
+#### Departure
+
+Giovanni leaves the Viridian Gym for good at his
+[finale](frlg-kanto-viridian-finale.md#victory-reward-and-departure)
+(`FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS`). From the first heartbeat after it,
+his record is **departed**, for good, and he is a **drifter** with no home:
+
+- He holds no Gym: his home step leads nowhere and the Gym is no longer his
+  [home place](#home-places). He is never Home-locked, badge or not.
+- His cycle drops its home step: he alternates gamble and lie low, the
+  Celadon Game Corner and the Burned Tower. A recovering life event's home
+  step is dropped too. When no step fits, he stays where he is.
+- He never stops in or heads for Viridian City or a building whose door
+  opens onto it (its Gym among them), whatever the step or life event. His
+  trip between the Game Corner and the Burned Tower takes the Magnet Train,
+  not Viridian. A rarer trip to a spot near his old home may cross Viridian
+  City on a travel lane, one hop at a time, without stopping.
+- He has no home base to come back to. Back from a league or the partner
+  role, he is put straight at his next step's spot, as New Game seats
+  everyone. He picks that step in step 2 of the heartbeat,
+  [spread over frames](#heartbeat) one spot choice at a time, like anyone
+  coming back. If no step fits, he stays away
+  as he was and tries again at the next heartbeat. New Game and a content
+  change seat him the same way.
+
+Departing while he is bound for home, at home in the Gym, Home-locked,
+anywhere in Viridian City, or bound for a spot there sends him offstage and
+on to his next spot in the same heartbeat, so nobody sees him walk out. Elsewhere he carries on with his current
+step. While he is in view (a local actor, or shown in a connection strip),
+the departure waits for a heartbeat that doesn't show him. A save from
+before departure was latched departs at its load or next heartbeat. Before
+the finale, nothing about him changes.
+
+The [phone](notable-trainers.md#phone-contacts) and every "is the leader at
+home" check read this record, so they name where he really is and never the
+Viridian Gym.
 
 ### Known limitation: walking sprites
 
@@ -493,7 +531,8 @@ favourite is the Vermilion harbour named spot, which lists visit, and
 his gamble favourite is the Celadon Game Corner, 5 map hops from Vermilion.
 Giovanni's is gamble → lie low → home: the Celadon Game Corner and the
 Burned Tower (the only lie-low named spot, in Johto) are both beyond his
-8-hop radius from Viridian, so his favourites reach them. The routines
+8-hop radius from Viridian, so his favourites reach them. Once he has
+[departed](#departure), his cycle is gamble → lie low. The routines
 file's build check finds a candidate for every step of every cycle; the
 [itinerary report](#debug-and-balance-report) shows skips per trainer in
 play.
@@ -525,7 +564,8 @@ place**:
 - **Gym Leaders:** their own Gym, shown by the Gym's leader object, not a
   local actor ([who is simulated](#who-is-simulated)). It is always
   available. So is a seated successor's: Blue's, once he holds the Viridian
-  Gym.
+  Gym. A departed leader (Giovanni) has no home place, and his home step is
+  dropped ([departure](#departure)).
 - **Everyone else:** on the home map only, the first of: a named spot
   listing home (none in the starting list), the home map's first town
   square, the home map's first spot of any kind, in spot-table order.
@@ -556,7 +596,7 @@ only from saved league state and TR:
 
 | Life event | Who | Steps |
 | --- | --- | --- |
-| Celebrating | The trainer who became a league's reigning champion at that event's resolution: the strongest of a declined event or of an accepted event the player lost or left, or the Masters partner crowned by a lost final ([reigning champion](leagues.md#reigning-champion)). | relax, then visit, limited to public kinds and the home map first (then the narrow radius). |
+| Celebrating | The trainer who became a league's reigning champion at that event's resolution: the strongest of a declined event or of an accepted event the player lost or left, or the Masters partner crowned by a lost final ([reigning champion](leagues.md#reigning-champion)). | relax, then visit, limited to public kinds and the home map first (then the narrow radius). A departed leader skips his old home town. |
 | Brooding | The trainer who lost the final: in an accepted event the player won, the last member in battle order (fought in match 5; at the Masters, the partner). | lie low, then train, limited to remote spots and picking the **farthest** candidate in radius instead of the nearest. |
 | Recovering | Every other member of the resolved event's lineup, accepted or declined. Fatigue (50) applies to the same trainers. | home, then relax. |
 | Preparing | Derived, not stored: either the trainer is in the **provisional lineup** while an invitation waits for an answer, or their [momentum](notable-haunts.md#momentum) is rising. | Provisional lineup: every non-home step becomes train. Rising momentum: a relax or sightsee step becomes train. |
@@ -593,7 +633,8 @@ When a dwell runs out (in a heartbeat, or locally while watched):
 2. Pick the step's spot ([choosing](#choosing-the-steps-spot)).
 3. **Skipped:** with no candidate, move to the following step, at most
    one full cycle in one advance. If nothing fits, go home (or, for a
-   trainer with no home place, stay where they are with dwell 1).
+   trainer with no home place or a departed leader, stay where they are
+   with dwell 1).
 4. Save the destination and dwell; the trainer becomes Travelling, or
    Dwelling at once if the spot is on their current node.
 
@@ -716,7 +757,8 @@ else spawns at a spot, an edge, or a door.
 | `stayBits` | 2 | Reserved, always zero. |
 | `waited` | 1 | Blocked last heartbeat. |
 | `seated` | 1 | A successor holds their Gym ([successors](#who-is-simulated)); latched once set. Zero in older saves. |
-| reserved | 2 | Zero. |
+| `departed` | 1 | A Gym Leader has left their Gym for good ([departure](#departure)); latched once set. Zero in older saves. |
+| reserved | 1 | Zero. |
 
 **Local actor block, 9 bytes:** 3 entries, one per actor on the player's
 map at save time: the trainer (6 bits), x and y (8 bits each), and facing
@@ -794,13 +836,15 @@ On every load, before the overworld runs:
 1. **Content change.** If the saved content hash differs from the build's
    (the graph or spot table changed), re-seat every record as New Game
    does, keeping each trainer's cycle step and life event (a successor is
-   seated again while the succession holds). It is never an
+   seated again while the succession holds, and Giovanni departed again
+   once he has left). It is never an
    invalid save.
 2. **Checks.** Each record's node exists; a spot destination exists and
    its node is reachable; `destKind` is never the reserved value; arrival
    is a known value and is none while Dwelling; activity is a known value;
    `lifeSteps` is 0 when `lifeEvent` is none; `seated` is set only on a
-   successor's record; the reserved bits are zero.
+   successor's record; `departed` is set only on a Gym Leader's record,
+   which is then never Home-locked; the reserved bits are zero.
    Each local actor block entry names a simulated trainer at most once.
    A failed check is an invalid save. An entry that no longer fits the
    saved location (its trainer isn't simulated or isn't on that map, or

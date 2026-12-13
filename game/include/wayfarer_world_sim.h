@@ -22,6 +22,7 @@ struct WayfarerWorldContext
     u32 risingMask;                         // momentum rising
     u32 frozenMask;                         // has a local actor or is visible in a connection strip
     u32 seatedMask;                         // a successor whose Gym is theirs now (latched into the record)
+    u32 departedMask;                       // a Gym Leader who has left their Gym for good (latched into the record)
 };
 
 enum WorldSkipReason
@@ -87,6 +88,8 @@ struct WayfarerWorldHeartbeat
     bool8 active;                           // Begin ran and some trainer hasn't acted yet
     bool8 clean;                            // the workspace's search marks are clear
     bool8 searchLive;                       // a search for the current trainer is under way in the workspace
+    bool8 seating;                          // the current advance seats a drifter back from away
+    struct WayfarerWorldRecord returned;    // that drifter's record as he came back, kept if no step fits
 };
 
 // Applies the derived states and fixes who acts, in which order. The frozen
@@ -147,6 +150,7 @@ void WorldSim_Arrive(struct WayfarerWorldState *state, u8 slot);
 // Queries.
 u16 WorldSim_DestNode(const struct WayfarerWorldState *state, u8 slot);
 bool8 WorldSim_HoldsGym(const struct WayfarerWorldState *state, u8 slot);
+bool8 WorldSim_IsDeparted(const struct WayfarerWorldState *state, u8 slot);
 u16 WorldSim_NodeMap(u16 node);
 bool8 WorldSim_IsSimulated(const struct WayfarerWorldRecord *record);
 u8 WorldSim_DwellFor(u8 activity);

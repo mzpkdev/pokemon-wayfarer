@@ -12,6 +12,9 @@
 
 #if IS_WAYFARER
 
+// WORLD_SIM_NO_DEPARTURE compiles out every path of a Gym Leader's departure (notable-world-simulation.md,
+// "Departure"), for the offline guard that a record whose leader never departed runs byte for byte as without it.
+
 #define EDGE_NONE   0xFFFF
 #define VIA_SOURCE  0xFFFE
 #define HOPS_NONE   0xFF
@@ -237,16 +240,54 @@ u8 WorldSim_TemplateEmote(const struct WayfarerWorldSpot *spot, u8 activity)
     return WORLD_EMOTE_NONE;
 }
 
-// Holds a Gym now: every Gym Leader, and a successor once seated (Blue at Viridian). Their home step leads to the
-// Gym, where they take no room; their own Gym is no visit. Everything a Gym holder does turns on this, so an
-// unseated successor lives exactly as a trainer with no Gym.
+// Holds a Gym now: every Gym Leader until they depart (Giovanni after his finale), and a successor once seated (Blue
+// at Viridian). Their home step leads to the Gym, where they take no room; their own Gym is no visit. Everything a
+// Gym holder does turns on this, so an unseated successor lives exactly as a trainer with no Gym.
 bool8 WorldSim_HoldsGym(const struct WayfarerWorldState *state, u8 slot)
 {
     u8 flags = Trainer(slot)->flags;
     if (flags & WORLD_TRAINER_FLAG_GYM_LEADER)
+#ifndef WORLD_SIM_NO_DEPARTURE
+        return !state->records[slot].departed;
+#else
         return TRUE;
+#endif
     return (flags & WORLD_TRAINER_FLAG_SUCCESSOR) && state->records[slot].seated;
 }
+
+// Left their Gym for good: a drifter with no home. No home step, no home place, no home base to come back to, and
+// never on their old home map or in a building whose door opens onto it.
+bool8 WorldSim_IsDeparted(const struct WayfarerWorldState *state, u8 slot)
+{
+#ifndef WORLD_SIM_NO_DEPARTURE
+    return state->records[slot].departed;
+#else
+    return FALSE;
+#endif
+}
+
+#ifndef WORLD_SIM_NO_DEPARTURE
+
+// A drifter's old home: the home map itself, and every building whose door opens onto it (the Gym among them).
+static bool8 IsFormerHomeNode(u8 slot, u16 node)
+{
+    const struct WayfarerWorldNode *data = &gWayfarerWorldNodes[node];
+    u16 home = Trainer(slot)->homeMap;
+    u8 i;
+
+    if (data->map == home)
+        return TRUE;
+    if (!(data->flags & WORLD_NODE_FLAG_INTERIOR))
+        return FALSE;
+    for (i = 0; i < data->edgeCount; i++)
+    {
+        const struct WayfarerWorldEdge *edge = &gWayfarerWorldEdges[data->firstEdge + i];
+        if (edge->kind == WORLD_EDGE_WARP && gWayfarerWorldNodes[edge->target].map == home)
+            return TRUE;
+    }
+    return FALSE;
+}
+#endif
 
 // The node a record is heading for: its spot's node, or the Gym of whoever holds one.
 u16 WorldSim_DestNode(const struct WayfarerWorldState *state, u8 slot)
@@ -790,6 +831,13 @@ static bool8 SpotFits(const struct WayfarerWorldState *state, u8 slot, u16 spot,
     const struct WayfarerWorldSpot *data = &gWayfarerWorldSpots[spot];
     bool8 public = (data->flags & WORLD_SPOT_FLAG_PUBLIC) != 0;
 
+#ifndef WORLD_SIM_NO_DEPARTURE
+    if (WorldSim_IsDeparted(state, slot) && IsFormerHomeNode(slot, data->node))
+    {
+        pick->reasons |= REASON(WORLD_SKIP_RADIUS);
+        return FALSE;
+    }
+#endif
     if (!home)
     {
         bool8 aloof = (Trainer(slot)->flags & WORLD_TRAINER_FLAG_ALOOF) != 0;
@@ -954,6 +1002,14 @@ static bool8 ChooseSpot(struct WayfarerWorldState *state, u8 slot, const struct 
     sHeldReady = FALSE;
     if (activity == WORLD_ACTIVITY_HOME)
     {
+#ifndef WORLD_SIM_NO_DEPARTURE
+        // A drifter has no home to go to: the step is dropped, not skipped for want of a spot.
+        if (WorldSim_IsDeparted(state, slot))
+        {
+            sOccupancyActive = FALSE;
+            return FALSE;
+        }
+#endif
         if (WorldSim_HoldsGym(state, slot))
         {
             sOccupancyActive = FALSE;
@@ -1128,6 +1184,15 @@ static void Seat(struct WayfarerWorldState *state, u8 slot, const struct Wayfare
         if (!chosen)
             record->step = (record->step + 1) % trainer->cycleLength;
     }
+#ifndef WORLD_SIM_NO_DEPARTURE
+    if (!chosen && WorldSim_IsDeparted(state, slot))
+    {
+        // No home base to fall back to: still unplaced (away), seated by the next heartbeat's return.
+        record->destKind = WORLD_DEST_NONE;
+        record->destId = 0;
+        return;
+    }
+#endif
     if (!chosen)
         FallBack(state, slot, ctx, trace);
     if (record->state == WORLD_STATE_TRAVELLING)
@@ -1136,6 +1201,35 @@ static void Seat(struct WayfarerWorldState *state, u8 slot, const struct Wayfare
         WorldSim_Arrive(state, slot);
     }
 }
+
+#ifndef WORLD_SIM_NO_DEPARTURE
+// A drifter coming back from away has no home base to reappear at: he takes his routine's next step (a life event's
+// first) and is put straight at its spot, as New Game seats everyone. The record stays away (unplaced, counting
+// nowhere) while he chooses, one spot choice per heartbeat unit as every routine advance. This ends it: with no step
+// fitting he is put back as he came (away, no longer anyone's partner) and tries again at the next heartbeat.
+static void SeatDrifterDone(struct WayfarerWorldState *state, u8 slot, const struct WayfarerWorldRecord *returned)
+{
+    struct WayfarerWorldRecord *record = &state->records[slot];
+
+    if (record->destKind != WORLD_DEST_SPOT)
+    {
+        *record = *returned;
+        return;
+    }
+    record->node = WorldSim_DestNode(state, slot);
+    WorldSim_Arrive(state, slot);
+}
+
+// The same, all at once (WorldSim_ApplyDerived).
+static void SeatDrifter(struct WayfarerWorldState *state, u8 slot, const struct WayfarerWorldContext *ctx,
+                        struct WayfarerWorldTrace *trace)
+{
+    struct WayfarerWorldRecord returned = state->records[slot];
+
+    WorldSim_AdvanceRoutine(state, slot, ctx, trace);
+    SeatDrifterDone(state, slot, &returned);
+}
+#endif
 
 // ---------------------------------------------------------------------------
 // Derived states (notable-world-simulation.md, "Who is simulated").
@@ -1172,6 +1266,37 @@ static void TakeGym(struct WayfarerWorldRecord *record)
     }
 }
 
+#ifndef WORLD_SIM_NO_DEPARTURE
+// A Gym Leader leaves their Gym for good (Giovanni after his finale). Bound for home, home-locked, or anywhere in
+// their old home town, they go offstage (away) and the return from away seats them straight at their next step's
+// spot, so nobody sees them leave. Elsewhere they carry on, with no home step from then on.
+static void Depart(struct WayfarerWorldState *state, u8 slot)
+{
+    struct WayfarerWorldRecord *record = &state->records[slot];
+    bool8 home = record->destKind == WORLD_DEST_HOME;
+
+    record->departed = TRUE;
+    if (home)
+    {
+        record->destKind = WORLD_DEST_NONE;
+        record->destId = 0;
+    }
+    if (record->state == WORLD_STATE_HOME_LOCKED
+     || (WorldSim_IsSimulated(record)
+      && (home || IsFormerHomeNode(slot, record->node)
+       || (record->destKind == WORLD_DEST_SPOT && IsFormerHomeNode(slot, SpotNode(record->destId))))))
+    {
+        record->state = WORLD_STATE_AWAY_LEAGUE;
+        record->destKind = WORLD_DEST_NONE;
+        record->destId = 0;
+        record->arrival = WORLD_ARRIVAL_NONE;
+        record->crossing = 0;
+        record->dwell = 0;
+        record->waited = FALSE;
+    }
+}
+#endif
+
 // The routine starts at its first step: a home first step is the one being
 // done now; otherwise the next advance takes step 0.
 static void RestartCycle(struct WayfarerWorldRecord *record, u8 slot)
@@ -1201,6 +1326,14 @@ static u32 ApplyDerived(struct WayfarerWorldState *state, const struct WayfarerW
             TakeGym(record);
             changed |= 1u << slot;
         }
+#ifndef WORLD_SIM_NO_DEPARTURE
+        // Departed, under the same rule: never while he is in view.
+        if ((ctx->departedMask & (1u << slot)) && !record->departed && !(ctx->frozenMask & (1u << slot)))
+        {
+            Depart(state, slot);
+            changed |= 1u << slot;
+        }
+#endif
         current = WorldSim_IsSimulated(record) ? WORLD_DERIVED_NONE : record->state;
 
         // Pinned again: on today's haunt's map (it may be another haunt), heading nowhere.
@@ -1224,6 +1357,9 @@ static u32 ApplyDerived(struct WayfarerWorldState *state, const struct WayfarerW
         // Back from Away onto a full home map: stay away until there is
         // room, so the return never overfills it (capacity on the move).
         if (want == WORLD_DERIVED_NONE && (current == WORLD_STATE_AWAY_LEAGUE || current == WORLD_STATE_AWAY_PARTNER)
+#ifndef WORLD_SIM_NO_DEPARTURE
+         && !WorldSim_IsDeparted(state, slot)
+#endif
          && IsMapFull(state, Trainer(slot)->homeNode, slot))
             continue;
         changed |= 1u << slot;
@@ -1262,6 +1398,21 @@ static u32 ApplyDerived(struct WayfarerWorldState *state, const struct WayfarerW
             record->step = Trainer(slot)->cycleLength - 1;
             // fallthrough
         case WORLD_STATE_AWAY_LEAGUE:
+#ifndef WORLD_SIM_NO_DEPARTURE
+            if (WorldSim_IsDeparted(state, slot))
+            {
+                // No home base: still away while he picks his next step, and placed straight at its spot.
+                record->state = WORLD_STATE_AWAY_LEAGUE;
+                record->destKind = WORLD_DEST_NONE;
+                record->destId = 0;
+                record->dwell = 0;
+                if (returning != NULL)
+                    *returning |= 1u << slot;
+                else
+                    SeatDrifter(state, slot, ctx, trace);
+                break;
+            }
+#endif
             // Back at the home base, picking the next step at once. Whatever
             // spot they held before going away is no longer theirs.
             record->node = Trainer(slot)->homeNode;
@@ -1593,6 +1744,7 @@ static void StartAdvance(struct WayfarerWorldHeartbeat *hb)
     hb->phase = HB_PHASE_ADVANCE;
     hb->attempt = 0;
     hb->attemptMax = 0;
+    hb->seating = FALSE;
 }
 
 static void NextTrainer(struct WayfarerWorldHeartbeat *hb)
@@ -1642,6 +1794,16 @@ bool8 WorldSim_HeartbeatStep(struct WayfarerWorldHeartbeat *hb, struct WayfarerW
         case HB_PHASE_START:
         default:
             spent++;
+#ifndef WORLD_SIM_NO_DEPARTURE
+            // Only a drifter coming back acts while away (Begin orders nobody else who isn't simulated).
+            if (record->state == WORLD_STATE_AWAY_LEAGUE && WorldSim_IsDeparted(state, slot))
+            {
+                hb->returned = *record;
+                StartAdvance(hb);
+                hb->seating = TRUE;
+                break;
+            }
+#endif
             if (record->state == WORLD_STATE_DWELLING)
             {
                 if (record->dwell > 0)
@@ -1743,7 +1905,13 @@ bool8 WorldSim_HeartbeatStep(struct WayfarerWorldHeartbeat *hb, struct WayfarerW
         case HB_PHASE_ADVANCE:
             spent++;
             if (AdvanceRoutineStep(state, slot, &ctx, trace, &hb->attempt, &hb->attemptMax))
+            {
+#ifndef WORLD_SIM_NO_DEPARTURE
+                if (hb->seating)
+                    SeatDrifterDone(state, slot, &hb->returned);
+#endif
                 NextTrainer(hb);
+            }
             break;
         }
     }
@@ -1775,6 +1943,9 @@ static void SeatAll(struct WayfarerWorldState *state, const struct WayfarerWorld
 
         *record = (struct WayfarerWorldRecord){0};
         record->seated = (ctx->seatedMask >> slot) & 1;
+#ifndef WORLD_SIM_NO_DEPARTURE
+        record->departed = (ctx->departedMask >> slot) & 1;
+#endif
         record->node = Trainer(slot)->homeNode;
         record->destKind = WORLD_DEST_NONE;
         // Not placed yet: an away state keeps unseated trainers out of the
@@ -1857,8 +2028,15 @@ bool8 WorldSim_IsValid(const struct WayfarerWorldState *state, void *workspace)
          && (WorldSim_HoldsGym(state, slot) ? record->destId != WORLD_SPOT_NONE
                                             : record->destId >= gWayfarerWorldSpotCount))
             return FALSE;
+#ifndef WORLD_SIM_NO_DEPARTURE
+        if (record->state == WORLD_STATE_HOME_LOCKED && (!IsBadgeLeader(slot) || record->departed))
+            return FALSE;
+        if (record->departed && !IsBadgeLeader(slot))
+            return FALSE;
+#else
         if (record->state == WORLD_STATE_HOME_LOCKED && !IsBadgeLeader(slot))
             return FALSE;
+#endif
         if (record->seated && !(Trainer(slot)->flags & WORLD_TRAINER_FLAG_SUCCESSOR))
             return FALSE;
         if (!WorldSim_IsSimulated(record))
