@@ -259,6 +259,7 @@
       "simulated": true,
       "graphics": "OBJ_EVENT_GFX_BLUE_HNS",
       "home": "PalletTown_hns",
+      "succeeds": "giovanni",
       "cycle": [
         "train",
         "visit",

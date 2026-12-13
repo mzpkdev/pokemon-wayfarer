@@ -1791,7 +1791,9 @@ bit** is clear, the trail follow-up takes the place of the proposal or
 `QUIRK`: "Still got my parcel?" and where the recipient is, checked in
 this order: travelling with the player or in the accepted lineup (the
 [away line](#away-lines)); their Gym's town while their Gym object is
-shown, or their current haunt ("Last I heard, {OTHER} was around
+shown (Blue's is Viridian City once he
+[holds its Gym](frlg-kanto-viridian-finale.md#blue-succeeds-giovanni)),
+or their current haunt ("Last I heard, {OTHER} was around
 {PLACE}."); else "Nobody's seen {OTHER} around lately." Then `BYE`. It sets the trail bit, so it plays
 once and the next talk returns to the haunt's own quest.
 
@@ -14929,7 +14931,7 @@ script.
   local ids under an old save, but never show, and no Wayfarer script
   fights or pays a leader there. Blue's seat goes too: his
   Wayfarer Dojo battle after the first Indigo win is retired with the room,
-  and is planned as his Viridian Gym rematch ([Gym Leader rematches](../roadmap/specs/gym-leader-rematches.md#viridian)). The row of
+  and returns as his Viridian Gym rematch ([Gym Leader rematches](gym-leader-rematches.md#seats)). The row of
   Battle Point exchange clerks and move tutors stays, so Battle Points won
   in Hoenn are still spent there. The training hall's nurse stays.
 - **Old saves.** The cameo and `FLAG_HIDE_DOJO_*` flags stay defined, since

@@ -12,6 +12,7 @@
 #include "wayfarer_daily_slots.h"
 #include "wayfarer_origin.h"
 #include "wayfarer_persistence.h"
+#include "wayfarer_world.h"
 #include "wayfarer_world_data.h"
 #include "wayfarer_world_sim.h"
 #include "constants/flags.h"
@@ -180,8 +181,15 @@ bool8 NotableHaunts_IsGymObjectShown(u8 characterId)
 {
     const struct NotableHauntGymObject *faceOnly;
     const struct WayfarerWorldTrainer *trainer;
-    u8 slot;
+    u8 slot = WorldSim_SlotForCharacter(characterId);
 
+    // A successor has no hometown of their own: their Gym's object (Blue's, at Viridian) is theirs once they hold it.
+    if (slot < WORLD_SIM_TRAINER_COUNT && (gWayfarerWorldTrainers[slot].flags & WORLD_TRAINER_FLAG_SUCCESSOR))
+    {
+        trainer = &gWayfarerWorldTrainers[slot];
+        return WorldSim_HoldsGym(WayfarerWorld_GetState(), slot)
+            && IsTemplateShown(WorldSim_NodeMap(trainer->gymNode), trainer->leaderLocalId);
+    }
     if (NotableHaunts_GetTrainerHometown(characterId) == HAUNT_HOMETOWN_NONE)
         return FALSE;
     if (characterId == NOTABLE_TRAINER_GIOVANNI)
@@ -193,7 +201,6 @@ bool8 NotableHaunts_IsGymObjectShown(u8 characterId)
     faceOnly = FaceOnlyGym(characterId);
     if (faceOnly != NULL)
         return IsTemplateShown(faceOnly->map, faceOnly->localIds[0]);
-    slot = WorldSim_SlotForCharacter(characterId);
     if (slot >= WORLD_SIM_TRAINER_COUNT)
         return TRUE;
     trainer = &gWayfarerWorldTrainers[slot];

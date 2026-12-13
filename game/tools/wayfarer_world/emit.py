@@ -88,7 +88,8 @@ def activity_byte(s):
 def trainer_flags(t):
     parts = [name for bit, name in ((1, "WORLD_TRAINER_FLAG_TRAVELLER"),
                                     (2, "WORLD_TRAINER_FLAG_ALOOF"),
-                                    (4, "WORLD_TRAINER_FLAG_GYM_LEADER")) if t.flags & bit]
+                                    (4, "WORLD_TRAINER_FLAG_GYM_LEADER"),
+                                    (8, "WORLD_TRAINER_FLAG_SUCCESSOR")) if t.flags & bit]
     return " | ".join(parts) or "0"
 
 

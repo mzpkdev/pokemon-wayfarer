@@ -958,4 +958,170 @@ TEST("Trainers back from the league never overfill home and choose in slices")
     Free(workspace);
 }
 
+// Blue's successor row (routines.json "succeeds": "giovanni"): Giovanni's Gym, held only once seated.
+TEST("Blue's successor row names Giovanni's Gym and his own Gym object")
+{
+    const struct WayfarerWorldTrainer *blue = &gWayfarerWorldTrainers[WorldSim_SlotForCharacter(NOTABLE_TRAINER_BLUE)];
+    const struct WayfarerWorldTrainer *giovanni = &gWayfarerWorldTrainers[WorldSim_SlotForCharacter(NOTABLE_TRAINER_GIOVANNI)];
+    u8 slot;
+
+    EXPECT(blue->flags & WORLD_TRAINER_FLAG_SUCCESSOR);
+    EXPECT(!(blue->flags & WORLD_TRAINER_FLAG_GYM_LEADER));
+    EXPECT_EQ(blue->gymNode, giovanni->gymNode);
+    EXPECT_EQ(blue->ownGymSpot, giovanni->ownGymSpot);
+    EXPECT_NE(blue->leaderLocalId, 0);
+    EXPECT_NE(blue->leaderLocalId, giovanni->leaderLocalId);
+    // His home base and home place stay Pallet's.
+    EXPECT_EQ(blue->homeMap, MAP_PALLET_TOWN_HNS);
+    EXPECT_NE(blue->homePlace, WORLD_SPOT_NONE);
+    EXPECT_EQ(blue->badgeRegion, WORLD_REGION_NONE);
+    for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
+    {
+        if (gWayfarerWorldTrainers[slot].characterId != NOTABLE_TRAINER_BLUE)
+            EXPECT(!(gWayfarerWorldTrainers[slot].flags & WORLD_TRAINER_FLAG_SUCCESSOR));
+    }
+}
+
+TEST("Unseated, Blue goes home to Pallet and may visit Viridian's Gym; seated, home is that Gym")
+{
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_BLUE);
+    const struct WayfarerWorldTrainer *blue = &gWayfarerWorldTrainers[slot];
+    struct WayfarerWorldRecord *record = &sState.records[slot];
+    u16 gymMap = WorldSim_NodeMap(blue->gymNode), heartbeat;
+    bool8 homeAtPallet = FALSE, homeInGym = FALSE;
+
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    EXPECT(!record->seated);
+    EXPECT(!WorldSim_HoldsGym(&sState, slot));
+    for (heartbeat = 0; heartbeat < HEARTBEATS; heartbeat++)
+    {
+        WorldSim_Heartbeat(&sState, &ctx, workspace, NULL);
+        if (record->destKind == WORLD_DEST_HOME)
+        {
+            EXPECT_EQ((u32)record->destId, blue->homePlace);
+            EXPECT_NE(WorldSim_DestNode(&sState, slot), blue->gymNode);
+            homeAtPallet = TRUE;
+        }
+    }
+    EXPECT(homeAtPallet);
+
+    // Giovanni gone and the Indigo win in: seated, for good.
+    ctx.seatedMask = 1u << slot;
+    WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
+    EXPECT(record->seated);
+    EXPECT(WorldSim_HoldsGym(&sState, slot));
+    EXPECT(WorldSim_IsValid(&sState, workspace));
+    ctx.seatedMask = 0;
+    WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
+    EXPECT(record->seated);
+    for (heartbeat = 0; heartbeat < HEARTBEATS; heartbeat++)
+    {
+        WorldSim_Heartbeat(&sState, &ctx, workspace, NULL);
+        EXPECT(WorldSim_IsValid(&sState, workspace));
+        EXPECT(CapsHold(&sState));
+        // His own Gym is never a visit.
+        EXPECT(!(record->destKind == WORLD_DEST_SPOT && record->destId == blue->ownGymSpot));
+        if (record->destKind == WORLD_DEST_HOME)
+        {
+            EXPECT_EQ((u32)record->destId, WORLD_SPOT_NONE);
+            EXPECT_EQ(WorldSim_DestNode(&sState, slot), blue->gymNode);
+            if (record->state == WORLD_STATE_DWELLING && record->node == blue->gymNode)
+            {
+                // At home in his Gym he takes no room there.
+                u8 others = WorldSim_Occupancy(&sState, gymMap, slot);
+                EXPECT_EQ(WorldSim_Occupancy(&sState, gymMap, 0xFF), others);
+                homeInGym = TRUE;
+            }
+        }
+    }
+    EXPECT(homeInGym);
+    Free(workspace);
+}
+
+TEST("Seating Blue mid-way home ends that trip where he stands")
+{
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_BLUE);
+    const struct WayfarerWorldTrainer *blue = &gWayfarerWorldTrainers[slot];
+    struct WayfarerWorldRecord *record = &sState.records[slot];
+    u16 node;
+
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    // Travelling to his Pallet home place, a hop from home.
+    node = gWayfarerWorldEdges[gWayfarerWorldNodes[blue->homeNode].firstEdge].target;
+    record->node = node;
+    record->state = WORLD_STATE_TRAVELLING;
+    record->destKind = WORLD_DEST_HOME;
+    record->destId = blue->homePlace;
+    record->activity = WORLD_ACTIVITY_HOME;
+    ASSUME(WorldSim_IsValid(&sState, workspace));
+    ctx.seatedMask = 1u << slot;
+    EXPECT_EQ(WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL) & (1u << slot), 1u << slot);
+    EXPECT(record->seated);
+    EXPECT_EQ((u32)record->node, node);
+    EXPECT_EQ((u32)record->state, WORLD_STATE_DWELLING);
+    EXPECT_EQ((u32)record->destKind, WORLD_DEST_NONE);
+    EXPECT_EQ((u32)record->dwell, 1);
+    EXPECT(WorldSim_IsValid(&sState, workspace));
+    // A content change re-seats him seated, and his home step leads to the Gym.
+    WorldSim_Reseat(&sState, &ctx, workspace);
+    EXPECT(record->seated);
+    EXPECT(WorldSim_IsValid(&sState, workspace));
+    Free(workspace);
+}
+
+TEST("Blue's seat waits while he is in view, and takes effect at the next heartbeat out of view")
+{
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_BLUE);
+    const struct WayfarerWorldTrainer *blue = &gWayfarerWorldTrainers[slot];
+    struct WayfarerWorldRecord *record = &sState.records[slot];
+    struct WayfarerWorldRecord before;
+    u16 node;
+
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    // Walking home to Pallet, in view: a local actor holds him (frozen).
+    node = gWayfarerWorldEdges[gWayfarerWorldNodes[blue->homeNode].firstEdge].target;
+    record->node = node;
+    record->state = WORLD_STATE_TRAVELLING;
+    record->destKind = WORLD_DEST_HOME;
+    record->destId = blue->homePlace;
+    record->activity = WORLD_ACTIVITY_HOME;
+    ASSUME(WorldSim_IsValid(&sState, workspace));
+    ctx.seatedMask = 1u << slot;
+    ctx.frozenMask = 1u << slot;
+    before = *record;
+    EXPECT_EQ(WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL) & (1u << slot), 0);
+    EXPECT(!record->seated);
+    EXPECT(memcmp(record, &before, sizeof(before)) == 0);
+    // Out of view: seated now, the trip ending where he stands.
+    ctx.frozenMask = 0;
+    WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
+    EXPECT(record->seated);
+    EXPECT_EQ((u32)record->state, WORLD_STATE_DWELLING);
+    EXPECT_EQ((u32)record->destKind, WORLD_DEST_NONE);
+    EXPECT(WorldSim_IsValid(&sState, workspace));
+    Free(workspace);
+}
+
+TEST("Only a successor's record may be seated")
+{
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    ASSUME(WorldSim_IsValid(&sState, workspace));
+    sState.records[WorldSim_SlotForCharacter(NOTABLE_TRAINER_LORELEI)].seated = TRUE;
+    EXPECT(!WorldSim_IsValid(&sState, workspace));
+    Free(workspace);
+}
+
 #endif // IS_WAYFARER

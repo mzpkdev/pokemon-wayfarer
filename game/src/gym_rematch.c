@@ -14,6 +14,7 @@
 #include "wayfarer_local_adventures.h"
 #include "wayfarer_persistence.h"
 #include "wayfarer_walkers.h"
+#include "wayfarer_world.h"
 #include "wayfarer_origin.h"
 #include "constants/battle.h"
 #include "constants/flags.h"
@@ -77,15 +78,16 @@ extern const u8 MossdeepCity_Gym_Text_TateAndLizaRematchDefeat[];
 extern const u8 MossdeepCity_Gym_Text_TateAndLizaRematchNeedTwoMons[];
 extern const u8 SootopolisCity_Gym_1F_Text_JuanRematchOffer[];
 extern const u8 SootopolisCity_Gym_1F_Text_JuanRematchDefeat[];
+extern const u8 ViridianCity_Gym_Text_BlueRematch[];
+extern const u8 ViridianCity_Gym_Text_BlueRematchDefeat[];
 
 #define SEAT(seat, character, trainer, offer, defeat) \
     [GYM_REMATCH_SEAT_##seat] = { NOTABLE_TRAINER_##character, trainer, offer, defeat }
-#define UNWIRED(seat, character) [GYM_REMATCH_SEAT_##seat] = { NOTABLE_TRAINER_##character, TRAINER_NONE, NULL, NULL }
 
 // Kanto's rematch encounters are the retired Dojo room's, Johto's the HNS second battles, Hoenn's Emerald's second
 // battles (singles, but for Tate & Liza's double): catalog aliases of the leader, so each battle resolves from the
-// leader's own TR and roster. Blue is not wired yet. Norman's offer is the visitor's; in the native Hoenn
-// household his father's line replaces it (GymRematch_BufferOffer).
+// leader's own TR and roster; Blue's is his Dojo battle too, once he holds the Viridian Gym. Norman's offer is the
+// visitor's; in the native Hoenn household his father's line replaces it (GymRematch_BufferOffer).
 const struct GymRematchSeatInfo gGymRematchSeats[GYM_REMATCH_SEAT_COUNT] =
 {
     SEAT(BROCK, BROCK, TRAINER_BROCK_DOJO_HNS, PewterCity_Gym_Text_BrockRematch, PewterCity_Gym_Text_BrockRematchDefeat),
@@ -95,7 +97,7 @@ const struct GymRematchSeatInfo gGymRematchSeats[GYM_REMATCH_SEAT_COUNT] =
     SEAT(JANINE, JANINE, TRAINER_JANINE_DOJO_HNS, FuchsiaCity_Gym_Text_JanineRematch, FuchsiaCity_Gym_Text_JanineRematchDefeat),
     SEAT(SABRINA, SABRINA, TRAINER_SABRINA_DOJO_HNS, SaffronCity_Gym_Text_SabrinaRematch, SaffronCity_Gym_Text_SabrinaRematchDefeat),
     SEAT(BLAINE, BLAINE, TRAINER_BLAINE_DOJO_HNS, CinnabarIsland_Gym_Text_BlaineRematch, CinnabarIsland_Gym_Text_BlaineRematchDefeat),
-    UNWIRED(BLUE, BLUE),
+    SEAT(BLUE, BLUE, TRAINER_BLUE_DOJO_HNS, ViridianCity_Gym_Text_BlueRematch, ViridianCity_Gym_Text_BlueRematchDefeat),
     SEAT(FALKNER, FALKNER, TRAINER_FALKNER_2_HNS, VioletGym_Text_Falkner_Rematch, VioletGym_Text_Falkner_RematchLoss),
     SEAT(BUGSY, BUGSY, TRAINER_BUGSY_2_HNS, AzaleaTown_Gym_Text_BugsyRematch, AzaleaTown_Gym_Text_BugsyRematchDefeat),
     SEAT(WHITNEY, WHITNEY, TRAINER_WHITNEY_2_HNS, GoldenrodCity_Gym_Text_WhitneyRematch, GoldenrodCity_Gym_Text_WhitneyRematchDefeat),
@@ -115,7 +117,6 @@ const struct GymRematchSeatInfo gGymRematchSeats[GYM_REMATCH_SEAT_COUNT] =
 };
 
 #undef SEAT
-#undef UNWIRED
 
 // One daily bit per seat, in the Hoenn bank's daily range (0x920-0x95F), which the daily reset clears. They take the
 // bits Emerald leaves unused outside the notable gifts' 0x93A-0x952: 0x953-0x95F, then 0x923-0x929, then 0x935-0x938.
@@ -186,6 +187,9 @@ static bool8 HoldsBadge(u8 characterId)
     u8 hometown = NotableHaunts_GetTrainerHometown(characterId);
     const struct NotableHauntBadge *badge;
 
+    // Blue awards no badge: his seat opens once he holds the Viridian Gym (gym-leader-rematches.md, Viridian).
+    if (characterId == NOTABLE_TRAINER_BLUE)
+        return WayfarerWorld_IsBlueSeated();
     if (hometown == HAUNT_HOMETOWN_NONE)
         return FALSE;
     badge = &gNotableHauntHometownBadges[hometown];

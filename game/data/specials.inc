@@ -812,6 +812,7 @@ gSpecials::
     def_special WayfarerHasSharedPokedex
     def_special WayfarerGrantSharedPokedex
     def_special WayfarerKanto_IsPalletOrigin
+    def_special WayfarerWorld_IsBlueSeated
     def_special WayfarerKanto_GetPhase
     def_special WayfarerKanto_GetStarterSlot
     def_special WayfarerKanto_GetCounterSlot

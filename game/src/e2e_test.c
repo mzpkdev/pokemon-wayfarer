@@ -39,6 +39,7 @@
 #include "wayfarer_persistence.h"
 #include "wayfarer_origin.h"
 #include "wayfarer_appearance.h"
+#include "wayfarer_world_data.h"
 #include "oak_speech_hns.h"
 #include "starter_choose.h"
 #include "wild_encounter.h"
@@ -98,6 +99,14 @@ STATIC_ASSERT(offsetof(struct NotableTradedSlot, species) == 8, E2ENotableTraded
 // Where the Kanto opening's receipts sit, so a journey can stand in for a save from before Mom's
 // Pokégear and Running Shoes handoff: e2e/src/journeys/wayfarer-origin-home-parity.e2e.ts.
 const u16 gE2EPalletOpeningReceiptsOffset = offsetof(struct SaveBlock3, wayfarerPalletOpening.receipts);
+// The world records in PC storage, and where a trainer row (gWayfarerWorldTrainers) keeps its character and Gym
+// node, so a journey can stand a seated successor at home in his Gym:
+// e2e/src/journeys/wayfarer-gym-rematches-viridian.e2e.ts.
+const u32 gE2EWayfarerWorldRecordsOffset = offsetof(struct PokemonStorage, wayfarerWorld.records);
+const u16 gE2EWayfarerWorldTrainerSize = sizeof(struct WayfarerWorldTrainer);
+const u16 gE2EWayfarerWorldTrainerCharacterOffset = offsetof(struct WayfarerWorldTrainer, characterId);
+const u16 gE2EWayfarerWorldTrainerGymNodeOffset = offsetof(struct WayfarerWorldTrainer, gymNode);
+STATIC_ASSERT(sizeof(struct WayfarerWorldRecord) == 8, E2EWayfarerWorldRecordSize);
 #endif
 
 STATIC_ASSERT(sizeof(struct E2ETestRequest) == 380, E2ETestRequestSize);

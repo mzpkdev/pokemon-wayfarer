@@ -21,6 +21,7 @@ struct WayfarerWorldContext
     u32 provisionalMask;                    // in the provisional lineup of a waiting invitation
     u32 risingMask;                         // momentum rising
     u32 frozenMask;                         // has a local actor or is visible in a connection strip
+    u32 seatedMask;                         // a successor whose Gym is theirs now (latched into the record)
 };
 
 enum WorldSkipReason
@@ -145,6 +146,7 @@ void WorldSim_Arrive(struct WayfarerWorldState *state, u8 slot);
 
 // Queries.
 u16 WorldSim_DestNode(const struct WayfarerWorldState *state, u8 slot);
+bool8 WorldSim_HoldsGym(const struct WayfarerWorldState *state, u8 slot);
 u16 WorldSim_NodeMap(u16 node);
 bool8 WorldSim_IsSimulated(const struct WayfarerWorldRecord *record);
 u8 WorldSim_DwellFor(u8 activity);

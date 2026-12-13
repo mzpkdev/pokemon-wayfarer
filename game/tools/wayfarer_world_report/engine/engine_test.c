@@ -29,6 +29,9 @@ bool32 SelectLeagueLineup(u8 l, u32 w, const u32 r[LEAGUE_LINEUP_SIZE], u64 a, u
 bool8 GetBadgeStateForRegion(u8 region, u8 badgeIndex) { (void)region; (void)badgeIndex; return TRUE; }
 u32 GetTrainerRating(void) { return 40; }
 u8 NotableInteractions_PartnerSlot(void) { return 0xFF; }
+// Giovanni still leads Viridian's Gym: Blue, its successor, is never seated here.
+bool8 FlagGet(u16 id) { (void)id; return FALSE; }
+bool8 HasCommittedFirstIndigoVictory(void) { return FALSE; }
 // One trainer placed at haunt 1, standing on sPinHaunt's map (none while sPinnedCharacter is 0).
 static u8 sPinnedCharacter;
 static struct NotableHaunt sPinHaunt;

@@ -8,6 +8,8 @@
 #include "wayfarer_world.h"
 
 #if IS_WAYFARER
+#include "event_data.h"
+#include "league_circuit.h"
 #include "league_events.h"
 #include "league_selection.h"
 #include "malloc.h"
@@ -19,6 +21,7 @@
 #include "trainer_rating.h"
 #include "wayfarer_walkers.h"
 #include "wayfarer_persistence.h"
+#include "constants/notable_trainers.h"
 #include "constants/regions.h"
 
 EWRAM_DATA struct WayfarerWorldDebug gWayfarerWorldDebug = {0};
@@ -50,6 +53,7 @@ struct DeferredContext
     u32 provisionalMask;
     u32 risingMask;
     u32 frozenMask;
+    u32 seatedMask;
     u16 playerMap;
     u8 derived[(WORLD_SIM_TRAINER_COUNT + 1) / 2];
 };
@@ -96,6 +100,7 @@ static void PackContext(struct DeferredContext *packed, const struct WayfarerWor
     packed->provisionalMask = ctx->provisionalMask;
     packed->risingMask = ctx->risingMask;
     packed->frozenMask = ctx->frozenMask;
+    packed->seatedMask = ctx->seatedMask;
     packed->playerMap = ctx->playerMap;
     memset(packed->derived, 0, sizeof(packed->derived));
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
@@ -113,6 +118,7 @@ static void UnpackContext(struct WayfarerWorldContext *ctx, const struct Deferre
     ctx->provisionalMask = packed->provisionalMask;
     ctx->risingMask = packed->risingMask;
     ctx->frozenMask = packed->frozenMask;
+    ctx->seatedMask = packed->seatedMask;
     ctx->playerMap = packed->playerMap;
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
     {
@@ -191,6 +197,19 @@ static u32 ProvisionalMask(u32 worldProgress)
     return mask;
 }
 
+// Blue takes the Viridian Gym once Giovanni has left it for good and the player has a committed first Indigo win
+// (gym-leader-rematches.md, Viridian). The record latches it: neither condition can undo itself.
+static u32 SeatedMask(void)
+{
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_BLUE);
+
+    if (slot >= WORLD_SIM_TRAINER_COUNT || !(gWayfarerWorldTrainers[slot].flags & WORLD_TRAINER_FLAG_SUCCESSOR))
+        return 0;
+    if (!FlagGet(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS) || !HasCommittedFirstIndigoVictory())
+        return 0;
+    return 1u << slot;
+}
+
 void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
 {
     u8 slot, match;
@@ -232,6 +251,17 @@ void WayfarerWorld_BuildContext(struct WayfarerWorldContext *ctx)
     ctx->provisionalMask = ProvisionalMask(ctx->worldProgress);
     ctx->risingMask = 0;  // Momentum isn't implemented yet.
     ctx->frozenMask = gWayfarerWorldFrozenMask;
+    ctx->seatedMask = SeatedMask();
+}
+
+// Blue holds the Viridian Gym: its Gym Guy names him, and his rematch seat opens (he awards no badge). It reads his
+// record's latched seat, as his Gym object, his home and the phone do: one fact, set by the heartbeat that seats him.
+bool8 WayfarerWorld_IsBlueSeated(void)
+{
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_BLUE);
+
+    return slot < WORLD_SIM_TRAINER_COUNT && (gWayfarerWorldTrainers[slot].flags & WORLD_TRAINER_FLAG_SUCCESSOR)
+        && WorldSim_HoldsGym(WayfarerWorld_GetState(), slot);
 }
 
 bool8 WayfarerWorld_IsLeaderUnbeaten(u8 slot)

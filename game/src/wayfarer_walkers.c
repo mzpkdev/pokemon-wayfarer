@@ -474,8 +474,7 @@ static bool8 IsLeaderHomeInGym(u8 slot)
 {
     const struct WayfarerWorldRecord *record = &State()->records[slot];
     const struct WayfarerWorldTrainer *trainer = Trainer(slot);
-    return (trainer->flags & WORLD_TRAINER_FLAG_GYM_LEADER) && record->destKind == WORLD_DEST_HOME
-        && record->node == trainer->gymNode;
+    return WorldSim_HoldsGym(State(), slot) && record->destKind == WORLD_DEST_HOME && record->node == trainer->gymNode;
 }
 
 // A Gym's own leader object: shown while home-locked or dwelling at home in
@@ -926,7 +925,7 @@ static bool8 LaneTile(u8 arrival, u8 crossing, s16 *outX, s16 *outY, u8 *facing)
 static const struct WayfarerWorldSpot *DestSpot(const struct WayfarerWorldRecord *record, u8 slot)
 {
     if (record->destKind == WORLD_DEST_SPOT
-     || (record->destKind == WORLD_DEST_HOME && !(Trainer(slot)->flags & WORLD_TRAINER_FLAG_GYM_LEADER)))
+     || (record->destKind == WORLD_DEST_HOME && !WorldSim_HoldsGym(State(), slot)))
     {
         if (record->destId < gWayfarerWorldSpotCount)
             return &gWayfarerWorldSpots[record->destId];
@@ -4777,7 +4776,7 @@ bool8 WayfarerWalkers_IsLeaderAtHome(u8 characterId)
     // A face-only leader (no world record) never travels: at home whenever their Gym object is shown.
     if (NotableHaunts_IsFaceOnlyLeader(characterId))
         return NotableHaunts_IsGymObjectShown(characterId);
-    if (slot >= WORLD_SIM_TRAINER_COUNT || !(Trainer(slot)->flags & WORLD_TRAINER_FLAG_GYM_LEADER))
+    if (slot >= WORLD_SIM_TRAINER_COUNT || !WorldSim_HoldsGym(State(), slot))
         return FALSE;
     record = &State()->records[slot];
     // The Gym-object rule's at-home half: home-locked, or dwelling at home in the Gym. Away or pinned is not at

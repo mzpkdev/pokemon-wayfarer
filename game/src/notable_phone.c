@@ -142,7 +142,7 @@ static void LocateSimulated(u8 slot, struct NotablePhoneLocation *location)
 {
     const struct WayfarerWorldRecord *record = &WayfarerWorld_GetState()->records[slot];
     const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[slot];
-    bool8 leader = (trainer->flags & WORLD_TRAINER_FLAG_GYM_LEADER) != 0;
+    bool8 leader = WorldSim_HoldsGym(WayfarerWorld_GetState(), slot);
 
     switch (record->state)
     {

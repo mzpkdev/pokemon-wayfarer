@@ -61,9 +61,29 @@ walker like any Leader whose badge the player holds, roaming his routine (see
 [notable story continuity](notable-story-continuity.md)). The badge is not granted a second time
 during a deferred TM claim.
 
-Giovanni's defeat does not run the source script's broad `FLAG_HIDE_MISC_KANTO_ROCKETS` cleanup, mark optional Rocket incidents complete, erase unfinished rewards, or make the Tower or Silph story state regress. The Gym, guide, arrows, and entrance stay usable after departure. No Blue succession, Giovanni rematch, other Viridian Leader, or repeat Earth Badge/TM path follows. FRLG Gym Trainer post-victory handling is mapped to stable Wayfarer state and creates no repeatable ordinary battles.
+Giovanni's defeat does not run the source script's broad `FLAG_HIDE_MISC_KANTO_ROCKETS` cleanup, mark optional Rocket incidents complete, erase unfinished rewards, or make the Tower or Silph story state regress. The Gym, guide, arrows, and entrance stay usable after departure. No Giovanni rematch or repeat Earth Badge/TM path follows, and no other Leader awards a badge here: [Blue's succession](#blue-succeeds-giovanni) awards none. FRLG Gym Trainer post-victory handling is mapped to stable Wayfarer state and creates no repeatable ordinary battles.
 
-Blue is absent from Viridian's exterior and Gym scripts, objects, guide/statue text, and dependent dialogue. No Cinnabar-to-Viridian Gym invitation exists. His Indigo Champion role is separate from this Gym, and there is no Trick Room TM reward.
+## Blue succeeds Giovanni
+
+Blue takes the Viridian Gym once Giovanni has departed **and** the player has
+a committed first Indigo win, in either order. Until both hold, Blue is
+absent from Viridian's exterior and Gym scripts, objects, guide text, and
+dependent dialogue. Once both hold he keeps the Gym for good:
+
+- His own object stands on the dais beside Giovanni's post, at (3, 2), so the
+  hidden find on Giovanni's tile stays in reach. It is shown as a Gym
+  Leader's own Gym object is: while he is dwelling at home in the Gym
+  ([notable world simulation](notable-world-simulation.md#who-is-simulated)).
+  His home place becomes the Gym; his home base stays Pallet Town
+  ([home base](notable-spots.md#home-base)). He is never Home-locked, since
+  he holds no badge.
+- He offers his daily [rematch](gym-leader-rematches.md#seats) there, and
+  awards no badge, TM, or reward.
+- The Gym Guide names him as the Gym's Leader. The statue still reads
+  "LEADER: GIOVANNI".
+
+No Cinnabar-to-Viridian Gym invitation exists. His Indigo Champion role
+stays, and there is no Trick Room TM reward.
 
 ## Blue at the Saffron Dojo
 
@@ -71,11 +91,8 @@ Retired. Wayfarer gave Blue a repeatable Saffron Fighting Dojo battle, with
 an authored party and Battle Point rewards, from the first committed Indigo
 win. [Notable haunts](notable-haunts.md#cameos-and-the-dojo)
 retire the Dojo rematch room and every seat in it, Blue's included. Blue
-still appears as Indigo Champion, and at haunts. The rules above stand: no
-Blue at the Viridian Gym, and no successor or rematch there. His battle is
-planned to come back as Viridian's rematch, once Giovanni has departed and the
-player has a first Indigo win; that will change these rules ([Gym Leader
-rematches](../roadmap/specs/gym-leader-rematches.md#viridian)).
+still appears as Indigo Champion, and at haunts. His battle came back as
+Viridian's rematch ([Blue succeeds Giovanni](#blue-succeeds-giovanni)).
 
 ## Acceptance
 
@@ -85,7 +102,7 @@ rematches](../roadmap/specs/gym-leader-rematches.md#viridian)).
   loss/retry.
 - Confirm the exact five-species source team and Wayfarer Gym scaling. Win once; verify one Earth Badge/TR contribution, one Earthquake TM, a full-Bag retry, prior TM ownership, and permanent departure only after delivery. No repeated battle or reward follows.
 - Finish Indigo before Giovanni and Giovanni before Indigo. Shared Indigo admission still requires at least eight global badges, with no Viridian badge prerequisite.
-- Verify no Blue object or invitation remains in Viridian or Cinnabar, while Blue still appears as Indigo Champion. Leave Tower/Fuji, Snorlax, optional Rocket scenes, and unrelated League/region state untouched by the Gym finale.
+- Verify no Blue object or invitation in Viridian or Cinnabar until Giovanni has departed and the first Indigo win is committed; after both, Blue stands beside Giovanni's post and offers his rematch, the guide names him, and Blue still appears as Indigo Champion. Leave Tower/Fuji, Snorlax, optional Rocket scenes, and unrelated League/region state untouched by the Gym finale.
 - Selected maps, warps, and Trainer and item dependencies generate cleanly, and the release ROM builds; the rendered FRLG maze and HNS city doorway match.
 
 Giovanni's and Blue's battles follow the [notable trainers](notable-trainers.md) design; Blue gains no badge.

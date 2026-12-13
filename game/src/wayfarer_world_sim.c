@@ -143,7 +143,8 @@ static const struct WayfarerWorldTrainer *Trainer(u8 slot)
     return &gWayfarerWorldTrainers[slot];
 }
 
-static bool8 IsLeader(u8 slot)
+// A Gym Leader by badge: the only ones home-locked until beaten.
+static bool8 IsBadgeLeader(u8 slot)
 {
     return (Trainer(slot)->flags & WORLD_TRAINER_FLAG_GYM_LEADER) != 0;
 }
@@ -236,7 +237,18 @@ u8 WorldSim_TemplateEmote(const struct WayfarerWorldSpot *spot, u8 activity)
     return WORLD_EMOTE_NONE;
 }
 
-// The node a record is heading for: its spot's node, or a Gym Leader's Gym.
+// Holds a Gym now: every Gym Leader, and a successor once seated (Blue at Viridian). Their home step leads to the
+// Gym, where they take no room; their own Gym is no visit. Everything a Gym holder does turns on this, so an
+// unseated successor lives exactly as a trainer with no Gym.
+bool8 WorldSim_HoldsGym(const struct WayfarerWorldState *state, u8 slot)
+{
+    u8 flags = Trainer(slot)->flags;
+    if (flags & WORLD_TRAINER_FLAG_GYM_LEADER)
+        return TRUE;
+    return (flags & WORLD_TRAINER_FLAG_SUCCESSOR) && state->records[slot].seated;
+}
+
+// The node a record is heading for: its spot's node, or the Gym of whoever holds one.
 u16 WorldSim_DestNode(const struct WayfarerWorldState *state, u8 slot)
 {
     const struct WayfarerWorldRecord *record = &state->records[slot];
@@ -245,17 +257,17 @@ u16 WorldSim_DestNode(const struct WayfarerWorldState *state, u8 slot)
     case WORLD_DEST_SPOT:
         return SpotNode(record->destId);
     case WORLD_DEST_HOME:
-        if (IsLeader(slot))
+        if (WorldSim_HoldsGym(state, slot))
             return Trainer(slot)->gymNode;
         return SpotNode(record->destId);
     }
     return WORLD_NODE_NONE;
 }
 
-// A Gym Leader at home in their own Gym takes no room there.
+// A Gym holder at home in their own Gym takes no room there.
 static bool8 IsLeaderHome(const struct WayfarerWorldState *state, u8 slot)
 {
-    return IsLeader(slot) && state->records[slot].destKind == WORLD_DEST_HOME;
+    return WorldSim_HoldsGym(state, slot) && state->records[slot].destKind == WORLD_DEST_HOME;
 }
 
 static bool8 CountsOnMap(const struct WayfarerWorldState *state, u8 slot, u16 map)
@@ -796,7 +808,7 @@ static bool8 SpotFits(const struct WayfarerWorldState *state, u8 slot, u16 spot,
     }
     if (activity == WORLD_ACTIVITY_VISIT)
     {
-        if (spot == Trainer(slot)->ownGymSpot)
+        if (spot == Trainer(slot)->ownGymSpot && WorldSim_HoldsGym(state, slot))
             return FALSE;
         if (data->kind == WORLD_SPOT_NPC_CHAT && IsChattingOnMap(state, WorldSim_NodeMap(data->node), slot))
         {
@@ -942,7 +954,7 @@ static bool8 ChooseSpot(struct WayfarerWorldState *state, u8 slot, const struct 
     sHeldReady = FALSE;
     if (activity == WORLD_ACTIVITY_HOME)
     {
-        if (IsLeader(slot))
+        if (WorldSim_HoldsGym(state, slot))
         {
             sOccupancyActive = FALSE;
             SetDestination(state, slot, WORLD_DEST_HOME, WORLD_SPOT_NONE, activity);
@@ -1019,7 +1031,7 @@ static void FallBack(struct WayfarerWorldState *state, u8 slot, const struct Way
         return;
     // Staying put keeps the spot they stand on, so nobody else takes it.
     if (WorldSim_DestNode(state, slot) != record->node
-     || (record->destKind != WORLD_DEST_NONE && !(IsLeader(slot) && record->destKind == WORLD_DEST_HOME)
+     || (record->destKind != WORLD_DEST_NONE && !IsLeaderHome(state, slot)
          && IsSpotTaken(state, record->destId, slot)))
     {
         record->destKind = WORLD_DEST_NONE;
@@ -1141,6 +1153,25 @@ static void EnterHomeLocked(struct WayfarerWorldRecord *record, u8 slot)
     record->waited = FALSE;
 }
 
+// A successor takes their Gym, for good. A home step under way was bound for the old home place, so it ends where
+// they stand, and the next advance picks the routine's next step (home is the Gym from then on).
+static void TakeGym(struct WayfarerWorldRecord *record)
+{
+    record->seated = TRUE;
+    if (record->destKind != WORLD_DEST_HOME)
+        return;
+    record->destKind = WORLD_DEST_NONE;
+    record->destId = 0;
+    if (WorldSim_IsSimulated(record))
+    {
+        record->state = WORLD_STATE_DWELLING;
+        record->arrival = WORLD_ARRIVAL_NONE;
+        record->crossing = 0;
+        record->dwell = 1;
+        record->waited = FALSE;
+    }
+}
+
 // The routine starts at its first step: a home first step is the one being
 // done now; otherwise the next advance takes step 0.
 static void RestartCycle(struct WayfarerWorldRecord *record, u8 slot)
@@ -1161,7 +1192,16 @@ static u32 ApplyDerived(struct WayfarerWorldState *state, const struct WayfarerW
     {
         struct WayfarerWorldRecord *record = &state->records[slot];
         u8 want = ctx->derived[slot];
-        u8 current = WorldSim_IsSimulated(record) ? WORLD_DERIVED_NONE : record->state;
+        u8 current;
+
+        // Seated at a heartbeat that doesn't show him: while he has a local actor or shows in a connection strip
+        // (frozen), the seat waits, so a visible walk home never stops where he stands.
+        if ((ctx->seatedMask & (1u << slot)) && !record->seated && !(ctx->frozenMask & (1u << slot)))
+        {
+            TakeGym(record);
+            changed |= 1u << slot;
+        }
+        current = WorldSim_IsSimulated(record) ? WORLD_DERIVED_NONE : record->state;
 
         // Pinned again: on today's haunt's map (it may be another haunt), heading nowhere.
         if (want == WORLD_STATE_PINNED && current == WORLD_STATE_PINNED)
@@ -1734,6 +1774,7 @@ static void SeatAll(struct WayfarerWorldState *state, const struct WayfarerWorld
         u8 step = record->step, lifeEvent = record->lifeEvent, lifeSteps = record->lifeSteps;
 
         *record = (struct WayfarerWorldRecord){0};
+        record->seated = (ctx->seatedMask >> slot) & 1;
         record->node = Trainer(slot)->homeNode;
         record->destKind = WORLD_DEST_NONE;
         // Not placed yet: an away state keeps unseated trainers out of the
@@ -1813,9 +1854,12 @@ bool8 WorldSim_IsValid(const struct WayfarerWorldState *state, void *workspace)
         if (record->destKind == WORLD_DEST_SPOT && record->destId >= gWayfarerWorldSpotCount)
             return FALSE;
         if (record->destKind == WORLD_DEST_HOME
-         && (IsLeader(slot) ? record->destId != WORLD_SPOT_NONE : record->destId >= gWayfarerWorldSpotCount))
+         && (WorldSim_HoldsGym(state, slot) ? record->destId != WORLD_SPOT_NONE
+                                            : record->destId >= gWayfarerWorldSpotCount))
             return FALSE;
-        if (record->state == WORLD_STATE_HOME_LOCKED && !IsLeader(slot))
+        if (record->state == WORLD_STATE_HOME_LOCKED && !IsBadgeLeader(slot))
+            return FALSE;
+        if (record->seated && !(Trainer(slot)->flags & WORLD_TRAINER_FLAG_SUCCESSOR))
             return FALSE;
         if (!WorldSim_IsSimulated(record))
             continue;

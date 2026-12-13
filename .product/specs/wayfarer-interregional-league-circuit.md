@@ -325,12 +325,11 @@ Rocket finale: exactly one initial Earth Badge. Blue is Indigo Champion for
 every origin and a personal rival only for Kanto-origin players.
 
 The [Viridian finale specification](frlg-kanto-viridian-finale.md) selects the
-full FRLG Gym, Giovanni's permanent departure, and no Blue successor or Gym
-rematches. Blue's Dojo battle after the first Indigo Champion victory is
-retired with the Dojo rematch room
-([notable haunts](notable-haunts.md#cameos-and-the-dojo)). Bringing
-it back as Viridian's rematch is a [planned change](../roadmap/specs/gym-leader-rematches.md#viridian) to the
-no-successor rule.
+full FRLG Gym, Giovanni's permanent departure, and Blue as his successor once
+the first Indigo Champion victory is committed. Blue's Dojo battle after that
+victory is retired with the Dojo rematch room
+([notable haunts](notable-haunts.md#cameos-and-the-dojo)) and returns as
+Viridian's [rematch](gym-leader-rematches.md#seats).
 
 ## Validation
 
