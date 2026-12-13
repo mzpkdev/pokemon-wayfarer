@@ -115,9 +115,17 @@ class CatalogValidationTests(unittest.TestCase):
 
     def test_again_can_play_immediately_after_a_badge_battle(self):
         for line in ("Hah! Back again! You're getting to be a familiar face!",
-                     "I sensed your return.", "You've returned!", "Since last time...",
-                     "I missed you!", "It's been a while."):
+                     "Ah, hello again. I'm glad to see you back.",
+                     "Oh, hello again! Good to see you back.",
+                     "I sensed your return.", "You've returned!", "Last time...",
+                     "I missed you!", "It's been a while.", "Missed ya!", "It's been ages!"):
             with self.subTest(line=line), self.assertRaisesRegex(ValueError, "voice again must not assume"):
+                generate.validate(self.with_voice(again=line))
+
+    def test_again_allows_back_without_a_previous_visit(self):
+        for line in ("I've got your back!", "Back-to-back battles!", "Back to training!",
+                     "I won't hold back.", "I'll be here when you come back."):
+            with self.subTest(line=line):
                 generate.validate(self.with_voice(again=line))
 
     def test_voice_must_fit_one_message_box(self):
