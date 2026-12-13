@@ -143,11 +143,13 @@ Each leader has an offer line ("Want to have a rematch with me?") and a
 rematch defeat line, in their Gym's script. The offer may come right after
 the badge battle or days later, so every offer reads true in both: none
 assumes the player left and came back, or that time has passed since the
-badge ("back again", "I sensed your return", "since our battle", "at last").
-A second battle is always true, so "again" in that sense stays in Clair's,
-Winona's and Tate & Liza's lines. `tools/notable_trainers/test_rematch_offers.py`
-holds every wired offer, the father's line included, to this and to the
-message box's 208 pixels.
+badge ("back again", "I sensed your return", "since our battle", "at last",
+"it's been a while", "you've grown"). A second battle is always true, so
+"again" in that sense stays in Clair's, Winona's and Tate & Liza's lines.
+`tools/notable_trainers/test_rematch_offers.py` holds every wired offer to
+this and to the message box's 208 pixels, along with the lines shown in an
+offer's place: the father's line and Tate & Liza's need-two line. It reads
+each text as the build shows it, and fails on one it can't read whole.
 
 The HNS lines that assumed the player was Champion read true after one
 badge; Brock and Janine have new ones. Blaine's HNS offer hails the Kanto

@@ -280,8 +280,8 @@ RustboroCity_Gym_Text_RoxanneRematchOffer::
 	.string "a rematch with me?\p"
 	.string "Every battle teaches us something\n"
 	.string "new about ourselves.\p"
-	.string "Let's see what this one will teach\n"
-	.string "us. Shall we battle?$"
+	.string "Let's see what this one teaches us.\n"
+	.string "Shall we battle?$"
 #endif
 
 RustboroCity_Gym_Text_RoxannePreRematch:

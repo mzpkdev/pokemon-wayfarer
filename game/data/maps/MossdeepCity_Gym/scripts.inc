@@ -669,8 +669,8 @@ MossdeepCity_Gym_Text_TateAndLizaPostRematch:
 	.string "we always support each other!$"
 
 MossdeepCity_Gym_Text_TateAndLizaRematchNeedTwoMons::
-	.string "TATE: You're back again…\n"
-	.string "LIZA: You're back again…\p"
+	.string "TATE: You're here…\n"
+	.string "LIZA: You're here…\p"
 	.string "TATE: To give us a rematch.\n"
 	.string "LIZA: To give us a rematch.\p"
 	.string "TATE: But…\n"
