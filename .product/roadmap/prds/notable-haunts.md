@@ -8,9 +8,9 @@ Live doc: [Notable haunts](../../prds/notable-haunts.md). Specification: [roadma
 
 Haunts host no rematches. Gym Leaders rematch at their own Gym instead:
 after the badge, once a day, the leader offers a rematch on the spot
-([Gym Leader rematches](../../specs/gym-leader-rematches.md)). Kanto's,
-Johto's and Hoenn's Gyms and Blaine's at Cinnabar offer them; Blue's as
-Viridian's rematch is on that spec's
+([Gym Leader rematches](../../specs/gym-leader-rematches.md)). Every Kanto,
+Johto and Hoenn Gym but Viridian offers them; Blue's as Viridian's rematch is
+on that spec's
 [roadmap](../specs/gym-leader-rematches.md). Rematches at
 haunts or at other rematch spots stay open too.
 

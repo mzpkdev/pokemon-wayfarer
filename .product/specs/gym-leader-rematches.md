@@ -139,8 +139,9 @@ player's choice and has real stakes, unlike a
 Each leader has an offer line ("Want to have a rematch with me?") and a
 rematch defeat line, in their Gym's script. The HNS lines that assumed the
 player was Champion read true after one badge; Brock and Janine have new ones.
-Blaine's HNS offer hails the Kanto Champion, so his opens with "Hah! Back
-again?" instead; his defeat line is HNS's.
+Blaine's HNS offer hails the Kanto Champion, so his opens with "Hah! A battle
+only stokes my fire POKéMON!" instead, true whether or not his badge battle
+just ended; his defeat line is HNS's.
 The Hoenn offers are Emerald's pre-rematch lines, ending in a question;
 Winona's no longer calls the player Champion.
 `NOT_YET` stays reserved: it means the first fight is still ahead, which is

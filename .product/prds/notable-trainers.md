@@ -263,8 +263,8 @@ path; other randomizer and challenge options keep their precedence.
 After their badge, a leader at home in their Gym offers one rematch a day,
 right there: the same leader at their current TR, for prize money and nothing
 else. Turning it down keeps the offer open, and a loss can be tried again the
-same day. Kanto's, Johto's and Hoenn's Gyms and Blaine's FRLG Cinnabar Gym
-offer them; Blue's at Viridian after Giovanni leaves is planned
+same day. Every Kanto, Johto and Hoenn Gym but Viridian offers them; Blue's
+at Viridian after Giovanni leaves is planned
 ([Gym Leader rematches](../specs/gym-leader-rematches.md)).
 
 ## Boundaries

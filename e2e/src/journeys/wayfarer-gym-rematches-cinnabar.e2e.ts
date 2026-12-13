@@ -13,9 +13,21 @@ import { requireSymbolsPath } from "../harness/skyemu/utils"
 // on the spot, as the player would, then talks again: a walker leader stays at home in his Gym right after his badge.
 // The offer is a single battle; NO plays his NO voice bit.
 const lines = {
+  opening: "A battle only",
   offer: "Want to have a rematch with me?",
   no: "Cold feet?",
+  postBattle: "TM38 contains FIRE BLAST.",
+  // HNS's offer, which hails the Kanto Champion; Blaine's own replaces it.
+  hnsChampion: "KANTO CHAMPION",
 }
+
+// TRAINER_BLAINE_DOJO_HNS, the rematch's encounter.
+const blaineDojo = 637
+// gTrainerBattleParameter.params.opponentA, after the packed flag byte and objEventLocalIdA.
+const opponentAOffset = 2
+// The prize (GetTrainerMoneyToGive): 4 × the authored party's last level × the class's rate. TRAINER_BLAINE_DOJO_HNS's
+// last POKéMON is Camerupt at 67 in trainers_hns.party, and a Kanto LEADER's rate is 25.
+const rematchPrize = 4 * 67 * 25
 
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR
 const battleTypeDouble = 1
@@ -144,7 +156,9 @@ describe.sequential("Wayfarer Cinnabar Gym rematch", () => {
 
     const offer = await talkUntilChoice(game, "Blaine's offer")
     await capture(game, "cinnabar-rematch-1-blaine-offer")
+    expect(offer.join("\n")).toContain(lines.opening)
     expect(offer.join("\n")).toContain(lines.offer)
+    expect(offer.join("\n")).not.toContain(lines.hnsChampion)
     await game.controls.press("b")
     const declined = await settle(game, "Blaine's declined offer")
     expect(declined.join("\n")).toContain(lines.no)
@@ -155,12 +169,19 @@ describe.sequential("Wayfarer Cinnabar Gym rematch", () => {
     await pressToBattle(game, "Blaine's rematch")
     await capture(game, "cinnabar-rematch-2-blaine-battle")
     expect(await battleIsDouble(game)).toBe(false)
+    const symbols = await readSkyEmuSymbols(requireSymbolsPath())
+    const opponent = await gameOf(game).client.readBytes(
+      symbols.address("gTrainerBattleParameter") + opponentAOffset,
+      2,
+    )
+    expect(opponent[0]! | (opponent[1]! << 8)).toBe(blaineDojo)
     await game.battle.win()
     await settle(game, "Blaine's rematch win")
-    expect((await game.state.read()).money).toBeGreaterThan(moneyBefore)
+    expect((await game.state.read()).money).toBe(moneyBefore + rematchPrize)
 
-    // Won today: the ordinary own-Gym talk, with no offer.
+    // Won today: the ordinary own-Gym talk, his post-battle line, with no offer.
     const after = await talkThrough(game, "Blaine after the rematch")
+    expect(after.join("\n")).toContain(lines.postBattle)
     expect(after.join("\n")).not.toContain(lines.offer)
   })
 })

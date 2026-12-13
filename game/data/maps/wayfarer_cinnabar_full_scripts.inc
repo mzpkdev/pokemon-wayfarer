@@ -504,10 +504,9 @@ CinnabarIsland_Gym_Text_BlainePostBattle::
 @ The day's rematch offer (gym-leader-rematches.md), answered YES or NO, and its defeat line. HNS's offer hails the
 @ KANTO CHAMPION, which the player needn't be here.
 CinnabarIsland_Gym_Text_BlaineRematch::
-	.string "BLAINE: Hah! Back again?\p"
-	.string "My fire POKéMON burn hotter\n"
-	.string "than ever!\p"
-	.string "I'm always up for a battle.\n"
+	.string "BLAINE: Hah! A battle only\n"
+	.string "stokes my fire POKéMON!\p"
+	.string "I'm always up for another.\n"
 	.string "Want to have a rematch with me?$"
 CinnabarIsland_Gym_Text_BlaineRematchDefeat::
 	.string "BLAINE: Your skills are truly\n"
