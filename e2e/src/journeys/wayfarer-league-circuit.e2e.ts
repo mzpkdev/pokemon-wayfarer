@@ -46,7 +46,9 @@ const finishVictoryScript = async (game: GameSession, description: string): Prom
       state.battle.ui === "other"
     ) {
       await game.wait.frames(20)
-      await game.controls.press("a")
+      // B outside battle: a press that lands as the field frees up must not talk to the leader again, which would
+      // open their rematch offer (gym-leader-rematches.md).
+      await game.controls.press(state.battle.active ? "a" : "b")
     } else await game.wait.frames(10)
   }
   throw new Error(
