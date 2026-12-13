@@ -47,6 +47,8 @@ extern const u8 AzaleaTown_Gym_Text_BugsyRematch[];
 extern const u8 AzaleaTown_Gym_Text_BugsyRematchDefeat[];
 extern const u8 GoldenrodCity_Gym_Text_WhitneyRematch[];
 extern const u8 GoldenrodCity_Gym_Text_WhitneyRematchDefeat[];
+extern const u8 CinnabarIsland_Gym_Text_BlaineRematch[];
+extern const u8 CinnabarIsland_Gym_Text_BlaineRematchDefeat[];
 extern const u8 MortyRematchText[];
 extern const u8 Morty_RematchDefeatText[];
 extern const u8 CianwoodGym_Text_ChuckRematch[];
@@ -82,7 +84,7 @@ extern const u8 SootopolisCity_Gym_1F_Text_JuanRematchDefeat[];
 
 // Kanto's rematch encounters are the retired Dojo room's, Johto's the HNS second battles, Hoenn's Emerald's second
 // battles (singles, but for Tate & Liza's double): catalog aliases of the leader, so each battle resolves from the
-// leader's own TR and roster. Blaine and Blue are not wired yet. Norman's offer is the visitor's; in the native Hoenn
+// leader's own TR and roster. Blue is not wired yet. Norman's offer is the visitor's; in the native Hoenn
 // household his father's line replaces it (GymRematch_BufferOffer).
 const struct GymRematchSeatInfo gGymRematchSeats[GYM_REMATCH_SEAT_COUNT] =
 {
@@ -92,7 +94,7 @@ const struct GymRematchSeatInfo gGymRematchSeats[GYM_REMATCH_SEAT_COUNT] =
     SEAT(ERIKA, ERIKA, TRAINER_ERIKA_DOJO_HNS, CeladonCity_Gym_Text_ErikaRematch, CeladonCity_Gym_Text_ErikaRematchDefeat),
     SEAT(JANINE, JANINE, TRAINER_JANINE_DOJO_HNS, FuchsiaCity_Gym_Text_JanineRematch, FuchsiaCity_Gym_Text_JanineRematchDefeat),
     SEAT(SABRINA, SABRINA, TRAINER_SABRINA_DOJO_HNS, SaffronCity_Gym_Text_SabrinaRematch, SaffronCity_Gym_Text_SabrinaRematchDefeat),
-    UNWIRED(BLAINE, BLAINE),
+    SEAT(BLAINE, BLAINE, TRAINER_BLAINE_DOJO_HNS, CinnabarIsland_Gym_Text_BlaineRematch, CinnabarIsland_Gym_Text_BlaineRematchDefeat),
     UNWIRED(BLUE, BLUE),
     SEAT(FALKNER, FALKNER, TRAINER_FALKNER_2_HNS, VioletGym_Text_Falkner_Rematch, VioletGym_Text_Falkner_RematchLoss),
     SEAT(BUGSY, BUGSY, TRAINER_BUGSY_2_HNS, AzaleaTown_Gym_Text_BugsyRematch, AzaleaTown_Gym_Text_BugsyRematchDefeat),

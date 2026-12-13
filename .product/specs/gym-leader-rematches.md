@@ -22,9 +22,9 @@ lines. `IS_WAYFARER` only.
   first win over a leader always counts, whatever the battle, and repeat
   rematch wins add nothing.
 
-Built: the fourteen Kanto and Johto Gyms on HNS maps and Hoenn's eight Gyms,
-Tate & Liza's double at Mossdeep included. Blaine at Cinnabar and Blue at
-Viridian are on the roadmap.
+Built: the fourteen Kanto and Johto Gyms on HNS maps, Blaine's FRLG Cinnabar
+Gym, and Hoenn's eight Gyms, Tate & Liza's double at Mossdeep included. Blue at
+Viridian is on the roadmap.
 
 ## Behavior
 
@@ -40,6 +40,7 @@ One **seat** per rematch, each with its own rematch encounter and daily bit:
 | Kanto | Erika | `CeladonCity_Gym_hns` | `TRAINER_ERIKA_DOJO_HNS` |
 | Kanto | Janine | `FuchsiaCity_Gym_hns` | `TRAINER_JANINE_DOJO_HNS` |
 | Kanto | Sabrina | `SaffronCity_Gym_hns` | `TRAINER_SABRINA_DOJO_HNS` |
+| Kanto | Blaine | `CinnabarIsland_Gym_Frlg` | `TRAINER_BLAINE_DOJO_HNS` |
 | Johto | Falkner | `VioletCity_Gym_hns` | `TRAINER_FALKNER_2_HNS` |
 | Johto | Bugsy | `AzaleaTown_Gym_hns` | `TRAINER_BUGSY_2_HNS` |
 | Johto | Whitney | `GoldenrodCity_Gym_hns` | `TRAINER_WHITNEY_2_HNS` |
@@ -65,8 +66,7 @@ and Wayfarer makes the seven single leaders' singles, since nothing else
 fights them. Wattson offers only from his Gym object, never from his Mauville
 City one. Giovanni has no seat: his departure from the Viridian Gym is
 permanent ([Viridian finale](frlg-kanto-viridian-finale.md#victory-reward-and-departure)).
-The seats of Blaine and Blue hold their daily bits but no encounter yet, so
-they offer nothing.
+Blue's seat holds its daily bit but no encounter yet, so it offers nothing.
 
 ### When it's offered
 
@@ -139,6 +139,8 @@ player's choice and has real stakes, unlike a
 Each leader has an offer line ("Want to have a rematch with me?") and a
 rematch defeat line, in their Gym's script. The HNS lines that assumed the
 player was Champion read true after one badge; Brock and Janine have new ones.
+Blaine's HNS offer hails the Kanto Champion, so his opens with "Hah! Back
+again?" instead; his defeat line is HNS's.
 The Hoenn offers are Emerald's pre-rematch lines, ending in a question;
 Winona's no longer calls the player Champion.
 `NOT_YET` stays reserved: it means the first fight is still ahead, which is

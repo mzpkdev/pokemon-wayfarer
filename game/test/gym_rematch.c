@@ -152,7 +152,7 @@ TEST("The offer reads the badge, home, haunt, today's win and the run from the l
     EXPECT_EQ(GymRematch_CanOffer(NOTABLE_TRAINER_MISTY), GYM_REMATCH_OFFERED_IN_NUZLOCKE);
     SetNuzlocke(FALSE, FALSE);
     // A seat whose Gym isn't wired yet never offers, whatever its leader's state.
-    EXPECT(!GymRematch_CanOffer(NOTABLE_TRAINER_BLAINE));
+    EXPECT(!GymRematch_CanOffer(NOTABLE_TRAINER_BLUE));
     SetHometownBadge(NOTABLE_TRAINER_MISTY, FALSE);
 }
 
@@ -244,8 +244,8 @@ TEST("Each wired seat battles a rematch alias of its own leader, with both lines
         // Singles, but for Tate & Liza's double.
         EXPECT_EQ(GymRematch_IsDoubleSeat(seat), info->characterId == NOTABLE_TRAINER_TATE_LIZA);
     }
-    // Kanto's six HNS Gyms, Johto's eight and Hoenn's eight. Blaine and Blue are wired by a later slice.
-    EXPECT_EQ(wired, 22);
+    // Kanto's six HNS Gyms and Cinnabar, Johto's eight and Hoenn's eight. Blue is wired by a later slice.
+    EXPECT_EQ(wired, 23);
 }
 
 static void GiveAbleMons(u32 count)
