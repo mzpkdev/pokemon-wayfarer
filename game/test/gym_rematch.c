@@ -114,6 +114,7 @@ static void SetHometownBadge(u8 characterId, bool8 held)
 
 TEST("The offer reads the badge, home, haunt, today's win and the run from the live state")
 {
+    struct GymRematchInputs blueInputs;
     struct WayfarerWorldRecord *record;
     u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_MISTY);
     u8 seat = GymRematch_SeatFor(NOTABLE_TRAINER_MISTY);
@@ -151,8 +152,9 @@ TEST("The offer reads the badge, home, haunt, today's win and the run from the l
     SetNuzlocke(TRUE, FALSE);
     EXPECT_EQ(GymRematch_CanOffer(NOTABLE_TRAINER_MISTY), GYM_REMATCH_OFFERED_IN_NUZLOCKE);
     SetNuzlocke(FALSE, FALSE);
-    // A seat whose Gym isn't wired yet never offers, whatever its leader's state.
-    EXPECT(!GymRematch_CanOffer(NOTABLE_TRAINER_BLAINE));
+    // A seat whose Gym isn't wired yet reads as unwired, so it never offers whatever its leader's state.
+    GymRematch_GatherInputs(NOTABLE_TRAINER_BLUE, &blueInputs);
+    EXPECT(!blueInputs.wired);
     SetHometownBadge(NOTABLE_TRAINER_MISTY, FALSE);
 }
 
@@ -244,8 +246,8 @@ TEST("Each wired seat battles a rematch alias of its own leader, with both lines
         // Singles, but for Tate & Liza's double.
         EXPECT_EQ(GymRematch_IsDoubleSeat(seat), info->characterId == NOTABLE_TRAINER_TATE_LIZA);
     }
-    // Kanto's six HNS Gyms, Johto's eight and Hoenn's eight. Blaine and Blue are wired by a later slice.
-    EXPECT_EQ(wired, 22);
+    // Kanto's six HNS Gyms and Cinnabar, Johto's eight and Hoenn's eight. Blue is wired by a later slice.
+    EXPECT_EQ(wired, 23);
 }
 
 static void GiveAbleMons(u32 count)

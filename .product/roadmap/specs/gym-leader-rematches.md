@@ -6,11 +6,6 @@ Live doc: [Gym Leader rematches](../../specs/gym-leader-rematches.md)
 The remaining seats follow the live rules unchanged; each already holds its
 daily bit.
 
-## Cinnabar
-
-Blaine rematches at the FRLG Cinnabar Gym (`CinnabarIsland_Gym_Frlg`) at
-`TRAINER_BLAINE_DOJO_HNS`, with a new hook and new lines.
-
 ## Viridian
 
 Giovanni never rematches. Once he has departed **and** the player has a

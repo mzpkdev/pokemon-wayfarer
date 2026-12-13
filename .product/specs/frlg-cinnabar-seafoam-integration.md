@@ -73,7 +73,8 @@ badge/TR contribution once. The consumers of
 `FLAG_DEFEATED_CINNABAR_ISLAND_GYM`, `FLAG_BADGE15_GET`, HNS Seafoam actor
 flags, Route 19 blockers and dialogue, HNS route references,
 Viridian Gym's Blaine callback, and Gym guide/statue state are consistent. No second Blaine
-battle or reward remains reachable.
+badge battle or reward remains reachable; his one repeat battle is the day's
+[Gym rematch](gym-leader-rematches.md), for prize money only.
 Kanto roamer adjacency, rematch entries, battle
 environment routing, and native-HM coverage use the FRLG coastal maps.
 `HEAL_LOCATION_CINNABAR_ISLAND` is the FRLG Center, and the region

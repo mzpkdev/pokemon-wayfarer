@@ -176,6 +176,7 @@ CinnabarIsland_Gym_EventScript_BlaineBattle::
 	goto_if_unset FLAG_WAYFARER_CINNABAR_TM38_CLAIMED, CinnabarIsland_Gym_EventScript_GiveTM38
 	setvar VAR_0x8004, NOTABLE_TRAINER_BLAINE
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 	msgbox CinnabarIsland_Gym_Text_BlainePostBattle
 	call NotableTalk_EventScript_Farewell
 	release
@@ -500,6 +501,18 @@ CinnabarIsland_Gym_Text_BlaineDefeat::
 	.string "You have earned the VOLCANO BADGE.$"
 CinnabarIsland_Gym_Text_BlainePostBattle::
 	.string "TM38 contains FIRE BLAST.$"
+@ The day's rematch offer (gym-leader-rematches.md), answered YES or NO, and its defeat line. HNS's offer hails the
+@ KANTO CHAMPION, which the player needn't be here.
+CinnabarIsland_Gym_Text_BlaineRematch::
+	.string "BLAINE: Hah! A battle only\n"
+	.string "stokes my fire POKéMON!\p"
+	.string "I'm always up for another.\n"
+	.string "Want to have a rematch with me?$"
+CinnabarIsland_Gym_Text_BlaineRematchDefeat::
+	.string "BLAINE: Your skills are truly\n"
+	.string "fiery!\p"
+	.string "You've burned right through my\n"
+	.string "defenses.$"
 CinnabarIsland_Gym_Text_ReceivedVolcanoBadge::
 	.string "{PLAYER} received the VOLCANO BADGE!$"
 CinnabarIsland_Gym_Text_ExplainVolcanoBadge::
