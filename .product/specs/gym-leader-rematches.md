@@ -108,7 +108,8 @@ The leader says their rematch line, then YES/NO.
   Pokémon or an Egg doesn't count. With fewer, the twins say the party has
   only one Pokémon that can battle and ask for two, then `BYE`, with no
   YES/NO. The E2E journey `wayfarer-gym-rematches-hoenn` plays both: the call
-  for two, then the double through its send-out, a turn and the win.
+  for two, then the double fought to a real win with ordinary moves, through
+  each replacement the twins send out, and its exact prize.
 
 **Norman** in the native Hoenn household is the player's father: his offer is
 his father's line, with no greeting before it and no `BYE` after, as his Gym

@@ -20,6 +20,8 @@ const lines = {
   twinsOffer: "our combination again?",
   // The need-two line's opening page; its later pages say there is only one that can battle.
   twinsNeedTwo: "To give us a rematch.",
+  // Their post-battle line's opening page: the own-Gym talk once no offer applies.
+  twinsPostBattle: "Looks like the bond between you",
 }
 
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR
@@ -31,6 +33,9 @@ const battleTypeDouble = 1
 const tateAndLiza2 = 794 + 638
 // gTrainerBattleParameter.params.opponentA, after the packed flag byte and objEventLocalIdA.
 const opponentAOffset = 2
+// The prize (GetTrainerMoneyToGive): 4 × the authored party's last level × 2 for a double × the class's rate.
+// TRAINER_TATE_AND_LIZA_2's last POKéMON is Solrock at 50 in trainers.party, and a LEADER's rate is 25.
+const twinsRematchPrize = 4 * 50 * 2 * 25
 
 type BattleUi = GameState["battle"]["ui"]
 
@@ -92,12 +97,38 @@ const pressUntil = async (game: GameSession, ui: BattleUi, description: string):
   throw new Error(`${description}: never reached ${ui}: ${JSON.stringify(await game.state.read())}`)
 }
 
-// FIGHT, then the only move. Teleport targets its user, so a double asks for no target.
-const chooseTeleport = async (game: GameSession, battler: string): Promise<void> => {
-  await pressUntil(game, "action-menu", `${battler}'s action menu`)
-  await game.controls.press("a")
-  await pressUntil(game, "move-menu", `${battler}'s move menu`)
-  await game.controls.press("a")
+// Reads on to the battler's menu, then FIGHT, the only move, and A on its targets: the battle shows both foes for
+// Hyper Voice and asks to confirm (battle ui "other"). A press a menu drops while it opens is pressed again. Done once
+// the next battler's menu or the turn's first message shows.
+const chooseOnlyMove = async (game: GameSession, battler: string): Promise<void> => {
+  let picked = false
+  for (let attempt = 0; attempt < 1_500; attempt++) {
+    const ui = (await game.state.read()).battle.ui
+    if (picked && (ui === "action-menu" || ui === "text")) return
+    if (ui === "move-menu") picked = true
+    if (ui === "action-menu" || ui === "move-menu" || (picked && ui === "other"))
+      await game.controls.press("a")
+    else if (ui === "text") await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
+    await game.wait.frames(4)
+  }
+  throw new Error(`${battler} never chose its move: ${JSON.stringify(await game.state.read())}`)
+}
+
+// Fights on with the only move until the battle ends: every faint, replacement send-out and the win go through the
+// battle's own path. Returns how many moves the player chose.
+const fightToTheEnd = async (game: GameSession, description: string): Promise<number> => {
+  let moves = 0
+  for (let attempt = 0; attempt < 3_000; attempt++) {
+    const state = await game.state.read()
+    if (!state.battle.active) return moves
+    if (state.battle.ui === "action-menu") {
+      await chooseOnlyMove(game, `${description}, move ${moves + 1}`)
+      moves++
+    } else if (state.battle.ui === "text")
+      await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
+    else await game.wait.frames(4)
+  }
+  throw new Error(`${description} never ended: ${JSON.stringify(await game.state.read())}`)
 }
 
 // Talks to the leader and reads until the offer's YES/NO; returns each distinct text seen.
@@ -163,7 +194,7 @@ const arrangeAt = async (
     party: Array.from({ length: partySize }, () => ({
       species: "lapras" as const,
       level: 100,
-      moves: ["teleport" as const],
+      moves: ["hyperVoice" as const],
     })),
     story: { flags: { disableEncounters: true, disableTrainers: true } },
     determinism: { rngSeed: 1, textSpeed: "instant" },
@@ -237,24 +268,27 @@ describe.sequential("Wayfarer Hoenn Gym rematches", () => {
     await game.controls.press("a")
 
     // Turn 1: all four POKéMON are out and the first of the player's can choose.
-    await chooseTeleport(game, "The first LAPRAS")
+    await chooseOnlyMove(game, "The first LAPRAS")
     expect(await battleIsDouble(game)).toBe(true)
     const opponent = await client.readBytes(
       symbols.address("gTrainerBattleParameter") + opponentAOffset,
       2,
     )
     expect(opponent[0]! | (opponent[1]! << 8)).toBe(tateAndLiza2)
+    // More than the two on the field: winning means sending out replacements.
+    const [enemyCount] = await client.readBytes(symbols.address("gEnemyPartyCount"), 1)
+    expect(enemyCount).toBeGreaterThan(2)
     await capture(game, "hoenn-rematch-4-twins-battle")
-    await chooseTeleport(game, "The second LAPRAS")
-    // Turn 2: the turn played out and the battle asks again.
-    await pressUntil(game, "action-menu", "the twins' rematch, next turn")
-
-    await game.battle.win()
+    await chooseOnlyMove(game, "The second LAPRAS")
+    // On to the win with real moves: the twins send out each replacement as their POKéMON faint, opening more balls
+    // while the sprite table is busy (the #330 crash). No shortcut win.
+    await fightToTheEnd(game, "the twins' rematch")
     await settle(game, "the twins' rematch win")
-    expect((await game.state.read()).money).toBeGreaterThan(moneyBefore)
+    expect((await game.state.read()).money).toBe(moneyBefore + twinsRematchPrize)
 
-    // Won today: the ordinary own-Gym talk, with no offer and no call for two.
+    // Won today: the ordinary own-Gym talk, their post-battle line, with no offer and no call for two.
     const after = await talkThrough(game, "the twins after the rematch")
+    expect(after.join("\n")).toContain(lines.twinsPostBattle)
     expect(after.join("\n")).not.toContain(lines.twinsOffer)
     expect(after.join("\n")).not.toContain(lines.twinsNeedTwo)
   })

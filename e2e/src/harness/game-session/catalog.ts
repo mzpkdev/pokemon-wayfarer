@@ -1237,6 +1237,7 @@ export const moves = {
   rockSmash: 249,
   whirlpool: 250,
   dive: 291,
+  hyperVoice: 304,
 } as const
 
 export const hms = {
