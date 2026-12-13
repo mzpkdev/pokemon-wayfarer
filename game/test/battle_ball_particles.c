@@ -18,6 +18,8 @@
 #define BATTLE_SPRITES_AT_SEND_OUT 32
 #define SEND_OUT_SPRITES 8
 #define FRAMES_WHILE_BALLS_OPEN 24
+// Long enough for every burst to end and every particle to die.
+#define FRAMES_UNTIL_PARTICLES_END 90
 
 static u32 CountSpritesInUse(void)
 {
@@ -26,6 +28,20 @@ static u32 CountSpritesInUse(void)
     for (i = 0; i < MAX_SPRITES; i++)
     {
         if (gSprites[i].inUse)
+            count++;
+    }
+    return count;
+}
+
+// Particles keep the x they were created at (they move with x2), and the
+// battle's stand-in sprites sit at 0.
+static u32 CountParticlesFrom(s16 x)
+{
+    u32 i, count = 0;
+
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse && gSprites[i].x == x)
             count++;
     }
     return count;
@@ -40,7 +56,7 @@ static void RunFrames(u32 frames)
     }
 }
 
-static void StartBattleSpriteScene(void)
+static void StartBattleSpriteScene(u32 battleTypeFlags, u32 battleSprites)
 {
     u32 i;
 
@@ -48,8 +64,9 @@ static void StartBattleSpriteScene(void)
     FreeAllSpritePalettes();
     ResetTasks();
     gMain.inBattle = TRUE;
+    gBattleTypeFlags = battleTypeFlags;
     AllocateBattleSpritesData();
-    for (i = 0; i < BATTLE_SPRITES_AT_SEND_OUT; i++)
+    for (i = 0; i < battleSprites; i++)
         CreateSprite(&gDummySpriteTemplate, 0, 0, 0);
 }
 
@@ -59,6 +76,7 @@ static void EndBattleSpriteScene(void)
     FreeAllSpritePalettes();
     ResetTasks();
     FreeBattleSpritesData();
+    gBattleTypeFlags = 0;
     gMain.inBattle = FALSE;
 }
 
@@ -67,7 +85,7 @@ TEST("Ball-open particles from a double battle's four balls leave room for the s
     u32 i, particles;
     u32 fewestFree = MAX_SPRITES;
 
-    StartBattleSpriteScene();
+    StartBattleSpriteScene(BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE, BATTLE_SPRITES_AT_SEND_OUT);
 
     // The opponent's two balls open, then the player's two, as the twins'
     // Great Ball-style bursts do: 16 particles each, alive for 51 frames.
@@ -95,10 +113,72 @@ TEST("Ball-open particles from a double battle's four balls leave room for the s
     EndBattleSpriteScene();
 }
 
+TEST("Ball-open particles: a double's second ball gets particles when it opens after the first")
+{
+    StartBattleSpriteScene(BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE, BATTLE_SPRITES_AT_SEND_OUT);
+
+    // A Poké Ball creates its 16 particles one a frame, each alive for about
+    // 25 frames. The partner's opens once the first has made all it will,
+    // while those are still on screen.
+    AnimateBallOpenParticles(72, 80, 1, 28, BALL_POKE);
+    RunFrames(17);
+    AnimateBallOpenParticles(32, 86, 1, 28, BALL_POKE);
+    RunFrames(6);
+
+    EXPECT_GT(CountParticlesFrom(72), 0);
+    EXPECT_GT(CountParticlesFrom(32), 0);
+    EXPECT_GE(MAX_SPRITES - CountSpritesInUse(), BALL_PARTICLE_RESERVED_SPRITES);
+
+    EndBattleSpriteScene();
+}
+
+TEST("Ball-open particles: a single battle's ball keeps all its particles")
+{
+    StartBattleSpriteScene(BATTLE_TYPE_TRAINER, BATTLE_SPRITES_AT_SEND_OUT);
+
+    AnimateBallOpenParticles(72, 80, 1, 28, BALL_GREAT);
+    RunFrames(12);
+    EXPECT_EQ(CountParticlesFrom(72), 16);
+
+    EndBattleSpriteScene();
+}
+
+TEST("Ball-open particles: a burst with no room frees the particle graphics when it ends")
+{
+    StartBattleSpriteScene(BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE, MAX_SPRITES - BALL_PARTICLE_RESERVED_SPRITES);
+
+    AnimateBallOpenParticles(72, 80, 1, 28, BALL_GREAT);
+    EXPECT(IsBallParticleGfxLoaded(BALL_GREAT));
+    RunFrames(FRAMES_UNTIL_PARTICLES_END);
+
+    EXPECT_EQ(CountParticlesFrom(72), 0);
+    EXPECT(!IsBallParticleGfxLoaded(BALL_GREAT));
+
+    EndBattleSpriteScene();
+}
+
+TEST("Ball-open particles: a mixed-ball double send-out frees every particle graphic")
+{
+    StartBattleSpriteScene(BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE, BATTLE_SPRITES_AT_SEND_OUT);
+
+    // Four balls of three kinds; bursts end and particles die interleaved.
+    AnimateBallOpenParticles(200, 61, 1, 28, BALL_ULTRA);
+    AnimateBallOpenParticles(152, 53, 1, 28, BALL_GREAT);
+    RunFrames(40);
+    AnimateBallOpenParticles(72, 80, 1, 28, BALL_POKE);
+    AnimateBallOpenParticles(32, 86, 1, 28, BALL_GREAT);
+    RunFrames(FRAMES_UNTIL_PARTICLES_END);
+
+    EXPECT_EQ(CountSpritesInUse(), BATTLE_SPRITES_AT_SEND_OUT);
+    EXPECT(!IsBallParticleGfxLoaded(BALL_ULTRA));
+    EXPECT(!IsBallParticleGfxLoaded(BALL_GREAT));
+    EXPECT(!IsBallParticleGfxLoaded(BALL_POKE));
+
+    EndBattleSpriteScene();
+}
+
 TEST("Ball-open particles fill the sprite table freely outside battle")
 {
-    u32 inUse;
-
     ResetSpriteData();
     FreeAllSpritePalettes();
     ResetTasks();
@@ -106,8 +186,7 @@ TEST("Ball-open particles fill the sprite table freely outside battle")
 
     AnimateBallOpenParticles(120, 80, 1, 28, BALL_GREAT);
     RunFrames(12);
-    inUse = CountSpritesInUse();
-    EXPECT_EQ(inUse, 16);
+    EXPECT_EQ(CountSpritesInUse(), 16);
 
     RunFrames(60);
     EXPECT_EQ(CountSpritesInUse(), 0);
