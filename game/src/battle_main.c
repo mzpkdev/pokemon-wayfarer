@@ -2091,6 +2091,18 @@ static u32 Crc32B (const u8 *data, u32 size)
    return ~crc;
 }
 
+// A notable member's personality and ability come from a hash of its roster
+// slot. The slot is hashed with the ball the catalog had before it carried one
+// (0), so giving the slots a ball changed no personality, gender or ability.
+static u32 GetNotableSlotHash(const struct TrainerMon *slotMon)
+{
+    struct TrainerMon hashed;
+
+    memcpy(&hashed, slotMon, sizeof(hashed));
+    hashed.ball = 0;
+    return Crc32B((const u8 *)&hashed, sizeof(hashed));
+}
+
 static u32 GeneratePartyHash(const struct Trainer *trainer, u32 i)
 {
     const u8 *buffer = (const u8 *) &trainer->party[i];
@@ -2226,7 +2238,7 @@ static u8 CreateNPCTrainerPartyInternal(struct Pokemon *party, const struct Trai
             // Pool positions are normal constructor inputs.  A Gym Leader's
             // source index stays its stable identity after battle reordering.
             u32 personalityHash = notable != NULL
-                                ? Crc32B((const u8 *)&notable->trainer->roster[monIndex], sizeof(struct TrainerMon))
+                                ? GetNotableSlotHash(&notable->trainer->roster[monIndex])
                                 : GeneratePartyHash(trainer, leaderPlan != NULL ? monIndex : i);
             const struct TrainerMon *partyData = trainer->party;
             struct OriginalTrainerId otId = OTID_STRUCT_RANDOM_NO_SHINY;
@@ -2864,7 +2876,7 @@ static bool32 ResolveNotableSwapOwner(u16 trainerNum, struct Trainer *resolved, 
 u32 GetNotableTrainerSlotAbilityNum(const struct TrainerMon *slotMon, u16 species)
 {
     // The same hash CreateNPCTrainerPartyFromTrainer gives a notable member.
-    return GetTrainerScalingAbility(species, slotMon->ability, Crc32B((const u8 *)slotMon, sizeof(*slotMon)));
+    return GetTrainerScalingAbility(species, slotMon->ability, GetNotableSlotHash(slotMon));
 }
 
 static bool32 PrepareNotableBattleSnapshot(u16 trainerNum, u16 ownerId, u32 battleTypeFlags, bool32 atHaunt, bool32 *randomizedSpecies)

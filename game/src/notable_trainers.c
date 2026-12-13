@@ -18,6 +18,7 @@
 #include "constants/moves.h"
 #include "constants/items.h"
 #include "constants/abilities.h"
+#include "constants/pokeball.h"
 
 #if IS_WAYFARER
 

@@ -395,6 +395,9 @@ def generate(data: dict) -> tuple[str, str, str]:
                 fields.append(f".ability = {symbol('ABILITY_', slot['ability'])}")
             if slot.get("nature") is not None:
                 fields.append(f".nature = {symbol('NATURE_', slot['nature'])}")
+            # As trainerproc does for a mon with no Ball: POKEBALL_COUNT leaves the ball to the
+            # trainer class. Left out, the field is 0, which is BALL_STRANGE.
+            fields.append(".ball = POKEBALL_COUNT")
             lines.append("            {" + ", ".join(fields) + "},")
         lines += ["        },", "        .levelOffsets = {" + ", ".join(str(s["levelOffset"]) for s in t["roster"]) + "},", f"        .aceMask = {sum((1 << i) for i, s in enumerate(t['roster']) if s['isAce'])},", f"        .buddySlot = {t['buddySlot']},", f"        .movePool = {key},", f"        .movePoolCount = ARRAY_COUNT({key}),", f"        .rewardPool = {symbol('sNotableRewardPool_', t['slug'])},", f"        .rewardPoolCount = ARRAY_COUNT({symbol('sNotableRewardPool_', t['slug'])}),", "    },"]
     lines += ["};", "", "struct NotableEncounterAlias", "{", "    u16 trainerId;", "    u8 characterId;", "};", "", "static const struct NotableEncounterAlias sNotableEncounterAliases[] =", "{"]
