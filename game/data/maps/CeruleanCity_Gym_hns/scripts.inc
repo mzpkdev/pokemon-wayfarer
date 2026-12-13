@@ -223,6 +223,7 @@ CeruleanCity_Gym_EventScript_Misty_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_MISTY
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox CeruleanGym_Text_MistyFightDone, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -281,15 +282,14 @@ CeruleanGym_Text_MistyFightDone:
 	.string "I can battle some skilled\l"
 	.string "trainers.$"
 
-CeruleanGym_Text_MistyRematch:
-	.string "MISTY: Wow, you're the KANTO\n"
-	.string "CHAMPION now!\p"
-	.string "That's amazing! You've come a\n"
-	.string "long way, {PLAYER}.\p"
+CeruleanGym_Text_MistyRematch::
+	.string "MISTY: Back again, {PLAYER}?\p"
+	.string "You've come a long way since\n"
+	.string "our battle.\p"
 	.string "But I'm not backing down.\p"
 	.string "Want to have a rematch with me?$"
 
-CeruleanGym_Text_MistyRematchDefeat:
+CeruleanGym_Text_MistyRematchDefeat::
 	.string "MISTY: You really are good…$"
 
 CeruleanGym_Text_SwimmerfDianaSeen:

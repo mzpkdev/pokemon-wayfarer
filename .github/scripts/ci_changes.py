@@ -18,6 +18,7 @@ ROOT_DOCS = {"AGENTS.md", "README.md", "CONTRIBUTING.md", "CHANGELOG.md"}
 BUILD_INPUT_DOCS = frozenset({
     ".product/prds/wayfarer-hoenn-integration.md",
     ".product/specs/daily-world-slots.md",
+    ".product/specs/gym-leader-rematches.md",
     ".product/specs/home-pokedex-lists.md",
     ".product/specs/in-game-clock.md",
     ".product/specs/johto-independent-story-beats.md",

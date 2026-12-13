@@ -607,6 +607,33 @@ TEST("Daily trainers: every map keeps its objects, places and sight, and holds a
     RestoreSnapshot(snapshot);
 }
 
+TEST("Daily trainers: a lost battle's slot is forgotten when the next battle is set up")
+{
+    struct Snapshot *snapshot = TakeSnapshot();
+    u8 group = FindGroup(0, 4, FALSE, 2);
+    u16 slot;
+    const struct WorldTrainerSlot *row;
+
+    ASSUME(group != 0xFF);
+    DailySlots_InitNewGame();
+    StartDay(3000);
+    // The player loses to a home trainer: its slot was noted, and a loss reaches no win.
+    slot = DailyTrainers_GroupSlot(group, 0);
+    row = DailyTrainers_GetSlot(slot);
+    EnterSlotMap(slot);
+    gSpecialVar_LastTalked = row->localId[0];
+    EXPECT_EQ(DailyTrainers_NoteBattle(0, row->localId[0], row->trainerId), row->trainerId);
+    // A later battle that notes no slot (a Gym rematch, a haunt or ferry battle) starts from a fresh parameter, and
+    // its win clears nothing.
+    InitTrainerBattleParameter();
+    EXPECT(!DailyTrainers_NotedRotating(0));
+    DailyTrainers_OnTrainersWon();
+    EXPECT(!DailyTrainers_IsCleared(slot));
+    EXPECT(!DailyTrainers_IsHomeBeaten(slot));
+
+    RestoreSnapshot(snapshot);
+}
+
 TEST("Daily trainers: beating a home trainer freezes its slot for the day and a wanderer starts the next")
 {
     struct Snapshot *snapshot = TakeSnapshot();

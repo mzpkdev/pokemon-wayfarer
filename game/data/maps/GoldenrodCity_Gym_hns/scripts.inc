@@ -116,6 +116,7 @@ GoldenrodCity_Gym_EventScript_WhitneyDefeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_WHITNEY
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox GoldenrodCity_Gym_Text_WhitneyGoodCry, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -212,14 +213,14 @@ GoldenrodCity_Gym_Text_WhitneyAttract:
 GoldenrodCity_Gym_Text_WhitneyGoodCry:
     .string "Ah, that was a good cry!$"
 
-GoldenrodCity_Gym_Text_WhitneyRematch:
-    .string "Hi! It's you!\p"
-    .string "Wow, JOHTO CHAMPION now?\p"
-    .string "You really are amazing!\p"
-    .string "I want to see how strong you are.\p"
-    .string "Want to have a rematch with me?$"
+GoldenrodCity_Gym_Text_WhitneyRematch::
+	.string "I've been training really hard,\n"
+	.string "you know!\p"
+	.string "I want to see how strong you are\n"
+	.string "now.\p"
+	.string "Want to have a rematch with me?$"
 
-GoldenrodCity_Gym_Text_WhitneyRematchDefeat:
+GoldenrodCity_Gym_Text_WhitneyRematchDefeat::
     .string "Waaaaah!\p"
     .string "Waaaaah!\p"
     .string "…Snivel, hic… …You meanie!$"

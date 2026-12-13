@@ -80,7 +80,8 @@ const declineAll = async (game: GameSession): Promise<string[]> => {
 }
 
 // Answers YES until the pick screen opens, picks the first party POKéMON (the party button, the slot, then SELECT),
-// then presses A to the end of the talk; returns the lines shown after the pick.
+// then presses A to the end of the talk, answering NO to the day's rematch offer; returns the lines shown after the
+// pick.
 const pickFirstPartyMon = async (game: GameSession): Promise<string[]> => {
   for (let attempt = 0; attempt < 300 && !(await game.state.read()).storage.open; attempt++) {
     await game.wait.frames(20)
@@ -109,6 +110,11 @@ const pickFirstPartyMon = async (game: GameSession): Promise<string[]> => {
       said.push(state.dialogue.fullText)
     if (state.ready && !state.dialogueOpen && !state.scriptActive) return said
     await game.wait.frames(20)
+    // The day's rematch offer follows a trade turned down (gym-leader-rematches.md): NO keeps to the talk.
+    if (state.choice.kind === "yes-no") {
+      await game.controls.press("b")
+      continue
+    }
     // The field fades back in after the pick screen: a press then would skip the next line unread. After the
     // pick, a box waiting for its button may not report itself open.
     if (state.dialogueOpen || state.dialogue.awaitingButton) await game.controls.press("a")

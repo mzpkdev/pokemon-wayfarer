@@ -63,6 +63,7 @@ EcruteakCity_Gym_EventScript_Morty_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_MORTY
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox MortyFightDoneText, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -147,9 +148,7 @@ MortyFightDoneText:
 	.string "ever have.\p"
 	.string "I envy you for that...$"
 
-MortyRematchText:
-	.string "Ah, the JOHTO CHAMPION!\n"
-	.string "Good of you to come.\p"
+MortyRematchText::
 	.string "You've shown strength and skill,\n"
 	.string "but have you grown since we\l"
 	.string "last battled?\p"
@@ -159,7 +158,7 @@ MortyRematchText:
 	.string "the shadows again.\p"
 	.string "Want to have a rematch?$"
 
-Morty_RematchDefeatText:
+Morty_RematchDefeatText::
 	.string "I'm not good enough yet...\p"
 	.string "You've witnessed more than I\n"
 	.string "ever have.\p"

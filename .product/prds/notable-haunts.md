@@ -569,9 +569,9 @@ lines and the trainer's voice bits.
 - **Existing cameos.** The HNS cameos, one-off meetings that send the player
   to the Saffron Dojo for a rematch, and the Dojo's rematch room are replaced
   by haunts ([cameos](../specs/notable-haunts.md#cameos-and-the-dojo)).
-  Haunts host no rematches, so the Dojo's rematches, Blue's post-Indigo
-  battle among them, have no replacement until Gym Leader rematches come
-  ([roadmap](../roadmap/prds/notable-haunts.md#gym-leader-rematches)).
+  Haunts host no rematches: Gym Leaders rematch at their own Gym
+  ([Gym Leader rematches](../specs/gym-leader-rematches.md)), and Blue's
+  post-Indigo battle is planned as Viridian's rematch.
 
 ## Open risks
 

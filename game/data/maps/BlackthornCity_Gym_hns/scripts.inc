@@ -234,6 +234,7 @@ BlackthornGym_EventScript_Clair_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_CLAIR
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox BlackthornGym_Text_ClairText_League, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -320,17 +321,15 @@ BlackthornGym_Text_ClairAfterLeague:
     .string "You did it, huh?\p"
     .string "You are now the JOHTO CHAMP.$"
 
-BlackthornGym_Text_ClairRematchText:
-    .string "You did it, huh?\p"
-    .string "You are now the JOHTO CHAMP.\p"
-    .string "You've proven your strength but can\n"
-    .string "you handle me again?\p"
-    .string "As a Dragon Master, I won't hold\n"
-    .string "back.\p"
-    .string "Not this time.\p"
-    .string "Want to have a rematch with me?$"
+BlackthornGym_Text_ClairRematchText::
+	.string "You've proven your strength, but\n"
+	.string "can you handle me again?\p"
+	.string "As a Dragon Master, I won't hold\n"
+	.string "back.\p"
+	.string "Not this time.\p"
+	.string "Want to have a rematch with me?$"
 
-BlackthornGym_Text_ClairRematchDefeatText:
+BlackthornGym_Text_ClairRematchDefeatText::
     .string "I lost?\p"
     .string "Again?\p"
     .string "I don't believe it. There must be\n"

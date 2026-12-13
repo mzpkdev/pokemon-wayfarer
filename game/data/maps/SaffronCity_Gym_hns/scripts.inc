@@ -63,6 +63,7 @@ SaffronCity_Gym_EventScript_Sabrina_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_SABRINA
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox SaffronCity_Gym_Text_SabrinaPostBattle, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -132,14 +133,14 @@ SaffronCity_Gym_Text_SabrinaPostBattle:
 	.string "The power of love, I think, is\n"
 	.string "also a kind of psychic power…$"
 
-SaffronCity_Gym_Text_SabrinaRematch:
-	.string "SABRINA: Ah, the KANTO CHAMPION.\p"
-	.string "I sensed your return.\p"
-	.string "Your power has grown immensely.\p"
+SaffronCity_Gym_Text_SabrinaRematch::
+	.string "SABRINA: I sensed your return.\p"
+	.string "Your power has grown since our\n"
+	.string "battle.\p"
 	.string "Even now, I feel your aura.\p"
 	.string "Want to have a rematch with me?$"
 
-SaffronCity_Gym_Text_SabrinaRematchDefeat:
+SaffronCity_Gym_Text_SabrinaRematchDefeat::
 	.string "SABRINA: Your love for your\n"
 	.string "POKéMON again overwhelmed my\l"
 	.string "psychic power…$"

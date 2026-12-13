@@ -112,7 +112,8 @@ Trainer-species randomization bypasses the new roster and keeps its legacy
 source species, indices, count, levels, and constructor. Other challenge and
 move randomizer options keep their explicit precedence. Standalone builds are untouched. Leader rematches resolve from the leader's TR under the
 [every-battle rule](notable-trainers.md#trainer-rating), built with these same
-rules: the leaders' rematch encounter IDs are in the catalog.
+rules: the leaders' rematch encounter IDs are in the catalog. When a
+rematch is offered belongs to [Gym Leader rematches](gym-leader-rematches.md).
 
 Invalid shipped metadata fails the build; runtime invalidity fails
 preparation before any party is replaced, never falling back to player TR,

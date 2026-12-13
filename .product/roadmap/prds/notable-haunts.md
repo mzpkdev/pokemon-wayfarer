@@ -6,13 +6,12 @@ Live doc: [Notable haunts](../../prds/notable-haunts.md). Specification: [roadma
 
 ## Gym Leader rematches
 
-Haunts host no rematches, and retiring the Saffron Dojo rematch room left
-Kanto's and Johto's Gym Leaders with none, and they get none for now. The planned home is the leader's own Gym:
+Haunts host no rematches. Gym Leaders rematch at their own Gym instead:
 after the badge, once a day, the leader offers a rematch on the spot
-([spec](../specs/notable-haunts.md#later)). Blue's post-Indigo Dojo battle
-would come back there as Viridian's rematch, which changes the
-[Viridian finale](../../specs/frlg-kanto-viridian-finale.md)'s rules.
-Rematches at haunts or at other rematch spots stay open too.
+([Gym Leader rematches](../../specs/gym-leader-rematches.md)). Kanto's and
+Johto's Gyms offer them; Hoenn's, Blaine's, and Blue's as Viridian's rematch
+are on that spec's [roadmap](../specs/gym-leader-rematches.md). Rematches at
+haunts or at other rematch spots stay open too.
 
 ## Tuning
 

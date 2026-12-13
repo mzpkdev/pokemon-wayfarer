@@ -283,6 +283,7 @@ OlivineCity_Gym_EventScript_Jasmine_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_JASMINE
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox OlivineCity_Gym_Text_JasmineGoodLuck, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -351,14 +352,13 @@ OlivineCity_Gym_Text_JasmineGoodLuck:
 	.string "Um… I don't know how to say this,\n"
 	.string "but good luck…$"
 
-OlivineCity_Gym_Text_JasmineRematchText:
-	.string "…Congratulations, JOHTO CHAMPION.\p"
-	.string "You have become so strong…\p"
+OlivineCity_Gym_Text_JasmineRematchText::
+	.string "…You have become so strong…\p"
 	.string "I wonder if I have improved.\p"
-	.string "Would you like to test that?\p"
-	.string "Want to have a rematch with me?$"
+	.string "Would you like to have a\n"
+	.string "rematch with me?$"
 
-OlivineCity_Gym_Text_JasmineRematchDefeatText:
+OlivineCity_Gym_Text_JasmineRematchDefeatText::
 	.string "…You are a better trainer than me,\n"
 	.string "in both skill and kindness.$"
 
@@ -406,6 +406,8 @@ OlivineCity_Gym_EventScript_JasmineDeclineTrade::
 #if IS_WAYFARER
 	@ A NO or a cancelled pick ends as her other post-badge talks do. The pick leaves its result in VAR_0x8004.
 	setvar VAR_0x8004, NOTABLE_TRAINER_JASMINE
+	@ Turning the trade down, the player can still be offered the day's rematch.
+	call GymRematch_EventScript_TryOffer
 	call NotableTalk_EventScript_Farewell
 #endif
 	release
@@ -415,6 +417,8 @@ OlivineCity_Gym_EventScript_JasmineTradeCompleted::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_JASMINE
 	call NotableTalk_EventScript_Greeting
+	@ After the trade this is her talk after the badge, so the day's rematch is offered here.
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox OlivineCity_Gym_Text_JasmineTradeCompleted, MSGBOX_DEFAULT
 #if IS_WAYFARER
