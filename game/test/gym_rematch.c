@@ -3,11 +3,23 @@
 #include "battle_setup.h"
 #include "event_data.h"
 #include "gym_rematch.h"
+#include "league_event_types.h"
+#include "league_events.h"
+#include "league_run_helpers.h"
 #include "notable_haunts.h"
+#include "notable_interactions.h"
 #include "pokemon.h"
 #include "notable_trainers.h"
+#include "trainer_rating.h"
+#include "wayfarer_persistence.h"
+#include "wayfarer_world.h"
 #include "wayfarer_world_data.h"
+#include "wayfarer_world_sim.h"
 #include "test/test.h"
+#include "constants/flags.h"
+#include "constants/notable_haunts.h"
+#include "constants/regions.h"
+#include "constants/wayfarer_world.h"
 #include "constants/battle.h"
 #include "constants/notable_trainers.h"
 #include "constants/opponents.h"
@@ -51,14 +63,128 @@ TEST("No rematch without the badge, away from home, at a haunt, in the lineup, o
     EXPECT(!GymRematch_OfferFor(&inputs));
 }
 
+static void SetNuzlocke(bool8 on, bool8 easy)
+{
+    FlagSet(FLAG_SYS_POKEMON_GET);
+    if (on || easy)
+        FlagSet(FLAG_START_NUZLOCKE);
+    else
+        FlagClear(FLAG_START_NUZLOCKE);
+    FlagClear(FLAG_END_NUZLOCKE);
+    gSaveBlock3Ptr->challengeSettings.tx_Challenges_Nuzlocke = on;
+    gSaveBlock3Ptr->challengeSettings.tx_Nuzlocke_EasyMode = easy;
+}
+
 TEST("A Nuzlocke run is offered rematches, under the run's own rules")
 {
-    struct GymRematchInputs inputs = sOffered;
+    struct GymRematchInputs inputs;
 
+    // Both Nuzlocke modes count as a run, read through the same check the spar uses.
+    SetNuzlocke(TRUE, FALSE);
+    EXPECT(NotableInteractions_IsNuzlockeRun());
+    GymRematch_GatherInputs(NOTABLE_TRAINER_MISTY, &inputs);
+    EXPECT(inputs.nuzlocke);
+    SetNuzlocke(FALSE, TRUE);
+    EXPECT(NotableInteractions_IsNuzlockeRun());
+    GymRematch_GatherInputs(NOTABLE_TRAINER_MISTY, &inputs);
+    EXPECT(inputs.nuzlocke);
+    // The switch decides the offer.
+    inputs = sOffered;
     inputs.nuzlocke = TRUE;
     EXPECT_EQ(GymRematch_OfferFor(&inputs), GYM_REMATCH_OFFERED_IN_NUZLOCKE);
-    EXPECT(GYM_REMATCH_OFFERED_IN_NUZLOCKE);
+    SetNuzlocke(FALSE, FALSE);
+    EXPECT(!NotableInteractions_IsNuzlockeRun());
+    GymRematch_GatherInputs(NOTABLE_TRAINER_MISTY, &inputs);
+    EXPECT(!inputs.nuzlocke);
 }
+
+static void SetHometownBadge(u8 characterId, bool8 held)
+{
+    const struct NotableHauntBadge *badge = &gNotableHauntHometownBadges[NotableHaunts_GetTrainerHometown(characterId)];
+
+    SetBadgeStateForRegion(badge->region, badge->index, held);
+}
+
+TEST("The offer reads the badge, home, haunt, today's win and the run from the live state")
+{
+    struct WayfarerWorldRecord *record;
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_MISTY);
+    u8 seat = GymRematch_SeatFor(NOTABLE_TRAINER_MISTY);
+
+    ASSUME(slot < WORLD_SIM_TRAINER_COUNT);
+    WayfarerInitPersistentState();
+    WayfarerWorld_InitNewGame();
+    NotableHaunts_Reset();
+    ClearDailyFlags();
+    SetNuzlocke(FALSE, FALSE);
+    record = &WayfarerWorld_GetState()->records[slot];
+    // Misty, home-locked in her Gym, with her badge: offered.
+    SetHometownBadge(NOTABLE_TRAINER_MISTY, TRUE);
+    record->state = WORLD_STATE_HOME_LOCKED;
+    EXPECT(GymRematch_CanOffer(NOTABLE_TRAINER_MISTY));
+    // Without the badge.
+    SetHometownBadge(NOTABLE_TRAINER_MISTY, FALSE);
+    EXPECT(!GymRematch_CanOffer(NOTABLE_TRAINER_MISTY));
+    SetHometownBadge(NOTABLE_TRAINER_MISTY, TRUE);
+    // Away at the league, not at home.
+    record->state = WORLD_STATE_AWAY_LEAGUE;
+    EXPECT(!GymRematch_CanOffer(NOTABLE_TRAINER_MISTY));
+    record->state = WORLD_STATE_HOME_LOCKED;
+    // At a haunt today.
+    gSaveBlock3Ptr->notableHaunts.slots[0].haunt = NOTABLE_HAUNT_ROUTE_1;
+    gSaveBlock3Ptr->notableHaunts.slots[0].characterId = NOTABLE_TRAINER_MISTY;
+    EXPECT(!GymRematch_CanOffer(NOTABLE_TRAINER_MISTY));
+    NotableHaunts_Reset();
+    EXPECT(GymRematch_CanOffer(NOTABLE_TRAINER_MISTY));
+    // Beaten in a rematch today.
+    FlagSet(gGymRematchDailyFlags[seat]);
+    EXPECT(!GymRematch_CanOffer(NOTABLE_TRAINER_MISTY));
+    ClearDailyFlags();
+    // In a Nuzlocke run, as the switch says.
+    SetNuzlocke(TRUE, FALSE);
+    EXPECT_EQ(GymRematch_CanOffer(NOTABLE_TRAINER_MISTY), GYM_REMATCH_OFFERED_IN_NUZLOCKE);
+    SetNuzlocke(FALSE, FALSE);
+    // A seat whose Gym isn't wired yet never offers, whatever its leader's state.
+    EXPECT(!GymRematch_CanOffer(NOTABLE_TRAINER_ROXANNE));
+    SetHometownBadge(NOTABLE_TRAINER_MISTY, FALSE);
+}
+
+#if WAYFARER_LEAGUE_EVENTS
+TEST("The offer reads the accepted league lineup")
+{
+    const struct LeagueSavedTeam *team;
+    struct GymRematchInputs inputs;
+    u32 match;
+    u8 badge, characterId;
+
+    WayfarerInitPersistentState();
+    WayfarerWorld_InitNewGame();
+    for (badge = 0; badge < 8; badge++)
+    {
+        SetBadgeStateForRegion(REGION_KANTO, badge, TRUE);
+        SetBadgeStateForRegion(REGION_HOENN, badge, TRUE);
+    }
+    SetTrainerRating(160);
+    ASSUME(Test_AdmitCircuitRun(CIRCUIT_STAGE_INDIGO));
+    ASSUME(GetAcceptedLeagueEventMember(0, &team));
+    GymRematch_GatherInputs(team->characterId, &inputs);
+    EXPECT(inputs.inLineup);
+    // Every leader reads true exactly when they are one of the lineup's members.
+    for (characterId = 1; characterId <= NOTABLE_TRAINER_COUNT; characterId++)
+    {
+        bool8 member = FALSE;
+
+        for (match = 0; match < LEAGUE_EVENT_LINEUP_SIZE; match++)
+        {
+            if (GetAcceptedLeagueEventMember(match, &team) && team->characterId == characterId)
+                member = TRUE;
+        }
+        GymRematch_GatherInputs(characterId, &inputs);
+        EXPECT_EQ(inputs.inLineup, member);
+    }
+    WayfarerInitPersistentState();
+}
+#endif // WAYFARER_LEAGUE_EVENTS
 
 TEST("Every Gym Leader but Giovanni has one seat, and Blue has Viridian's")
 {

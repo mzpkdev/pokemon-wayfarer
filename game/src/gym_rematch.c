@@ -180,20 +180,24 @@ static bool8 IsInAcceptedLineup(u8 characterId)
     return FALSE;
 }
 
-bool8 GymRematch_CanOffer(u8 characterId)
+void GymRematch_GatherInputs(u8 characterId, struct GymRematchInputs *inputs)
 {
     u8 seat = GymRematch_SeatFor(characterId);
+
+    inputs->wired = seat != GYM_REMATCH_SEAT_NONE && gGymRematchSeats[seat].trainerId != TRAINER_NONE;
+    inputs->badgeHeld = HoldsBadge(characterId);
+    inputs->atHome = WayfarerWalkers_IsLeaderAtHome(characterId);
+    inputs->placed = NotableHaunts_GetCharacterHaunt(characterId) != 0;
+    inputs->inLineup = IsInAcceptedLineup(characterId);
+    inputs->wonToday = GymRematch_IsWonToday(seat);
+    inputs->nuzlocke = NotableInteractions_IsNuzlockeRun();
+}
+
+bool8 GymRematch_CanOffer(u8 characterId)
+{
     struct GymRematchInputs inputs;
 
-    if (seat == GYM_REMATCH_SEAT_NONE)
-        return FALSE;
-    inputs.wired = gGymRematchSeats[seat].trainerId != TRAINER_NONE;
-    inputs.badgeHeld = HoldsBadge(characterId);
-    inputs.atHome = WayfarerWalkers_IsLeaderAtHome(characterId);
-    inputs.placed = NotableHaunts_GetCharacterHaunt(characterId) != 0;
-    inputs.inLineup = IsInAcceptedLineup(characterId);
-    inputs.wonToday = GymRematch_IsWonToday(seat);
-    inputs.nuzlocke = NotableInteractions_IsNuzlockeRun();
+    GymRematch_GatherInputs(characterId, &inputs);
     return GymRematch_OfferFor(&inputs);
 }
 
@@ -236,9 +240,34 @@ void GymRematch_EndBattle(void)
     gSpecialVar_0x8004 = gGymRematchSeats[seat].characterId;
 }
 
+// A NO to the offer plays the leader's NO voice bit, except where that bit answers a request for help rather than a
+// battle: those leaders turn the rematch down in their own words.
+static const u8 sDecline_Brock[] = _("No? All right. My rock-solid team\nwill be here when you're ready.");
+static const u8 sDecline_Janine[] = _("Hmph! Then I'll keep training\nuntil you come back!");
+static const u8 sDecline_Falkner[] = _("Very well. My bird POKéMON and I\nwill keep honing our skills.");
+static const u8 sDecline_Bugsy[] = _("Aww, okay. I'll keep researching\nuntil next time!");
+
+static const u8 *const sRematchDeclines[GYM_REMATCH_SEAT_COUNT] =
+{
+    [GYM_REMATCH_SEAT_BROCK] = sDecline_Brock,
+    [GYM_REMATCH_SEAT_JANINE] = sDecline_Janine,
+    [GYM_REMATCH_SEAT_FALKNER] = sDecline_Falkner,
+    [GYM_REMATCH_SEAT_BUGSY] = sDecline_Bugsy,
+};
+
+const u8 *GymRematch_DeclineTextFor(u8 seat)
+{
+    return seat < GYM_REMATCH_SEAT_COUNT ? sRematchDeclines[seat] : NULL;
+}
+
 void GymRematch_BufferDeclined(void)
 {
-    NotableHaunt_BufferVoiceText(gSpecialVar_0x8004, HAUNT_VOICE_NO);
+    const u8 *text = GymRematch_DeclineTextFor(GymRematch_SeatFor(gSpecialVar_0x8004));
+
+    if (text != NULL)
+        StringExpandPlaceholders(gStringVar4, text);
+    else
+        NotableHaunt_BufferVoiceText(gSpecialVar_0x8004, HAUNT_VOICE_NO);
 }
 
 #endif // IS_WAYFARER

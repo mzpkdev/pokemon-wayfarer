@@ -656,12 +656,13 @@ When a dwell runs out (in a heartbeat, or locally while watched):
   for. Talking adds no friendship anywhere.
 - **Own Gym.** Talking to a Gym Leader's own Gym object runs the Gym's
   script while the Gym still owes the player something: the badge battle,
-  a gift the player couldn't take with a full bag, or a leader
-  [rematch](gym-leader-rematches.md).
+  or a gift the player couldn't take with a full bag.
   Once nothing is owed, the talk runs the spots talk flow with the Gym's
   existing post-battle line in place of the activity line: the greeting by
   [friendship](notable-trainers.md#friendship), that line, and the
-  farewell. The leader greets the player the same way at home as on the
+  farewell. Where the day's [rematch](gym-leader-rematches.md) is on offer,
+  the leader offers it right after the greeting; a NO or a won rematch goes
+  on to the farewell. The leader greets the player the same way at home as on the
   road. Norman is the one exception: in the native Hoenn household he is the
   player's father, so his Gym lines play without a greeting there.
 - **Gyms.** A visitor walks out as the player walks in, and never blocks

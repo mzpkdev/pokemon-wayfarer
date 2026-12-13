@@ -18,8 +18,9 @@ lines. `IS_WAYFARER` only.
   progress ([every-battle rule](notable-trainers.md#trainer-rating)).
 - [Notable world simulation](notable-world-simulation.md#interactions) owns the
   own-Gym talk this offer sits in, and when a leader is at home in their Gym.
-- [Notable trainers](notable-trainers.md#friendship) owns friendship: a
-  rematch win adds nothing, since the first win was the badge battle.
+- [Notable trainers](notable-trainers.md#friendship) owns friendship: the
+  first win over a leader always counts, whatever the battle, and repeat
+  rematch wins add nothing.
 
 Built: the fourteen Kanto and Johto Gyms on HNS maps. Hoenn's eight Gyms,
 Blaine at Cinnabar, and Blue at Viridian are on the roadmap.
@@ -85,6 +86,8 @@ ordinary own-Gym talk: the greeting, the Gym's post-battle line, and `BYE`.
 The leader says their rematch line, then YES/NO.
 
 - **NO** plays the leader's `NO` voice bit and `BYE`. The offer stands.
+  Brock, Janine, Falkner and Bugsy, whose `NO` bit answers a request for
+  help, turn the rematch down in a line of their own.
 - **YES** starts a single battle at the seat's rematch encounter, with the
   leader's rematch defeat line. A player with no Pokémon able to battle gets
   `BYE` instead, with nothing changed.
@@ -96,8 +99,9 @@ The battle is an ordinary trainer battle:
 - **A loss** blacks out as any trainer battle does. The bit stays clear, so the
   player may try again the same day.
 - **No other reward:** no Battle Points, badge, TM, gift, or reward-pool
-  item; no friendship points; no TR. The encounter's beaten flag gates
-  nothing.
+  item; no TR. The encounter's beaten flag gates nothing. Friendship
+  follows its own rule: the first win always counts, and repeat rematch wins
+  add nothing.
 
 ### Challenge modes
 

@@ -1543,6 +1543,9 @@ void InitTrainerBattleParameter(void)
 {
     memset(gTrainerBattleParameter.data, 0, sizeof(TrainerBattleParameter));
     sTrainerBattleEndScript = NULL;
+#if IS_WAYFARER
+    DailyTrainers_ForgetNotedBattle();
+#endif
 #if WAYFARER_LEAGUE_EVENTS
     sLeagueEventBattle.active = FALSE;
     sLeagueEventBattle.hall = NULL;

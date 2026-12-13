@@ -763,6 +763,16 @@ bool8 DailyTrainers_NotedRotating(u8 which)
     return (sNotedRotating >> (which & 1)) & 1;
 }
 
+// A new trainer battle is being set up: the notes of an earlier one (lost, or never fought) no longer apply, so a win
+// in a battle that notes no slot (a Gym rematch, a haunt or ferry battle) can't clear a slot fought before it. A
+// script's trainerbattle notes its slot again right after this.
+void DailyTrainers_ForgetNotedBattle(void)
+{
+    sNotedSlotsPlusOne[0] = 0;
+    sNotedSlotsPlusOne[1] = 0;
+    sNotedRotating = 0;
+}
+
 // The player won the battle just set up. A slot battled today stays cleared; a home trainer's first loss also
 // freezes the slot's draw for the day (its wanderers start tomorrow). The notes of the next battle replace the
 // "was a wanderer" mark.

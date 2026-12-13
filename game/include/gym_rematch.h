@@ -66,9 +66,13 @@ extern const u16 gGymRematchDailyFlags[GYM_REMATCH_SEAT_COUNT];
 
 bool8 GymRematch_OfferFor(const struct GymRematchInputs *inputs);
 u8 GymRematch_SeatFor(u8 characterId);
+// The offer's facts for this leader, read from the live state.
+void GymRematch_GatherInputs(u8 characterId, struct GymRematchInputs *inputs);
 // Whether this leader offers a rematch right now, from the live state.
 bool8 GymRematch_CanOffer(u8 characterId);
 bool8 GymRematch_IsWonToday(u8 seat);
+// The seat's own rematch decline line, or NULL where the leader's NO voice bit answers.
+const u8 *GymRematch_DeclineTextFor(u8 seat);
 
 // Specials. VAR_0x8004 is the leader's characterId.
 u16 GymRematch_BufferOffer(void);       // FALSE: no offer. TRUE: the offer line is in gStringVar4.
