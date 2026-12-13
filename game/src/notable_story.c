@@ -98,7 +98,7 @@ static const struct StoryPlacement sPlacements[] =
       .var = HOENN_VAR_ID(VAR_MOSSDEEP_SPACE_CENTER_STATE), .varMin = 1, .varMax = 2 },
     // Giovanni is in one place at a time: the hideout until its battle and the SILPH SCOPE claim (B4F copy), SILPH CO. until it is freed
     // (11F copy), then the Viridian Gym until the finale sends him away. Once he has left the Gym, the player holds his badge and
-    // his walker roams like any other Leader's.
+    // his walker is a drifter with no home, never in Viridian City (notable-world-simulation.md, "Departure").
     { .characterId = NOTABLE_TRAINER_GIOVANNI, .flag = FLAG_CELADON_ROCKET_HIDEOUT_SILPH_SCOPE_RECEIVED_HNS },
     { .characterId = NOTABLE_TRAINER_GIOVANNI, .flag = FLAG_SILPH_LIBERATED_HNS },
     { .characterId = NOTABLE_TRAINER_GIOVANNI, .predicate = NotableStory_IsGiovanniAtViridianGym },

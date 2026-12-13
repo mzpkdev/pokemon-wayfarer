@@ -2,17 +2,14 @@
 
 Two guards over the offline sim:
 
-- **Flag clear, nothing changes.** The sim core as it was before departure existed (the merge base with origin/main,
-  or $WAYFARER_DEPARTURE_BASE) and the live one run the same scenarios with no --departed. Every record, heartbeat by
-  heartbeat and byte by byte, must come out identical, so departure touches nobody until the flag is set. The guard
-  skips when git can't give that source (a shallow clone), and once the base already has departure, as every base
-  after this change lands does.
+- **Flag clear, nothing changes.** The sim core built with WORLD_SIM_NO_DEPARTURE (every departure path compiled out)
+  and the live one run the same scenarios with no --departed. Every record, heartbeat by heartbeat and byte by byte,
+  must come out identical, so departure touches nobody until the flag is set.
 - **Departed, a drifter.** With --departed, Giovanni never takes a home step, never holds the Viridian Gym, and never
   stops or heads anywhere in Viridian City; with Blue seated too, only Blue goes home to the Gym.
 """
 
 import os
-import re
 import subprocess
 import tempfile
 import unittest
@@ -21,7 +18,6 @@ from pathlib import Path
 import report
 
 GIOVANNI, BLUE = "8", "9"  # NOTABLE_TRAINER_*
-SIM = "game/src/wayfarer_world_sim.c"
 SIMULATED = ("rec ", "beat ", "occ ", "skip ", "valid ", "raw ")
 DEST_HOME = 2
 DWELLING = 1
@@ -40,25 +36,14 @@ SCENARIOS = [
 ]
 
 
-def build(binary, sim_source):
+def build(binary, *defines):
     cc = os.environ.get("HOSTCC", "cc")
     flags = ["-std=gnu11", "-DPOKEMON_WAYFARER", "-iquote", str(report.GAME / "include"),
-             "-iquote", str(report.GAME / "src")]
-    sources = [report.HERE / "sim_report.c", sim_source, report.GAME / "src/wayfarer_world_data.c"]
-    subprocess.run([cc, "-O2", "-Wall"] + flags + ["-o", str(binary)] + [str(s) for s in sources], check=True)
-
-
-def base_source():
-    """The sim core at the base this change compares with, or None (no git, no base, or the base has departure)."""
-    def git(*args):
-        return subprocess.run(["git", "-C", str(report.GAME)] + list(args), check=True, capture_output=True,
-                              text=True).stdout.strip()
-    try:
-        base = os.environ.get("WAYFARER_DEPARTURE_BASE") or git("merge-base", "HEAD", "origin/main")
-        text = git("show", f"{base}:{SIM}")
-    except (OSError, subprocess.CalledProcessError):
-        return None
-    return None if "departed" in text else text
+             "-iquote", str(report.GAME / "src")] + [f"-D{define}" for define in defines]
+    sources = [report.HERE / "sim_report.c", report.GAME / "src/wayfarer_world_sim.c",
+               report.GAME / "src/wayfarer_world_data.c"]
+    subprocess.run([cc, "-O2", "-Wall", "-Werror"] + flags + ["-o", str(binary)] + [str(s) for s in sources],
+                   check=True)
 
 
 def run(binary, args):
@@ -85,23 +70,15 @@ class DepartureTest(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         directory = Path(cls.tmp.name)
         cls.live = directory / "sim_report"
-        build(cls.live, report.GAME / "src/wayfarer_world_sim.c")
-        cls.before = None
-        text = base_source()
-        if text is not None:
-            source = directory / "wayfarer_world_sim.c"
-            # Its own directory comes first for its quoted includes; none of them sit there.
-            source.write_text(text)
-            cls.before = directory / "sim_report_before"
-            build(cls.before, source)
+        build(cls.live)
+        cls.before = directory / "sim_report_no_departure"
+        build(cls.before, "WORLD_SIM_NO_DEPARTURE")
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def test_flag_clear_matches_the_sim_before_departure(self):
-        if self.before is None:
-            self.skipTest("no base without departure to compare with (shallow clone, or departure already landed)")
+    def test_flag_clear_matches_the_sim_without_departure(self):
         for args in SCENARIOS:
             with self.subTest(args=" ".join(args)):
                 live, before = lines(run(self.live, args), SIMULATED), lines(run(self.before, args), SIMULATED)
@@ -145,6 +122,7 @@ class DepartureTest(unittest.TestCase):
         home = {line.split()[2] for line in lines(output, ("rec ",))
                 if int(line.split()[6]) == DEST_HOME and int(line.split()[8]) == gym}
         self.assertEqual(home, {blue})
+
 
 if __name__ == "__main__":
     unittest.main()

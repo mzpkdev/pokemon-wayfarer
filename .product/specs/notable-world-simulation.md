@@ -135,12 +135,15 @@ his record is **departed**, for good, and he is a **drifter** with no home:
   City on a travel lane, one hop at a time, without stopping.
 - He has no home base to come back to. Back from a league or the partner
   role, he is put straight at his next step's spot, as New Game seats
-  everyone. If no step fits, he stays away and tries again at the next
-  heartbeat. New Game and a content change seat him the same way.
+  everyone. He picks that step in step 2 of the heartbeat,
+  [spread over frames](#heartbeat) one spot choice at a time, like anyone
+  coming back. If no step fits, he stays away
+  as he was and tries again at the next heartbeat. New Game and a content
+  change seat him the same way.
 
-Departing while he is bound for home, at home in the Gym, Home-locked, or
-anywhere in Viridian City sends him offstage and on to his next spot at
-once, so nobody sees him walk out. Elsewhere he carries on with his current
+Departing while he is bound for home, at home in the Gym, Home-locked,
+anywhere in Viridian City, or bound for a spot there sends him offstage and
+on to his next spot in the same heartbeat, so nobody sees him walk out. Elsewhere he carries on with his current
 step. While he is in view (a local actor, or shown in a connection strip),
 the departure waits for a heartbeat that doesn't show him. A save from
 before departure was latched departs at its load or next heartbeat. Before
@@ -560,9 +563,9 @@ place**:
 
 - **Gym Leaders:** their own Gym, shown by the Gym's leader object, not a
   local actor ([who is simulated](#who-is-simulated)). It is always
-  available. A departed leader (Giovanni) has no home place, and his home
-  step is dropped ([departure](#departure)). So is a seated successor's: Blue's, once he holds the Viridian
-  Gym.
+  available. So is a seated successor's: Blue's, once he holds the Viridian
+  Gym. A departed leader (Giovanni) has no home place, and his home step is
+  dropped ([departure](#departure)).
 - **Everyone else:** on the home map only, the first of: a named spot
   listing home (none in the starting list), the home map's first town
   square, the home map's first spot of any kind, in spot-table order.

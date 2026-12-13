@@ -88,6 +88,8 @@ struct WayfarerWorldHeartbeat
     bool8 active;                           // Begin ran and some trainer hasn't acted yet
     bool8 clean;                            // the workspace's search marks are clear
     bool8 searchLive;                       // a search for the current trainer is under way in the workspace
+    bool8 seating;                          // the current advance seats a drifter back from away
+    struct WayfarerWorldRecord returned;    // that drifter's record as he came back, kept if no step fits
 };
 
 // Applies the derived states and fixes who acts, in which order. The frozen

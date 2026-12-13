@@ -1395,10 +1395,16 @@ TEST("A departed Giovanni with no spot to go to stays away until one frees up")
         }
     }
     ASSUME(blockers != 0);
-    // Back from the league with nowhere to go: still away, unchanged, and he says so on the phone.
+    // Back from the league with nowhere to go: still away, bound nowhere, his routine as it was.
     ctx.derived[slot] = WORLD_DERIVED_NONE;
     before = *record;
+    before.destKind = WORLD_DEST_NONE;
+    before.destId = 0;
+    before.dwell = 0;
     WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
+    EXPECT(memcmp(record, &before, sizeof(before)) == 0);
+    // The same in a heartbeat.
+    WorldSim_Heartbeat(&sState, &ctx, workspace, NULL);
     EXPECT(memcmp(record, &before, sizeof(before)) == 0);
     // Room again: placed at once.
     for (other = 0; other < WORLD_SIM_TRAINER_COUNT; other++)
@@ -1412,6 +1418,44 @@ TEST("A departed Giovanni with no spot to go to stays away until one frees up")
     WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
     EXPECT(WorldSim_IsSimulated(record));
     EXPECT(DrifterHolds(&sState, slot));
+    Free(workspace);
+}
+
+TEST("A departed Giovanni back from the league picks his next spot in the heartbeat's spread-out part")
+{
+    struct WayfarerWorldContext ctx;
+    struct WayfarerWorldHeartbeat hb;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 slot = GiovanniSlot(), heavy = 0;
+    struct WayfarerWorldRecord *record = &sState.records[slot];
+
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    ctx.departedMask = 1u << slot;
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    ctx.derived[slot] = WORLD_STATE_AWAY_LEAGUE;
+    WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
+    ASSUME(record->state == WORLD_STATE_AWAY_LEAGUE);
+    // Back, recovering: Begin only marks him returning, first in the order, and still away.
+    record->lifeEvent = WORLD_LIFE_RECOVERING;
+    record->lifeSteps = WORLD_LIFE_EVENT_STEPS;
+    ctx.derived[slot] = WORLD_DERIVED_NONE;
+    WorldSim_HeartbeatBegin(&hb, &sState, &ctx, NULL);
+    EXPECT(hb.count > 0 && hb.order[0] == slot);
+    EXPECT(record->state == WORLD_STATE_AWAY_LEAGUE);
+    EXPECT(WorldSim_HeartbeatIsPending(&hb, slot));
+    // Each spot choice starts a call of its own, until he is placed.
+    while (WorldSim_HeartbeatIsPending(&hb, slot))
+    {
+        if (WorldSim_HeartbeatNextIsHeavy(&hb))
+            heavy++;
+        WorldSim_HeartbeatStep(&hb, &sState, workspace, 0xFFFF, NULL);
+    }
+    EXPECT(heavy >= 1);
+    EXPECT(WorldSim_IsSimulated(record));
+    EXPECT(DrifterHolds(&sState, slot));
+    while (!WorldSim_HeartbeatStep(&hb, &sState, workspace, 0xFFFF, NULL))
+        ;
+    EXPECT(WorldSim_IsValid(&sState, workspace));
     Free(workspace);
 }
 
