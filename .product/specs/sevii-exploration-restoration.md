@@ -118,10 +118,13 @@ and reentering the map resets the boulders and ends the previous use of
 Strength. On large maps a boulder can also return to its starting tile
 after both positions scroll far enough out of view.
 
-Keep a Strength user for the return trip. A player who descends without
-HM04 and then removes the party's only source of Strength can lose the
-walking route out. With HM04, a compatible catch such as Copperajah or
-Magcargo on B2F or B3F can provide Strength without learning the move.
+The only walking route back from southern B3F, B4F and B5F passes the
+corridor boulder at (15, 13) on B3F. A player who descends without HM04
+and then removes the party's only Strength user can lose that route.
+With HM04, a compatible catch on B2F or B3F can provide Strength without
+learning the move. Encounters scale with level. Cufant, Copperajah,
+Geodude and Magcargo can help, but a low-level encounter can yield
+Slugma instead of Magcargo, and Slugma cannot use Strength.
 
 Smashing a rock can start a wild encounter from the map's Rock Smash table,
 which makes Sevii's Rock Smash tables reachable. Ferry access to every island
@@ -181,8 +184,9 @@ flags.
 - All 97 items appear in Wayfarer's generated events at their FRLG
   coordinates, with the authored item and quantity.
 - Every restored rock, tree, boulder, sign, the spa trigger and the dolls
-  appear at their FRLG coordinates. Mt. Ember's Ruby Path and Ruin Valley can be
-  completed with field moves, and nowhere strands the player.
+  appear at their FRLG coordinates. Players can complete Mt. Ember's Ruby
+  Path and Ruin Valley and walk back out while they retain the required
+  field moves. The [B3F return route](#field-move-terrain) requires Strength.
 - A Rock Smash encounter triggers on a Sevii map with a Rock Smash table.
 - Each pickup persists across a save and reload, and no two items share a flag.
 - The Itemfinder finds every Sevii hidden item and nothing after pickup.

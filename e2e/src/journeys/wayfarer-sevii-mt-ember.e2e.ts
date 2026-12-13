@@ -90,7 +90,11 @@ describe.sequential("Wayfarer Mt. Ember Strength routes", () => {
     await expectObject(9, 22, 45)
     // Cross Jocelyn's patrol when she clears the lane.
     for (let attempt = 0; attempt < 16; attempt++) {
-      if ((await game.state.read()).player.y === 33) break
+      const { objects, player } = await game.state.read()
+      const jocelyn = objects.find((object) => object.localId === 4)
+      expect(jocelyn?.x).toBeGreaterThanOrEqual(22)
+      expect(jocelyn?.x).toBeLessThanOrEqual(27)
+      if (player.y === 33) break
       await walk("N1")
     }
     expect((await game.state.read()).player).toMatchObject({ x: 25, y: 33 })
