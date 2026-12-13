@@ -20,11 +20,13 @@
 #include "wayfarer_daily_slots.h"
 #include "wayfarer_persistence.h"
 #include "wayfarer_phone.h"
+#include "wayfarer_walkers.h"
 #include "wayfarer_world.h"
 #include "wayfarer_world_data.h"
 #include "wayfarer_world_sim.h"
 #include "test/test.h"
 #include "constants/characters.h"
+#include "constants/flags.h"
 #include "constants/maps.h"
 #include "constants/notable_trainers.h"
 #include "constants/regions.h"
@@ -514,6 +516,74 @@ TEST("Notable contacts are listed once each, after the headers and before the ro
         if (PhoneContact_IsContact(contact))
             FlagClear(PhoneContact_RegisteredFlag(contact));
     }
+}
+
+// Giovanni after his finale: a drifter (frlg-kanto-viridian-finale.md, Victory, reward, and departure).
+TEST("A departed Giovanni names where he really is, never the Viridian Gym, and calls nowhere home")
+{
+    static const u8 sViridian[] = _("VIRIDIAN CITY");
+    struct WayfarerWorldContext ctx;
+    struct NotablePhoneLocation location;
+    struct WayfarerWorldRecord *record;
+    const struct WayfarerWorldTrainer *giovanni;
+    u8 place[32], group, num;
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_GIOVANNI);
+
+    ResetPhone();
+    FlagClear(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
+    SetScore(NOTABLE_TRAINER_GIOVANNI, NOTABLE_FRIENDSHIP_FRIEND);
+    ASSUME(NotablePhone_IsContact(NOTABLE_TRAINER_GIOVANNI));
+    giovanni = WorldTrainer(NOTABLE_TRAINER_GIOVANNI);
+    record = Record(NOTABLE_TRAINER_GIOVANNI);
+
+    // Before he departs: at home in his Gym, he says so, and Viridian City is his home.
+    record->node = giovanni->gymNode;
+    record->state = WORLD_STATE_DWELLING;
+    record->destKind = WORLD_DEST_HOME;
+    record->destId = WORLD_SPOT_NONE;
+    record->activity = WORLD_ACTIVITY_HOME;
+    record->dwell = 3;
+    PlaceOfNode(place, giovanni->gymNode);
+    EXPECT_EQ(StringCompare(place, sViridian), 0);
+    EXPECT(CallIs(NOTABLE_TRAINER_GIOVANNI, CallHello(NOTABLE_TRAINER_GIOVANNI), sWhereOwnGym, place, NULL,
+                  CallBye(NOTABLE_TRAINER_GIOVANNI)));
+    EXPECT(WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_GIOVANNI));
+    EXPECT(NotablePhone_GetHome(NOTABLE_TRAINER_GIOVANNI, &group, &num));
+    EXPECT_EQ(MAP_GROUP(MAP_VIRIDIAN_CITY_HNS), group);
+    EXPECT_EQ(MAP_NUM(MAP_VIRIDIAN_CITY_HNS), num);
+
+    // He departs: the next world update latches it, and he leaves the Gym for his next spot at once.
+    FlagSet(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
+    WayfarerWorld_BuildContext(&ctx);
+    EXPECT_EQ(ctx.departedMask, 1u << slot);
+    EXPECT_EQ(ctx.derived[slot], WORLD_DERIVED_NONE);
+    WorldSim_ApplyDerived(WayfarerWorld_GetState(), &ctx, NULL, NULL);
+    EXPECT(record->departed);
+    EXPECT(!WorldSim_HoldsGym(WayfarerWorld_GetState(), slot));
+    EXPECT(!WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_GIOVANNI));
+    EXPECT(!NotablePhone_GetHome(NOTABLE_TRAINER_GIOVANNI, &group, &num));
+    // Dwelling at his spot: the call names that spot's map, with what he is doing there.
+    ASSUME(record->state == WORLD_STATE_DWELLING);
+    NotablePhone_GetLocation(NOTABLE_TRAINER_GIOVANNI, &location);
+    EXPECT_EQ(location.where, NOTABLE_WHERE_DWELLING);
+    EXPECT_EQ((location.mapGroup << 8) | location.mapNum, WorldSim_NodeMap(record->node));
+    EXPECT_NE((location.mapGroup << 8) | location.mapNum, MAP_VIRIDIAN_CITY_GYM);
+    EXPECT_NE((location.mapGroup << 8) | location.mapNum, MAP_VIRIDIAN_CITY_HNS);
+    // On the road, the map he passes through.
+    record->state = WORLD_STATE_TRAVELLING;
+    PlaceOfNode(place, record->node);
+    EXPECT(CallIs(NOTABLE_TRAINER_GIOVANNI, CallHello(NOTABLE_TRAINER_GIOVANNI), sWhereTravelling, place, NULL,
+                  CallBye(NOTABLE_TRAINER_GIOVANNI)));
+    // Back from a league but not yet seated at his next spot: out and about, never "around VIRIDIAN CITY".
+    record->state = WORLD_STATE_AWAY_LEAGUE;
+    record->destKind = WORLD_DEST_NONE;
+    record->destId = 0;
+    EXPECT(CallIs(NOTABLE_TRAINER_GIOVANNI, CallHello(NOTABLE_TRAINER_GIOVANNI), sWhereUnknown, NULL, NULL,
+                  CallBye(NOTABLE_TRAINER_GIOVANNI)));
+    EXPECT(!WayfarerWalkers_IsLeaderAtHome(NOTABLE_TRAINER_GIOVANNI));
+
+    FlagClear(FLAG_VIRIDIAN_GIOVANNI_DEPARTED_HNS);
+    WayfarerWorld_InitNewGame();
 }
 
 #endif // IS_WAYFARER

@@ -26,7 +26,8 @@ struct WayfarerWorldRecord
     u32 lifeSteps:2;
     u32 stayBits:2;   // WORLD_STAY_*
     u32 seated:1;     // a successor holds their Gym now (latched; zero in older saves)
-    u32 reserved:2;
+    u32 departed:1;   // a Gym Leader who left their Gym for good: Giovanni (latched; zero in older saves)
+    u32 reserved:1;
 };
 
 // Local actor block entry, 3 bytes: trainer (6 bits) and facing (2 bits, DIR - 1),

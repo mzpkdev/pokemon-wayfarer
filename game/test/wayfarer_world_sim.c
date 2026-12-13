@@ -1124,4 +1124,347 @@ TEST("Only a successor's record may be seated")
     Free(workspace);
 }
 
+// --- Giovanni after his finale: a drifter (frlg-kanto-viridian-finale.md, Victory, reward, and departure) --------
+
+// Viridian City and every building in it, listed by hand so the check doesn't share the sim's own rule.
+static bool8 IsViridian(u16 map)
+{
+    return map == MAP_VIRIDIAN_CITY_HNS || map == MAP_VIRIDIAN_CITY_GYM || map == MAP_VIRIDIAN_CITY_GYM_HNS
+        || map == MAP_VIRIDIAN_CITY_POKEMON_CENTER_HNS || map == MAP_VIRIDIAN_CITY_MART_HNS
+        || map == MAP_VIRIDIAN_CITY_HOUSE1_HNS || map == MAP_VIRIDIAN_CITY_HOUSE2_HNS;
+}
+
+// A departed Giovanni at one heartbeat: no Gym, no home step, never stopped or bound anywhere in Viridian City. A trip
+// may cross it on a lane, never stop there.
+static bool8 DrifterHolds(const struct WayfarerWorldState *state, u8 slot)
+{
+    const struct WayfarerWorldRecord *record = &state->records[slot];
+
+    if (!record->departed || WorldSim_HoldsGym(state, slot) || record->destKind == WORLD_DEST_HOME
+     || record->state == WORLD_STATE_HOME_LOCKED)
+        return FALSE;
+    if (!WorldSim_IsSimulated(record))
+        return TRUE;
+    if (record->destKind != WORLD_DEST_NONE && IsViridian(WorldSim_NodeMap(WorldSim_DestNode(state, slot))))
+        return FALSE;
+    return record->state != WORLD_STATE_DWELLING || !IsViridian(WorldSim_NodeMap(record->node));
+}
+
+static u8 GiovanniSlot(void)
+{
+    u8 slot = WorldSim_SlotForCharacter(NOTABLE_TRAINER_GIOVANNI);
+    ASSUME(slot < WORLD_SIM_TRAINER_COUNT);
+    return slot;
+}
+
+TEST("Before he departs, Giovanni holds the Viridian Gym and his home step leads there")
+{
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 slot = GiovanniSlot();
+    const struct WayfarerWorldTrainer *giovanni = &gWayfarerWorldTrainers[slot];
+    struct WayfarerWorldRecord *record = &sState.records[slot];
+    u16 heartbeat;
+    bool8 homeInGym = FALSE;
+
+    EXPECT(giovanni->flags & WORLD_TRAINER_FLAG_GYM_LEADER);
+    EXPECT_EQ(WorldSim_NodeMap(giovanni->gymNode), MAP_VIRIDIAN_CITY_GYM);
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    for (heartbeat = 0; heartbeat < HEARTBEATS; heartbeat++)
+    {
+        WorldSim_Heartbeat(&sState, &ctx, workspace, NULL);
+        EXPECT(!record->departed);
+        EXPECT(WorldSim_HoldsGym(&sState, slot));
+        if (record->destKind == WORLD_DEST_HOME)
+        {
+            EXPECT_EQ(WorldSim_DestNode(&sState, slot), giovanni->gymNode);
+            homeInGym |= record->state == WORLD_STATE_DWELLING && record->node == giovanni->gymNode;
+        }
+    }
+    EXPECT(homeInGym);
+    Free(workspace);
+}
+
+TEST("Departed, Giovanni drifts between the Game Corner and the Burned Tower, never home and never in Viridian")
+{
+    static const u16 lineup[] = {NOTABLE_TRAINER_GIOVANNI, NOTABLE_TRAINER_LANCE, NOTABLE_TRAINER_KAREN,
+                                 NOTABLE_TRAINER_WILL, NOTABLE_TRAINER_STEVEN};
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 slot = GiovanniSlot(), i;
+    struct WayfarerWorldRecord *record = &sState.records[slot];
+    u16 heartbeat;
+    bool8 gambled = FALSE, layLow = FALSE;
+
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    ctx.departedMask = 1u << slot;
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    EXPECT(DrifterHolds(&sState, slot));
+    for (heartbeat = 0; heartbeat < HEARTBEATS * 2; heartbeat++)
+    {
+        // Two league events, each followed by a life event: he wins the first (celebrating) and loses the
+        // second's final (brooding); the others' recovery steps include home, which he never takes.
+        if (heartbeat == HEARTBEATS / 2 || heartbeat == HEARTBEATS)
+        {
+            for (i = 0; i < ARRAY_COUNT(lineup); i++)
+                ctx.derived[WorldSim_SlotForCharacter(lineup[i])] = WORLD_STATE_AWAY_LEAGUE;
+        }
+        if (heartbeat == HEARTBEATS / 2 + 5 || heartbeat == HEARTBEATS + 5)
+        {
+            if (heartbeat == HEARTBEATS / 2 + 5)
+                WorldSim_OnLeagueResolved(&sState, lineup, ARRAY_COUNT(lineup), FALSE, NOTABLE_TRAINER_GIOVANNI);
+            else
+                WorldSim_OnLeagueResolved(&sState, lineup + 1, ARRAY_COUNT(lineup) - 1, TRUE, 0);
+            for (i = 0; i < ARRAY_COUNT(lineup); i++)
+                ctx.derived[WorldSim_SlotForCharacter(lineup[i])] = WORLD_DERIVED_NONE;
+        }
+        WorldSim_Heartbeat(&sState, &ctx, workspace, NULL);
+        EXPECT(WorldSim_IsValid(&sState, workspace));
+        EXPECT(CapsHold(&sState));
+        EXPECT(DrifterHolds(&sState, slot));
+        if (record->state == WORLD_STATE_DWELLING && record->activity == WORLD_ACTIVITY_GAMBLE)
+            gambled = TRUE;
+        if (record->state == WORLD_STATE_DWELLING && record->activity == WORLD_ACTIVITY_LIE_LOW)
+            layLow = TRUE;
+    }
+    EXPECT(gambled);
+    EXPECT(layLow);
+    Free(workspace);
+}
+
+TEST("Giovanni departing on his way home, or at home in the Gym, reappears at his next spot")
+{
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 slot = GiovanniSlot(), at;
+    const struct WayfarerWorldTrainer *giovanni = &gWayfarerWorldTrainers[slot];
+    struct WayfarerWorldRecord *record = &sState.records[slot];
+
+    for (at = 0; at < 3; at++)
+    {
+        Context(&ctx, TRUE, MAP_UNDEFINED);
+        WorldSim_NewGame(&sState, &ctx, workspace);
+        record->destKind = WORLD_DEST_HOME;
+        record->destId = WORLD_SPOT_NONE;
+        record->activity = WORLD_ACTIVITY_HOME;
+        if (at == 0)
+        {
+            // Walking home, in Viridian City, a door away from the Gym.
+            record->node = giovanni->homeNode;
+            record->state = WORLD_STATE_TRAVELLING;
+        }
+        else if (at == 1)
+        {
+            // Dwelling at home in the Gym.
+            record->node = giovanni->gymNode;
+            record->state = WORLD_STATE_DWELLING;
+            record->dwell = 3;
+        }
+        else
+        {
+            // Home-locked (no badge yet): a departed leader is never locked in a Gym he has left.
+            Context(&ctx, FALSE, MAP_UNDEFINED);
+            WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
+            ASSUME(record->state == WORLD_STATE_HOME_LOCKED);
+            ctx.derived[slot] = WORLD_DERIVED_NONE;
+        }
+        ASSUME(WorldSim_IsValid(&sState, workspace));
+        ctx.departedMask = 1u << slot;
+        EXPECT_EQ(WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL) & (1u << slot), 1u << slot);
+        EXPECT(record->departed);
+        EXPECT(DrifterHolds(&sState, slot));
+        EXPECT_EQ((u32)record->state, WORLD_STATE_DWELLING);
+        EXPECT_EQ((u32)record->destKind, WORLD_DEST_SPOT);
+        EXPECT_EQ(WorldSim_DestNode(&sState, slot), record->node);
+        EXPECT(!IsViridian(WorldSim_NodeMap(record->node)));
+        EXPECT(WorldSim_IsValid(&sState, workspace));
+        // Latched: the context forgetting it changes nothing.
+        ctx.departedMask = 0;
+        WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
+        EXPECT(record->departed);
+        // A content change re-seats him departed (the flag still set), at a spot of his own.
+        ctx.departedMask = 1u << slot;
+        WorldSim_Reseat(&sState, &ctx, workspace);
+        EXPECT(record->departed);
+        EXPECT(DrifterHolds(&sState, slot));
+        EXPECT(WorldSim_IsValid(&sState, workspace));
+    }
+    Free(workspace);
+}
+
+TEST("Giovanni's departure waits while he is in view, and takes effect at the next heartbeat out of view")
+{
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 slot = GiovanniSlot();
+    const struct WayfarerWorldTrainer *giovanni = &gWayfarerWorldTrainers[slot];
+    struct WayfarerWorldRecord *record = &sState.records[slot];
+    struct WayfarerWorldRecord before;
+
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    record->node = giovanni->homeNode;
+    record->state = WORLD_STATE_TRAVELLING;
+    record->destKind = WORLD_DEST_HOME;
+    record->destId = WORLD_SPOT_NONE;
+    record->activity = WORLD_ACTIVITY_HOME;
+    ASSUME(WorldSim_IsValid(&sState, workspace));
+    ctx.departedMask = 1u << slot;
+    ctx.frozenMask = 1u << slot;
+    before = *record;
+    EXPECT_EQ(WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL) & (1u << slot), 0);
+    EXPECT(memcmp(record, &before, sizeof(before)) == 0);
+    EXPECT(WorldSim_HoldsGym(&sState, slot));
+    ctx.frozenMask = 0;
+    WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
+    EXPECT(record->departed);
+    EXPECT(DrifterHolds(&sState, slot));
+    EXPECT(WorldSim_IsValid(&sState, workspace));
+    Free(workspace);
+}
+
+TEST("A save from before the latch, his flag already set, departs on load and is seated at the next heartbeat")
+{
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 slot = GiovanniSlot();
+    const struct WayfarerWorldTrainer *giovanni = &gWayfarerWorldTrainers[slot];
+    struct WayfarerWorldRecord *record = &sState.records[slot];
+
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    record->node = giovanni->gymNode;
+    record->state = WORLD_STATE_DWELLING;
+    record->destKind = WORLD_DEST_HOME;
+    record->destId = WORLD_SPOT_NONE;
+    record->activity = WORLD_ACTIVITY_HOME;
+    record->dwell = 2;
+    // The bit is zero in a save from before departure existed: the load checks still pass.
+    ASSUME(!record->departed);
+    EXPECT(WorldSim_IsValid(&sState, workspace));
+    ctx.departedMask = 1u << slot;
+    WorldSim_ApplyDerivedOnLoad(&sState, &ctx);
+    EXPECT(record->departed);
+    EXPECT_EQ((u32)record->state, WORLD_STATE_AWAY_LEAGUE);
+    EXPECT(DrifterHolds(&sState, slot));
+    EXPECT(WorldSim_IsValid(&sState, workspace));
+    WorldSim_Heartbeat(&sState, &ctx, workspace, NULL);
+    EXPECT(WorldSim_IsSimulated(record));
+    EXPECT(DrifterHolds(&sState, slot));
+    EXPECT(WorldSim_IsValid(&sState, workspace));
+    Free(workspace);
+}
+
+TEST("A departed Giovanni with no spot to go to stays away until one frees up")
+{
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 slot = GiovanniSlot(), other = 0, f;
+    const struct WayfarerWorldTrainer *giovanni = &gWayfarerWorldTrainers[slot];
+    struct WayfarerWorldRecord *record = &sState.records[slot];
+    struct WayfarerWorldRecord before;
+    u32 blockers = 0;  // those on his last place's map
+
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    ctx.departedMask = 1u << slot;
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    // Off at the league.
+    ctx.derived[slot] = WORLD_STATE_AWAY_LEAGUE;
+    WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
+    ASSUME(record->state == WORLD_STATE_AWAY_LEAGUE);
+    // Fill both of his places' maps with other trainers dwelling there.
+    for (f = 0; f < giovanni->favouriteCount; f++)
+    {
+        u16 spot = giovanni->favourites[f].firstSpot, node = gWayfarerWorldSpots[spot].node;
+        blockers = 0;
+        while (WorldSim_Occupancy(&sState, WorldSim_NodeMap(node), 0xFF) < WorldSim_MapCapacity(node))
+        {
+            ASSUME(other < WORLD_SIM_TRAINER_COUNT);
+            if (other != slot)
+            {
+                sState.records[other].node = node;
+                sState.records[other].state = WORLD_STATE_DWELLING;
+                sState.records[other].destKind = WORLD_DEST_SPOT;
+                sState.records[other].destId = spot;
+                sState.records[other].arrival = WORLD_ARRIVAL_NONE;
+                sState.records[other].dwell = 9;
+                blockers |= 1u << other;
+            }
+            other++;
+        }
+    }
+    ASSUME(blockers != 0);
+    // Back from the league with nowhere to go: still away, unchanged, and he says so on the phone.
+    ctx.derived[slot] = WORLD_DERIVED_NONE;
+    before = *record;
+    WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
+    EXPECT(memcmp(record, &before, sizeof(before)) == 0);
+    // Room again: placed at once.
+    for (other = 0; other < WORLD_SIM_TRAINER_COUNT; other++)
+    {
+        if (!(blockers & (1u << other)))
+            continue;
+        sState.records[other].node = gWayfarerWorldTrainers[other].homeNode;
+        sState.records[other].destKind = WORLD_DEST_NONE;
+        sState.records[other].destId = 0;
+    }
+    WorldSim_ApplyDerived(&sState, &ctx, workspace, NULL);
+    EXPECT(WorldSim_IsSimulated(record));
+    EXPECT(DrifterHolds(&sState, slot));
+    Free(workspace);
+}
+
+TEST("With Blue seated and Giovanni departed, only Blue is ever at home in the Viridian Gym")
+{
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 giovanni = GiovanniSlot(), blue = WorldSim_SlotForCharacter(NOTABLE_TRAINER_BLUE), slot;
+    u16 gymNode = gWayfarerWorldTrainers[giovanni].gymNode, heartbeat;
+    bool8 blueHome = FALSE;
+
+    ASSUME(blue < WORLD_SIM_TRAINER_COUNT);
+    ASSUME(gWayfarerWorldTrainers[blue].gymNode == gymNode);
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    ctx.departedMask = 1u << giovanni;
+    ctx.seatedMask = 1u << blue;
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    for (heartbeat = 0; heartbeat < HEARTBEATS * 2; heartbeat++)
+    {
+        WorldSim_Heartbeat(&sState, &ctx, workspace, NULL);
+        EXPECT(WorldSim_IsValid(&sState, workspace));
+        EXPECT(DrifterHolds(&sState, giovanni));
+        for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
+        {
+            const struct WayfarerWorldRecord *record = &sState.records[slot];
+            if (record->destKind == WORLD_DEST_HOME && WorldSim_DestNode(&sState, slot) == gymNode)
+                EXPECT_EQ(slot, blue);
+        }
+        blueHome |= sState.records[blue].destKind == WORLD_DEST_HOME && sState.records[blue].node == gymNode;
+    }
+    EXPECT(blueHome);
+    Free(workspace);
+}
+
+TEST("Only a Gym Leader's record may be departed, and a departed one is never home-locked")
+{
+    struct WayfarerWorldContext ctx;
+    void *workspace = Alloc(WorldSim_WorkspaceSize());
+    u8 slot = GiovanniSlot();
+
+    Context(&ctx, TRUE, MAP_UNDEFINED);
+    ctx.departedMask = 1u << slot;
+    WorldSim_NewGame(&sState, &ctx, workspace);
+    ASSUME(WorldSim_IsValid(&sState, workspace));
+    sState.records[WorldSim_SlotForCharacter(NOTABLE_TRAINER_LORELEI)].departed = TRUE;
+    EXPECT(!WorldSim_IsValid(&sState, workspace));
+    sState.records[WorldSim_SlotForCharacter(NOTABLE_TRAINER_LORELEI)].departed = FALSE;
+    ASSUME(WorldSim_IsValid(&sState, workspace));
+    sState.records[slot].state = WORLD_STATE_HOME_LOCKED;
+    sState.records[slot].node = gWayfarerWorldTrainers[slot].gymNode;
+    sState.records[slot].destKind = WORLD_DEST_NONE;
+    EXPECT(!WorldSim_IsValid(&sState, workspace));
+    Free(workspace);
+}
+
 #endif // IS_WAYFARER

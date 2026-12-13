@@ -520,6 +520,21 @@ class Routines(unittest.TestCase):
         self.assertNotEqual(blue.leader_local_id, giovanni.leader_local_id)
         self.assertEqual([t.name for t in rt.trainers if t.flags & routines.FLAG_SUCCESSOR], ["Blue"])
 
+    def test_giovanni_drifts_between_favourites_outside_viridian(self):
+        # Once he has departed, the runtime drops his home step and keeps him out of Viridian City
+        # (frlg-kanto-viridian-finale.md, Victory, reward, and departure): every other step must have a favourite
+        # there to go to, away from Viridian, or he would have nowhere to be.
+        _, wg, rt = full()
+        giovanni = next(t for t in rt.trainers if t.name == "Giovanni")
+        steps = [a for a in giovanni.cycle if a != routines.ACTIVITY_INDEX["home"]]
+        self.assertEqual(len(steps), len(giovanni.cycle) - 1)
+        for activity in steps:
+            favs = [f for f in giovanni.favourites if f[3] == activity]
+            self.assertTrue(favs, activity)
+            for first, count, _, _ in favs:
+                for i in range(first, first + count):
+                    self.assertFalse(wg.spots[i].map.name.startswith("ViridianCity"), wg.spots[i].map.name)
+
     def test_rom_paths_stay_in_region(self):
         # The ROM's search has no region limit; the build checks that each
         # non-traveller's ROM paths are its region-limited ones. Lorelei's

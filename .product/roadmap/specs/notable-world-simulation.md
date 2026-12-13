@@ -50,22 +50,6 @@ ticks between map changes, so dwelling and interiors move while the player
 stands still. A clock tick would run the same step 2 of the heartbeat, without
 changing the record.
 
-## A home for Giovanni after he leaves
-
-Once Giovanni has [departed](../../specs/frlg-kanto-viridian-finale.md#victory-reward-and-departure) the
-Viridian Gym, his object there stays hidden, but his row is still a Gym
-Leader's: his cycle's home step is the Gym (node 1742). So the phone, once he
-is a contact, and `WayfarerWalkers_IsLeaderAtHome` can report him at Viridian
-Gym while nobody shows there. After
-[Blue is seated](../../specs/frlg-kanto-viridian-finale.md#blue-succeeds-giovanni),
-both of them can be reported there.
-
-The fix needs a post-departure home place for him, which is a design call
-(his farewell looks to Johto). It also needs a story-driven change to his
-row: a context mask like the successor's `seatedMask` that stops a departed
-Giovanni holding the Gym, a generated home place, and the validity rules for
-switching homes mid-trip.
-
 ## Saved state for the unbuilt systems
 
 These are specified but not in code, and compete for `PokemonStorage` and

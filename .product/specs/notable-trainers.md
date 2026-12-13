@@ -618,7 +618,8 @@ the route contacts, in character order. An entry shows the trainer's class
 and name from the character's own encounter (the league registry's source
 trainer), and their home: a simulated trainer's
 [home base](notable-world-simulation.md#home-base) map, or the fixed place
-below. A notable contact has no rematch Poké Ball, no CHECK page, and never
+below. Giovanni, once [departed](notable-world-simulation.md#departure),
+calls nowhere home: his entry shows the list's unknown place. A notable contact has no rematch Poké Ball, no CHECK page, and never
 gets the "close by" message: the call always goes through. The list has room
 for every special header, every notable contact, and every route contact at
 once.
@@ -652,12 +653,12 @@ lines). Tate & Liza have none. Placeholders for review.
 | League | They are in the accepted league event's [lineup](leagues.md#event-lineup), from acceptance until the event ends. Read live, for every trainer. | "I'm at the POKéMON LEAGUE, getting ready for you!" |
 | Partner | They walk with the player ([walk with me](notable-interactions.md#walk-with-me), read live), or their record is Away: partner (the [Sevii Masters](../roadmap/specs/sevii-masters.md#partner) partner, not built yet). | "I'm right here with you, remember?" |
 | At a haunt | [Haunt placement](notable-haunts.md#placement) placed them at a haunt today (any trainer, with or without a world record): the haunt's standing map. | "I'm around {PLACE} right now." |
-| Own Gym | A Gym Leader whose record is Home-locked, or Dwelling at home in their Gym; or a face-only Hoenn Gym Leader (below). | "I'm at my GYM in {PLACE} right now." |
+| Own Gym | A Gym Leader who holds their Gym, whose record is Home-locked or Dwelling at home in it; or a face-only Hoenn Gym Leader (below). A [departed](notable-world-simulation.md#departure) Giovanni never says it. | "I'm at my GYM in {PLACE} right now." |
 | League hall | A face-only Elite Four member (below). | "I'm at the POKéMON LEAGUE in {PLACE}." |
 | Travelling | Their record is Travelling: the map of their current node. | "I'm on the road right now, passing through {PLACE}." |
 | At a spot | Their record is Dwelling (not at home in their own Gym): the map of their current node, then the activity line. | "I'm around {PLACE} right now." |
 | Around | Their record is still Away: league after the event ended (their home base map, where they reappear at the next heartbeat). | "I'm around {PLACE} right now." |
-| Unknown | No place can be named. | "I'm out and about right now." |
+| Unknown | No place can be named, or a departed Giovanni's record is still away after the event ended: he has no home base and reappears at his next spot. | "I'm out and about right now." |
 
 The call reads the [world record](notable-world-simulation.md#the-world-record)
 as it stands and never writes it or finishes a pending heartbeat: a

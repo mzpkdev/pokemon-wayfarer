@@ -433,8 +433,11 @@ and this spec owns what it means.
 - **Gym Leaders:** their Gym city, the town or city map whose door leads
   into their Gym ([Gym Leader scaling](gym-leader-scaling.md) names each
   Gym's leader). Giovanni is a Gym Leader in the catalog, so his is
-  Viridian City. Tate & Liza's is Mossdeep City, though they are never
-  placed.
+  Viridian City. Spot choice still measures his radius from it once he has
+  left the Gym, but he is a drifter then, with no home to go back to, and
+  never stops anywhere in Viridian City
+  ([departure](notable-world-simulation.md#departure)). Tate & Liza's is
+  Mossdeep City, though they are never placed.
 - **Everyone else:** one authored home map, grounded in canon:
 
 | Trainer | Home map | Why |
@@ -475,7 +478,9 @@ radius, so it reaches signature places outside the home radius:
   (`CeladonCity_DepartmentStore_4F_hns`, shop), since the store has no
   perfume floor;
 - Giovanni: the Celadon Game Corner (gamble) and the Burned Tower named
-  spot (lie low).
+  spot (lie low). Once he has
+  [departed](notable-world-simulation.md#departure), they are all he moves
+  between.
 
 A favourite is used whenever it fits the activity and has room; otherwise
 the derived pick runs. Each serves one step of the trainer's activity

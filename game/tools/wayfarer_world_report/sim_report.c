@@ -17,10 +17,11 @@ static void Usage(void)
     fprintf(stderr,
         "usage: sim_report [--heartbeats N] [--wp N] [--badges KANTO,JOHTO,HOENN]\n"
         "                  [--path MAP,MAP,...] [--lineup ID,...] [--provisional ID,...] [--rising ID,...]\n"
-        "                  [--resolve-at K --resolve-won 0|1] [--seated ID,...]\n"
+        "                  [--resolve-at K --resolve-won 0|1] [--seated ID,...] [--departed ID,...]\n"
         "  Maps are numeric MAP_* values; IDs are NOTABLE_TRAINER_* values; badge sets are bit masks.\n"
         "  --lineup names an accepted event's members (battle order), away until --resolve-at.\n"
-        "  --seated names successors whose Gym is theirs (Blue at Viridian).\n");
+        "  --seated names successors whose Gym is theirs (Blue at Viridian).\n"
+        "  --departed names Gym Leaders who have left their Gym for good (Giovanni after his finale).\n");
     exit(2);
 }
 
@@ -54,7 +55,8 @@ static void OnSkip(void *user, u8 slot, u8 activity, u8 reason)
 }
 
 static void BuildContext(struct WayfarerWorldContext *ctx, u16 playerMap, u32 wp, const long *badges,
-                         u32 lineupMask, u32 provisionalMask, u32 risingMask, u32 seatedMask)
+                         u32 lineupMask, u32 provisionalMask, u32 risingMask, u32 seatedMask,
+                         u32 departedMask)
 {
     u8 slot;
     memset(ctx, 0, sizeof(*ctx));
@@ -63,6 +65,7 @@ static void BuildContext(struct WayfarerWorldContext *ctx, u16 playerMap, u32 wp
     ctx->provisionalMask = provisionalMask;
     ctx->risingMask = risingMask;
     ctx->seatedMask = seatedMask;
+    ctx->departedMask = departedMask;
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
     {
         const struct WayfarerWorldTrainer *trainer = &gWayfarerWorldTrainers[slot];
@@ -70,6 +73,7 @@ static void BuildContext(struct WayfarerWorldContext *ctx, u16 playerMap, u32 wp
         if (lineupMask & (1u << slot))
             ctx->derived[slot] = WORLD_STATE_AWAY_LEAGUE;
         else if ((trainer->flags & WORLD_TRAINER_FLAG_GYM_LEADER) && trainer->badgeRegion <= WORLD_REGION_HOENN
+              && !(departedMask & (1u << slot))
               && !(badges[trainer->badgeRegion] & (1 << trainer->badgeIndex)))
             ctx->derived[slot] = WORLD_STATE_HOME_LOCKED;
     }
@@ -128,6 +132,8 @@ static void PrintOccupancy(long heartbeat, const struct WayfarerWorldState *stat
 static void PrintRecords(long heartbeat, const struct WayfarerWorldState *state)
 {
     u8 slot;
+    u32 words[2];
+    _Static_assert(sizeof(struct WayfarerWorldRecord) == sizeof(words), "a record is two words");
     for (slot = 0; slot < WORLD_SIM_TRAINER_COUNT; slot++)
     {
         const struct WayfarerWorldRecord *r = &state->records[slot];
@@ -136,14 +142,17 @@ static void PrintRecords(long heartbeat, const struct WayfarerWorldState *state)
                WorldSim_NodeMap(r->node), r->state, r->destKind, r->destId,
                destNode == WORLD_NODE_NONE ? 0xFFFF : WorldSim_NodeMap(destNode),
                r->activity, r->dwell, r->lifeEvent, r->lifeSteps, r->step, r->arrival, r->waited);
+        // The record's saved bytes, every bit (crossing, stay bits, seated, departed): the guards compare them.
+        memcpy(words, r, sizeof(words));
+        printf("raw %ld %u %u %u\n", heartbeat, slot, words[0], words[1]);
     }
 }
 
 int main(int argc, char **argv)
 {
     long heartbeats = 200, wp = 0, badges[3] = {0, 0, 0}, path[MAX_PATH], lineup[MAX_IDS];
-    long provisional[MAX_IDS], rising[MAX_IDS], seated[MAX_IDS], resolveAt = -1, resolveWon = 0, heartbeat;
-    int pathCount = 0, lineupCount = 0, provisionalCount = 0, risingCount = 0, seatedCount = 0, i;
+    long provisional[MAX_IDS], rising[MAX_IDS], seated[MAX_IDS], departed[MAX_IDS], resolveAt = -1, resolveWon = 0, heartbeat;
+    int pathCount = 0, lineupCount = 0, provisionalCount = 0, risingCount = 0, seatedCount = 0, departedCount = 0, i;
     static struct WayfarerWorldState state;
     struct WayfarerWorldContext ctx;
     struct WayfarerWorldTrace trace;
@@ -164,6 +173,7 @@ int main(int argc, char **argv)
         else if (!strcmp(arg, "--provisional")) provisionalCount = ParseList(value, provisional, MAX_IDS);
         else if (!strcmp(arg, "--rising")) risingCount = ParseList(value, rising, MAX_IDS);
         else if (!strcmp(arg, "--seated")) seatedCount = ParseList(value, seated, MAX_IDS);
+        else if (!strcmp(arg, "--departed")) departedCount = ParseList(value, departed, MAX_IDS);
         else if (!strcmp(arg, "--resolve-at")) resolveAt = strtol(value, NULL, 0);
         else if (!strcmp(arg, "--resolve-won")) resolveWon = strtol(value, NULL, 0);
         else Usage();
@@ -176,7 +186,8 @@ int main(int argc, char **argv)
            gWayfarerWorldSpotCount, gWayfarerWorldContentHash);
 
     BuildContext(&ctx, pathCount ? (u16)path[0] : 0xFFFF, (u32)wp, badges, lineupMask,
-                 MaskOf(provisional, provisionalCount), MaskOf(rising, risingCount), MaskOf(seated, seatedCount));
+                 MaskOf(provisional, provisionalCount), MaskOf(rising, risingCount), MaskOf(seated, seatedCount),
+                 MaskOf(departed, departedCount));
     PrintTables();
     WorldSim_NewGame(&state, &ctx, workspace);
     printf("valid 0 %d\n", WorldSim_IsValid(&state, workspace));
@@ -197,7 +208,8 @@ int main(int argc, char **argv)
             printf("resolved %ld %ld\n", heartbeat, resolveWon);
         }
         BuildContext(&ctx, playerMap, (u32)wp, badges, lineupMask,
-                     MaskOf(provisional, provisionalCount), MaskOf(rising, risingCount), MaskOf(seated, seatedCount));
+                     MaskOf(provisional, provisionalCount), MaskOf(rising, risingCount), MaskOf(seated, seatedCount),
+                     MaskOf(departed, departedCount));
         memset(&trace, 0, sizeof(trace));
         trace.onSkip = OnSkip;
         trace.user = &heartbeat;

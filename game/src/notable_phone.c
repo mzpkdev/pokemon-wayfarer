@@ -153,8 +153,12 @@ static void LocateSimulated(u8 slot, struct NotablePhoneLocation *location)
         SetNode(location, NOTABLE_WHERE_OWN_GYM, trainer->gymNode);
         break;
     case WORLD_STATE_AWAY_LEAGUE:
-        // The event is over (InAcceptedLineup said no) and they reappear at home at the next heartbeat.
-        SetMap(location, NOTABLE_WHERE_AROUND, trainer->homeMap);
+        // The event is over (InAcceptedLineup said no) and they reappear at home at the next heartbeat. A drifter
+        // (Giovanni once departed) has no home: he reappears at his next spot, unknown until he does.
+        if (WorldSim_IsDeparted(WayfarerWorld_GetState(), slot))
+            location->where = NOTABLE_WHERE_UNKNOWN;
+        else
+            SetMap(location, NOTABLE_WHERE_AROUND, trainer->homeMap);
         break;
     case WORLD_STATE_TRAVELLING:
         SetNode(location, NOTABLE_WHERE_TRAVELLING, record->node);
@@ -227,6 +231,9 @@ bool8 NotablePhone_GetHome(u8 characterId, u8 *mapGroup, u8 *mapNum)
 
     if (slot < WORLD_SIM_TRAINER_COUNT)
     {
+        // A drifter (Giovanni once departed) calls nowhere home.
+        if (WorldSim_IsDeparted(WayfarerWorld_GetState(), slot))
+            return FALSE;
         map = gWayfarerWorldTrainers[slot].homeMap;
     }
     else
