@@ -2468,8 +2468,7 @@ He has introduced himself, so the next talk greets with `AGAIN` and
 proposes the bet again:
 
 ```text
-BLAINE: Hah! Back again! You're getting to be a familiar      AGAIN
-        face!
+BLAINE: Hah! You again! I know that spark!                    AGAIN
 BLAINE: Hey, kid, hear me out.                                ASK
 BLAINE: One POKéMON each, winner takes the pot. Your best     quest line
         against MAGMAR?
@@ -5238,7 +5237,7 @@ STEVEN: A wild DITTO lives around here. Catch one and show    quest line
 STEVEN: Splendid. I'm glad you're in.                         YES
 STEVEN: I'll see you around. Take care.                       BYE
   (the next talk)
-STEVEN: Oh, hello again! Good to see you back.                AGAIN
+STEVEN: Oh, hello again! A pleasure to see you.               AGAIN
   (the storage screen; the player picks the boxed DITTO)
 STEVEN: That's a fine one. Thanks for showing me.             done line
 STEVEN: Impressive. You and your POKéMON really shine.        PRAISE
@@ -11373,7 +11372,7 @@ placement. He still holds SWIFT's slot, so his quest is the
 TAILLOW has grown to Lv 24 and become SWELLOW:
 
 ```text
-NORMAN: Ah, hello again. I'm glad to see you back.            AGAIN
+NORMAN: Ah, hello again. I'm glad we can talk.                AGAIN
 NORMAN: Ahem. Might I have a word?                            ASK
 NORMAN: I'd trade SWIFT back for the one you got from me.     quest line
         Interested?
@@ -11758,7 +11757,7 @@ NORMAN: Thank you. I knew you had it in you.                  YES
    faints)
 NORMAN: Not yet. Strength comes from steady effort.           NOT_READY
 NORMAN: Take care. And keep training hard.                    BYE
-NORMAN: Ah, hello again. I'm glad to see you back.            AGAIN
+NORMAN: Ah, hello again. I'm glad we can talk.                AGAIN
   (proposal, yes, the pick, and the win)
 NORMAN: Well done! You've grown. I can see it.                PRAISE
 NORMAN: Take this SILK SCARF. Use it wisely.                  GIFT
@@ -11933,7 +11932,7 @@ POKéMON with a Ground move, which METAGROSS's Steel takes double, and
 wins:
 
 ```text
-STEVEN: Oh, hello again! Good to see you back.                AGAIN
+STEVEN: Oh, hello again! A pleasure to see you.               AGAIN
   (proposal, yes, the pick, and the win)
 STEVEN: Impressive. You and your POKéMON really shine.        PRAISE
 STEVEN: Take this HARD STONE. Think of it as a token of       GIFT
@@ -12070,7 +12069,7 @@ that SLAKING outclasses, a frail one with no Rock or Steel type to blunt
 its Normal moves, and wins despite one more loafing turn:
 
 ```text
-NORMAN: Ah, hello again. I'm glad to see you back.            AGAIN
+NORMAN: Ah, hello again. I'm glad we can talk.                AGAIN
   (proposal, yes, the pick, the reveal, and the battle)
 NORMAN: You made it listen. Not bad at all.                   done line
 NORMAN: Well done! You've grown. I can see it.                PRAISE
@@ -12250,8 +12249,7 @@ the place of the proposal. He introduced himself in Scene 1, so he greets
 with `AGAIN`:
 
 ```text
-BLAINE: Hah! Back again! You're getting to be a familiar      AGAIN
-        face!
+BLAINE: Hah! You again! I know that spark!                    AGAIN
 BLAINE: Still holding on to my egg?                           follow-up
 BLAINE: It hatched?! ...It's already attached to you. Keep    hatched
         it. It belongs with you now.

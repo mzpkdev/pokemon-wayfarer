@@ -15,22 +15,8 @@ GAME = Path(__file__).resolve().parents[2]
 MAPS = GAME / "data/maps"
 SEATS = GAME / "src/gym_rematch.c"
 
-# Phrases that assume the player left and came back, or that time passed since the badge battle.
-PREVIOUS_VISIT = [
-    # "come back", "back again". Holding back is no visit, nor a visit still to come ("when you come back").
-    r"(?<!hold )(?<!when you come )\bback\b",
-    r"\breturn(s|ed)?\b",
-    r"\bsince\b",
-    r"\blast (met|battled|time)\b",
-    r"\bat last\b",
-    r"\b(would|you'd|you would) come\b",
-    r"\bsee you\b",
-    r"\bcome a long way\b",
-    r"\bbeen a while\b",
-    r"\blong time\b",
-    r"\b(have|I've|you've) (grown|become)\b",  # growth the leader watched happen
-    r"\b(I've|I have) been\b",  # "I've been training (busy) …": time spent apart
-]
+# "A pleasure to see you" is a greeting, so only offers exclude "see you".
+OFFER_PREVIOUS_VISIT = generate.PREVIOUS_VISIT + (r"\bsee you\b",)
 # A second battle: true right after the badge battle too, but only allowed where a leader's voice needs it.
 SECOND_BATTLE_PHRASES = [r"\bagain\b", r"\bonce more\b"]
 SECOND_BATTLE = {"CLAIR", "WINONA", "TATE_LIZA"}
@@ -120,7 +106,7 @@ class RematchOfferTests(unittest.TestCase):
     def test_no_offer_assumes_a_previous_visit(self):
         for character, label in self.offers:
             words = re.sub(r"\\[npl]", " ", self.text(label))
-            for phrase in PREVIOUS_VISIT:
+            for phrase in OFFER_PREVIOUS_VISIT:
                 self.assertIsNone(re.search(phrase, words, re.I), f"{character} ({label}): {phrase!r} in {words!r}")
             if character not in SECOND_BATTLE:
                 for phrase in SECOND_BATTLE_PHRASES:

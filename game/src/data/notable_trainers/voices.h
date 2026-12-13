@@ -116,7 +116,7 @@ static const u8 sNotableVoice_SABRINA_CALL_BYE[] = _("We will speak again. I hav
 
 static const u8 sNotableVoice_BLAINE_MEET[] = _("Hah! I am BLAINE! Quizmaster and\nred-hot Fire trainer!");
 static const u8 sNotableVoice_BLAINE_HEARD[] = _("Hah! You're {PLAYER}! Heard you're a real\nhot shot!");
-static const u8 sNotableVoice_BLAINE_AGAIN[] = _("Hah! Back again! You're getting to be a\nfamiliar face!");
+static const u8 sNotableVoice_BLAINE_AGAIN[] = _("Hah! You again! I know that spark!");
 static const u8 sNotableVoice_BLAINE_HELLO[] = _("Hah! {PLAYER}! Got your BURN HEAL\nhandy?");
 static const u8 sNotableVoice_BLAINE_CLOSE[] = _("Hah! {PLAYER}, my friend! Always a hot\ntime with you!");
 static const u8 sNotableVoice_BLAINE_BYE[] = _("Hah! Better have BURN HEAL next time!");
@@ -534,7 +534,7 @@ static const u8 sNotableVoice_FLANNERY_CALL_BYE[] = _("See you! Stay fired up!")
 
 static const u8 sNotableVoice_NORMAN_MEET[] = _("I'm NORMAN. A GYM LEADER, but a father\nfirst.");
 static const u8 sNotableVoice_NORMAN_HEARD[] = _("So you're {PLAYER}. I've heard a lot\nabout you.");
-static const u8 sNotableVoice_NORMAN_AGAIN[] = _("Ah, hello again. I'm glad to see you back.");
+static const u8 sNotableVoice_NORMAN_AGAIN[] = _("Ah, hello again. I'm glad we can talk.");
 static const u8 sNotableVoice_NORMAN_HELLO[] = _("Ah, {PLAYER}. Good to see you. Keeping\nstrong?");
 static const u8 sNotableVoice_NORMAN_CLOSE[] = _("{PLAYER}. You're like family. I am always\nglad to see you.");
 static const u8 sNotableVoice_NORMAN_BYE[] = _("Take care. And keep training hard.");
@@ -702,7 +702,7 @@ static const u8 sNotableVoice_WALLACE_CALL_BYE[] = _("Farewell! May your style s
 
 static const u8 sNotableVoice_STEVEN_MEET[] = _("I'm STEVEN. I'm crazy about rare stones.\nNice to meet you.");
 static const u8 sNotableVoice_STEVEN_HEARD[] = _("You're {PLAYER}? I've heard of you! Like\na rare gem!");
-static const u8 sNotableVoice_STEVEN_AGAIN[] = _("Oh, hello again! Good to see you back.");
+static const u8 sNotableVoice_STEVEN_AGAIN[] = _("Oh, hello again! A pleasure to see you.");
 static const u8 sNotableVoice_STEVEN_HELLO[] = _("{PLAYER}! Good to see you. Found any\nrare stones?");
 static const u8 sNotableVoice_STEVEN_CLOSE[] = _("{PLAYER}! My friend! I saved you a\nspecial stone to see.");
 static const u8 sNotableVoice_STEVEN_BYE[] = _("I'll see you around. Take care.");

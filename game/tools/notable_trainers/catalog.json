@@ -1090,7 +1090,7 @@
       "voice": {
         "meet": "Hah! I am BLAINE! Quizmaster and red-hot Fire trainer!",
         "heard": "Hah! You're {PLAYER}! Heard you're a real hot shot!",
-        "again": "Hah! Back again! You're getting to be a familiar face!",
+        "again": "Hah! You again! I know that spark!",
         "hello": "Hah! {PLAYER}! Got your BURN HEAL handy?",
         "close": "Hah! {PLAYER}, my friend! Always a hot time with you!",
         "bye": "Hah! Better have BURN HEAL next time!",
@@ -4587,7 +4587,7 @@
       "voice": {
         "meet": "I'm NORMAN. A GYM LEADER, but a father first.",
         "heard": "So you're {PLAYER}. I've heard a lot about you.",
-        "again": "Ah, hello again. I'm glad to see you back.",
+        "again": "Ah, hello again. I'm glad we can talk.",
         "hello": "Ah, {PLAYER}. Good to see you. Keeping strong?",
         "close": "{PLAYER}. You're like family. I am always glad to see you.",
         "bye": "Take care. And keep training hard.",
@@ -6008,7 +6008,7 @@
       "voice": {
         "meet": "I'm STEVEN. I'm crazy about rare stones. Nice to meet you.",
         "heard": "You're {PLAYER}? I've heard of you! Like a rare gem!",
-        "again": "Oh, hello again! Good to see you back.",
+        "again": "Oh, hello again! A pleasure to see you.",
         "hello": "{PLAYER}! Good to see you. Found any rare stones?",
         "close": "{PLAYER}! My friend! I saved you a special stone to see.",
         "bye": "I'll see you around. Take care.",

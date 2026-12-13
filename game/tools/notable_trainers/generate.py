@@ -72,6 +72,25 @@ TALK_FLOW_SLOTS = {"PLAYER", "BUDDY"}
 PHONE_SLOTS = {"PLAYER", "BUDDY"}
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
+# Phrases that assume the player left and came back, or that time passed since the badge battle.
+PREVIOUS_VISIT = (
+    # Allow idioms and a future visit ("when you come back").
+    r"(?<!hold )(?<!when you come )(?<!got your )(?<!back-to-)\bback\b(?!-to-back\b| to training\b)",
+    r"\breturn(s|ed|ing)?\b",
+    r"\bsince\b",
+    r"\blast (met|battled|time)\b",
+    r"\bat last\b",
+    r"\b(would|you'd|you would) come\b",
+    r"\bcome a long way\b",
+    r"\b(been|in) a while\b",
+    r"\bbeen ages\b",
+    r"\bmissed (you|ya)\b",
+    r"\bwelcome home\b",
+    r"\blong time\b",
+    r"\b(have|I've|you've) (grown|become)\b",  # growth the leader watched happen
+    r"\b(I've|I have) been\b",  # "I've been training (busy) …": time spent apart
+)
+
 
 def glyph_widths() -> dict[str, int]:
     """Pixel width of every single-byte charmap character in the normal message font."""
@@ -153,6 +172,8 @@ def validate_voice(name: str, voice: dict, widths: dict[str, int], bits=VOICE_BI
             raise ValueError(f"{name}: {kind} {bit} may use only " + ", ".join(f"{{{s}}}" for s in sorted(slots)))
         if kind == "voice" and bit == "heard" and "{PLAYER}" not in text:
             raise ValueError(f"{name}: voice heard must address {{PLAYER}}")
+        if bit == "again" and any(re.search(phrase, text, re.I) for phrase in PREVIOUS_VISIT):
+            raise ValueError(f"{name}: voice again must not assume a previous visit or time apart")
         if kind == "voice" and (bit == "gift") != ("ITEM" in used):
             raise ValueError(f"{name}: voice gift must name {{ITEM}}, and only gift may")
         if kind == "voice" and tate_liza and not (text.startswith("TATE: ") and " LIZA: " in text):

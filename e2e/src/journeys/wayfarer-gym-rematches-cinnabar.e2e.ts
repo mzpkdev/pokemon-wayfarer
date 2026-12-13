@@ -13,6 +13,7 @@ import { requireSymbolsPath } from "../harness/skyemu/utils"
 // on the spot, as the player would, then talks again: a walker leader stays at home in his Gym right after his badge.
 // The offer is a single battle; NO plays his NO voice bit.
 const lines = {
+  again: "Hah! You again! I know that spark!",
   opening: "A battle only",
   offer: "Want to have a rematch with me?",
   no: "Cold feet?",
@@ -156,6 +157,7 @@ describe.sequential("Wayfarer Cinnabar Gym rematch", () => {
 
     const offer = await talkUntilChoice(game, "Blaine's offer")
     await capture(game, "cinnabar-rematch-1-blaine-offer")
+    expect(offer.join("\n")).toContain(lines.again)
     expect(offer.join("\n")).toContain(lines.opening)
     expect(offer.join("\n")).toContain(lines.offer)
     expect(offer.join("\n")).not.toContain(lines.hnsChampion)
