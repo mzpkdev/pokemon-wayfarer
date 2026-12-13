@@ -9,8 +9,8 @@ Live doc: [Notable haunts](../../prds/notable-haunts.md). Specification: [roadma
 Haunts host no rematches. Gym Leaders rematch at their own Gym instead:
 after the badge, once a day, the leader offers a rematch on the spot
 ([Gym Leader rematches](../../specs/gym-leader-rematches.md)). Kanto's,
-Johto's and Hoenn's Gyms offer them, but for Tate & Liza's at Mossdeep;
-theirs, Blaine's, and Blue's as Viridian's rematch are on that spec's
+Johto's and Hoenn's Gyms offer them; Blaine's, and Blue's as Viridian's
+rematch, are on that spec's
 [roadmap](../specs/gym-leader-rematches.md). Rematches at
 haunts or at other rematch spots stay open too.
 

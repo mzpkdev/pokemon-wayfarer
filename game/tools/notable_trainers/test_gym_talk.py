@@ -52,11 +52,8 @@ class GymTalkTests(unittest.TestCase):
             ).split()
         }
         seats = (GAME / "src/gym_rematch.c").read_text()
-        # A held seat is wired but offers nowhere yet; its Gym keeps the hook, so wiring it back is the seat alone.
-        wired_in_c = set(re.findall(r"^    (?:SEAT|HELD)\(\w+, (\w+),", seats, re.M))
-        held_in_c = set(re.findall(r"^    HELD\(\w+, (\w+),", seats, re.M))
+        wired_in_c = set(re.findall(r"^    SEAT\(\w+, (\w+),", seats, re.M))
         self.assertEqual({"NOTABLE_TRAINER_" + name for name in wired_in_c}, wired)
-        self.assertEqual(held_in_c, {"TATE_LIZA"})
         hooked = re.compile(
             r"setvar VAR_0x8004, (NOTABLE_TRAINER_\w+)\n\tcall NotableTalk_EventScript_Greeting\n" + re.escape(REMATCH_HOOK)
         )
