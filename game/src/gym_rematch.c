@@ -1,0 +1,244 @@
+#include "global.h"
+#include "gym_rematch.h"
+#include "battle.h"
+#include "battle_setup.h"
+#include "event_data.h"
+#include "league_event_types.h"
+#include "league_events.h"
+#include "notable_haunt_talk.h"
+#include "notable_haunts.h"
+#include "notable_interactions.h"
+#include "string_util.h"
+#include "wayfarer_local_adventures.h"
+#include "wayfarer_persistence.h"
+#include "wayfarer_walkers.h"
+#include "constants/battle.h"
+#include "constants/flags.h"
+#include "constants/notable_haunt_talk.h"
+#include "constants/notable_haunts.h"
+#include "constants/notable_trainers.h"
+#include "constants/opponents.h"
+#include "constants/wayfarer_persistence.h"
+
+#if IS_WAYFARER
+
+// Gym Leader rematches (.product/specs/gym-leader-rematches.md).
+
+// The leaders' lines live in their Gyms' scripts.
+extern const u8 PewterCity_Gym_Text_BrockRematch[];
+extern const u8 PewterCity_Gym_Text_BrockRematchDefeat[];
+extern const u8 CeruleanGym_Text_MistyRematch[];
+extern const u8 CeruleanGym_Text_MistyRematchDefeat[];
+extern const u8 VermilionGym_Text_SurgeRematch[];
+extern const u8 VermilionGym_Text_SurgeRematchDefeat[];
+extern const u8 CeladonCity_Gym_Text_ErikaRematch[];
+extern const u8 CeladonCity_Gym_Text_ErikaRematchDefeat[];
+extern const u8 FuchsiaCity_Gym_Text_JanineRematch[];
+extern const u8 FuchsiaCity_Gym_Text_JanineRematchDefeat[];
+extern const u8 SaffronCity_Gym_Text_SabrinaRematch[];
+extern const u8 SaffronCity_Gym_Text_SabrinaRematchDefeat[];
+extern const u8 VioletGym_Text_Falkner_Rematch[];
+extern const u8 VioletGym_Text_Falkner_RematchLoss[];
+extern const u8 AzaleaTown_Gym_Text_BugsyRematch[];
+extern const u8 AzaleaTown_Gym_Text_BugsyRematchDefeat[];
+extern const u8 GoldenrodCity_Gym_Text_WhitneyRematch[];
+extern const u8 GoldenrodCity_Gym_Text_WhitneyRematchDefeat[];
+extern const u8 MortyRematchText[];
+extern const u8 Morty_RematchDefeatText[];
+extern const u8 CianwoodGym_Text_ChuckRematch[];
+extern const u8 CianwoodGym_Text_ChuckRematchDefeat[];
+extern const u8 OlivineCity_Gym_Text_JasmineRematchText[];
+extern const u8 OlivineCity_Gym_Text_JasmineRematchDefeatText[];
+extern const u8 MahoganyTown_Gym_Text_PryceRematch[];
+extern const u8 MahoganyTown_Gym_Text_PryceRematchDefeat[];
+extern const u8 BlackthornGym_Text_ClairRematchText[];
+extern const u8 BlackthornGym_Text_ClairRematchDefeatText[];
+
+#define SEAT(seat, character, trainer, offer, defeat) \
+    [GYM_REMATCH_SEAT_##seat] = { NOTABLE_TRAINER_##character, trainer, offer, defeat }
+#define UNWIRED(seat, character) [GYM_REMATCH_SEAT_##seat] = { NOTABLE_TRAINER_##character, TRAINER_NONE, NULL, NULL }
+
+// Kanto's rematch encounters are the retired Dojo room's, Johto's the HNS second battles: catalog aliases of the
+// leader, so each battle resolves from the leader's own TR and roster. Blaine, Blue and Hoenn are not wired yet.
+const struct GymRematchSeatInfo gGymRematchSeats[GYM_REMATCH_SEAT_COUNT] =
+{
+    SEAT(BROCK, BROCK, TRAINER_BROCK_DOJO_HNS, PewterCity_Gym_Text_BrockRematch, PewterCity_Gym_Text_BrockRematchDefeat),
+    SEAT(MISTY, MISTY, TRAINER_MISTY_DOJO_HNS, CeruleanGym_Text_MistyRematch, CeruleanGym_Text_MistyRematchDefeat),
+    SEAT(LT_SURGE, LT_SURGE, TRAINER_LTSURGE_DOJO_HNS, VermilionGym_Text_SurgeRematch, VermilionGym_Text_SurgeRematchDefeat),
+    SEAT(ERIKA, ERIKA, TRAINER_ERIKA_DOJO_HNS, CeladonCity_Gym_Text_ErikaRematch, CeladonCity_Gym_Text_ErikaRematchDefeat),
+    SEAT(JANINE, JANINE, TRAINER_JANINE_DOJO_HNS, FuchsiaCity_Gym_Text_JanineRematch, FuchsiaCity_Gym_Text_JanineRematchDefeat),
+    SEAT(SABRINA, SABRINA, TRAINER_SABRINA_DOJO_HNS, SaffronCity_Gym_Text_SabrinaRematch, SaffronCity_Gym_Text_SabrinaRematchDefeat),
+    UNWIRED(BLAINE, BLAINE),
+    UNWIRED(BLUE, BLUE),
+    SEAT(FALKNER, FALKNER, TRAINER_FALKNER_2_HNS, VioletGym_Text_Falkner_Rematch, VioletGym_Text_Falkner_RematchLoss),
+    SEAT(BUGSY, BUGSY, TRAINER_BUGSY_2_HNS, AzaleaTown_Gym_Text_BugsyRematch, AzaleaTown_Gym_Text_BugsyRematchDefeat),
+    SEAT(WHITNEY, WHITNEY, TRAINER_WHITNEY_2_HNS, GoldenrodCity_Gym_Text_WhitneyRematch, GoldenrodCity_Gym_Text_WhitneyRematchDefeat),
+    SEAT(MORTY, MORTY, TRAINER_MORTY_2_HNS, MortyRematchText, Morty_RematchDefeatText),
+    SEAT(CHUCK, CHUCK, TRAINER_CHUCK_2_HNS, CianwoodGym_Text_ChuckRematch, CianwoodGym_Text_ChuckRematchDefeat),
+    SEAT(JASMINE, JASMINE, TRAINER_JASMINE_2_HNS, OlivineCity_Gym_Text_JasmineRematchText, OlivineCity_Gym_Text_JasmineRematchDefeatText),
+    SEAT(PRYCE, PRYCE, TRAINER_PRYCE_2_HNS, MahoganyTown_Gym_Text_PryceRematch, MahoganyTown_Gym_Text_PryceRematchDefeat),
+    SEAT(CLAIR, CLAIR, TRAINER_CLAIR_2_HNS, BlackthornGym_Text_ClairRematchText, BlackthornGym_Text_ClairRematchDefeatText),
+    UNWIRED(ROXANNE, ROXANNE),
+    UNWIRED(BRAWLY, BRAWLY),
+    UNWIRED(WATTSON, WATTSON),
+    UNWIRED(FLANNERY, FLANNERY),
+    UNWIRED(NORMAN, NORMAN),
+    UNWIRED(WINONA, WINONA),
+    UNWIRED(TATE_LIZA, TATE_LIZA),
+    UNWIRED(JUAN, JUAN),
+};
+
+#undef SEAT
+#undef UNWIRED
+
+// One daily bit per seat, in the Hoenn bank's daily range (0x920-0x95F), which the daily reset clears. They take the
+// bits Emerald leaves unused outside the notable gifts' 0x93A-0x952: 0x953-0x95F, then 0x923-0x929, then 0x935-0x938.
+// Free after them: 0x920, 0x933 and 0x939.
+const u16 gGymRematchDailyFlags[GYM_REMATCH_SEAT_COUNT] =
+{
+    [GYM_REMATCH_SEAT_BROCK]     = HOENN_FLAG_ID(0x953),
+    [GYM_REMATCH_SEAT_MISTY]     = HOENN_FLAG_ID(0x954),
+    [GYM_REMATCH_SEAT_LT_SURGE]  = HOENN_FLAG_ID(0x955),
+    [GYM_REMATCH_SEAT_ERIKA]     = HOENN_FLAG_ID(0x956),
+    [GYM_REMATCH_SEAT_JANINE]    = HOENN_FLAG_ID(0x957),
+    [GYM_REMATCH_SEAT_SABRINA]   = HOENN_FLAG_ID(0x958),
+    [GYM_REMATCH_SEAT_BLAINE]    = HOENN_FLAG_ID(0x959),
+    [GYM_REMATCH_SEAT_BLUE]      = HOENN_FLAG_ID(0x95A),
+    [GYM_REMATCH_SEAT_FALKNER]   = HOENN_FLAG_ID(0x95B),
+    [GYM_REMATCH_SEAT_BUGSY]     = HOENN_FLAG_ID(0x95C),
+    [GYM_REMATCH_SEAT_WHITNEY]   = HOENN_FLAG_ID(0x95D),
+    [GYM_REMATCH_SEAT_MORTY]     = HOENN_FLAG_ID(0x95E),
+    [GYM_REMATCH_SEAT_CHUCK]     = HOENN_FLAG_ID(0x95F),
+    [GYM_REMATCH_SEAT_JASMINE]   = HOENN_FLAG_ID(0x923),
+    [GYM_REMATCH_SEAT_PRYCE]     = HOENN_FLAG_ID(0x924),
+    [GYM_REMATCH_SEAT_CLAIR]     = HOENN_FLAG_ID(0x925),
+    [GYM_REMATCH_SEAT_ROXANNE]   = HOENN_FLAG_ID(0x926),
+    [GYM_REMATCH_SEAT_BRAWLY]    = HOENN_FLAG_ID(0x927),
+    [GYM_REMATCH_SEAT_WATTSON]   = HOENN_FLAG_ID(0x928),
+    [GYM_REMATCH_SEAT_FLANNERY]  = HOENN_FLAG_ID(0x929),
+    [GYM_REMATCH_SEAT_NORMAN]    = HOENN_FLAG_ID(0x935),
+    [GYM_REMATCH_SEAT_WINONA]    = HOENN_FLAG_ID(0x936),
+    [GYM_REMATCH_SEAT_TATE_LIZA] = HOENN_FLAG_ID(0x937),
+    [GYM_REMATCH_SEAT_JUAN]      = HOENN_FLAG_ID(0x938),
+};
+
+// The seat of the battle set up last plus one (0: none), so its end marks the right leader. EWRAM: a battle resets
+// the heap.
+EWRAM_DATA static u8 sBattleSeatPlusOne = 0;
+
+bool8 GymRematch_OfferFor(const struct GymRematchInputs *inputs)
+{
+    if (!inputs->wired || !inputs->badgeHeld || !inputs->atHome || inputs->placed || inputs->inLineup
+     || inputs->wonToday)
+        return FALSE;
+    if (inputs->nuzlocke && !GYM_REMATCH_OFFERED_IN_NUZLOCKE)
+        return FALSE;
+    return TRUE;
+}
+
+u8 GymRematch_SeatFor(u8 characterId)
+{
+    u32 seat;
+
+    if (characterId == NOTABLE_TRAINER_NONE)
+        return GYM_REMATCH_SEAT_NONE;
+    for (seat = 0; seat < GYM_REMATCH_SEAT_COUNT; seat++)
+    {
+        if (gGymRematchSeats[seat].characterId == characterId)
+            return seat;
+    }
+    return GYM_REMATCH_SEAT_NONE;
+}
+
+bool8 GymRematch_IsWonToday(u8 seat)
+{
+    return seat < GYM_REMATCH_SEAT_COUNT && FlagGet(gGymRematchDailyFlags[seat]);
+}
+
+static bool8 HoldsBadge(u8 characterId)
+{
+    u8 hometown = NotableHaunts_GetTrainerHometown(characterId);
+    const struct NotableHauntBadge *badge;
+
+    if (hometown == HAUNT_HOMETOWN_NONE)
+        return FALSE;
+    badge = &gNotableHauntHometownBadges[hometown];
+    return GetBadgeStateForRegion(badge->region, badge->index);
+}
+
+// A walker in the lineup is away at the league and hidden from their Gym; a face-only leader's object still stands.
+static bool8 IsInAcceptedLineup(u8 characterId)
+{
+    const struct LeagueSavedTeam *team;
+    u32 match;
+
+    for (match = 0; match < LEAGUE_EVENT_LINEUP_SIZE; match++)
+    {
+        if (GetAcceptedLeagueEventMember(match, &team) && team->characterId == characterId)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+bool8 GymRematch_CanOffer(u8 characterId)
+{
+    u8 seat = GymRematch_SeatFor(characterId);
+    struct GymRematchInputs inputs;
+
+    if (seat == GYM_REMATCH_SEAT_NONE)
+        return FALSE;
+    inputs.wired = gGymRematchSeats[seat].trainerId != TRAINER_NONE;
+    inputs.badgeHeld = HoldsBadge(characterId);
+    inputs.atHome = WayfarerWalkers_IsLeaderAtHome(characterId);
+    inputs.placed = NotableHaunts_GetCharacterHaunt(characterId) != 0;
+    inputs.inLineup = IsInAcceptedLineup(characterId);
+    inputs.wonToday = GymRematch_IsWonToday(seat);
+    inputs.nuzlocke = NotableInteractions_IsNuzlockeRun();
+    return GymRematch_OfferFor(&inputs);
+}
+
+u16 GymRematch_BufferOffer(void)
+{
+    u8 seat = GymRematch_SeatFor(gSpecialVar_0x8004);
+
+    if (!GymRematch_CanOffer(gSpecialVar_0x8004))
+        return FALSE;
+    StringExpandPlaceholders(gStringVar4, gGymRematchSeats[seat].offerText);
+    return TRUE;
+}
+
+u16 GymRematch_SetUpBattle(void)
+{
+    u8 seat = GymRematch_SeatFor(gSpecialVar_0x8004);
+
+    sBattleSeatPlusOne = 0;
+    if (seat == GYM_REMATCH_SEAT_NONE || gGymRematchSeats[seat].trainerId == TRAINER_NONE
+     || !WayfarerCanStartOrdinaryBattleForScript())
+        return FALSE;
+    InitTrainerBattleParameter();
+    TRAINER_BATTLE_PARAM.opponentA = gGymRematchSeats[seat].trainerId;
+    TRAINER_BATTLE_PARAM.defeatTextA = (u8 *)gGymRematchSeats[seat].defeatText;
+    sBattleSeatPlusOne = seat + 1;
+    return TRUE;
+}
+
+// Reached only after a win: a loss whites out and ends the script. A draw or fleeing can't happen in a trainer
+// battle, but leaves the bit clear all the same.
+void GymRematch_EndBattle(void)
+{
+    u8 seat = sBattleSeatPlusOne - 1;
+
+    if (sBattleSeatPlusOne == 0)
+        return;
+    sBattleSeatPlusOne = 0;
+    if (gBattleOutcome == B_OUTCOME_WON)
+        FlagSet(gGymRematchDailyFlags[seat]);
+    gSpecialVar_0x8004 = gGymRematchSeats[seat].characterId;
+}
+
+void GymRematch_BufferDeclined(void)
+{
+    NotableHaunt_BufferVoiceText(gSpecialVar_0x8004, HAUNT_VOICE_NO);
+}
+
+#endif // IS_WAYFARER

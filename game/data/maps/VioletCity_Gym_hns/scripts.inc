@@ -60,6 +60,7 @@ VioletCity_Gym_EventScript_Falkner_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_FALKNER
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox VioletGym_Text_Falkner_AfterFight, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -118,15 +119,14 @@ VioletGym_Text_Falkner_AfterFight:
 	.string "I'm going to train harder to\n"
 	.string "become the greatest bird master!$"
 
-VioletGym_Text_Falkner_Rematch:
-	.string "Congratulations on defeating\n"
-	.string "the ELITE 4!\p"
+VioletGym_Text_Falkner_Rematch::
 	.string "I've been training my\n"
-	.string "FLYING-type POKéMON even harder.\p"
+	.string "FLYING-type POKéMON even harder\l"
+	.string "since our battle.\p"
 	.string "Think you can take on the power\n"
 	.string "of the skies again?$"
 
-VioletGym_Text_Falkner_RematchLoss:
+VioletGym_Text_Falkner_RematchLoss::
 	.string "Wow… You beat me again.\p"
 	.string "I'm going to train harder to\n"
 	.string "become the greatest bird master!$"

@@ -118,6 +118,7 @@ MahoganyTown_Gym_EventScript_Pryce_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_PRYCE
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox MahoganyTown_Gym_Text_CherishPokemon, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -179,18 +180,16 @@ MahoganyTown_Gym_Text_CherishPokemon:
     .string "together for many years to come.\p"
     .string "Cherish your time together!$"
 
-MahoganyTown_Gym_Text_PryceRematch:
-    .string "Ah, JOHTO CHAMPION!\p"
-    .string "Your skills are indeed\n"
-    .string "remarkable.\p"
-    .string "I am impressed.\p"
-    .string "But even now, there is much to\n"
-    .string "learn from each other.\p"
-    .string "I, PRYCE--the winter trainer--\n"
-    .string "still have a few tricks left.\p"
-    .string "Want to have a rematch with me?$"
+MahoganyTown_Gym_Text_PryceRematch::
+	.string "Your skills are indeed\n"
+	.string "remarkable.\p"
+	.string "But even now, there is much to\n"
+	.string "learn from each other.\p"
+	.string "I, PRYCE--the winter trainer--\n"
+	.string "still have a few tricks left.\p"
+	.string "Want to have a rematch with me?$"
 
-MahoganyTown_Gym_Text_PryceRematchDefeat:
+MahoganyTown_Gym_Text_PryceRematchDefeat::
     .string "Ah, yet again I'm impressed by\n"
     .string "your prowess.\p"
     .string "With your strong will, I know you\n"

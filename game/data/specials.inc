@@ -941,6 +941,10 @@ gSpecials::
     def_special NotableInteractions_MarkGiftGiven
     def_special NotableInteractions_SetUpSpar
     def_special NotableInteractions_EndSpar
+    def_special GymRematch_BufferOffer
+    def_special GymRematch_SetUpBattle
+    def_special GymRematch_EndBattle
+    def_special GymRematch_BufferDeclined
     def_special NotableSwap_SetUp
     def_special NotableSwap_End
     def_special NotableHandicap_SetUp

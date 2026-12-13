@@ -72,10 +72,10 @@ an authored party and Battle Point rewards, from the first committed Indigo
 win. [Notable haunts](notable-haunts.md#cameos-and-the-dojo)
 retire the Dojo rematch room and every seat in it, Blue's included. Blue
 still appears as Indigo Champion, and at haunts. The rules above stand: no
-Blue at the Viridian Gym, and no successor or rematch there. A later change
-may bring his battle back as Viridian's rematch, with the Gym Leader
-rematches; it would change these rules ([notable haunts,
-Later](../roadmap/specs/notable-haunts.md#later)).
+Blue at the Viridian Gym, and no successor or rematch there. His battle is
+planned to come back as Viridian's rematch, once Giovanni has departed and the
+player has a first Indigo win; that will change these rules ([Gym Leader
+rematches](../roadmap/specs/gym-leader-rematches.md#viridian)).
 
 ## Acceptance
 

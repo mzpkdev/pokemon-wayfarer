@@ -96,20 +96,9 @@ Lance (TR 200) before 130, so neither faces a new save.
   own line.
 - **More friendship sources:** gifts, tag battles beside a trainer, and
   partnering ([friendship](../../specs/notable-trainers.md#friendship)).
-- **Gym Leader rematches at their own Gym.** Retiring the Dojo rematch room
-  leaves Kanto and Johto leaders with no rematch. The planned home is the
-  leader's own Gym: after the badge, once a day, the leader offers a
-  rematch on the spot at their rematch encounter, resolved from their TR,
-  and pays prize money, not Battle Points. Most HNS Gym scripts already
-  carry an unused rematch line. A leader far above the player answers
-  `NOT_YET`, or is gated on the reach band. Giovanni's Gym is shut after his
-  finale and Blaine's is FRLG Cinnabar's, so both need their own handling.
-  That handling would bring Blue's post-Indigo battle back as Viridian's
-  rematch, which changes the Viridian finale's rules: today Blue is absent
-  from the Viridian Gym, and no Blue successor or Gym rematch follows
-  Giovanni ([Viridian finale](../../specs/frlg-kanto-viridian-finale.md)).
-  Rematches at haunts or at other rematch spots stay open too, where
-  `NOT_YET` could gate a trainer whose first fight is still ahead.
+- **Rematches at haunts or other rematch spots,** where `NOT_YET` could
+  gate a trainer whose first fight is still ahead. Gym Leaders rematch at
+  their own Gym ([Gym Leader rematches](../../specs/gym-leader-rematches.md)).
 - **Gossip at haunts:** a friend telling the player where another trainer
   is, led in by `NEWS`.
 - **Tate & Liza at haunts.**

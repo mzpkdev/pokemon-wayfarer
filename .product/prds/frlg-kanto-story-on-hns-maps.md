@@ -118,7 +118,7 @@ The [Kanto origin opening](wayfarer-kanto-origin-opening.md) registers the Palle
 
 Wayfarer's Trainer, Gym Leader, and League scaling systems apply to every battle here; no standalone FRLG party or progression check is copied.
 
-Giovanni is Viridian's sole Earth Badge giver. There is one Kanto badge identity and one first-award contribution to TR; Giovanni departs after the Earthquake TM is delivered and has no rematch or successor. Blue's repeatable Dojo battle unlocks on the first committed Indigo Champion victory, independently of Giovanni and player origin. The Earth Badge has no TR, badge-count, or league-win condition. See the [finale specification](../specs/frlg-kanto-viridian-finale.md).
+Giovanni is Viridian's sole Earth Badge giver. There is one Kanto badge identity and one first-award contribution to TR; Giovanni departs after the Earthquake TM is delivered and has no rematch or successor. Blue's repeatable Dojo battle is retired with the Dojo rematch room; it is planned to return as Viridian's [rematch](../roadmap/specs/gym-leader-rematches.md#viridian) once Giovanni has departed and the player has a first Indigo win. The Earth Badge has no TR, badge-count, or league-win condition. See the [finale specification](../specs/frlg-kanto-viridian-finale.md).
 
 Ordinary local rewards stay attached to their adventures even when the player already owns the corresponding HM or can use the field move through another region's progression. A prior acquisition does not auto-complete the story. Repeated conversations never repeatedly award one-time items or Pokémon, and Bag and party capacity failures leave rewards claimable later.
 

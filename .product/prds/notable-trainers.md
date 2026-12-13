@@ -258,6 +258,15 @@ deliberately changes them; how the leader battles comes from
 [Trainer AI](trainer-ai.md). Trainer-species randomization keeps its existing
 path; other randomizer and challenge options keep their precedence.
 
+### Rematches
+
+After their badge, a leader at home in their Gym offers one rematch a day,
+right there: the same leader at their current TR, for prize money and nothing
+else. Turning it down keeps the offer open, and a loss can be tried again the
+same day. Kanto's and Johto's Gyms offer them; Hoenn's, Blaine's, and Blue's at
+Viridian after Giovanni leaves are planned
+([Gym Leader rematches](../specs/gym-leader-rematches.md)).
+
 ## Boundaries
 
 - Your own TR, level cap, experience, obedience, wild and static encounters,
@@ -290,6 +299,8 @@ well they play, and combat difficulty belong to playtesting.
   coverage and battle construction.
 - [Trainer AI specification](../specs/trainer-ai.md): play styles, AI skill,
   ace protection, and the boss flag.
+- [Gym Leader rematches](../specs/gym-leader-rematches.md): the daily
+  rematch at a leader's own Gym.
 
 ## References
 

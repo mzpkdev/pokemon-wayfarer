@@ -90,6 +90,7 @@ FuchsiaCity_Gym_EventScript_Janine_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_JANINE
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox FuchsiaCity_Gym_Text_Janine_ApplyMyself, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -310,4 +311,17 @@ FuchsiaCity_Gym_Text_Guide:
 
 FuchsiaCity_Gym_Text_GuideWin:
 	.string "That was a great battle, trainer!$"
+
+
+#if IS_WAYFARER
+FuchsiaCity_Gym_Text_JanineRematch::
+	.string "JANINE: Back again? Good!\p"
+	.string "I've trained every day to become\n"
+	.string "as great as my father.\p"
+	.string "Want to have a rematch with me?$"
+
+FuchsiaCity_Gym_Text_JanineRematchDefeat::
+	.string "JANINE: Not again…\n"
+	.string "I still have a lot to learn!$"
+#endif
 

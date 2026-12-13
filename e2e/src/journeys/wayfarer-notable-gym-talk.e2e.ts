@@ -7,11 +7,15 @@ import { GameSession } from "../harness/game-session"
 
 // A Gym Leader's own Gym (notable-world-simulation.md#interactions, "Own Gym"): while the Gym still owes the
 // player something the script runs unchanged (here, the badge battle); once nothing is owed the talk is the
-// friendship greeting, the Gym's existing post-battle line and the farewell. Brock's Gym in Pewter.
+// friendship greeting, the Gym's existing post-battle line and the farewell. After the badge the leader offers one
+// rematch a day (gym-leader-rematches.md): NO plays their NO line, a won rematch pays prize money and ends the
+// day's offer, and the next day brings it back. Brock's Gym in Pewter.
 const brockIntro = "PEWTER GYM LEADER"
 const brockAgain = "Oh, hi again!"
 const brockPostBattle = "The world is huge"
 const brockBye = "keep your"
+const brockRematch = "training hard"
+const brockNo = "No worries"
 
 const evidenceDirectory = process.env.E2E_EVIDENCE_DIR
 
@@ -36,6 +40,38 @@ const capture = async (game: GameSession, name: string): Promise<void> => {
   await writeFile(path.join(evidenceDirectory, `${name}.png`), await game.screenshot())
 }
 
+// Talks to the leader and reads through until the YES/NO of an offer; returns each distinct text seen.
+const talkUntilChoice = async (game: GameSession, description: string): Promise<string[]> => {
+  const seen: string[] = []
+  await game.player.interact()
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const state = await game.state.read()
+    if (state.dialogue.fullText && seen.at(-1) !== state.dialogue.fullText) seen.push(state.dialogue.fullText)
+    if (state.choice.kind === "yes-no") return seen
+    if (state.ready && !state.dialogueOpen && !state.scriptActive && seen.length > 0)
+      throw new Error(`${description} ended without a YES/NO: ${JSON.stringify(seen)}`)
+    if (state.dialogueOpen || state.scriptActive) await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
+    await game.wait.frames(20)
+  }
+  throw new Error(`${description} never reached a YES/NO: ${JSON.stringify(seen)}`)
+}
+
+// Talks to the leader with no offer expected; returns each distinct text seen until the field is free.
+const talkThrough = async (game: GameSession): Promise<string[]> => {
+  await game.player.interact()
+  await game.wait.frames(120)
+  const texts: string[] = []
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const state = await game.state.read()
+    if (state.choice.kind === "yes-no") throw new Error(`an unexpected offer: ${JSON.stringify(texts)}`)
+    if (state.dialogue.fullText && texts.at(-1) !== state.dialogue.fullText) texts.push(state.dialogue.fullText)
+    if (state.ready && !state.dialogueOpen && !state.scriptActive && texts.length > 0) break
+    if (state.dialogueOpen || state.scriptActive) await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
+    await game.wait.frames(20)
+  }
+  return texts
+}
+
 describe.sequential("Wayfarer own-Gym talk", () => {
   let game: GameSession
 
@@ -44,7 +80,7 @@ describe.sequential("Wayfarer own-Gym talk", () => {
     return () => game.close()
   })
 
-  it("keeps the badge battle while owed, then greets, repeats the post-battle line and says goodbye", async () => {
+  it("keeps the badge battle while owed, then offers one rematch a day, then greets and says goodbye", async () => {
     await game.arrange({
       checkpoint: "new-bark-after-intro",
       // Brock stands at (6, 5). His trade is already done, so after the badge he talks as every leader does.
@@ -74,24 +110,49 @@ describe.sequential("Wayfarer own-Gym talk", () => {
     await settle(game, "Brock's win")
     expect(await game.story.flag("defeatedPewterGym")).toBe(true)
 
-    // Beaten, nothing owed: greeting by friendship (the win was credited), the existing line, the farewell.
-    await game.player.interact()
-    await game.wait.frames(120)
-    await capture(game, "gym-talk-2-greeting")
-    const texts: string[] = []
-    for (let attempt = 0; attempt < 400; attempt++) {
+    // Beaten, with today's rematch on offer: the greeting, Brock's rematch line and YES/NO. NO plays his NO line
+    // and the farewell, and starts nothing.
+    const moneyBefore = (await game.state.read()).money
+    const offer = await talkUntilChoice(game, "Brock's first rematch offer")
+    await capture(game, "gym-talk-2-rematch-offer")
+    expect(offer[0]).toContain(brockAgain)
+    expect(offer.join("\n")).toContain(brockRematch)
+    await game.controls.press("b")
+    const declined = await settle(game, "the declined rematch")
+    expect(declined.join("\n")).toContain(brockNo)
+    expect(declined.at(-1)).toContain(brockBye)
+    expect((await game.state.read()).money).toBe(moneyBefore)
+
+    // YES: a battle at his rematch encounter, which pays prize money and ends with the farewell.
+    await talkUntilChoice(game, "Brock's second rematch offer")
+    await game.controls.press("a")
+    for (let attempt = 0; attempt < 600 && (await game.state.read()).battle.ui !== "action-menu"; attempt++) {
       const state = await game.state.read()
-      if (state.dialogue.fullText && texts.at(-1) !== state.dialogue.fullText) {
-        texts.push(state.dialogue.fullText)
-        if (texts.length > 1) await capture(game, `gym-talk-2-line-${texts.length}`)
-      }
-      if (state.ready && !state.dialogueOpen && !state.scriptActive && texts.length > 0) break
-      if (state.dialogueOpen || state.scriptActive) await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
-      await game.wait.frames(20)
+      if (state.battle.ui === "text" || (!state.battle.active && (state.dialogueOpen || state.scriptActive)))
+        await game.controls.press("a", { holdFrames: 1, releaseFrames: 1 })
+      else await game.wait.frames(4)
     }
+    expect((await game.state.read()).battle.ui).toBe("action-menu")
+    await capture(game, "gym-talk-3-rematch-battle")
+    await game.battle.win()
+    const afterWin = await settle(game, "Brock's rematch win")
+    expect(afterWin.at(-1)).toContain(brockBye)
+    expect((await game.state.read()).money).toBeGreaterThan(moneyBefore)
+
+    // Won today, nothing owed: greeting by friendship, the existing line, the farewell.
+    const texts = await talkThrough(game)
+    await capture(game, "gym-talk-4-after-rematch")
     expect(texts).toHaveLength(3)
     expect(texts[0]).toContain(brockAgain)
     expect(texts[1]).toContain(brockPostBattle)
     expect(texts[2]).toContain(brockBye)
+
+    // The next day brings the offer back.
+    await game.clock.advanceDays(1)
+    await game.wait.frames(600)
+    const nextDay = await talkUntilChoice(game, "Brock's next-day rematch offer")
+    expect(nextDay.join("\n")).toContain(brockRematch)
+    await game.controls.press("b")
+    await settle(game, "the next day's declined rematch")
   })
 })

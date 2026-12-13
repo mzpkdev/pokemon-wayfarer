@@ -557,6 +557,7 @@ AzaleaTown_Gym_EventScript_Bugsy_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_BUGSY
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox AzaleaTown_Gym_Text_BugsyAdvice, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -726,15 +727,14 @@ AzaleaTown_Gym_Text_BugsyAdvice:
 	.string "many mysteries to be explored.\p"
 	.string "Study your favorites thoroughly.$"
 
-AzaleaTown_Gym_Text_BugsyRematch:
-	.string "Wow, you're the JOHTO CHAMPION now!\p"
+AzaleaTown_Gym_Text_BugsyRematch::
 	.string "Your skills are truly impressive!\p"
 	.string "I've been busy with my research.\p"
 	.string "I'm ready to show you my new\n"
 	.string "findings.\p"
 	.string "Want to have a rematch with me?$"
 
-AzaleaTown_Gym_Text_BugsyRematchDefeat:
+AzaleaTown_Gym_Text_BugsyRematchDefeat::
 	.string "Wow, you must be an expert trainer.\n"
 	.string "My research must not be complete...$"
 

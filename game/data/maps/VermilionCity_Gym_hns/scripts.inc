@@ -292,6 +292,7 @@ VermilionCity_Gym_EventScript_Surge_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_LT_SURGE
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox VermilionGym_Text_LtSurgePostBattle, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -357,14 +358,13 @@ VermilionGym_Text_LtSurgePostBattle:
 	.string "and chugging away?\p"
 	.string "My POKéMON and I are still at it!$"
 
-VermilionGym_Text_SurgeRematch:
-	.string "SURGE: So, you're now KANTO\n"
-	.string "CHAMPION!\p"
-	.string "Impressive work, kid!\n"
-	.string "But don't think I'm done!\p"
+VermilionGym_Text_SurgeRematch::
+	.string "SURGE: Back for more, kid?\p"
+	.string "Don't think I'm done just\n"
+	.string "because you've got my BADGE!\p"
 	.string "How about we have a go again?$"
 
-VermilionGym_Text_SurgeRematchDefeat:
+VermilionGym_Text_SurgeRematchDefeat::
 	.string "SURGE: Arrrgh! You're still just\n"
 	.string "as strong!$"
 

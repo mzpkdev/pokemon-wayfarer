@@ -217,3 +217,6 @@ NotableFriendship_Text_NumberRegistered:
 
 @ The haunt pick screens: VAR conventions and the lesson post-selection script.
 	.include "data/scripts/wayfarer_haunt_picks.inc"
+
+@ Gym Leader rematches, called from the Gyms after this file's greeting.
+	.include "data/scripts/wayfarer_gym_rematch.inc"

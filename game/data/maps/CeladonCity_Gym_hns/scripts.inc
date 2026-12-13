@@ -33,6 +33,7 @@ CeladonCity_Gym_EventScript_Erika_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_ERIKA
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox CeladonCity_Gym_Text_ErikaAfterBattle, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -92,16 +93,16 @@ CeladonCity_Gym_Text_ErikaAfterBattle:
 	.string "But knowing that there are strong\n"
 	.string "trainers spurs me to do better…$"
 
-CeladonCity_Gym_Text_ErikaRematch:
-	.string "ERIKA: Oh, hello.\p"
-	.string "What a surprise, KANTO CHAMPION!\p"
-	.string "It's so lovely to see you again.\p"
+CeladonCity_Gym_Text_ErikaRematch::
+	.string "ERIKA: It's so lovely to see\n"
+	.string "you again.\p"
 	.string "Your journey must have been so\n"
 	.string "exciting.\p"
-	.string "Even champions enjoy a challenge.\p"
+	.string "Even I enjoy a challenge now\n"
+	.string "and then.\p"
 	.string "Want to have a rematch with me?$"
 
-CeladonCity_Gym_Text_ErikaRematchDefeat:
+CeladonCity_Gym_Text_ErikaRematchDefeat::
 	.string "ERIKA: Losing still leaves a\n"
 	.string "bitter aftertaste…\p"
 	.string "But knowing that there are strong\n"

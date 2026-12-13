@@ -137,6 +137,7 @@ CianwoodGym_EventScript_Chuck_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_CHUCK
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox CianwoodGym_Text_ChuckAfter, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -208,13 +209,13 @@ CianwoodGym_Text_ChuckAfter:
 	.string "From now on, I'm going to train\n"
 	.string "24 hours a day!$"
 
-CianwoodGym_Text_ChuckRematch:
-	.string "WAHAHAH! JOHTO CHAMPION!\p"
-	.string "You've come back for more!\p"
+CianwoodGym_Text_ChuckRematch::
+	.string "WAHAHAH! You've come back for\n"
+	.string "more!\p"
 	.string "I see your skills have improved!\p"
 	.string "Ready to see who's stronger?$"
 
-CianwoodGym_Text_ChuckRematchDefeat:
+CianwoodGym_Text_ChuckRematchDefeat::
 	.string "Wha? Huh? I lost?\n"
 	.string "Again?$"
 

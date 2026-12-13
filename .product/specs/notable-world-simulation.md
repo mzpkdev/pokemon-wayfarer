@@ -656,7 +656,8 @@ When a dwell runs out (in a heartbeat, or locally while watched):
   for. Talking adds no friendship anywhere.
 - **Own Gym.** Talking to a Gym Leader's own Gym object runs the Gym's
   script while the Gym still owes the player something: the badge battle,
-  a gift the player couldn't take with a full bag, or a leader rematch.
+  a gift the player couldn't take with a full bag, or a leader
+  [rematch](gym-leader-rematches.md).
   Once nothing is owed, the talk runs the spots talk flow with the Gym's
   existing post-battle line in place of the activity line: the greeting by
   [friendship](notable-trainers.md#friendship), that line, and the

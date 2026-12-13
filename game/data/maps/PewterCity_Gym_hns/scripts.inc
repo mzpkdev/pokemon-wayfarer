@@ -48,6 +48,7 @@ PewterCity_Gym_EventScript_Brock_Defeated::
 #if IS_WAYFARER
 	setvar VAR_0x8004, NOTABLE_TRAINER_BROCK
 	call NotableTalk_EventScript_Greeting
+	call GymRematch_EventScript_TryOffer
 #endif
 	msgbox PewterCity_Gym_Text_Brock_FightDone, MSGBOX_DEFAULT
 #if IS_WAYFARER
@@ -101,6 +102,18 @@ PewterCity_Gym_Text_Brock_BoulderBadge:
 	.string "upset.\p"
 	.string "That BOULDERBADGE will make your\n"
 	.string "POKéMON even more powerful.$"
+
+#if IS_WAYFARER
+PewterCity_Gym_Text_BrockRematch::
+	.string "BROCK: I can tell you've been\n"
+	.string "training hard.\p"
+	.string "So have my rock-hard POKéMON!\p"
+	.string "Want to have a rematch with me?$"
+
+PewterCity_Gym_Text_BrockRematchDefeat::
+	.string "BROCK: Your determination is\n"
+	.string "rock solid. You win again!$"
+#endif
 
 PewterCity_Gym_Text_Brock_FightDone:
 	.string "BROCK: The world is huge. There are\n"
@@ -183,6 +196,8 @@ PewterCity_Gym_EventScript_BrockDeclineTrade::
 #if IS_WAYFARER
 	@ A NO or a cancelled pick ends as his other post-badge talks do. The pick leaves its result in VAR_0x8004.
 	setvar VAR_0x8004, NOTABLE_TRAINER_BROCK
+	@ Turning the trade down, the player can still be offered the day's rematch.
+	call GymRematch_EventScript_TryOffer
 	call NotableTalk_EventScript_Farewell
 #endif
 	release
@@ -192,8 +207,9 @@ PewterCity_Gym_EventScript_BrockNotRequestedMon::
 	bufferspeciesname STR_VAR_1, VAR_0x8009
 	msgbox PewterCity_Gym_Text_BrockNotRequestedMon, MSGBOX_DEFAULT
 #if IS_WAYFARER
-	@ So does a pick of the wrong species.
+	@ So does a pick of the wrong species, the day's rematch offer included.
 	setvar VAR_0x8004, NOTABLE_TRAINER_BROCK
+	call GymRematch_EventScript_TryOffer
 	call NotableTalk_EventScript_Farewell
 #endif
 	release
