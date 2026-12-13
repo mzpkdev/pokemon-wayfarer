@@ -409,7 +409,7 @@ scaling, level cap, experience, and so on) layer on top as they do today.
 | Species/form | Authored per roster slot, recommended at its final stage (validation warns otherwise; any stage is allowed, such as Whitney's Ursaring, which appears as Teddiursa below its evolution level). Runtime never substitutes another line; below the stage's evolution level the member steps down ([evolution stages](player-trainer-rating.md#evolution-stages)). |
 | `levelOffset` | Integer −6..0, default −2. |
 | `isAce` | One bit. Slot 1 is always an ace; one to three aces per roster. Every other slot is a **filler slot**; there is no separate filler flag. |
-| Battle content | Held item, ability, nature, and IVs/EVs per the existing construction rules; unset fields use constructor defaults. Rosters author no ball, so every member comes out of its trainer class's ball, as a trainer party without a `Ball:` does. |
+| Battle content | Held item, ability, nature, and IVs/EVs per the existing construction rules; unset fields use constructor defaults. Rosters author no ball, so a member in a notable's own battle comes out of its trainer class's ball, as a trainer party without a `Ball:` does. Two exceptions: a notable partner's POKéMON keep `CreateMon`'s Poké Ball, as `battle_partner.c` has no class default, and a trade gift is always in a Poké Ball (`NotableTrade_BuildFillerAt`, `notable_trade.c`). The roster slot's hash, which picks each member's personality and ability, ignores the ball (`GetNotableSlotHash`, `battle_main.c`). |
 
 Roster slots carry no moves: each member's moves come from the trainer's
 [move pool](#move-pools).

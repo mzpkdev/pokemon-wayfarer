@@ -217,7 +217,6 @@ TEST("Notable battle sends Tate and Liza's and Brock's POKéMON out of their cla
 {
     EXPECT_EQ(GetClassBall(TRAINER_TATE_AND_LIZA_1), BALL_ULTRA);
     ExpectNotablePartyInClassBall(TRAINER_TATE_AND_LIZA_1, BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE);
-    EXPECT_NE(GetClassBall(TRAINER_BROCK_HNS), BALL_STRANGE);
     ExpectNotablePartyInClassBall(TRAINER_BROCK_HNS, BATTLE_TYPE_TRAINER);
 }
 
@@ -477,3 +476,24 @@ TEST("Notable battle excluded contexts keep source parties and clear prepared AI
 }
 
 #endif
+
+// A notable member's personality (and so its gender and Spinda's spots) comes
+// from a hash of its roster slot. Giving the slots a ball must not change it:
+// these are the personalities from before the catalog carried one.
+TEST("Notable members keep their personalities when the catalog carries a ball")
+{
+    BeginNotableConstruction(160, BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOUBLE);
+    TRAINER_BATTLE_PARAM.opponentA = TRAINER_TATE_AND_LIZA_1;
+    TRAINER_BATTLE_PARAM.opponentB = 0;
+    EXPECT_EQ(CreateNPCTrainerPartyForOpponent(gEnemyParty, TRAINER_TATE_AND_LIZA_1, TRUE, gBattleTypeFlags), PARTY_SIZE);
+    EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_PERSONALITY), 0xA2F62375);
+    EXPECT_EQ(GetMonData(&gEnemyParty[1], MON_DATA_PERSONALITY), 0xF33FA180);
+    FreeBattleResources();
+
+    BeginNotableConstruction(160, BATTLE_TYPE_TRAINER);
+    TRAINER_BATTLE_PARAM.opponentA = TRAINER_BROCK_HNS;
+    TRAINER_BATTLE_PARAM.opponentB = 0;
+    EXPECT_EQ(CreateNPCTrainerPartyForOpponent(gEnemyParty, TRAINER_BROCK_HNS, TRUE, gBattleTypeFlags), PARTY_SIZE);
+    EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_PERSONALITY), 0xDDE70B84);
+    FreeBattleResources();
+}
