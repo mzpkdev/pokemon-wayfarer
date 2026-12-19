@@ -73,7 +73,8 @@ needs an exception has to say so.
 - Trainer Rating, levels, catch rates and places do not change.
 - Legendaries still run from the same Pokémon and moves as before. This rule
   adds no new way to keep one in battle.
-- A legendary already knocked out in an existing save stays gone.
+- Earlier saves are not repaired. Some legendaries already knocked out there come
+  back, and others stay gone.
 
 ## Balance
 

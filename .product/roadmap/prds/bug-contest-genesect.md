@@ -82,8 +82,8 @@ show any catch, Genesect included.
 Genesect is level 50, like most of Wayfarer's mythicals. The bugs around it are
 far weaker, which is part of the scene.
 
-With Genesect asleep and at 1 HP, 30 Sport Balls give roughly a 70% chance.
-Awake and at half health, it is closer to 30%. The right partner
+With Genesect asleep and at 1 HP, 30 Sport Balls give a little better than even
+odds, about 60%. Awake and at half health, it is closer to 30%. The right partner
 matters more than luck: it needs to survive, put Genesect to sleep and lower its
 HP without driving it off.
 

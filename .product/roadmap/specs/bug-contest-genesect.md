@@ -66,7 +66,7 @@ hard-coded object numbers do not move.
 | Property | Value |
 | --- | --- |
 | Graphics | `OBJ_EVENT_GFX_MON_BASE+SPECIES_GENESECT` (32x32) |
-| Position | 7,23, elevation 3: the north-west corner of the western tall grass |
+| Position | 7,23, elevation 3: near the north-west corner of the western tall grass |
 | Movement | Faces down, does not move |
 | Presence | `wayfarer_only` |
 
@@ -107,6 +107,8 @@ afterwards, by losing a later battle or by choosing another catch.
 1. Show no "Time's up!" line and no choice of Pokémon.
 2. Find Genesect in the party, store its slot in `VAR_0x8004` and `VAR_0x800A`
    as the normal choice does, set state 3 and use warp 5.
+   If it is not in the party, a challenge setting sent it straight to the PC. Set
+   the resolved flag and end the contest without a judging.
 3. Judge it normally. At level 50 its maximum HP is far above 48, so it always
    wins and earns a normal first prize.
 4. Use the Genesect lines in place of `BugContest_Text_First3`:
@@ -161,7 +163,8 @@ the once-a-day rule and Genesect.
 - **Outcomes:** catch, driven off, run, teleport and loss. Check the party, the
   Sport Balls, the contest state and the experience switch afterwards.
 - **Catch cases:** Genesect as the first catch, and as the one that fills the
-  party. Both go straight to the judging, win, and put it in the PC.
+  party. Both go straight to the judging, win, and put it in the PC. With a
+  party-limit challenge, it is kept and the contest ends cleanly.
 - **Full PC:** nothing is marked resolved and Genesect returns.
 - **Time:** let the limit pass during the battle, then run, drive it off, and
   catch it. The contest ends once in each case.
