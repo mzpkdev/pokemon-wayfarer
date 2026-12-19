@@ -998,3 +998,7 @@ gSpecials::
     def_special NotableWanted_Prepare
     def_special NotableWanted_Finish
 #endif
+
+#if IS_WAYFARER
+    def_special GetLegendaryResult
+#endif

@@ -2184,7 +2184,9 @@ static void SetHealScript(s32 healAmount)
 
 static enum MoveEndResult MoveEndAbsorb(void)
 {
-    if (gBattleStruct->unableToUseMove)
+    // Explosion reserves its HP cost before the no-target check. Resolve that
+    // cost even when the target disappeared before the move could land.
+    if (gBattleStruct->unableToUseMove && !gBattleResults.legendarySelfKoPending)
     {
         gBattleScripting.moveendState++;
         return MOVEEND_RESULT_CONTINUE;
@@ -2192,7 +2194,7 @@ static enum MoveEndResult MoveEndAbsorb(void)
 
     if (IsExplosionMove(gCurrentMove)
      && (gBattleStruct->doneDoublesSpreadHit || !IsDoubleSpreadMove())
-     && !IsBattlerAlive(gBattlerAttacker)
+     && (!IsBattlerAlive(gBattlerAttacker) || gBattleResults.legendarySelfKoPending)
      && !gBattleStruct->battlerState[gBattlerAttacker].fainted)
     {
         gBattleStruct->passiveHpUpdate[gBattlerAttacker] = 0;

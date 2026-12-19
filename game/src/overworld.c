@@ -19,6 +19,7 @@
 #include "cable_club.h"
 #include "credits_frlg.h"
 #include "clock.h"
+#include "legendary_rest.h"
 #include "dexnav.h"
 #include "event_data.h"
 #include "event_object_movement.h"
@@ -543,7 +544,6 @@ static void UpdateMiscOverworldStates(void)
 #endif
     ChooseAmbientCrySpecies();
     ResetCyclingRoadChallengeData();
-    UpdateLocationHistoryForRoamer();
     MoveAllRoamersToOtherLocationSets();
 }
 
@@ -1090,6 +1090,7 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
         MapResetTrainerRematches(mapGroup, mapNum);
 
     DoTimeBasedEvents();
+    LegendaryRest_OnMapLoad();
     SetSavedWeatherFromCurrMapHeader();
     ChooseAmbientCrySpecies();
     SetDefaultFlashLevel();
@@ -1119,7 +1120,6 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
         InitTilesetAnimations();
     else
         InitSecondaryTilesetAnimation();
-    UpdateLocationHistoryForRoamer();
     MoveAllRoamers();
 #if IS_WAYFARER
     WayfarerWalkers_OnCameraTransition();
@@ -1209,6 +1209,7 @@ static bool32 LoadMapFromWarp(bool32 a1)
 
     if (a1 != TRUE)
         DoTimeBasedEvents();
+    LegendaryRest_OnMapLoad();
     SetSavedWeatherFromCurrMapHeader();
     ChooseAmbientCrySpecies();
     if (isOutdoors)
@@ -1225,7 +1226,6 @@ static bool32 LoadMapFromWarp(bool32 a1)
     }
     if (gMapHeader.mapLayout != loadedLayout && a1 != TRUE && isIndoors)
         UpdateTVScreensOnMap(gBackupMapLayout.width, gBackupMapLayout.height);
-    UpdateLocationHistoryForRoamer();
     MoveAllRoamersToOtherLocationSets();
 #if IS_WAYFARER
     WayfarerWalkers_OnWarp();
@@ -2514,6 +2514,7 @@ void CB2_ContinueSavedGame(void)
 
     UnfreezeObjectEvents();
     DoTimeBasedEvents();
+    LegendaryRest_OnMapLoad();
     UpdateMiscOverworldStates();
     RunOnLoadMapScript();
 

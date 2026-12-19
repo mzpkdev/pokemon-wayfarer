@@ -163,6 +163,27 @@ gStdScripts::
 gStdScripts_End::
 
 #if IS_WAYFARER
+	@ VAR_RESULT is 0 for pending, 1 for caught, 2 for driven off.
+	.macro legendaryresult restFlag:req
+	setvar VAR_0x8004, \restFlag
+	specialvar VAR_RESULT, GetLegendaryResult
+	.endm
+
+EventScript_RoamerResting::
+	call Common_EventScript_LegendaryResting
+	releaseall
+	end
+
+Common_EventScript_LegendaryResting::
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	closemessage
+	return
+
+Text_LegendaryResting::
+	.string "{STR_VAR_1} is gone for now.\p"
+	.string "It may come back once it has\n"
+	.string "rested.$"
+
 	.include "data/wayfarer_hoenn_source_constants.inc"
 #endif
 

@@ -57,7 +57,7 @@ legendary-readiness rule to starting the battle, not to entering or exploring
 Seafoam. An ineligible interaction explains that Articuno cannot yet be
 challenged and leaves it present. A run or teleport removes Articuno for the
 current map visit without setting its fought flag, so it returns on reentry; a
-catch or defeat sets the fought flag and resolves the encounter. A player loss
+catch alone sets the fought flag. A driven-off Articuno rests until the next in-game day. A player loss
 whites out before the script resumes, so it sets nothing and Articuno waits on
 B4F for another try (a departure from FRLG, kept as the kinder outcome). Map the source flags to the single Wayfarer
 Articuno state without changing these outcomes.
@@ -81,7 +81,7 @@ capture destination under its owning story rules.
    after each current is stopped. An unfinished path resets on Route 20;
    completed paths stay solved.
 3. Verify item persistence, encounter species and methods per floor, and
-   Articuno's ineligible, run/teleport and reentry, catch, defeat, and player
+   Articuno's ineligible, run/teleport and reentry, catch, rest, and player
    loss paths.
 4. Confirm no Wayfarer path enters Seafoam Gym or Secret Cave and no Seafoam
    interaction starts a Groudon battle or awards Blaine's badge.

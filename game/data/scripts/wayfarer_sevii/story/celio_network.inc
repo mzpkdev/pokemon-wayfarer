@@ -503,7 +503,7 @@ WayfarerSevii_Rival_NoSceneTalk:
 	end
 
 @ -----------------------------------------------------------------------------
-@ Mt. Ember Moltres.  Resolution is written only for catch or knockout.
+@ Mt. Ember Moltres. Only a catch resolves the encounter.
 
 WayfarerSevii_EventScript_Moltres::
 	lock
@@ -524,6 +524,8 @@ WayfarerSevii_EventScript_Moltres::
 	special BattleSetup_StartLegendaryBattle
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
+	legendaryresult FLAG_REST_MOLTRES
+	goto_if_eq VAR_RESULT, 2, WayfarerSevii_Moltres_Resting
 	specialvar VAR_RESULT, WayfarerSevii_ResolveMoltresBattle
 	goto_if_eq VAR_RESULT, TRUE, WayfarerSevii_Moltres_CommitResolution
 	@ Run, teleport, loss, draw, and interrupted starts keep the encounter pending.
@@ -532,6 +534,7 @@ WayfarerSevii_EventScript_Moltres::
 
 WayfarerSevii_Moltres_CommitResolution:
 	setflag FLAG_WAYFARER_SEVII_MOLTRES_RESOLVED
+	setflag FLAG_WAYFARER_SEVII_HIDE_MOLTRES
 	removeobject VAR_LAST_TALKED
 	release
 	end
@@ -748,4 +751,11 @@ WayfarerSevii_RocketWarehouse_Cage::
 WayfarerSevii_RocketWarehouse_CageUnlocked::
 	msgbox FiveIsland_RocketWarehouse_Text_PenUnlockedMonsFled
 	releaseall
+	end
+
+WayfarerSevii_Moltres_Resting::
+	setflag FLAG_WAYFARER_SEVII_HIDE_MOLTRES
+	removeobject VAR_LAST_TALKED
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	release
 	end

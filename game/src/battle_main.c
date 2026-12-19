@@ -6933,6 +6933,28 @@ static void HandleEndTurn_RanFromBattle(void)
     gBattleMainFunc = HandleEndTurn_FinishBattle;
 }
 
+bool32 TryLegendaryFlee(enum BattlerId battler)
+{
+#if IS_WAYFARER
+    gBattleResults.legendarySelfKoPending = FALSE;
+    // A simultaneous loss takes precedence over driving the legendary off.
+    if (NoAliveMonsForPlayer())
+        return FALSE;
+
+    gBattleResults.legendaryDrivenOff = TRUE;
+    gBattleResults.lastOpponentSpecies = GetMonData(&gEnemyParty[gBattlerPartyIndexes[battler]], MON_DATA_SPECIES);
+    gBattleOutcome = B_OUTCOME_MON_FLED;
+    gBattlerAttacker = battler;
+    PREPARE_MON_NICK_BUFFER(gBattleTextBuff1, battler, gBattlerPartyIndexes[battler]);
+    gCurrentActionFuncId = 0;
+    gBattlescriptCurrInstr = BattleScript_LegendaryDrivenOff;
+    gBattleMainFunc = HandleEndTurn_FinishBattle;
+    return TRUE;
+#else
+    return FALSE;
+#endif
+}
+
 static void HandleEndTurn_MonFled(void)
 {
     gCurrentActionFuncId = 0;
@@ -7266,6 +7288,29 @@ static void WaitForEvoSceneToFinish(void)
         gBattleMainFunc = TryEvolvePokemon;
 }
 
+void UpdateRoamerAfterBattle(void)
+{
+    if (gBattleTypeFlags & BATTLE_TYPE_ROAMER)
+    {
+        UpdateRoamerHPStatus(&gEnemyParty[0]);
+
+#if IS_WAYFARER
+        if (gBattleResults.legendaryDrivenOff)
+            RestEncounteredRoamer(&gEnemyParty[0]);
+        else if (gBattleOutcome == B_OUTCOME_CAUGHT)
+            SetRoamerInactive(gEncounteredRoamerIndex);
+#else
+#ifndef BUGFIX
+        if ((gBattleOutcome & B_OUTCOME_WON) || gBattleOutcome == B_OUTCOME_CAUGHT)
+#else
+        if ((gBattleOutcome == B_OUTCOME_WON) || gBattleOutcome == B_OUTCOME_CAUGHT) // Bug: When Roar is used by roamer, gBattleOutcome is B_OUTCOME_PLAYER_TELEPORTED (5).
+#endif                                                                               // & with B_OUTCOME_WON (1) will return TRUE and deactivates the roamer.
+            SetRoamerInactive(gEncounteredRoamerIndex);
+#endif
+        ZeroEnemyPartyMons();
+    }
+}
+
 static void ReturnFromBattleToOverworld(void)
 {
     if (!(gBattleTypeFlags & BATTLE_TYPE_LINK))
@@ -7285,18 +7330,7 @@ static void ReturnFromBattleToOverworld(void)
     gMain.inBattle = FALSE;
     gMain.callback1 = gPreBattleCallback1;
 
-    if (gBattleTypeFlags & BATTLE_TYPE_ROAMER)
-    {
-        UpdateRoamerHPStatus(&gEnemyParty[0]);
-        ZeroEnemyPartyMons();
-
-#ifndef BUGFIX
-        if ((gBattleOutcome & B_OUTCOME_WON) || gBattleOutcome == B_OUTCOME_CAUGHT)
-#else
-        if ((gBattleOutcome == B_OUTCOME_WON) || gBattleOutcome == B_OUTCOME_CAUGHT) // Bug: When Roar is used by roamer, gBattleOutcome is B_OUTCOME_PLAYER_TELEPORTED (5).
-#endif                                                                               // & with B_OUTCOME_WON (1) will return TRUE and deactivates the roamer.
-            SetRoamerInactive(gEncounteredRoamerIndex);
-    }
+    UpdateRoamerAfterBattle();
 
     m4aSongNumStop(SE_LOW_HEALTH, FlagGet(FLAG_SYS_GBS_ENABLED));
     SetMainCallback2(gMain.savedCallback);

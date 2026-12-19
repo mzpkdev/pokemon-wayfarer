@@ -20,6 +20,9 @@ AncientTomb_OnTransition:
 	end
 
 AncientTomb_EventScript_ShowRegisteel::
+#if IS_WAYFARER
+	goto_if_set FLAG_REST_REGISTEEL_HOENN, Common_EventScript_NopReturn
+#endif
 	clearflag FLAG_HIDE_REGISTEEL
 	return
 
@@ -66,6 +69,21 @@ AncientTomb_EventScript_Registeel::
 	special StartRegiBattle
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_REGISTEEL_HOENN
+	goto_if_eq VAR_RESULT, 0, AncientTomb_EventScript_RanFromRegisteel
+	goto_if_eq VAR_RESULT, 2, AncientTomb_EventScript_Resting
+	setflag FLAG_DEFEATED_REGISTEEL
+	releaseall
+	end
+
+AncientTomb_EventScript_Resting::
+	setflag FLAG_HIDE_REGISTEEL
+	removeobject VAR_LAST_TALKED
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	releaseall
+	end
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, AncientTomb_EventScript_DefeatedRegisteel
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, AncientTomb_EventScript_RanFromRegisteel
@@ -73,6 +91,7 @@ AncientTomb_EventScript_Registeel::
 	setflag FLAG_DEFEATED_REGISTEEL
 	release
 	end
+#endif
 
 AncientTomb_EventScript_DefeatedRegisteel::
 	setflag FLAG_DEFEATED_REGISTEEL

@@ -192,6 +192,10 @@ western start rather than strict longitude.
 
 ### Legendaries
 
+[Catchable legendaries](legendaries-never-faint.md) survive a would-be knockout
+at 1 HP and flee immediately. They return fully healed the next in-game day.
+Only capture ends the encounter permanently. Driving one off grants no XP.
+
 Most legendaries roam. A few stay static behind longer story arcs or puzzles.
 Lairs such as Faraway Island, Southern Island, Birth Island,
 Cinnabar's volcano and Seafoam's depths each host a single legendary or

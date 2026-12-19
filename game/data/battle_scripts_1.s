@@ -4332,6 +4332,10 @@ BattleScript_GotAwaySafely::
 	waitmessage B_WAIT_TIME_LONG
 	end2
 
+BattleScript_LegendaryDrivenOff::
+	printstring STRINGID_LEGENDARYCLUNGON
+	waitmessage B_WAIT_TIME_LONG
+
 BattleScript_WildMonFled::
 	printstring STRINGID_WILDPKMNFLED
 	waitmessage B_WAIT_TIME_LONG

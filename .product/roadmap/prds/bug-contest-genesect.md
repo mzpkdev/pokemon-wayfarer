@@ -37,7 +37,7 @@ Genesect is there on all three contest days until it is caught.
   The contest goes on as usual.
 - At TR 120 the battle starts.
 - It follows the standing rule: it
-  [never faints](legendaries-never-faint.md).
+  [never faints](../../prds/legendaries-never-faint.md).
 
 | How the battle ends | What happens |
 | --- | --- |
@@ -121,5 +121,5 @@ Shaun, who says during the contest that he is only looking for rare Pokémon:
 ## References
 
 - [Specification](../specs/bug-contest-genesect.md)
-- [Legendaries never faint](legendaries-never-faint.md)
+- [Legendaries never faint](../../prds/legendaries-never-faint.md)
 - [Safari Zones and the Bug-Catching Contest](../../specs/safari-zones.md#the-bug-catching-contest)

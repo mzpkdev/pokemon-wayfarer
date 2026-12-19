@@ -18,6 +18,9 @@ TerraCave_End_OnTransition:
 	end
 
 TerraCave_End_EventScript_ShowGroudon::
+#if IS_WAYFARER
+	goto_if_set FLAG_REST_GROUDON_HOENN, Common_EventScript_NopReturn
+#endif
 	clearflag FLAG_HIDE_TERRA_CAVE_GROUDON
 	setvar VAR_TEMP_1, 1
 	return
@@ -39,6 +42,23 @@ TerraCave_End_EventScript_Groudon::
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
 	setvar VAR_TEMP_1, 0
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_GROUDON_HOENN
+	goto_if_eq VAR_RESULT, 0, TerraCave_End_EventScript_RanFromGroudon
+	goto_if_eq VAR_RESULT, 2, TerraCave_End_EventScript_Resting
+	setvar VAR_SHOULD_END_ABNORMAL_WEATHER, 1
+	setflag FLAG_DEFEATED_GROUDON
+	releaseall
+	end
+
+TerraCave_End_EventScript_Resting::
+	setvar VAR_SHOULD_END_ABNORMAL_WEATHER, 1
+	setflag FLAG_HIDE_TERRA_CAVE_GROUDON
+	removeobject VAR_LAST_TALKED
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	releaseall
+	end
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, TerraCave_End_EventScript_DefeatedGroudon
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, TerraCave_End_EventScript_RanFromGroudon
@@ -47,6 +67,7 @@ TerraCave_End_EventScript_Groudon::
 	setflag FLAG_DEFEATED_GROUDON
 	releaseall
 	end
+#endif
 
 TerraCave_End_EventScript_DefeatedGroudon::
 	setvar VAR_SHOULD_END_ABNORMAL_WEATHER, 1

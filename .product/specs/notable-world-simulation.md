@@ -892,7 +892,7 @@ Line numbers may drift.
 
 - **Roamer heartbeat points.** `LoadMapFromCameraTransition`
   ([overworld.c](../../game/src/overworld.c), line 976) calls
-  `UpdateLocationHistoryForRoamer` and `MoveAllRoamers` (lines 1036-1037).
+  `MoveAllRoamers`.
   `LoadMapFromWarp` (line 1056) calls `MoveAllRoamersToOtherLocationSets`
   (line 1124). `MoveAllRoamers` is in
   [roamer.c](../../game/src/roamer.c) (line 280).

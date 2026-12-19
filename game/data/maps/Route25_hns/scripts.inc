@@ -264,8 +264,14 @@ Route25_EventScript_Suicune::
 	seteventmon SPECIES_SUICUNE, 50
 	special BattleSetup_StartLegendaryBattle
 	waitstate
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_SUICUNE
+	goto_if_eq VAR_RESULT, 0, Route25_EventScript_SuicuneRan
+	call_if_eq VAR_RESULT, 2, Common_EventScript_LegendaryResting
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, Route25_EventScript_SuicuneRan
+#endif
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_ROUTE25_SUICUNE
 	setflag FLAG_HIDE_ROUTE25_SUICUNE

@@ -3685,11 +3685,19 @@ void CreateAbnormalWeatherEvent(void)
     u16 randomValue = Random();
     VarSet(HOENN_VAR_ID(VAR_ABNORMAL_WEATHER_STEP_COUNTER), 0);
 
-    if (FlagGet(HOENN_DEFEATED_KYOGRE_FLAG) == TRUE)
+    if (FlagGet(HOENN_DEFEATED_KYOGRE_FLAG) == TRUE
+#if IS_WAYFARER
+        || FlagGet(FLAG_REST_KYOGRE_HOENN)
+#endif
+       )
     {
         VarSet(HOENN_VAR_ID(VAR_ABNORMAL_WEATHER_LOCATION), (randomValue % TERRA_CAVE_LOCATIONS) + TERRA_CAVE_LOCATIONS_START);
     }
-    else if (FlagGet(HOENN_DEFEATED_GROUDON_FLAG) == TRUE)
+    else if (FlagGet(HOENN_DEFEATED_GROUDON_FLAG) == TRUE
+#if IS_WAYFARER
+        || FlagGet(FLAG_REST_GROUDON_HOENN)
+#endif
+            )
     {
         VarSet(HOENN_VAR_ID(VAR_ABNORMAL_WEATHER_LOCATION), (randomValue % MARINE_CAVE_LOCATIONS) + MARINE_CAVE_LOCATIONS_START);
     }

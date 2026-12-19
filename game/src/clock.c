@@ -6,6 +6,7 @@
 #include "field_specials.h"
 #include "field_weather.h"
 #include "lottery_corner.h"
+#include "legendary_rest.h"
 #include "main.h"
 #include "overworld.h"
 #include "pokerus.h"
@@ -59,6 +60,7 @@ static void UpdatePerDay(struct Time *localTime)
     {
         daysSince = localTime->days - *days;
         ClearDailyFlags();
+        ResetLegendaryRestDaily();
         UpdateDewfordTrendPerDay(daysSince);
         UpdateTVShowsPerDay(daysSince);
         UpdateWeatherPerDay(daysSince);

@@ -53,6 +53,9 @@ SouthernIsland_Interior_EventScript_Lati::
 	goto_if_set FLAG_TEMP_2, SouthernIsland_Interior_EventScript_Sign
 	goto_if_set FLAG_DEFEATED_LATIAS_OR_LATIOS, SouthernIsland_Interior_EventScript_Sign
 	goto_if_set FLAG_CAUGHT_LATIAS_OR_LATIOS, SouthernIsland_Interior_EventScript_Sign
+#if IS_WAYFARER
+	goto_if_set FLAG_REST_LATI_HOENN, SouthernIsland_Interior_EventScript_Sign
+#endif
 @ In Wayfarer the Eon Ticket charter from Lilycove is the only way here, so arriving is enough; the ship
 @ flag comes only from the cable club's Mystery Event.
 #if !IS_WAYFARER
@@ -82,6 +85,20 @@ SouthernIsland_Interior_EventScript_Lati::
 	special BattleSetup_StartLatiBattle
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_LATI_HOENN
+	goto_if_eq VAR_RESULT, 0, SouthernIsland_Interior_EventScript_RanFromLati
+	goto_if_eq VAR_RESULT, 2, SouthernIsland_Interior_EventScript_Resting
+	setflag FLAG_CAUGHT_LATIAS_OR_LATIOS
+	releaseall
+	end
+
+SouthernIsland_Interior_EventScript_Resting::
+	removeobject VAR_LAST_TALKED
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	releaseall
+	end
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, SouthernIsland_Interior_EventScript_LatiDefeated
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, SouthernIsland_Interior_EventScript_RanFromLati
@@ -89,6 +106,7 @@ SouthernIsland_Interior_EventScript_Lati::
 	setflag FLAG_CAUGHT_LATIAS_OR_LATIOS
 	releaseall
 	end
+#endif
 
 SouthernIsland_Interior_EventScript_LatiDefeated::
 	setflag FLAG_DEFEATED_LATIAS_OR_LATIOS

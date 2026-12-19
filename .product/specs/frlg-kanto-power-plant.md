@@ -46,18 +46,18 @@ Use FRLG's Zapdos outcome policy, with Wayfarer's TR gate added before battle:
 | Outcome | Encounter state |
 | --- | --- |
 | Caught | Resolve permanently; Zapdos stays absent. |
-| Defeated (KO) | Resolve permanently; Zapdos stays absent. |
+| Driven off | Zapdos rests until the next in-game day. |
 | Run or player teleports | Remove the current object; Zapdos returns on map reentry. |
 | Player blacks out | Whiteout bypasses the script continuation; Zapdos remains available after return. |
 
-Give the hall's Zapdos a dedicated persistent resolved state and visibility state. The current shared `FLAG_FOUGHT_ZAPDOS` and other imported FRLG Power Plant aliases are zero in Wayfarer's flag table, so implementation must allocate real Wayfarer state without prescribing IDs here. A Hall of Fame script currently clears the HNS exterior hide flag; remove or isolate that reset for this encounter so a caught or defeated Zapdos never reappears after League completion. Running, teleporting, blacking out, saving, or reentering must not turn a resolved encounter into a second capture. This outcome choice applies to Zapdos here; it does not change Articuno, Moltres, or other legendary encounters.
+Give the hall's Zapdos a dedicated persistent resolved state and visibility state. The current shared `FLAG_FOUGHT_ZAPDOS` and other imported FRLG Power Plant aliases are zero in Wayfarer's flag table, so implementation must allocate real Wayfarer state without prescribing IDs here. A Hall of Fame script currently clears the HNS exterior hide flag; remove or isolate that reset for this encounter so a caught Zapdos never reappears after League completion. Running, teleporting, blacking out, saving, or reentering must not turn a resolved encounter into a second capture. This outcome choice applies to Zapdos here; it does not change Articuno, Moltres, or other legendary encounters.
 
 ## Acceptance
 
 - Visit the hall before initiating repair, during the Machine Part errand, and after repair. Inspect the worker interaction, all five FRLG exit records, both HNS rooms and doors, the repair-gated west exit, Escape, blackout, and save/reload. No path bypasses or advances the repair sequence.
 - Traverse the full maze and verify ordinary encounters, five visible items, two hidden items, and both Electrode decoys. Items and resolved decoys do not reset on reentry; Bag failures remain claimable.
 - Approach Zapdos below and at `WAYFARER_LEGENDARY_TR`. Confirm fixed level 50, one indoor object, no exterior duplicate, and no requirement from repair, other birds, Rockets, or League.
-- Exercise catch, KO, run, teleport, and blackout separately, then leave/reenter, save/reload, and finish the League. Only run, teleport, and blackout permit another battle; completion never respawns.
+- Exercise catch, driving it off, run, teleport, and blackout separately, then leave/reenter, save/reload, and finish the League. Only a catch permanently prevents another battle.
 - Complete the existing repair with and without prior hall exploration. Confirm Thunder TM/Part failure recovery and the Misty, radio, Copycat, Underground Path, train, and Magneton trade behaviors.
 
 ## Checks

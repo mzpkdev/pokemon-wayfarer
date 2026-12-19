@@ -20,8 +20,14 @@ SouthernIsland_Interior_hns_EventScript_Latios::
 	seteventmon SPECIES_LATIOS, 50
 	special BattleSetup_StartLegendaryBattle
 	waitstate
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_LATIOS_HNS
+	goto_if_eq VAR_RESULT, 0, SouthernIsland_Interior_hns_EventScript_LatiosRan
+	call_if_eq VAR_RESULT, 2, Common_EventScript_LegendaryResting
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, SouthernIsland_Interior_hns_EventScript_LatiosRan
+#endif
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_SOUTHERN_ISLAND_INTERIOR_HNS_LATIOS
 	setflag FLAG_HIDE_LATIOS
@@ -42,8 +48,14 @@ SouthernIsland_Interior_hns_EventScript_Latias::
 	seteventmon SPECIES_LATIAS, 50
 	special BattleSetup_StartLegendaryBattle
 	waitstate
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_LATIAS_HNS
+	goto_if_eq VAR_RESULT, 0, SouthernIsland_Interior_hns_EventScript_LatiasRan
+	call_if_eq VAR_RESULT, 2, Common_EventScript_LegendaryResting
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, SouthernIsland_Interior_hns_EventScript_LatiasRan
+#endif
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_SOUTHERN_ISLAND_INTERIOR_HNS_LATIAS
 	setflag FLAG_HIDE_LATIAS

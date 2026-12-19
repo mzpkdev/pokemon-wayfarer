@@ -272,7 +272,7 @@ uses the same gate and the same kind of not-ready message.
   without starting a battle or hiding Moltres.
 - At or above the threshold, start the original static encounter with its source species,
   level, and presentation.
-- Catching or knocking out Moltres sets `MOLTRES_RESOLVED` and hides it.
+- Only catching Moltres sets `MOLTRES_RESOLVED`. Driving it off hides it until the next in-game day.
 - Running, losing, or failing to start the encounter leaves it available.
 
 TR is not consumed. The encounter does not require the Ruby, Celio's repair, or

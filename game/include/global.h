@@ -971,7 +971,8 @@ struct Roamer
     /*0x14*/ u8 statusB; // Stores frostbite
     /*0x15*/ bool8 shiny;
     /*0x16*/ u8 locationTableId;
-    /*0x17*/ u8 filler[0x5];
+    /*0x17*/ bool8 resting;
+    /*0x18*/ u8 filler[0x4];
 };
 
 struct RamScriptData

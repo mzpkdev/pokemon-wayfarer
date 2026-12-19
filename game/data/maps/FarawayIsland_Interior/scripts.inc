@@ -39,6 +39,9 @@ FarawayIsland_Interior_OnTransition:
 	end
 
 FarawayIsland_Interior_EventScript_TryShowMew::
+#if IS_WAYFARER
+	goto_if_set FLAG_REST_MEW_HOENN, Common_EventScript_NopReturn
+#endif
 	goto_if_set FLAG_DEFEATED_MEW, Common_EventScript_NopReturn
 	clearflag FLAG_HIDE_MEW
 	setvar VAR_TEMP_1, 0
@@ -132,6 +135,21 @@ FarawayIsland_Interior_EventScript_Mew::
 	special BattleSetup_StartLegendaryBattle
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_MEW_HOENN
+	goto_if_eq VAR_RESULT, 0, FarawayIsland_Interior_EventScript_PlayerOrMewRan
+	goto_if_eq VAR_RESULT, 2, FarawayIsland_Interior_EventScript_Resting
+	setflag FLAG_CAUGHT_MEW
+	releaseall
+	end
+
+FarawayIsland_Interior_EventScript_Resting::
+	setflag FLAG_HIDE_MEW
+	removeobject VAR_LAST_TALKED
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	releaseall
+	end
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, FarawayIsland_Interior_EventScript_MewDefeated
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, FarawayIsland_Interior_EventScript_PlayerOrMewRan
@@ -140,6 +158,7 @@ FarawayIsland_Interior_EventScript_Mew::
 	setflag FLAG_CAUGHT_MEW
 	release
 	end
+#endif
 
 FarawayIsland_Interior_EventScript_MewDefeated::
 	setflag FLAG_DEFEATED_MEW

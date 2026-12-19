@@ -304,11 +304,17 @@ Alola_Ulaula_BattleVsTapuBulu::
 	seteventmon SPECIES_TAPU_BULU, 60
 	special BattleSetup_StartLegendaryBattle
 	waitstate
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_TAPU_BULU
+	call_if_eq VAR_RESULT, 2, Common_EventScript_LegendaryResting
+	goto_if_ne VAR_RESULT, 0, Alola_Ulaula_BattleVsTapuBulu_2
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	compare VAR_RESULT, B_OUTCOME_CAUGHT
 	goto_if_eq Alola_Ulaula_BattleVsTapuBulu_2
 	compare VAR_RESULT, B_OUTCOME_WON
 	goto_if_eq Alola_Ulaula_BattleVsTapuBulu_3
+#endif
 	release
 	end
 

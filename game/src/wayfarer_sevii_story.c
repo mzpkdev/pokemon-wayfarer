@@ -306,12 +306,13 @@ bool8 WayfarerSeviiIsMainlandGiovanniComplete(void)
 bool8 WayfarerSeviiIsMoltresEligible(void)
 {
     return !FlagGet(FLAG_WAYFARER_SEVII_MOLTRES_RESOLVED)
+        && !FlagGet(FLAG_REST_MOLTRES)
         && GetTrainerRating() >= WAYFARER_BIRD_CAPTURE_TR;
 }
 
 bool8 WayfarerSeviiResolveMoltresBattle(void)
 {
-    if (gBattleOutcome != B_OUTCOME_WON && gBattleOutcome != B_OUTCOME_CAUGHT)
+    if (gBattleOutcome != B_OUTCOME_CAUGHT)
         return FALSE;
 
     FlagSet(FLAG_WAYFARER_SEVII_MOLTRES_RESOLVED);

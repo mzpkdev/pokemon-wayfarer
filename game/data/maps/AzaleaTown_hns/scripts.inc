@@ -243,6 +243,9 @@ AzaleaTown_Silver_Battle_Chikorita::
 
 AzaleaTown_EventScript_GSBall::
 	lock
+#if IS_WAYFARER
+	goto_if_ge VAR_AZALEA_TOWN_STATE, 9, AzaleaTown_EventScript_GSBallDone
+#endif
 	setvar VAR_TEMP_1, 0
 	applymovement OBJ_EVENT_ID_PLAYER, AzaleaTown_Movement_PlayerGSBall
 	waitmovement 0
@@ -282,6 +285,9 @@ AzaleaTown_EventScript_GSBall::
 	closedoor 19, 11
 	waitdooranim
 	setvar_forward VAR_AZALEA_TOWN_STATE, 9
+#if IS_WAYFARER
+AzaleaTown_EventScript_GSBallDone::
+#endif
 	release
 	end
 

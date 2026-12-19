@@ -85,7 +85,7 @@ Every encounter follows the rule Wayfarer's other legendaries use:
   need more experience. Nothing is lost.
 - At TR 120 the battle starts.
 - Only catching it ends the encounter for good.
-- It [never faints](legendaries-never-faint.md). Driven to its last HP, it runs
+- It [never faints](../../prds/legendaries-never-faint.md). Driven to its last HP, it runs
   away and is back the next in-game day.
 - After running, teleporting or losing, it is there on the next visit.
 
@@ -153,7 +153,7 @@ Each legendary is visible on the map before the battle and cries when it begins.
 ## References
 
 - [Specification](../specs/puzzle-legendaries.md)
-- [Legendaries never faint](legendaries-never-faint.md)
+- [Legendaries never faint](../../prds/legendaries-never-faint.md)
 - [Wild encounters v2: legendaries](../../prds/wild-encounters-v2.md#legendaries)
 - [Sevii independent story beats](../../prds/sevii-independent-story-beats.md)
 - [Journey milestones](journey-milestones.md)
