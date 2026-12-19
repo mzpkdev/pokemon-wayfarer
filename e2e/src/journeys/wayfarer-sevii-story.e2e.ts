@@ -402,7 +402,7 @@ describe.sequential("Wayfarer Sevii independent story journeys", () => {
       checkpoint: "new-bark-after-intro",
       player: { position: moltres, facing: moltres.facing },
       story: { vars: { trainerRating: 119 } },
-      party: [...strongParty()].map((mon) => ({ ...mon, moves: [...mon.moves] })),
+      party: [...strongParty()].map((mon) => ({ ...mon, level: 75, moves: [...mon.moves] })),
       determinism: { textSpeed: "instant" },
     })
     expect((await game.state.read()).circuit.trainerRating).toBe(119)
@@ -430,6 +430,7 @@ describe.sequential("Wayfarer Sevii independent story journeys", () => {
     await expect(game.story.flag("seviiMoltresResolved")).resolves.toBe(false)
     await game.saveAndReload()
 
+    await game.story.setVar("trainerRating", 160)
     await startObjectiveBattle(game, moltres, "retried Moltres")
     await driveOffLegendary(game)
     await expect(game.story.flag("seviiMoltresResolved")).resolves.toBe(false)

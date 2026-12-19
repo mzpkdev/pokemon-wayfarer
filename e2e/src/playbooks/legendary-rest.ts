@@ -6,9 +6,9 @@ export const driveOffLegendary = async (game: GameSession): Promise<void> => {
   let sawCling = false
   let sawFlee = false
   let sawRest = false
-  for (let attempt = 0; attempt < 900; attempt++) {
+  for (let attempt = 0; attempt < 2400; attempt++) {
     const state = await game.state.read()
-    const text = state.battle.dialogue.text
+    const text = state.battle.dialogue.text.replace(/\s+/g, " ")
     if (text.includes("clung on")) {
       if ((await game.battle.battlerHp(1)) !== 1)
         throw new Error("The legendary did not hold at 1 HP")
@@ -18,7 +18,7 @@ export const driveOffLegendary = async (game: GameSession): Promise<void> => {
       if (!sawCling) throw new Error("The legendary fled before the cling-on message")
       sawFlee = true
     }
-    if (state.dialogue.text.includes("gone for now")) sawRest = true
+    if (state.dialogue.text.replace(/\s+/g, " ").includes("gone for now")) sawRest = true
     if (!state.battle.active && state.ready && !state.dialogueOpen && !state.scriptActive) {
       if (!sawCling || !sawFlee || !sawRest)
         throw new Error(
@@ -28,8 +28,9 @@ export const driveOffLegendary = async (game: GameSession): Promise<void> => {
     }
     if (state.battle.ui === "action-menu" || state.battle.ui === "move-menu")
       await game.controls.press("a")
-    else if (state.battle.ui === "text" || state.dialogueOpen) await game.controls.press("a")
-    else await game.wait.frames(12)
+    else if (!state.battle.active) await game.controls.press("a")
+    // Fast battles skip message pauses. Sample each frame until both lines appear.
+    else await game.wait.frames(sawFlee ? 12 : 1)
   }
   throw new Error(`The legendary did not flee: ${JSON.stringify(await game.state.read())}`)
 }

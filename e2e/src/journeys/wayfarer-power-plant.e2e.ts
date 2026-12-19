@@ -798,10 +798,10 @@ describe.sequential("Wayfarer Power Plant old generating hall", () => {
   it("lets a driven-off Zapdos rest until the next day and only resolves a catch", async () => {
     await arrangeAt(game, { map: hall, x: 5, y: 10 }, "down", {
       flags: { powerPlantZapdosHidden: false, powerPlantZapdosResolved: false },
-      vars: { trainerRating: 120 },
+      vars: { trainerRating: 160 },
       items: { masterBall: 1 },
       party: [
-        { species: "lapras", level: 100, moves: ["tackle"] },
+        { species: "lapras", level: 75, moves: ["surf"] },
         ...Array.from({ length: 5 }, () => ({ species: "pidgey" as const, level: 100 })),
       ],
     })
