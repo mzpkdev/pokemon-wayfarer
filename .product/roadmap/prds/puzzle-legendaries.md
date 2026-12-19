@@ -22,7 +22,7 @@ discovery feels earned and needs no new map or quest.
 
 | Puzzle | Region | Hidden legendary | Why it fits |
 | --- | --- | --- | --- |
-| Ruins of Alph: Kabuto, Omanyte and Aerodactyl chambers | Johto | Xerneas, Zygarde, Yveltal | The chambers bring the dead back to life; these three stand for life, order and destruction |
+| Ruins of Alph: Kabuto, Omanyte and Aerodactyl chambers | Johto | Xerneas, Zygarde, Yveltal | Each path runs through a fossil brought back to life; these three stand for life, order and destruction |
 | Trick House | Hoenn | Hoopa | The trickster who steps through rings |
 | Tanoby Key | Sevii Islands | Glastrier, Spectrier, Calyrex | A forgotten king and his two steeds, in the islands where Galar's Pokémon live. A Tanoby hiker already says a mystic Pokémon sleeps inside |
 | Dotted Hole | Sevii Islands | Volcanion | A Pokémon of fire and water under the island, stirred when the Sapphire goes |
@@ -93,6 +93,9 @@ Every encounter follows the rule Wayfarer's other legendaries use:
 - No new maps, puzzles, quests or items. Existing puzzle rewards stay.
 - Legendaries the original games place in Sinnoh are not used here. They wait
   for Sinnoh itself.
+- The Safari Zones stay the home of Kalos's ordinary wild Pokémon. Its
+  legendaries and mythicals were left to a later plan, and five of them live
+  here.
 - No puzzle requires another, or another region's story.
 - Each puzzle can be built and released alone. The Ruins of Alph come first.
 - Alternate forms are not part of the reward. Hoopa is Confined, Zygarde is in

@@ -101,10 +101,11 @@ Readiness text, with the species name filled in:
 The shared `Common_EventScript_LegendaryFlewAway` is not used, because most of
 these species do not fly. One new shared script shows the "vanished" line.
 
-Battle presentation: Hoopa and Volcanion use the mythical transition and music
-that Mew, Celebi and Jirachi use (`B_TRANSITION_GRID_SQUARES`, `MUS_VS_MEW`),
-in both `BattleSetup_StartLegendaryBattle` and `GetBattleBGM`. The other six use the
-default legendary presentation.
+Battle presentation: Hoopa and Volcanion use the mythical transition and music,
+`B_TRANSITION_GRID_SQUARES` and `MUS_VS_MEW`. Add cases for both to
+`BattleSetup_StartLegendaryBattle`, beside Mew, Celebi and Jirachi, and to
+`GetBattleBGM`, which has no mythical case today. The other six use the default
+legendary presentation.
 
 ### Ruins of Alph
 
@@ -209,8 +210,10 @@ With each site, in the same pull request:
 - Remove `dexNotRequired` from the species that become obtainable: Xerneas,
   Yveltal, Zygarde, Glastrier, Spectrier and Calyrex. Hoopa and Volcanion have
   no such mark; they are excused as mythicals.
-- Rewrite `game/tools/wayfarer_pokedex/obtainability.json` with the audit tool,
-  and drop the species from `game/test/pokedex_obtainability.c`.
+- Run `game/tools/wayfarer_pokedex/obtainability.py --write`, which rewrites
+  `obtainability.json` and the table in `game/test/pokedex_obtainability.c`.
+  Then lower the unobtainable count pinned in
+  `game/tools/wayfarer_pokedex/test_obtainability.py`.
 - Encounter scripts name the species in `setwildbattle` or `seteventmon`, which
   the audit looks for.
 
