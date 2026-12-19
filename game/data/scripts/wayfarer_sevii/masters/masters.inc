@@ -96,7 +96,11 @@ WayfarerSevii_Masters_Room2Forward::
 	releaseall
 	end
 
+@ The open door in Room 1 is a plain warp, so a player can walk in without being admitted.
 WayfarerSevii_Masters_Room2Stay::
+	msgbox WayfarerSevii_Masters_Text_NotAdmitted
+	warp MAP_SEVEN_ISLAND_HOUSE_ROOM1, 4, 2
+	waitstate
 	releaseall
 	end
 
@@ -106,6 +110,9 @@ WayfarerSevii_Masters_Text_Offer::
 	.string "Would you like to challenge them?$"
 WayfarerSevii_Masters_Text_Admitted::
 	.string "The box is aside. Good luck!$"
+WayfarerSevii_Masters_Text_NotAdmitted::
+	.string "The way ahead is shut.\n"
+	.string "The caretaker decides who enters.$"
 WayfarerSevii_Masters_Text_Declined::
 	.string "Come back whenever you're ready.$"
 WayfarerSevii_Masters_Text_BoxClosed::

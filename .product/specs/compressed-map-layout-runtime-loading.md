@@ -51,7 +51,8 @@ those would extend memory lifetimes and add state the feature does not otherwise
 ## Layouts picked on entry
 
 A map's transition script can pick another layout with `setmaplayoutindex`: Shoal Cave's
-tides, the night roofs, Sky Pillar's floors. The first load happens before that script
+tides, the night roofs, Sky Pillar's floors. Trainer Tower picks each floor's layout
+for its battle mode the same way. The first load happens before that script
 runs. When the script picked a different layout, both load paths (warp and connected-map
 crossing) load the map again from it, before the load script and anything else that reads
 the terrain. The player sees the picked terrain on arrival.

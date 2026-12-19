@@ -207,6 +207,70 @@ describe.sequential("Wayfarer maps that pick their layout on entry", () => {
     await expect(metatileAt([31, 6])).resolves.toBe(123)
   })
 
+  it("sends a known player who walks through the open Masters door back to the caretaker", async () => {
+    await game.arrange({
+      checkpoint: "new-bark-after-intro",
+      player: { facing: "up", position: { map: "sevii-seven-island-house-room1", x: 4, y: 3 } },
+      story: { vars: { trainerRating: 250 } },
+      circuit: { clears: { indigo: true, hoenn: true } },
+      determinism: { textSpeed: "instant" },
+    })
+    for (let attempt = 0; attempt < 8; attempt++) {
+      await game.player.move("up")
+      await game.wait.frames(16)
+      if ((await game.state.read()).map.name === "sevii-seven-island-house-room2") break
+    }
+    await game.wait.until(
+      (state) => state.dialogueOpen && state.dialogue.text.startsWith("The way ahead is shut"),
+      "Masters antechamber refusal",
+    )
+    await game.controls.press("a")
+    await game.wait.forMap("sevii-seven-island-house-room1")
+    await game.wait.forReady()
+    await expect(game.state.read()).resolves.toMatchObject({ player: { x: 4, y: 2 } })
+  })
+
+  for (const mode of [
+    { name: "Double Battle", downs: 1, metatile: 750 },
+    { name: "Knockout Battle", downs: 2, metatile: 906 },
+  ]) {
+    it(`loads the Trainer Tower floor for ${mode.name}`, async () => {
+      await game.arrange({
+        checkpoint: "new-bark-after-intro",
+        party: [
+          { species: "lapras", level: 55 },
+          { species: "gyarados", level: 55 },
+        ],
+        player: { facing: "up", position: { map: "sevii-trainer-tower-lobby", x: 9, y: 8 } },
+        determinism: { textSpeed: "instant" },
+      })
+      await game.player.move("up")
+      await game.wait.until(
+        (state) => state.dialogueOpen && state.dialogue.text.startsWith("Would you like"),
+        "Trainer Tower challenge prompt",
+      )
+      await game.controls.press("a")
+      await game.wait.frames(30)
+      await game.controls.press("a")
+      await game.wait.frames(30)
+      for (let press = 0; press < mode.downs; press++) {
+        await game.controls.press("down")
+        await game.wait.frames(12)
+      }
+      await game.controls.press("a")
+      await game.wait.until(
+        (state) => state.dialogueOpen && state.dialogue.text.startsWith("On your marks"),
+        "Trainer Tower start clock",
+      )
+      await game.controls.press("a")
+      await game.wait.frames(30)
+      await game.controls.press("a")
+      await game.wait.forReady()
+      await game.player.warp("sevii-trainer-tower-1-f", 15, 6)
+      await expect(metatileAt([15, 12])).resolves.toBe(mode.metatile)
+    })
+  }
+
   it("raises Mirage Island when Route 130 is entered from Route 129, only on its day", async () => {
     const openSea = 113
     const island = 145
