@@ -240,6 +240,10 @@ IlexForest_EventScript_BugcatcherWayne::
 
 IlexForest_EventScript_Shrine::
 	lock
+#if IS_WAYFARER
+	goto_if_set FLAG_CAUGHT_CELEBI, IlexForest_EventScript_Shrine_Cancel
+	goto_if_set FLAG_REST_CELEBI, IlexForest_EventScript_Shrine_Cancel
+#endif
 	goto_if_eq VAR_AZALEA_TOWN_STATE, 9, IlexForest_EventScript_Celebi_Event
 	msgbox IlexForest_Text_Shrine, MSGBOX_DEFAULT
 	closemessage
@@ -247,8 +251,17 @@ IlexForest_EventScript_Shrine::
 	end
 
 IlexForest_EventScript_Celebi_Event::
+#if IS_WAYFARER
+	goto_if_set FLAG_CAUGHT_CELEBI, IlexForest_EventScript_Shrine_Cancel
+	goto_if_set FLAG_REST_CELEBI, IlexForest_EventScript_Shrine_Cancel
+	checkitem ITEM_GS_BALL
+	goto_if_eq VAR_RESULT, FALSE, IlexForest_EventScript_Shrine_Cancel
+#endif
 	msgbox IlexForest_Text_ShrineCelebiEvent, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, IlexForest_EventScript_Shrine_Cancel
+#if IS_WAYFARER
+	removeitem ITEM_GS_BALL
+#endif
 	msgbox IlexForest_Text_InsertGSBall, MSGBOX_DEFAULT
 	clearflag FLAG_HIDE_CELEBI
 	addobject LOCALID_ILEX_FOREST_CELEBI
@@ -305,6 +318,10 @@ IlexForest_EventScript_Kurt::
 
 IlexForest_EventScript_Shrine_Caught::
 	setflag FLAG_CAUGHT_CELEBI
+#if IS_WAYFARER
+	setflag FLAG_HIDE_ILEX_FOREST_SECOND_CELEBI
+	removeobject LOCALID_ILEX_FOREST_SECOND_CELEBI
+#endif
 	return
 
 IlexForest_EventScript_Shrine_Cancel::
@@ -315,6 +332,10 @@ IlexForest_EventScript_Shrine_Cancel::
 
 IlexForest_EventScript_SecondCelebi::
 	lock
+#if IS_WAYFARER
+	goto_if_set FLAG_CAUGHT_CELEBI, IlexForest_EventScript_SecondCelebiRan
+	goto_if_set FLAG_REST_CELEBI, IlexForest_EventScript_SecondCelebiRan
+#endif
 	faceplayer
 	playmoncry SPECIES_CELEBI, CRY_MODE_ENCOUNTER
 	delay 40
@@ -813,6 +834,7 @@ IlexForest_Text_Kimono_Girl5:
 
 #if IS_WAYFARER
 IlexForest_TryReturnCelebi::
+	setflag FLAG_HIDE_ILEX_FOREST_SECOND_CELEBI
 	goto_if_set FLAG_CAUGHT_CELEBI, Common_EventScript_NopReturn
 	goto_if_set FLAG_REST_CELEBI, Common_EventScript_NopReturn
 	clearflag FLAG_HIDE_ILEX_FOREST_SECOND_CELEBI

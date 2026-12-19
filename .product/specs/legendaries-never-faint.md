@@ -90,11 +90,12 @@ Encounters hide their object in two ways, and each needs its own step:
 | Kind | While resting | When the rest ends |
 | --- | --- | --- |
 | The map's transition script shows the object (Emerald and FRLG maps) | The script also checks the rest bit | Nothing more |
-| A saved hide flag alone (HnS maps) | The hide flag stays set | Clear the hide flag |
+| A saved hide flag alone (HnS maps) | The hide flag stays set | Queue the hide flag for clearing on the next map load |
 
-A table in C maps each rest bit to its hide flag, if it has one. Ending a rest
-clears the hide flag only if the rest bit was set, and a catch always clears the
-rest bit, so a caught legendary stays hidden.
+A table in C maps each rest bit to its hide flag, if it has one. At midnight,
+only resting encounters queue a reveal. Pending reveals use mapped Hoenn
+flags `0x2A9–0x2BB`. The hide flags stay set until map load so moving the
+camera cannot respawn a legendary. A catch cancels rest and any pending reveal.
 
 The 64 saved rest bits occupy mapped Hoenn source flags `0x268–0x2A7`.
 Jirachi’s caught flag uses `0x2A8`. Mt. Ember Moltres uses Sevii visibility
@@ -111,10 +112,10 @@ byte. Normal fleeing preserves HP and status. Only a catch deactivates the slot.
 
 | Encounter | Behavior |
 | --- | --- |
-| Main Lugia or Ho-Oh | A catch or forced exit completes the ceremony at progress 3 and unlocks Pewter’s other Wing. An uncaught legendary returns at level 50 without the Kimono Girls, at (29, 12) for Lugia or (10, 6) for Ho-Oh. |
+| Main Lugia or Ho-Oh | The ceremony plays once. Running, teleporting or losing leaves the battle pending without replaying the scene. A catch or forced exit sets progress 3 and unlocks Pewter’s other Wing. An uncaught legendary returns at level 50 without the Kimono Girls, at (29, 12) for Lugia or (10, 6) for Ho-Oh. |
 | Other Wing | The level 70 encounter stays at progress 4 until caught, then moves to 3. |
 | Suicune | Route 25 advances to 8. Eusine leaves once. |
-| Celebi | The shrine commits Azalea state 10 before battle so blackout cannot replay the scene. Kurt leaves after the battle script resumes. The second object appears on reentry while uncaught and rested. Both encounters record capture. |
+| Celebi | The shrine takes the GS Ball and commits Azalea state 10 before battle. Kurt never restarts the quest from 10. Kurt leaves after the battle script resumes. The second object appears on reentry while uncaught and rested. Both encounters record capture. |
 | Jirachi | The rock works at night unless Jirachi is present, caught or resting. It summons Jirachi again after rest. |
 | Groudon and Kyogre | A forced exit ends the weather. Both Institute floors, Slateport Harbor and weather selection exclude resting and caught encounters. |
 | Deoxys and Mew | The puzzle or chase resets on entry after rest. Only capture resolves it. |

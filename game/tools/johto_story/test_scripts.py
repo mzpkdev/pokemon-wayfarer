@@ -315,6 +315,9 @@ class Interp:
                                           'WayfarerGetOriginStarterSlot': self.starter_slot}.get(args[1], 0)
             elif command == 'special':
                 self.called.append(args[0])
+                # Wild losses return through the whiteout callback, without resuming this script.
+                if args[0] == 'BattleSetup_StartLegendaryBattle' and self.outcome == 'LOST':
+                    return
             elif command == 'msgbox':
                 self.messages.append(args[0])
                 if args[-1] == 'MSGBOX_YESNO':
@@ -637,12 +640,77 @@ class AzaleaAndSlowpokeWell(unittest.TestCase):
             interp.run('AzaleaTown_KurtsHouse_EventScript_KurtGsBall2')
             self.assertEqual(interp.vars[AZ], 8)
 
-    def test_gs_ball_restarts_after_celebi_escapes(self):
-        # Ilex Kurt writes 10 after the shrine whether or not Celebi was caught; with
-        # the GS Ball still in the Bag, Kurt restarts the chain so Celebi isn't lost.
+    def test_kurt_never_restarts_the_completed_gs_ball_chain(self):
         interp = Interp(*self.MAPS, vars={AZ: 10})
+        interp.items = {'ITEM_GS_BALL'}
         interp.run('AzaleaTown_KurtsHouse_EventScript_KurtGsBall2')
-        self.assertEqual(interp.vars[AZ], 8)
+        interp.run('AzaleaTown_KurtsHouse_EventScript_KurtCheckGSBall')
+        interp.run('AzaleaTown_EventScript_GSBall')
+        self.assertEqual(interp.vars[AZ], 10)
+        self.assertIn('ITEM_GS_BALL', interp.items)
+        self.assertNotIn('ITEM_GS_BALL', interp.given)
+        self.assertNotIn('KurtsHouse_Text_KurtWhatIsThat', interp.messages)
+
+    def test_celebi_retry_never_replays_the_shrine_or_allows_a_second_catch(self):
+        hide = 'FLAG_HIDE_ILEX_FOREST_SECOND_CELEBI'
+        start = 'BattleSetup_StartLegendaryBattle'
+        for outcome in ('RAN', 'PLAYER_TELEPORTED', 'DRIVEN_OFF', 'LOST', 'CAUGHT'):
+            with self.subTest(outcome=outcome):
+                interp = Interp(*self.MAPS, vars={AZ: 9}, flags={hide})
+                interp.items = {'ITEM_GS_BALL'}
+                interp.outcome = outcome
+                interp.run('IlexForest_EventScript_Shrine')
+                self.assertEqual(interp.vars[AZ], 10)
+                self.assertNotIn('ITEM_GS_BALL', interp.items)
+                self.assertEqual(interp.called.count(start), 1)
+                # Visiting Kurt and Azalea cannot rewind the chain, even with another GS Ball.
+                interp.items.add('ITEM_GS_BALL')
+                interp.run('IlexForest_OnTransition')
+                interp.run('AzaleaTown_KurtsHouse_EventScript_KurtCheckGSBall')
+                interp.run('AzaleaTown_KurtsHouse_EventScript_KurtGsBallState')
+                interp.run('AzaleaTown_EventScript_GSBall')
+                interp.run('IlexForest_EventScript_Shrine')
+                self.assertEqual(interp.vars[AZ], 10)
+                self.assertEqual(interp.called.count(start), 1)
+                self.assertIn('ITEM_GS_BALL', interp.items)
+                if outcome == 'DRIVEN_OFF':
+                    self.assertIn(hide, interp.flags)
+                    interp.run('IlexForest_EventScript_SecondCelebi')
+                    self.assertEqual(interp.called.count(start), 1)
+                    interp.flags.remove('FLAG_REST_CELEBI')
+                    interp.run('IlexForest_OnTransition')
+                if outcome != 'CAUGHT':
+                    self.assertNotIn(hide, interp.flags)
+                    interp.outcome = 'CAUGHT'
+                    interp.run('IlexForest_EventScript_SecondCelebi')
+                    self.assertEqual(interp.called.count(start), 2)
+                expected_battles = 1 if outcome == 'CAUGHT' else 2
+                self.assertIn('FLAG_CAUGHT_CELEBI', interp.flags)
+                self.assertIn(hide, interp.flags)
+                # A stale object or shrine state cannot create another encounter after capture.
+                interp.vars[AZ] = 9
+                interp.run('IlexForest_EventScript_Shrine')
+                interp.run('IlexForest_EventScript_Celebi_Event')
+                interp.run('IlexForest_EventScript_SecondCelebi')
+                interp.run('IlexForest_OnTransition')
+                self.assertEqual(interp.called.count(start), expected_battles)
+                self.assertIn(hide, interp.flags)
+                self.assertEqual(interp.messages.count('IlexForest_Text_InsertGSBall'), 1)
+                self.assertEqual(interp.messages.count('IlexForest_Text_KurtCaughtCelebi'),
+                                 0 if outcome == 'LOST' else 1)
+
+    def test_celebi_shrine_requires_the_gs_ball_and_rejects_resting_or_caught(self):
+        for flags, items in ((set(), set()), ({'FLAG_REST_CELEBI'}, {'ITEM_GS_BALL'}),
+                             ({'FLAG_CAUGHT_CELEBI'}, {'ITEM_GS_BALL'})):
+            for label in ('IlexForest_EventScript_Shrine', 'IlexForest_EventScript_Celebi_Event'):
+                with self.subTest(flags=flags, label=label):
+                    interp = Interp(*self.MAPS, vars={AZ: 9}, flags=flags)
+                    interp.items = set(items)
+                    interp.run(label)
+                    self.assertNotIn('BattleSetup_StartLegendaryBattle', interp.called)
+                    self.assertEqual(interp.items, items)
+                    self.assertEqual(interp.vars[AZ], 9)
+                    self.assertFalse(interp.locked)
 
     def test_fast_ball_survives_a_full_bag_without_replaying_every_frame(self):
         interp = Interp(*self.MAPS, vars={WELL: 3}, bag_full=True)

@@ -19,6 +19,7 @@
 #include "cable_club.h"
 #include "credits_frlg.h"
 #include "clock.h"
+#include "legendary_rest.h"
 #include "dexnav.h"
 #include "event_data.h"
 #include "event_object_movement.h"
@@ -1073,6 +1074,7 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
         MapResetTrainerRematches(mapGroup, mapNum);
 
     DoTimeBasedEvents();
+    LegendaryRest_OnMapLoad();
     SetSavedWeatherFromCurrMapHeader();
     ChooseAmbientCrySpecies();
     SetDefaultFlashLevel();
@@ -1183,6 +1185,7 @@ static bool32 LoadMapFromWarp(bool32 a1)
 
     if (a1 != TRUE)
         DoTimeBasedEvents();
+    LegendaryRest_OnMapLoad();
     SetSavedWeatherFromCurrMapHeader();
     ChooseAmbientCrySpecies();
     if (isOutdoors)
@@ -2478,6 +2481,7 @@ void CB2_ContinueSavedGame(void)
 
     UnfreezeObjectEvents();
     DoTimeBasedEvents();
+    LegendaryRest_OnMapLoad();
     UpdateMiscOverworldStates();
     RunOnLoadMapScript();
 

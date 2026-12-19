@@ -17,6 +17,9 @@ WhirlIslands_LugiaChamber_MapScript_HideLugia::
 	return
 
 WhirlIslands_LugiaChamber_MapScript_LugiaStory::
+#if IS_WAYFARER
+	goto_if_set FLAG_HIDE_WHIRL_ISLANDS_KIMONO_GIRLS, WhirlIslands_LugiaChamber_MapScript_LugiaPostStoryEncounter
+#endif
 	clearflag FLAG_HIDE_LUGIA
 	end
 
@@ -44,6 +47,9 @@ WhirlIslands_LugiaChamber_MapScript_LugiaPostStoryEncounter::
 
 WhirlIslands_LugiaChamber_EventScript_TalkToKimono::
 	lockall
+#if IS_WAYFARER
+	goto_if_set FLAG_HIDE_WHIRL_ISLANDS_KIMONO_GIRLS, WhirlIslands_LugiaChamber_EventScript_RanFromLugia
+#endif
 	playbgm MUS_HG_KIMONO_GIRL_DANCE, FALSE
 	msgbox WhirlIslands_LugiaChamber_Text_Kimono_Opening, MSGBOX_DEFAULT
 	closemessage
@@ -185,6 +191,10 @@ WhirlIslands_LugiaChamber_EventScript_TalkToKimono::
 
 	
 	closemessage
+#if IS_WAYFARER
+	@ Keep the completed dance across a run, teleport, blackout, or map exit.
+	setflag FLAG_HIDE_WHIRL_ISLANDS_KIMONO_GIRLS
+#endif
 	releaseall
 	end
 
@@ -218,8 +228,13 @@ WhirlIslands_LugiaChamber_EventScript_Lugia::
 	call_if_eq VAR_RESULT, B_OUTCOME_CAUGHT, WhirlIslands_LugiaChamber_EventScript_CaughtLugia
 #endif
 	setflag FLAG_HIDE_WHIRL_ISLANDS_KIMONO_GIRLS
+#if IS_WAYFARER
+	@ The dancers exist only when their ceremony ran during this map visit.
+	call_if_eq VAR_TEMP_1, 1, WhirlIslands_LugiaChamber_KimonoStepAside
+#else
 	applymovement LOCALID_KIMONO_MID, WhirlIslands_LugiaChamber_Movement_Kimono_Dance_Shift_Right2
 	waitmovement 0
+#endif
 	clearflag FLAG_HIDE_ECRUTEAK_CITY_THEATER_KIMONOS
 	clearflag FLAG_HIDE_ECRUTEAK_CITY_THEATER_ZUKI
 	clearflag FLAG_HIDE_ECRUTEAK_CITY_THEATER_NPCS
@@ -268,6 +283,7 @@ WhirlIslands_LugiaChamber_EventScript_LugiaFlewAway::
 	bufferspeciesname STR_VAR_1, SPECIES_LUGIA
 #if IS_WAYFARER
 	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	closemessage
 #else
 	msgbox gText_LegendaryFlewAway, MSGBOX_DEFAULT
 #endif
@@ -658,4 +674,11 @@ WhirlIslands_LugiaChamber_RetryLegendary::
 	call_if_eq VAR_RESULT, 1, WhirlIslands_LugiaChamber_EventScript_CaughtLugia
 	releaseall
 	end
+#endif
+
+#if IS_WAYFARER
+WhirlIslands_LugiaChamber_KimonoStepAside::
+	applymovement LOCALID_KIMONO_MID, WhirlIslands_LugiaChamber_Movement_Kimono_Dance_Shift_Right2
+	waitmovement 0
+	return
 #endif

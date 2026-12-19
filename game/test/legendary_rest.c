@@ -19,6 +19,7 @@ static void PrepareRestTest(void)
     WayfarerInitPersistentState();
     gBattleResults.legendaryDrivenOff = FALSE;
     ResetLegendaryRestDaily();
+    LegendaryRest_OnMapLoad();
     gSpecialVar_0x8004 = FLAG_REST_MEWTWO;
 }
 
@@ -54,10 +55,11 @@ TEST("Legendary rest: catch clears rest so the daily reset preserves caught visi
     EXPECT_EQ(GetLegendaryResult(), LEGENDARY_CAUGHT);
     EXPECT(!FlagGet(FLAG_REST_MEWTWO));
     ResetLegendaryRestDaily();
+    LegendaryRest_OnMapLoad();
     EXPECT(FlagGet(FLAG_HIDE_MEWTWO));
 }
 
-TEST("Legendary rest: daily reset clears all 64 bits and only resting hide flags")
+TEST("Legendary rest: daily reset expires all 64 bits and defers visibility until map entry")
 {
     u32 i;
     PrepareRestTest();
@@ -65,6 +67,10 @@ TEST("Legendary rest: daily reset clears all 64 bits and only resting hide flags
     FlagSet(FLAG_HIDE_MOLTRES);
     FlagSet(FLAG_REST_MEWTWO);
     ResetLegendaryRestDaily();
+    EXPECT(!FlagGet(FLAG_REST_MEWTWO));
+    EXPECT(FlagGet(FLAG_HIDE_MEWTWO));
+    EXPECT(FlagGet(FLAG_HIDE_MOLTRES));
+    LegendaryRest_OnMapLoad();
     EXPECT(!FlagGet(FLAG_HIDE_MEWTWO));
     EXPECT(FlagGet(FLAG_HIDE_MOLTRES));
     for (i = 0; i < FLAG_LEGENDARY_REST_COUNT; i++)
@@ -72,6 +78,52 @@ TEST("Legendary rest: daily reset clears all 64 bits and only resting hide flags
     ResetLegendaryRestDaily();
     for (i = 0; i < FLAG_LEGENDARY_REST_COUNT; i++)
         EXPECT(!FlagGet(FLAG_LEGENDARY_REST_FIRST + i));
+}
+
+TEST("Legendary rest: catching an encounter cancels an expired pending reveal")
+{
+    PrepareRestTest();
+    FlagSet(FLAG_REST_MEWTWO);
+    FlagSet(FLAG_HIDE_MEWTWO);
+    ResetLegendaryRestDaily();
+    gBattleOutcome = B_OUTCOME_CAUGHT;
+    EXPECT_EQ(GetLegendaryResult(), LEGENDARY_CAUGHT);
+    LegendaryRest_OnMapLoad();
+    EXPECT(FlagGet(FLAG_HIDE_MEWTWO));
+}
+
+TEST("Legendary rest: a new rest survives a previous pending reveal")
+{
+    PrepareRestTest();
+    FlagSet(FLAG_REST_MEWTWO);
+    FlagSet(FLAG_HIDE_MEWTWO);
+    ResetLegendaryRestDaily();
+    gBattleOutcome = B_OUTCOME_MON_FLED;
+    gBattleResults.legendaryDrivenOff = TRUE;
+    gBattleResults.lastOpponentSpecies = SPECIES_MEWTWO;
+    EXPECT_EQ(GetLegendaryResult(), LEGENDARY_DRIVEN_OFF);
+    LegendaryRest_OnMapLoad();
+    EXPECT(FlagGet(FLAG_HIDE_MEWTWO));
+    EXPECT(FlagGet(FLAG_REST_MEWTWO));
+    ResetLegendaryRestDaily();
+    LegendaryRest_OnMapLoad();
+    EXPECT(!FlagGet(FLAG_HIDE_MEWTWO));
+}
+
+TEST("Legendary rest: a pending reveal survives several day changes")
+{
+    PrepareRestTest();
+    FlagSet(FLAG_REST_MEWTWO);
+    FlagSet(FLAG_HIDE_MEWTWO);
+    ResetLegendaryRestDaily();
+    ResetLegendaryRestDaily();
+    EXPECT(FlagGet(FLAG_HIDE_MEWTWO));
+    LegendaryRest_OnMapLoad();
+    EXPECT(!FlagGet(FLAG_HIDE_MEWTWO));
+    // Consuming the reveal once must not clear a later story/catch hide.
+    FlagSet(FLAG_HIDE_MEWTWO);
+    LegendaryRest_OnMapLoad();
+    EXPECT(FlagGet(FLAG_HIDE_MEWTWO));
 }
 
 TEST("Legendary rest: invalid script flag never modifies persistent state")
@@ -152,15 +204,23 @@ TEST("Legendary rest: midnight and skipped days reset rest through the daily upd
     FakeRtc_ManuallySetTime(1, 23, 59, 59);
     InitTimeBasedEvents();
     FlagSet(FLAG_REST_MEWTWO);
+    FlagSet(FLAG_HIDE_MEWTWO);
     DoTimeBasedEvents();
     EXPECT(FlagGet(FLAG_REST_MEWTWO));
     FakeRtc_AdvanceTimeBy(0, 0, 0, 1);
     DoTimeBasedEvents();
     EXPECT(!FlagGet(FLAG_REST_MEWTWO));
+    EXPECT(FlagGet(FLAG_HIDE_MEWTWO));
+    LegendaryRest_OnMapLoad();
+    EXPECT(!FlagGet(FLAG_HIDE_MEWTWO));
     FlagSet(FLAG_REST_MEWTWO);
+    FlagSet(FLAG_HIDE_MEWTWO);
     FakeRtc_AdvanceTimeBy(3, 0, 0, 0);
     DoTimeBasedEvents();
     EXPECT(!FlagGet(FLAG_REST_MEWTWO));
+    EXPECT(FlagGet(FLAG_HIDE_MEWTWO));
+    LegendaryRest_OnMapLoad();
+    EXPECT(!FlagGet(FLAG_HIDE_MEWTWO));
     gSaveBlock3Ptr->fakeRTC = oldClock;
     gSaveBlock2Ptr->localTimeOffset = oldOffset;
     gSaveBlock1Ptr->location = oldLocation;

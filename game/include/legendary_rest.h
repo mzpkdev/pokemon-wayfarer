@@ -8,5 +8,6 @@
 
 u16 GetLegendaryResult(void);
 void ResetLegendaryRestDaily(void);
+void LegendaryRest_OnMapLoad(void);
 
 #endif

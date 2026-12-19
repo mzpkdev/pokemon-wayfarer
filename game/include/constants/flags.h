@@ -2969,6 +2969,9 @@
 #define FLAG_REST_LATI_HOENN               (FLAG_LEGENDARY_REST_FIRST + 32)
 #define FLAG_REST_MOLTRES                  (FLAG_LEGENDARY_REST_FIRST + 33)
 #define FLAG_CAUGHT_JIRACHI HOENN_FLAG_ID(0x2A8)
+// Expired hide-flag encounters are revealed only on the next map load.
+#define FLAG_LEGENDARY_REVEAL_FIRST HOENN_FLAG_ID(0x2A9)
+#define FLAG_LEGENDARY_REVEAL_COUNT 19
 #endif
 
 #endif // GUARD_CONSTANTS_FLAGS_H

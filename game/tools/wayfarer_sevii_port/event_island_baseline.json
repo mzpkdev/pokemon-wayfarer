@@ -725,7 +725,7 @@
     {
       "path": "game/data/event_scripts.s",
       "after": "gStdScripts_End::\n\n#if IS_WAYFARER\n",
-      "insertion": "\t@ VAR_RESULT is 0 for pending, 1 for caught, 2 for driven off.\n\t.macro legendaryresult restFlag:req\n\tsetvar VAR_0x8004, \\restFlag\n\tspecialvar VAR_RESULT, GetLegendaryResult\n\t.endm\n\nEventScript_RoamerResting::\n\tcall Common_EventScript_LegendaryResting\n\treleaseall\n\tend\n\nCommon_EventScript_LegendaryResting::\n\tmsgbox Text_LegendaryResting, MSGBOX_DEFAULT\n\treturn\n\nText_LegendaryResting::\n\t.string \"{STR_VAR_1} is gone for now.\\p\"\n\t.string \"It may come back once it has\\n\"\n\t.string \"rested.$\"\n\n"
+      "insertion": "\t@ VAR_RESULT is 0 for pending, 1 for caught, 2 for driven off.\n\t.macro legendaryresult restFlag:req\n\tsetvar VAR_0x8004, \\restFlag\n\tspecialvar VAR_RESULT, GetLegendaryResult\n\t.endm\n\nEventScript_RoamerResting::\n\tcall Common_EventScript_LegendaryResting\n\treleaseall\n\tend\n\nCommon_EventScript_LegendaryResting::\n\tmsgbox Text_LegendaryResting, MSGBOX_DEFAULT\n\tclosemessage\n\treturn\n\nText_LegendaryResting::\n\t.string \"{STR_VAR_1} is gone for now.\\p\"\n\t.string \"It may come back once it has\\n\"\n\t.string \"rested.$\"\n\n"
     }
   ],
   "allowed_ferry_hooks": [

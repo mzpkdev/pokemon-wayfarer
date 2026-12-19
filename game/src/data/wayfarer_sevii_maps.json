@@ -18216,7 +18216,7 @@
   "baseline": {
     "projection_sha256": "47b97c6d5911ed1d19029ef858c9a26d6f62c170901ca508221234a69d098095",
     "wild_encounters_sha256": "a2264a3346ae5ac0a37cdc22169a1455b2a51a9b7b626f3090504d84eaabb0b7",
-    "event_island_baseline_sha256": "fe1b2d507be6dbc4c2816e9eb148e9ad3e45cd9b8297fa5ab7b6d5af889bd493"
+    "event_island_baseline_sha256": "a09a1eb92532658d045614fb847e9fb103dbdd078fbb6fd380eec8c9b6af3ac5"
   },
   "content_domains": {
     "exploration": {
@@ -19883,7 +19883,7 @@
           "label": "Common_EventScript_OutOfCenterPartyHeal",
           "kind": "script_symbol",
           "path": "data/event_scripts.s",
-          "sha256": "aa81a08318222ef39e3c76f321e4e9cf1f9dafcf8fc2f436d0171eb507c04ca6",
+          "sha256": "723e0baeb53563be27e6e3742d988c9385a7fa460bd6a3cb29adc90099a6806f",
           "allowed_insertion": {
             "after": "\t.include \"data/maps/RocketHideout_Elevator_Frlg/scripts.inc\"\n",
             "text": "\t.include \"data/maps/ViridianCity_Gym_Frlg/scripts.inc\"\n"
@@ -20826,7 +20826,7 @@
           "label": "Text_LegendaryResting",
           "kind": "script_symbol",
           "path": "data/event_scripts.s",
-          "sha256": "c2322cac3fd3b37d6cf1d67273d400423adf166e35dc3fe75926e7ad18a6331f"
+          "sha256": "b0295b5e2d735943db0a749ed88cff1798df2604c034085516fa0e5cc8f56192"
         },
         {
           "label": "BattleSetup_StartLegendaryBattle",

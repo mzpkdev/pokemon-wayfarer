@@ -176,6 +176,7 @@ EventScript_RoamerResting::
 
 Common_EventScript_LegendaryResting::
 	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	closemessage
 	return
 
 Text_LegendaryResting::

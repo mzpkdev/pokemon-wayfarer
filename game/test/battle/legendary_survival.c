@@ -203,6 +203,29 @@ WILD_BATTLE_TEST("Wayfarer legendary self KO finishes its move then flees at 1 H
     }
 }
 
+WILD_BATTLE_TEST("Wayfarer legendary Explosion flees after its target has fainted")
+{
+    GIVEN {
+        LegendaryBattle(BATTLE_TYPE_LEGENDARY);
+        PLAYER(SPECIES_WOBBUFFET) { Speed(100); }
+        PLAYER(SPECIES_WYNAUT) { Speed(50); }
+        OPPONENT(SPECIES_MEWTWO) { Speed(1); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_MEMENTO); MOVE(opponent, MOVE_EXPLOSION); }
+    } SCENE {
+        HP_BAR(player, hp: 0);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_MEMENTO, player);
+        HP_BAR(opponent, hp: 1);
+        MESSAGE("MEWTWO clung on with the last of its strength!");
+        MESSAGE("{PLAY_SE SE_FLEE}The wild MEWTWO fled!");
+    } THEN {
+        EXPECT_EQ(opponent->hp, 1);
+        EXPECT(gBattleResults.legendaryDrivenOff);
+        EXPECT(!gBattleResults.legendarySelfKoPending);
+        EXPECT_EQ(gBattleOutcome, B_OUTCOME_MON_FLED);
+    }
+}
+
 WILD_BATTLE_TEST("Wayfarer last player Explosion loses without driving off the legendary")
 {
     GIVEN {

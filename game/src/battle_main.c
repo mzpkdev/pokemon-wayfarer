@@ -7288,25 +7288,8 @@ static void WaitForEvoSceneToFinish(void)
         gBattleMainFunc = TryEvolvePokemon;
 }
 
-static void ReturnFromBattleToOverworld(void)
+void UpdateRoamerAfterBattle(void)
 {
-    if (!(gBattleTypeFlags & BATTLE_TYPE_LINK))
-    {
-        CalculatePlayerPartyCount();
-        if (ShouldSpreadPokerusAfterBattle())
-        {
-            RandomlyGivePartyPokerus();
-            PartySpreadPokerus();
-        }
-    }
-
-    if (gBattleTypeFlags & BATTLE_TYPE_LINK && gReceivedRemoteLinkPlayers)
-        return;
-
-    gSpecialVar_Result = gBattleOutcome;
-    gMain.inBattle = FALSE;
-    gMain.callback1 = gPreBattleCallback1;
-
     if (gBattleTypeFlags & BATTLE_TYPE_ROAMER)
     {
         UpdateRoamerHPStatus(&gEnemyParty[0]);
@@ -7326,6 +7309,28 @@ static void ReturnFromBattleToOverworld(void)
 #endif
         ZeroEnemyPartyMons();
     }
+}
+
+static void ReturnFromBattleToOverworld(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_LINK))
+    {
+        CalculatePlayerPartyCount();
+        if (ShouldSpreadPokerusAfterBattle())
+        {
+            RandomlyGivePartyPokerus();
+            PartySpreadPokerus();
+        }
+    }
+
+    if (gBattleTypeFlags & BATTLE_TYPE_LINK && gReceivedRemoteLinkPlayers)
+        return;
+
+    gSpecialVar_Result = gBattleOutcome;
+    gMain.inBattle = FALSE;
+    gMain.callback1 = gPreBattleCallback1;
+
+    UpdateRoamerAfterBattle();
 
     m4aSongNumStop(SE_LOW_HEALTH, FlagGet(FLAG_SYS_GBS_ENABLED));
     SetMainCallback2(gMain.savedCallback);
