@@ -1310,7 +1310,7 @@ static void TrainerTowerCheckActive(void)
 static void TrainerTowerGetDoublesEligiblity(void)
 {
 #if IS_WAYFARER
-    gSpecialVar_Result = WayfarerTrainerTowerGetUsablePartyCount() >= 2;
+    gSpecialVar_Result = WayfarerTrainerTowerGetUsablePartyCount() >= 2 ? PLAYER_HAS_TWO_USABLE_MONS : PLAYER_HAS_ONE_USABLE_MON;
 #else
     gSpecialVar_Result = GetMonsStateToDoubles();
 #endif

@@ -108,6 +108,16 @@ circuit eligibility predicate. The manifest records both source layout IDs and
 the baseline selection. It does not edit layout bytes or authorize a
 general layout override for another domain.
 
+The `exploration` domain adds one more: Dunsparce Tunnel always selects its
+existing dug-out source layout, as
+[the exploration port](sevii-exploration-map-port.md#environmental-adaptations)
+describes.
+
+A layout that only a script or C code selects belongs to no map, so the map
+manifest does not bring it into the ROM. Mark it `wayfarer_include` in
+`game/data/layouts/layouts.json`; otherwise its entry in the layout table is
+`NULL` and loading it freezes the game.
+
 Do not override coordinates, graphics, movement, sight radius, item, quantity,
 or local ID. Do not author a new actor without exact source-event identity. A
 spatial or cast change requires a reviewed amendment to this specification.

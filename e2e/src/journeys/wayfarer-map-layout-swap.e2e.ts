@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "webanvil/test"
 
 import { GameSession } from "../harness/game-session"
-import type { GameMap, StoryFlag, StoryVar } from "../harness/game-session/catalog"
+import type { Direction, GameMap, Item, StoryFlag, StoryVar } from "../harness/game-session/catalog"
 import { type RunningSkyEmu } from "../harness/skyemu/server"
 import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
@@ -126,6 +126,12 @@ const swaps: readonly Swap[] = [
       { name: "Masters door open", metatile: 385, champion: true, vars: { trainerRating: 250 } },
     ],
   },
+  {
+    map: "sevii-three-island-dunsparce-tunnel",
+    at: [3, 4],
+    tile: [15, 3],
+    cases: [{ name: "dug out", metatile: 641 }],
+  },
   { map: "tin-tower-roof", at: [10, 15], tile: [11, 4], cases: roof(788, 826) },
   { map: "mt-silver-summit", at: [10, 20], tile: [13, 4], cases: roof(908, 914) },
   { map: "celadon-apartments-roof", at: [4, 3], tile: [7, 0], cases: roof(808, 856) },
@@ -233,6 +239,42 @@ describe.sequential("Wayfarer maps that pick their layout on entry", () => {
     await game.wait.forMap("sevii-seven-island-house-room1")
     await game.wait.forReady()
     await expect(game.state.read()).resolves.toMatchObject({ player: { x: 4, y: 2 } })
+  })
+
+  it("lets the player through Dunsparce Tunnel, past its hidden item and the prospector", async () => {
+    await game.arrange({
+      checkpoint: "new-bark-after-intro",
+      player: { facing: "up", position: { map: "sevii-three-island-dunsparce-tunnel", x: 3, y: 4 } },
+      determinism: { textSpeed: "instant" },
+    })
+    const walk = async (direction: Direction, count: number) => {
+      for (let step = 0; step < count; step++)
+        await game.controls.press(direction, { holdFrames: 10, releaseFrames: 24 })
+    }
+    const collect = async (facing: Direction, item: Item) => {
+      const before = await game.inventory.count(item)
+      await game.controls.press(facing, { holdFrames: 2, releaseFrames: 14 })
+      await game.player.interact()
+      for (let press = 0; press < 20; press++) {
+        await game.wait.frames(30)
+        const state = await game.state.read()
+        if (state.ready && !state.dialogueOpen && !state.scriptActive) break
+        await game.controls.press("a")
+      }
+      await game.wait.forReady()
+      expect(await game.inventory.count(item)).toBe(before + 1)
+    }
+
+    await walk("up", 1)
+    await walk("right", 17)
+    await collect("right", "tmSubstitute")
+    await walk("up", 2)
+    await walk("right", 3)
+    await collect("down", "nugget")
+    await walk("right", 2)
+    // The far exit opens on the step out of it.
+    await walk("down", 5)
+    await game.wait.forMap("sevii-three-island-port")
   })
 
   it("raises Mirage Island when Route 130 is entered from Route 129, only on its day", async () => {

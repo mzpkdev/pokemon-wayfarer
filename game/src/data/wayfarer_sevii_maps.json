@@ -7515,7 +7515,23 @@
           }
         ]
       },
-      "retained_map_scripts": [],
+      "retained_map_scripts": [
+        {
+          "owner": "exploration",
+          "content_id": "exploration.threeisland-dunsparcetunnel-frlg.map-script.0",
+          "module": "environment",
+          "handler_type": "MAP_SCRIPT_ON_TRANSITION",
+          "source_index": 0,
+          "source": {
+            "include": "data/maps/ThreeIsland_DunsparceTunnel_Frlg/scripts.inc",
+            "label": "ThreeIsland_DunsparceTunnel_OnTransition",
+            "sha256": "ac018a85e9ac4650c5dd6b78388bc40712585d782a372b242dfad70db99f60d3",
+            "file_sha256": "c2a408dfcbcb85a5efde665c95cd9da111fbc77de6a5ac9a3117523336d2c41d"
+          },
+          "wayfarer_script": "WayfarerSevii_DunsparceTunnel_OnTransition",
+          "reason": "Always loads the dug-out terrain, without the FRLG National Dex gate, so the prospector and the hidden item can be reached."
+        }
+      ],
       "encounter_methods": []
     },
     {
@@ -18214,7 +18230,7 @@
     }
   ],
   "baseline": {
-    "projection_sha256": "47b97c6d5911ed1d19029ef858c9a26d6f62c170901ca508221234a69d098095",
+    "projection_sha256": "2ecf04137bf5ed6225201da4a212a188ac2acad0429c96f7897e1eac5630c139",
     "wild_encounters_sha256": "a2264a3346ae5ac0a37cdc22169a1455b2a51a9b7b626f3090504d84eaabb0b7",
     "event_island_baseline_sha256": "a09a1eb92532658d045614fb847e9fb103dbdd078fbb6fd380eec8c9b6af3ac5"
   },
@@ -18449,6 +18465,7 @@
         "exploration.fiveisland-rocketwarehouse-frlg.bg.2",
         "exploration.fiveisland-rocketwarehouse-frlg.bg.3",
         "exploration.threeisland-dunsparcetunnel-frlg.bg.0",
+        "exploration.threeisland-dunsparcetunnel-frlg.map-script.0",
         "exploration.threeisland-frlg.bg.1",
         "exploration.fourisland-frlg.bg.1",
         "exploration.fourisland-frlg.bg.2",
@@ -19325,6 +19342,7 @@
         "WayfarerSevii_DottedHole_BrailleLeft",
         "WayfarerSevii_DottedHole_BrailleRight",
         "WayfarerSevii_DottedHole_BrailleUp",
+        "WayfarerSevii_DunsparceTunnel_OnTransition",
         "WayfarerSevii_IcefallCave1F_FallDownHole",
         "WayfarerSevii_IcefallCave1F_HideOwnedWaterfall",
         "WayfarerSevii_IcefallCave1F_OnFrame",
@@ -19370,6 +19388,7 @@
         "return",
         "set_invisible",
         "setflag",
+        "setmaplayoutindex",
         "setmetatile",
         "setobjectxyperm",
         "setstepcallback",
@@ -21817,6 +21836,10 @@
         "WayfarerSevii_TrainerTower_Floor_DoDoubleBattle",
         "WayfarerSevii_TrainerTower_Floor_DoDoubleSecondIntro",
         "WayfarerSevii_TrainerTower_Floor_DoKnockoutBattle",
+        "WayfarerSevii_TrainerTower_Floor_KnockoutApproach1",
+        "WayfarerSevii_TrainerTower_Floor_KnockoutApproach2",
+        "WayfarerSevii_TrainerTower_Floor_KnockoutApproach3",
+        "WayfarerSevii_TrainerTower_Floor_KnockoutIntro",
         "WayfarerSevii_TrainerTower_Floor_DoBattle",
         "WayfarerSevii_TrainerTower_Floor_WonBattle",
         "WayfarerSevii_TrainerTower_Floor_SetFloorCleared",
@@ -21854,6 +21877,10 @@
         "WayfarerSevii_TrainerTower_Lobby_ConfirmExit",
         "WayfarerSevii_TrainerTower_Lobby_ConfirmExitEnd",
         "WayfarerSevii_TrainerTower_Movement_DoublesTrainer2OutOfWay",
+        "WayfarerSevii_TrainerTower_Movement_PushPlayerBack",
+        "WayfarerSevii_TrainerTower_Movement_BottomKnockoutApproach",
+        "WayfarerSevii_TrainerTower_Movement_TopKnockoutApproach",
+        "WayfarerSevii_TrainerTower_Movement_RightKnockoutApproach",
         "WayfarerSevii_TrainerTower_Movement_LastKnockoutOutOfWay",
         "WayfarerSevii_TrainerTower_Movement_FaceDown",
         "WayfarerSevii_TrainerTower_LobbyMartItems",
@@ -21876,6 +21903,7 @@
         "addvar",
         "applymovement",
         "case",
+        "closemessage",
         "copyvar",
         "end",
         "faceplayer",
@@ -21918,6 +21946,8 @@
         "waitbuttonpress",
         "waitmovement",
         "waitstate",
+        "walk_down",
+        "walk_left",
         "walk_right",
         "walk_up",
         "warp"

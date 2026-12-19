@@ -55,6 +55,43 @@ TEST("Wayfarer Trainer Tower clamps levels and maps source prizes")
     EXPECT_EQ(WayfarerTrainerTowerGetPrize(CHALLENGE_TYPE_MIXED), ITEM_KINGS_ROCK);
 }
 
+TEST("Wayfarer Trainer Tower loads a room for every floor of every format")
+{
+    u8 challengeType, floor;
+
+    SetUpUsableTowerParty();
+    CreateMon(&gPlayerParty[1], SPECIES_EEVEE, 31, 0, OTID_STRUCT_PLAYER_ID);
+    CalculateMonStats(&gPlayerParty[1]);
+    gPlayerPartyCount = 2;
+    for (challengeType = 0; challengeType < NUM_TOWER_CHALLENGE_TYPES; challengeType++)
+    {
+        WayfarerTrainerTowerResetTransientState();
+        StartTowerRun(challengeType);
+        EXPECT_EQ(gSpecialVar_Result, TRUE);
+        for (floor = 0; floor < MAX_TRAINER_TOWER_FLOORS; floor++)
+        {
+            gMapHeader.mapLayoutId = LAYOUT_TRAINER_TOWER_1F + floor;
+            gMapHeader.mapLayout = NULL;
+            CallTowerFunction(TRAINER_TOWER_FUNC_INIT_FLOOR);
+            EXPECT(gMapHeader.mapLayout != NULL);
+        }
+    }
+    WayfarerTrainerTowerResetTransientState();
+}
+
+TEST("Wayfarer Trainer Tower asks for two usable Pokemon in a Double battle")
+{
+    SetUpUsableTowerParty();
+    CallTowerFunction(TRAINER_TOWER_FUNC_CHECK_DOUBLES);
+    EXPECT_EQ(gSpecialVar_Result, PLAYER_HAS_ONE_USABLE_MON);
+
+    CreateMon(&gPlayerParty[1], SPECIES_EEVEE, 31, 0, OTID_STRUCT_PLAYER_ID);
+    CalculateMonStats(&gPlayerParty[1]);
+    gPlayerPartyCount = 2;
+    CallTowerFunction(TRAINER_TOWER_FUNC_CHECK_DOUBLES);
+    EXPECT_EQ(gSpecialVar_Result, PLAYER_HAS_TWO_USABLE_MONS);
+}
+
 TEST("Wayfarer Trainer Tower formats bounded source timer frames")
 {
     u16 minutes;

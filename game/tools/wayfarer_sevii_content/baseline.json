@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source_commit": "7aeb01c62108f005981297d5d83d0a8826981c10",
   "manifest_baseline": {
-    "projection_sha256": "47b97c6d5911ed1d19029ef858c9a26d6f62c170901ca508221234a69d098095",
+    "projection_sha256": "2ecf04137bf5ed6225201da4a212a188ac2acad0429c96f7897e1eac5630c139",
     "wild_encounters_sha256": "a2264a3346ae5ac0a37cdc22169a1455b2a51a9b7b626f3090504d84eaabb0b7",
     "event_island_baseline_sha256": "a09a1eb92532658d045614fb847e9fb103dbdd078fbb6fd380eec8c9b6af3ac5"
   },

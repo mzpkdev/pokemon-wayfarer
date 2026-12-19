@@ -117,6 +117,9 @@ for the selected built-in set and select the layout and actor arrangement:
 - Mixed reads the authored format of that floor and then uses the corresponding
   layout and actor contract.
 
+The eight Double and eight Knockout layouts belong to no map, so each is marked
+`wayfarer_include` in `game/data/layouts/layouts.json`.
+
 Freeze the local Mixed sequence as Mixed 1, Mixed 2, Mixed 3, Double 8, Mixed 5,
 Knockout 8, Double 3, and Knockout 2. The four source prizes are Up-Grade for
 Single, Dragon Scale for Double, Metal Coat for Knockout, and King's Rock for
@@ -125,7 +128,11 @@ Mixed.
 Entering an uncleared floor stages only its format's actors and triggers.
 Winning the required battle or sequence marks that floor cleared and opens the
 stairs. Re-entering a cleared floor keeps opponents defeated and the upward path
-open for the active run. Floor-cleared state is never copied into ordinary
+open for the active run. In Knockout, each opponent walks up to the player
+before their battle. After the floor's last battle, the Double pair and the last
+Knockout opponent step aside, as in FRLG, so the corridor to the stairs is
+clear. A player who reaches the Double pair with fewer than two usable Pokémon
+is told so and steps back out of their reach. Floor-cleared state is never copied into ordinary
 Trainer defeat flags or a later run.
 
 The elevator asks before abandoning. Confirmation restores the party snapshot,
@@ -215,8 +222,10 @@ normalization, records and timer bounds, party restoration, battle outcomes,
 and pending-prize delivery. Prefer representative boundary cases over a full
 cross-product of formats, floors, levels, and item pockets.
 
-Keep one stable emulator journey that drives challenge start and confirmed
-abandonment through ordinary lobby input. Focused mechanics tests cover party
+Keep one stable emulator journey file. It drives challenge start and confirmed
+abandonment through ordinary lobby input, and climbs all eight Double, Knockout,
+and Mixed floors to the owner's prize, walking around the opponents each floor
+leaves standing. Focused mechanics tests cover party
 restoration, completion gating, records, and pending-prize delivery. Shared
 Sevii journeys cover travel and unrelated content; do not duplicate their
 catalog coverage or add test-only runtime commands when player input can
@@ -226,10 +235,11 @@ Run serial builds because map versions share generated files. The
 production-equivalent Wayfarer release must pass the active ROM reserve
 ([content overlay](sevii-content-overlay.md)).
 
-The emulator journey covers player-input challenge start and confirmed
-abandonment. Focused mechanics tests cover records, eight-floor completion
-gating, restoration, and pending prizes. It does not constitute a live run
-through all eight floors in every format.
+The climbs win each battle through the test ROM's command and count the battles
+on each floor, so they prove the rooms, triggers, stairs, and prizes, not who
+the opponents are or how hard they fight. The Mixed climb covers the Single
+layout. No journey climbs the Single format by itself, loses a battle, or goes
+back down to a cleared floor.
 
 ## References
 
