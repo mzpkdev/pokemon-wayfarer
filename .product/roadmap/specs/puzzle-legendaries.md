@@ -14,8 +14,9 @@ standalone builds keep their present events and scripts. No `map.bin` changes.
 
 ### Current Wayfarer behavior
 
-- **Ruins of Alph:** each sliding puzzle sets its `FLAG_COMPLETED_*_PUZZLE` and
-  drops the player to a fossil on B1F. Each ancient sensor checks the party for
+- **Ruins of Alph:** the Kabuto, Omanyte and Aerodactyl sliding puzzles each set
+  a `FLAG_COMPLETED_*_PUZZLE` and drop the player to a fossil on B1F. (Ho-Oh's
+  reveals the GS Ball.) Each ancient sensor checks the party for
   one species, sets its `FLAG_*_BROUGHT`, and opens the item room. The sensor
   does not check the puzzle. The words rooms behind the item rooms have no
   objects and no scripts.
@@ -53,20 +54,27 @@ floor until they are gone. The other five are 32x32.
 
 ### State
 
-Each encounter has one saved flag, `FLAG_WAYFARER_<SPECIES>_RESOLVED`:
+Each encounter has a saved resolved flag:
 
-- Dialga, Palkia, Giratina and Hoopa use the Coast bank, which has free slots
-  from 166 to 191.
-- Uxie, Mesprit, Azelf and Heatran use the Sevii bank, which has free slots
-  from 207 to 255, with the `FLAG_WAYFARER_SEVII_` prefix.
+- Dialga, Palkia, Giratina and Hoopa use `FLAG_WAYFARER_<SPECIES>_RESOLVED` in
+  the Coast bank, which has free slots from 166 to 191.
+- Uxie, Mesprit, Azelf and Heatran use
+  `FLAG_WAYFARER_SEVII_<SPECIES>_RESOLVED` in the Sevii bank, which has free
+  slots from 207 to 255.
 
 Slot numbers are the implementer's choice. Real Wayfarer flags are required,
 because imported FRLG aliases can be zero in Wayfarer's flag table.
 
-Visibility is not saved. Each map's transition script hides the object unless
-its "appears when" condition holds and its resolved flag is clear. A temporary
-flag (`FLAG_TEMP_*`) is enough, since it clears on every map entry. No Hall of
-Fame, blackout or new-day script may clear a resolved flag.
+Each object also has a hide flag. The map's transition script recomputes it on
+every entry: the object is hidden unless its "appears when" condition holds and
+its resolved flag is clear.
+
+- In Johto and Hoenn the hide flag is a temporary one (`FLAG_TEMP_*`), so it
+  takes no save space.
+- In the Sevii Islands it is `FLAG_WAYFARER_SEVII_HIDE_<SPECIES>`. The Sevii
+  content checks reject temporary flags on these objects.
+
+No Hall of Fame, blackout or new-day script may clear a resolved flag.
 
 ### Interaction
 
@@ -170,13 +178,28 @@ who ran can try again.
 
 The Sevii maps show only events listed in
 `game/src/data/wayfarer_sevii_maps.json`, matched by index to the source
-`map.json`. For each of the four Sevii encounters:
+`map.json`. Uxie, Mesprit and Azelf are `exploration` content, since the Key
+that wakes them is. Heatran is `story` content, like the Sapphire scene.
+
+For each of the four encounters:
 
 1. Append a `wayfarer_only` object to the end of the source map's
    `object_events`, so existing indices do not move.
-2. Add a matching `retained_events` row and its transition script.
-3. Add its content ID to the owning domain's inventory, and regenerate the
+2. Add a matching `retained_events` row and a `retained_map_scripts` row for the
+   transition script. The three chambers have a source transition handler, so
+   their rows cite it. The Sapphire room has none, so its row uses
+   `"kind": "baseline"` provenance. Do not carry over the chambers' source
+   darkening call, which depends on an FRLG flag that is zero in Wayfarer.
+3. Add the content IDs to the owning domain's inventory, and regenerate the
    recorded projection hashes.
+
+Heatran also needs its state declared, which the checks require of story
+content:
+
+- a `contracts.states` entry for each of its two flags, with slot, readers,
+  writers and transitions;
+- `state_reads` and `state_writes` on its rows; and
+- its content IDs added to the `readers` of `SEVII_SAPPHIRE_STOLEN`.
 
 ### Pokédex
 
@@ -188,7 +211,15 @@ With each site, in the same pull request:
 - Rewrite `game/tools/wayfarer_pokedex/obtainability.json` with the audit tool,
   and drop the species from `game/test/pokedex_obtainability.c`.
 - Encounter scripts name the species in `setwildbattle` or `seteventmon`, which
-  the audit reads.
+  the audit looks for.
+
+The audit cannot see Sevii scripts today. It reads only files that
+`event_scripts.s` includes directly, and the Sevii modules are included one
+level deeper. It also ignores script labels named only in the Sevii manifest.
+The first Sevii pull request must make it follow nested includes and count
+manifest `wayfarer_script` labels as references, with a test on an encounter
+found only in the Sevii Islands. Without this, the four Sevii species fail the
+audit as soon as `dexNotRequired` is removed.
 
 ## Validation
 
@@ -206,6 +237,8 @@ With each site, in the same pull request:
 - **Dotted Hole:** Heatran is absent before Celio's request, before the theft
   and during the theft visit. It is present after, through Warehouse clear and
   Celio's repair. The theft scene still advances the Warehouse.
+- **Access:** reach each Ruins of Alph chamber door in play and note which field
+  moves it takes, then correct the PRD's Balance table if needed.
 - **Regressions:** existing Ruins, Trick House, Tanoby Key and Sapphire rewards
   still work once each.
 - `make wayfarer-pokedex-audit`, the Sevii content checks and `make check` pass.

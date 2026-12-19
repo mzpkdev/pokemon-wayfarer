@@ -108,8 +108,8 @@ The puzzles sit at different depths on purpose:
 
 | Puzzle | What it asks for besides TR 120 |
 | --- | --- |
-| Tanoby Ruins | Strength, and one boulder puzzle |
-| Ruins of Alph | Three sliding puzzles and three revived fossils |
+| Tanoby Ruins | Surf, Strength, and one boulder puzzle |
+| Ruins of Alph | A sliding puzzle and a revived fossil for each dragon, with some chambers likely to need Surf |
 | Dotted Hole | Cut, four Braille floors, and Celio's request for the gems |
 | Trick House | Six Hoenn badges, a Hoenn League win, and eight trick rooms |
 

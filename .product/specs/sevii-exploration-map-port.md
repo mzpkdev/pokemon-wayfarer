@@ -200,8 +200,8 @@ Keep the source geometry and make these story-independent adaptations:
   interaction. Keep its floor route and empty Sapphire room without the gem,
   scientist, or theft state.
 - Keep Tanoby Key's Strength puzzle and use one Wayfarer-local completion flag
-  for boulder persistence and chamber availability. Solving it grants no item
-  and starts no story.
+  for boulder persistence. The chambers and their wild encounters do not depend
+  on it. Solving it grants no item and starts no story.
 - Use Altering Cave's default FRLG state. Do not expose Mystery Gift rotations
   or alter `VAR_ALTERING_CAVE_WILD_SET` from island scripts.
 - Every Trainer Tower floor, roof, stair, and elevator destination is

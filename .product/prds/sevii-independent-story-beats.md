@@ -36,7 +36,7 @@ are needed.
 | Selphy and Lost Cave | Find Selphy, complete the existing battle, and accompany her return home. | Make this a local adventure. Her later Pokémon requests remain its direct follow-up. |
 | Memorial Pillar | Learn about Tectonix, leave Lemonade, and receive the existing reward. | Preserve the local item requirement and reward giver without unrelated progress checks. |
 | Water Labyrinth Egg | The existing giver recognizes care for the player's Pokémon and offers the Egg. | Preserve the friendship and delivery-capacity requirements. Do not add a campaign or Trainer Rating (TR) gate. |
-| Tanoby Key and Ruins | Solve the boulder puzzle and enable the existing Unown appearances. | Keep the puzzle-to-encounter connection without Celio or Rocket completion requirements. |
+| Tanoby Key and Ruins | Solve the boulder puzzle. The chambers' wild Pokémon, Unown included, appear whether or not it is solved. | Open to anyone, without Celio or Rocket completion requirements. |
 | Smaller services and challenges | Existing tutors, Pokémon-showing requests, and facilities. | Retain their local eligibility. Celio's quest must not become a blanket requirement to use island services. |
 
 ### Travel and core services
