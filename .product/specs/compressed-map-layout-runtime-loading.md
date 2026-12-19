@@ -48,6 +48,17 @@ boundary without a fade. This is accepted. The loader does
 not preload adjacent layouts or retain a decoded-layout cache to remove that pause;
 those would extend memory lifetimes and add state the feature does not otherwise need. Faded warps use the same bounded loading model.
 
+## Layouts picked on entry
+
+A map's transition script can pick another layout with `setmaplayoutindex`: Shoal Cave's
+tides, the night roofs, Sky Pillar's floors. The first load happens before that script
+runs. When the script picked a different layout, both load paths (warp and connected-map
+crossing) load the map again from it, before the load script and anything else that reads
+the terrain. The player sees the picked terrain on arrival.
+
+The second load uses the same bounded memory and the same failure behavior as the first.
+A map whose script keeps its layout loads once.
+
 ## Access API
 
 Production code uses the map-layout module for:

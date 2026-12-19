@@ -1029,9 +1029,24 @@ bool8 SetDiveWarpDive(u16 x, u16 y)
     return SetDiveWarp(CONNECTION_DIVE, x, y);
 }
 
+// A transition script can pick another layout (setmaplayoutindex: tides, night roofs, story terrain) after the
+// map is loaded. Load the terrain again from the picked one, before anything reads it.
+static enum MapLayoutLoadError ReloadMapIfLayoutChanged(const struct MapLayout *loadedLayout)
+{
+    enum MapLayoutLoadError error;
+
+    if (gMapHeader.mapLayout == loadedLayout)
+        return MAP_LAYOUT_LOAD_OK;
+    error = InitMap();
+    if (error == MAP_LAYOUT_LOAD_OK)
+        BerryGround_OnMapLoad();
+    return error;
+}
+
 void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
 {
     const struct MapLayout *previousLayout = gMapHeader.mapLayout;
+    const struct MapLayout *loadedLayout;
     bool8 reloadPrimaryTileset;
     enum MapLayoutLoadError layoutError;
 
@@ -1049,6 +1064,7 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
         AbortMapLayoutLoad(layoutError, mapGroup, mapNum, gMapHeader.mapLayoutId);
         return;
     }
+    loadedLayout = gMapHeader.mapLayout;
     reloadPrimaryTileset = previousLayout->primaryTileset != gMapHeader.mapLayout->primaryTileset
                         || GetNumTilesInPrimary(previousLayout) != GetNumTilesInPrimary(gMapHeader.mapLayout)
                         || GetNumPalsInPrimary(previousLayout) != GetNumPalsInPrimary(gMapHeader.mapLayout);
@@ -1080,6 +1096,12 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
     SetDefaultFlashLevel();
     Overworld_ClearSavedMusic();
     RunOnTransitionMapScript();
+    layoutError = ReloadMapIfLayoutChanged(loadedLayout);
+    if (layoutError != MAP_LAYOUT_LOAD_OK)
+    {
+        AbortMapLayoutLoad(layoutError, mapGroup, mapNum, gSaveBlock1Ptr->mapLayoutId);
+        return;
+    }
     RunOnLoadMapScript();
     if (reloadPrimaryTileset)
     {
@@ -1125,9 +1147,11 @@ static bool32 LoadMapFromWarp(bool32 a1)
 {
     bool8 isOutdoors;
     bool8 isIndoors;
+    const struct MapLayout *loadedLayout;
     enum MapLayoutLoadError layoutError;
 
     LoadCurrentMapData();
+    loadedLayout = gMapHeader.mapLayout;
     isOutdoors = IsMapTypeOutdoors(gMapHeader.mapType);
     isIndoors = IsMapTypeIndoors(gMapHeader.mapType);
     if ((gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR || gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR_HNS))
@@ -1193,6 +1217,15 @@ static bool32 LoadMapFromWarp(bool32 a1)
     SetDefaultFlashLevel();
     Overworld_ClearSavedMusic();
     RunOnTransitionMapScript();
+    layoutError = ReloadMapIfLayoutChanged(loadedLayout);
+    if (layoutError != MAP_LAYOUT_LOAD_OK)
+    {
+        AbortMapLayoutLoad(layoutError, gSaveBlock1Ptr->location.mapGroup,
+                           gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->mapLayoutId);
+        return FALSE;
+    }
+    if (gMapHeader.mapLayout != loadedLayout && a1 != TRUE && isIndoors)
+        UpdateTVScreensOnMap(gBackupMapLayout.width, gBackupMapLayout.height);
     MoveAllRoamersToOtherLocationSets();
 #if IS_WAYFARER
     WayfarerWalkers_OnWarp();
