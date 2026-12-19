@@ -195,6 +195,9 @@ Keep the source geometry and make these story-independent adaptations:
   Lorelei or the Rocket confrontation.
 - Rocket Warehouse opens without passwords. It keeps its floor arrows and lets
   the player leave, with no people, battles, items, or story state.
+- Dunsparce Tunnel always loads its dug-out layout, without FRLG's National Dex
+  gate. The prospector has already struck gold, and the closed layout would
+  leave him, the hidden item, and the far exit inside solid rock.
 - Keep Lost Cave's direction puzzle and provide a valid exit from every room.
 - Dotted Hole is enterable whenever the player can perform its retained Cut
   interaction. Keep its floor route and empty Sapphire room without the gem,

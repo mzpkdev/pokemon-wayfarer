@@ -114,6 +114,13 @@ WayfarerSevii_RocketWarehouse_OnLoad::
 	setmetatile 27, 20, METATILE_SilphCo_Arrow_Up, 0
 	end
 
+@ Dunsparce Tunnel: the prospector has already dug through and struck gold, so
+@ the tunnel always loads its dug-out terrain. The closed terrain buries him,
+@ the hidden item and the far exit.
+WayfarerSevii_DunsparceTunnel_OnTransition::
+	setmaplayoutindex LAYOUT_THREE_ISLAND_DUNSPARCE_TUNNEL_DUG_OUT
+	end
+
 @ Tanoby Key: boulder placement is re-established from a Wayfarer-local
 @ completion flag after loading, while the seven push destinations retain
 @ their ordinary Strength-puzzle behavior. Temporary variables record the

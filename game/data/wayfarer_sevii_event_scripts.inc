@@ -1298,6 +1298,7 @@ SevenIsland_TanobyRuins_ViapoisChamber_Frlg_MapScripts::
 	.byte 0
 
 ThreeIsland_DunsparceTunnel_Frlg_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, WayfarerSevii_DunsparceTunnel_OnTransition
 	.byte 0
 
 SevenIsland_SevaultCanyon_TanobyKey_Frlg_MapScripts::

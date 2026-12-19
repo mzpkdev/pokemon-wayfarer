@@ -8867,7 +8867,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_FIVE_ISLAND_LOST_CAVE_ENTRANCE",
@@ -9525,7 +9526,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_2F_DOUBLES",
@@ -9539,7 +9541,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_3F_DOUBLES",
@@ -9553,7 +9556,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_4F_DOUBLES",
@@ -9567,7 +9571,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_5F_DOUBLES",
@@ -9581,7 +9586,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_6F_DOUBLES",
@@ -9595,7 +9601,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_7F_DOUBLES",
@@ -9609,7 +9616,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_8F_DOUBLES",
@@ -9623,7 +9631,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_1F_KNOCKOUT",
@@ -9637,7 +9646,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_2F_KNOCKOUT",
@@ -9651,7 +9661,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_3F_KNOCKOUT",
@@ -9665,7 +9676,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_4F_KNOCKOUT",
@@ -9679,7 +9691,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_5F_KNOCKOUT",
@@ -9693,7 +9706,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_6F_KNOCKOUT",
@@ -9707,7 +9721,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_7F_KNOCKOUT",
@@ -9721,7 +9736,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_TRAINER_TOWER_8F_KNOCKOUT",
@@ -9735,7 +9751,8 @@
       "border_height": 2,
       "border_width": 2,
       "game_version": "frlg",
-      "layout_version": "frlg"
+      "layout_version": "frlg",
+      "wayfarer_include": true
     },
     {
       "id": "LAYOUT_SEVEN_ISLAND_HOUSE_ROOM1",

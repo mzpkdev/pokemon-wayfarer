@@ -171,8 +171,28 @@ WayfarerSevii_TrainerTower_Floor_DoDoubleSecondIntro::
 	ttower_getspeech TRAINER_TOWER_TEXT_INTRO, VAR_TEMP_3
 	goto WayfarerSevii_TrainerTower_Floor_DoBattle
 
+@ Each opponent steps up to the player in turn. The last one has to leave the
+@ far end of the corridor, or the step out of the way would end inside a wall.
 WayfarerSevii_TrainerTower_Floor_DoKnockoutBattle::
 	ttower_encountermusic
+	switch VAR_TEMP_1
+	case 0, WayfarerSevii_TrainerTower_Floor_KnockoutApproach1
+	case 1, WayfarerSevii_TrainerTower_Floor_KnockoutApproach2
+	case 2, WayfarerSevii_TrainerTower_Floor_KnockoutApproach3
+
+WayfarerSevii_TrainerTower_Floor_KnockoutApproach1::
+	applymovement LOCALID_TOWER_TRAINER_KNOCKOUT, WayfarerSevii_TrainerTower_Movement_BottomKnockoutApproach
+	goto WayfarerSevii_TrainerTower_Floor_KnockoutIntro
+
+WayfarerSevii_TrainerTower_Floor_KnockoutApproach2::
+	applymovement LOCALID_TOWER_TRAINER_DOUBLES1, WayfarerSevii_TrainerTower_Movement_TopKnockoutApproach
+	goto WayfarerSevii_TrainerTower_Floor_KnockoutIntro
+
+WayfarerSevii_TrainerTower_Floor_KnockoutApproach3::
+	applymovement LOCALID_TOWER_TRAINER_SINGLES, WayfarerSevii_TrainerTower_Movement_RightKnockoutApproach
+
+WayfarerSevii_TrainerTower_Floor_KnockoutIntro::
+	waitmovement 0
 	ttower_getspeech TRAINER_TOWER_TEXT_INTRO, VAR_TEMP_1
 
 WayfarerSevii_TrainerTower_Floor_DoBattle::
@@ -394,8 +414,28 @@ WayfarerSevii_TrainerTower_Lobby_ConfirmExitEnd::
 	releaseall
 	end
 
+@ Up as well as right: from the lower lane the pair would still block both
+@ lanes of the corridor.
 WayfarerSevii_TrainerTower_Movement_DoublesTrainer2OutOfWay::
 	walk_right
+	walk_up
+	face_down
+	step_end
+
+WayfarerSevii_TrainerTower_Movement_BottomKnockoutApproach::
+	walk_up
+	walk_up
+	step_end
+
+WayfarerSevii_TrainerTower_Movement_TopKnockoutApproach::
+	walk_down
+	walk_down
+	step_end
+
+WayfarerSevii_TrainerTower_Movement_RightKnockoutApproach::
+	walk_left
+	walk_left
+	walk_left
 	step_end
 
 WayfarerSevii_TrainerTower_Movement_LastKnockoutOutOfWay::
