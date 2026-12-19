@@ -131,7 +131,8 @@ stairs. Re-entering a cleared floor keeps opponents defeated and the upward path
 open for the active run. In Knockout, each opponent walks up to the player
 before their battle. After the floor's last battle, the Double pair and the last
 Knockout opponent step aside, as in FRLG, so the corridor to the stairs is
-clear. Floor-cleared state is never copied into ordinary
+clear. A player who reaches the Double pair with fewer than two usable Pokémon
+is told so and steps back out of their reach. Floor-cleared state is never copied into ordinary
 Trainer defeat flags or a later run.
 
 The elevator asks before abandoning. Confirmation restores the party snapshot,
@@ -234,10 +235,11 @@ Run serial builds because map versions share generated files. The
 production-equivalent Wayfarer release must pass the active ROM reserve
 ([content overlay](sevii-content-overlay.md)).
 
-The climbs win each battle through the test ROM's command, so they prove the
-rooms, opponents, triggers, stairs, and prizes, not the battles' difficulty. The
-Mixed climb covers the Single layout; no journey climbs the Single format by
-itself.
+The climbs win each battle through the test ROM's command and count the battles
+on each floor, so they prove the rooms, triggers, stairs, and prizes, not who
+the opponents are or how hard they fight. The Mixed climb covers the Single
+layout. No journey climbs the Single format by itself, loses a battle, or goes
+back down to a cleared floor.
 
 ## References
 

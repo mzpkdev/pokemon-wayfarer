@@ -144,6 +144,9 @@ WayfarerSevii_TrainerTower_Floor_CheckDoubleEligibility::
 	ttower_checkdoubles
 	goto_if_eq VAR_RESULT, PLAYER_HAS_TWO_USABLE_MONS, WayfarerSevii_TrainerTower_Floor_TriggerBattle
 	msgbox WayfarerSevii_TrainerTower_Text_NeedTwoMons
+	closemessage
+	applymovement LOCALID_PLAYER, WayfarerSevii_TrainerTower_Movement_PushPlayerBack
+	waitmovement 0
 	releaseall
 	end
 
@@ -420,6 +423,10 @@ WayfarerSevii_TrainerTower_Movement_DoublesTrainer2OutOfWay::
 	walk_right
 	walk_up
 	face_down
+	step_end
+
+WayfarerSevii_TrainerTower_Movement_PushPlayerBack::
+	walk_left
 	step_end
 
 WayfarerSevii_TrainerTower_Movement_BottomKnockoutApproach::

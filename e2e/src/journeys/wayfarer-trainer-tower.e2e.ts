@@ -186,9 +186,9 @@ describe("Wayfarer Trainer Tower run lifecycle", () => {
     }
 
     // Returns the battles fought on the way to the target or, when it is the stairs, out of the room.
-    const walkTo = async (target: Point): Promise<number> => {
+    const walkTo = async (target: Point, alreadyFought = 0): Promise<number> => {
       const room = (await game.state.read()).map.name
-      let battles = 0
+      let battles = alreadyFought
       for (let count = 0; count < 120; count++) {
         const { map, player } = await game.state.read()
         if (map.name !== room || (player.x === target.x && player.y === target.y)) return battles
@@ -200,11 +200,11 @@ describe("Wayfarer Trainer Tower run lifecycle", () => {
     }
 
     // A stairway opens on the push into it, whose direction depends on the stairs.
-    const climbStairs = async (stairs: Point, next: GameMap): Promise<number> => {
-      const battles = await walkTo(stairs)
+    const climbStairs = async (stairs: Point, next: GameMap, alreadyFought = 0): Promise<number> => {
+      const battles = await walkTo(stairs, alreadyFought)
       for (const direction of ["up", "right", "left"] as const) {
         if ((await game.state.read()).map.name === next) break
-        await walkTo(stairs)
+        await walkTo(stairs, battles)
         await game.controls.press(direction, { holdFrames: 16, releaseFrames: 4 })
         for (let frame = 0; frame < 90 && (await game.state.read()).map.name !== next; frame += 6)
           await game.wait.frames(6)
@@ -216,43 +216,74 @@ describe("Wayfarer Trainer Tower run lifecycle", () => {
     return { climbStairs, walkTo, winBattles }
   }
 
+  // Takes the challenge with a party of two and climbs to 1F.
+  const startChallenge = async (choice: number) => {
+    await game.arrange({
+      checkpoint: "new-bark-after-intro",
+      party: [
+        { species: "lapras", level: 100, moves: ["surf"] },
+        { species: "pidgey", level: 100, moves: ["tackle"] },
+      ],
+      player: { facing: "up", position: { map: "sevii-trainer-tower-lobby", x: 9, y: 8 } },
+      determinism: { rngSeed: 1, textSpeed: "instant" },
+    })
+    const climb = await climber()
+
+    await game.player.move("up")
+    await game.wait.until(
+      (state) => state.dialogueOpen && state.dialogue.text.startsWith("Would you like"),
+      "Trainer Tower challenge prompt",
+    )
+    await game.controls.press("a")
+    await game.wait.frames(30)
+    await game.controls.press("a")
+    await game.wait.frames(30)
+    for (let entry = 0; entry < choice; entry++) {
+      await game.controls.press("down")
+      await game.wait.frames(8)
+    }
+    await game.controls.press("a")
+    await game.wait.until(
+      (state) => state.dialogueOpen && state.dialogue.text.startsWith("On your marks"),
+      "Trainer Tower start clock",
+    )
+    await climb.winBattles()
+    await climb.climbStairs({ x: 9, y: 2 }, floors[0]!)
+    return climb
+  }
+
+  it("turns a player with one usable Pokémon back from the Double pair", async () => {
+    const { walkTo, winBattles } = await startChallenge(1)
+    const { client } = (game as unknown as { running: RunningSkyEmu }).running
+    const symbols = await readSkyEmuSymbols(requireSymbolsPath())
+    // struct Pokemon is 100 bytes, with its current HP at 0x56.
+    await client.writeBytes(symbols.address("gPlayerParty") + 100 + 0x56, new Uint8Array(2))
+    await game.wait.until((state) => state.partyVitals[1]!.hp === 0, "fainted second Pokémon")
+
+    await walkTo({ x: 8, y: 12 })
+    await game.controls.press("right", { holdFrames: 6, releaseFrames: 14 })
+    await game.wait.until(
+      (state) => state.dialogue.text.startsWith("You need two usable"),
+      "Double battle refusal",
+    )
+    expect(await winBattles()).toBe(0)
+    await expect(game.state.read()).resolves.toMatchObject({ player: { x: 8, y: 12 } })
+  })
+
   for (const format of formats) {
     it(`climbs all eight ${format.name} floors to the owner's prize`, async () => {
-      await game.arrange({
-        checkpoint: "new-bark-after-intro",
-        party: [
-          { species: "lapras", level: 100, moves: ["surf"] },
-          { species: "pidgey", level: 100, moves: ["tackle"] },
-        ],
-        player: { facing: "up", position: { map: "sevii-trainer-tower-lobby", x: 9, y: 8 } },
-        determinism: { rngSeed: 1, textSpeed: "instant" },
-      })
-      const { climbStairs, walkTo, winBattles } = await climber()
-
-      await game.player.move("up")
-      await game.wait.until(
-        (state) => state.dialogueOpen && state.dialogue.text.startsWith("Would you like"),
-        "Trainer Tower challenge prompt",
-      )
-      await game.controls.press("a")
-      await game.wait.frames(30)
-      await game.controls.press("a")
-      await game.wait.frames(30)
-      for (let entry = 0; entry < format.choice; entry++) {
-        await game.controls.press("down")
-        await game.wait.frames(8)
-      }
-      await game.controls.press("a")
-      await game.wait.until(
-        (state) => state.dialogueOpen && state.dialogue.text.startsWith("On your marks"),
-        "Trainer Tower start clock",
-      )
-      await winBattles()
-
-      await climbStairs({ x: 9, y: 2 }, floors[0]!)
+      const { climbStairs, walkTo, winBattles } = await startChallenge(format.choice)
       const fought: number[] = []
-      for (const next of [...floors.slice(1), "sevii-trainer-tower-roof"] as const)
-        fought.push(await climbStairs({ x: 15, y: 6 }, next))
+      for (const [floor, next] of [...floors.slice(1), "sevii-trainer-tower-roof" as const].entries()) {
+        let battles = 0
+        // The pair watch two lanes, each with its own trigger: take the lower one on every other floor.
+        if (format.name === "Double" && floor % 2 === 1) {
+          await walkTo({ x: 8, y: 13 })
+          battles = await walkTo({ x: 9, y: 13 })
+          expect(battles).toBe(1)
+        }
+        fought.push(await climbStairs({ x: 15, y: 6 }, next, battles))
+      }
       expect(fought).toEqual(format.battles)
 
       await walkTo({ x: 9, y: 8 })
