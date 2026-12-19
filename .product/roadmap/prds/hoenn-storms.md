@@ -25,7 +25,7 @@ and Alpha Sapphire also placed them in Hoenn's skies.
 3. The Pokémon is in the open, in the middle of the storm. There is no cave.
 
 The storms use eight spots, two each on Routes 114, 115, 116 and 118. These are
-the spots where Groudon's cave used to open.
+where Groudon's cave used to open, or just beside it.
 
 ### The three storms
 

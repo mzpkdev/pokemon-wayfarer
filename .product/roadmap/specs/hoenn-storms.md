@@ -62,13 +62,23 @@ The new storms are considered only when `FLAG_DEFEATED_GROUDON` and
 `FLAG_DEFEATED_KYOGRE` are both set. In Wayfarer, only a capture sets them. A
 resting Groudon or Kyogre is not enough.
 
+Those names work in Hoenn's map scripts. In C they are 0, so use
+`HOENN_DEFEATED_GROUDON_FLAG`, `HOENN_DEFEATED_KYOGRE_FLAG` and
+`HOENN_VAR_ID(...)`, as `CreateAbnormalWeatherEvent` does.
+
 The candidates are, in order:
 
 1. Tornadus and Thundurus, each if unresolved and not resting.
 2. Landorus, if both of them are resolved, and it is unresolved and not resting.
 
 With at least one candidate, pick one at random, then one of its eight spots at
-random, and reset the step counter. `FLAG_TEMP_2` guards this as it does today.
+random, and reset the step counter.
+
+Start a storm when `FLAG_TEMP_2` is clear, as today, or when the location is
+`ABNORMAL_WEATHER_NONE`. The second case is new. A storm can run out while the
+player walks around the same floor, and today the scientist then reads a map
+name from before the start of the list. Fix it for Groudon and Kyogre's storms
+too.
 
 | Case | The scientist says |
 | --- | --- |
@@ -95,8 +105,9 @@ talks about diving, so he does not change.
 ### On the route
 
 Each of the four routes gains two `wayfarer_only` objects at the end of its
-`object_events`, one for each spot. They face down and do not move. Their
-graphics come from one object graphics variable that no connected map uses.
+`object_events`, one for each spot. They face down and do not move. All
+eight take their graphics from `VAR_OBJ_GFX_ID_1`. The neighboring maps use only
+variables 0 and 3, and there is never more than one storm.
 
 One object moved with `setobjectxyperm` would not do. The spots on Routes 114 and
 116 have different elevations, and that command changes only the position.
@@ -113,7 +124,9 @@ On transition, the route script:
 | Thundurus | `WEATHER_RAIN_THUNDERSTORM` | Rain. `B_THUNDERSTORM_TERRAIN` is off, so no Electric Terrain |
 | Landorus | `WEATHER_SANDSTORM` | Sandstorm |
 
-Each spot is the open tile below the old cave mouth:
+Each spot is the open tile below the old cave mouth, except Route 118 east. There,
+that tile is in a narrow passage to three Berry trees, so the spot is on the open
+ground just south of it.
 
 | Spot | Tile | Elevation |
 | --- | --- | ---: |
@@ -123,12 +136,17 @@ Each spot is the open tile below the old cave mouth:
 | Route 115 east | 36,11 | 3 |
 | Route 116 north | 59,14 | 4 |
 | Route 116 south | 79,7 | 3 |
-| Route 118 east | 42,7 | 3 |
+| Route 118 east | 42,10 | 3 |
 | Route 118 west | 9,7 | 3 |
 
 All eight are walkable and reached the same way as Groudon's cave. By the
 collision data, an object there closes no path. Only an empty corner, 7,47 on
 Route 114, is cut off.
+
+The leaves need an engine fix. `WEATHER_LEAVES` loads its graphics only in
+`Leaves_InitAll`, which runs after a warp. Walking in from a connected route
+calls only `Leaves_InitVars`, so the leaves would draw as garbage. Load the sheet
+and palettes on that path too, as `Rain_Main` does for rain.
 
 ### Encounter
 
@@ -156,7 +174,8 @@ The route's frame script already runs the ending when
 script. For the new values, that script:
 
 - shows a new message, before the check that treats every value from 9 up as rain;
-- removes the object during the fade, if it is still there; and
+- sets both hide flags, then removes both objects, during the fade;
+- clears any leaves while the screen is black; and
 - leaves the map tiles alone.
 
 | Storm | Message |
@@ -164,6 +183,13 @@ script. For the new values, that script:
 | Gale | "The howling winds appear to have died down…" |
 | Thunderstorm | "The lightning appears to have moved on…" |
 | Sandstorm | "The sandstorm appears to have settled…" |
+
+The hide flags must be set directly. `removeobject` sets one only if the object
+is loaded, and the player may be at the far end of the route. Otherwise the
+Pokémon would still be standing there after the storm.
+
+The leaves need the extra step because `Leaves_Finish` drops one at a time, over
+about seven seconds. They would fall long after the message says the wind is gone.
 
 Away from the route, the storm ends silently, as today.
 
@@ -190,14 +216,18 @@ Away from the route, the storm ends silently, as today.
   weather, Pokémon and tile appear there, no cave opens, and the other three
   routes are normal.
 - **Access:** reach and talk to the Pokémon at all eight spots. Walk past each
-  one to everything beyond it, including the HP Up on Route 116.
+  one to everything beyond it, including the HP Up on Route 116 and the
+  Berry trees on Route 118, without Cut.
 - **Arrival:** enter by walking in from a connected route, by Fly, and from a
-  building or cave on the route.
+  building or cave on the route. Check the leaves each way, walking in above all.
 - **Time:** the storm ends on the 1,000th step, both on the route, with its
-  message and no Pokémon left behind, and away from it.
+  message, and away from it. Let it end on the route with the spot off-screen, then
+  walk there: the Pokémon is gone.
 - **Outcomes:** catch, driven off, run, teleport and loss for all three. After a
   catch or a flee, the weather clears at once. After running, the Pokémon is back
   on re-entry only while the storm lasts.
+- **Asking again:** let a storm run out on the Institute's second floor without
+  leaving, then ask. A new storm starts, with a real route name.
 - **Rest:** driven off, it is never reported that day and can be the next.
 - **Order:** Landorus is never reported before both others are caught.
 - **Saving:** save and reload in each storm, before and after running from the
