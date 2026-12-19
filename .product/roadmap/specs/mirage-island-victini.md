@@ -8,13 +8,12 @@ Implemented: No
 This specification defines when Mirage Island appears and the Victini encounter
 on it. Wayfarer only. No `map.bin` changes.
 
-It depends on three things:
+It depends on two things:
 
 - [Legendaries never faint](legendaries-never-faint.md) defines the hold at 1 HP,
   the flee and the rest. It ships first.
 - [Puzzle legendaries](puzzle-legendaries.md) defines the shared rating check and
   the "vanished" line. Whichever of the two ships first adds them.
-- The layout fix below ships first, or with this.
 
 ### Current Wayfarer behavior
 
@@ -25,26 +24,10 @@ It depends on three things:
   `LAYOUT_ROUTE130_MIRAGE_ISLAND`. When false, it sets `FLAG_TEMP_11` to
   `FLAG_TEMP_1F` to hide anything on the island; only the first, the Berry
   tree's, is used.
-- **The island's terrain does not load on arrival.** Both `LoadMapFromWarp` and
-  `LoadMapFromCameraTransition` (`game/src/overworld.c`) call `InitMap` before the
-  transition script runs, and nothing loads the map again after the script picks
-  another layout. On an island day the player finds open sea with a Berry tree on
-  it. The island shows only after saving on the route and reloading.
 - The old man in `PacifidlogTown_House5` and Route 130's ambient cries also read
   it.
 
 ## Behavior
-
-### Layout fix
-
-When a transition script changes the layout, load the map again from the new one,
-on both load paths, after the transition script and before `RunOnLoadMapScript`.
-A failed load stops the same way the first one does.
-
-This is a bug outside Mirage Island. Every map whose transition script calls
-`setmaplayoutindex` has it, including Shoal Cave, Sky Pillar, Route 131, Route 111
-and Lake of Rage. It should be its own pull request, with each of those maps
-checked.
 
 ### The daily rule
 
@@ -178,4 +161,3 @@ in `test_obtainability.py`. The script names the species in `setwildbattle` or
 - [Island check](../../../game/src/time_events.c)
 - [Daily draws](../../../game/src/wayfarer_daily_slots.c)
 - [Route 130](../../../game/data/maps/Route130/scripts.inc) and [Pacifidlog house](../../../game/data/maps/PacifidlogTown_House5/scripts.inc)
-- [Map loading](../../../game/src/overworld.c)

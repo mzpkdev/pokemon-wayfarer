@@ -240,7 +240,20 @@ export const maps = {
   "route-116": { mapGroup: 31, mapNum: 31 },
   "weather-institute-2f": { mapGroup: 63, mapNum: 1 },
   "weather-institute-1f": { mapGroup: 63, mapNum: 0 },
+  "sky-pillar-1f": { mapGroup: 55, mapNum: 79 },
+  "sky-pillar-2f": { mapGroup: 55, mapNum: 80 },
+  "sky-pillar-3f": { mapGroup: 55, mapNum: 81 },
+  "sky-pillar-4f": { mapGroup: 55, mapNum: 82 },
+  "sky-pillar-5f": { mapGroup: 55, mapNum: 84 },
   "sky-pillar-top": { mapGroup: 55, mapNum: 85 },
+  "shoal-cave-entrance": { mapGroup: 55, mapNum: 46 },
+  "shoal-cave-inner-room": { mapGroup: 55, mapNum: 47 },
+  "sootopolis-city": { mapGroup: 31, mapNum: 7 },
+  "lake-of-rage": { mapGroup: 24, mapNum: 23 },
+  "tin-tower-roof": { mapGroup: 24, mapNum: 49 },
+  "celadon-apartments-roof": { mapGroup: 17, mapNum: 6 },
+  "celadon-department-store-roof": { mapGroup: 17, mapNum: 15 },
+  "goldenrod-department-store-roof": { mapGroup: 5, mapNum: 26 },
   "terra-cave-entrance": { mapGroup: 55, mapNum: 104 },
   "terra-cave-end": { mapGroup: 55, mapNum: 105 },
   "route-124": { mapGroup: 31, mapNum: 39 },
@@ -248,6 +261,8 @@ export const maps = {
   "route-105": { mapGroup: 31, mapNum: 20 },
   "route-127": { mapGroup: 31, mapNum: 42 },
   "route-129": { mapGroup: 31, mapNum: 44 },
+  "route-130": { mapGroup: 31, mapNum: 45 },
+  "route-131": { mapGroup: 31, mapNum: 46 },
   "underwater-route-105": { mapGroup: 31, mapNum: 55 },
   "underwater-route-125": { mapGroup: 31, mapNum: 56 },
   "underwater-route-127": { mapGroup: 31, mapNum: 52 },
@@ -589,6 +604,8 @@ export const storyVars = {
   dragonsDenQuiz: 0x4060,
   farawayIslandStepCounter: 0x403a,
   repelStepCount: 0x4021,
+  // VAR_MIRAGE_RND_H: Mirage Island is out while a party Pokémon's personality ends in it.
+  mirageIslandNumber: 0x4024,
   celadonHideoutElevatorFloor: 0x40d9,
   newBarkTownLabState: 0x4074,
   silverChapter: 0xf009,
@@ -632,6 +649,8 @@ export const storyVars = {
   hoennAbnormalWeatherShouldEnd: 0x7039,
   hoennWeatherInstituteState: 0x70b3,
   hoennSkyPillarState: 0x70ca,
+  // 3: the tower is gone for good.
+  hoennMirageTowerState: 0x70cb,
   hoennSkyPillarCryDone: 0x70d7,
   hoennRustboroCityState: 0x705a,
   hoennRusturfTunnelState: 0x709a,
@@ -671,6 +690,8 @@ export const storyVars = {
 
 export const storyFlags = {
   hasMatchCall: 0x1f3,
+  // FLAG_DAY_POKEMON hides the day's Pokémon: set from evening to dawn, refreshed every in-game minute.
+  nightOut: 0x25c,
   // FLAG_ADDED_MATCH_CALL_TO_POKENAV: the Pokégear's main menu offers MATCH CALL.
   pokegearMatchCall: 0x246,
   // FLAG_ENABLE_PROF_BIRCH_MATCH_CALL: the home professor (Oak, Elm or Birch) is in the Pokégear.
@@ -698,6 +719,14 @@ export const storyFlags = {
   dexnavSearching: 0xe0a3,
   dexnavGet: 0xe0a4,
   dexnavDetectorMode: 0xe0a5,
+  // Coast bank slots 6-7 and 12-13: the boulders that stop Seafoam's currents have not been dropped yet.
+  hideSeafoamB3fBoulder1: 0xe006,
+  hideSeafoamB3fBoulder2: 0xe007,
+  hideSeafoamB4fBoulder1: 0xe00c,
+  hideSeafoamB4fBoulder2: 0xe00d,
+  // Coast bank slots 14-15: the boulders have stopped Seafoam's currents.
+  seafoamB3fCurrentStopped: 0xe00e,
+  seafoamB4fCurrentStopped: 0xe00f,
   // Johto story flags (coast bank slots 128-135).
   johtoRadioTowerResolved: 0xe080,
   johtoSetupViolet: 0xe081,
