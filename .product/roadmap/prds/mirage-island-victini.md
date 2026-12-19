@@ -31,7 +31,7 @@ kept it on a small island of its own.
 
 ### How the player finds out
 
-Pacifidlog Town is one short route away. The old man there already says each day
+Pacifidlog Town is nearby, just past Route 131. The old man there already says each day
 whether he can see the island. He now also hints that it is worth asking again,
 and at what is on it.
 
@@ -40,7 +40,7 @@ also simply find it.
 
 ### Victini
 
-Victini stands in the open at the north end of the island, past the tall grass.
+Victini stands in the open at the north end of the island, near the tall grass.
 
 - It is there whenever the island is, until it is caught.
 - Below TR 120 it watches the player warily, like Wayfarer's other legendaries.
@@ -66,10 +66,10 @@ to visit before they are ready for Victini, and after they have caught it.
 
 ## Balance
 
-Victini is level 50, like most of Wayfarer's mythicals.
+Victini is level 50, like Mew and Jirachi.
 
-The island is out about once every eight hours of play, and the longest wait is
-about fourteen. A failed attempt costs a wait for the next appearance, which is
+The island is out about once every eight hours of play, and never stays away for
+more than about twelve. A failed attempt costs a wait for the next appearance, which is
 longer than for other legendaries. That is the price of the place, and the
 reason its days can't be rarer.
 
