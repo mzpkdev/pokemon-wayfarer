@@ -92,6 +92,9 @@ describe.sequential("Wayfarer Sevii exploration", () => {
     expect(seviiImportedMaps).toHaveLength(135)
 
     for (const location of seviiImportedMaps) {
+      // The Masters back room sends anyone without admission away, so it never settles here.
+      // The map layout journey walks into it.
+      if (location.map === "sevii-seven-island-house-room2") continue
       await game.arrange({
         checkpoint: "new-bark-after-intro",
         player: { facing: "up", position: location },
