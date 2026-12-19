@@ -39,26 +39,26 @@ the arrival warp, and leaves the room's exits reachable.
 
 | Species | Level | Map | Tile | Appears when |
 | --- | ---: | --- | --- | --- |
-| `SPECIES_DIALGA` | 70 | `RuinsOfAlph_WordsRoom4_hns` | 12,6 | `FLAG_COMPLETED_KABUTO_PUZZLE` |
-| `SPECIES_PALKIA` | 70 | `RuinsOfAlph_WordsRoom3_hns` | 4,6 | `FLAG_COMPLETED_OMANYTE_PUZZLE` |
-| `SPECIES_GIRATINA_ALTERED` | 70 | `RuinsOfAlph_WordsRoom2_hns` | 4,6 | `FLAG_COMPLETED_AERODACTYL_PUZZLE` |
+| `SPECIES_XERNEAS` | 70 | `RuinsOfAlph_WordsRoom4_hns` | 12,6 | `FLAG_COMPLETED_KABUTO_PUZZLE` |
+| `SPECIES_ZYGARDE_50` | 70 | `RuinsOfAlph_WordsRoom3_hns` | 4,6 | `FLAG_COMPLETED_OMANYTE_PUZZLE` |
+| `SPECIES_YVELTAL` | 70 | `RuinsOfAlph_WordsRoom2_hns` | 4,6 | `FLAG_COMPLETED_AERODACTYL_PUZZLE` |
 | `SPECIES_HOOPA_CONFINED` | 50 | `Route110_TrickHouseEnd` | 8,4 | Trick House finished (below) |
-| `SPECIES_UXIE` | 50 | `SevenIsland_TanobyRuins_MoneanChamber_Frlg` | 11,8 | `FLAG_WAYFARER_SEVII_TANOBY_COMPLETE` |
-| `SPECIES_MESPRIT` | 50 | `SevenIsland_TanobyRuins_DilfordChamber_Frlg` | 11,8 | `FLAG_WAYFARER_SEVII_TANOBY_COMPLETE` |
-| `SPECIES_AZELF` | 50 | `SevenIsland_TanobyRuins_ViapoisChamber_Frlg` | 11,8 | `FLAG_WAYFARER_SEVII_TANOBY_COMPLETE` |
-| `SPECIES_HEATRAN` | 50 | `SixIsland_DottedHole_SapphireRoom_Frlg` | 7,5 | `FLAG_WAYFARER_SEVII_SAPPHIRE_STOLEN` |
+| `SPECIES_GLASTRIER` | 50 | `SevenIsland_TanobyRuins_MoneanChamber_Frlg` | 11,8 | `FLAG_WAYFARER_SEVII_TANOBY_COMPLETE` |
+| `SPECIES_SPECTRIER` | 50 | `SevenIsland_TanobyRuins_DilfordChamber_Frlg` | 11,8 | `FLAG_WAYFARER_SEVII_TANOBY_COMPLETE` |
+| `SPECIES_CALYREX` | 50 | `SevenIsland_TanobyRuins_ViapoisChamber_Frlg` | 11,8 | `FLAG_WAYFARER_SEVII_TANOBY_COMPLETE` |
+| `SPECIES_VOLCANION` | 50 | `SixIsland_DottedHole_SapphireRoom_Frlg` | 7,5 | `FLAG_WAYFARER_SEVII_SAPPHIRE_STOLEN` |
 
 Objects use `OBJ_EVENT_GFX_SPECIES` graphics, face down and do not move. The
-three dragons have 64x64 sprites and cover part of the words written on the
-floor until they are gone. The other five are 32x32.
+three in the Ruins of Alph have 64x64 sprites and cover part of the words
+written on the floor until they are gone. The other five are 32x32.
 
 ### State
 
 Each encounter has a saved resolved flag:
 
-- Dialga, Palkia, Giratina and Hoopa use `FLAG_WAYFARER_<SPECIES>_RESOLVED` in
+- Xerneas, Yveltal, Zygarde and Hoopa use `FLAG_WAYFARER_<SPECIES>_RESOLVED` in
   the Coast bank, which has free slots from 166 to 191.
-- Uxie, Mesprit, Azelf and Heatran use
+- Glastrier, Spectrier, Calyrex and Volcanion use
   `FLAG_WAYFARER_SEVII_<SPECIES>_RESOLVED` in the Sevii bank, which has free
   slots from 207 to 255.
 
@@ -88,7 +88,7 @@ Interacting with a visible legendary:
 
 Readiness text, with the species name filled in:
 
-> DIALGA watches you warily.
+> XERNEAS watches you warily.
 >
 > You need more experience before you can challenge it.
 
@@ -101,9 +101,9 @@ Readiness text, with the species name filled in:
 The shared `Common_EventScript_LegendaryFlewAway` is not used, because most of
 these species do not fly. One new shared script shows the "vanished" line.
 
-Battle presentation: Hoopa uses the mythical transition and music that Mew,
-Celebi and Jirachi use (`B_TRANSITION_GRID_SQUARES`, `MUS_VS_MEW`), in both
-`BattleSetup_StartLegendaryBattle` and `GetBattleBGM`. The other seven use the
+Battle presentation: Hoopa and Volcanion use the mythical transition and music
+that Mew, Celebi and Jirachi use (`B_TRANSITION_GRID_SQUARES`, `MUS_VS_MEW`),
+in both `BattleSetup_StartLegendaryBattle` and `GetBattleBGM`. The other six use the
 default legendary presentation.
 
 ### Ruins of Alph
@@ -168,9 +168,9 @@ who ran can try again.
   >
   > It's growing warm underfoot.
 
-- Heatran does not appear during that visit. It appears on the next entry,
+- Volcanion does not appear during that visit. It appears on the next entry,
   including through the 1F ladder the room leads to.
-- Heatran depends only on the theft flag. Later Warehouse, Sapphire and Celio
+- Volcanion depends only on the theft flag. Later Warehouse, Sapphire and Celio
   state never hides it.
 - It must not block the Braille sign at 7,2 or either warp.
 
@@ -178,8 +178,9 @@ who ran can try again.
 
 The Sevii maps show only events listed in
 `game/src/data/wayfarer_sevii_maps.json`, matched by index to the source
-`map.json`. Uxie, Mesprit and Azelf are `exploration` content, since the Key
-that wakes them is. Heatran is `story` content, like the Sapphire scene.
+`map.json`. Glastrier, Spectrier and Calyrex are `exploration` content, since
+the Key that wakes them is. Volcanion is `story` content, like the Sapphire
+scene.
 
 For each of the four encounters:
 
@@ -193,7 +194,7 @@ For each of the four encounters:
 3. Add the content IDs to the owning domain's inventory, and regenerate the
    recorded projection hashes.
 
-Heatran also needs its state declared, which the checks require of story
+Volcanion also needs its state declared, which the checks require of story
 content:
 
 - a `contracts.states` entry for each of its two flags, with slot, readers,
@@ -205,9 +206,9 @@ content:
 
 With each site, in the same pull request:
 
-- Remove `dexNotRequired` from the species that become obtainable: Dialga,
-  Palkia, Giratina, Uxie, Mesprit, Azelf and Heatran. Hoopa has no such mark;
-  it is excused as a mythical.
+- Remove `dexNotRequired` from the species that become obtainable: Xerneas,
+  Yveltal, Zygarde, Glastrier, Spectrier and Calyrex. Hoopa and Volcanion have
+  no such mark; they are excused as mythicals.
 - Rewrite `game/tools/wayfarer_pokedex/obtainability.json` with the audit tool,
   and drop the species from `game/test/pokedex_obtainability.c`.
 - Encounter scripts name the species in `setwildbattle` or `seteventmon`, which
@@ -218,8 +219,9 @@ The audit cannot see Sevii scripts today. It reads only files that
 level deeper. It also ignores script labels named only in the Sevii manifest.
 The first Sevii pull request must make it follow nested includes and count
 manifest `wayfarer_script` labels as references, with a test on an encounter
-found only in the Sevii Islands. Without this, the four Sevii species fail the
-audit as soon as `dexNotRequired` is removed.
+found only in the Sevii Islands. Without this, Glastrier, Spectrier and Calyrex
+fail the audit as soon as `dexNotRequired` is removed, and Volcanion stays
+recorded as unobtainable.
 
 ## Validation
 
@@ -234,7 +236,7 @@ audit as soon as `dexNotRequired` is removed.
   Mechadoll, and only then see the ring. Check No at the prompt, running from
   Hoopa and returning, leaving by the corridor, the leftover Nugget, and that
   the Trick Master never reappears.
-- **Dotted Hole:** Heatran is absent before Celio's request, before the theft
+- **Dotted Hole:** Volcanion is absent before Celio's request, before the theft
   and during the theft visit. It is present after, through Warehouse clear and
   Celio's repair. The theft scene still advances the Warehouse.
 - **Access:** reach each Ruins of Alph chamber door in play and note which field
