@@ -170,8 +170,10 @@ The existing lifecycle applies independently to each active record:
 - creating the battle uses the saved species, level, personality, IVs, HP,
   status, contest conditions, and shiny state;
 - fleeing or another nonresolving outcome writes current HP and status back and
-  relocates only the encountered record; and
-- catching or defeating the Pokémon deactivates only the encountered record.
+  relocates only the encountered record;
+- driving the Pokémon off starts that record's rest, as
+  [Legendaries never faint](legendaries-never-faint.md#roamers) defines; and
+- catching the Pokémon deactivates only the encountered record.
 
 Roamers retain their authored fixed levels and do not pass through ordinary
 Trainer Rating (TR) wild-level projection. The engine must continue to track the
@@ -193,7 +195,7 @@ The two regional Lati choices are independent. Any combination is valid:
 | Latios | Latias | One regional record of each species |
 | Latios | Latios | Two independent Latios records in their own territories |
 
-Defeat or capture state is also independent. Species identity must never be used
+Rest and capture state is also independent. Species identity must never be used
 as a substitute for regional encounter ownership.
 
 ### Hoenn Southern Island access
@@ -224,16 +226,16 @@ On entry, select the static encounter only from Hoenn's saved television choice:
 | `1` (roaming Latios) | Level 50 Latias | Soul Dew |
 
 Do not read HNS's Lati choice and do not inspect which roaming records are active,
-caught, or defeated. Southern Island remains available whether the selected
+resting, or caught. Southern Island remains available whether the selected
 Hoenn roamer is still roaming or has been resolved.
 
-Running, teleporting, losing, or interrupting the battle before a resolving
-outcome leaves the encounter available. Catching sets the Hoenn caught state;
-defeating sets the Hoenn defeated state. Either resolving state hides the Hoenn
-island encounter on later visits without changing the HNS island or any roaming
-record. In Wayfarer, later Hoenn Hall of Fame clears must not clear the Hoenn
-Southern Island defeated flag. Other event-legendary reset behavior remains
-unchanged.
+Running, teleporting, losing, or interrupting the battle leaves the encounter
+available. Driving it off starts the encounter's rest, and it is back the next
+in-game day. Catching sets the Hoenn caught state, which hides the Hoenn island
+encounter on later visits without changing the HNS island or any roaming record.
+Nothing sets the Hoenn defeated state any more. In Wayfarer, later Hoenn Hall of
+Fame clears must not clear the Hoenn caught state. Other event-legendary reset
+behavior remains unchanged.
 
 ## Validation
 
@@ -253,8 +255,8 @@ Automated validation must cover:
   group, including colliding map-number fixtures from another group;
 - HP, status, personality, IV, shiny state, and encounter ownership persisting
   after a nonresolving battle and save/reload;
-- catching or defeating one record deactivating only that record, including when
-  Kanto and Hoenn contain the same species;
+- catching one record deactivating only that record, and driving one off resting
+  only that record, including when Kanto and Hoenn contain the same species;
 - repeated Hall of Fame and general-TV paths leaving a committed or resolved
   Hoenn roamer unchanged;
 - an owned Eon Ticket exposing Hoenn Southern Island only after a committed

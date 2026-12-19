@@ -51,8 +51,9 @@ encounter rules when player and Pokémon occupy the same eligible route.
 
 Its individual identity persists for the life of the encounter. Personality,
 individual values, current HP, status, and other saved battle attributes survive
-fleeing and regional travel. Catching or defeating it resolves only this Hoenn
-roamer and prevents it from returning.
+fleeing and regional travel. Only catching it resolves this Hoenn roamer and
+prevents it from returning. It [never faints](legendaries-never-faint.md): driven
+to its last HP, it leaves its routes and is back, healed, the next in-game day.
 
 Roaming encounters retain their authored level and remain outside ordinary wild
 level scaling. This feature does not make Latias or Latios easier to locate,
@@ -62,8 +63,8 @@ prevent them from fleeing, or change their battle behavior.
 
 Wayfarer treats Johto, Kanto, and Hoenn as separate roaming territories. Each
 roamer remains in the routes authored for its own regional quest. Starting,
-restarting, encountering, catching, or defeating a roamer in one territory must
-not alter a roamer in another.
+restarting, encountering, catching, or driving off a roamer in one territory
+must not alter a roamer in another.
 
 The supported simultaneous set is:
 
@@ -87,9 +88,9 @@ service. The island contains the opposite sibling from that choice:
 | Latios | Level 50 Latias holding Soul Dew |
 
 This is a static scripted encounter rather than a roamer. Running or otherwise
-leaving without resolving the battle keeps it available. Catching or defeating
-it resolves the Hoenn Southern Island encounter once. A later Hall of Fame clear
-must not restore a resolved encounter.
+leaving without resolving the battle keeps it available. Only catching it
+resolves the Hoenn Southern Island encounter. Driven off, it is back the next
+in-game day. A later Hall of Fame clear must not restore a resolved encounter.
 
 The Eon Ticket is a shared Wayfarer travel credential: the same owned Key Item
 may authorize each campaign's own Southern Island destination. Each island uses
@@ -105,7 +106,7 @@ new way to obtain the ticket.
 - Do not redesign Eon Ticket acquisition, S.S. Tidal's unrelated destinations,
   ordinary wild encounters, Pokédex rules, Trainer Rating (TR), or legendary
   readiness policy.
-- Do not merge Kanto and Hoenn Lati choice, capture, defeat, or island state.
+- Do not merge Kanto and Hoenn Lati choice, capture, rest, or island state.
 - Do not require a prerelease save migration. The project has no public save
   compatibility baseline.
 
@@ -134,17 +135,20 @@ at a Hoenn dock must not consume it or resolve either island encounter.
 - Flee after damaging or inflicting status on the Hoenn roamer, travel between
   regions, save and reload, and encounter it again with the same identity and
   battle state.
-- Catch and defeat each regional roamer separately. Confirm only the resolved
-  encounter disappears and no Hall of Fame or TV replay recreates it.
+- Catch one regional roamer and drive off another. Confirm only the caught one
+  is gone for good, the other returns the next day, and no Hall of Fame or TV
+  replay recreates a caught one.
 - Obtain the Eon Ticket and use the Hoenn S.S. Tidal service. Confirm Southern
   Island contains the opposite species at level 50 with Soul Dew for each choice.
 - Obtain the Eon Ticket before making the Hoenn television choice. Confirm the
   Hoenn Southern Island destination and encounter remain unavailable.
-- Run from the Southern Island encounter and retry it. Catch or defeat it and
-  confirm it does not return, including after another Hoenn Hall of Fame clear.
+- Run from the Southern Island encounter and retry it. Drive it off and confirm
+  it returns the next day. Catch it and confirm it does not return, including
+  after another Hoenn Hall of Fame clear.
 
 ## References
 
+- [Legendaries never faint](legendaries-never-faint.md)
 - [Wayfarer Hoenn integration](../../prds/wayfarer-hoenn-integration.md)
 - [Wayfarer Hoenn content port](../../specs/wayfarer-hoenn-content-port.md)
 - [Emerald open-world region traversal](../../specs/emerald-open-world-region-traversal.md)
