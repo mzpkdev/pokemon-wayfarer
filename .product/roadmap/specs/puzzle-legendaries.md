@@ -66,13 +66,16 @@ Slot numbers are the implementer's choice. Real Wayfarer flags are required,
 because imported FRLG aliases can be zero in Wayfarer's flag table.
 
 Each object also has a hide flag. The map's transition script recomputes it on
-every entry: the object is hidden unless its "appears when" condition holds and
-its resolved flag is clear.
+every entry: the object is hidden unless its "appears when" condition holds, its
+resolved flag is clear and it is not resting.
 
 - In Johto and Hoenn the hide flag is a temporary one (`FLAG_TEMP_*`), so it
   takes no save space.
 - In the Sevii Islands it is `FLAG_WAYFARER_SEVII_HIDE_<SPECIES>`. The Sevii
   content checks reject temporary flags on these objects.
+
+Each encounter also takes one rest bit from
+[Legendaries never faint](legendaries-never-faint.md#rest), which ships first.
 
 No Hall of Fame, blackout or new-day script may clear a resolved flag.
 
@@ -94,7 +97,8 @@ Readiness text, with the species name filled in:
 
 | Outcome | Result |
 | --- | --- |
-| Caught or defeated | Set the resolved flag and remove the object. It never returns. |
+| Caught | Set the resolved flag and remove the object. It never returns. |
+| Driven off | Start its rest, remove the object and show the shared rest line. It is back the next in-game day. |
 | Ran or teleported | Remove the object and show "The {species} vanished!" It is back on the next map entry. |
 | Lost or drew | The normal blackout runs. It is there on the next visit. |
 
@@ -127,14 +131,14 @@ had no room for the tent: the level is already 8, but the Mechadoll still owes
 the player the tent.
 
 **Entrance.** Both scripts that show the note (entrance states 4 and 5) go on
-to a prompt while Hoopa is available and unresolved:
+to a prompt while Hoopa is available, unresolved and not resting:
 
 > A golden ring is hanging in the air behind the scroll.
 >
 > Step through it?
 
 Yes warps to the end room at 10,2. No closes the prompt. Once Hoopa is resolved,
-only the note shows.
+and while it rests, only the note shows.
 
 **End room.** On transition, while Hoopa is available:
 
@@ -142,7 +146,7 @@ only the note shows.
   that stops the player leaving both run only when it is 0, so neither runs.
 - Skip `SetTrickHouseNuggetFlag`, so a Nugget the player left behind stays
   available.
-- Show Hoopa if it is unresolved.
+- Show Hoopa if it is unresolved and not resting.
 
 The first visit, at level 7, is unchanged. Level 8 is set in the middle of that
 visit, so Hoopa first appears after the player leaves and comes back through
@@ -232,8 +236,8 @@ recorded as unobtainable.
   At the Ruins, cover both orders of puzzle and sensor.
 - **Rating:** at `WAYFARER_LEGENDARY_TR - 1` the readiness text shows and no
   state changes. At the threshold the battle starts at the table's level.
-- **Outcomes:** catch, defeat, run, teleport and blackout for each script, then
-  re-enter, save and reload. Only catch and defeat are permanent, and they stay
+- **Outcomes:** catch, driven off, run, teleport and blackout for each script,
+  then re-enter, save and reload. Only a catch is permanent, and it stays
   permanent after a Hall of Fame in each region.
 - **Trick House:** finish room 8 with a full PC, collect the tent from the
   Mechadoll, and only then see the ring. Check No at the prompt, running from
