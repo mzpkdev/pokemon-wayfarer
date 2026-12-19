@@ -10,7 +10,7 @@ on it. Wayfarer only. No `map.bin` changes.
 
 It depends on three things:
 
-- [Legendaries never faint](legendaries-never-faint.md) defines the hold at 1 HP,
+- [Legendaries never faint](../../specs/legendaries-never-faint.md) defines the hold at 1 HP,
   the flee and the rest. It ships first.
 - [Puzzle legendaries](puzzle-legendaries.md) defines the shared rating check and
   the "vanished" line. Whichever of the two ships first adds them.
@@ -101,7 +101,7 @@ State:
 
 - `FLAG_WAYFARER_VICTINI_RESOLVED` in the Coast bank, a free slot from 166 to
   191. Only a catch sets it, and nothing clears it.
-- One rest bit from [Legendaries never faint](legendaries-never-faint.md#rest),
+- One rest bit from [Legendaries never faint](../../specs/legendaries-never-faint.md#rest),
   with no saved hide flag.
 
 Interaction:

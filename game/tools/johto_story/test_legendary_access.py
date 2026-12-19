@@ -117,7 +117,7 @@ class SouthernIslandLati(unittest.TestCase):
         self.assertNotIn('SouthernIsland_Interior_Text_Sign', interp.messages)
 
     def test_a_resolved_lati_stays_resolved(self):
-        for flag in ('FLAG_DEFEATED_LATIAS_OR_LATIOS', 'FLAG_CAUGHT_LATIAS_OR_LATIOS'):
+        for flag in ('FLAG_DEFEATED_LATIAS_OR_LATIOS', 'FLAG_CAUGHT_LATIAS_OR_LATIOS', 'FLAG_REST_LATI_HOENN'):
             interp = Interp('SouthernIsland_Interior', flags={flag})
             interp.run('SouthernIsland_Interior_EventScript_Lati')
             self.assertNotIn('BattleSetup_StartLatiBattle', interp.called, flag)
@@ -144,6 +144,7 @@ class LegendaryTrainerRating(unittest.TestCase):
     def test_at_the_threshold_the_battle_starts(self):
         for map_name, label, special, text, hide in self.CASES:
             interp = Interp(map_name)
+            interp.outcome = 'CAUGHT'
             interp.specials[special] = 1
             interp.run(label)
             self.assertNotIn(text, interp.messages, label)

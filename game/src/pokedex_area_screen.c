@@ -378,7 +378,11 @@ static void FindMapsWithMon(u16 species)
     for (i = 0; i < ROAMER_COUNT; i++)
     {
         roamer = &gSaveBlock1Ptr->roamer[i];
-        if (species == roamer->species && roamer->active)
+        if (species == roamer->species && roamer->active
+#if IS_WAYFARER
+            && !roamer->resting
+#endif
+            )
         {
             // This is a roamer's species, show where this roamer is currently
             struct OverworldArea *roamerLocation = &sPokedexAreaScreen->overworldAreasWithMons[sPokedexAreaScreen->numOverworldAreas];

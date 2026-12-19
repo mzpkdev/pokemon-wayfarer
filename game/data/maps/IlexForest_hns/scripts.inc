@@ -4,6 +4,9 @@ IlexForest_hns_MapScripts::
 	.byte 0
 
 IlexForest_OnTransition: 
+#if IS_WAYFARER
+	call_if_ge VAR_AZALEA_TOWN_STATE, 10, IlexForest_TryReturnCelebi
+#endif
 	call_if_eq VAR_ILEX_FOREST_FARFETCHD, 1, IlexForest_EventScript_ReenterWhenFarfetchdLeaving
 	call_if_eq VAR_ILEX_FOREST_FARFETCHD, 2, IlexForest_EventScript_ReenterDuringCutScene
 	callnative SetTimeBasedEncounters
@@ -263,11 +266,22 @@ IlexForest_EventScript_Celebi_Event::
 	playmoncry SPECIES_CELEBI, CRY_MODE_ENCOUNTER
 	delay 40
 	waitmoncry
+#if IS_WAYFARER
+	@ A blackout skips the script after battle. The shrine then uses the second object.
+	setflag FLAG_HIDE_CELEBI
+	setvar_forward VAR_AZALEA_TOWN_STATE, 10
+#endif
 	seteventmon SPECIES_CELEBI, 40
 	special BattleSetup_StartLegendaryBattle
 waitstate
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_CELEBI
+	call_if_eq VAR_RESULT, 2, Common_EventScript_LegendaryResting
+	call_if_eq VAR_RESULT, 1, IlexForest_EventScript_Shrine_Caught
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	call_if_eq VAR_RESULT, B_OUTCOME_CAUGHT, IlexForest_EventScript_Shrine_Caught
+#endif
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_ILEX_FOREST_CELEBI
 	setflag FLAG_HIDE_CELEBI
@@ -308,8 +322,15 @@ IlexForest_EventScript_SecondCelebi::
 	seteventmon SPECIES_CELEBI, 40
 	special BattleSetup_StartLegendaryBattle
 waitstate
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_CELEBI
+	goto_if_eq VAR_RESULT, 0, IlexForest_EventScript_SecondCelebiRan
+	call_if_eq VAR_RESULT, 2, Common_EventScript_LegendaryResting
+	call_if_eq VAR_RESULT, 1, IlexForest_EventScript_Shrine_Caught
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, IlexForest_EventScript_SecondCelebiRan
+#endif
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_ILEX_FOREST_SECOND_CELEBI
 	setflag FLAG_HIDE_ILEX_FOREST_SECOND_CELEBI
@@ -789,3 +810,11 @@ IlexForest_Text_Kimono_Girl4:
 
 IlexForest_Text_Kimono_Girl5:
 	.string "See you.$"
+
+#if IS_WAYFARER
+IlexForest_TryReturnCelebi::
+	goto_if_set FLAG_CAUGHT_CELEBI, Common_EventScript_NopReturn
+	goto_if_set FLAG_REST_CELEBI, Common_EventScript_NopReturn
+	clearflag FLAG_HIDE_ILEX_FOREST_SECOND_CELEBI
+	return
+#endif

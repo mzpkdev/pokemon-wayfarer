@@ -9,8 +9,14 @@ SinjohRuins_RegigigasRoom_EventScript_Regigigas::
 	seteventmon SPECIES_REGIGIGAS, 80
 	special BattleSetup_StartLegendaryBattle
 	waitstate
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_REGIGIGAS
+	goto_if_eq VAR_RESULT, 0, SinjohRuins_RegigigasRoom_EventScript_RegigigasRan
+	call_if_eq VAR_RESULT, 2, Common_EventScript_LegendaryResting
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, SinjohRuins_RegigigasRoom_EventScript_RegigigasRan
+#endif
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_SINJOHRUINS_REGIGIGAS
 	setflag FLAG_HIDE_SINJOHRUINS_REGIGIGAS

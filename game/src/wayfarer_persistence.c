@@ -775,17 +775,19 @@ void SetBadgeStateForRegion(enum Region region, u8 badgeIndex, bool8 value)
 u16 WayfarerCoast_IsArticunoEligible(void)
 {
     return !FlagGet(FLAG_WAYFARER_FOUGHT_ARTICUNO)
+        && !FlagGet(FLAG_REST_ARTICUNO)
         && GetTrainerRating() >= WAYFARER_BIRD_CAPTURE_TR;
 }
 
 u16 WayfarerPowerPlant_IsZapdosEligible(void)
 {
     return !FlagGet(FLAG_WAYFARER_POWER_PLANT_ZAPDOS_RESOLVED)
+        && !FlagGet(FLAG_REST_ZAPDOS)
         && GetTrainerRating() >= WAYFARER_BIRD_CAPTURE_TR;
 }
 
 // Johto's Mt. Silver Moltres waits for the same threshold as its Mt. Ember twin and the other birds. Its
-// battle hides it for good (FLAG_HIDE_MOLTRES), so the threshold is its only gate.
+// object uses FLAG_HIDE_MOLTRES during rest and after capture, so the threshold is its only gate.
 u16 WayfarerMtSilver_IsMoltresEligible(void)
 {
     return GetTrainerRating() >= WAYFARER_BIRD_CAPTURE_TR;

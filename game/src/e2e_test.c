@@ -78,6 +78,7 @@ const u16 gE2EInGameClockOffset = offsetof(struct SaveBlock3, fakeRTC);
 // What the battle speed journey reads (e2e/src/journeys/wayfarer-battle-speed.e2e.ts): a battler's
 // HP in gBattleMons, and the saved BATTLE SPEED option through a mask of its bits.
 const u16 gE2EBattleMonHpOffset = offsetof(struct BattlePokemon, hp);
+const u16 gE2EBattleMonMaxHpOffset = offsetof(struct BattlePokemon, maxHP);
 const u16 gE2EBattleMonSize = sizeof(struct BattlePokemon);
 const u16 gE2EChallengeSettingsOffset = offsetof(struct SaveBlock3, challengeSettings);
 const struct ChallengeSettings gE2EBattleSpeedMask = { .battleSpeed = 3 };

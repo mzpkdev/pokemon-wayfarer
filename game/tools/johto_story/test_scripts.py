@@ -285,6 +285,11 @@ class Interp:
             elif command == 'case':
                 if self.get(args[0]) == switch_value:
                     pc = self.labels[args[1]]
+            elif command == 'legendaryresult':
+                result = {'CAUGHT': 1, 'DRIVEN_OFF': 2}.get(self.outcome, 0)
+                self.vars['VAR_RESULT'] = result
+                if result:
+                    self.set_flag(args[0], result == 2)
             elif command == 'specialvar':
                 if args[1] in self.specials:
                     self.vars[args[0]] = self.specials[args[1]]
@@ -2347,7 +2352,7 @@ class KimonoTrial(unittest.TestCase):
                     interp.run('%s_OnTransition' % chamber)
                     self.assertNotIn(legendary, interp.flags)
                     self.assertNotIn(kimonos, interp.flags)
-                    interp.outcome = 'WON'
+                    interp.outcome = 'DRIVEN_OFF'
                     interp.run(battle)
                     self.assertEqual((interp.vars[CEREMONY], interp.vars[main]), (RESOLVED_CEREMONY, 3))
                     # Zuki and the Kimono Girls are back in the theater.
@@ -2385,7 +2390,7 @@ class KimonoTrial(unittest.TestCase):
         for chamber, label, progress in (
                 ('WhirlIslands_LugiaChamber_hns', 'WhirlIslands_LugiaChamber_EventScript_Lugia', LUGIA_P),
                 ('TinTower_RoofDay_hns', 'TinTower_RoofDay_EventScript_HoOh', HOOH_P)):
-            for outcome, resolves in (('WON', True), ('CAUGHT', True), ('MON_FLED', True),
+            for outcome, resolves in (('DRIVEN_OFF', True), ('CAUGHT', True), ('MON_FLED', False),
                                       ('RAN', False), ('PLAYER_TELEPORTED', False)):
                 interp = Interp(chamber, vars={progress: 2, CEREMONY: DONE})
                 interp.outcome = outcome
@@ -2397,10 +2402,16 @@ class KimonoTrial(unittest.TestCase):
         for chamber, label, progress, hide in (
                 ('WhirlIslands_LugiaChamber_hns', 'WhirlIslands_LugiaChamber_OnTransition', LUGIA_P, 'FLAG_HIDE_LUGIA'),
                 ('TinTower_RoofDay_hns', 'TinTower_RoofDay_OnTransition', HOOH_P, 'FLAG_HIDE_HO_OH')):
-            for value, shown in ((0, False), (1, False), (2, True), (3, False), (4, True)):
+            for value, shown in ((0, False), (1, False), (2, True), (3, True), (4, True)):
                 interp = Interp(chamber, vars={progress: value}, flags={'FLAG_DAY_POKEMON'})
                 interp.run(label)
                 self.assertEqual(hide not in interp.flags, shown, (chamber, value))
+            caught = hide.replace('HIDE', 'CAUGHT')
+            rest = 'FLAG_REST_LUGIA' if progress == LUGIA_P else 'FLAG_REST_HOOH'
+            for value, flag in ((3, caught), (3, rest), (4, rest)):
+                interp = Interp(chamber, vars={progress: value}, flags={flag})
+                interp.run(label)
+                self.assertIn(hide, interp.flags)
             # Navel Rock shares the flag; a visit there must not leave the Johto legendary standing.
             shared = Interp(chamber, vars={progress: 0})
             shared.run(label)

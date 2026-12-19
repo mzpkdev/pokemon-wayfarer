@@ -6,6 +6,7 @@ import {
   type Direction,
   type GameMap,
 } from "../harness/game-session"
+import { driveOffLegendary } from "../playbooks/legendary-rest"
 import { catchWithMasterBallAndSwap } from "../playbooks/battle-catch-swap"
 import { openFieldPartyMenuActions, selectFieldPartyAction } from "../playbooks/field-party-menu"
 import { advanceOpeningUntil } from "../playbooks/regional-opening"
@@ -698,7 +699,11 @@ describe.sequential("Wayfarer Power Plant old generating hall", () => {
     await game.saveAndReload()
     expect(await game.story.flag("powerPlantTmThunderClaimed")).toBe(true)
     expect(await game.story.flag("powerPlantThunderStoneClaimed")).toBe(true)
-    for (const flag of ["powerPlantMaxPotionClaimed", "powerPlantTmProtectClaimed", "powerPlantElixirClaimed"] as const)
+    for (const flag of [
+      "powerPlantMaxPotionClaimed",
+      "powerPlantTmProtectClaimed",
+      "powerPlantElixirClaimed",
+    ] as const)
       expect(await game.story.flag(flag)).toBe(false)
   })
 
@@ -790,16 +795,42 @@ describe.sequential("Wayfarer Power Plant old generating hall", () => {
     expect(await game.story.flag("powerPlantZapdosResolved")).toBe(false)
   })
 
-  it("permanently resolves a Zapdos knockout across save, reentry, and champion state", async () => {
+  it("lets a driven-off Zapdos rest until the next day and only resolves a catch", async () => {
     await arrangeAt(game, { map: hall, x: 5, y: 10 }, "down", {
       flags: { powerPlantZapdosHidden: false, powerPlantZapdosResolved: false },
       vars: { trainerRating: 120 },
+      items: { masterBall: 1 },
+      party: [
+        { species: "lapras", level: 100, moves: ["tackle"] },
+        ...Array.from({ length: 5 }, () => ({ species: "pidgey" as const, level: 100 })),
+      ],
     })
-    await startZapdos(game, "Zapdos knockout")
-    await game.battle.win()
-    await settleField(game, "Zapdos knockout resolution")
+    await startZapdos(game, "Zapdos driven off")
+
+    await driveOffLegendary(game)
+    expect(await game.story.flag("powerPlantZapdosResolved")).toBe(false)
+    await game.saveAndReload()
+    await reenterHall(game)
+    await game.player.interact()
+    await game.wait.frames(60)
+    expect((await game.state.read()).battle.active).toBe(false)
+    expect(await game.story.flag("powerPlantZapdosHidden")).toBe(true)
+
+    const day = await game.story.var("days")
+    await game.clock.advanceDays(1)
+    await game.wait.until(async () => (await game.story.var("days")) === day + 1, "next day")
+    // The daily reset does not spawn it beside the player. A map entry does.
+    await game.player.interact()
+    await game.wait.frames(60)
+    expect((await game.state.read()).battle.active).toBe(false)
+    await reenterHall(game)
+    await startZapdos(game, "Zapdos after resting")
+    expect(await game.battle.battlerHp(1)).toBe(await game.battle.battlerMaxHp(1))
+    await catchWithMasterBallAndSwap(game, { outgoingPartyIndex: 5 })
     expect(await game.story.flag("powerPlantZapdosResolved")).toBe(true)
-    await game.story.setFlag("isKantoChampion", true)
+    expect((await game.state.read()).party.some((mon) => mon.species === "zapdos")).toBe(true)
+    await game.clock.advanceDays(3)
+    await game.wait.until(async () => (await game.story.var("days")) === day + 4, "later days")
     await game.saveAndReload()
     await reenterHall(game)
     expect(await game.story.flag("powerPlantZapdosResolved")).toBe(true)

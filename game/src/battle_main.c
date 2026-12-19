@@ -6933,6 +6933,28 @@ static void HandleEndTurn_RanFromBattle(void)
     gBattleMainFunc = HandleEndTurn_FinishBattle;
 }
 
+bool32 TryLegendaryFlee(enum BattlerId battler)
+{
+#if IS_WAYFARER
+    gBattleResults.legendarySelfKoPending = FALSE;
+    // A simultaneous loss takes precedence over driving the legendary off.
+    if (NoAliveMonsForPlayer())
+        return FALSE;
+
+    gBattleResults.legendaryDrivenOff = TRUE;
+    gBattleResults.lastOpponentSpecies = GetMonData(&gEnemyParty[gBattlerPartyIndexes[battler]], MON_DATA_SPECIES);
+    gBattleOutcome = B_OUTCOME_MON_FLED;
+    gBattlerAttacker = battler;
+    PREPARE_MON_NICK_BUFFER(gBattleTextBuff1, battler, gBattlerPartyIndexes[battler]);
+    gCurrentActionFuncId = 0;
+    gBattlescriptCurrInstr = BattleScript_LegendaryDrivenOff;
+    gBattleMainFunc = HandleEndTurn_FinishBattle;
+    return TRUE;
+#else
+    return FALSE;
+#endif
+}
+
 static void HandleEndTurn_MonFled(void)
 {
     gCurrentActionFuncId = 0;
@@ -7288,14 +7310,21 @@ static void ReturnFromBattleToOverworld(void)
     if (gBattleTypeFlags & BATTLE_TYPE_ROAMER)
     {
         UpdateRoamerHPStatus(&gEnemyParty[0]);
-        ZeroEnemyPartyMons();
 
+#if IS_WAYFARER
+        if (gBattleResults.legendaryDrivenOff)
+            RestEncounteredRoamer(&gEnemyParty[0]);
+        else if (gBattleOutcome == B_OUTCOME_CAUGHT)
+            SetRoamerInactive(gEncounteredRoamerIndex);
+#else
 #ifndef BUGFIX
         if ((gBattleOutcome & B_OUTCOME_WON) || gBattleOutcome == B_OUTCOME_CAUGHT)
 #else
         if ((gBattleOutcome == B_OUTCOME_WON) || gBattleOutcome == B_OUTCOME_CAUGHT) // Bug: When Roar is used by roamer, gBattleOutcome is B_OUTCOME_PLAYER_TELEPORTED (5).
 #endif                                                                               // & with B_OUTCOME_WON (1) will return TRUE and deactivates the roamer.
             SetRoamerInactive(gEncounteredRoamerIndex);
+#endif
+        ZeroEnemyPartyMons();
     }
 
     m4aSongNumStop(SE_LOW_HEALTH, FlagGet(FLAG_SYS_GBS_ENABLED));

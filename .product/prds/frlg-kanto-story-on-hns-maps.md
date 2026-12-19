@@ -70,7 +70,7 @@ A guard-led fade transition leads from the radio lobby to 2F; the downward stair
 
 The HNS Power Plant keeps its staffed entrance, back room, Machine Part repair, trade, and power-dependent services. An entrance-hall worker offers a scripted fade into the complete FRLG old generating hall; all of its exits return safely to the HNS lobby. The hall's maze, encounters, items, and two Electrode are available independently of the repair. The back room's west exit keeps its repair condition. There is no exterior replacement or `map.bin` edit.
 
-The only Route 10 Zapdos is in the old hall. Players can explore it before `WAYFARER_LEGENDARY_TR`; the fixed level 50 battle becomes available at that threshold (120 under the v0 trainers, 55 otherwise). Zapdos uses FRLG outcomes: catch or KO resolves it permanently, while running, teleporting, or blacking out leaves it available on return. League completion does not respawn it. The [Power Plant specification](../specs/frlg-kanto-power-plant.md) owns the entrance, returns, source content, and encounter state.
+The only Route 10 Zapdos is in the old hall. Players can explore it before `WAYFARER_LEGENDARY_TR`; the fixed level 50 battle becomes available at that threshold (120 under the v0 trainers, 55 otherwise). Only a catch resolves Zapdos permanently. Driving it off starts a [rest until the next in-game day](legendaries-never-faint.md). Running, teleporting, or blacking out leaves it available on return. League completion does not respawn it. The [Power Plant specification](../specs/frlg-kanto-power-plant.md) owns the entrance, returns, source content, and encounter state.
 
 ### One coherent Kanto cast and history
 

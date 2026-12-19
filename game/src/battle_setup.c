@@ -924,6 +924,15 @@ static void CB2_EndWildBattle(void)
         SetMainCallback2(CB2_ReturnToField);
         DowngradeBadPoison();
         gFieldCallback = FieldCB_ReturnToFieldNoScriptCheckMusic;
+#if IS_WAYFARER
+        if ((gBattleTypeFlags & BATTLE_TYPE_ROAMER) && gBattleResults.legendaryDrivenOff)
+        {
+            StringCopy(gStringVar1, GetSpeciesName(gBattleResults.lastOpponentSpecies));
+            ScriptContext_SetupScript(EventScript_RoamerResting);
+            ScriptContext_Stop();
+            gFieldCallback = FieldCB_ContinueScriptHandleMusic;
+        }
+#endif
     }
 }
 

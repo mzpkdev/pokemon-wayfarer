@@ -32,10 +32,21 @@ TinTower_RoofDay_MapScript_HoohStory::
 
 TinTower_RoofDay_MapScript_HoohPostStoryGone::
 	setflag FLAG_HIDE_TIN_TOWER_KIMONO_GIRLS
+#if IS_WAYFARER
+	goto_if_set FLAG_CAUGHT_HO_OH, TinTower_RoofDay_RestingGone
+	goto_if_set FLAG_REST_HOOH, TinTower_RoofDay_RestingGone
+	clearflag FLAG_HIDE_HO_OH
+	setobjectxyperm LOCALID_HO_OH, 10, 6
+	end
+TinTower_RoofDay_RestingGone::
+#endif
 	setflag FLAG_HIDE_HO_OH
 	end
 
 TinTower_RoofDay_MapScript_HoohPostStoryEncounter::
+#if IS_WAYFARER
+	goto_if_set FLAG_REST_HOOH, TinTower_RoofDay_RestingGone
+#endif
 	setflag FLAG_HIDE_TIN_TOWER_KIMONO_GIRLS
 	clearflag FLAG_HIDE_HO_OH
 	setobjectxyperm LOCALID_HO_OH, 10, 6
@@ -176,6 +187,9 @@ TinTower_RoofDay_EventScript_TalkToKimono::
 
 TinTower_RoofDay_EventScript_HoOh::
 	lockall
+#if IS_WAYFARER
+	goto_if_eq VAR_COMPLETED_HO_OH, 3, TinTower_RoofDay_RetryLegendary
+#endif
 	goto_if_eq VAR_COMPLETED_HO_OH, 4, TinTower_RoofDay_EventScript_HoOhPostgame
 	waitse
 	playmoncry SPECIES_HO_OH, CRY_MODE_ENCOUNTER
@@ -188,11 +202,18 @@ TinTower_RoofDay_EventScript_HoOh::
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
 	setvar VAR_LAST_TALKED, LOCALID_HO_OH
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_HOOH
+	goto_if_eq VAR_RESULT, 0, TinTower_RoofDay_EventScript_RanFromHoOh
+	call_if_eq VAR_RESULT, 2, TinTower_RoofDay_EventScript_HoohFlewAway
+	call_if_eq VAR_RESULT, 1, TinTower_RoofDay_EventScript_CaughtHooh
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, TinTower_RoofDay_EventScript_RanFromHoOh
 	goto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, TinTower_RoofDay_EventScript_RanFromHoOh
 	call_if_eq VAR_RESULT, B_OUTCOME_WON, TinTower_RoofDay_EventScript_HoohFlewAway
 	call_if_eq VAR_RESULT, B_OUTCOME_CAUGHT, TinTower_RoofDay_EventScript_CaughtHooh
+#endif
 	setflag FLAG_HIDE_TIN_TOWER_KIMONO_GIRLS
 	applymovement LOCALID_KIMONO_MID, TinTower_RoofDay_Movement_Kimono_Dance_Shift_Right2
 	waitmovement 0
@@ -215,11 +236,21 @@ TinTower_RoofDay_EventScript_HoOhPostgame::
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
 	setvar VAR_LAST_TALKED, LOCALID_HO_OH
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_HOOH
+	goto_if_eq VAR_RESULT, 0, TinTower_RoofDay_EventScript_RanFromHoOh
+	call_if_eq VAR_RESULT, 2, TinTower_RoofDay_EventScript_HoohFlewAway
+	call_if_eq VAR_RESULT, 1, TinTower_RoofDay_EventScript_CaughtHooh
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, TinTower_RoofDay_EventScript_RanFromHoOh
 	goto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, TinTower_RoofDay_EventScript_RanFromHoOh
 	call_if_eq VAR_RESULT, B_OUTCOME_WON, TinTower_RoofDay_EventScript_HoohFlewAway
 	call_if_eq VAR_RESULT, B_OUTCOME_CAUGHT, TinTower_RoofDay_EventScript_CaughtHooh
+#endif
+#if IS_WAYFARER
+	goto_if_eq VAR_RESULT, 2, TinTower_RoofDay_EventScript_RanFromHoOh
+#endif
 	setvar VAR_COMPLETED_HO_OH, 3
 	releaseall
 	end
@@ -232,7 +263,11 @@ TinTower_RoofDay_EventScript_HoohFlewAway::
 	setflag FLAG_HIDE_HO_OH
 	fadescreenswapbuffers FADE_FROM_BLACK
 	bufferspeciesname STR_VAR_1, SPECIES_HO_OH
+#if IS_WAYFARER
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+#else
 	msgbox gText_LegendaryFlewAway, MSGBOX_DEFAULT
+#endif
 	return
 
 TinTower_RoofDay_EventScript_CaughtHooh::
@@ -295,8 +330,13 @@ TinTower_RoofDay_EventScript_KuniAfter::
 
 TinTower_RoofDay_Text_Kimono_AfterNotCaught:
 	.string "You have not only made HO-OH\n"
+#if IS_WAYFARER
+	.string "appear, but you have also driven\l"
+	.string "it off...\p"
+#else
 	.string "appear, but you have also defeated\l"
 	.string "it...\p"
+#endif
 	.string "There is nothing more for us to\n"
 	.string "say. Take care of yourself in your\l"
 	.string "journey...$"
@@ -598,3 +638,18 @@ TinTower_RoofDay_Text_Kimono_Closing1::
 TinTower_RoofDay_Text_Kimono_After::
 	.string "You have done a great job.\n"
 	.string "Say hello to PROF.ELM for us.$"
+
+#if IS_WAYFARER
+TinTower_RoofDay_RetryLegendary::
+	playmoncry SPECIES_HO_OH, CRY_MODE_ENCOUNTER
+	waitmoncry
+	seteventmon SPECIES_HO_OH, 50
+	special BattleSetup_StartLegendaryBattle
+	waitstate
+	legendaryresult FLAG_REST_HOOH
+	goto_if_eq VAR_RESULT, 0, TinTower_RoofDay_EventScript_RanFromHoOh
+	call_if_eq VAR_RESULT, 2, TinTower_RoofDay_EventScript_HoohFlewAway
+	call_if_eq VAR_RESULT, 1, TinTower_RoofDay_EventScript_CaughtHooh
+	releaseall
+	end
+#endif

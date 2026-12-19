@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "webanvil/test"
 
 import { GameSession, type Direction, type GameMap } from "../harness/game-session"
+import { driveOffLegendary } from "../playbooks/legendary-rest"
 import { type RunningSkyEmu } from "../harness/skyemu/server"
 import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
@@ -390,7 +391,7 @@ describe.sequential("Wayfarer Sevii independent story journeys", () => {
     await game.wait.forMap("sevii-mt-ember-ruby-path-1-f")
   })
 
-  it("gates Moltres at TR 119 and resolves only a TR 120 knockout across reload", async () => {
+  it("gates Moltres at TR 119 and keeps a driven-off Moltres retryable", async () => {
     const moltres = {
       map: "sevii-mt-ember-summit",
       x: 9,
@@ -430,10 +431,31 @@ describe.sequential("Wayfarer Sevii independent story journeys", () => {
     await game.saveAndReload()
 
     await startObjectiveBattle(game, moltres, "retried Moltres")
-    await game.battle.win()
-    await finishScript(game, "Moltres knockout resolution", true)
-    await expect(game.story.flag("seviiMoltresResolved")).resolves.toBe(true)
+    await driveOffLegendary(game)
+    await expect(game.story.flag("seviiMoltresResolved")).resolves.toBe(false)
     await game.saveAndReload()
-    await expect(game.story.flag("seviiMoltresResolved")).resolves.toBe(true)
+    await expect(game.story.flag("seviiMoltresResolved")).resolves.toBe(false)
+    await warpTo(game, { map: "sevii-mt-ember-exterior", x: 42, y: 41, facing: "up" })
+    await warpTo(game, moltres)
+    await game.player.interact()
+    await game.wait.frames(60)
+    expect((await game.state.read()).battle.active).toBe(false)
+    const day = await game.story.var("days")
+    await game.clock.advanceDays(1)
+    await game.wait.until(
+      async () => (await game.story.var("days")) === day + 1,
+      "Moltres next day",
+    )
+    await warpTo(game, { map: "sevii-mt-ember-exterior", x: 42, y: 41, facing: "up" })
+    await startObjectiveBattle(game, moltres, "Moltres after resting")
+    expect(await game.battle.battlerHp(1)).toBe(await game.battle.battlerMaxHp(1))
+    await game.battle.lose()
+    await advanceUntil(
+      game,
+      (state) => state.ready && !state.battle.active,
+      "Moltres cleanup",
+      240,
+      true,
+    )
   })
 })

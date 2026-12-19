@@ -1,0 +1,71 @@
+#include "global.h"
+#include "battle.h"
+#include "event_data.h"
+#include "legendary_rest.h"
+#include "pokemon.h"
+#include "roamer.h"
+#include "string_util.h"
+#include "constants/battle.h"
+
+#if IS_WAYFARER
+// Zero means the map controls visibility on entry, or uses an activation event.
+static const u16 sRestHideFlags[FLAG_LEGENDARY_REST_COUNT] = {
+    [FLAG_REST_MOLTRES - FLAG_LEGENDARY_REST_FIRST] = FLAG_WAYFARER_SEVII_HIDE_MOLTRES,
+    [FLAG_REST_RAYQUAZA_HNS - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_RAYQUAZA,
+    [FLAG_REST_MEWTWO - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_MEWTWO,
+    [FLAG_REST_MOLTRES_HNS - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_MOLTRES,
+    [FLAG_REST_SUICUNE - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_ROUTE25_SUICUNE,
+    [FLAG_REST_CELEBI - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_ILEX_FOREST_SECOND_CELEBI,
+    [FLAG_REST_LATIAS_HNS - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_LATIAS,
+    [FLAG_REST_LATIOS_HNS - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_LATIOS,
+    [FLAG_REST_ARCEUS - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_SINJOHRUINS_ARCEUSROOM_ARCEUS,
+    [FLAG_REST_REGIROCK_HNS - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_SINJOHRUINS_REGIROCK,
+    [FLAG_REST_REGICE_HNS - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_SINJOHRUINS_REGICE,
+    [FLAG_REST_REGISTEEL_HNS - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_SINJOHRUINS_REGISTEEL,
+    [FLAG_REST_REGIGIGAS - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_SINJOHRUINS_REGIGIGAS,
+    [FLAG_REST_REGIELEKI - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_SINJOHRUINS_REGIELEKI,
+    [FLAG_REST_REGIDRAGO - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_SINJOHRUINS_REGIDRAGO,
+    [FLAG_REST_TAPU_KOKO - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_TAPU_KOKO,
+    [FLAG_REST_TAPU_LELE - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_TAPU_LELE,
+    [FLAG_REST_TAPU_BULU - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_TAPU_BULU,
+    [FLAG_REST_TAPU_FINI - FLAG_LEGENDARY_REST_FIRST] = FLAG_HIDE_TAPU_FINI,
+};
+#endif
+
+u16 GetLegendaryResult(void)
+{
+#if IS_WAYFARER
+    u16 restFlag = gSpecialVar_0x8004;
+    if (restFlag < FLAG_LEGENDARY_REST_FIRST || restFlag > FLAG_LEGENDARY_REST_LAST)
+        return LEGENDARY_PENDING;
+    if (gBattleOutcome == B_OUTCOME_CAUGHT)
+    {
+        FlagClear(restFlag);
+        return LEGENDARY_CAUGHT;
+    }
+    if (gBattleResults.legendaryDrivenOff && gBattleOutcome == B_OUTCOME_MON_FLED)
+    {
+        FlagSet(restFlag);
+        StringCopy(gStringVar1, GetSpeciesName(gBattleResults.lastOpponentSpecies));
+        return LEGENDARY_DRIVEN_OFF;
+    }
+#endif
+    return LEGENDARY_PENDING;
+}
+
+void ResetLegendaryRestDaily(void)
+{
+#if IS_WAYFARER
+    u32 i;
+    for (i = 0; i < FLAG_LEGENDARY_REST_COUNT; i++)
+    {
+        if (FlagGet(FLAG_LEGENDARY_REST_FIRST + i))
+        {
+            FlagClear(FLAG_LEGENDARY_REST_FIRST + i);
+            if (sRestHideFlags[i] != 0)
+                FlagClear(sRestHideFlags[i]);
+        }
+    }
+    ClearRoamerRest();
+#endif
+}

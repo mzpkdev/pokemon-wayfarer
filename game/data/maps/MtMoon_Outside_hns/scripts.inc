@@ -23,6 +23,10 @@ MtMoon_Outside_EventScript_WhiteRock::
 	lock
 	msgbox MtMoon_Outside_Text_WhiteRockTouchIt, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, MtMoon_Outside_EventScript_WhiteRockNoOp
+#if IS_WAYFARER
+	goto_if_set FLAG_CAUGHT_JIRACHI, MtMoon_OutsideEventScript_WhiteRockNoReaction
+	goto_if_set FLAG_REST_JIRACHI, MtMoon_OutsideEventScript_WhiteRockNoReaction
+#endif
 	goto_if_set FLAG_SUMMONED_MTMOON_JIRACHI, MtMoon_OutsideEventScript_WhiteRockNoReaction
 	goto_if_unset FLAG_NIGHT_POKEMON, MtMoon_Outside_EventScript_WhiteRockSpawnJirachi
 MtMoon_OutsideEventScript_WhiteRockNoReaction::
@@ -125,8 +129,16 @@ MtMoon_Outside_EventScript_Jirachi::
 	seteventmon SPECIES_JIRACHI, 50
 	special BattleSetup_StartLegendaryBattle
 	waitstate
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_JIRACHI
+	goto_if_eq VAR_RESULT, 0, MtMoon_Outside_EventScript_JirachiRan
+	call_if_eq VAR_RESULT, 2, Common_EventScript_LegendaryResting
+	clearflag FLAG_SUMMONED_MTMOON_JIRACHI
+	call_if_eq VAR_RESULT, 1, MtMoon_Outside_EventScript_CaughtJirachi
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, MtMoon_Outside_EventScript_JirachiRan
+#endif
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_MTMOON_JIRACHI
 	setflag FLAG_HIDE_MTMOON_JIRACHI
@@ -149,3 +161,9 @@ MtMoon_Outside_Text_Jirachi:
 MtMoon_Outside_Text_Clefairy:
     .string "CLEFAIRY: Pi pippippi!$"
 
+
+#if IS_WAYFARER
+MtMoon_Outside_EventScript_CaughtJirachi::
+	setflag FLAG_CAUGHT_JIRACHI
+	return
+#endif

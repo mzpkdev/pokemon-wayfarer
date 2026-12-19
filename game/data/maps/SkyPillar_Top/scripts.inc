@@ -29,6 +29,9 @@ SkyPillar_Top_EventScript_TryShowRayquaza::
 	return
 
 SkyPillar_Top_EventScript_ShowRayquaza::
+#if IS_WAYFARER
+	goto_if_set FLAG_REST_RAYQUAZA_HOENN, Common_EventScript_NopReturn
+#endif
 	clearflag FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA_STILL
 	return
 
@@ -53,6 +56,21 @@ SkyPillar_Top_EventScript_Rayquaza::
 	special BattleSetup_StartLegendaryBattle
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_RAYQUAZA_HOENN
+	goto_if_eq VAR_RESULT, 0, SkyPillar_Top_EventScript_RanFromRayquaza
+	goto_if_eq VAR_RESULT, 2, SkyPillar_Top_EventScript_Resting
+	setflag FLAG_DEFEATED_RAYQUAZA
+	releaseall
+	end
+
+SkyPillar_Top_EventScript_Resting::
+	setflag FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA_STILL
+	removeobject VAR_LAST_TALKED
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	releaseall
+	end
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, SkyPillar_Top_EventScript_DefeatedRayquaza
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, SkyPillar_Top_EventScript_RanFromRayquaza
@@ -60,6 +78,7 @@ SkyPillar_Top_EventScript_Rayquaza::
 	setflag FLAG_DEFEATED_RAYQUAZA
 	releaseall
 	end
+#endif
 
 SkyPillar_Top_EventScript_RayquazaNotReady::
 	msgbox SkyPillar_Top_Text_RayquazaNotReady, MSGBOX_DEFAULT

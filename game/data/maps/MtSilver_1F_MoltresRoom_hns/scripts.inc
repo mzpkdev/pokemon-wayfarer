@@ -26,8 +26,14 @@ MtSilver_1F_MoltresRoom_EventScript_Moltres::
 	seteventmon SPECIES_MOLTRES, 50
 	special BattleSetup_StartLegendaryBattle
 	waitstate
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_MOLTRES_HNS
+	goto_if_eq VAR_RESULT, 0, MtSilver_1F_MoltresRoom_EventScript_MoltresRan
+	call_if_eq VAR_RESULT, 2, Common_EventScript_LegendaryResting
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, MtSilver_1F_MoltresRoom_EventScript_MoltresRan
+#endif
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_MTSILVER_MOLTRES
 	setflag FLAG_HIDE_MOLTRES

@@ -37,7 +37,13 @@ Route119_WeatherInstitute_1F_EventScript_InstituteWorker1::
 	goto_if_eq VAR_RESULT, FALSE, Route119_WeatherInstitute_1F_EventScript_StudyingRain
 	setvar VAR_0x8004, 0
 	call_if_set FLAG_DEFEATED_KYOGRE, Route119_WeatherInstitute_1F_EventScript_LegendaryDefeated
+#if IS_WAYFARER
+	call_if_set FLAG_REST_KYOGRE_HOENN, Route119_WeatherInstitute_1F_EventScript_LegendaryDefeated
+#endif
 	call_if_set FLAG_DEFEATED_GROUDON, Route119_WeatherInstitute_1F_EventScript_LegendaryDefeated
+#if IS_WAYFARER
+	call_if_set FLAG_REST_GROUDON_HOENN, Route119_WeatherInstitute_1F_EventScript_LegendaryDefeated
+#endif
 	goto_if_eq VAR_0x8004, 2, Route119_WeatherInstitute_1F_EventScript_StudyingRain  @ Both defeated
 	msgbox Route119_WeatherInstitute_1F_Text_NoticingAbnormalWeather, MSGBOX_DEFAULT
 	release

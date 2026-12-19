@@ -2192,7 +2192,7 @@ static enum MoveEndResult MoveEndAbsorb(void)
 
     if (IsExplosionMove(gCurrentMove)
      && (gBattleStruct->doneDoublesSpreadHit || !IsDoubleSpreadMove())
-     && !IsBattlerAlive(gBattlerAttacker)
+     && (!IsBattlerAlive(gBattlerAttacker) || gBattleResults.legendarySelfKoPending)
      && !gBattleStruct->battlerState[gBattlerAttacker].fainted)
     {
         gBattleStruct->passiveHpUpdate[gBattlerAttacker] = 0;

@@ -1665,6 +1665,37 @@ static void Cmd_waitanimation(void)
     }
 }
 
+// Keep the preview and the HP write in agreement, without changing damage
+// used by other mechanics. Survival effects have already reduced that damage.
+static bool32 ShouldHoldLegendary(enum BattlerId battler, s32 damage)
+{
+#if IS_WAYFARER
+    return !IsOnPlayerSide(battler)
+        && (gBattleTypeFlags & (BATTLE_TYPE_LEGENDARY | BATTLE_TYPE_ROAMER))
+        && !(gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+        && !FlagGet(B_FLAG_NO_CATCHING)
+        && gBattleMons[battler].hp != 0
+        && damage > 0 && damage >= gBattleMons[battler].hp;
+#else
+    return FALSE;
+#endif
+}
+
+static s32 LegendaryHpBarDamage(enum BattlerId battler, s32 damage)
+{
+    if (ShouldHoldLegendary(battler, damage))
+        return gBattleMons[battler].hp - 1;
+    return damage;
+}
+
+static void EmitSelfKoHpBarUpdate(void)
+{
+    s32 hp = gBattleMons[gBattlerAttacker].hp;
+    s32 damage = ShouldHoldLegendary(gBattlerAttacker, hp) ? hp - 1 : INSTANT_HP_BAR_DROP;
+    BtlController_EmitHealthBarUpdate(gBattlerAttacker, B_COMM_TO_CONTROLLER, damage);
+    MarkBattlerForControllerExec(gBattlerAttacker);
+}
+
 static void DoublesHPBarReduction(void)
 {
     if (gBattleStruct->doneDoublesSpreadHit)
@@ -1679,7 +1710,7 @@ static void DoublesHPBarReduction(void)
          || DoesIceFaceBlockMove(battlerDef, gCurrentMove))
             continue;
 
-        s32 dmgUpdate = min(gBattleStruct->moveDamage[battlerDef], 10000);
+        s32 dmgUpdate = min(LegendaryHpBarDamage(battlerDef, gBattleStruct->moveDamage[battlerDef]), 10000);
         BtlController_EmitHealthBarUpdate(battlerDef, B_COMM_TO_CONTROLLER, dmgUpdate);
         MarkBattlerForControllerExec(battlerDef);
         if (IsOnPlayerSide(battlerDef) && dmgUpdate > 0)
@@ -1700,7 +1731,7 @@ static void Cmd_healthbarupdate(void)
     switch (cmd->updateState)
     {
     case PASSIVE_HP_UPDATE:
-        BtlController_EmitHealthBarUpdate(battler, B_COMM_TO_CONTROLLER, min(gBattleStruct->passiveHpUpdate[battler], 10000));
+        BtlController_EmitHealthBarUpdate(battler, B_COMM_TO_CONTROLLER, min(LegendaryHpBarDamage(battler, gBattleStruct->passiveHpUpdate[battler]), 10000));
         MarkBattlerForControllerExec(battler);
         break;
     case MOVE_DAMAGE_HP_UPDATE:
@@ -1718,7 +1749,7 @@ static void Cmd_healthbarupdate(void)
               && !DoesDisguiseBlockMove(battler, gCurrentMove)
               && !DoesIceFaceBlockMove(battler, gCurrentMove))
         {
-            s32 damage = min(gBattleStruct->moveDamage[battler], 10000);
+            s32 damage = min(LegendaryHpBarDamage(battler, gBattleStruct->moveDamage[battler]), 10000);
             BtlController_EmitHealthBarUpdate(battler, B_COMM_TO_CONTROLLER, damage);
             MarkBattlerForControllerExec(battler);
             if (IsOnPlayerSide(battler) && damage > 0)
@@ -1732,6 +1763,7 @@ static void Cmd_healthbarupdate(void)
 
 static void PassiveDataHpUpdate(enum BattlerId battler, const u8 *nextInstr)
 {
+    bool32 held = ShouldHoldLegendary(battler, gBattleStruct->passiveHpUpdate[battler]);
     if (gBattleStruct->passiveHpUpdate[battler] < 0)
     {
         // Negative damage is HP gain
@@ -1744,7 +1776,7 @@ static void PassiveDataHpUpdate(enum BattlerId battler, const u8 *nextInstr)
         if (gBattleMons[battler].hp > gBattleStruct->passiveHpUpdate[battler])
             gBattleMons[battler].hp -= gBattleStruct->passiveHpUpdate[battler];
         else
-            gBattleMons[battler].hp = 0;
+            gBattleMons[battler].hp = held ? 1 : 0;
         // Since this is reset for the next turn, it should be fine to set it here.
         gProtectStructs[battler].assuranceDoubled = TRUE;
     }
@@ -1760,10 +1792,13 @@ static void PassiveDataHpUpdate(enum BattlerId battler, const u8 *nextInstr)
 
     gBattleStruct->passiveHpUpdate[battler] = 0;
     gBattlescriptCurrInstr = nextInstr;
+    if (held)
+        TryLegendaryFlee(battler);
 }
 
 static void MoveDamageDataHpUpdate(enum BattlerId battler, u32 scriptBattler, const u8 *nextInstr)
 {
+    bool32 held = FALSE;
     if (IsBattlerUnaffectedByMove(gBattlerTarget))
     {
         gBattlescriptCurrInstr = nextInstr;
@@ -1828,8 +1863,9 @@ static void MoveDamageDataHpUpdate(enum BattlerId battler, u32 scriptBattler, co
             }
             else
             {
-                gBattleStruct->moveDamage[battler] = gBattleMons[battler].hp;
-                gBattleMons[battler].hp = 0;
+                held = ShouldHoldLegendary(battler, gBattleStruct->moveDamage[battler]);
+                gBattleStruct->moveDamage[battler] = gBattleMons[battler].hp - (held ? 1 : 0);
+                gBattleMons[battler].hp = held ? 1 : 0;
             }
             gProtectStructs[battler].assuranceDoubled = TRUE;
             gProtectStructs[battler].revengeDoubled |= 1u << gBattlerAttacker;
@@ -1861,6 +1897,8 @@ static void MoveDamageDataHpUpdate(enum BattlerId battler, u32 scriptBattler, co
 
     GetBattlerPartyState(battler)->timesGotHit++;
     gSpecialStatuses[battler].damagedByAttack = TRUE;
+    if (held)
+        TryLegendaryFlee(battler);
 }
 
 static void Cmd_datahpupdate(void)
@@ -3844,6 +3882,8 @@ static void Cmd_tryfaintmon(void)
     enum BattlerId battler;
 
     battler = GetBattlerForBattleScript(cmd->battler);
+    if (gBattleResults.legendarySelfKoPending && battler == gBattlerAttacker && TryLegendaryFlee(battler))
+        return;
     if (cmd->isSpikes != 0)
     {
         if (gHitMarker & HITMARKER_FAINTED(battler))
@@ -7410,8 +7450,7 @@ static void Cmd_tryexplosion(void)
         return;
 
     gBattleStruct->passiveHpUpdate[gBattlerAttacker] = gBattleMons[gBattlerAttacker].hp;
-    BtlController_EmitHealthBarUpdate(gBattlerAttacker, B_COMM_TO_CONTROLLER, INSTANT_HP_BAR_DROP);
-    MarkBattlerForControllerExec(gBattlerAttacker);
+    EmitSelfKoHpBarUpdate();
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
@@ -7422,7 +7461,8 @@ static void Cmd_setatkhptozero(void)
     if (gBattleControllerExecFlags)
         return;
 
-    gBattleMons[gBattlerAttacker].hp = 0;
+    gBattleResults.legendarySelfKoPending = ShouldHoldLegendary(gBattlerAttacker, gBattleMons[gBattlerAttacker].hp);
+    gBattleMons[gBattlerAttacker].hp = gBattleResults.legendarySelfKoPending ? 1 : 0;
     BtlController_EmitSetMonData(gBattlerAttacker, B_COMM_TO_CONTROLLER, REQUEST_HP_BATTLE, 0, sizeof(gBattleMons[gBattlerAttacker].hp), &gBattleMons[gBattlerAttacker].hp);
     MarkBattlerForControllerExec(gBattlerAttacker);
 
@@ -9698,10 +9738,9 @@ static void Cmd_trymemento(void)
     }
     else
     {
-        // Success, drop user's HP bar to 0
+        // Preview the user's HP cost.
         gBattleStruct->passiveHpUpdate[gBattlerAttacker] = gBattleMons[gBattlerAttacker].hp;
-        BtlController_EmitHealthBarUpdate(gBattlerAttacker, B_COMM_TO_CONTROLLER, INSTANT_HP_BAR_DROP);
-        MarkBattlerForControllerExec(gBattlerAttacker);
+        EmitSelfKoHpBarUpdate();
 
         gBattlescriptCurrInstr = cmd->nextInstr;
     }
@@ -14200,8 +14239,7 @@ void BS_SwitchinAbilities(void)
 void BS_InstantHpDrop(void)
 {
     NATIVE_ARGS();
-    BtlController_EmitHealthBarUpdate(gBattlerAttacker, B_COMM_TO_CONTROLLER, INSTANT_HP_BAR_DROP);
-    MarkBattlerForControllerExec(gBattlerAttacker);
+    EmitSelfKoHpBarUpdate();
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 

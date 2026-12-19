@@ -543,7 +543,6 @@ static void UpdateMiscOverworldStates(void)
 #endif
     ChooseAmbientCrySpecies();
     ResetCyclingRoadChallengeData();
-    UpdateLocationHistoryForRoamer();
     MoveAllRoamersToOtherLocationSets();
 }
 
@@ -1097,7 +1096,6 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
         InitTilesetAnimations();
     else
         InitSecondaryTilesetAnimation();
-    UpdateLocationHistoryForRoamer();
     MoveAllRoamers();
 #if IS_WAYFARER
     WayfarerWalkers_OnCameraTransition();
@@ -1192,7 +1190,6 @@ static bool32 LoadMapFromWarp(bool32 a1)
     SetDefaultFlashLevel();
     Overworld_ClearSavedMusic();
     RunOnTransitionMapScript();
-    UpdateLocationHistoryForRoamer();
     MoveAllRoamersToOtherLocationSets();
 #if IS_WAYFARER
     WayfarerWalkers_OnWarp();

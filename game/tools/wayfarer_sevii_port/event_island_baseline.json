@@ -8,7 +8,7 @@
     },
     {
       "path": "game/data/maps/BirthIsland_Exterior_hns/scripts.inc",
-      "sha256": "be0e4aaff66d15d4a87350f899916462d279877bfa2a067b57f8762de0b74681",
+      "sha256": "631affc5c7e1e05552612886076988258ca0bbabdc78179c324eaded87428d69",
       "protected_blocks": [
         {
           "label": "BirthIsland_Exterior_hns_MapScripts",
@@ -20,7 +20,7 @@
         },
         {
           "label": "BirthIsland_Exterior_hns_OnTransition",
-          "sha256": "3bc9d9eee34413a551c9605028194ab0a83015e046e60c950457644249f3caa0"
+          "sha256": "9af25ae06219b394ffb7aa217ed19036e9350d8bfdb20249426bf11010289b67"
         },
         {
           "label": "BirthIsland_Exterior_hns_EventScript_HideDeoxysAndPuzzle",
@@ -56,7 +56,7 @@
         },
         {
           "label": "BirthIsland_Exterior_hns_EventScript_Deoxys",
-          "sha256": "6a2cb724c8cd931b68bea50c37ceec19965e00409c9e9d133c24c47dfcc46cc0"
+          "sha256": "d3869890efdfb555d1caa829bb956553c03f7390392e147f0ce95782b51b56d5"
         },
         {
           "label": "BirthIsland_Exterior_hns_EventScript_DefeatedDeoxys",
@@ -76,7 +76,11 @@
         },
         {
           "label": "BirthIsland_Exterior_hns_GotMeteor",
-          "sha256": "7faa879e99e46ff9e2d351b144a16a4cffa819f48f46a0b82e90b18aea6825e4"
+          "sha256": "13e8f898b5e318741811d289c250310d91dc5be0ba3542ce9d5af3d3a7b884d5"
+        },
+        {
+          "label": "BirthIsland_Exterior_hns_EventScript_RestedDeoxys",
+          "sha256": "fdb2c5db3aeb24d74e659aecedbf4e1d7cdac1e3b752a38b944c9c048027ab51"
         }
       ]
     },
@@ -717,6 +721,11 @@
       "path": "game/data/event_scripts.s",
       "after": "\t.include \"constants/constants.inc\"\n",
       "insertion": "\n@ Notable trainer story continuity (notable-story-continuity.md). Outside Wayfarer there are no notable\n@ trainers: an introduction is just the scene's own text and a beat pays nothing.\n@ notable_introduce: a first meeting plays 'text' (the self-introduction) and marks the trainer introduced; a\n@ trainer the player already knows gives their notable greeting instead. See NotableStory_EventScript_Introduce.\n#if IS_WAYFARER\n\t.macro notable_introduce character:req, text:req\n\tsetvar VAR_0x8004, \\character\n\tloadword 0, \\text\n\tcall NotableStory_EventScript_Introduce\n\t.endm\n\n\t@ Pays a story beat's friendship once (NOTABLE_STORY_BEAT_*), on the beat's completion.\n\t.macro notable_beat beat:req\n\tsetvar VAR_0x8004, \\beat\n\tspecial NotableStory_CompleteBeat\n\t.endm\n#else\n\t.macro notable_introduce character:req, text:req\n\tmsgbox \\text\n\t.endm\n\n\t.macro notable_beat beat:req\n\t.endm\n#endif\n"
+    },
+    {
+      "path": "game/data/event_scripts.s",
+      "after": "gStdScripts_End::\n\n#if IS_WAYFARER\n",
+      "insertion": "\t@ VAR_RESULT is 0 for pending, 1 for caught, 2 for driven off.\n\t.macro legendaryresult restFlag:req\n\tsetvar VAR_0x8004, \\restFlag\n\tspecialvar VAR_RESULT, GetLegendaryResult\n\t.endm\n\nEventScript_RoamerResting::\n\tcall Common_EventScript_LegendaryResting\n\treleaseall\n\tend\n\nCommon_EventScript_LegendaryResting::\n\tmsgbox Text_LegendaryResting, MSGBOX_DEFAULT\n\treturn\n\nText_LegendaryResting::\n\t.string \"{STR_VAR_1} is gone for now.\\p\"\n\t.string \"It may come back once it has\\n\"\n\t.string \"rested.$\"\n\n"
     }
   ],
   "allowed_ferry_hooks": [
