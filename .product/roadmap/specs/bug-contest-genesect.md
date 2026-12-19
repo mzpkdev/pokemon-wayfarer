@@ -8,7 +8,7 @@ Implemented: No
 This specification defines the Genesect encounter in
 `NationalPark_BugContest_hns`, the once-a-day fix and the judging stage fix. The
 hold at 1 HP and the flee belong to
-[Legendaries never faint](legendaries-never-faint.md), which ships first.
+[Legendaries never faint](../../specs/legendaries-never-faint.md).
 Wayfarer only, and no `map.bin` changes.
 
 ### Current Wayfarer behavior

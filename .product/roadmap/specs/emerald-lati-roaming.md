@@ -172,7 +172,7 @@ The existing lifecycle applies independently to each active record:
 - fleeing or another nonresolving outcome writes current HP and status back and
   relocates only the encountered record;
 - driving the Pokémon off starts that record's rest, as
-  [Legendaries never faint](legendaries-never-faint.md#roamers) defines; and
+  [Legendaries never faint](../../specs/legendaries-never-faint.md#roamers) defines; and
 - catching the Pokémon deactivates only the encountered record.
 
 Roamers retain their authored fixed levels and do not pass through ordinary

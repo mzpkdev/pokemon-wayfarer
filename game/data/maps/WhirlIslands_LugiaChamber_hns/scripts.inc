@@ -17,15 +17,29 @@ WhirlIslands_LugiaChamber_MapScript_HideLugia::
 	return
 
 WhirlIslands_LugiaChamber_MapScript_LugiaStory::
+#if IS_WAYFARER
+	goto_if_set FLAG_HIDE_WHIRL_ISLANDS_KIMONO_GIRLS, WhirlIslands_LugiaChamber_MapScript_LugiaPostStoryEncounter
+#endif
 	clearflag FLAG_HIDE_LUGIA
 	end
 
 WhirlIslands_LugiaChamber_MapScript_LugiaPostStoryGone::
 	setflag FLAG_HIDE_WHIRL_ISLANDS_KIMONO_GIRLS
+#if IS_WAYFARER
+	goto_if_set FLAG_CAUGHT_LUGIA, WhirlIslands_LugiaChamber_RestingGone
+	goto_if_set FLAG_REST_LUGIA, WhirlIslands_LugiaChamber_RestingGone
+	clearflag FLAG_HIDE_LUGIA
+	setobjectxyperm LOCALID_LUGIA, 29, 12
+	end
+WhirlIslands_LugiaChamber_RestingGone::
+#endif
 	setflag FLAG_HIDE_LUGIA
 	end
 
 WhirlIslands_LugiaChamber_MapScript_LugiaPostStoryEncounter::
+#if IS_WAYFARER
+	goto_if_set FLAG_REST_LUGIA, WhirlIslands_LugiaChamber_RestingGone
+#endif
 	setflag FLAG_HIDE_WHIRL_ISLANDS_KIMONO_GIRLS
 	clearflag FLAG_HIDE_LUGIA
 	setobjectxyperm LOCALID_LUGIA, 29, 12
@@ -33,6 +47,9 @@ WhirlIslands_LugiaChamber_MapScript_LugiaPostStoryEncounter::
 
 WhirlIslands_LugiaChamber_EventScript_TalkToKimono::
 	lockall
+#if IS_WAYFARER
+	goto_if_set FLAG_HIDE_WHIRL_ISLANDS_KIMONO_GIRLS, WhirlIslands_LugiaChamber_EventScript_RanFromLugia
+#endif
 	playbgm MUS_HG_KIMONO_GIRL_DANCE, FALSE
 	msgbox WhirlIslands_LugiaChamber_Text_Kimono_Opening, MSGBOX_DEFAULT
 	closemessage
@@ -174,11 +191,18 @@ WhirlIslands_LugiaChamber_EventScript_TalkToKimono::
 
 	
 	closemessage
+#if IS_WAYFARER
+	@ Keep the completed dance across a run, teleport, blackout, or map exit.
+	setflag FLAG_HIDE_WHIRL_ISLANDS_KIMONO_GIRLS
+#endif
 	releaseall
 	end
 
 WhirlIslands_LugiaChamber_EventScript_Lugia::
 	lockall
+#if IS_WAYFARER
+	goto_if_eq VAR_COMPLETED_LUGIA, 3, WhirlIslands_LugiaChamber_RetryLegendary
+#endif
 	goto_if_eq VAR_COMPLETED_LUGIA, 4, WhirlIslands_LugiaChamber_EventScript_LugiaPostgame
 	waitse
 	playmoncry SPECIES_LUGIA, CRY_MODE_ENCOUNTER
@@ -191,14 +215,26 @@ WhirlIslands_LugiaChamber_EventScript_Lugia::
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
 	setvar VAR_LAST_TALKED, LOCALID_LUGIA
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_LUGIA
+	goto_if_eq VAR_RESULT, 0, WhirlIslands_LugiaChamber_EventScript_RanFromLugia
+	call_if_eq VAR_RESULT, 2, WhirlIslands_LugiaChamber_EventScript_LugiaFlewAway
+	call_if_eq VAR_RESULT, 1, WhirlIslands_LugiaChamber_EventScript_CaughtLugia
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, WhirlIslands_LugiaChamber_EventScript_RanFromLugia
 	goto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, WhirlIslands_LugiaChamber_EventScript_RanFromLugia
 	call_if_eq VAR_RESULT, B_OUTCOME_WON, WhirlIslands_LugiaChamber_EventScript_LugiaFlewAway
 	call_if_eq VAR_RESULT, B_OUTCOME_CAUGHT, WhirlIslands_LugiaChamber_EventScript_CaughtLugia
+#endif
 	setflag FLAG_HIDE_WHIRL_ISLANDS_KIMONO_GIRLS
+#if IS_WAYFARER
+	@ The dancers exist only when their ceremony ran during this map visit.
+	call_if_eq VAR_TEMP_1, 1, WhirlIslands_LugiaChamber_KimonoStepAside
+#else
 	applymovement LOCALID_KIMONO_MID, WhirlIslands_LugiaChamber_Movement_Kimono_Dance_Shift_Right2
 	waitmovement 0
+#endif
 	clearflag FLAG_HIDE_ECRUTEAK_CITY_THEATER_KIMONOS
 	clearflag FLAG_HIDE_ECRUTEAK_CITY_THEATER_ZUKI
 	clearflag FLAG_HIDE_ECRUTEAK_CITY_THEATER_NPCS
@@ -218,11 +254,21 @@ WhirlIslands_LugiaChamber_EventScript_LugiaPostgame::
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
 	setvar VAR_LAST_TALKED, LOCALID_LUGIA
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_LUGIA
+	goto_if_eq VAR_RESULT, 0, WhirlIslands_LugiaChamber_EventScript_RanFromLugia
+	call_if_eq VAR_RESULT, 2, WhirlIslands_LugiaChamber_EventScript_LugiaFlewAway
+	call_if_eq VAR_RESULT, 1, WhirlIslands_LugiaChamber_EventScript_CaughtLugia
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, WhirlIslands_LugiaChamber_EventScript_RanFromLugia
 	goto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, WhirlIslands_LugiaChamber_EventScript_RanFromLugia
 	call_if_eq VAR_RESULT, B_OUTCOME_WON, WhirlIslands_LugiaChamber_EventScript_LugiaFlewAway
 	call_if_eq VAR_RESULT, B_OUTCOME_CAUGHT, WhirlIslands_LugiaChamber_EventScript_CaughtLugia
+#endif
+#if IS_WAYFARER
+	goto_if_eq VAR_RESULT, 2, WhirlIslands_LugiaChamber_EventScript_RanFromLugia
+#endif
 	setvar VAR_COMPLETED_LUGIA, 3
 	releaseall
 	end
@@ -235,7 +281,12 @@ WhirlIslands_LugiaChamber_EventScript_LugiaFlewAway::
 	setflag FLAG_HIDE_LUGIA
 	fadescreenswapbuffers FADE_FROM_BLACK
 	bufferspeciesname STR_VAR_1, SPECIES_LUGIA
+#if IS_WAYFARER
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	closemessage
+#else
 	msgbox gText_LegendaryFlewAway, MSGBOX_DEFAULT
+#endif
 	return
 
 WhirlIslands_LugiaChamber_EventScript_CaughtLugia::
@@ -298,8 +349,13 @@ WhirlIslands_LugiaChamber_EventScript_KuniAfter::
 
 WhirlIslands_LugiaChamber_Text_Kimono_AfterNotCaught:
 	.string "You have not only made LUGIA\n"
+#if IS_WAYFARER
+	.string "appear, but you have also driven\l"
+	.string "it off...\p"
+#else
 	.string "appear, but you have also defeated\l"
 	.string "it...\p"
+#endif
 	.string "There is nothing more for us to\n"
 	.string "say. Take care of yourself in your\l"
 	.string "journey...$"	
@@ -604,3 +660,25 @@ WhirlIslands_LugiaChamber_Text_Kimono_Closing1::
 WhirlIslands_LugiaChamber_Text_Kimono_After::
 	.string "KIMONO GIRL: You've proven yourself\n"
 	.string "today, {PLAYER}.$"
+
+#if IS_WAYFARER
+WhirlIslands_LugiaChamber_RetryLegendary::
+	playmoncry SPECIES_LUGIA, CRY_MODE_ENCOUNTER
+	waitmoncry
+	seteventmon SPECIES_LUGIA, 50
+	special BattleSetup_StartLegendaryBattle
+	waitstate
+	legendaryresult FLAG_REST_LUGIA
+	goto_if_eq VAR_RESULT, 0, WhirlIslands_LugiaChamber_EventScript_RanFromLugia
+	call_if_eq VAR_RESULT, 2, WhirlIslands_LugiaChamber_EventScript_LugiaFlewAway
+	call_if_eq VAR_RESULT, 1, WhirlIslands_LugiaChamber_EventScript_CaughtLugia
+	releaseall
+	end
+#endif
+
+#if IS_WAYFARER
+WhirlIslands_LugiaChamber_KimonoStepAside::
+	applymovement LOCALID_KIMONO_MID, WhirlIslands_LugiaChamber_Movement_Kimono_Dance_Shift_Right2
+	waitmovement 0
+	return
+#endif

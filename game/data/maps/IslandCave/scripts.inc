@@ -34,6 +34,9 @@ IslandCave_OnTransition:
 	end
 
 IslandCave_EventScript_ShowRegice::
+#if IS_WAYFARER
+	goto_if_set FLAG_REST_REGICE_HOENN, Common_EventScript_NopReturn
+#endif
 	clearflag FLAG_HIDE_REGICE
 	return
 
@@ -99,6 +102,21 @@ IslandCave_EventScript_Regice::
 	special StartRegiBattle
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_REGICE_HOENN
+	goto_if_eq VAR_RESULT, 0, IslandCave_EventScript_RanFromRegice
+	goto_if_eq VAR_RESULT, 2, IslandCave_EventScript_Resting
+	setflag FLAG_DEFEATED_REGICE
+	releaseall
+	end
+
+IslandCave_EventScript_Resting::
+	setflag FLAG_HIDE_REGICE
+	removeobject VAR_LAST_TALKED
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	releaseall
+	end
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, IslandCave_EventScript_DefeatedRegice
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, IslandCave_EventScript_RanFromRegice
@@ -106,6 +124,7 @@ IslandCave_EventScript_Regice::
 	setflag FLAG_DEFEATED_REGICE
 	release
 	end
+#endif
 
 IslandCave_EventScript_DefeatedRegice::
 	setflag FLAG_DEFEATED_REGICE

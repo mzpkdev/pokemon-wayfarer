@@ -143,7 +143,7 @@ TEST("Wayfarer Sevii Egg receipt remains a party-only capacity transaction")
     EXPECT(GetMonData(&gPlayerParty[0], MON_DATA_IS_EGG));
 }
 
-TEST("Wayfarer Sevii Moltres uses its scaled TR threshold and only resolves after a win or catch")
+TEST("Wayfarer Sevii Moltres uses its scaled TR threshold and only resolves after a catch and rests after being driven off")
 {
     WayfarerSeviiInitPersistentState();
     SetTrainerRating(WAYFARER_BIRD_CAPTURE_TR - 1);
@@ -154,6 +154,13 @@ TEST("Wayfarer Sevii Moltres uses its scaled TR threshold and only resolves afte
     gBattleOutcome = B_OUTCOME_RAN;
     EXPECT(!WayfarerSeviiResolveMoltresBattle());
     EXPECT(!FlagGet(FLAG_WAYFARER_SEVII_MOLTRES_RESOLVED));
+
+    gBattleOutcome = B_OUTCOME_WON;
+    EXPECT(!WayfarerSeviiResolveMoltresBattle());
+    FlagSet(FLAG_REST_MOLTRES);
+    EXPECT(!WayfarerSeviiIsMoltresEligible());
+    FlagClear(FLAG_REST_MOLTRES);
+    EXPECT(WayfarerSeviiIsMoltresEligible());
 
     gBattleOutcome = B_OUTCOME_CAUGHT;
     EXPECT(WayfarerSeviiResolveMoltresBattle());

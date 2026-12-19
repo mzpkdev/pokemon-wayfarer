@@ -18,6 +18,9 @@ MarineCave_End_OnTransition:
 	end
 
 MarineCave_End_EventScript_ShowKyogre::
+#if IS_WAYFARER
+	goto_if_set FLAG_REST_KYOGRE_HOENN, Common_EventScript_NopReturn
+#endif
 	clearflag FLAG_HIDE_MARINE_CAVE_KYOGRE
 	setvar VAR_TEMP_1, 1
 	return
@@ -39,6 +42,23 @@ MarineCave_End_EventScript_Kyogre::
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
 	setvar VAR_TEMP_1, 0
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_KYOGRE_HOENN
+	goto_if_eq VAR_RESULT, 0, MarineCave_End_EventScript_RanFromKyogre
+	goto_if_eq VAR_RESULT, 2, MarineCave_End_EventScript_Resting
+	setvar VAR_SHOULD_END_ABNORMAL_WEATHER, 1
+	setflag FLAG_DEFEATED_KYOGRE
+	releaseall
+	end
+
+MarineCave_End_EventScript_Resting::
+	setvar VAR_SHOULD_END_ABNORMAL_WEATHER, 1
+	setflag FLAG_HIDE_MARINE_CAVE_KYOGRE
+	removeobject VAR_LAST_TALKED
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	releaseall
+	end
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, MarineCave_End_EventScript_DefeatedKyogre
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, MarineCave_End_EventScript_RanFromKyogre
@@ -47,6 +67,7 @@ MarineCave_End_EventScript_Kyogre::
 	setflag FLAG_DEFEATED_KYOGRE
 	releaseall
 	end
+#endif
 
 MarineCave_End_EventScript_DefeatedKyogre::
 	setvar VAR_SHOULD_END_ABNORMAL_WEATHER, 1

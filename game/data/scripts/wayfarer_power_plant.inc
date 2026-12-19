@@ -21,6 +21,7 @@ PowerPlant_OnTransition::
 	end
 
 PowerPlant_EventScript_ShowZapdos::
+	goto_if_set FLAG_REST_ZAPDOS, Common_EventScript_NopReturn
 	clearflag FLAG_WAYFARER_POWER_PLANT_HIDE_ZAPDOS
 	return
 
@@ -54,17 +55,15 @@ PowerPlant_EventScript_Zapdos::
 	special BattleSetup_StartLegendaryBattle
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
-	specialvar VAR_RESULT, GetBattleOutcome
-	goto_if_eq VAR_RESULT, B_OUTCOME_WON, PowerPlant_EventScript_ResolveZapdos
-	goto_if_eq VAR_RESULT, B_OUTCOME_CAUGHT, PowerPlant_EventScript_ResolveZapdos
-	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, PowerPlant_EventScript_ZapdosFlewAway
-	goto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, PowerPlant_EventScript_ZapdosFlewAway
-	release
-	end
+	legendaryresult FLAG_REST_ZAPDOS
+	goto_if_eq VAR_RESULT, 0, PowerPlant_EventScript_ZapdosFlewAway
+	setflag FLAG_WAYFARER_POWER_PLANT_HIDE_ZAPDOS
+	goto_if_eq VAR_RESULT, 1, PowerPlant_EventScript_ResolveZapdos
+	call Common_EventScript_LegendaryResting
+	goto Common_EventScript_RemoveStaticPokemon
 
 PowerPlant_EventScript_ResolveZapdos::
 	setflag FLAG_WAYFARER_POWER_PLANT_ZAPDOS_RESOLVED
-	setflag FLAG_WAYFARER_POWER_PLANT_HIDE_ZAPDOS
 	goto Common_EventScript_RemoveStaticPokemon
 
 PowerPlant_EventScript_ZapdosFlewAway::

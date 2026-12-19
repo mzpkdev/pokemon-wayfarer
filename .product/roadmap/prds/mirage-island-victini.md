@@ -45,7 +45,7 @@ Victini stands in the open at the north end of the island, near the tall grass.
 - It is there whenever the island is, until it is caught.
 - Below TR 120 it watches the player warily, like Wayfarer's other legendaries.
   At TR 120 the battle starts.
-- It [never faints](legendaries-never-faint.md). Driven off, it rests until the
+- It [never faints](../../prds/legendaries-never-faint.md). Driven off, it rests until the
   next in-game day, then is back the next time the island appears.
 - After running, teleporting or losing, it is there on the next visit, if the
   island still is.
@@ -106,5 +106,5 @@ When Victini is caught or resting, he says only the first part.
 ## References
 
 - [Specification](../specs/mirage-island-victini.md)
-- [Legendaries never faint](legendaries-never-faint.md)
+- [Legendaries never faint](../../prds/legendaries-never-faint.md)
 - [In-game clock](../../specs/in-game-clock.md)

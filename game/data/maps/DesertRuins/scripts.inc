@@ -33,6 +33,9 @@ DesertRuins_OnTransition:
 	end
 
 DesertRuins_EventScript_ShowRegirock::
+#if IS_WAYFARER
+	goto_if_set FLAG_REST_REGIROCK_HOENN, Common_EventScript_NopReturn
+#endif
 	clearflag FLAG_HIDE_REGIROCK
 	return
 
@@ -66,6 +69,21 @@ DesertRuins_EventScript_Regirock::
 	special StartRegiBattle
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_REGIROCK_HOENN
+	goto_if_eq VAR_RESULT, 0, DesertRuins_EventScript_RanFromRegirock
+	goto_if_eq VAR_RESULT, 2, DesertRuins_EventScript_Resting
+	setflag FLAG_DEFEATED_REGIROCK
+	releaseall
+	end
+
+DesertRuins_EventScript_Resting::
+	setflag FLAG_HIDE_REGIROCK
+	removeobject VAR_LAST_TALKED
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	releaseall
+	end
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, DesertRuins_EventScript_DefeatedRegirock
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, DesertRuins_EventScript_RanFromRegirock
@@ -73,6 +91,7 @@ DesertRuins_EventScript_Regirock::
 	setflag FLAG_DEFEATED_REGIROCK
 	release
 	end
+#endif
 
 DesertRuins_EventScript_DefeatedRegirock::
 	setflag FLAG_DEFEATED_REGIROCK

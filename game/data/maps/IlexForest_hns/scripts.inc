@@ -4,6 +4,9 @@ IlexForest_hns_MapScripts::
 	.byte 0
 
 IlexForest_OnTransition: 
+#if IS_WAYFARER
+	call_if_ge VAR_AZALEA_TOWN_STATE, 10, IlexForest_TryReturnCelebi
+#endif
 	call_if_eq VAR_ILEX_FOREST_FARFETCHD, 1, IlexForest_EventScript_ReenterWhenFarfetchdLeaving
 	call_if_eq VAR_ILEX_FOREST_FARFETCHD, 2, IlexForest_EventScript_ReenterDuringCutScene
 	callnative SetTimeBasedEncounters
@@ -237,6 +240,10 @@ IlexForest_EventScript_BugcatcherWayne::
 
 IlexForest_EventScript_Shrine::
 	lock
+#if IS_WAYFARER
+	goto_if_set FLAG_CAUGHT_CELEBI, IlexForest_EventScript_Shrine_Cancel
+	goto_if_set FLAG_REST_CELEBI, IlexForest_EventScript_Shrine_Cancel
+#endif
 	goto_if_eq VAR_AZALEA_TOWN_STATE, 9, IlexForest_EventScript_Celebi_Event
 	msgbox IlexForest_Text_Shrine, MSGBOX_DEFAULT
 	closemessage
@@ -244,8 +251,17 @@ IlexForest_EventScript_Shrine::
 	end
 
 IlexForest_EventScript_Celebi_Event::
+#if IS_WAYFARER
+	goto_if_set FLAG_CAUGHT_CELEBI, IlexForest_EventScript_Shrine_Cancel
+	goto_if_set FLAG_REST_CELEBI, IlexForest_EventScript_Shrine_Cancel
+	checkitem ITEM_GS_BALL
+	goto_if_eq VAR_RESULT, FALSE, IlexForest_EventScript_Shrine_Cancel
+#endif
 	msgbox IlexForest_Text_ShrineCelebiEvent, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, FALSE, IlexForest_EventScript_Shrine_Cancel
+#if IS_WAYFARER
+	removeitem ITEM_GS_BALL
+#endif
 	msgbox IlexForest_Text_InsertGSBall, MSGBOX_DEFAULT
 	clearflag FLAG_HIDE_CELEBI
 	addobject LOCALID_ILEX_FOREST_CELEBI
@@ -263,11 +279,22 @@ IlexForest_EventScript_Celebi_Event::
 	playmoncry SPECIES_CELEBI, CRY_MODE_ENCOUNTER
 	delay 40
 	waitmoncry
+#if IS_WAYFARER
+	@ A blackout skips the script after battle. The shrine then uses the second object.
+	setflag FLAG_HIDE_CELEBI
+	setvar_forward VAR_AZALEA_TOWN_STATE, 10
+#endif
 	seteventmon SPECIES_CELEBI, 40
 	special BattleSetup_StartLegendaryBattle
 waitstate
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_CELEBI
+	call_if_eq VAR_RESULT, 2, Common_EventScript_LegendaryResting
+	call_if_eq VAR_RESULT, 1, IlexForest_EventScript_Shrine_Caught
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	call_if_eq VAR_RESULT, B_OUTCOME_CAUGHT, IlexForest_EventScript_Shrine_Caught
+#endif
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_ILEX_FOREST_CELEBI
 	setflag FLAG_HIDE_CELEBI
@@ -291,6 +318,10 @@ IlexForest_EventScript_Kurt::
 
 IlexForest_EventScript_Shrine_Caught::
 	setflag FLAG_CAUGHT_CELEBI
+#if IS_WAYFARER
+	setflag FLAG_HIDE_ILEX_FOREST_SECOND_CELEBI
+	removeobject LOCALID_ILEX_FOREST_SECOND_CELEBI
+#endif
 	return
 
 IlexForest_EventScript_Shrine_Cancel::
@@ -301,6 +332,10 @@ IlexForest_EventScript_Shrine_Cancel::
 
 IlexForest_EventScript_SecondCelebi::
 	lock
+#if IS_WAYFARER
+	goto_if_set FLAG_CAUGHT_CELEBI, IlexForest_EventScript_SecondCelebiRan
+	goto_if_set FLAG_REST_CELEBI, IlexForest_EventScript_SecondCelebiRan
+#endif
 	faceplayer
 	playmoncry SPECIES_CELEBI, CRY_MODE_ENCOUNTER
 	delay 40
@@ -308,8 +343,15 @@ IlexForest_EventScript_SecondCelebi::
 	seteventmon SPECIES_CELEBI, 40
 	special BattleSetup_StartLegendaryBattle
 waitstate
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_CELEBI
+	goto_if_eq VAR_RESULT, 0, IlexForest_EventScript_SecondCelebiRan
+	call_if_eq VAR_RESULT, 2, Common_EventScript_LegendaryResting
+	call_if_eq VAR_RESULT, 1, IlexForest_EventScript_Shrine_Caught
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, IlexForest_EventScript_SecondCelebiRan
+#endif
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_ILEX_FOREST_SECOND_CELEBI
 	setflag FLAG_HIDE_ILEX_FOREST_SECOND_CELEBI
@@ -789,3 +831,12 @@ IlexForest_Text_Kimono_Girl4:
 
 IlexForest_Text_Kimono_Girl5:
 	.string "See you.$"
+
+#if IS_WAYFARER
+IlexForest_TryReturnCelebi::
+	setflag FLAG_HIDE_ILEX_FOREST_SECOND_CELEBI
+	goto_if_set FLAG_CAUGHT_CELEBI, Common_EventScript_NopReturn
+	goto_if_set FLAG_REST_CELEBI, Common_EventScript_NopReturn
+	clearflag FLAG_HIDE_ILEX_FOREST_SECOND_CELEBI
+	return
+#endif

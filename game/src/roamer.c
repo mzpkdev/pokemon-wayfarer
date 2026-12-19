@@ -23,7 +23,6 @@ enum
 };
 
 #define ROAMER(index) (&gSaveBlock1Ptr->roamer[index])
-EWRAM_DATA static u8 sLocationHistory[ROAMER_COUNT][3][2] = {0};
 EWRAM_DATA static u8 sRoamerLocation[ROAMER_COUNT][2] = {0};
 EWRAM_DATA u8 gEncounteredRoamerIndex = 0;
 
@@ -258,17 +257,6 @@ static void DeactivateRoamersByLocationTable(u8 locationTableId)
 }
 #endif
 
-static void ClearRoamerLocationHistory(u32 roamerIndex)
-{
-    u32 i;
-
-    for (i = 0; i < ARRAY_COUNT(sLocationHistory[roamerIndex]); i++)
-    {
-        sLocationHistory[roamerIndex][i][MAP_GRP] = 0;
-        sLocationHistory[roamerIndex][i][MAP_NUM] = 0;
-    }
-}
-
 void MoveAllRoamersToOtherLocationSets(void)
 {
     u32 i;
@@ -291,7 +279,6 @@ void MoveAllRoamers(void)
 
 static void CreateInitialRoamerMon(u8 index, u16 species, u8 level, u8 locationTableId)
 {
-    ClearRoamerLocationHistory(index);
     ROAMER(index)->locationTableId = locationTableId;
     u32 personality = GetMonPersonality(species,
         GetSynchronizedGender(ROAMER_ORIGIN, species),
@@ -312,6 +299,7 @@ static void CreateInitialRoamerMon(u8 index, u16 species, u8 level, u8 locationT
     ROAMER(index)->smart = GetMonData(&gEnemyParty[0], MON_DATA_SMART);
     ROAMER(index)->tough = GetMonData(&gEnemyParty[0], MON_DATA_TOUGH);
     ROAMER(index)->shiny = GetMonData(&gEnemyParty[0], MON_DATA_IS_SHINY);
+    ROAMER(index)->resting = FALSE;
     ROAMER(index)->active = TRUE;
     const u16 (*locs)[6] = GetRoamerLocations(index);
     u8 numSets = GetRoamerNumLocationSets(index);
@@ -383,23 +371,6 @@ void InitKantoRoamers(void)
 }
 #endif
 
-void UpdateLocationHistoryForRoamer(void)
-{
-    u32 i;
-
-    for (i = 0; i < ROAMER_COUNT; i++)
-    {
-        sLocationHistory[i][2][MAP_GRP] = sLocationHistory[i][1][MAP_GRP];
-        sLocationHistory[i][2][MAP_NUM] = sLocationHistory[i][1][MAP_NUM];
-
-        sLocationHistory[i][1][MAP_GRP] = sLocationHistory[i][0][MAP_GRP];
-        sLocationHistory[i][1][MAP_NUM] = sLocationHistory[i][0][MAP_NUM];
-
-        sLocationHistory[i][0][MAP_GRP] = gSaveBlock1Ptr->location.mapGroup;
-        sLocationHistory[i][0][MAP_NUM] = gSaveBlock1Ptr->location.mapNum;
-    }
-}
-
 void RoamerMoveToOtherLocationSet(u32 roamerIndex)
 {
     u16 mapId = 0;
@@ -457,7 +428,11 @@ void RoamerMove(u32 roamerIndex)
 
 bool8 IsRoamerAt(u32 roamerIndex, u8 mapGroup, u8 mapNum)
 {
-    if (ROAMER(roamerIndex)->active && mapGroup == sRoamerLocation[roamerIndex][MAP_GRP] && mapNum == sRoamerLocation[roamerIndex][MAP_NUM])
+    if (ROAMER(roamerIndex)->active
+#if IS_WAYFARER
+        && !ROAMER(roamerIndex)->resting
+#endif
+        && mapGroup == sRoamerLocation[roamerIndex][MAP_GRP] && mapNum == sRoamerLocation[roamerIndex][MAP_NUM])
         return TRUE;
     else
         return FALSE;
@@ -504,6 +479,26 @@ void UpdateRoamerHPStatus(struct Pokemon *mon)
     ROAMER(gEncounteredRoamerIndex)->statusB = status >> 8;
 
     RoamerMoveToOtherLocationSet(gEncounteredRoamerIndex);
+}
+
+void RestEncounteredRoamer(struct Pokemon *mon)
+{
+#if IS_WAYFARER
+    struct Roamer *roamer = ROAMER(gEncounteredRoamerIndex);
+    roamer->resting = TRUE;
+    roamer->hp = GetMonData(mon, MON_DATA_MAX_HP);
+    roamer->statusA = 0;
+    roamer->statusB = 0;
+#endif
+}
+
+void ClearRoamerRest(void)
+{
+#if IS_WAYFARER
+    u32 i;
+    for (i = 0; i < ROAMER_COUNT; i++)
+        ROAMER(i)->resting = FALSE;
+#endif
 }
 
 void SetRoamerInactive(u32 roamerIndex)

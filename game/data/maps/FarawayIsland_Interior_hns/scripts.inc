@@ -40,6 +40,9 @@ FarawayIsland_Interior_hns_OnTransition:
 	end
 
 FarawayIsland_Interior_hns_EventScript_TryShowMew::
+#if IS_WAYFARER
+	goto_if_set FLAG_REST_MEW_HNS, Common_EventScript_NopReturn
+#endif
 	goto_if_set FLAG_DEFEATED_MEW, Common_EventScript_NopReturn
 	clearflag FLAG_HIDE_MEW
 	setvar VAR_TEMP_1, 0
@@ -134,12 +137,19 @@ FarawayIsland_Interior_hns_EventScript_Mew::
 	special BattleSetup_StartLegendaryBattle
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_MEW_HNS
+	goto_if_eq VAR_RESULT, 2, FarawayIsland_Interior_hns_EventScript_RestedMew
+	goto_if_eq VAR_RESULT, 0, FarawayIsland_Interior_hns_EventScript_PlayerOrMewRan
+	setflag FLAG_CAUGHT_MEW
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, FarawayIsland_Interior_hns_EventScript_MewDefeated
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, FarawayIsland_Interior_hns_EventScript_PlayerOrMewRan
 	goto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, FarawayIsland_Interior_hns_EventScript_PlayerOrMewRan
 	goto_if_eq VAR_RESULT, B_OUTCOME_MON_TELEPORTED, FarawayIsland_Interior_hns_EventScript_PlayerOrMewRan
 	setflag FLAG_CAUGHT_MEW
+#endif
 	release
 	end
 
@@ -187,3 +197,12 @@ FarawayIsland_Interior_hns_EventScript_HideMewWhenGrassCut::
 
 FarawayIsland_Interior_hns_Text_TheFeelingOfBeingWatchedFaded:
 	.string "The feeling of being watched faded…$"
+
+#if IS_WAYFARER
+FarawayIsland_Interior_hns_EventScript_RestedMew::
+	removeobject LOCALID_FARAWAY_ISLAND_INTERIOR_HNS_MEW
+	setflag FLAG_HIDE_MEW
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	release
+	end
+#endif

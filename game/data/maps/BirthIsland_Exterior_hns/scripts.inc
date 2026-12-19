@@ -16,6 +16,9 @@ BirthIsland_Exterior_hns_OnTransition:
 	setvar VAR_DEOXYS_ROCK_LEVEL, 0
 	call_if_set FLAG_BATTLED_DEOXYS, BirthIsland_Exterior_hns_EventScript_HideDeoxysAndPuzzle
 	call_if_unset FLAG_BATTLED_DEOXYS, BirthIsland_Exterior_hns_EventScript_TryShowDeoxysPuzzle
+#if IS_WAYFARER
+	call_if_set FLAG_REST_DEOXYS_HNS, BirthIsland_Exterior_hns_EventScript_HideDeoxysAndPuzzle
+#endif
 	end
 
 BirthIsland_Exterior_hns_EventScript_HideDeoxysAndPuzzle::
@@ -84,11 +87,18 @@ BirthIsland_Exterior_hns_EventScript_Deoxys::
 	special BattleSetup_StartLegendaryBattle
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
+#if IS_WAYFARER
+	legendaryresult FLAG_REST_DEOXYS_HNS
+	goto_if_eq VAR_RESULT, 2, BirthIsland_Exterior_hns_EventScript_RestedDeoxys
+	goto_if_eq VAR_RESULT, 0, BirthIsland_Exterior_hns_EventScript_RanFromDeoxys
+	setflag FLAG_BATTLED_DEOXYS
+#else
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, BirthIsland_Exterior_hns_EventScript_DefeatedDeoxys
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, BirthIsland_Exterior_hns_EventScript_RanFromDeoxys
 	goto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, BirthIsland_Exterior_hns_EventScript_RanFromDeoxys
 	setflag FLAG_BATTLED_DEOXYS
+#endif
 	release
 	end
 
@@ -126,3 +136,12 @@ BirthIsland_Exterior_hns_MeteorInteract::
 BirthIsland_Exterior_hns_GotMeteor::
 	release
 	end
+
+#if IS_WAYFARER
+BirthIsland_Exterior_hns_EventScript_RestedDeoxys::
+	removeobject LOCALID_BIRTH_ISLAND_EXTERIOR_HNS_DEOXYS
+	setflag FLAG_HIDE_DEOXYS
+	msgbox Text_LegendaryResting, MSGBOX_DEFAULT
+	release
+	end
+#endif

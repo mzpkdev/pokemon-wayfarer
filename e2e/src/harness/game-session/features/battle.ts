@@ -21,6 +21,7 @@ export type BattleApi = {
   // Read-only probes for battle speed checks.
   rngState: () => Promise<string>
   battlerHp: (battler: number) => Promise<number>
+  battlerMaxHp: (battler: number) => Promise<number>
   musicClock: () => Promise<number>
   savedSpeed: () => Promise<BattleSpeed>
   // Sets the retired FAST BATTLES bit as an old save that stored Off would have it.
@@ -66,6 +67,13 @@ export const createBattleApi = (runtime: SessionRuntime, mailbox: MailboxApi): B
     const address = runtime.address("gBattleMons") + battler * size + offset
     const bytes = await runtime.readBytes(address, 2)
     return bytes[0]! | (bytes[1]! << 8)
+  },
+  battlerMaxHp: async (battler) => {
+    const [offset, size] = await Promise.all([
+      runtime.readUint16(runtime.address("gE2EBattleMonMaxHpOffset")),
+      runtime.readUint16(runtime.address("gE2EBattleMonSize")),
+    ])
+    return runtime.readUint16(runtime.address("gBattleMons") + battler * size + offset)
   },
   musicClock: () => runtime.readUint32(runtime.address("gMPlayInfo_BGM") + musicPlayerClockOffset),
   savedSpeed: async () => {

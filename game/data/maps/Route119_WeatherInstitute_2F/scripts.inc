@@ -164,7 +164,13 @@ Route119_WeatherInstitute_2F_EventScript_ScientistMentionWeather::
 Route119_WeatherInstitute_2F_EventScript_TryStartAbnormalWeather::
 	setvar VAR_0x8004, 0
 	call_if_set FLAG_DEFEATED_KYOGRE, Route119_WeatherInstitute_2F_EventScript_LegendaryDefeated
+#if IS_WAYFARER
+	call_if_set FLAG_REST_KYOGRE_HOENN, Route119_WeatherInstitute_2F_EventScript_LegendaryDefeated
+#endif
 	call_if_set FLAG_DEFEATED_GROUDON, Route119_WeatherInstitute_2F_EventScript_LegendaryDefeated
+#if IS_WAYFARER
+	call_if_set FLAG_REST_GROUDON_HOENN, Route119_WeatherInstitute_2F_EventScript_LegendaryDefeated
+#endif
 	goto_if_eq VAR_0x8004, 2, Route119_WeatherInstitute_2F_EventScript_NoAbnormalWeather  @ Both defeated
 	call_if_unset FLAG_TEMP_2, Route119_WeatherInstitute_2F_EventScript_CreateAbnormalWeather
 	specialvar VAR_RESULT, GetAbnormalWeatherMapNameAndType

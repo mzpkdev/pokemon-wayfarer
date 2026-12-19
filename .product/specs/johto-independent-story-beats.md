@@ -443,9 +443,10 @@ Pewter's old man gives the other branch's Wing only when all hold:
 
 - a branch is chosen;
 - the main legendary encounter is resolved, meaning its progress is 3, which
-  both chambers set on a win, a catch, or the Pokémon fleeing
-  (`WhirlIslands_LugiaChamber_hns:184-198`, `TinTower_RoofDay_hns:184-195`); a
-  run or Teleport writes nothing and leaves it unresolved;
+  both chambers set on a catch or when the legendary is driven off. An uncaught
+  one returns at level 50 after resting, without the ceremony. The other Wing’s
+  level 70 encounter stays at progress 4 until caught. Running or teleporting
+  leaves progress unchanged;
 - TR at `WAYFARER_LEGENDARY_TR`;
 - he has not given it before.
 

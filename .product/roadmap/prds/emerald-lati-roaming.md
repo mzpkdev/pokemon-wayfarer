@@ -52,7 +52,7 @@ encounter rules when player and Pokémon occupy the same eligible route.
 Its individual identity persists for the life of the encounter. Personality,
 individual values, current HP, status, and other saved battle attributes survive
 fleeing and regional travel. Only catching it resolves this Hoenn roamer and
-prevents it from returning. It [never faints](legendaries-never-faint.md): driven
+prevents it from returning. It [never faints](../../prds/legendaries-never-faint.md): driven
 to its last HP, it leaves its routes and is back, healed, the next in-game day.
 
 Roaming encounters retain their authored level and remain outside ordinary wild
@@ -148,7 +148,7 @@ at a Hoenn dock must not consume it or resolve either island encounter.
 
 ## References
 
-- [Legendaries never faint](legendaries-never-faint.md)
+- [Legendaries never faint](../../prds/legendaries-never-faint.md)
 - [Wayfarer Hoenn integration](../../prds/wayfarer-hoenn-integration.md)
 - [Wayfarer Hoenn content port](../../specs/wayfarer-hoenn-content-port.md)
 - [Emerald open-world region traversal](../../specs/emerald-open-world-region-traversal.md)

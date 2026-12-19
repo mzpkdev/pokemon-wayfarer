@@ -75,7 +75,7 @@ resolved flag is clear and it is not resting.
   content checks reject temporary flags on these objects.
 
 Each encounter also takes one rest bit from
-[Legendaries never faint](legendaries-never-faint.md#rest), which ships first.
+[Legendaries never faint](../../specs/legendaries-never-faint.md#rest).
 
 No Hall of Fame, blackout or new-day script may clear a resolved flag.
 

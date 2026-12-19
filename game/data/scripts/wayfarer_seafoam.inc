@@ -148,6 +148,7 @@ SeafoamIslands_B4F_EventScript_SetNoCurrentLayout::
 	return
 
 SeafoamIslands_B4F_EventScript_ShowArticuno::
+	goto_if_set FLAG_REST_ARTICUNO, Common_EventScript_NopReturn
 	clearflag FLAG_WAYFARER_HIDE_ARTICUNO
 	return
 
@@ -274,11 +275,15 @@ SeafoamIslands_B4F_EventScript_Articuno::
 	special BattleSetup_StartLegendaryBattle
 	waitstate
 	clearflag FLAG_SYS_CTRL_OBJ_DELETE
-	specialvar VAR_RESULT, GetBattleOutcome
-	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, SeafoamIslands_B4F_EventScript_RanFromArticuno
-	goto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, SeafoamIslands_B4F_EventScript_RanFromArticuno
-	setflag FLAG_WAYFARER_FOUGHT_ARTICUNO
+	legendaryresult FLAG_REST_ARTICUNO
+	goto_if_eq VAR_RESULT, 0, SeafoamIslands_B4F_EventScript_RanFromArticuno
 	setflag FLAG_WAYFARER_HIDE_ARTICUNO
+	goto_if_eq VAR_RESULT, 1, SeafoamIslands_B4F_EventScript_ResolveArticuno
+	call Common_EventScript_LegendaryResting
+	goto Common_EventScript_RemoveStaticPokemon
+
+SeafoamIslands_B4F_EventScript_ResolveArticuno::
+	setflag FLAG_WAYFARER_FOUGHT_ARTICUNO
 	goto Common_EventScript_RemoveStaticPokemon
 
 SeafoamIslands_B4F_EventScript_RanFromArticuno::

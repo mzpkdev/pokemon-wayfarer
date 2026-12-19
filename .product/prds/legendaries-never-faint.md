@@ -1,15 +1,10 @@
 # Legendaries never faint
 
-Implemented: No
-
-Today, knocking out a legendary removes it from the game, usually for good. One
-critical hit can cost the player a Pokémon they never get another chance at.
-This is the standing rule that replaces that, for every legendary and mythical
-Pokémon in Wayfarer, now and later.
+Implemented: Yes
 
 ## Intent
 
-A legendary should be lost only by never catching it, not by one unlucky hit.
+An unlucky hit never costs the player their only chance to catch a legendary.
 The player can fight at full strength, make mistakes, and come back.
 
 The rule also keeps legendaries feeling powerful: they are never beaten into
@@ -35,7 +30,7 @@ it out, so the legendary stays and the player can throw Balls.
 | --- | --- |
 | Caught | It is the player's. The encounter is over for good. |
 | Driven off at 1 HP | It rests, and is back the next in-game day. |
-| The player runs, teleports or loses | It is there on the next visit, as now. |
+| The player runs, teleports or loses | It is there on the next visit. |
 
 ### Roaming legendaries
 
@@ -46,7 +41,7 @@ status.
 
 ### Legendaries with a story
 
-Driving a legendary off moves its story on, exactly as defeating it does today.
+Driving a legendary off advances its story.
 The Kimono Girls finish their ceremony, Eusine says his goodbye, and Kurt goes
 home. The player is never asked to repeat a scene. Only the Pokémon comes back:
 
@@ -73,8 +68,7 @@ needs an exception has to say so.
 - Trainer Rating, levels, catch rates and places do not change.
 - Legendaries still run from the same Pokémon and moves as before. This rule
   adds no new way to keep one in battle.
-- Earlier saves are not repaired. Some legendaries already knocked out there come
-  back, and others stay gone.
+- A loss takes priority if the player’s last Pokémon faints in the same move.
 
 ## Balance
 
@@ -105,7 +99,7 @@ Back in the field, the line promises the return without naming a time:
 ## References
 
 - [Specification](../specs/legendaries-never-faint.md)
-- [Puzzle legendaries](puzzle-legendaries.md)
-- [Genesect in the Bug-Catching Contest](bug-contest-genesect.md)
-- [Emerald Lati roaming](emerald-lati-roaming.md)
-- [Wild encounters v2: legendaries](../../prds/wild-encounters-v2.md#legendaries)
+- [Puzzle legendaries](../roadmap/prds/puzzle-legendaries.md)
+- [Genesect in the Bug-Catching Contest](../roadmap/prds/bug-contest-genesect.md)
+- [Emerald Lati roaming](../roadmap/prds/emerald-lati-roaming.md)
+- [Wild encounters v2: legendaries](wild-encounters-v2.md#legendaries)

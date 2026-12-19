@@ -99,6 +99,9 @@ AzaleaTown_KurtsHouse_EventScript_ReturnFromWell::
 	end
 
 AzaleaTown_KurtsHouse_EventScript_KurtCheckGSBall::
+#if IS_WAYFARER
+	goto_if_ge VAR_AZALEA_TOWN_STATE, 8, Common_EventScript_NopReturn
+#endif
 	checkitem ITEM_GS_BALL
 	goto_if_eq VAR_RESULT, TRUE, AzaleaTown_KurtsHouse_EventScript_KurtGsBall
 	return
@@ -171,6 +174,9 @@ AzaleaTown_KurtsHouse_EventScript_KurtCancel::
 	end
 
 AzaleaTown_KurtsHouse_EventScript_KurtGsBall::
+#if IS_WAYFARER
+	goto_if_ge VAR_AZALEA_TOWN_STATE, 10, Common_EventScript_NopReturn
+#endif
 	msgbox KurtsHouse_Text_KurtWhatIsThat, MSGBOX_DEFAULT
 	closemessage
 	removeitem ITEM_GS_BALL
@@ -203,13 +209,13 @@ AzaleaTown_KurtsHouse_EventScript_KurtGsBall2::
 	release
 	end
 
-@ The GS Ball chain moves Azalea forward to 8, except that it re-enters from its
-@ own last step: after a Celebi encounter that ended without a catch (state 10,
-@ written only by this chain), Kurt takes the GS Ball again and restarts it.
+@ Once the shrine has answered, Wayfarer's second Celebi object handles retries.
 AzaleaTown_KurtsHouse_EventScript_KurtGsBallState::
+#if !IS_WAYFARER
 	goto_if_ne VAR_AZALEA_TOWN_STATE, 10, AzaleaTown_KurtsHouse_EventScript_KurtGsBallForward
 	setvar VAR_AZALEA_TOWN_STATE, 8
 	return
+#endif
 
 AzaleaTown_KurtsHouse_EventScript_KurtGsBallForward::
 	setvar_forward VAR_AZALEA_TOWN_STATE, 8
