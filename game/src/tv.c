@@ -48,6 +48,7 @@
 #include "constants/region_map_sections.h"
 
 #define LAST_TVSHOW_IDX (TV_SHOWS_COUNT - 1)
+#define TV_METATILE_NONE 0xFFFF
 
 #define rbernoulli(num, den) BernoulliTrial(0xFFFF * (num) / (den))
 
@@ -88,7 +89,7 @@ static EWRAM_DATA u8 sTVSecretBaseSecretsRandomValues[3] = {};
 static void ClearPokeNews(void);
 static u8 GetTVGroupByShowId(u8);
 static u8 FindFirstActiveTVShowThatIsNotAMassOutbreak(void);
-static void SetTVMetatilesOnMap(int, int, u16);
+static void SetTVMetatilesOnMap(int, int, bool8);
 static u16 GetTVMetatileId(bool8 on);
 static u8 FindAnyPokeNewsOnTheAir(void);
 static void TakeGabbyAndTyOffTheAir(void);
@@ -809,7 +810,8 @@ u8 GetRandomActiveShowIdx(void)
         else
         {
             show = &gSaveBlock1Ptr->tvShows[j];
-            if (show->massOutbreak.daysLeft == 0 && show->massOutbreak.active == TRUE)
+            // Wayfarer's swarms replace it; a show queued in an older save never airs.
+            if (!IS_WAYFARER && show->massOutbreak.daysLeft == 0 && show->massOutbreak.active == TRUE)
                 return j;
         }
 
@@ -837,11 +839,19 @@ u8 FindAnyTVShowOnTheAir(void)
 
 void UpdateTVScreensOnMap(int width, int height)
 {
+#if IS_WAYFARER
+    // POKéMON NEWS is on every day in every region (.product/specs/daily-swarms.md#tv-news), so a screen
+    // is lit until it's watched. The watch flag gates Hoenn's own programmes after the news.
+    bool8 programme = WayfarerTvHasStarted() && (FindAnyTVShowOnTheAir() != 0xFF || IsGabbyAndTyShowOnTheAir());
+
+    WayfarerTvWatchSet(!programme);
+    SetTVMetatilesOnMap(width, height, TRUE);
+#else
     WayfarerTvWatchSet(TRUE);
     switch (CheckForPlayersHouseNews())
     {
     case PLAYERS_HOUSE_TV_LATI:
-        SetTVMetatilesOnMap(width, height, GetTVMetatileId(TRUE));
+        SetTVMetatilesOnMap(width, height, TRUE);
         break;
     case PLAYERS_HOUSE_TV_MOVIE:
         // Don't flash TV for movie text in player's house
@@ -852,31 +862,39 @@ void UpdateTVScreensOnMap(int width, int height)
          && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_LILYCOVE_CITY_COVE_LILY_MOTEL_1F))
         {
             // NPC in Lilycove Hotel is always watching TV
-            SetTVMetatilesOnMap(width, height, GetTVMetatileId(TRUE));
+            SetTVMetatilesOnMap(width, height, TRUE);
         }
         else if (WayfarerTvHasStarted() && (FindAnyTVShowOnTheAir() != 0xFF || FindAnyPokeNewsOnTheAir() != 0xFF || IsGabbyAndTyShowOnTheAir()))
         {
             WayfarerTvWatchSet(FALSE);
-            SetTVMetatilesOnMap(width, height, GetTVMetatileId(TRUE));
+            SetTVMetatilesOnMap(width, height, TRUE);
         }
         break;
     }
+#endif
 }
 
 // The TV metatile id depends on which tileset the current map's layout uses,
 // not on the build target; HnS-layout maps use the Johto building tileset.
+// FRLG's tilesets have one TV, so its screens don't change (TV_METATILE_NONE).
 static u16 GetTVMetatileId(bool8 on)
 {
+    if (gMapHeader.mapLayout->layoutVersion == LAYOUT_VERSION_FRLG)
+        return TV_METATILE_NONE;
     if (gMapHeader.mapLayout->layoutVersion == LAYOUT_VERSION_HNS)
         return on ? METATILE_JohtoBuildingHns_TV_On : METATILE_JohtoBuildingHns_TV_Off;
 
     return on ? METATILE_Building_TV_On : METATILE_Building_TV_Off;
 }
 
-static void SetTVMetatilesOnMap(int width, int height, u16 metatileId)
+static void SetTVMetatilesOnMap(int width, int height, bool8 on)
 {
     int x;
     int y;
+    u16 metatileId = GetTVMetatileId(on);
+
+    if (metatileId == TV_METATILE_NONE)
+        return;
 
     for (y = 0; y < height; y++)
     {
@@ -890,13 +908,13 @@ static void SetTVMetatilesOnMap(int width, int height, u16 metatileId)
 
 void TurnOffTVScreen(void)
 {
-    SetTVMetatilesOnMap(gBackupMapLayout.width, gBackupMapLayout.height, GetTVMetatileId(FALSE));
+    SetTVMetatilesOnMap(gBackupMapLayout.width, gBackupMapLayout.height, FALSE);
     DrawWholeMapView();
 }
 
 void TurnOnTVScreen(void)
 {
-    SetTVMetatilesOnMap(gBackupMapLayout.width, gBackupMapLayout.height, GetTVMetatileId(TRUE));
+    SetTVMetatilesOnMap(gBackupMapLayout.width, gBackupMapLayout.height, TRUE);
     DrawWholeMapView();
 }
 
@@ -1657,7 +1675,8 @@ static void TryStartRandomMassOutbreak(void)
     u16 outbreakIdx;
     TVShow *show;
 
-    if (FlagGet(FLAG_SYS_GAME_CLEAR))
+    // Wayfarer's swarms replace the outbreak (wayfarer_swarms.c).
+    if (!IS_WAYFARER && FlagGet(FLAG_SYS_GAME_CLEAR))
     {
         for (i = 0; i < LAST_TVSHOW_IDX; i++)
         {
@@ -2535,9 +2554,15 @@ void IncrementDailyBattlePoints(u16 delta)
 
 // PokeNews
 
+// Wayfarer's event news runs from the first day, with no League clear.
+static bool8 IsPokeNewsUnlocked(void)
+{
+    return IS_WAYFARER || FlagGet(FLAG_SYS_GAME_CLEAR);
+}
+
 static void TryPutRandomPokeNewsOnAir(void)
 {
-    if (FlagGet(FLAG_SYS_GAME_CLEAR))
+    if (IsPokeNewsUnlocked())
     {
         sCurTVShowSlot = GetFirstEmptyPokeNewsSlot(gSaveBlock1Ptr->pokeNews);
         if (sCurTVShowSlot != -1 && rbernoulli(1, 100) != TRUE)
@@ -2614,6 +2639,11 @@ static u8 FindAnyPokeNewsOnTheAir(void)
             return i;
     }
     return 0xFF;
+}
+
+bool8 IsAnyPokeNewsOnTheAir(void)
+{
+    return FindAnyPokeNewsOnTheAir() != 0xFF;
 }
 
 void DoPokeNews(void)
@@ -2723,7 +2753,7 @@ static void UpdatePokeNewsCountdown(u16 days)
             else
             {
                 // Progress countdown to news event
-                if (gSaveBlock1Ptr->pokeNews[i].state == POKENEWS_STATE_INACTIVE && FlagGet(FLAG_SYS_GAME_CLEAR) == TRUE)
+                if (gSaveBlock1Ptr->pokeNews[i].state == POKENEWS_STATE_INACTIVE && IsPokeNewsUnlocked())
                     gSaveBlock1Ptr->pokeNews[i].state = POKENEWS_STATE_UPCOMING;
 
                 gSaveBlock1Ptr->pokeNews[i].dayCountdown -= days;
@@ -3389,10 +3419,15 @@ u8 CheckForPlayersHouseNews(void)
     if (FlagGet(PLAYERS_HOUSE_TV_LATI_FLAG) == TRUE)
         return PLAYERS_HOUSE_TV_LATI;
 
+#if IS_WAYFARER
+    // The house shows POKéMON NEWS like any other, except during the Lati scene.
+    return PLAYERS_HOUSE_TV_NONE;
+#else
     if (FlagGet(PLAYERS_HOUSE_TV_HOME_FLAG) == TRUE)
         return PLAYERS_HOUSE_TV_MOVIE;
 
     return PLAYERS_HOUSE_TV_LATI;
+#endif
 }
 
 // References to gText_Dad_ all removed for HnS due to lack of a "Dad" character in the game.

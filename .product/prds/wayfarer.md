@@ -17,7 +17,8 @@ feature is designed to fit all three.
   ([League circuit](wayfarer-interregional-league-circuit.md#intent)).
 - **Forever save.** One save is meant to be played for as long as the player
   likes. The world keeps moving: trainers and items change from day to day
-  ([Daily world slots](daily-world-slots.md)), leagues call every season
+  ([Daily world slots](daily-world-slots.md)), swarms visit a route for a day
+  ([Daily swarms](daily-swarms.md)), leagues call every season
   ([Leagues](leagues.md)), beaten trainers call for rematches, and an in-game
   clock runs the day ([In-game clock](in-game-clock.md)).
 

@@ -1147,6 +1147,7 @@ static bool32 LoadMapFromWarp(bool32 a1)
 {
     bool8 isOutdoors;
     bool8 isIndoors;
+    bool8 mayHaveTV;
     const struct MapLayout *loadedLayout;
     enum MapLayoutLoadError layoutError;
 
@@ -1154,6 +1155,8 @@ static bool32 LoadMapFromWarp(bool32 a1)
     loadedLayout = gMapHeader.mapLayout;
     isOutdoors = IsMapTypeOutdoors(gMapHeader.mapType);
     isIndoors = IsMapTypeIndoors(gMapHeader.mapType);
+    // Some HNS houses have no map type.
+    mayHaveTV = isIndoors || (IS_WAYFARER && gMapHeader.mapType == MAP_TYPE_NONE);
     if ((gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR || gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR_HNS))
         layoutError = InitBattlePyramidMap(FALSE);
     else if (InTrainerHill())
@@ -1167,9 +1170,10 @@ static bool32 LoadMapFromWarp(bool32 a1)
         return FALSE;
     }
 
+    if (a1 != TRUE && mayHaveTV)
+        UpdateTVScreensOnMap(gBackupMapLayout.width, gBackupMapLayout.height);
     if (a1 != TRUE && isIndoors)
     {
-        UpdateTVScreensOnMap(gBackupMapLayout.width, gBackupMapLayout.height);
         layoutError = InitSecretBaseAppearance(TRUE);
         if (layoutError != MAP_LAYOUT_LOAD_OK)
         {
@@ -1224,7 +1228,7 @@ static bool32 LoadMapFromWarp(bool32 a1)
                            gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->mapLayoutId);
         return FALSE;
     }
-    if (gMapHeader.mapLayout != loadedLayout && a1 != TRUE && isIndoors)
+    if (gMapHeader.mapLayout != loadedLayout && a1 != TRUE && mayHaveTV)
         UpdateTVScreensOnMap(gBackupMapLayout.width, gBackupMapLayout.height);
     MoveAllRoamersToOtherLocationSets();
 #if IS_WAYFARER

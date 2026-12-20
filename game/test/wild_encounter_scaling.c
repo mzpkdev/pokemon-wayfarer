@@ -1165,8 +1165,6 @@ static void EnterRoute(struct EncounterHarness *harness, u16 map)
     gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(map);
     gSaveBlock1Ptr->location.mapNum = MAP_NUM(map);
     gMapHeader = *Overworld_GetMapHeaderByGroupAndId(MAP_GROUP(map), MAP_NUM(map));
-    gSaveBlock1Ptr->outbreakPokemonSpecies = SPECIES_NONE;
-    gSaveBlock1Ptr->outbreakPokemonProbability = 0;
     SetWildStartInterceptionForTesting(TRUE);
 }
 
@@ -1638,7 +1636,7 @@ TEST("Wild encounters: Route 119's Feebas takes its place's level like any table
     }
 }
 
-// ---- Header guards, clamped levels, outbreaks ----
+// ---- Header guards, clamped levels ----
 
 TEST("Wild encounters: an unknown header is rejected before any place data is read")
 {
@@ -1682,75 +1680,6 @@ TEST("Wild young levels: a bonused level is clamped like any wild level")
     // A prowler minimum above the young limit wins; Dratini evolves at 30.
     EXPECT_EQ(GetWildEncounterClampedLevel(SPECIES_DRATINI, road, 50), 30);
     EXPECT_EQ(GetWildEncounterClampedLevel(SPECIES_DRATINI, road, 3), 30);
-}
-
-TEST("Wild outbreaks: a TV outbreak takes the place's level with the ordinary spread, clamped, and keeps its authored level on a map without a header")
-{
-    struct EncounterHarness *harness = Alloc(sizeof(*harness));
-    u32 i, seen = 0;
-
-    EXPECT(harness != NULL);
-    EnterRoute(harness, MAP_ROUTE1_HNS);
-    SetTrainerRating(80); // Route 1 is a Road: level 27
-    EXPECT_EQ(GetWildEncounterPlaceLevel(GetCurrentMapWildMonHeaderId(), 80), 27);
-    SetLeadMon(SPECIES_PIKACHU, 5);
-    gSaveBlock1Ptr->outbreakPokemonLevel = 12;
-    gSaveBlock1Ptr->outbreakPokemonSpecies = SPECIES_TAUROS;
-    SeedRng(3);
-    for (i = 0; i < 400; i++)
-    {
-        u32 level = GetMassOutbreakLevel();
-
-        EXPECT(level >= 25 && level <= 29);
-        seen |= 1 << (level - 25);
-    }
-    EXPECT_EQ(seen, 0x1F);
-
-    // A young species is held under its evolution level, a prowler at its minimum.
-    gSaveBlock1Ptr->outbreakPokemonSpecies = SPECIES_CATERPIE;
-    for (i = 0; i < 50; i++)
-        EXPECT_EQ(GetMassOutbreakLevel(), 6);
-    gSaveBlock1Ptr->outbreakPokemonSpecies = SPECIES_DRATINI;
-    for (i = 0; i < 50; i++)
-        EXPECT_EQ(GetMassOutbreakLevel(), 30);
-
-    // The outbreak species and the final level reach the battle; Repel compares that level.
-    gSaveBlock1Ptr->outbreakPokemonSpecies = SPECIES_CATERPIE;
-    gSaveBlock1Ptr->outbreakLocationMapGroup = gSaveBlock1Ptr->location.mapGroup;
-    gSaveBlock1Ptr->outbreakLocationMapNum = gSaveBlock1Ptr->location.mapNum;
-    gSaveBlock1Ptr->outbreakPokemonProbability = 100;
-    SeedRng(5);
-    VarSet(VAR_REPEL_STEP_COUNT, 0);
-    for (i = 0; i < 6000; i++)
-    {
-        if (StandardWildEncounter(MB_TALL_GRASS, MB_TALL_GRASS))
-        {
-            EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES), SPECIES_CATERPIE);
-            EXPECT_EQ(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL), 6);
-            break;
-        }
-    }
-    EXPECT_LT(i, 6000);
-    VarSet(VAR_REPEL_STEP_COUNT, 200);
-    SetLeadMon(SPECIES_PIKACHU, 27);
-    // The outbreak's level 6 is under the lead's 27, so Repel skips it and only an ordinary encounter at 27 or over starts.
-    for (i = 0; i < 6000; i++)
-    {
-        if (StandardWildEncounter(MB_TALL_GRASS, MB_TALL_GRASS))
-            EXPECT_GE(GetMonData(&gEnemyParty[0], MON_DATA_LEVEL), 27);
-    }
-    VarSet(VAR_REPEL_STEP_COUNT, 0);
-    gSaveBlock1Ptr->outbreakPokemonProbability = 0;
-
-    // No header: the authored level.
-    gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F);
-    gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F);
-    EXPECT_EQ(GetCurrentMapWildMonHeaderId(), HEADER_NONE);
-    gSaveBlock1Ptr->outbreakPokemonSpecies = SPECIES_TAUROS;
-    EXPECT_EQ(GetMassOutbreakLevel(), 12);
-    gSaveBlock1Ptr->outbreakPokemonSpecies = SPECIES_NONE;
-    LeaveRoute(harness);
-    Free(harness);
 }
 
 #endif // IS_WAYFARER

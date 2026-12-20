@@ -1,7 +1,9 @@
-
+@ Wayfarer's news opens with its own greeting and the swarms (EventScript_PokemonNews in data/scripts/tv.inc).
 gPokeNewsTextSlateport_Upcoming::
+#if !IS_WAYFARER
 	.string "Greetings!\n"
 	.string "It's time for POKéMON NEWS.\p"
+#endif
 	.string "SLATEPORT's most popular kind of guy,\n"
 	.string "the ENERGY GURU, is in the news again!\p"
 	.string "He promises to, “Stupendously go for\n"
@@ -15,8 +17,10 @@ gPokeNewsTextSlateport_Upcoming::
 	.string "That's the news on POKéMON NEWS.$"
 
 gPokeNewsTextSlateport_Ongoing::
+#if !IS_WAYFARER
 	.string "Greetings!\n"
 	.string "It's time for POKéMON NEWS.\p"
+#endif
 	.string "This is the news you've all been\n"
 	.string "waiting for!\p"
 	.string "SLATEPORT'S ENERGY GURU is going\n"
@@ -29,8 +33,10 @@ gPokeNewsTextSlateport_Ongoing::
 	.string "That's the news on POKéMON NEWS.$"
 
 gPokeNewsTextSlateport_Ending::
+#if !IS_WAYFARER
 	.string "Greetings!\n"
 	.string "It's time for POKéMON NEWS.\p"
+#endif
 	.string "This is the news you've all been\n"
 	.string "waiting for!\p"
 	.string "SLATEPORT'S ENERGY GURU is going\n"
@@ -44,8 +50,10 @@ gPokeNewsTextSlateport_Ending::
 	.string "That's the news on POKéMON NEWS.$"
 
 gPokeNewsTextGameCorner_Upcoming::
+#if !IS_WAYFARER
 	.string "Greetings!\n"
 	.string "It's time for POKéMON NEWS.\p"
+#endif
 	.string "It's approaching!\n"
 	.string "It's finally coming!\p"
 	.string "The GAME CORNER's service day will be\n"
@@ -55,8 +63,10 @@ gPokeNewsTextGameCorner_Upcoming::
 	.string "That's the news on POKéMON NEWS.$"
 
 gPokeNewsTextGameCorner_Ongoing::
+#if !IS_WAYFARER
 	.string "Greetings!\n"
 	.string "It's time for POKéMON NEWS.\p"
+#endif
 	.string "It's here!\n"
 	.string "It's finally arrived!\p"
 	.string "GAME CORNER's service day has finally\n"
@@ -68,8 +78,10 @@ gPokeNewsTextGameCorner_Ongoing::
 	.string "That's the news on POKéMON NEWS.$"
 
 gPokeNewsTextGameCorner_Ending::
+#if !IS_WAYFARER
 	.string "Greetings!\n"
 	.string "It's time for POKéMON NEWS.\p"
+#endif
 	.string "It's here!\n"
 	.string "It's finally arrived!\p"
 	.string "GAME CORNER's service day has finally\n"
@@ -81,8 +93,10 @@ gPokeNewsTextGameCorner_Ending::
 	.string "That's the news on POKéMON NEWS.$"
 
 gPokeNewsTextLilycove_Upcoming::
+#if !IS_WAYFARER
 	.string "Greetings!\n"
 	.string "It's time for POKéMON NEWS.\p"
+#endif
 	.string "We've just received wonderful news\n"
 	.string "from LILYCOVE DEPARTMENT STORE.\p"
 	.string "The DEPARTMENT STORE's clear-out sale\n"
@@ -92,8 +106,10 @@ gPokeNewsTextLilycove_Upcoming::
 	.string "That's the news on POKéMON NEWS.$"
 
 gPokeNewsTextLilycove_Ongoing::
+#if !IS_WAYFARER
 	.string "Greetings!\n"
 	.string "It's time for POKéMON NEWS.\p"
+#endif
 	.string "This is the news you've all been\n"
 	.string "waiting for!\p"
 	.string "LILYCOVE DEPARTMENT STORE's clear-out\n"
@@ -105,8 +121,10 @@ gPokeNewsTextLilycove_Ongoing::
 	.string "That's the news on POKéMON NEWS.$"
 
 gPokeNewsTextLilycove_Ending::
+#if !IS_WAYFARER
 	.string "Greetings!\n"
 	.string "It's time for POKéMON NEWS.\p"
+#endif
 	.string "This is the news you've all been\n"
 	.string "waiting for!\p"
 	.string "LILYCOVE DEPARTMENT STORE's clear-out\n"
@@ -118,8 +136,10 @@ gPokeNewsTextLilycove_Ending::
 	.string "That's the news on POKéMON NEWS.$"
 
 gPokeNewsTextBlendMaster_Upcoming::
+#if !IS_WAYFARER
 	.string "Greetings!\n"
 	.string "It's time for POKéMON NEWS.\p"
+#endif
 	.string "We have big news for everyone\n"
 	.string "involved in the making of {POKEBLOCK}S.\p"
 	.string "The legendary BLEND MASTER will be\n"
@@ -134,8 +154,10 @@ gPokeNewsTextBlendMaster_Upcoming::
 	.string "That's the news on POKéMON NEWS.$"
 
 gPokeNewsTextBlendMaster_Ongoing::
+#if !IS_WAYFARER
 	.string "Greetings!\n"
 	.string "It's time for POKéMON NEWS.\p"
+#endif
 	.string "We have big news for everyone\n"
 	.string "involved in the making of {POKEBLOCK}S.\p"
 	.string "The legendary BLEND MASTER has\n"
@@ -149,8 +171,10 @@ gPokeNewsTextBlendMaster_Ongoing::
 	.string "That's the news on POKéMON NEWS.$"
 
 gPokeNewsTextBlendMaster_Ending::
+#if !IS_WAYFARER
 	.string "Greetings!\n"
 	.string "It's time for POKéMON NEWS.\p"
+#endif
 	.string "It's incredible!\n"
 	.string "Too incredible, even!\p"
 	.string "The BERRY BLENDER is spinning at\n"

@@ -1,0 +1,109 @@
+import { mkdir, writeFile } from "node:fs/promises"
+
+import { afterAll, beforeAll, describe, expect, it } from "webanvil/test"
+
+import { GameSession } from "../harness/game-session"
+
+// TV news (.product/specs/daily-swarms.md#tv-news): a new save's TVs report the day's swarms in every
+// region, with no League clear and no Mauville visit. One TV per metatile the games draw.
+// SWARM_SHOTS=<dir> also keeps a screenshot of each screen before and after watching.
+const seed = 0x51ab1e5
+const firstDay = 22_000
+const greeting = "It's time for POKéMON NEWS!"
+const tvs = [
+  { map: "players-house-1f", x: 5, y: 2, region: "JOHTO" },
+  { map: "olivine-house-3", x: 2, y: 2, region: "JOHTO" },
+  { map: "route-12-house", x: 2, y: 2, region: "KANTO" },
+  { map: "reds-house-1f", x: 4, y: 2, region: "KANTO" },
+  { map: "brendans-house-1f", x: 4, y: 5, region: "HOENN" },
+  { map: "petalburg-wallys-house", x: 2, y: 2, region: "HOENN" },
+] as const
+
+const shot = async (game: GameSession, name: string): Promise<void> => {
+  const directory = process.env.SWARM_SHOTS
+  if (!directory) return
+  await mkdir(directory, { recursive: true })
+  await writeFile(`${directory}/${name}.png`, await game.screenshot())
+}
+
+// Watches the TV the player faces to the end and returns its messages in order.
+const watch = async (game: GameSession, name?: string): Promise<string[]> => {
+  const said: string[] = []
+  let sequence = (await game.state.read()).dialogue.sequence
+  let shown = false
+  await game.player.interact()
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const state = await game.state.read()
+    if (state.dialogue.sequence > sequence) {
+      sequence = state.dialogue.sequence
+      said.push(state.dialogue.fullText)
+    }
+    if (said.length > 0 && state.ready && !state.scriptActive) return said
+    if (name && !shown && said.at(-1)?.includes("swarming")) {
+      shown = true
+      await shot(game, `${name}-news`)
+    }
+    // Only while the script runs: a spare press after the last message would switch the TV on again.
+    if (state.scriptActive) await game.controls.press("a")
+    await game.wait.frames(20)
+  }
+  throw new Error(`the TV never finished: ${JSON.stringify(said)}`)
+}
+
+const bulletin = (said: string[]): string =>
+  said.join("\n").replace(/\s+/g, " ").replaceAll("’", "'")
+
+describe.sequential("Wayfarer TV news and daily swarms", () => {
+  let game: GameSession
+  let swarmDay = 0
+
+  beforeAll(async () => {
+    game = await GameSession.launch()
+    await game.arrange({
+      checkpoint: "new-bark-after-intro",
+      player: { facing: "up", position: { map: "players-house-1f", x: 5, y: 2 } },
+      determinism: { rngSeed: 1, textSpeed: "instant" },
+    })
+  })
+  afterAll(async () => {
+    await game?.close()
+  })
+
+  it("reports a swarm at home in New Bark on a new save, the player's region first", async () => {
+    for (let day = firstDay; day < firstDay + 30; day++) {
+      await game.dailySlots.pin({ day, seed })
+      await game.player.warp("players-house-1f", 5, 2, "up")
+      await game.wait.forReady()
+      const said = bulletin(await watch(game))
+      expect(said).toContain(greeting)
+      if (/, JOHTO: .* are swarming today!/.test(said)) {
+        expect(said.indexOf("JOHTO")).toBeLessThan(
+          Math.min(
+            ...["KANTO:", "HOENN:", "ALOLA:"].map((r) =>
+              said.includes(r) ? said.indexOf(r) : Infinity,
+            ),
+          ),
+        )
+        swarmDay = day
+        return
+      }
+      if (!said.includes("swarming")) expect(said).toContain("No swarms have been reported today.")
+    }
+    throw new Error("Johto had no swarm in 30 days")
+  })
+
+  for (const tv of tvs)
+    it(`shows the same swarms on the TV in ${tv.map}, and it can be watched again`, async () => {
+      await game.dailySlots.pin({ day: swarmDay, seed })
+      await game.player.warp(tv.map, tv.x, tv.y, "up")
+      await game.wait.forReady()
+      await shot(game, `${tv.map}-before`)
+      const first = bulletin(await watch(game, tv.map))
+      await shot(game, `${tv.map}-after`)
+      expect(first).toContain(greeting)
+      expect(first).toMatch(/, JOHTO: .* are swarming today!/)
+      const own = first.indexOf(`${tv.region}:`)
+      if (own >= 0) expect(first.slice(0, own)).not.toContain("swarming")
+      expect(bulletin(await watch(game))).toBe(first)
+    })
+})

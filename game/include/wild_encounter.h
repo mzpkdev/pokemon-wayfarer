@@ -218,10 +218,17 @@ u32 GetWildEncounterRateForHeader(u32 headerId, enum WildPokemonArea area, u32 e
 // 10; the prowler minimum wins again), then 1..MAX_LEVEL. Equal to the clamp every
 // wild roll applies. An unknown header counts as an ordinary region.
 u32 GetWildEncounterClampedLevel(u16 species, u32 headerId, s32 level);
+#if IS_WAYFARER
+struct WildSwarm;
+// The species a swarm most often is on its own map at the current Trainer Rating: the
+// stage the news names. RNG-free.
+u16 GetWildSwarmLikelySpecies(const struct WildSwarm *swarm);
+#else
 // The level of a TV mass outbreak Pokémon here: the current place's level with the
 // ordinary spread (Lure, Pressure, Hustle, Vital Spirit included), clamped like
 // any wild level. The authored level on a map without a header. Consumes RNG.
 u8 GetMassOutbreakLevel(void);
+#endif
 // The exact outcome distribution of one slot at a Trainer Rating: the place
 // level and its -2..+2 spread, the prowler minimum, the young limit, the
 // downward rule and the stage mix. RNG-free; fills up to

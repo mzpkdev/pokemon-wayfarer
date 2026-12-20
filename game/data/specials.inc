@@ -1001,4 +1001,6 @@ gSpecials::
 
 #if IS_WAYFARER
     def_special GetLegendaryResult
+    def_special WildSwarms_BufferNextReport
+    def_special IsAnyPokeNewsOnTheAir
 #endif
