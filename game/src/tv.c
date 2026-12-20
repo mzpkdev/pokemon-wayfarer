@@ -785,7 +785,7 @@ static u8 GetShowPlaceContext(void)
 #endif
 }
 
-static void CopyShowPlaceName(u8 *dest, mapsec_u8_t mapSec, u8 context)
+void CopyShowPlaceName(u8 *dest, mapsec_u8_t mapSec, u8 context)
 {
 #if IS_WAYFARER
     WayfarerGetSectionName(dest, mapSec | ((context & ~SHOW_PLACE_IN_HOENN) << 8), (context & SHOW_PLACE_IN_HOENN) != 0);

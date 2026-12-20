@@ -1,4 +1,5 @@
 #include "global.h"
+#include "berry_blender.h"
 #include "event_data.h"
 #include "event_scripts.h"
 #include "field_player_avatar.h"
@@ -399,6 +400,72 @@ TEST("TV programmes: one follows the news per map visit in any region, and a sho
     EXPECT_EQ(notNext, 0);
     EXPECT_EQ(again, 0);
     EXPECT_EQ(wrongPlace, 0);
+}
+
+TEST("TV programmes: a show made in any region keeps its place when a TV in another region airs it")
+{
+    struct Snapshot *snapshot = TakeSnapshot();
+    TVShow *savedShows = Alloc(sizeof(gSaveBlock1Ptr->tvShows));
+    u8 *expected = Alloc(64), *place = Alloc(64);
+    static const struct { u8 mapGroup, mapNum; bool8 inHoenn; } sPlaces[] =
+    {
+        { MAP_GROUP(MAP_ROUTE101), MAP_NUM(MAP_ROUTE101), TRUE },
+        { MAP_GROUP(MAP_ROUTE29_HNS), MAP_NUM(MAP_ROUTE29_HNS), FALSE },
+        { MAP_GROUP(MAP_MELEMELE_ISLE_HNS), MAP_NUM(MAP_MELEMELE_ISLE_HNS), FALSE },
+        { MAP_GROUP(MAP_ROUTE50_HNS), MAP_NUM(MAP_ROUTE50_HNS), FALSE },
+    };
+    u32 i, j, made = 0, unnamed = 0, wrongPlace = 0, wideIds = 0;
+
+    EXPECT(savedShows != NULL && expected != NULL && place != NULL);
+    memcpy(savedShows, gSaveBlock1Ptr->tvShows, sizeof(gSaveBlock1Ptr->tvShows));
+    for (i = 0; i < ARRAY_COUNT(sPlaces); i++)
+    {
+        memset(gSaveBlock1Ptr->tvShows, 0, sizeof(gSaveBlock1Ptr->tvShows));
+        EnterMap(sPlaces[i].mapGroup, sPlaces[i].mapNum);
+        WayfarerGetSectionName(expected, gMapHeader.regionMapSectionId, sPlaces[i].inHoenn);
+        unnamed += expected[0] == EOS;
+        wideIds += gMapHeader.regionMapSectionId > 0xFF;
+        TryPutTreasureInvestigatorsOnAir();
+        for (j = 0; j < ARRAY_COUNT(gSaveBlock1Ptr->tvShows); j++)
+        {
+            TVShow *show = &gSaveBlock1Ptr->tvShows[j];
+
+            if (show->common.kind != TVSHOW_TREASURE_INVESTIGATORS)
+                continue;
+            made++;
+            // The TV is in another region.
+            EnterMap(sPlaces[(i + 1) % ARRAY_COUNT(sPlaces)].mapGroup, sPlaces[(i + 1) % ARRAY_COUNT(sPlaces)].mapNum);
+            CopyShowPlaceName(place, show->treasureInvestigators.location, show->treasureInvestigators.locationContext);
+            wrongPlace += StringCompare(place, expected) != 0;
+        }
+    }
+    memcpy(gSaveBlock1Ptr->tvShows, savedShows, sizeof(gSaveBlock1Ptr->tvShows));
+    Free(savedShows);
+    Free(expected);
+    Free(place);
+    RestoreSnapshot(snapshot);
+    EXPECT_EQ(made, ARRAY_COUNT(sPlaces));
+    EXPECT_EQ(unnamed, 0);
+    EXPECT_EQ(wrongPlace, 0);
+    EXPECT_GT(wideIds, 0); // the high bits are in play
+}
+
+TEST("News events: the Blend Master blends at Lilycove on his day only")
+{
+    struct Snapshot *snapshot = TakeSnapshot();
+    u32 day, here = 0, mismatches = 0;
+
+    EnterMap(MAP_GROUP(MAP_LILYCOVE_CITY_CONTEST_LOBBY), MAP_NUM(MAP_LILYCOVE_CITY_CONTEST_LOBBY));
+    for (day = FIRST_DAY; day < FIRST_DAY + DAYS; day++)
+    {
+        PinDay(day);
+        here += IsBlendMasterHere();
+        mismatches += IsBlendMasterHere() != (NewsEvents_GetKind(WILD_SWARM_REGION_HOENN, 0) == POKENEWS_BLENDMASTER);
+    }
+    RestoreSnapshot(snapshot);
+    EXPECT_EQ(mismatches, 0);
+    EXPECT_GT(here, 0);
+    EXPECT_LT(here, DAYS / 5);
 }
 
 #endif // IS_WAYFARER

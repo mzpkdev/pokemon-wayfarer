@@ -87,7 +87,8 @@ The news can look ahead because the same draws answer for later days
 | --- | --- |
 | Hoenn | the Energy Guru's half-price sale in Slateport, the Game Corner's service day in Mauville, the clear-out sale on the Lilycove Department Store's roof, the Blend Master at the Lilycove Contest Hall |
 
-The other regions' lists are empty. The original game's schedule, which a battle started and
+The Blend Master blends only with Hoenn's Champion, as on any day at that blender; his news
+airs for everyone. The other regions' lists are empty. The original game's schedule, which a battle started and
 the TV switched on, doesn't run, and an event queued in an older save never happens.
 
 ### The lists

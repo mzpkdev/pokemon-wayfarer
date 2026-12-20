@@ -42,7 +42,8 @@ place you weren't planning to visit.
   water, in Safari Zones or in the Bug-Catching Contest.
 - Starters, legendary Pokémon and pseudo-legendary lines don't swarm.
 - The four Hoenn events (the Energy Guru's sale, the Lilycove clear-out sale, the
-  Blend Master and the Game Corner's service day) still happen only in Hoenn.
+  Blend Master and the Game Corner's service day) still happen only in Hoenn. The
+  Blend Master turns away anyone who isn't Hoenn's Champion.
 - No sales outside Hoenn, and no swarm tips by phone or radio yet: see
   [roadmap](../roadmap/prds/daily-swarms.md).
 
