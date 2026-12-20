@@ -34,12 +34,12 @@ check, readiness text and "vanished" line. Whichever ships first adds them.
 
 | Flag | Where | Set |
 | --- | --- | --- |
-| `FLAG_WAYFARER_TYPE_NULL_RECEIVED` | Coast bank, free slots from 166 to 191 | When the gift is received |
-| `FLAG_WAYFARER_MAGEARNA_RECEIVED` | The same | When the gift is received |
+| `FLAG_WAYFARER_MAGEARNA_RECEIVED` | Coast bank, free slots from 166 to 191 | When the gift is received |
 | `FLAG_WAYFARER_<SPECIES>_RESOLVED`, three | The same | On capture |
 | `FLAG_REST_<SPECIES>`, three | After the last used rest bit | When driven off. The daily update clears it |
 
-The received and resolved flags are never cleared. The three that fight, and the
+The received and resolved flags are never cleared. Type: Null needs no flag, as
+explained under Gifts. The three that fight, and the
 box, each have a hide flag: a `FLAG_TEMP_*` the map does not use, worked out
 again by the map's transition script on every entry.
 
@@ -50,10 +50,13 @@ Pokémon: the scientist keeps his present line, and the box shows its label.
 
 Both use `givemon` and the usual nickname prompt. The Pokémon goes to the party,
 or to the PC when the party is full. With no room in either, say so and leave the
-offer open. Set the flag only after `givemon` succeeds.
+offer open. Set Magearna's flag only after `givemon` succeeds.
 
-**Type: Null.** In the 8F scientist's recovered branch, while
-`FLAG_WAYFARER_TYPE_NULL_RECEIVED` is clear, ask with a yes/no prompt. Yes gives
+**Type: Null.** In the 8F scientist's recovered branch, ask with a yes/no prompt
+while Silvally is not registered as caught and the player owns no Type: Null.
+Ownership uses the special from
+[Cosmog and Necrozma](cosmog-necrozma.md#samson-oak). Without this, releasing it
+would put Silvally, and so the National Pokédex, out of reach for good. Yes gives
 `SPECIES_TYPE_NULL` at level 40. No ends the talk, and he asks again next time.
 Afterwards he returns to his present line. Before the building is freed, nothing
 changes.
@@ -104,7 +107,7 @@ Add them to `BattleSetup_StartLegendaryBattle` and `GetBattleBGM`, beside the tw
 that Puzzle legendaries adds.
 
 **Meltan.** The manager's finished branch shows the PRD's "bolts" lines while
-Meltan is visible, and his present line otherwise. The warps at 2,4 and 13,12
+Meltan is visible, and his present line otherwise. The warps at 2,4 and 12,12
 stay clear.
 
 **Zeraora.** The shutdown happens in the same room, so Zeraora is not there at
@@ -139,7 +142,9 @@ Town's shop sells them.
 - **Rating:** at `WAYFARER_LEGENDARY_TR - 1` no gift is offered and no battle
   starts. At the threshold both work.
 - **Gifts:** a free party slot, a full party, and a full party and PC. The last
-  changes no state. Say No to the scientist, then come back.
+  changes no state. Say No to the scientist, then come back. He offers
+  another after a release, and none while one is in the PC or the Day Care, or
+  once Silvally is registered.
 - **Friendship:** 219 and 220, with an Egg in the first slot, and with a fainted
   first Pokémon.
 - **Outcomes:** catch, driven off, run, teleport and blackout for the three, then

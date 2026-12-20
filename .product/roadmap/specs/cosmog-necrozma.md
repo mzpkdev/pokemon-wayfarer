@@ -5,7 +5,7 @@ Implemented: No
 
 ## Scope
 
-This specification defines two gifts from Samson Oak and one encounter in Akala
+This specification defines Samson Oak's Cosmog gifts and one encounter in Akala
 Cave. Wayfarer only. No `map.bin` changes.
 
 [Legendaries never faint](../../specs/legendaries-never-faint.md) defines the
@@ -34,7 +34,6 @@ check, readiness text and "vanished" line. Whichever ships first adds them.
 | Flag | Where | Set | Cleared |
 | --- | --- | --- | --- |
 | `FLAG_WAYFARER_COSMOG_RECEIVED` | Coast bank, free slots from 166 to 191 | When the first gift is received | Never |
-| `FLAG_WAYFARER_SECOND_COSMOG_RECEIVED` | The same | When the second is received | Never |
 | `FLAG_WAYFARER_NECROZMA_RESOLVED` | The same | On capture | Never |
 | `FLAG_REST_NECROZMA` | After the last used rest bit | When driven off | By the daily update |
 | Necrozma's hide flag | A `FLAG_TEMP_*` the map does not use | See below | On every map load |
@@ -47,19 +46,34 @@ Beast Ball scene at state 3 does not change.
 
 | Order | Condition | What he does |
 | ---: | --- | --- |
-| 1 | No first Cosmog, rating below `WAYFARER_LEGENDARY_TR` | The "see more of the world" line |
-| 2 | No first Cosmog, rating reached | Gives the first Cosmog |
-| 3 | Necrozma resolved, no second Cosmog | Gives the second Cosmog |
+| 1 | Never received Cosmog, rating below `WAYFARER_LEGENDARY_TR` | The "see more of the world" line |
+| 2 | Never received Cosmog, rating reached | Gives the first Cosmog |
+| 3 | Another Cosmog is due | Gives another Cosmog |
 | 4 | [Wormhole news or Beast Balls](ultra-beasts.md#samson-oak) | As that spec says |
 | 5 | Necrozma not resolved | The Akala Cave hint |
 | 6 | Otherwise | His existing thanks |
 
 Row 4 applies only once the Ultra Beasts plan has shipped.
 
+**Another Cosmog is due** when either of these holds:
+
+- Necrozma is not resolved, and the player owns no Cosmog, Cosmoem, Solgaleo or
+  Lunala; or
+- Necrozma is resolved, the player owns no Cosmog or Cosmoem, and Solgaleo or
+  Lunala is not registered as caught.
+
+The second case covers the normal gift after Necrozma. It also covers two that
+evolved at the same time of day. Once both are registered, no more are given.
+
+"Owns" means in the party, the PC or the Day Care. Nothing checks all three
+today, so add one special that does, for a given species.
+[Alola's strays](alola-strays.md#gifts) uses it too. The line he says depends on
+whether Necrozma is resolved.
+
 A gift is `givemon SPECIES_COSMOG, 40`, with the usual nickname prompt. It goes
 to the party, or to the PC when the party is full. With no room in either, he
 says so and the offer stays open. The received flag is set only after `givemon`
-succeeds.
+succeeds, and later gifts leave it set.
 
 ### Necrozma
 
@@ -119,6 +133,10 @@ The terrain must not carry over into the player's next battle after any outcome.
   not fight. At the threshold both do.
 - **Gifts:** receive each Cosmog with a free party slot, with a full party, and
   with a full party and PC. The last changes no state.
+- **Another Cosmog:** release the first as Cosmog and as Solgaleo before
+  Necrozma, then get another. After Necrozma, evolve two at the same time of day,
+  then get a third. None is offered while one is in the PC or the Day Care, or
+  once both Solgaleo and Lunala are registered.
 - **Evolution:** 43 to Cosmoem, then 53 by day and at night.
 - **Visibility:** Necrozma is absent without Solgaleo or Lunala in the party,
   with one only in the PC, and with Cosmoem. It is present with either one.

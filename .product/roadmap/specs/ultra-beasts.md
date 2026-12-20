@@ -86,6 +86,8 @@ either.
 | 8 | `Route123` | 78,15 | 78,14 |
 | 9 | `UlaulaIsle_hns` | 25,38 | 25,37 |
 
+Route 123's spot is reached from the Route 122 side, so it needs Surf.
+
 All are at elevation 3. By the collision data, every spot is walkable and two
 objects there close off no tile.
 
@@ -99,8 +101,15 @@ that existing local IDs, which the daily item and trainer slots use, do not move
 
 On transition, the map script sets the hide flag. If today's wormhole is at this
 map's spot and is not closed, it then sets the graphics variable and clears the
-flag. `Route45_hns` has no transition script today and gains one. The others add
-this to theirs.
+flag. `Route45_hns` and `UlaulaIsle_hns` have no transition script today and gain
+one. The others add this to theirs. In `LakeOfRage_hns` it must come before the
+branches that end the script.
+
+A hide flag does not remove an object that is already on screen, and walking into
+a connected map keeps those objects. Several spots are close to such an edge. So
+when a crossing starts a new day, `DailySlots_OnCameraTransition` must also remove
+the Ultra Beast and the wormhole, as it already does for daily trainers and
+items.
 
 ### Encounters
 
@@ -129,7 +138,8 @@ never falls.
 | Ran or teleported | Remove both objects and show the shared "vanished" line. Both are back on the next map entry of the same day |
 | Lost or drew | The normal blackout runs. The wormhole stays for the day |
 
-All spots share one script. It branches on the species, and each branch names
+All spots share one script. It first checks that today's wormhole is open at this
+map's spot, and otherwise removes both objects and ends. It then branches on the species, and each branch names
 its species in `setwildbattle` so that the Pokédex audit finds it.
 
 `legendaryresult` needs a rest flag today. Give it a way to report the result
@@ -137,8 +147,8 @@ without starting a rest, and make the content check that looks for it accept
 that form.
 
 A new day stamped while the player is on the spot's map, by a menu or a battle,
-changes nothing until the next map load. If the day changes between the start
-and the end of a battle, the catch still sets its caught bit.
+changes nothing until the next map load. The caught bit comes from the
+species that was fought, not from the variable.
 
 ### Samson Oak
 
@@ -148,9 +158,11 @@ call if:
 - today has a wormhole that is neither told nor closed;
 - `FLAG_HAS_MATCH_CALL` is set;
 - the league calls' own place and state guards pass; and
-- the player is not on the wormhole's map.
+- the player is not on the wormhole's map, or in `Melemele_PlayerHouse_hns` with
+  Samson Oak.
 
-Use `pokenavcall` with `SetSpeakerName`, as `league_phone.inc` does. Samson Oak
+Use `pokenavcall`, as `league_phone.inc` does, with his name set by the
+`setspeaker` macro. Samson Oak
 is not added to the contact list. The call sets the told bit. The place is the
 map's region map name, and the lines are in the PRD.
 
@@ -210,9 +222,11 @@ do not change. Standalone builds get the same fix.
 - **Outcomes:** catch, driven off, run, teleport and loss. Caught and driven off
   close it for the day. The others leave it.
 - **Midnight:** let the day end on the spot's map, and during the battle. Nothing
-  disappears in view, and a catch is kept.
+  disappears in view, and a catch is kept. On Routes 9, 15 and 45, let the day end
+  beside the Ultra Beast, then step into the next map and back: the old pair is
+  gone, and the new day's wormhole is untouched.
 - **Calls:** he calls once per wormhole, never during a league call, in a Safari,
-  contest or challenge, or after it has closed. Without a phone, the villa works.
+  contest or challenge, or after it has closed, nor in his own villa. Without a phone, the villa works.
 - **Beast Balls:** refill from 0, 4 and 5, with a full Ball pocket, twice in one
   day, and after all ten are caught.
 - **Balls:** Beast, Ultra and Master Ball on an Ultra Beast, and Beast and Master

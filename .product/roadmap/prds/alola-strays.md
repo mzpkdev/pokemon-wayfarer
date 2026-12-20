@@ -29,7 +29,7 @@ also need Trainer Rating 120.
 
 Silph built it and can't handle it. The scientist on 8F has seen what the player
 can do, and asks them to take it. It becomes Silvally by friendship, as in the
-original games.
+original games. If it is lost before that, the scientist offers another.
 
 ### Magearna
 

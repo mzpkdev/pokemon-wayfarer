@@ -41,10 +41,16 @@ ground, and the terrain never fades.
 It [never faints](../../prds/legendaries-never-faint.md). Driven off, it rests
 until the next in-game day. Only catching it is permanent.
 
-### The second Cosmog
+### Another Cosmog
 
 One Cosmog becomes either Solgaleo or Lunala, never both. After you catch
 Necrozma, Samson Oak has found another Cosmog, and gives you that one too.
+
+Neither one can be lost for good. He finds another if:
+
+- you have not caught Necrozma yet and no longer have any of the family; or
+- you have caught Necrozma, have no Cosmog or Cosmoem, and have still never had
+  both Solgaleo and Lunala.
 
 ## Boundaries
 
@@ -83,11 +89,17 @@ When Cosmog has been received and no other news is waiting:
 >
 > The old stories say something there hungers for light…
 
-When he gives the second:
+When he gives another after Necrozma:
 
 > You won't believe it. Another one!
 >
 > Raise it under the other sky this time.
+
+When he gives another because the first is gone:
+
+> Another little one fell out of the sky!
+>
+> Take good care of it, will you?
 
 In Akala Cave, on talking to Necrozma:
 

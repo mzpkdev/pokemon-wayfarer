@@ -80,8 +80,8 @@ it does not.
 
 All ten are level 70, like the other late legendaries.
 
-At one wormhole every two in-game days, the whole set takes at least 40 hours of
-play. It is meant to run in the background of a long save, not to be finished in
+At one wormhole every two in-game days, the whole set takes about 40 hours of
+play, if every one is caught the first time. It is meant to run in the background of a long save, not to be finished in
 a week.
 
 ## Presentation
@@ -109,7 +109,7 @@ When the Ultra Beast is caught or driven off:
 
 - **Clock:** the wormhole follows the same day as the world's daily items. A day
   that ends while the player stands on the route does not take it away in front
-  of them. It is gone on the next map.
+  of them. It is gone once they leave the route.
 - **Storms:** a [storm](hoenn-storms.md) and a wormhole never share a route.
 - **League calls:** a league's call comes first. Samson Oak's waits for it.
 - **Pokédex:** they can be registered, but the National Pokédex does not ask for
