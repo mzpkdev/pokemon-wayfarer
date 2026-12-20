@@ -7,8 +7,8 @@ EventScript_TV::
 	goto_if_eq VAR_RESULT, PLAYERS_HOUSE_TV_LATI, EventScript_PlayersHouseLatiNewsFlash
 #if IS_WAYFARER
 	call EventScript_PokemonNews
-	goto_if_unset FLAG_SYS_TV_START, EventScript_TurnOffWatchedTV
-	goto_if_set FLAG_SYS_TV_WATCH, EventScript_TurnOffWatchedTV
+	specialvar VAR_RESULT, IsTVProgrammeNext
+	goto_if_eq VAR_RESULT, FALSE, EventScript_TurnOffWatchedTV
 	specialvar VAR_RESULT, IsGabbyAndTyShowOnTheAir
 	goto_if_eq VAR_RESULT, TRUE, EventScript_DoInSearchOfTrainers
 	goto EventScript_TryDoTVShow
@@ -23,8 +23,8 @@ EventScript_TV::
 
 #if IS_WAYFARER
 @ Every TV opens with POKéMON NEWS (.product/specs/daily-swarms.md#tv-news): today's swarms, the
-@ player's region first, then an event in Hoenn when one is coming up. FLAG_SYS_TV_START and
-@ FLAG_SYS_TV_WATCH exist only on Hoenn maps, so Hoenn's own programmes follow only there.
+@ player's region first, then each region's sale or service day when one is on or coming up. One
+@ programme follows on each map visit, in any region.
 EventScript_PokemonNews::
 	msgbox PokemonNews_Text_Greeting, MSGBOX_DEFAULT
 	setvar VAR_0x8004, 0
@@ -39,16 +39,18 @@ EventScript_PokemonNewsSwarm:
 EventScript_PokemonNewsNoSwarms:
 	msgbox PokemonNews_Text_NoSwarms, MSGBOX_DEFAULT
 EventScript_PokemonNewsEvents:
-	specialvar VAR_RESULT, IsAnyPokeNewsOnTheAir
+	setvar VAR_0x8004, 0
+EventScript_PokemonNewsNextEvent:
+	specialvar VAR_RESULT, NewsEvents_BufferNextReport
 	goto_if_eq VAR_RESULT, FALSE, EventScript_PokemonNewsEnd
-	msgbox PokemonNews_Text_NowHoenn, MSGBOX_DEFAULT
-	special DoPokeNews
+	msgbox PokemonNews_Text_LatestFrom, MSGBOX_DEFAULT
+	special NewsEvents_ShowReport
 	waitmessage
 	waitbuttonpress
+	goto EventScript_PokemonNewsNextEvent
 EventScript_PokemonNewsEnd:
 	return
 
-@ HOENN's watch flag isn't touched outside HOENN.
 EventScript_TurnOffWatchedTV::
 	special TurnOffTVScreen
 	releaseall
@@ -65,8 +67,9 @@ PokemonNews_Text_NoSwarms:
 	.string "No swarms have been reported today.\n"
 	.string "Check in again tomorrow!$"
 
-PokemonNews_Text_NowHoenn:
-	.string "And now, the latest from HOENN.$"
+PokemonNews_Text_LatestFrom:
+	.string "And now, the latest from\n"
+	.string "{STR_VAR_3}.$"
 #endif
 
 EventScript_TryDoTVShow::
@@ -117,11 +120,19 @@ EventScript_DoTVShow::
 
 EventScript_TurnOffTV::
 	special TurnOffTVScreen
+#if IS_WAYFARER
+	@ A setflag here would be another region's flag outside HOENN.
+	special SetTVProgrammeWatched
+#else
 	setflag FLAG_SYS_TV_WATCH
+#endif
 	releaseall
 	end
 
 EventScript_MomDadMightLikeThis2::
+#if IS_WAYFARER
+	goto EventScript_TurnOffTV
+#endif
 	special GetMomOrDadStringForTVMessage
 	msgbox gText_MomOrDadMightLikeThisProgram, MSGBOX_DEFAULT
 	goto EventScript_TurnOffTV

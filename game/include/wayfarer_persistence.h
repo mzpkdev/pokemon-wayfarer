@@ -161,7 +161,8 @@ void WayfarerHoennTrainerFlagClear(u16 mappedTrainerId);
 // something else, so a Hoenn save keeps them in Hoenn's bank (Emerald SYSTEM_FLAGS + offset).
 bool8 WayfarerHasTrendySayings(void);   // FLAG_UNLOCKED_TRENDY_SAYINGS
 bool8 WayfarerTvHasStarted(void);       // FLAG_SYS_TV_START
-void WayfarerTvWatchSet(bool8 set);     // FLAG_SYS_TV_WATCH
+bool8 WayfarerTvWatched(void);          // FLAG_SYS_TV_WATCH
+void WayfarerTvWatchSet(bool8 set);
 bool8 WayfarerHasFrontierPass(void);    // FLAG_SYS_FRONTIER_PASS
 bool8 WayfarerPcHasCreatorName(void);   // FLAG_SYS_PC_LANETTE; always FALSE in Wayfarer (one neutral name)
 

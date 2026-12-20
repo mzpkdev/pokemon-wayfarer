@@ -24,19 +24,6 @@ GoldenrodCity_NameRatersHouse_Text_ToggleShinies:
 	.string "View your setting at the CHALLENGE\n"
 	.string "VIEWER at any PC.$"
 
-GoldenrodCity_NameRatersHouse_EventScript_RenameRival::
-	msgbox GoldenrodCity_NameRatersHouse_Text_RenameRival, MSGBOX_DEFAULT
-	closemessage
-	special NameRival
-	waitstate
-	end
-
-GoldenrodCity_NameRatersHouse_Text_RenameRival:
-	.string "It's the news...\p"
-	.string "The POLICE are looking for this\n"
-	.string "REDHEADED BOY!\p"
-	.string "Do YOU know his name?$"
-
 GoldenrodCity_NameRatersHouse_EventScript_NameRater::
 	lock
 	faceplayer

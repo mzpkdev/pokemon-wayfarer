@@ -46,26 +46,50 @@ Every television that runs the shared TV script (`data/scripts/tv.inc`) plays, i
    the player is in first, then the others in the order above. The message gives the
    map's name, the region, and the stage the swarm most often has at the place's current
    level. With no swarm anywhere, it says none have been reported.
-2. **An event in Hoenn,** introduced as news from Hoenn, when one is counting down or on.
-   The four events keep their own rules: a 1% chance after a battle to be scheduled, four
-   days ahead. They no longer need a League clear. The countdown airs once on each of the last two
-   days, and the event's own news once on its day. As in the original game, an event takes
-   effect only once that day's news has been watched, on any TV.
-3. **Hoenn's own programmes,** only on a TV in Hoenn, after the player has been to
-   Mauville, and once per map visit.
+2. **News events.** For each region with an event today or in the next two days, in the same
+   region order: "And now, the latest from" the region, then the event's own news. Only
+   the region's soonest event is reported, as a countdown or, on its day, as on (with other
+   words from 20:00).
+3. **One programme,** when one is on the air: Gabby and Ty's, an interview or another of the
+   original shows. It can air on any TV from the first day, once per map visit. A show
+   stores whether the place it names is in Hoenn (`placeInHoenn`), so the name is right on
+   every TV. Gabby and Ty film only in Hoenn. The shows that the original game airs only
+   after mixing records with another player still do.
 
-The swarm news repeats on every viewing. Three televisions show a scene instead:
+The news repeats on every viewing. Two televisions show a scene instead:
 
 - the Latias and Latios news flash, in the player's Littleroot house while
   `FLAG_SYS_TV_LATIAS_LATIOS` is set;
-- the film in Red's house, for a Kanto-origin player before their first battle;
-- the rival-naming scene at the Name Rater's in Goldenrod City, always.
+- the film in Red's house, for a Kanto-origin player before their first battle.
 
 A screen is lit when the map loads and dark after it has been watched. Televisions drawn
 with FireRed and LeafGreen tilesets have one look, which doesn't change.
 
 The TV mass outbreak of the original game doesn't run. One queued in an older save never
 airs.
+
+### News events
+
+A news event is a sale or service day in one region. The code is
+`src/wayfarer_news_events.c`, and every region works the same way: it has a list of events,
+which may be empty, and two draws decide each day:
+
+1. `roll(DAILY_ROLL_NEWS_EVENT, region, 0) % 100` under `NEWS_EVENT_REGION_CHANCE` (20): the
+   region has an event that day.
+2. `roll(DAILY_ROLL_NEWS_EVENT_PICK, region, 0)` modulo the length of the region's list:
+   which one.
+
+The event is on all that day, whether or not its news was watched, and nothing is saved.
+The news can look ahead because the same draws answer for later days
+(`DailySlots_RollAhead`), up to `NEWS_EVENT_NOTICE_DAYS` (2).
+
+| Region | Events |
+| --- | --- |
+| Hoenn | the Energy Guru's half-price sale in Slateport, the Game Corner's service day in Mauville, the clear-out sale on the Lilycove Department Store's roof, the Blend Master at the Lilycove Contest Hall |
+
+The Blend Master blends only with Hoenn's Champion, as on any day at that blender; his news
+airs for everyone. The other regions' lists are empty. The original game's schedule, which a battle started and
+the TV switched on, doesn't run, and an event queued in an older save never happens.
 
 ### The lists
 

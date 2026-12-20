@@ -2650,6 +2650,23 @@ void TrySetPlayerIconBlink(void)
 #undef sTimer
 
 #if IS_WAYFARER
+// The name of a map section of Hoenn or of the other regions, whichever region the player is in now. Empty if there is none.
+u8 *WayfarerGetSectionName(u8 *dest, mapsec_u16_t mapSecId, bool32 inHoenn)
+{
+    const u8 *name = NULL;
+
+    if (inHoenn)
+    {
+        if (mapSecId < WAYFARER_HOENN_MAPSEC_NONE)
+            name = sWayfarerHoennRegionMapEntries[mapSecId].name;
+    }
+    else if (mapSecId < MAPSEC_NONE)
+    {
+        name = gRegionMapEntries[mapSecId].name;
+    }
+    return StringCopy(dest, name != NULL ? name : gText_EmptyString2);
+}
+
 #define PHONE_PLACE_NAME_WIDTH 16
 // The place name of a map in any region, whichever region the player is in now (GetMapName reads the region map of the
 // player's current map). The phone names the place a contact stands in, and that can be in another region.

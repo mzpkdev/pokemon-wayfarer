@@ -1,4 +1,5 @@
 #include "global.h"
+#include "berry_blender.h"
 #include "event_data.h"
 #include "event_scripts.h"
 #include "field_player_avatar.h"
@@ -7,17 +8,22 @@
 #include "overworld.h"
 #include "pokemon.h"
 #include "pokemon_storage_system.h"
+#include "region_map.h"
 #include "random.h"
 #include "string_util.h"
 #include "text.h"
 #include "trainer_rating.h"
 #include "tv.h"
 #include "wayfarer_daily_slots.h"
+#include "wayfarer_news_events.h"
+#include "wayfarer_persistence.h"
 #include "wayfarer_swarms.h"
 #include "wild_encounter.h"
 #include "test/test.h"
 #include "constants/metatile_behaviors.h"
+#include "constants/region_map_sections.h"
 #include "constants/tv.h"
+#include "constants/wayfarer_hoenn_map_sections.h"
 
 #if IS_WAYFARER
 
@@ -39,7 +45,7 @@ struct Snapshot
     u32 debugDay, debugSeed;
     u16 stampDay;
     u16 repelSteps;
-    u16 scriptVar;
+    u16 scriptVars[3];
     u8 playerPartyCount, enemyPartyCount;
     u8 debugFlags;
     bool8 gameClear;
@@ -61,7 +67,9 @@ static struct Snapshot *TakeSnapshot(void)
     snapshot->debugSeed = gDailySlotsDebugSeed;
     snapshot->debugFlags = gDailySlotsDebugFlags;
     snapshot->repelSteps = VarGet(VAR_REPEL_STEP_COUNT);
-    snapshot->scriptVar = gSpecialVar_0x8004;
+    snapshot->scriptVars[0] = gSpecialVar_0x8004;
+    snapshot->scriptVars[1] = gSpecialVar_0x8005;
+    snapshot->scriptVars[2] = gSpecialVar_0x8006;
     snapshot->playerPartyCount = gPlayerPartyCount;
     snapshot->enemyPartyCount = gEnemyPartyCount;
     snapshot->gameClear = FlagGet(FLAG_SYS_GAME_CLEAR);
@@ -82,7 +90,9 @@ static void RestoreSnapshot(struct Snapshot *snapshot)
     gDailySlotsDebugSeed = snapshot->debugSeed;
     gDailySlotsDebugFlags = snapshot->debugFlags;
     VarSet(VAR_REPEL_STEP_COUNT, snapshot->repelSteps);
-    gSpecialVar_0x8004 = snapshot->scriptVar;
+    gSpecialVar_0x8004 = snapshot->scriptVars[0];
+    gSpecialVar_0x8005 = snapshot->scriptVars[1];
+    gSpecialVar_0x8006 = snapshot->scriptVars[2];
     gPlayerPartyCount = snapshot->playerPartyCount;
     gEnemyPartyCount = snapshot->enemyPartyCount;
     if (snapshot->gameClear)
@@ -278,28 +288,182 @@ TEST("TV news: it names every swarm of the day once, the player's own region fir
     EXPECT_EQ(tooWide, 0);
 }
 
-TEST("TV news: Hoenn's sales count down and go on air with no League cleared")
+TEST("News events: one is on all day with no TV watched and no League cleared, and was announced on the days before")
 {
     struct Snapshot *snapshot = TakeSnapshot();
-    u32 state;
-    bool32 before, tooEarly, after;
+    u32 day, ahead, kind, region, eventDays = 0, wrongDay = 0, unannounced = 0, elsewhere = 0, notOn = 0, overlaps = 0;
+    u32 seen[NUM_POKENEWS_TYPES + 1] = { 0 };
 
     FlagClear(FLAG_SYS_GAME_CLEAR);
     memset(gSaveBlock1Ptr->pokeNews, 0, sizeof(gSaveBlock1Ptr->pokeNews));
-    before = IsAnyPokeNewsOnTheAir();
-    gSaveBlock1Ptr->pokeNews[0].kind = POKENEWS_SLATEPORT;
-    gSaveBlock1Ptr->pokeNews[0].state = POKENEWS_STATE_INACTIVE;
-    gSaveBlock1Ptr->pokeNews[0].dayCountdown = 4;
-    UpdateTVShowsPerDay(1);
-    tooEarly = IsAnyPokeNewsOnTheAir();
-    UpdateTVShowsPerDay(1);
-    state = gSaveBlock1Ptr->pokeNews[0].state;
-    after = IsAnyPokeNewsOnTheAir();
+    for (day = FIRST_DAY; day < FIRST_DAY + DAYS; day++)
+    {
+        u32 on = 0;
+
+        PinDay(day);
+        for (region = 0; region < WILD_SWARM_REGION_COUNT; region++)
+            elsewhere += region != WILD_SWARM_REGION_HOENN && NewsEvents_GetKind(region, 0) != POKENEWS_NONE;
+        kind = NewsEvents_GetKind(WILD_SWARM_REGION_HOENN, 0);
+        for (s32 other = POKENEWS_NONE + 1; other <= NUM_POKENEWS_TYPES; other++)
+            on += NewsEvents_IsOnToday(other);
+        overlaps += on != (kind != POKENEWS_NONE);
+        // The Game Corner's effect has no place of its own, so it shows the day alone.
+        wrongDay += IsPokeNewsActive(POKENEWS_GAME_CORNER) != (kind == POKENEWS_GAME_CORNER);
+        if (kind == POKENEWS_NONE)
+            continue;
+        eventDays++;
+        seen[kind]++;
+        notOn += !NewsEvents_IsOnToday(kind);
+        for (ahead = 1; ahead <= NEWS_EVENT_NOTICE_DAYS; ahead++)
+        {
+            PinDay(day - ahead);
+            unannounced += NewsEvents_GetKind(WILD_SWARM_REGION_HOENN, ahead) != kind;
+        }
+    }
     RestoreSnapshot(snapshot);
-    EXPECT(!before);
-    EXPECT(!tooEarly);
-    EXPECT_EQ(state, POKENEWS_STATE_UPCOMING);
-    EXPECT(after);
+    EXPECT_EQ(elsewhere, 0);
+    EXPECT_EQ(overlaps, 0);
+    EXPECT_EQ(wrongDay, 0);
+    EXPECT_EQ(notOn, 0);
+    EXPECT_EQ(unannounced, 0);
+    EXPECT_GT(eventDays, DAYS * 14 / 100);
+    EXPECT_LT(eventDays, DAYS * 26 / 100);
+    for (kind = POKENEWS_NONE + 1; kind <= NUM_POKENEWS_TYPES; kind++)
+        EXPECT_GT(seen[kind], 0);
+}
+
+TEST("News events: the news reports a region's soonest event once, the same from every region, and a sale applies at its shop")
+{
+    struct Snapshot *snapshot = TakeSnapshot();
+    static const u8 sMaps[][2] =
+    {
+        { MAP_GROUP(MAP_ROUTE29_HNS), MAP_NUM(MAP_ROUTE29_HNS) },
+        { MAP_GROUP(MAP_ROUTE1_HNS), MAP_NUM(MAP_ROUTE1_HNS) },
+        { MAP_GROUP(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP), MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP) },
+    };
+    u32 day, i, ahead, kind, reports, mismatches = 0, wrongSale = 0, saleDays = 0;
+
+    for (day = FIRST_DAY; day < FIRST_DAY + DAYS; day++)
+    {
+        PinDay(day);
+        for (ahead = 0, kind = POKENEWS_NONE; ahead <= NEWS_EVENT_NOTICE_DAYS && kind == POKENEWS_NONE; ahead++)
+            kind = NewsEvents_GetKind(WILD_SWARM_REGION_HOENN, ahead);
+        for (i = 0; i < ARRAY_COUNT(sMaps); i++)
+        {
+            EnterMap(sMaps[i][0], sMaps[i][1]);
+            gSpecialVar_0x8004 = 0;
+            for (reports = 0; NewsEvents_BufferNextReport(); reports++)
+                mismatches += gSpecialVar_0x8005 != kind || gSpecialVar_0x8006 != ahead - 1 || StringCompare(gStringVar3, COMPOUND_STRING("HOENN"));
+            mismatches += reports != (kind != POKENEWS_NONE);
+        }
+        // Still on the Lilycove rooftop, where its clear-out sale is.
+        saleDays += IsPokeNewsActive(POKENEWS_LILYCOVE);
+        wrongSale += IsPokeNewsActive(POKENEWS_LILYCOVE) != NewsEvents_IsOnToday(POKENEWS_LILYCOVE);
+    }
+    RestoreSnapshot(snapshot);
+    EXPECT_EQ(mismatches, 0);
+    EXPECT_EQ(wrongSale, 0);
+    EXPECT_GT(saleDays, 0);
+}
+
+TEST("TV programmes: one follows the news per map visit in any region, and a show names its place from anywhere")
+{
+    struct Snapshot *snapshot = TakeSnapshot();
+    struct GabbyAndTyData savedGabbyAndTy = gSaveBlock1Ptr->gabbyAndTyData;
+    u8 *place = Alloc(64);
+    static const u8 sMaps[][2] =
+    {
+        { MAP_GROUP(MAP_ROUTE29_HNS), MAP_NUM(MAP_ROUTE29_HNS) },
+        { MAP_GROUP(MAP_ROUTE1_HNS), MAP_NUM(MAP_ROUTE1_HNS) },
+        { MAP_GROUP(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP), MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP) },
+    };
+    u32 i, notNext = 0, again = 0, wrongPlace = 0;
+
+    EXPECT(place != NULL);
+    for (i = 0; i < ARRAY_COUNT(sMaps); i++)
+    {
+        EnterMap(sMaps[i][0], sMaps[i][1]);
+        gSaveBlock1Ptr->gabbyAndTyData.onAir = TRUE;
+        WayfarerTvWatchSet(FALSE);
+        notNext += !IsTVProgrammeNext();
+        SetTVProgrammeWatched();
+        again += IsTVProgrammeNext();
+        WayfarerGetSectionName(place, WAYFARER_HOENN_MAPSEC_ROUTE_118, TRUE);
+        wrongPlace += StringCompare(place, COMPOUND_STRING("ROUTE 118")) != 0;
+        WayfarerGetSectionName(place, MAPSEC_ROUTE_29, FALSE);
+        wrongPlace += StringCompare(place, COMPOUND_STRING("ROUTE 29")) != 0;
+    }
+    WayfarerTvWatchSet(FALSE);
+    gSaveBlock1Ptr->gabbyAndTyData = savedGabbyAndTy;
+    Free(place);
+    RestoreSnapshot(snapshot);
+    EXPECT_EQ(notNext, 0);
+    EXPECT_EQ(again, 0);
+    EXPECT_EQ(wrongPlace, 0);
+}
+
+TEST("TV programmes: a show made in any region keeps its place when a TV in another region airs it")
+{
+    struct Snapshot *snapshot = TakeSnapshot();
+    TVShow *savedShows = Alloc(sizeof(gSaveBlock1Ptr->tvShows));
+    u8 *expected = Alloc(64), *place = Alloc(64);
+    static const struct { u8 mapGroup, mapNum; bool8 inHoenn; } sPlaces[] =
+    {
+        { MAP_GROUP(MAP_ROUTE101), MAP_NUM(MAP_ROUTE101), TRUE },
+        { MAP_GROUP(MAP_ROUTE29_HNS), MAP_NUM(MAP_ROUTE29_HNS), FALSE },
+        { MAP_GROUP(MAP_MELEMELE_ISLE_HNS), MAP_NUM(MAP_MELEMELE_ISLE_HNS), FALSE },
+        { MAP_GROUP(MAP_ROUTE50_HNS), MAP_NUM(MAP_ROUTE50_HNS), FALSE },
+    };
+    u32 i, j, made = 0, unnamed = 0, wrongPlace = 0;
+
+    EXPECT(savedShows != NULL && expected != NULL && place != NULL);
+    memcpy(savedShows, gSaveBlock1Ptr->tvShows, sizeof(gSaveBlock1Ptr->tvShows));
+    for (i = 0; i < ARRAY_COUNT(sPlaces); i++)
+    {
+        memset(gSaveBlock1Ptr->tvShows, 0, sizeof(gSaveBlock1Ptr->tvShows));
+        EnterMap(sPlaces[i].mapGroup, sPlaces[i].mapNum);
+        WayfarerGetSectionName(expected, gMapHeader.regionMapSectionId, sPlaces[i].inHoenn);
+        unnamed += expected[0] == EOS;
+        TryPutTreasureInvestigatorsOnAir();
+        for (j = 0; j < ARRAY_COUNT(gSaveBlock1Ptr->tvShows); j++)
+        {
+            TVShow *show = &gSaveBlock1Ptr->tvShows[j];
+
+            if (show->common.kind != TVSHOW_TREASURE_INVESTIGATORS)
+                continue;
+            made++;
+            // The TV is in another region.
+            EnterMap(sPlaces[(i + 1) % ARRAY_COUNT(sPlaces)].mapGroup, sPlaces[(i + 1) % ARRAY_COUNT(sPlaces)].mapNum);
+            CopyShowPlaceName(place, show->treasureInvestigators.location, show->treasureInvestigators.placeInHoenn);
+            wrongPlace += StringCompare(place, expected) != 0;
+        }
+    }
+    memcpy(gSaveBlock1Ptr->tvShows, savedShows, sizeof(gSaveBlock1Ptr->tvShows));
+    Free(savedShows);
+    Free(expected);
+    Free(place);
+    RestoreSnapshot(snapshot);
+    EXPECT_EQ(made, ARRAY_COUNT(sPlaces));
+    EXPECT_EQ(unnamed, 0);
+    EXPECT_EQ(wrongPlace, 0);
+}
+
+TEST("News events: the Blend Master blends at Lilycove on his day only")
+{
+    struct Snapshot *snapshot = TakeSnapshot();
+    u32 day, here = 0, mismatches = 0;
+
+    EnterMap(MAP_GROUP(MAP_LILYCOVE_CITY_CONTEST_LOBBY), MAP_NUM(MAP_LILYCOVE_CITY_CONTEST_LOBBY));
+    for (day = FIRST_DAY; day < FIRST_DAY + DAYS; day++)
+    {
+        PinDay(day);
+        here += IsBlendMasterHere();
+        mismatches += IsBlendMasterHere() != (NewsEvents_GetKind(WILD_SWARM_REGION_HOENN, 0) == POKENEWS_BLENDMASTER);
+    }
+    RestoreSnapshot(snapshot);
+    EXPECT_EQ(mismatches, 0);
+    EXPECT_GT(here, 0);
+    EXPECT_LT(here, DAYS / 5);
 }
 
 #endif // IS_WAYFARER

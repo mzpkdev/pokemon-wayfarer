@@ -38,6 +38,9 @@ struct WildSwarmList
 const struct WildSwarmList *WildSwarms_GetList(enum WildSwarmRegion region);
 // The region of a map; WILD_SWARM_REGION_COUNT for a map in none of them.
 enum WildSwarmRegion WildSwarms_RegionOfMap(u8 mapGroup, u8 mapNum);
+// The news goes through the regions in this order: the player's own first, then the rest. Report 0 to WILD_SWARM_REGION_COUNT - 1.
+enum WildSwarmRegion WildSwarms_RegionOfReport(u32 report);
+const u8 *WildSwarms_GetRegionName(enum WildSwarmRegion region);
 // Today's swarm of a region, or NULL.
 const struct WildSwarm *WildSwarms_GetToday(enum WildSwarmRegion region);
 // Today's swarm on a map, or NULL.

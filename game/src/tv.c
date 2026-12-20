@@ -3,6 +3,7 @@
 #include "overworld.h"
 #include "random.h"
 #include "event_data.h"
+#include "wayfarer_news_events.h"
 #include "wayfarer_persistence.h"
 #include "fieldmap.h"
 #include "field_camera.h"
@@ -46,6 +47,7 @@
 #include "constants/metatile_labels.h"
 #include "constants/moves.h"
 #include "constants/region_map_sections.h"
+#include "constants/wayfarer_hoenn_map_sections.h"
 
 #define LAST_TVSHOW_IDX (TV_SHOWS_COUNT - 1)
 #define TV_METATILE_NONE 0xFFFF
@@ -771,6 +773,21 @@ static const u8 sTVSecretBaseSecretsActions[NUM_SECRET_BASE_FLAGS] =
     SBSECRETS_NUM_STATES                    // SECRET_BASE_UNUSED_FLAG. Odd that this is included, if it were used it would overflow sTVSecretBaseSecretsTextGroup
 };
 
+#if IS_WAYFARER
+STATIC_ASSERT(MAPSEC_NONE <= 0xFF && WAYFARER_HOENN_MAPSEC_NONE <= 0xFF, ShowPlaceFitsInOneByte)
+#endif
+
+// Section ids mean other places in Hoenn than elsewhere and a TV in any region can air a show, so a show keeps which
+// of the two its place's id is.
+void CopyShowPlaceName(u8 *dest, mapsec_u8_t mapSec, bool8 inHoenn)
+{
+#if IS_WAYFARER
+    WayfarerGetSectionName(dest, mapSec, inHoenn);
+#else
+    GetMapName(dest, mapSec, 0);
+#endif
+}
+
 void ClearTVShowData(void)
 {
     u8 i, j;
@@ -837,14 +854,25 @@ u8 FindAnyTVShowOnTheAir(void)
     return slot;
 }
 
+#if IS_WAYFARER
+// Scripts: whether a programme follows the news on this map visit.
+bool8 IsTVProgrammeNext(void)
+{
+    return !WayfarerTvWatched() && (IsGabbyAndTyShowOnTheAir() || FindAnyTVShowOnTheAir() != 0xFF);
+}
+
+void SetTVProgrammeWatched(void)
+{
+    WayfarerTvWatchSet(TRUE);
+}
+#endif
+
 void UpdateTVScreensOnMap(int width, int height)
 {
 #if IS_WAYFARER
     // POKéMON NEWS is on every day in every region (.product/specs/daily-swarms.md#tv-news), so a screen
-    // is lit until it's watched. The watch flag gates Hoenn's own programmes after the news.
-    bool8 programme = WayfarerTvHasStarted() && (FindAnyTVShowOnTheAir() != 0xFF || IsGabbyAndTyShowOnTheAir());
-
-    WayfarerTvWatchSet(!programme);
+    // is lit until it's watched. The watch flag allows one programme after the news on each map visit.
+    WayfarerTvWatchSet(FALSE);
     SetTVMetatilesOnMap(width, height, TRUE);
 #else
     WayfarerTvWatchSet(TRUE);
@@ -1203,6 +1231,7 @@ static void InitWorldOfMastersShowAttempt(void)
     show->worldOfMasters.caughtPoke = gBattleResults.caughtMonSpecies;
     show->worldOfMasters.species = gBattleResults.playerMon1Species;
     show->worldOfMasters.location = gMapHeader.regionMapSectionId;
+    show->worldOfMasters.placeInHoenn = WayfarerIsCurrentMapHoennSource();
 }
 
 static void TryPutPokemonTodayFailedOnTheAir(void)
@@ -1231,6 +1260,7 @@ static void TryPutPokemonTodayFailedOnTheAir(void)
                 show->pokemonTodayFailed.nBallsUsed = ballsUsed;
                 show->pokemonTodayFailed.outcome = gBattleOutcome;
                 show->pokemonTodayFailed.location = gMapHeader.regionMapSectionId;
+                show->pokemonTodayFailed.placeInHoenn = WayfarerIsCurrentMapHoennSource();
                 StringCopy(show->pokemonTodayFailed.playerName, gSaveBlock2Ptr->playerName);
                 StorePlayerIdInRecordMixShow(show);
                 show->pokemonTodayFailed.language = gGameLanguage;
@@ -1548,6 +1578,7 @@ void TryPutSmartShopperOnAir(void)
                 show->smartshopperShow.kind = TVSHOW_SMART_SHOPPER;
                 show->smartshopperShow.active = FALSE; // NOTE: Show is not active until passed via Record Mix.
                 show->smartshopperShow.shopLocation = gMapHeader.regionMapSectionId;
+                show->smartshopperShow.placeInHoenn = WayfarerIsCurrentMapHoennSource();
                 for (i = 0; i < SMARTSHOPPER_NUM_ITEMS; i++)
                 {
                     show->smartshopperShow.itemIds[i] = gMartPurchaseHistory[i].itemId;
@@ -1852,6 +1883,7 @@ static void TryPutWorldOfMastersOnAir(void)
             show2->worldOfMasters.caughtPoke = show->worldOfMasters.caughtPoke;
             show2->worldOfMasters.species = show->worldOfMasters.species;
             show2->worldOfMasters.location = show->worldOfMasters.location;
+            show2->worldOfMasters.placeInHoenn = show->worldOfMasters.placeInHoenn;
             StringCopy(show2->worldOfMasters.playerName, gSaveBlock2Ptr->playerName);
             StorePlayerIdInRecordMixShow(show2);
             show2->worldOfMasters.language = gGameLanguage;
@@ -1884,6 +1916,7 @@ void TryPutTodaysRivalTrainerOnAir(void)
         else
             show->rivalTrainer.dexCount = GetRegionalPokedexCount(FLAG_GET_CAUGHT);
         show->rivalTrainer.location = gMapHeader.regionMapSectionId;
+        show->rivalTrainer.placeInHoenn = WayfarerIsCurrentMapHoennSource();
         show->rivalTrainer.mapLayoutId = gMapHeader.mapLayoutId;
         show->rivalTrainer.nSilverSymbols = 0;
         show->rivalTrainer.nGoldSymbols = 0;
@@ -1933,6 +1966,7 @@ void TryPutTreasureInvestigatorsOnAir(void)
         show->treasureInvestigators.active = FALSE; // NOTE: Show is not active until passed via Record Mix.
         show->treasureInvestigators.item = gSpecialVar_0x8005;
         show->treasureInvestigators.location = gMapHeader.regionMapSectionId;
+        show->treasureInvestigators.placeInHoenn = WayfarerIsCurrentMapHoennSource();
         show->treasureInvestigators.mapLayoutId = gMapHeader.mapLayoutId;
         StringCopy(show->treasureInvestigators.playerName, gSaveBlock2Ptr->playerName);
         StorePlayerIdInRecordMixShow(show);
@@ -2155,6 +2189,7 @@ void TryPutBreakingNewsOnAir(void)
         for (i = 0; i < POKEBALL_COUNT; i++)
             balls += gBattleResults.catchAttempts[i];
         show->breakingNews.location = gMapHeader.regionMapSectionId;
+        show->breakingNews.placeInHoenn = WayfarerIsCurrentMapHoennSource();
         StringCopy(show->breakingNews.playerName, gSaveBlock2Ptr->playerName);
         show->breakingNews.poke1Species = gBattleResults.playerMon1Species;
         switch (gBattleOutcome)
@@ -2554,15 +2589,10 @@ void IncrementDailyBattlePoints(u16 delta)
 
 // PokeNews
 
-// Wayfarer's event news runs from the first day, with no League clear.
-static bool8 IsPokeNewsUnlocked(void)
-{
-    return IS_WAYFARER || FlagGet(FLAG_SYS_GAME_CLEAR);
-}
-
 static void TryPutRandomPokeNewsOnAir(void)
 {
-    if (IsPokeNewsUnlocked())
+    // Wayfarer draws its events by the day instead (wayfarer_news_events.c).
+    if (!IS_WAYFARER && FlagGet(FLAG_SYS_GAME_CLEAR))
     {
         sCurTVShowSlot = GetFirstEmptyPokeNewsSlot(gSaveBlock1Ptr->pokeNews);
         if (sCurTVShowSlot != -1 && rbernoulli(1, 100) != TRUE)
@@ -2641,9 +2671,22 @@ static u8 FindAnyPokeNewsOnTheAir(void)
     return 0xFF;
 }
 
-bool8 IsAnyPokeNewsOnTheAir(void)
+// The event's news: its countdown, or on the day a comment depending on how much time is left.
+void ShowPokeNewsMessage(u8 newsKind, u8 dayCountdown)
 {
-    return FindAnyPokeNewsOnTheAir() != 0xFF;
+    if (dayCountdown != 0)
+    {
+        ConvertIntToDecimalStringN(gStringVar1, dayCountdown, STR_CONV_MODE_LEFT_ALIGN, 1);
+        ShowFieldMessage(sPokeNewsTextGroup_Upcoming[newsKind]);
+    }
+    else if (gLocalTime.hours < 20)
+    {
+        ShowFieldMessage(sPokeNewsTextGroup_Ongoing[newsKind]);
+    }
+    else
+    {
+        ShowFieldMessage(sPokeNewsTextGroup_Ending[newsKind]);
+    }
 }
 
 void DoPokeNews(void)
@@ -2655,32 +2698,22 @@ void DoPokeNews(void)
     }
     else
     {
+        // Once its news has aired, an event is on. A countdown is marked inactive so it doesn't repeat;
+        // UpdatePokeNewsCountdown makes it "upcoming" again.
         if (gSaveBlock1Ptr->pokeNews[i].dayCountdown == 0)
-        {
-            // News event is occurring, make comment depending on how much time is left
             gSaveBlock1Ptr->pokeNews[i].state = POKENEWS_STATE_ACTIVE;
-            if (gLocalTime.hours < 20)
-                ShowFieldMessage(sPokeNewsTextGroup_Ongoing[gSaveBlock1Ptr->pokeNews[i].kind]);
-            else
-                ShowFieldMessage(sPokeNewsTextGroup_Ending[gSaveBlock1Ptr->pokeNews[i].kind]);
-        }
         else
-        {
-            // News event is upcoming, make comment about countdown to event
-            u16 dayCountdown = gSaveBlock1Ptr->pokeNews[i].dayCountdown;
-            ConvertIntToDecimalStringN(gStringVar1, dayCountdown, STR_CONV_MODE_LEFT_ALIGN, 1);
-
-            // Mark as inactive so the countdown TV airing doesn't repeat
-            // Will be flagged as "upcoming" again by UpdatePokeNewsCountdown
             gSaveBlock1Ptr->pokeNews[i].state = POKENEWS_STATE_INACTIVE;
-            ShowFieldMessage(sPokeNewsTextGroup_Upcoming[gSaveBlock1Ptr->pokeNews[i].kind]);
-        }
+        ShowPokeNewsMessage(gSaveBlock1Ptr->pokeNews[i].kind, gSaveBlock1Ptr->pokeNews[i].dayCountdown);
         gSpecialVar_Result = TRUE;
     }
 }
 
 bool8 IsPokeNewsActive(u8 newsKind)
 {
+#if IS_WAYFARER
+    return NewsEvents_IsOnToday(newsKind) && ShouldApplyPokeNewsEffect(newsKind);
+#else
     u8 i;
 
     if (newsKind == POKENEWS_NONE)
@@ -2697,6 +2730,7 @@ bool8 IsPokeNewsActive(u8 newsKind)
         }
     }
     return FALSE;
+#endif
 }
 
 // Returns TRUE if the effects of the given PokeNews should be applied.
@@ -2753,7 +2787,7 @@ static void UpdatePokeNewsCountdown(u16 days)
             else
             {
                 // Progress countdown to news event
-                if (gSaveBlock1Ptr->pokeNews[i].state == POKENEWS_STATE_INACTIVE && IsPokeNewsUnlocked())
+                if (gSaveBlock1Ptr->pokeNews[i].state == POKENEWS_STATE_INACTIVE && FlagGet(FLAG_SYS_GAME_CLEAR))
                     gSaveBlock1Ptr->pokeNews[i].state = POKENEWS_STATE_UPCOMING;
 
                 gSaveBlock1Ptr->pokeNews[i].dayCountdown -= days;
@@ -4537,7 +4571,7 @@ static void DoTVShowTodaysSmartShopper(void)
     {
     case SMARTSHOPPER_STATE_INTRO:
         TVShowConvertInternationalString(gStringVar1, show->smartshopperShow.playerName, show->smartshopperShow.language);
-        GetMapName(gStringVar2, show->smartshopperShow.shopLocation, 0);
+        CopyShowPlaceName(gStringVar2, show->smartshopperShow.shopLocation, show->smartshopperShow.placeInHoenn);
         if (show->smartshopperShow.itemAmounts[0] >= 255)
             sTVShowState = SMARTSHOPPER_STATE_CLERK_MAX;
         else
@@ -4794,7 +4828,7 @@ static void DoTVShowPokemonTodayFailedCapture(void)
         break;
     case 1:
         TVShowConvertInternationalString(gStringVar1, show->pokemonTodayFailed.playerName, show->pokemonTodayFailed.language);
-        GetMapName(gStringVar2, show->pokemonTodayFailed.location, 0);
+        CopyShowPlaceName(gStringVar2, show->pokemonTodayFailed.location, show->pokemonTodayFailed.placeInHoenn);
         StringCopy(gStringVar3, GetSpeciesName(show->pokemonTodayFailed.species2));
         if (show->pokemonTodayFailed.outcome == 1)
             sTVShowState = 3;
@@ -5491,7 +5525,7 @@ void DoTVShowInSearchOfTrainers(void)
     switch (state)
     {
     case 0:
-        GetMapName(gStringVar1, gSaveBlock1Ptr->gabbyAndTyData.mapnum, 0);
+        CopyShowPlaceName(gStringVar1, gSaveBlock1Ptr->gabbyAndTyData.mapnum, TRUE); // they only walk HOENN's routes
         if (gSaveBlock1Ptr->gabbyAndTyData.battleNum > 1)
             sTVShowState = 1;
         else
@@ -5588,7 +5622,7 @@ static void DoTVShowTheWorldOfMasters(void)
         break;
     case 2:
         TVShowConvertInternationalString(gStringVar1, show->worldOfMasters.playerName, show->worldOfMasters.language);
-        GetMapName(gStringVar2, show->worldOfMasters.location, 0);
+        CopyShowPlaceName(gStringVar2, show->worldOfMasters.location, show->worldOfMasters.placeInHoenn);
         StringCopy(gStringVar3, GetSpeciesName(show->worldOfMasters.caughtPoke));
         TVShowDone();
         break;
@@ -5635,7 +5669,7 @@ static void DoTVShowTodaysRivalTrainer(void)
     case 7:
         TVShowConvertInternationalString(gStringVar1, show->rivalTrainer.playerName, show->rivalTrainer.language);
         ConvertIntToDecimalString(1, show->rivalTrainer.dexCount);
-        GetMapName(gStringVar3, show->rivalTrainer.location, 0);
+        CopyShowPlaceName(gStringVar3, show->rivalTrainer.location, show->rivalTrainer.placeInHoenn);
         if (show->rivalTrainer.badgeCount != 0)
             sTVShowState = 1;
         else
@@ -5799,7 +5833,7 @@ static void DoTVShowHoennTreasureInvestigators(void)
     case 1:
         StringCopy(gStringVar1, GetItemName(show->treasureInvestigators.item));
         TVShowConvertInternationalString(gStringVar2, show->treasureInvestigators.playerName, show->treasureInvestigators.language);
-        GetMapName(gStringVar3, show->treasureInvestigators.location, 0);
+        CopyShowPlaceName(gStringVar3, show->treasureInvestigators.location, show->treasureInvestigators.placeInHoenn);
         TVShowDone();
         break;
     case 2:
@@ -5900,7 +5934,7 @@ static void DoTVShowBreakingNewsTV(void)
     case 1:
         TVShowConvertInternationalString(gStringVar1, show->breakingNews.playerName, show->breakingNews.language);
         StringCopy(gStringVar2, GetSpeciesName(show->breakingNews.lastOpponentSpecies));
-        GetMapName(gStringVar3, show->breakingNews.location, 0);
+        CopyShowPlaceName(gStringVar3, show->breakingNews.location, show->breakingNews.placeInHoenn);
         sTVShowState = 2;
         break;
     case 2:
@@ -5916,13 +5950,13 @@ static void DoTVShowBreakingNewsTV(void)
         break;
     case 4:
         TVShowConvertInternationalString(gStringVar1, show->breakingNews.playerName, show->breakingNews.language);
-        GetMapName(gStringVar2, show->breakingNews.location, 0);
+        CopyShowPlaceName(gStringVar2, show->breakingNews.location, show->breakingNews.placeInHoenn);
         TVShowDone();
         break;
     case 5:
         TVShowConvertInternationalString(gStringVar1, show->breakingNews.playerName, show->breakingNews.language);
         StringCopy(gStringVar2, GetSpeciesName(show->breakingNews.lastOpponentSpecies));
-        GetMapName(gStringVar3, show->breakingNews.location, 0);
+        CopyShowPlaceName(gStringVar3, show->breakingNews.location, show->breakingNews.placeInHoenn);
         sTVShowState = 6;
         break;
     case 6:
@@ -5958,14 +5992,14 @@ static void DoTVShowBreakingNewsTV(void)
         break;
     case 8:
         TVShowConvertInternationalString(gStringVar1, show->breakingNews.playerName, show->breakingNews.language);
-        GetMapName(gStringVar2, show->breakingNews.location, 0);
+        CopyShowPlaceName(gStringVar2, show->breakingNews.location, show->breakingNews.placeInHoenn);
         sTVShowState = 11;
         break;
     case 9:
     case 10:
         TVShowConvertInternationalString(gStringVar1, show->breakingNews.playerName, show->breakingNews.language);
         StringCopy(gStringVar2, GetSpeciesName(show->breakingNews.lastOpponentSpecies));
-        GetMapName(gStringVar3, show->breakingNews.location, 0);
+        CopyShowPlaceName(gStringVar3, show->breakingNews.location, show->breakingNews.placeInHoenn);
         sTVShowState = 11;
         break;
     case 11:

@@ -49,6 +49,8 @@ enum DailyRollKind
     DAILY_ROLL_HAUNT,           // which haunts open, and who holds each (notable haunts)
     DAILY_ROLL_SWARM,           // whether a region has a swarm (daily swarms)
     DAILY_ROLL_SWARM_PICK,      // which of its list
+    DAILY_ROLL_NEWS_EVENT,      // whether a region has a news event (daily swarms)
+    DAILY_ROLL_NEWS_EVENT_PICK, // which of its list
 };
 
 // Shape of a spot row's attrs.
@@ -155,6 +157,7 @@ u32 DailySlots_GetDay(void);
 u32 DailySlots_GetSeed(void);
 u32 DailySlots_GetStampedDay(void);
 u32 DailySlots_Roll(enum DailyRollKind kind, u32 a, u32 b);
+u32 DailySlots_RollAhead(u32 daysAhead, enum DailyRollKind kind, u32 a, u32 b);
 void DailySlots_InitNewGame(void);
 void DailySlots_OnMapLoad(void);
 void DailySlots_OnCameraTransition(void);

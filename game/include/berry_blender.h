@@ -14,6 +14,7 @@
 extern u8 gInGameOpponentsNo;
 
 void DoBerryBlending(void);
+bool32 IsBlendMasterHere(void);
 u16 GetBlenderArrowPosition(void);
 void ShowBerryBlenderRecordWindow(void);
 

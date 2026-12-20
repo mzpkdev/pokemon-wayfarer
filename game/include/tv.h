@@ -59,7 +59,10 @@ void ContestLiveUpdates_SetWinnerMoveUsed(enum Move move);
 void ContestLiveUpdates_SetLoserData(u8 flag, u8 loser);
 void ResetGabbyAndTy(void);
 u8 CheckForPlayersHouseNews(void);
-bool8 IsAnyPokeNewsOnTheAir(void);
+void ShowPokeNewsMessage(u8 newsKind, u8 dayCountdown);
+bool8 IsTVProgrammeNext(void);
+void SetTVProgrammeWatched(void);
+void CopyShowPlaceName(u8 *dest, mapsec_u8_t mapSec, bool8 inHoenn);
 bool8 IsGabbyAndTyShowOnTheAir(void);
 void TryPutTrainerFanClubOnAir(void);
 
