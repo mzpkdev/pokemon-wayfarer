@@ -62,7 +62,7 @@ u8 CheckForPlayersHouseNews(void);
 void ShowPokeNewsMessage(u8 newsKind, u8 dayCountdown);
 bool8 IsTVProgrammeNext(void);
 void SetTVProgrammeWatched(void);
-void CopyShowPlaceName(u8 *dest, mapsec_u8_t mapSec, u8 context);
+void CopyShowPlaceName(u8 *dest, mapsec_u8_t mapSec, bool8 inHoenn);
 bool8 IsGabbyAndTyShowOnTheAir(void);
 void TryPutTrainerFanClubOnAir(void);
 

@@ -52,7 +52,7 @@ Every television that runs the shared TV script (`data/scripts/tv.inc`) plays, i
    words from 20:00).
 3. **One programme,** when one is on the air: Gabby and Ty's, an interview or another of the
    original shows. It can air on any TV from the first day, once per map visit. A show
-   stores the region of the place it names (`locationContext`), so the name is right on
+   stores whether the place it names is in Hoenn (`placeInHoenn`), so the name is right on
    every TV. Gabby and Ty film only in Hoenn. The shows that the original game airs only
    after mixing records with another player still do.
 

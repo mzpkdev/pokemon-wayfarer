@@ -47,6 +47,7 @@
 #include "constants/metatile_labels.h"
 #include "constants/moves.h"
 #include "constants/region_map_sections.h"
+#include "constants/wayfarer_hoenn_map_sections.h"
 
 #define LAST_TVSHOW_IDX (TV_SHOWS_COUNT - 1)
 #define TV_METATILE_NONE 0xFFFF
@@ -772,23 +773,16 @@ static const u8 sTVSecretBaseSecretsActions[NUM_SECRET_BASE_FLAGS] =
     SBSECRETS_NUM_STATES                    // SECRET_BASE_UNUSED_FLAG. Odd that this is included, if it were used it would overflow sTVSecretBaseSecretsTextGroup
 };
 
-// A show keeps the low byte of the map section it happened on. Section ids depend on the region and a TV anywhere can
-// air the show, so this byte keeps the rest: the high bits, and whether the id is one of Hoenn's.
-#define SHOW_PLACE_IN_HOENN (1 << 7)
-
-static u8 GetShowPlaceContext(void)
-{
 #if IS_WAYFARER
-    return (gMapHeader.regionMapSectionId >> 8) | (WayfarerIsCurrentMapHoennSource() ? SHOW_PLACE_IN_HOENN : 0);
-#else
-    return 0;
+STATIC_ASSERT(MAPSEC_NONE <= 0xFF && WAYFARER_HOENN_MAPSEC_NONE <= 0xFF, ShowPlaceFitsInOneByte)
 #endif
-}
 
-void CopyShowPlaceName(u8 *dest, mapsec_u8_t mapSec, u8 context)
+// Section ids mean other places in Hoenn than elsewhere and a TV in any region can air a show, so a show keeps which
+// of the two its place's id is.
+void CopyShowPlaceName(u8 *dest, mapsec_u8_t mapSec, bool8 inHoenn)
 {
 #if IS_WAYFARER
-    WayfarerGetSectionName(dest, mapSec | ((context & ~SHOW_PLACE_IN_HOENN) << 8), (context & SHOW_PLACE_IN_HOENN) != 0);
+    WayfarerGetSectionName(dest, mapSec, inHoenn);
 #else
     GetMapName(dest, mapSec, 0);
 #endif
@@ -1237,7 +1231,7 @@ static void InitWorldOfMastersShowAttempt(void)
     show->worldOfMasters.caughtPoke = gBattleResults.caughtMonSpecies;
     show->worldOfMasters.species = gBattleResults.playerMon1Species;
     show->worldOfMasters.location = gMapHeader.regionMapSectionId;
-    show->worldOfMasters.locationContext = GetShowPlaceContext();
+    show->worldOfMasters.placeInHoenn = WayfarerIsCurrentMapHoennSource();
 }
 
 static void TryPutPokemonTodayFailedOnTheAir(void)
@@ -1266,7 +1260,7 @@ static void TryPutPokemonTodayFailedOnTheAir(void)
                 show->pokemonTodayFailed.nBallsUsed = ballsUsed;
                 show->pokemonTodayFailed.outcome = gBattleOutcome;
                 show->pokemonTodayFailed.location = gMapHeader.regionMapSectionId;
-                show->pokemonTodayFailed.locationContext = GetShowPlaceContext();
+                show->pokemonTodayFailed.placeInHoenn = WayfarerIsCurrentMapHoennSource();
                 StringCopy(show->pokemonTodayFailed.playerName, gSaveBlock2Ptr->playerName);
                 StorePlayerIdInRecordMixShow(show);
                 show->pokemonTodayFailed.language = gGameLanguage;
@@ -1584,7 +1578,7 @@ void TryPutSmartShopperOnAir(void)
                 show->smartshopperShow.kind = TVSHOW_SMART_SHOPPER;
                 show->smartshopperShow.active = FALSE; // NOTE: Show is not active until passed via Record Mix.
                 show->smartshopperShow.shopLocation = gMapHeader.regionMapSectionId;
-                show->smartshopperShow.locationContext = GetShowPlaceContext();
+                show->smartshopperShow.placeInHoenn = WayfarerIsCurrentMapHoennSource();
                 for (i = 0; i < SMARTSHOPPER_NUM_ITEMS; i++)
                 {
                     show->smartshopperShow.itemIds[i] = gMartPurchaseHistory[i].itemId;
@@ -1889,7 +1883,7 @@ static void TryPutWorldOfMastersOnAir(void)
             show2->worldOfMasters.caughtPoke = show->worldOfMasters.caughtPoke;
             show2->worldOfMasters.species = show->worldOfMasters.species;
             show2->worldOfMasters.location = show->worldOfMasters.location;
-            show2->worldOfMasters.locationContext = show->worldOfMasters.locationContext;
+            show2->worldOfMasters.placeInHoenn = show->worldOfMasters.placeInHoenn;
             StringCopy(show2->worldOfMasters.playerName, gSaveBlock2Ptr->playerName);
             StorePlayerIdInRecordMixShow(show2);
             show2->worldOfMasters.language = gGameLanguage;
@@ -1922,7 +1916,7 @@ void TryPutTodaysRivalTrainerOnAir(void)
         else
             show->rivalTrainer.dexCount = GetRegionalPokedexCount(FLAG_GET_CAUGHT);
         show->rivalTrainer.location = gMapHeader.regionMapSectionId;
-        show->rivalTrainer.locationContext = GetShowPlaceContext();
+        show->rivalTrainer.placeInHoenn = WayfarerIsCurrentMapHoennSource();
         show->rivalTrainer.mapLayoutId = gMapHeader.mapLayoutId;
         show->rivalTrainer.nSilverSymbols = 0;
         show->rivalTrainer.nGoldSymbols = 0;
@@ -1972,7 +1966,7 @@ void TryPutTreasureInvestigatorsOnAir(void)
         show->treasureInvestigators.active = FALSE; // NOTE: Show is not active until passed via Record Mix.
         show->treasureInvestigators.item = gSpecialVar_0x8005;
         show->treasureInvestigators.location = gMapHeader.regionMapSectionId;
-        show->treasureInvestigators.locationContext = GetShowPlaceContext();
+        show->treasureInvestigators.placeInHoenn = WayfarerIsCurrentMapHoennSource();
         show->treasureInvestigators.mapLayoutId = gMapHeader.mapLayoutId;
         StringCopy(show->treasureInvestigators.playerName, gSaveBlock2Ptr->playerName);
         StorePlayerIdInRecordMixShow(show);
@@ -2195,7 +2189,7 @@ void TryPutBreakingNewsOnAir(void)
         for (i = 0; i < POKEBALL_COUNT; i++)
             balls += gBattleResults.catchAttempts[i];
         show->breakingNews.location = gMapHeader.regionMapSectionId;
-        show->breakingNews.locationContext = GetShowPlaceContext();
+        show->breakingNews.placeInHoenn = WayfarerIsCurrentMapHoennSource();
         StringCopy(show->breakingNews.playerName, gSaveBlock2Ptr->playerName);
         show->breakingNews.poke1Species = gBattleResults.playerMon1Species;
         switch (gBattleOutcome)
@@ -4577,7 +4571,7 @@ static void DoTVShowTodaysSmartShopper(void)
     {
     case SMARTSHOPPER_STATE_INTRO:
         TVShowConvertInternationalString(gStringVar1, show->smartshopperShow.playerName, show->smartshopperShow.language);
-        CopyShowPlaceName(gStringVar2, show->smartshopperShow.shopLocation, show->smartshopperShow.locationContext);
+        CopyShowPlaceName(gStringVar2, show->smartshopperShow.shopLocation, show->smartshopperShow.placeInHoenn);
         if (show->smartshopperShow.itemAmounts[0] >= 255)
             sTVShowState = SMARTSHOPPER_STATE_CLERK_MAX;
         else
@@ -4834,7 +4828,7 @@ static void DoTVShowPokemonTodayFailedCapture(void)
         break;
     case 1:
         TVShowConvertInternationalString(gStringVar1, show->pokemonTodayFailed.playerName, show->pokemonTodayFailed.language);
-        CopyShowPlaceName(gStringVar2, show->pokemonTodayFailed.location, show->pokemonTodayFailed.locationContext);
+        CopyShowPlaceName(gStringVar2, show->pokemonTodayFailed.location, show->pokemonTodayFailed.placeInHoenn);
         StringCopy(gStringVar3, GetSpeciesName(show->pokemonTodayFailed.species2));
         if (show->pokemonTodayFailed.outcome == 1)
             sTVShowState = 3;
@@ -5531,7 +5525,7 @@ void DoTVShowInSearchOfTrainers(void)
     switch (state)
     {
     case 0:
-        CopyShowPlaceName(gStringVar1, gSaveBlock1Ptr->gabbyAndTyData.mapnum, SHOW_PLACE_IN_HOENN); // they only walk HOENN's routes
+        CopyShowPlaceName(gStringVar1, gSaveBlock1Ptr->gabbyAndTyData.mapnum, TRUE); // they only walk HOENN's routes
         if (gSaveBlock1Ptr->gabbyAndTyData.battleNum > 1)
             sTVShowState = 1;
         else
@@ -5628,7 +5622,7 @@ static void DoTVShowTheWorldOfMasters(void)
         break;
     case 2:
         TVShowConvertInternationalString(gStringVar1, show->worldOfMasters.playerName, show->worldOfMasters.language);
-        CopyShowPlaceName(gStringVar2, show->worldOfMasters.location, show->worldOfMasters.locationContext);
+        CopyShowPlaceName(gStringVar2, show->worldOfMasters.location, show->worldOfMasters.placeInHoenn);
         StringCopy(gStringVar3, GetSpeciesName(show->worldOfMasters.caughtPoke));
         TVShowDone();
         break;
@@ -5675,7 +5669,7 @@ static void DoTVShowTodaysRivalTrainer(void)
     case 7:
         TVShowConvertInternationalString(gStringVar1, show->rivalTrainer.playerName, show->rivalTrainer.language);
         ConvertIntToDecimalString(1, show->rivalTrainer.dexCount);
-        CopyShowPlaceName(gStringVar3, show->rivalTrainer.location, show->rivalTrainer.locationContext);
+        CopyShowPlaceName(gStringVar3, show->rivalTrainer.location, show->rivalTrainer.placeInHoenn);
         if (show->rivalTrainer.badgeCount != 0)
             sTVShowState = 1;
         else
@@ -5839,7 +5833,7 @@ static void DoTVShowHoennTreasureInvestigators(void)
     case 1:
         StringCopy(gStringVar1, GetItemName(show->treasureInvestigators.item));
         TVShowConvertInternationalString(gStringVar2, show->treasureInvestigators.playerName, show->treasureInvestigators.language);
-        CopyShowPlaceName(gStringVar3, show->treasureInvestigators.location, show->treasureInvestigators.locationContext);
+        CopyShowPlaceName(gStringVar3, show->treasureInvestigators.location, show->treasureInvestigators.placeInHoenn);
         TVShowDone();
         break;
     case 2:
@@ -5940,7 +5934,7 @@ static void DoTVShowBreakingNewsTV(void)
     case 1:
         TVShowConvertInternationalString(gStringVar1, show->breakingNews.playerName, show->breakingNews.language);
         StringCopy(gStringVar2, GetSpeciesName(show->breakingNews.lastOpponentSpecies));
-        CopyShowPlaceName(gStringVar3, show->breakingNews.location, show->breakingNews.locationContext);
+        CopyShowPlaceName(gStringVar3, show->breakingNews.location, show->breakingNews.placeInHoenn);
         sTVShowState = 2;
         break;
     case 2:
@@ -5956,13 +5950,13 @@ static void DoTVShowBreakingNewsTV(void)
         break;
     case 4:
         TVShowConvertInternationalString(gStringVar1, show->breakingNews.playerName, show->breakingNews.language);
-        CopyShowPlaceName(gStringVar2, show->breakingNews.location, show->breakingNews.locationContext);
+        CopyShowPlaceName(gStringVar2, show->breakingNews.location, show->breakingNews.placeInHoenn);
         TVShowDone();
         break;
     case 5:
         TVShowConvertInternationalString(gStringVar1, show->breakingNews.playerName, show->breakingNews.language);
         StringCopy(gStringVar2, GetSpeciesName(show->breakingNews.lastOpponentSpecies));
-        CopyShowPlaceName(gStringVar3, show->breakingNews.location, show->breakingNews.locationContext);
+        CopyShowPlaceName(gStringVar3, show->breakingNews.location, show->breakingNews.placeInHoenn);
         sTVShowState = 6;
         break;
     case 6:
@@ -5998,14 +5992,14 @@ static void DoTVShowBreakingNewsTV(void)
         break;
     case 8:
         TVShowConvertInternationalString(gStringVar1, show->breakingNews.playerName, show->breakingNews.language);
-        CopyShowPlaceName(gStringVar2, show->breakingNews.location, show->breakingNews.locationContext);
+        CopyShowPlaceName(gStringVar2, show->breakingNews.location, show->breakingNews.placeInHoenn);
         sTVShowState = 11;
         break;
     case 9:
     case 10:
         TVShowConvertInternationalString(gStringVar1, show->breakingNews.playerName, show->breakingNews.language);
         StringCopy(gStringVar2, GetSpeciesName(show->breakingNews.lastOpponentSpecies));
-        CopyShowPlaceName(gStringVar3, show->breakingNews.location, show->breakingNews.locationContext);
+        CopyShowPlaceName(gStringVar3, show->breakingNews.location, show->breakingNews.placeInHoenn);
         sTVShowState = 11;
         break;
     case 11:
