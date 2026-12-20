@@ -3,16 +3,22 @@ import { mkdir, writeFile } from "node:fs/promises"
 import { afterAll, beforeAll, describe, expect, it } from "webanvil/test"
 
 import { GameSession } from "../harness/game-session"
+import { type RunningSkyEmu } from "../harness/skyemu/server"
+import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
+import { requireSymbolsPath } from "../harness/skyemu/utils"
 
 // TV news (.product/specs/daily-swarms.md#tv-news): a new save's TVs report the day's swarms in every
 // region, with no League clear and no Mauville visit. One TV per metatile the games draw.
 // SWARM_SHOTS=<dir> also keeps a screenshot of each screen before and after watching.
 const seed = 0x51ab1e5
 const firstDay = 22_000
+// Shortly before a day with the Lilycove sale and none the day before, under this seed.
+const firstSaleSearchDay = 22_024
 const greeting = "It's time for POKéMON NEWS!"
 const tvs = [
   { map: "players-house-1f", x: 5, y: 2, region: "JOHTO" },
   { map: "olivine-house-3", x: 2, y: 2, region: "JOHTO" },
+  { map: "goldenrod-name-raters-house", x: 2, y: 2, region: "JOHTO" },
   { map: "route-12-house", x: 2, y: 2, region: "KANTO" },
   { map: "reds-house-1f", x: 4, y: 2, region: "KANTO" },
   { map: "brendans-house-1f", x: 4, y: 5, region: "HOENN" },
@@ -106,4 +112,59 @@ describe.sequential("Wayfarer TV news and daily swarms", () => {
       if (own >= 0) expect(first.slice(0, own)).not.toContain("swarming")
       expect(bulletin(await watch(game))).toBe(first)
     })
+
+  // News events (.product/specs/daily-swarms.md#news-events): no TV is watched before the sale is found open.
+  it("opens the Lilycove clear-out sale on its day by itself, and TVs in another region announce it", async () => {
+    const saleWoman = 3
+    const saleIsOn = async (day: number): Promise<boolean> => {
+      await game.dailySlots.pin({ day, seed })
+      await game.player.warp("lilycove-department-store-rooftop", 6, 4, "up")
+      await game.wait.forReady()
+      const { objects } = await game.state.read()
+      return objects.some((object) => object.localId === saleWoman && object.visible)
+    }
+    let saleDay = firstSaleSearchDay
+    while (!(await saleIsOn(saleDay))) {
+      saleDay++
+      if (saleDay === firstSaleSearchDay + 60) throw new Error("no sale in 60 days")
+    }
+    await shot(game, "lilycove-sale")
+
+    const news = async (day: number): Promise<string> => {
+      await game.dailySlots.pin({ day, seed })
+      await game.player.warp("players-house-1f", 5, 2, "up")
+      await game.wait.forReady()
+      return bulletin(await watch(game))
+    }
+    const today = await news(saleDay)
+    expect(today).toContain("And now, the latest from HOENN.")
+    expect(today).toContain("clear-out sale has finally arrived!")
+    expect(await news(saleDay - 1)).toContain("clear-out sale will be in just this many days: 1!")
+  })
+
+  // Gabby and Ty film only in Hoenn; their programme airs on any TV, once, after the news.
+  it("airs Gabby and Ty's programme after the news on a TV in Johto, and names their route", async () => {
+    const symbols = await readSkyEmuSymbols(requireSymbolsPath())
+    const client = (game as unknown as { running: RunningSkyEmu }).running.client
+    const word = async (name: string): Promise<number> => {
+      const bytes = await client.readBytes(symbols.address(name), 4)
+      return new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0, true)
+    }
+    await game.dailySlots.pin({ day: swarmDay, seed })
+    await game.player.warp("goldenrod-name-raters-house", 2, 2, "up")
+    await game.wait.forReady()
+    // struct GabbyAndTyData: PIKACHU and BULBASAUR, POUND, no quote, ROUTE 118, the first battle, on the air.
+    const interview = new Uint8Array([25, 0, 1, 0, 1, 0, 0xff, 0xff, 33, 1, 1 << 4, 0])
+    await client.writeBytes(
+      (await word("gSaveBlock1Ptr")) + (await word("gE2EGabbyAndTyOffset")),
+      interview,
+    )
+    const first = bulletin(await watch(game))
+    expect(first).toContain(greeting)
+    expect(first.indexOf("IN SEARCH OF TRAINERS")).toBeGreaterThan(first.indexOf("JOHTO:"))
+    expect(first).toContain("near ROUTE 118.")
+    const second = bulletin(await watch(game))
+    expect(second).toContain(greeting)
+    expect(second).not.toContain("IN SEARCH OF TRAINERS")
+  })
 })

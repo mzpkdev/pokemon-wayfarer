@@ -27,7 +27,14 @@ place you weren't planning to visit.
 - **It runs whether or not you watch.** You can walk into a swarm by chance.
 - **Any TV tells you about all of them,** your own region first: the place, the
   region and the species. On a day with none, it says so.
-- **You can watch as often as you like.** The swarm news is the same all day.
+- **Special events work the same way.** On about one day in five, a region with events
+  has one: a sale or a service day. It's on all day whether or not you watch, and every
+  TV announces it from two days before.
+- **You can watch as often as you like.** The news is the same all day.
+- **A programme can follow the news,** on any TV, once per visit: Gabby and Ty's, or an
+  interview you gave.
+- **No region is special.** Swarms, events and TVs follow the same rules everywhere;
+  only each region's lists differ.
 
 ## Boundaries
 
@@ -35,19 +42,14 @@ place you weren't planning to visit.
   water, in Safari Zones or in the Bug-Catching Contest.
 - Starters, legendary Pokémon and pseudo-legendary lines don't swarm.
 - The four Hoenn events (the Energy Guru's sale, the Lilycove clear-out sale, the
-  Blend Master and the Game Corner's service day) still happen only in Hoenn. Their
-  news airs on every TV, also from the first day. As in the original game, an event
-  starts once you've seen its news on the day.
-- Hoenn's other programmes, such as Gabby and Ty's, still start with the visit to
-  Mauville and air only in Hoenn.
+  Blend Master and the Game Corner's service day) still happen only in Hoenn.
 - No sales outside Hoenn, and no swarm tips by phone or radio yet: see
   [roadmap](../roadmap/prds/daily-swarms.md).
 
 ## Interactions
 
 - **Scenes on a home TV come first.** The Latias and Latios news flash in
-  Littleroot, and the film in Red's house until a Kanto player's first battle. The
-  Name Rater's TV in Goldenrod always runs its rival-naming scene.
+  Littleroot, and the film in Red's house until a Kanto player's first battle.
 - **Wild doubles:** a swarm encounter is always a single battle.
 - **Nuzlocke and other challenge rules** judge a swarm encounter like any other.
 - **Randomized wild Pokémon:** a swarm stays the species the news names.

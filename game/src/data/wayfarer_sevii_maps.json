@@ -18991,20 +18991,20 @@
         "warp"
       ],
       "allowed_externals": [
-        {"label": "LeagueCircuit_IsEligible", "kind": "special", "path": "data/specials.inc", "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"},
-        {"label": "LeagueCircuit_IsKnownThere", "kind": "special", "path": "data/specials.inc", "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"},
-        {"label": "LeagueCircuit_BeginRun", "kind": "special", "path": "data/specials.inc", "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"},
-        {"label": "LeagueCircuit_BufferAdmissionDenial", "kind": "special", "path": "data/specials.inc", "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"},
-        {"label": "LeagueEvent_Accept", "kind": "special", "path": "data/specials.inc", "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"},
-        {"label": "LeagueEvent_GetAcceptedLeague", "kind": "special", "path": "data/specials.inc", "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"},
-        {"label": "LeagueEvent_BufferLineup", "kind": "special", "path": "data/specials.inc", "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"},
-        {"label": "LeagueCircuit_GetRunStage", "kind": "special", "path": "data/specials.inc", "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"},
-        {"label": "LeagueCircuit_ValidateRun", "kind": "special", "path": "data/specials.inc", "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"},
+        {"label": "LeagueCircuit_IsEligible", "kind": "special", "path": "data/specials.inc", "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"},
+        {"label": "LeagueCircuit_IsKnownThere", "kind": "special", "path": "data/specials.inc", "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"},
+        {"label": "LeagueCircuit_BeginRun", "kind": "special", "path": "data/specials.inc", "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"},
+        {"label": "LeagueCircuit_BufferAdmissionDenial", "kind": "special", "path": "data/specials.inc", "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"},
+        {"label": "LeagueEvent_Accept", "kind": "special", "path": "data/specials.inc", "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"},
+        {"label": "LeagueEvent_GetAcceptedLeague", "kind": "special", "path": "data/specials.inc", "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"},
+        {"label": "LeagueEvent_BufferLineup", "kind": "special", "path": "data/specials.inc", "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"},
+        {"label": "LeagueCircuit_GetRunStage", "kind": "special", "path": "data/specials.inc", "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"},
+        {"label": "LeagueCircuit_ValidateRun", "kind": "special", "path": "data/specials.inc", "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"},
         {"label": "gStringVar4", "kind": "script_data", "path": "src/string_util.c", "sha256": "be86a4697e5d3bd85f30b13ddec238af519ed4bb6dd541588a628ca3d98625cc"},
         {"label": "LeagueEvent_Text_Offer", "kind": "script_symbol", "path": "data/scripts/league_circuit.inc", "sha256": "ea968715cb32f5cdddac75144bf9dc3b504c04b4e7d85f243ad3e1d6cfb2137d"},
         {"label": "LeagueEvent_EventScript_HallBoard", "kind": "script_symbol", "path": "data/scripts/league_circuit.inc", "sha256": "ea968715cb32f5cdddac75144bf9dc3b504c04b4e7d85f243ad3e1d6cfb2137d"},
         {"label": "LeagueEvent_EventScript_ReigningChampion", "kind": "script_symbol", "path": "data/scripts/league_circuit.inc", "sha256": "ea968715cb32f5cdddac75144bf9dc3b504c04b4e7d85f243ad3e1d6cfb2137d"},
-        {"label": "LeaguePhone_ShouldDeliverAtDesk", "kind": "special", "path": "data/specials.inc", "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"},
+        {"label": "LeaguePhone_ShouldDeliverAtDesk", "kind": "special", "path": "data/specials.inc", "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"},
         {"label": "LeaguePhone_EventScript_DeskInvitation", "kind": "script_symbol", "path": "data/scripts/league_phone.inc", "sha256": "68934858a91504a94d6292a8fb750ef930e39eafed63099c7147a2724bb69bac"}
       ]
     },
@@ -19096,7 +19096,7 @@
           "label": "CalculatePlayerPartyCount",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "Common_Movement_FaceDown",
@@ -19120,25 +19120,25 @@
           "label": "CountPartyAliveNonEggMons_IgnoreVar0x8004Slot",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "CountPartyNonEggMons",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "DoSeagallopFerryScene",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "DrawSeagallopDestinationMenu",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "EventScript_PC",
@@ -19150,43 +19150,43 @@
           "label": "GetDaycareCost",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "GetDaycareState",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "GetSeagallopNumber",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "GetSelectedMonNicknameAndSpecies",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "GetSelectedSeagallopDestination",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "HealPlayerParty",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "IsEnoughForCostInVar0x8005",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "Movement_PkmnCenterNurse_Bow",
@@ -19270,25 +19270,25 @@
           "label": "ShowDaycareLevelMenu",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "StoreSelectedPokemonInDaycare",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "SubtractMoneyFromVar0x8005",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "TakePokemonFromDaycare",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "UpdateFollowingPokemon",
@@ -19429,13 +19429,13 @@
           "label": "SetIcefallCaveCrackedIceMetatiles",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "ShakeScreen",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "SixIsland_RuinValley_Text_CheckDoorMoreThoroughly",
@@ -19651,43 +19651,43 @@
           "label": "NotableStory_CompleteBeat",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerSevii_HasActiveSelphyRequest",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerSevii_PartyHasSpecies",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerSevii_SampleSelphyRequest",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerSevii_TryClaimSelphyPendingReward",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerSevii_TryExchangeItemForRewardThenSetFlags",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerSevii_TryGiveItemThenSetFlag",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         }
       ]
     },
@@ -19879,25 +19879,25 @@
           "label": "CapeBrinkGetMoveToTeachLeadPokemon",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "ChooseMonForMoveRelearner",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "ChooseMonForMoveTutor",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "ChoosePartyMon",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "Common_EventScript_OutOfCenterPartyHeal",
@@ -19913,13 +19913,13 @@
           "label": "CompareHeracrossSize",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "DoesPlayerPartyContainSpecies",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "EventScript_RestorePrevTextColor",
@@ -20135,19 +20135,19 @@
           "label": "GetHeracrossSizeRecordInfo",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "GetLeadMonFriendship",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "IsSelectedMonEgg",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "OneIsland_KindleRoad_EmberSpa_Text_BrunoVisitsSpaOnOccasion",
@@ -20351,7 +20351,7 @@
           "label": "TeachMoveRelearnerMove",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "Text_AllowMeToTeachMonUltimateMove",
@@ -20651,7 +20651,7 @@
           "label": "WayfarerSevii_TryGiveEggThenSetFlag",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "gText_PleaseComeAgain",
@@ -20852,61 +20852,61 @@
           "label": "BattleSetup_StartLegendaryBattle",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "DrawWholeMapView",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "NotableStory_IsIntroduced",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerKanto_IsPalletOrigin",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerSevii_HasAnyLeagueClear",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerSevii_IsMainlandGiovanniComplete",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerSevii_IsMoltresEligible",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerSevii_ResolveMoltresBattle",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerSevii_TryGiveItemThenSetFlag",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "WayfarerSevii_TryRemoveItemThenSetFlag",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "StarterGift_EventScript_TryOffer",
@@ -21799,7 +21799,7 @@
           "label": "ShouldTryRematchBattle",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f",
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f",
           "implementation_path": "src/battle_setup.c",
           "implementation_sha256": "3da78d2cd8f822a2d345340cbb8216b6d1509391ac389bf02f7d2e15f7c3a772"
         }
@@ -21957,7 +21957,7 @@
           "label": "CallTrainerTowerFunc",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f",
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f",
           "implementation_path": "src/trainer_tower.c",
           "implementation_sha256": "e7e34f03054c71c1936e11b7344f66ec228b958f7178048ab92cb3a47fffd081"
         },
@@ -21965,7 +21965,7 @@
           "label": "HealPlayerParty",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f",
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f",
           "implementation_path": "src/script_pokemon_util.c",
           "implementation_sha256": "2746911b4754d57a98509d4181fbbedfdd0c649b6180e827c4cc31df20d0bd51"
         },
@@ -22502,7 +22502,7 @@
           "label": "HealPlayerParty",
           "kind": "special",
           "path": "data/specials.inc",
-          "sha256": "82a44f20b577a61a17af5b0b1d2ec6c624f4071f73cdcbc0b84a6902fcb2416f"
+          "sha256": "85ba8c3e4c0f4f66abff552cdd480da3c52af1d353fbaf24d870774e0278d82f"
         },
         {
           "label": "OneIsland_KindleRoad_EmberSpa_Text_WaterExquisiteFullyRefreshed",

@@ -115,7 +115,13 @@ u32 DailySlots_GetSeed(void)
 // Draws key on the stamped day, which is what the save's cleared bits belong to.
 u32 DailySlots_Roll(enum DailyRollKind kind, u32 a, u32 b)
 {
-    return Hash32(DailySlots_GetSeed(), Daily()->stampDay, kind, a, b);
+    return DailySlots_RollAhead(0, kind, a, b);
+}
+
+// The same draw as it will be on a later day.
+u32 DailySlots_RollAhead(u32 daysAhead, enum DailyRollKind kind, u32 a, u32 b)
+{
+    return Hash32(DailySlots_GetSeed(), (u16)(Daily()->stampDay + daysAhead), kind, a, b);
 }
 
 // The day today's draws belong to: the one the last map load stamped (0 before any). Haunt placement reads it,

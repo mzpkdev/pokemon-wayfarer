@@ -1175,15 +1175,22 @@ bool8 WayfarerPcHasCreatorName(void)
 #endif
 }
 
+// The TVs of every region share Hoenn's watch flag.
+#if IS_WAYFARER
+#define TV_WATCH_FLAG WAYFARER_HOENN_SYS_FLAG(0x31)
+#else
+#define TV_WATCH_FLAG FLAG_SYS_TV_WATCH
+#endif
+
+bool8 WayfarerTvWatched(void)
+{
+    return FlagGet(TV_WATCH_FLAG);
+}
+
 void WayfarerTvWatchSet(bool8 set)
 {
-#if IS_WAYFARER
-    u16 flag = WAYFARER_HOENN_SYS_FLAG(0x31);
-#else
-    u16 flag = FLAG_SYS_TV_WATCH;
-#endif
     if (set)
-        FlagSet(flag);
+        FlagSet(TV_WATCH_FLAG);
     else
-        FlagClear(flag);
+        FlagClear(TV_WATCH_FLAG);
 }

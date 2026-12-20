@@ -223,7 +223,8 @@ typedef union // size = 0x24
         /*0x01*/ bool8 active;
         /*0x02*/ u8 priceReduced;
         /*0x03*/ u8 language;
-        /*0x04*/ u8 filler_04[2];
+        /*0x04*/ u8 locationContext; // see GetShowPlaceContext
+        /*0x05*/ u8 filler_05[1];
         /*0x06*/ enum Item itemIds[SMARTSHOPPER_NUM_ITEMS];
         /*0x0C*/ u16 itemAmounts[SMARTSHOPPER_NUM_ITEMS];
         /*0x12*/ mapsec_u8_t shopLocation;
@@ -236,7 +237,8 @@ typedef union // size = 0x24
         /*0x00*/ u8 kind;
         /*0x01*/ bool8 active;
         /*0x02*/ u8 language;
-        /*0x03*/ u8 filler_03[9];
+        /*0x03*/ u8 locationContext; // see GetShowPlaceContext
+        /*0x04*/ u8 filler_04[8];
         /*0x0C*/ u16 species;
         /*0x0E*/ u16 species2;
         /*0x10*/ u8 nBallsUsed;
@@ -269,7 +271,8 @@ typedef union // size = 0x24
         /*0x08*/ u16 species;
         /*0x0A*/ mapsec_u8_t location;
         /*0x0B*/ u8 language;
-        /*0x0C*/ u8 filler_0C[7];
+        /*0x0C*/ u8 locationContext; // see GetShowPlaceContext
+        /*0x0D*/ u8 filler_0D[6];
         /*0x13*/ u8 playerName[PLAYER_NAME_LENGTH + 1];
         /*0x1B*/ //u8 padding2;
     } worldOfMasters;
@@ -286,7 +289,8 @@ typedef union // size = 0x24
         /*0x08*/ u16 battlePoints;
         /*0x0A*/ u16 mapLayoutId;
         /*0x0C*/ u8 language;
-        /*0x0D*/ u8 filler_0D[6];
+        /*0x0D*/ u8 locationContext; // see GetShowPlaceContext
+        /*0x0E*/ u8 filler_0E[5];
         /*0x13*/ u8 playerName[PLAYER_NAME_LENGTH + 1];
         /*0x1B*/ //u8 padding2;
     } rivalTrainer;
@@ -312,7 +316,8 @@ typedef union // size = 0x24
         /*0x04*/ mapsec_u8_t location;
         /*0x05*/ u8 language;
         /*0x06*/ u16 mapLayoutId;
-        /*0x08*/ u8 filler_08[11];
+        /*0x08*/ u8 locationContext; // see GetShowPlaceContext
+        /*0x09*/ u8 filler_09[10];
         /*0x13*/ u8 playerName[PLAYER_NAME_LENGTH + 1];
         /*0x1B*/ //u8 padding;
     } treasureInvestigators;
@@ -343,7 +348,8 @@ typedef union // size = 0x24
         /*0x0A*/ u16 poke1Species;
         /*0x0C*/ u16 lastUsedMove;
         /*0x0E*/ u8 language;
-        /*0x0F*/ u8 filler_0f[4];
+        /*0x0F*/ u8 locationContext; // see GetShowPlaceContext
+        /*0x10*/ u8 filler_10[3];
         /*0x13*/ u8 playerName[PLAYER_NAME_LENGTH + 1];
         /*0x1B*/ //u8 padding;
     } breakingNews;

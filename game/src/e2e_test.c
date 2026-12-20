@@ -86,6 +86,8 @@ const struct ChallengeSettings gE2EBattleSpeedMask = { .battleSpeed = 3 };
 const struct ChallengeSettings gE2ERetiredFastBattlesMask = { .unusedFastBattle = 1 };
 
 #if IS_WAYFARER
+// Gabby and Ty's last interview, so a journey can have their programme on the air: e2e/src/journeys/wayfarer-daily-swarms.e2e.ts.
+const u32 gE2EGabbyAndTyOffset = offsetof(struct SaveBlock1, gabbyAndTyData);
 // Where the notable friendship scores and number-shown bits sit, so a journey can make a phone contact directly
 // (so a journey needn't earn Friend): e2e/src/journeys/wayfarer-notable-phone-contacts.e2e.ts.
 const u16 gE2ENotableFriendshipScoreOffset = offsetof(struct SaveBlock3, notableFriendship.score);
