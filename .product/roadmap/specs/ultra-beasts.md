@@ -138,9 +138,10 @@ never falls.
 | Ran or teleported | Remove both objects and show the shared "vanished" line. Both are back on the next map entry of the same day |
 | Lost or drew | The normal blackout runs. The wormhole stays for the day |
 
-All spots share one script. It first checks that today's wormhole is open at this
-map's spot, and otherwise removes both objects and ends. It then branches on the species, and each branch names
-its species in `setwildbattle` so that the Pokédex audit finds it.
+All spots share one script. It first checks that today's wormhole is open at
+this map's spot, and otherwise removes both objects and ends. It then branches
+on the species, and each branch names its species in `setwildbattle` so that the
+Pokédex audit finds it.
 
 `legendaryresult` needs a rest flag today. Give it a way to report the result
 without starting a rest, and make the content check that looks for it accept
@@ -207,11 +208,11 @@ do not change. Standalone builds get the same fix.
 
 ## Validation
 
-- **Draw:** no wormhole before the Beast Ball or at
-  `WAYFARER_LEGENDARY_TR - 1`. Over 1,000 simulated days, about half have one,
-  and all ten species and every eligible spot come up.
-- **Regions:** with only one region visited, only its spots and Ula'ula Isle come
-  up. Visiting a new region mid-day does not move today's wormhole.
+- **Draw:** no wormhole before the Beast Ball or at `WAYFARER_LEGENDARY_TR - 1`.
+  Over 1,000 simulated days, about half have one, and all ten species and every
+  eligible spot come up.
+- **Regions:** with only one region visited, only its spots and Ula'ula Isle
+  come up. Visiting a new region mid-day does not move today's wormhole.
 - **Stability:** the same wormhole stays through saving, reloading and changing
   maps all day.
 - **Spots:** at all ten, both sprites appear, the Ultra Beast can be talked to,
@@ -221,16 +222,17 @@ do not change. Standalone builds get the same fix.
   Routes 118 and 119 with a storm on Route 118.
 - **Outcomes:** catch, driven off, run, teleport and loss. Caught and driven off
   close it for the day. The others leave it.
-- **Midnight:** let the day end on the spot's map, and during the battle. Nothing
-  disappears in view, and a catch is kept. On Routes 9, 15 and 45, let the day end
-  beside the Ultra Beast, then step into the next map and back: the old pair is
-  gone, and the new day's wormhole is untouched.
-- **Calls:** he calls once per wormhole, never during a league call, in a Safari,
-  contest or challenge, or after it has closed, nor in his own villa. Without a phone, the villa works.
+- **Midnight:** let the day end on the spot's map, and during the battle.
+  Nothing disappears in view, and a catch is kept. On Routes 9, 15 and 45, let
+  the day end beside the Ultra Beast, then step into the next map and back: the
+  old pair is gone, and the new day's wormhole is untouched.
+- **Calls:** he calls once per wormhole, never during a league call, in a
+  Safari, contest or challenge, or after it has closed, nor in his own villa.
+  Without a phone, the villa works.
 - **Beast Balls:** refill from 0, 4 and 5, with a full Ball pocket, twice in one
   day, and after all ten are caught.
-- **Balls:** Beast, Ultra and Master Ball on an Ultra Beast, and Beast and Master
-  Ball on an ordinary Pokémon.
+- **Balls:** Beast, Ultra and Master Ball on an Ultra Beast, and Beast and
+  Master Ball on an ordinary Pokémon.
 - **Completion:** with all ten caught, no day draws a wormhole.
 - `make wayfarer-pokedex-audit` and `make check` pass.
 

@@ -81,8 +81,8 @@ it does not.
 All ten are level 70, like the other late legendaries.
 
 At one wormhole every two in-game days, the whole set takes about 40 hours of
-play, if every one is caught the first time. It is meant to run in the background of a long save, not to be finished in
-a week.
+play, if every one is caught the first time. It is meant to run in the
+background of a long save, not to be finished in a week.
 
 ## Presentation
 
