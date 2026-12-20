@@ -108,7 +108,7 @@ With only one Pokémon able to fight:
 
 > Two dragons stand before you. You need two POKéMON able to battle!
 
-John, after his battle and while either dragon is uncaught:
+John, after his battle, from Trainer Rating 120 until one of the dragons is caught:
 
 > JOHN: Two dragons are fighting at the very bottom of this cave. One is white,
 > and the other is black.

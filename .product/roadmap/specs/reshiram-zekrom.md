@@ -92,33 +92,50 @@ At level 70 with the current learnsets, Reshiram knows Extrasensory, Fusion Flar
 Dragon Pulse and Noble Roar. Zekrom knows Zen Headbutt, Fusion Bolt, Dragon Claw and
 Noble Roar. They use the normal wild move choice.
 
+With the randomizer on, `CreateScriptedWildMon` randomizes a single battle and
+`CreateScriptedDoubleWildMon` doesn't. So the pair is always Reshiram and Zekrom, and
+one met alone is randomized like other legendaries. This is accepted.
+
 ### Leaving one at a time
 
-This applies in a legendary double battle while the held dragon's partner is
-alive. In every other case, `TryLegendaryFlee` works as it does today, including
-when the second dragon is driven off later.
+In a legendary double battle, when a dragon would be driven off, check in this
+order:
+
+1. If the other dragon already left this turn, hold this one at 1 HP and print only
+   the cling line, once per turn. It stays.
+2. If the other dragon is alive, this one leaves and the battle goes on, as below.
+3. Otherwise `TryLegendaryFlee` ends the battle, as today.
+
+The first check must come first. A spread move resolves one target completely before
+the next, so by the second target the first dragon is already gone and no longer
+counts as alive. The same check covers the player's second Pokémon and damage at the
+end of the turn. It resets when the next turn begins.
+
+To leave:
 
 1. **Hold.** `ShouldHoldLegendary` and the three HP writers leave 1 HP, unchanged.
-   Instead of ending the battle, mark the battler as leaving.
+   Instead of ending the battle, mark the battler as leaving. From here it can't
+   act, use an ability, or take a secondary effect, status or item effect.
 2. **Leave.** Handle the mark where a faint would be handled: `MoveEndFaintBlock`
-   for a move, `Cmd_tryfaintmon` for everything else. Run a new battle script:
-   the cling line, the flee line, `B_ANIM_SLIDE_OFFSCREEN`, then
-   `setteleportoutcome`.
-3. **Continue.** The rest of the turn plays out. A multi-hit move stops. A move
-   aimed at the empty slot finds a new target or fails, as after a faint.
+   for a move, `Cmd_tryfaintmon` for everything else. Bad Dreams reaches
+   `tryfaintmon` only when its target has no HP, so its script must check the mark
+   too. Run a new battle script, in this order:
+   - the cling line and the flee line;
+   - `B_ANIM_SLIDE_OFFSCREEN`;
+   - hide the sprite directly, because the animation is skipped when the Battle
+     Scene option is off;
+   - `setteleportoutcome`;
+   - set `battlerState.fainted`. Nothing sets it today without also playing the
+     faint animation, so this needs a small new command. Without it,
+     `Cmd_tryfaintmon` would make the dragon faint after it fled.
+3. **Continue.** The script returns, and the rest of the move and the turn play out.
+   Emergency Exit's script ends with `finishaction`. Don't copy that, or a spread
+   move would never reach the second dragon. A multi-hit move stops. A move aimed at
+   the empty slot finds a new target or fails, as after a faint.
 
-Both faint checks start the faint script for any battler at 0 HP whose
-`battlerState.fainted` is clear. `setteleportoutcome` sets HP to 0 and doesn't set
-that bit, so the new script must. Otherwise the dragon would flee and then faint.
-
-Leaving gives no experience and doesn't count as a faint. The marked dragon can't
-act or use an ability between steps 1 and 2.
-
-**One per turn.** Once a dragon has left, the other can't be marked until the next
-turn begins. Damage that would drive it off leaves it at 1 HP and prints only the
-cling line, once per turn. This covers the same spread move, the player's second
-Pokémon, and damage at the end of the turn. If both are held by the same move,
-the one the move resolves first leaves.
+Leaving gives no experience and doesn't count as a knockout.
+`NumFaintedBattlersByAttacker` and Fell Stinger count any damaged battler at 0 HP, so
+both must skip one that left. Otherwise Moxie and similar abilities would activate.
 
 **Losing.** If the player has no usable Pokémon left, the loss takes priority, as
 today. No dragon leaves.
@@ -126,11 +143,12 @@ today. No dragon leaves.
 ### After the battle
 
 `gBattleResults.legendaryDrivenOff` is one bit for the whole battle. Add one bit
-per enemy party slot for who left, cleared when a battle starts and still readable
-when the script resumes. The final, battle-ending flee sets its slot's bit too.
+per enemy party slot for who left. The struct has unused bytes, is cleared when a
+battle starts and is still readable when the script resumes. The final, battle-ending flee sets its slot's bit too.
 
-`legendarypairresult FLAG_REST_RESHIRAM, FLAG_REST_ZEKROM` gives each dragon one
-of the three results `legendaryresult` uses:
+A new macro, `legendarypairresult FLAG_REST_RESHIRAM, FLAG_REST_ZEKROM`, gives each
+dragon one of the three results `legendaryresult` uses. Reshiram's goes in
+`VAR_0x8005` and Zekrom's in `VAR_0x8006`:
 
 | Result | When | What the script does |
 | --- | --- | --- |
@@ -142,7 +160,9 @@ A Ball can only be thrown after one dragon has left, so a catch always has exact
 one clear bit.
 
 Remove the objects in one fade. Then show one message for each group that
-applies, resting first:
+applies, resting first. Both existing lines name `STR_VAR_1`, so buffer the right
+species name before each. `lastOpponentSpecies` holds only one name and can't be used
+here.
 
 | Group | One dragon | Both |
 | --- | --- | --- |
@@ -158,7 +178,7 @@ the dragon that was fought.
 ### John and Jay
 
 In `MeteorFalls_1F_2R`, while the rating is at least `WAYFARER_LEGENDARY_TR` and
-either dragon is unresolved, John and Jay say the PRD's lines instead of
+both dragons are unresolved, John and Jay say the PRD's lines instead of
 `JohnPostBattle` and `JayPostBattle`. Their battle, their rematch and the lines
 after it don't change.
 
@@ -191,9 +211,12 @@ of the function that starts them. Add the new function, and require
   a party limit of one. Talk to each dragon.
 - **Leaving:** drive off each dragon first, in both slots, with a direct hit, a
   multi-hit move, a one-hit KO move, a critical hit, Future Sight, poison, burn,
-  sandstorm, Leech Seed, Perish Song and Destiny Bond. It leaves once, with no
-  faint cry, no faint message and no experience. The other acts normally on that turn
-  and the next.
+  sandstorm, Leech Seed, Perish Song, Destiny Bond and Bad Dreams. It leaves once,
+  with no faint cry, no faint message and no experience. The other acts normally on
+  that turn and the next.
+- **Nothing extra:** with Battle Scene off, the sprite is gone as soon as it leaves.
+  Moxie and Fell Stinger don't activate. A move that can burn never burns a dragon
+  that is leaving.
 - **Same turn:** a spread move that would drive off both. Then each of these right
   after the first one leaves: an attack from the player's second Pokémon, and
   end-of-turn damage. The other is at 1 HP and still there. The next turn, one more hit
@@ -220,7 +243,7 @@ of the function that starts them. Add the new function, and require
 ## References
 
 - [The flee](../../../game/src/battle_main.c), [HP writers and `setteleportoutcome`](../../../game/src/battle_script_commands.c) and [the faint check after a move](../../../game/src/battle_move_resolution.c)
-- [Emergency Exit, the script to follow](../../../game/data/battle_scripts_1.s)
+- [Emergency Exit, the closest existing script](../../../game/data/battle_scripts_1.s)
 - [Results and rest](../../../game/src/legendary_rest.c)
 - [The room](../../../game/data/maps/MeteorFalls_B1F_2R/map.json) and [the couple](../../../game/data/maps/MeteorFalls_1F_2R/scripts.inc)
 - [Battle tests to extend](../../../game/test/battle/legendary_survival.c)
