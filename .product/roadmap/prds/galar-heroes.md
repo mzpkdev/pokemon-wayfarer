@@ -39,8 +39,9 @@ Any friend will do. There is no quest, item or time of day.
    [Reshiram and Zekrom](reshiram-zekrom.md).
 5. Now the player can throw Balls at the one that is left.
 
-**The friend never chases one off.** Their attacks stop at 1 HP. Which one leaves
-and which one to catch stays the player's choice.
+**The friend's attacks never chase one off.** They stop at 1 HP, so the last hit is
+the player's. Poison or weather can still drive one off. If all of the player's
+three faint, the friend fights on without holding back.
 
 ### How it can end
 
@@ -61,8 +62,11 @@ The friend watches.
 
 ### Runs that can't bring a friend
 
-Nobody can walk with the player in a Nuzlocke or One-Type run. There, both wake
-for the player alone, and the player needs two Pokémon able to battle.
+Nobody can walk with the player in a Hardcore Nuzlocke or One-Type run. There, both
+wake for the player alone, and the player needs two Pokémon able to battle.
+
+No run's catching rules apply to these three. In a One-Type run, one of another type
+goes to the PC, so Eternatus is never out of reach.
 
 ### Eternatus
 
@@ -86,7 +90,7 @@ it stays until it is caught.
 - **The price is a friendship.** Making a friend and finding them out walking
   takes time, and they must come along to Six Island.
 - **The friend helps and doesn't decide.** They soak up attacks and weaken both.
-  The last hit is the player's.
+  The last hit is left to the player.
 - **A weak friend is fine.** A friend with one or two Pokémon still opens the way.
 - **Eternatus gets a lower catch rate.** In the original games any Ball almost
   always catches it. Here it would be caught on the first turn. It gets 3, like
@@ -104,6 +108,10 @@ Touching a statue without a friend, from Trainer Rating 120:
 > There are words below it:
 >
 > "We stood side by side. So must you."
+
+With a trainer who is only showing the player around their haunt:
+
+> The wolf doesn't stir. Your guide isn't here to fight.
 
 Below 120, with or without a friend:
 
