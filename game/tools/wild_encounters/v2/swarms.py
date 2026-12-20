@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Daily swarms: checks src/data/wild_swarms.json and writes src/data/wild_swarms.h.
 
-The data is {region: [[map, stage cap], ...]}. Rules (.product/specs/daily-swarms.md#the-lists):
+The data is {region: [[map, stage cap], ...]}. Rules (the daily swarms spec, "The lists"):
 - the map has a land table and belongs to the list's region;
 - the species' line is not in the map's own land table, day or night;
 - its temperament is allowed in the map's reach (.product/specs/prowlers.md#prowlers);
