@@ -119,7 +119,9 @@ const readThrough = async (
           throw new Error(`${name}: a second button wait on the same message: ${text}`)
         buttonSequence = waiting.dialogue.sequence
       }
-      if (waiting.choice.kind !== "yes-no") await game.controls.press("a")
+      // Only a running script takes the button: during a map change it would talk to whoever stands at the arrival.
+      if (waiting.choice.kind !== "yes-no" && (waiting.dialogueOpen || waiting.scriptActive))
+        await game.controls.press("a")
     } else await game.wait.frames(12)
   }
   throw new Error(`${name} did not end: ${JSON.stringify(await game.state.read())}`)

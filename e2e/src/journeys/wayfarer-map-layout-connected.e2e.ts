@@ -57,7 +57,8 @@ const crossings: readonly Crossing[] = [
 
 const cross = async (game: GameSession, direction: Direction, destination: GameMap) => {
   for (let attempt = 0; attempt < 4; attempt++) {
-    await game.player.move(direction)
+    // Held long enough to turn and step, then left to finish, so no press lands inside the last step.
+    await game.controls.press(direction, { holdFrames: 12, releaseFrames: 24 })
     if ((await game.state.read()).map.name === destination) break
     await game.wait.frames(2)
   }
