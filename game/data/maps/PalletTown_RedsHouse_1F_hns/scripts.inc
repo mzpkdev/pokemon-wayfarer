@@ -109,7 +109,8 @@ PalletTown_RedsHouse_1F_EventScript_KantoMomSavingsOnly:
 	end
 
 @ FRLG PalletTown_PlayersHouse_1F_EventScript_TV. HNS geometry only exposes the
-@ screen from the south, so the wrong-side branch is kept but unreachable.
+@ screen from the south, so the wrong-side branch is kept but unreachable. It plays until a
+@ Kanto-origin player's first battle; after that the TV shows POKéMON NEWS like any other.
 PalletTown_RedsHouse_1F_EventScript_KantoTV:
 	lockall
 	goto_if_eq VAR_FACING, DIR_NORTH, PalletTown_RedsHouse_1F_EventScript_KantoTVScreen
@@ -208,9 +209,14 @@ PalletTown_RedsHouse_1F_EventScript_MomAfter::
 PalletTown_RedsHouse_1F_EventScript_TV::
 #if IS_WAYFARER
 	specialvar VAR_RESULT, WayfarerKanto_IsPalletOrigin
-	goto_if_eq VAR_RESULT, TRUE, PalletTown_RedsHouse_1F_EventScript_KantoTV
-#endif
+	goto_if_eq VAR_RESULT, FALSE, EventScript_TV
+	setvar VAR_0x8004, PALLET_RECEIPT_FIRST_BATTLE
+	specialvar VAR_RESULT, WayfarerKanto_HasReceipt
+	goto_if_eq VAR_RESULT, TRUE, EventScript_TV
+	goto PalletTown_RedsHouse_1F_EventScript_KantoTV
+#else
 	msgbox RedsHouse_Text_TV, MSGBOX_SIGN
+#endif
 	end
 
 RedsHouse_Text_Mom1:

@@ -391,6 +391,7 @@ WAYFARER_HOENN_ENTRY_AUDIT := $(BUILD_DIR)/wayfarer-hoenn-entry-audit.json
 WAYFARER_SEVII_PORT_TOOL_DIR := $(TOOLS_DIR)/wayfarer_sevii_port
 WAYFARER_SEVII_PORT_AUDIT := $(BUILD_DIR)/wayfarer-sevii-port-audit.json
 AUTO_GEN_TARGETS += $(DATA_SRC_SUBDIR)/wild_encounters.h
+AUTO_GEN_TARGETS += $(DATA_SRC_SUBDIR)/wild_swarms.h
 
 MISC_TOOL_DIR := $(TOOLS_DIR)/misc
 AUTO_GEN_TARGETS +=  $(INCLUDE_DIRS)/constants/script_commands.h
@@ -404,6 +405,10 @@ $(WILD_ENCOUNTERS_V2_CHECK_STAMP): $(WILD_ENCOUNTERS_V2_CHECK_DEPS)
 
 $(DATA_SRC_SUBDIR)/wild_encounters.h: $(WILD_ENCOUNTERS_V2_CHECK_STAMP) $(DATA_SRC_SUBDIR)/wild_encounters.json $(wildcard $(WILD_ENCOUNTERS_V2_DATA_DIR)/*.json) ../.product/specs/prowlers.md ../.product/specs/reach-assignments.md $(DATA_SRC_SUBDIR)/standard_rod_fishing.json $(WILD_ENCOUNTERS_TOOL_DIR)/wild_encounters_to_header.py $(WILD_ENCOUNTERS_TOOL_DIR)/v2/v2_emit.py $(INCLUDE_DIRS)/config/overworld.h $(INCLUDE_DIRS)/constants/rtc.h $(INCLUDE_DIRS)/constants/species.h
 	python3 $(WILD_ENCOUNTERS_TOOL_DIR)/wild_encounters_to_header.py
+
+# The generator checks the daily swarm lists against the v2 tables and refuses to write bad ones.
+$(DATA_SRC_SUBDIR)/wild_swarms.h: $(DATA_SRC_SUBDIR)/wild_swarms.json $(wildcard $(WILD_ENCOUNTERS_V2_DATA_DIR)/*.json) ../.product/specs/prowlers.md $(WILD_ENCOUNTERS_TOOL_DIR)/v2/swarms.py $(WILD_ENCOUNTERS_TOOL_DIR)/v2/v2_emit.py $(INCLUDE_DIRS)/constants/species.h
+	PYTHONDONTWRITEBYTECODE=1 python3 $(WILD_ENCOUNTERS_TOOL_DIR)/v2/swarms.py
 
 $(INCLUDE_DIRS)/constants/script_commands.h: $(MISC_TOOL_DIR)/make_scr_cmd_constants.py $(DATA_ASM_SUBDIR)/script_cmd_table.inc
 	python3  $(MISC_TOOL_DIR)/make_scr_cmd_constants.py

@@ -17,7 +17,7 @@
 
 #if IS_WAYFARER
 
-enum EncounterSource { SOURCE_LAND, SOURCE_OUTBREAK, SOURCE_FISHING, SOURCE_ROCK_SMASH, SOURCE_SWEET_SCENT };
+enum EncounterSource { SOURCE_LAND, SOURCE_FISHING, SOURCE_ROCK_SMASH, SOURCE_SWEET_SCENT };
 
 // Function-test assertions return to the runner immediately. Keep this small
 // integration harness self-contained even when an expectation fails, since its
@@ -119,14 +119,6 @@ static void PrepareSource(u32 source)
     gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_ROUTE30_HNS);
     gMapHeader = *Overworld_GetMapHeaderByGroupAndId(MAP_GROUP(MAP_ROUTE30_HNS), MAP_NUM(MAP_ROUTE30_HNS));
     VarSet(VAR_REPEL_STEP_COUNT, 100);
-    gSaveBlock1Ptr->outbreakPokemonSpecies = source == SOURCE_OUTBREAK ? SPECIES_DITTO : SPECIES_NONE;
-    gSaveBlock1Ptr->outbreakLocationMapGroup = MAP_GROUP(MAP_ROUTE30_HNS);
-    gSaveBlock1Ptr->outbreakLocationMapNum = MAP_NUM(MAP_ROUTE30_HNS);
-    gSaveBlock1Ptr->outbreakPokemonLevel = 7;
-    gSaveBlock1Ptr->outbreakPokemonProbability = 100;
-    gSaveBlock1Ptr->outbreakPokemonMoves[0] = MOVE_TRANSFORM;
-    for (u32 i = 1; i < MAX_MON_MOVES; i++)
-        gSaveBlock1Ptr->outbreakPokemonMoves[i] = MOVE_NONE;
     SetWildStartInterceptionForTesting(TRUE);
 }
 
@@ -135,7 +127,6 @@ static bool32 TrySource(u32 source)
     switch (source)
     {
     case SOURCE_LAND:
-    case SOURCE_OUTBREAK:
         return StandardWildEncounter(MB_TALL_GRASS, MB_TALL_GRASS);
     case SOURCE_FISHING:
         FishingWildEncounter(OLD_ROD);
@@ -184,16 +175,6 @@ TEST("Trainer-only native encounter sources generate and initialize with an empt
     passed &= GetMonData(&gEnemyParty[0], MON_DATA_SPECIES) != SPECIES_NONE;
     passed &= GetMonData(&gEnemyParty[0], MON_DATA_HP) > 0;
     passed &= gPlayerPartyCount == 0;
-    if (source == SOURCE_OUTBREAK)
-    {
-        passed &= GetMonData(&gEnemyParty[0], MON_DATA_SPECIES) == SPECIES_DITTO;
-        // An outbreak takes the place's level with the ordinary spread.
-        u32 placeLevel = GetWildEncounterPlaceLevel(GetCurrentMapWildMonHeaderId(), GetTrainerRating());
-        u32 level = GetMonData(&gEnemyParty[0], MON_DATA_LEVEL);
-
-        passed &= level + 2 >= placeLevel && level <= placeLevel + 2;
-        passed &= GetMonData(&gEnemyParty[0], MON_DATA_MOVE1) == MOVE_TRANSFORM;
-    }
     if (source == SOURCE_FISHING)
         passed &= gIsFishingEncounter;
     Free(layoutCopy);

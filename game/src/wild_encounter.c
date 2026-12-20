@@ -25,6 +25,7 @@
 #include "battle_debug.h"
 #include "battle_pike.h"
 #include "battle_pyramid.h"
+#include "wayfarer_swarms.h"
 #include "constants/abilities.h"
 #include "constants/game_stat.h"
 #include "constants/item.h"
@@ -620,14 +621,24 @@ static s32 RollWildSpread(void)
     return (s32)rand - WILD_SPREAD;
 }
 
+// Clamps a level for a species capped at `cap` and rolls the stage it has there. Consumes RNG.
+static void RollWildStage(u16 cap, u32 headerId, s32 level, struct WildEncounterSpeciesOutcome *outcome)
+{
+    struct WildStage stage;
+
+    outcome->level = GetWildEncounterClampedLevel(cap, headerId, level);
+    ResolveWildStage(cap, outcome->level, &stage);
+    outcome->species = stage.species;
+    if (stage.lower != SPECIES_NONE && Random() % WILD_STAGE_KEEP_DENOMINATOR >= stage.keepWeight)
+        outcome->species = stage.lower;
+}
+
 // Rolls one encounter of a species capped at `cap` in a place: the spread, then
 // the stage roll keeps the stage with its weight.
 static bool8 RollWildSpecies(u16 cap, u32 headerId, struct WildEncounterSpeciesOutcome *outcome)
 {
     u32 placeLevel = GetWildEncounterPlaceLevel(headerId, GetTrainerRating());
     s32 spread;
-    u32 level;
-    struct WildStage stage;
 
     if (placeLevel == 0 || cap == SPECIES_NONE)
         return FALSE;
@@ -641,12 +652,7 @@ static bool8 RollWildSpecies(u16 cap, u32 headerId, struct WildEncounterSpeciesO
         return TRUE;
     }
 
-    level = GetWildEncounterClampedLevel(cap, headerId, (s32)placeLevel + spread);
-    ResolveWildStage(cap, level, &stage);
-    outcome->species = stage.species;
-    if (stage.lower != SPECIES_NONE && Random() % WILD_STAGE_KEEP_DENOMINATOR >= stage.keepWeight)
-        outcome->species = stage.lower;
-    outcome->level = level;
+    RollWildStage(cap, headerId, (s32)placeLevel + spread, outcome);
     return TRUE;
 }
 
@@ -659,18 +665,14 @@ bool8 RollWildEncounterSlot(const struct WildEncounterProfileView *view, u8 slot
     return RollWildSpecies(entry->species, view->headerId, outcome);
 }
 
-// The species a slot most often produces, for readers that name a local wild
-// Pokémon without rolling a level. The first of equally likely outcomes wins.
-u16 GetCurrentWildEncounterSlotLikelySpecies(const struct WildEncounterProfileView *view, u8 slot)
+// The species with the most weight, summed over its levels. The first of equally likely outcomes wins.
+static u16 GetLikeliestOutcomeSpecies(const struct WildEncounterSlotOutcome *outcomes, u32 count)
 {
-    struct WildEncounterSlotOutcome outcomes[WILD_ENCOUNTER_MAX_SLOT_OUTCOMES];
-    u32 count = GetCurrentWildEncounterSlotOutcomes(view, slot, outcomes);
     u32 weights[WILD_ENCOUNTER_MAX_SLOT_OUTCOMES];
     u32 i, j;
     u16 best = SPECIES_NONE;
     u32 bestWeight = 0;
 
-    // A species' weight is summed over its levels.
     for (i = 0; i < count; i++)
     {
         weights[i] = 0;
@@ -686,7 +688,24 @@ u16 GetCurrentWildEncounterSlotLikelySpecies(const struct WildEncounterProfileVi
     return best;
 }
 
+// The species a slot most often produces, for readers that name a local wild
+// Pokémon without rolling a level.
+u16 GetCurrentWildEncounterSlotLikelySpecies(const struct WildEncounterProfileView *view, u8 slot)
+{
+    struct WildEncounterSlotOutcome outcomes[WILD_ENCOUNTER_MAX_SLOT_OUTCOMES];
 
+    return GetLikeliestOutcomeSpecies(outcomes, GetCurrentWildEncounterSlotOutcomes(view, slot, outcomes));
+}
+
+#if IS_WAYFARER
+u16 GetWildSwarmLikelySpecies(const struct WildSwarm *swarm)
+{
+    struct WildEncounterSlotOutcome outcomes[WILD_ENCOUNTER_MAX_SLOT_OUTCOMES];
+    u32 headerId = GetWildMonHeaderIdForMap(swarm->mapGroup, swarm->mapNum);
+
+    return GetLikeliestOutcomeSpecies(outcomes, BuildWildSlotOutcomes(swarm->species, headerId, GetTrainerRating(), FALSE, outcomes));
+}
+#endif
 
 static const u16 sRoute119WaterTileData[] =
 {
@@ -1204,6 +1223,29 @@ static bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, enum 
     return TRUE;
 }
 
+#if IS_WAYFARER
+// Whether this grass encounter is today's swarm here, and if so the wild Pokémon itself. The swarm
+// rolls like a slot of the map's own table; the randomizer leaves it alone, since the news names it.
+static bool8 TryGenerateSwarmEncounter(u32 headerId, u8 flags)
+{
+    const struct WildSwarm *swarm = WildSwarms_OnMap(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
+    struct WildEncounterSpeciesOutcome outcome;
+    u32 placeLevel;
+
+    if (swarm == NULL || Random() % 100 >= WILD_SWARM_ENCOUNTER_CHANCE)
+        return FALSE;
+    placeLevel = GetWildEncounterPlaceLevel(headerId, GetTrainerRating());
+    if (placeLevel == 0)
+        return FALSE;
+    RollWildStage(swarm->species, headerId, (s32)placeLevel + RollWildSpread(), &outcome);
+    if (flags & WILD_CHECK_REPEL && !IsWildLevelAllowedByRepel(outcome.level))
+        return FALSE;
+    if (flags & WILD_CHECK_KEEN_EYE && !IsAbilityAllowingEncounter(outcome.level))
+        return FALSE;
+    CreateWildMon(outcome.species, outcome.level);
+    return TRUE;
+}
+#else
 // An outbreak keeps its species (no stage mix) but takes the current place's level
 // with the ordinary spread and the same young limit and prowler minimum. A map
 // without a header keeps the authored level.
@@ -1243,6 +1285,12 @@ static bool8 DoMassOutbreakEncounterTest(void)
     }
     return FALSE;
 }
+
+static bool8 TryGenerateSwarmEncounter(u32 headerId, u8 flags)
+{
+    return DoMassOutbreakEncounterTest() == TRUE && SetUpMassOutbreakEncounter(flags) == TRUE;
+}
+#endif
 
 static bool8 EncounterOddsCheck(u16 encounterRate)
 {
@@ -1383,7 +1431,7 @@ bool8 StandardWildEncounter(u16 curMetatileBehavior, u16 prevMetatileBehavior)
             }
             else
             {
-                if (DoMassOutbreakEncounterTest() == TRUE && SetUpMassOutbreakEncounter(WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE) == TRUE)
+                if (TryGenerateSwarmEncounter(headerId, WILD_CHECK_REPEL | WILD_CHECK_KEEN_EYE) == TRUE)
                 {
                     StartEligibleWildBattle();
                     return TRUE;
@@ -1535,9 +1583,8 @@ bool8 SweetScentWildEncounter(void)
                 return TRUE;
             }
 
-            if (DoMassOutbreakEncounterTest() == TRUE)
-                SetUpMassOutbreakEncounter(0);
-            else if (!TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_LAND, WILD_ENCOUNTER_FISHING_ROD_NONE, 0))
+            if (!TryGenerateSwarmEncounter(headerId, 0)
+             && !TryGenerateWildMonFromProfile(headerId, timeOfDay, WILD_AREA_LAND, WILD_ENCOUNTER_FISHING_ROD_NONE, 0))
                 return FALSE;
 
             StartEligibleWildBattle();

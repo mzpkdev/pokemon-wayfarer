@@ -59,6 +59,7 @@ void ContestLiveUpdates_SetWinnerMoveUsed(enum Move move);
 void ContestLiveUpdates_SetLoserData(u8 flag, u8 loser);
 void ResetGabbyAndTy(void);
 u8 CheckForPlayersHouseNews(void);
+bool8 IsAnyPokeNewsOnTheAir(void);
 bool8 IsGabbyAndTyShowOnTheAir(void);
 void TryPutTrainerFanClubOnAir(void);
 

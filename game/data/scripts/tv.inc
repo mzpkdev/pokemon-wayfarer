@@ -5,12 +5,69 @@ EventScript_TV::
 	specialvar VAR_RESULT, CheckForPlayersHouseNews
 	goto_if_eq VAR_RESULT, PLAYERS_HOUSE_TV_MOVIE, EventScript_PlayersHouseMovie
 	goto_if_eq VAR_RESULT, PLAYERS_HOUSE_TV_LATI, EventScript_PlayersHouseLatiNewsFlash
+#if IS_WAYFARER
+	call EventScript_PokemonNews
+	goto_if_unset FLAG_SYS_TV_START, EventScript_TurnOffWatchedTV
+	goto_if_set FLAG_SYS_TV_WATCH, EventScript_TurnOffWatchedTV
+	specialvar VAR_RESULT, IsGabbyAndTyShowOnTheAir
+	goto_if_eq VAR_RESULT, TRUE, EventScript_DoInSearchOfTrainers
+	goto EventScript_TryDoTVShow
+#else
 	goto_if_unset FLAG_SYS_TV_START, EventScript_MomDadMightLikeThis1
 	goto_if_set FLAG_SYS_TV_WATCH, EventScript_MomDadMightLikeThis1
 	specialvar VAR_RESULT, IsGabbyAndTyShowOnTheAir
 	goto_if_eq VAR_RESULT, TRUE, EventScript_DoInSearchOfTrainers
 	goto EventScript_TryDoPokeNews
+#endif
 	end
+
+#if IS_WAYFARER
+@ Every TV opens with POKéMON NEWS (.product/specs/daily-swarms.md#tv-news): today's swarms, the
+@ player's region first, then an event in Hoenn when one is coming up. FLAG_SYS_TV_START and
+@ FLAG_SYS_TV_WATCH exist only on Hoenn maps, so Hoenn's own programmes follow only there.
+EventScript_PokemonNews::
+	msgbox PokemonNews_Text_Greeting, MSGBOX_DEFAULT
+	setvar VAR_0x8004, 0
+	specialvar VAR_RESULT, WildSwarms_BufferNextReport
+	goto_if_eq VAR_RESULT, FALSE, EventScript_PokemonNewsNoSwarms
+EventScript_PokemonNewsSwarm:
+	msgbox PokemonNews_Text_Swarm, MSGBOX_DEFAULT
+	specialvar VAR_RESULT, WildSwarms_BufferNextReport
+	goto_if_eq VAR_RESULT, TRUE, EventScript_PokemonNewsSwarm
+	goto EventScript_PokemonNewsEvents
+
+EventScript_PokemonNewsNoSwarms:
+	msgbox PokemonNews_Text_NoSwarms, MSGBOX_DEFAULT
+EventScript_PokemonNewsEvents:
+	specialvar VAR_RESULT, IsAnyPokeNewsOnTheAir
+	goto_if_eq VAR_RESULT, FALSE, EventScript_PokemonNewsEnd
+	msgbox PokemonNews_Text_NowHoenn, MSGBOX_DEFAULT
+	special DoPokeNews
+	waitmessage
+	waitbuttonpress
+EventScript_PokemonNewsEnd:
+	return
+
+@ HOENN's watch flag isn't touched outside HOENN.
+EventScript_TurnOffWatchedTV::
+	special TurnOffTVScreen
+	releaseall
+	end
+
+PokemonNews_Text_Greeting:
+	.string "It's time for POKéMON NEWS!$"
+
+PokemonNews_Text_Swarm:
+	.string "{STR_VAR_1}, {STR_VAR_3}:\n"
+	.string "{STR_VAR_2} are swarming today!$"
+
+PokemonNews_Text_NoSwarms:
+	.string "No swarms have been reported today.\n"
+	.string "Check in again tomorrow!$"
+
+PokemonNews_Text_NowHoenn:
+	.string "And now, the latest from HOENN.$"
+#endif
 
 EventScript_TryDoTVShow::
 	specialvar VAR_0x8004, GetRandomActiveShowIdx

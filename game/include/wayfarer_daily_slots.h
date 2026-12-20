@@ -47,6 +47,8 @@ enum DailyRollKind
     DAILY_ROLL_PHONE_GIFT,      // whether the picked contact finds a gift instead
     DAILY_ROLL_PHONE_ITEM,      // which of its gifts
     DAILY_ROLL_HAUNT,           // which haunts open, and who holds each (notable haunts)
+    DAILY_ROLL_SWARM,           // whether a region has a swarm (daily swarms)
+    DAILY_ROLL_SWARM_PICK,      // which of its list
 };
 
 // Shape of a spot row's attrs.

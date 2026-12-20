@@ -48,7 +48,7 @@ quick and single, and doubles grow with how remote or hard a place is.
 
 A double never replaces a battle that has its own rules. These stay single:
 
-- Fishing, Headbutt trees, Sweet Scent, roaming Pokémon, mass outbreaks, and
+- Fishing, Headbutt trees, Sweet Scent, roaming Pokémon, daily swarms, and
   scripted, static and gift encounters.
 - Safari Zones and the Bug-Catching Contest.
 - Pokémon Tower's ghosts while the player has no Silph Scope.

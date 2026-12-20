@@ -67,7 +67,7 @@ first. If that roll fails, the first Pokémon is restored to
 encounter, and `BattleSetup_StartDoubleWildBattle` starts the battle. Under
 `TESTING`, the wild-start interception counts a double like a single.
 
-Roamers, mass outbreaks, Sweet Scent, fishing, Headbutt and scripted battles
+Roamers, daily swarms, Sweet Scent, fishing, Headbutt and scripted battles
 never call the helper, so they stay single.
 
 `gBattleResults.shinyWildMon` (`src/battle_main.c`) is also set when a wild
