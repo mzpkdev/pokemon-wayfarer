@@ -62,8 +62,9 @@ The friend watches.
 
 ### Runs that can't bring a friend
 
-Nobody can walk with the player in a Hardcore Nuzlocke or One-Type run. There, both
-wake for the player alone, and the player needs two Pokémon able to battle.
+Nobody can walk with the player in a Normal or Hardcore Nuzlocke, or in a One-Type
+run. There, both wake for the player alone, and the player needs two Pokémon able to
+battle.
 
 No run's catching rules apply to these three. In a One-Type run, one of another type
 goes to the PC, so Eternatus is never out of reach.

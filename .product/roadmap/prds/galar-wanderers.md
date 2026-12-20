@@ -43,7 +43,8 @@ Kubfu evolves into Urshifu, and the item decides which kind:
 | Razor Claw | Single Strike Style |
 | Water Stone | Rapid Strike Style |
 
-If Kubfu is lost before the player has ever had an Urshifu, Koichi offers another.
+If Kubfu is lost before the Pokédex has both Kubfu and Urshifu, Koichi offers
+another.
 
 ### Zarude
 

@@ -31,28 +31,41 @@ It builds on three others:
   where legendary battles end, does not.
 - In a partner battle, `NoAliveMonsForPlayer` gives a loss when the player has no
   usable Pokémon left, counting those that stayed out. If some stayed out, the
-  partner fights on alone.
-- The Ball checks look only at the opposing side, so a partner doesn't affect them.
+  partner fights on alone. Once the partner's team has fallen too, it is also a loss.
 
 ### Fix first: catching beside a partner
 
-Both problems are in `Cmd_givecaughtmon`, and are live today. They were found by
-reading the code and have not been reproduced in play.
+These problems are live today. They were found by reading the code and have not been
+reproduced in play. The first two are in `Cmd_givecaughtmon`.
 
 1. **An old party comes back.** It calls `LoadPlayerParty` whenever
    `IsNPCFollowerWildBattle` is true. That checks only that someone is walking with
    the player, not that they fought. Roamer and scripted battles are single and
    never save the party first. A catch in one loads whatever party was saved last,
-   which undoes any change since. It must also require
-   `BATTLE_TYPE_INGAME_PARTNER`.
+   which undoes any change since. Haunt walks count too. Both the load at the start
+   and the save at the end must also require `BATTLE_TYPE_INGAME_PARTNER`.
 2. **A Pokémon is overwritten.** After a catch in a partner battle, the party is
    back in its full order. The end of the battle then copies slots 1 to 3 into the
    slots the three fighters came from. If the first three Pokémon were not the
    fighters, for example because the lead had fainted, one is duplicated and another
-   is lost. The fighters' HP, PP and experience from that battle are lost too.
+   is lost. On every such catch, the fighters' HP, PP and experience from that battle
+   are lost too.
+3. **The Ball check reads the wrong party.** `IsPlayerPartyAndPokemonStorageFull`
+   looks at the battle party, which is the player's three plus the partner's. With the
+   real party and the PC full, a Ball can be thrown, the catch counts and the Pokémon
+   is thrown away. With the PC full and room in the real party, a Ball can be refused.
 
-After a catch beside a partner, every Pokémon must be in the party once, in its own
-slot, as the battle left it. The caught one goes to the first free slot or the PC.
+The rules for a catch beside a partner:
+
+- The Ball check uses the saved party and the PC.
+- The caught Pokémon goes straight into the saved party's first free slot, or to the
+  PC. Choosing to swap one out also works on the saved party. A fighter sent to the PC
+  goes as the battle left it, and its slot is not written again afterwards.
+- The battle party stays in place until the battle's end callback restores it. Until
+  then, held items, form changes, level-ups and evolutions still use its slot numbers,
+  and slots 4 to 6 belong to the partner.
+
+Afterwards every Pokémon is there once, in its own slot, as the battle left it.
 
 This can ship as its own fix, before anything else here.
 
@@ -81,7 +94,8 @@ Each hide flag is worked out again by the map's transition script on every entry
 
 Each is a `wayfarer_only` object at the end of its map's `object_events`, facing down
 and not moving. By the collision data, none closes off a tile. All three are
-`exploration` content in the Sevii manifest.
+`exploration` content in the Sevii manifest. Neither map has a transition row there
+today, so each needs a new one for its hide flags. Ruin Valley keeps its load row.
 
 The rating doesn't affect visibility. The statues are there from the first visit.
 
@@ -107,12 +121,22 @@ Use the first row that applies:
 - Row 4's two checks are the ones that decide whether a trainer can offer to walk.
   Keep them in one shared function, so the two can't drift apart.
 - `NotableInteractions_PartnerSlot` is empty during a haunt walk, so that trainer
-  doesn't count. `HasEnoughMonsForDoubleBattle` accepts any follower, so it must not
+  doesn't count. In row 7, `NotableHaunts_GetWalkHaunt` picks the PRD's "guide" line
+  instead. `HasEnoughMonsForDoubleBattle` accepts any follower, so it must not
   be used for row 3.
 - With a partner, one usable Pokémon is enough.
 
 Waking shows the PRD's lines, swaps the graphics and plays both cries. Single battles
 use `BattleSetup_StartLegendaryBattle`.
+
+Preparing and restoring the partner's battle overwrites `VAR_0x8004` and `VAR_0x8005`.
+The script must not keep which statue was touched there.
+
+**Challenge runs.** Every battle here, Eternatus included, is prepared with
+`setwildbattle`, as Mt. Ember's Moltres is. Unlike `seteventmon`, it doesn't run
+`SetNuzlockeChecks`, so no area, species or type rule blocks the catch. An off-type
+Pokémon goes to the PC in a One-Type run, as `GiveCapturedMonToPlayer` already does.
+Eternatus needs both others caught, so a type rule would otherwise put it out of reach.
 
 ### The battle with a partner
 
@@ -202,8 +226,11 @@ pair battle, and require `legendarypairresult` after each.
 
 - **Catch fix:** with a partner walking, change the party, then catch a roamer and a
   scripted legendary. Nothing is undone. In a partner battle, catch with a fainted
-  lead, with an Egg first, with three, four and six Pokémon, and with a full party
-  and PC. Every Pokémon is there once, with its HP, PP and experience.
+  lead, with an Egg first, with three, four and six Pokémon, and swapping one
+  out of a full party. Every Pokémon is there once, with its HP, PP, item and
+  experience, and the partner's items stay the partner's.
+- **Room:** with the party and PC full, no Ball can be thrown, whatever the partner
+  brought. With the PC full and one party slot free, one can.
 - **Statues:** visible at any rating. Check each mix of caught, resting and free.
 - **Each row of the touch table,** including 119 and 120, a haunt walk, and one
   usable Pokémon with a partner.
@@ -214,12 +241,15 @@ pair battle, and require `legendarypairresult` after each.
   move that would drive off one or both. Both stay at 1 HP and act next turn. The
   player's next hit drives one off.
 - **All of the player's three down:** with others left out of the battle, the partner
-  fights on and can drive them off. With none left, it is a loss.
+  fights on and can drive them off. With none left, or once the partner's team falls
+  too, it is a loss.
 - **Balls:** refused while both are there. Allowed after one leaves, from either side,
   on a turn the partner also acts.
 - **Exits:** run, teleport and lose, before and after one has left. The party is whole
   and in order after each, and the partner is still there.
-- **Alone:** both challenge runs, with a party limit of one, and one Pokémon.
+- **Challenge runs:** a Normal and a Hardcore Nuzlocke and a One-Type run, with a
+  party limit of one, and with one Pokémon. An Easy Nuzlocke can bring a partner. Catch all three in a
+  One-Type run they don't fit, and in a Nuzlocke whose Ruin Valley encounter is used.
 - **Eternatus:** absent with neither and one caught, present with both, with and
   without the Ruby taken. Every outcome, then re-enter, save and reload. A Poké Ball
   on the first turn rarely catches it.

@@ -58,16 +58,17 @@ Wayfarer must not select regional roaming behavior solely from the broad
 
 Wayfarer's roaming table IDs are stable and ordered as follows:
 
-| ID | Territory | Map group | Authored route set |
+| ID | Territory | Main map group | Authored route set |
 | --- | --- | --- | --- |
 | `0` | Johto | `MAP_GROUP(MAP_ROUTE29_HNS)` | Existing HNS Johto table |
 | `1` | Kanto | `MAP_GROUP(MAP_ROUTE1_HNS)` | Existing HNS Kanto table |
 | `2` | Hoenn | `MAP_GROUP(MAP_ROUTE110)` | Existing Emerald Hoenn table |
 
-Preserve the existing numeric IDs for Johto and Kanto. Add a `mapGroup` field to
-each location-table definition. Every operation that assigns or compares a
-roamer's location uses the group belonging to that roamer's saved
-`locationTableId`; no operation assumes map group zero.
+Preserve the existing numeric IDs for Johto and Kanto. Tables hold full map IDs,
+group included, and every operation that assigns or compares a roamer's location
+uses that full ID. Kanto already mixes groups: its Routes 19 to 21 are FRLG maps. So
+there is no single group per table, and no operation assumes map group zero. The
+Hoenn rows must use full `MAP_*` IDs in place of Emerald's `MAP_NUM` values.
 
 The Hoenn table retains Emerald's complete Route 110 through Route 134 adjacency
 data, including its existing empty entries and number of location sets. Attraction

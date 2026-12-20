@@ -21,8 +21,9 @@ text and "vanished" line, and the
 - `ROAMER_COUNT` is 4. `SaveBlock1` keeps room for seven in total, with the other
   three as unused padding. [Emerald Lati roaming](emerald-lati-roaming.md) counts on
   all four: Raikou, Entei, one Kanto Lati and one Hoenn Lati.
-- A roamer's location table lists maps by number only. That specification adds a map
-  group and a Hoenn table, as number 2.
+- A roamer's location table holds full map IDs, group included. Johto's and most of
+  Kanto's maps are in group 0. Kanto's Routes 19 to 21 are in the same group as the
+  Sevii Islands, and work today.
 - Koichi repeats a "stay and train" line once Hitmonlee or Hitmonchan is taken.
 - Kubfu already evolves with a Razor Claw into Single Strike and with a Water Stone
   into Rapid Strike. Mahogany Town's shop sells Razor Claws.
@@ -48,18 +49,23 @@ so the save layout doesn't move. Unused slots in an existing save are zero, whic
 means inactive. Assert at build time that the count covers every planned roamer: two in
 Johto, one in Kanto, one in Hoenn and three in Sevii.
 
-**Dependency.** The map group per table comes from the Lati work. If this ships first,
-it adds that field, with the same rules. Sevii is table 3, and number 2 stays
-reserved for Hoenn.
+**Table.** Sevii is table 3. Number 2 stays reserved for Hoenn. List the maps by their
+full `MAP_*` IDs, not `MAP_NUM`. Nothing else in the roamer code has to change for it.
 
-**Starting.** In `OneIsland_Frlg`, when the rating is at least `WAYFARER_LEGENDARY_TR`
-and the started flag is clear, run a short scene once the player has control:
+**Starting.** `OneIsland_Frlg` gains a frame script that runs once per entry, guarded by
+an unused `VAR_TEMP_*`:
 
-1. Check that three slots are inactive. If not, stop, and try again on the next entry.
-2. Play the three cries and show the PRD's lines.
-3. Add the three with `TryAddRoamer`, at level 60, in the Sevii table.
-4. Mark the three as seen in the Pokédex, as Johto's roamers are.
-5. Set the started flag.
+1. Set the guard variable. This must come first, or the script would run every frame.
+2. Stop if the rating is below `WAYFARER_LEGENDARY_TR`, the started flag is set, or
+   fewer than three roamer slots are inactive. The next entry tries again.
+3. Play the three cries and show the PRD's lines.
+4. Add the three with `TryAddRoamer`, at level 60, in the Sevii table.
+5. Mark the three as seen in the Pokédex, as Johto's roamers are.
+6. Set the started flag.
+
+`WayfarerSevii_FourIsland_RivalTryScene` is the pattern to copy. The map has no script
+rows in the Sevii manifest today, so this one is new. FRLG's own frame table there
+holds Bill's first visit, and must not come across.
 
 Nothing else in the region starts them. One Island is where the ferry arrives and the
 Seagallop leaves.
@@ -67,7 +73,7 @@ Seagallop leaves.
 The Pokédex audit finds roamers through the special that adds them. The species must
 be named in `TryAddRoamer` calls inside one special, called from the scene.
 
-**Where they roam.** Every map has grass. All ten are in the same map group:
+**Where they roam.** Every map has grass. All ten are in map group 68:
 
 | From | Next |
 | --- | --- |
@@ -97,12 +103,12 @@ In `SaffronCity_FightingDojo_EventScript_KarateMaster`, after the check that Hit
 or Hitmonchan was taken, offer Kubfu when all of these hold:
 
 - the rating is at least `WAYFARER_LEGENDARY_TR`;
-- Urshifu is not registered as caught; and
+- Kubfu or Urshifu is not registered as caught; and
 - the player owns no Kubfu.
 
 Ownership uses the special from
 [Cosmog and Necrozma](cosmog-necrozma.md#samson-oak), which looks in the party, the PC
-and the Day Care. Otherwise Koichi says his present line. Below the rating he doesn't
+and the Day Care. Whichever ships first adds it. Otherwise Koichi says his present line. Below the rating he doesn't
 mention Kubfu.
 
 - **Yes:** `givemon SPECIES_KUBFU, 40`, with the usual nickname prompt. It goes to the
@@ -110,7 +116,7 @@ mention Kubfu.
   offer stays open.
 - **No:** end the talk. He asks again next time.
 
-Both Urshifu styles share one Pokédex entry, so either one ends the offer.
+Both Urshifu styles share one Pokédex entry, so either one counts.
 
 ### Zarude
 
@@ -124,7 +130,11 @@ Add one `wayfarer_only` object at the end of `ThreeIsland_BerryForest_Frlg`'s
 It uses its `OBJ_EVENT_GFX_SPECIES` graphics, faces down and does not move. By the
 collision data it closes off no tile. The item at 12,5 stays reachable, and Cut isn't
 needed to reach it. It is `exploration` content in the Sevii manifest. It is hidden
-while resolved or resting.
+while resolved or resting. The map has no script rows there today, so it needs a new
+transition row.
+
+The chosen Berry is in `VAR_ITEM_ID`, which the Sevii script checker rejects today. Add
+it to `TRANSIENT_VARS` in `game/tools/wayfarer_sevii_content/closure.py`.
 
 Interacting:
 
@@ -132,8 +142,8 @@ Interacting:
 2. Show the PRD's prompt. No ends the talk.
 3. Yes opens the Berry pocket with `Bag_ChooseBerry`, as planting does. Leaving it
    without a choice ends the talk.
-4. Remove one of the chosen Berry, show the PRD's lines, play the cry and start
-   `BattleSetup_StartLegendaryBattle`.
+4. Remove one of the chosen Berry, show the PRD's lines and play the cry. Prepare the
+   battle with `setwildbattle` and start it with `BattleSetup_StartLegendaryBattle`.
 
 | Outcome | Result |
 | --- | --- |
@@ -163,7 +173,8 @@ The Berry is never returned. Zarude is mythical, so it uses
 ## Validation
 
 - **Start:** no birds at 119. At 120 the scene plays once on One Island, on arriving by
-  ferry, by Fly and out of a building. Reload before and after it.
+  ferry, by Fly and out of a building. Reload before and after it. With fewer than
+  three free slots, the player keeps control and nothing starts.
 - **Seven at once:** start Raikou, Entei, a Kanto Lati, a Hoenn Lati and the three
   birds in several orders. Each one stays in its own region. Starting another region
   never removes a bird.
@@ -174,7 +185,8 @@ The Berry is never returned. Zarude is mythical, so it uses
   unaffected.
 - **Kubfu:** below and at the rating, before and after the Hitmon choice, a full party,
   and a full party and PC. Say No and come back. He offers another after a release, and
-  none while one is in the PC or the Day Care, or once Urshifu is registered.
+  none while one is in the PC or the Day Care, or once both are registered. With only
+  Urshifu registered, from a trade, he still offers one.
 - **Urshifu:** both items, each giving its own style.
 - **Zarude:** every outcome, then re-enter, save and reload. Choose no Berry, the last
   Berry and one of several. Exactly one is removed, and none when nothing is chosen.
