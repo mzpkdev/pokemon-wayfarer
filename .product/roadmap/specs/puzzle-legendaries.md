@@ -60,7 +60,7 @@ Each encounter has a saved resolved flag:
   the Coast bank, which has free slots from 166 to 191.
 - Glastrier, Spectrier, Calyrex and Volcanion use
   `FLAG_WAYFARER_SEVII_<SPECIES>_RESOLVED` in the Sevii bank, which has free
-  slots from 207 to 255.
+  slots from 208 to 255.
 
 Slot numbers are the implementer's choice. Real Wayfarer flags are required,
 because imported FRLG aliases can be zero in Wayfarer's flag table.
