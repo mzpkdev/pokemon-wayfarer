@@ -75,7 +75,14 @@ describe.sequential("Wayfarer Mt. Ember Strength routes", () => {
     )
     await game.wait.frames(20)
     await game.controls.press("a")
-    await game.wait.forReady(300)
+    // A smashed rock may hold a random item, whose last message waits for a button.
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const state = await game.state.read()
+      if (state.ready) return
+      if (state.dialogue.awaitingButton) await game.controls.press("a")
+      await game.wait.frames(10)
+    }
+    throw new Error(`${move} did not end: ${JSON.stringify(await game.state.read())}`)
   }
 
   it("pushes through the exterior and climbs Summit Path to Moltres", async () => {

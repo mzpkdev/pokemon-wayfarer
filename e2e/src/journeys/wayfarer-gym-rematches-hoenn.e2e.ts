@@ -118,7 +118,7 @@ const chooseOnlyMove = async (game: GameSession, battler: string): Promise<void>
 // battle's own path. Returns how many moves the player chose.
 const fightToTheEnd = async (game: GameSession, description: string): Promise<number> => {
   let moves = 0
-  for (let attempt = 0; attempt < 3_000; attempt++) {
+  for (let attempt = 0; attempt < 6_000; attempt++) {
     const state = await game.state.read()
     if (!state.battle.active) return moves
     if (state.battle.ui === "action-menu") {
@@ -163,6 +163,10 @@ const battleIsDouble = async (game: GameSession): Promise<boolean> => {
     (new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0, true) & battleTypeDouble) !== 0
   )
 }
+
+// The twins' rematch is fought with real moves, so its length follows the battle's luck: 12 to 69 moves seen, the
+// longest close to two minutes.
+const twinsTimeout = 360_000
 
 const hauntSlotsBytes = 16 * 3 // NOTABLE_HAUNT_OPEN_SLOTS of struct NotableHauntSlot
 
@@ -240,56 +244,60 @@ describe.sequential("Wayfarer Hoenn Gym rematches", () => {
     expect(after.join("\n")).not.toContain(lines.roxanneOffer)
   })
 
-  it("Tate & Liza ask for two able POKéMON, then play their double to the end: a win pays and ends the day's offer", async () => {
-    // The twins stand at (23, 7) and (24, 7).
-    await arrangeAt(game, "mossdeep-gym", 23, 8, 2)
-    await game.player.interact()
-    await pressUntil(game, "action-menu", "Tate & Liza's badge battle")
-    await game.battle.win()
-    await settle(game, "Tate & Liza's badge and TM")
+  it(
+    "Tate & Liza ask for two able POKéMON, then play their double to the end: a win pays and ends the day's offer",
+    async () => {
+      // The twins stand at (23, 7) and (24, 7).
+      await arrangeAt(game, "mossdeep-gym", 23, 8, 2)
+      await game.player.interact()
+      await pressUntil(game, "action-menu", "Tate & Liza's badge battle")
+      await game.battle.win()
+      await settle(game, "Tate & Liza's badge and TM")
 
-    // One able POKéMON (the second has fainted): the twins ask for two, with nothing to answer, and no battle.
-    const client = gameOf(game).client
-    const symbols = await readSkyEmuSymbols(requireSymbolsPath())
-    const secondHp = symbols.address("gPlayerParty") + partyMonBytes + partyHpOffset
-    const hp = await client.readBytes(secondHp, 2)
-    await client.writeBytes(secondHp, new Uint8Array([0, 0]))
-    const needTwo = await talkThrough(game, "the twins with one able POKéMON")
-    expect(needTwo.join("\n")).toContain(lines.twinsNeedTwo)
-    expect(needTwo.join("\n")).not.toContain(lines.twinsOffer)
-    expect((await game.state.read()).battle.active).toBe(false)
+      // One able POKéMON (the second has fainted): the twins ask for two, with nothing to answer, and no battle.
+      const client = gameOf(game).client
+      const symbols = await readSkyEmuSymbols(requireSymbolsPath())
+      const secondHp = symbols.address("gPlayerParty") + partyMonBytes + partyHpOffset
+      const hp = await client.readBytes(secondHp, 2)
+      await client.writeBytes(secondHp, new Uint8Array([0, 0]))
+      const needTwo = await talkThrough(game, "the twins with one able POKéMON")
+      expect(needTwo.join("\n")).toContain(lines.twinsNeedTwo)
+      expect(needTwo.join("\n")).not.toContain(lines.twinsOffer)
+      expect((await game.state.read()).battle.active).toBe(false)
 
-    // Two able POKéMON again: the offer, and their rematch double.
-    await client.writeBytes(secondHp, hp)
-    const moneyBefore = (await game.state.read()).money
-    await talkUntilChoice(game, "the twins' offer")
-    await capture(game, "hoenn-rematch-3-twins-offer")
-    expect((await game.state.read()).dialogue.fullText).toContain(lines.twinsOffer)
-    await game.controls.press("a")
+      // Two able POKéMON again: the offer, and their rematch double.
+      await client.writeBytes(secondHp, hp)
+      const moneyBefore = (await game.state.read()).money
+      await talkUntilChoice(game, "the twins' offer")
+      await capture(game, "hoenn-rematch-3-twins-offer")
+      expect((await game.state.read()).dialogue.fullText).toContain(lines.twinsOffer)
+      await game.controls.press("a")
 
-    // Turn 1: all four POKéMON are out and the first of the player's can choose.
-    await chooseOnlyMove(game, "The first LAPRAS")
-    expect(await battleIsDouble(game)).toBe(true)
-    const opponent = await client.readBytes(
-      symbols.address("gTrainerBattleParameter") + opponentAOffset,
-      2,
-    )
-    expect(opponent[0]! | (opponent[1]! << 8)).toBe(tateAndLiza2)
-    // More than the two on the field: winning means sending out replacements.
-    const [enemyCount] = await client.readBytes(symbols.address("gEnemyPartyCount"), 1)
-    expect(enemyCount).toBeGreaterThan(2)
-    await capture(game, "hoenn-rematch-4-twins-battle")
-    await chooseOnlyMove(game, "The second LAPRAS")
-    // On to the win with real moves: the twins send out each replacement as their POKéMON faint, opening more balls
-    // while the sprite table is busy (the #330 crash). No shortcut win.
-    await fightToTheEnd(game, "the twins' rematch")
-    await settle(game, "the twins' rematch win")
-    expect((await game.state.read()).money).toBe(moneyBefore + twinsRematchPrize)
+      // Turn 1: all four POKéMON are out and the first of the player's can choose.
+      await chooseOnlyMove(game, "The first LAPRAS")
+      expect(await battleIsDouble(game)).toBe(true)
+      const opponent = await client.readBytes(
+        symbols.address("gTrainerBattleParameter") + opponentAOffset,
+        2,
+      )
+      expect(opponent[0]! | (opponent[1]! << 8)).toBe(tateAndLiza2)
+      // More than the two on the field: winning means sending out replacements.
+      const [enemyCount] = await client.readBytes(symbols.address("gEnemyPartyCount"), 1)
+      expect(enemyCount).toBeGreaterThan(2)
+      await capture(game, "hoenn-rematch-4-twins-battle")
+      await chooseOnlyMove(game, "The second LAPRAS")
+      // On to the win with real moves: the twins send out each replacement as their POKéMON faint, opening more balls
+      // while the sprite table is busy (the #330 crash). No shortcut win.
+      await fightToTheEnd(game, "the twins' rematch")
+      await settle(game, "the twins' rematch win")
+      expect((await game.state.read()).money).toBe(moneyBefore + twinsRematchPrize)
 
-    // Won today: the ordinary own-Gym talk, their post-battle line, with no offer and no call for two.
-    const after = await talkThrough(game, "the twins after the rematch")
-    expect(after.join("\n")).toContain(lines.twinsPostBattle)
-    expect(after.join("\n")).not.toContain(lines.twinsOffer)
-    expect(after.join("\n")).not.toContain(lines.twinsNeedTwo)
-  })
+      // Won today: the ordinary own-Gym talk, their post-battle line, with no offer and no call for two.
+      const after = await talkThrough(game, "the twins after the rematch")
+      expect(after.join("\n")).toContain(lines.twinsPostBattle)
+      expect(after.join("\n")).not.toContain(lines.twinsOffer)
+      expect(after.join("\n")).not.toContain(lines.twinsNeedTwo)
+    },
+    twinsTimeout,
+  )
 })
