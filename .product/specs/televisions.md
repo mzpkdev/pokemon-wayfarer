@@ -28,8 +28,9 @@ plays, in order:
 3. **One programme,** when one is on the air and none has aired on this map visit, as
    [TV programmes](tv-programmes.md) defines it.
 
-Then the screen goes dark. The news is the same on every viewing all day, and it works the
-same from the first day of a new game, in every region.
+Then the screen goes dark. The news is the same on every viewing, except that an event's
+message changes at 20:00, and it works the same from the first day of a new game, in every
+region.
 
 A television with a script of its own shows only that script's lines.
 

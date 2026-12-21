@@ -6,8 +6,6 @@ Specifications: [Televisions](../specs/televisions.md),
 [News events](../specs/news-events.md),
 [TV programmes](../specs/tv-programmes.md)
 
-Not built yet: see [roadmap](../roadmap/prds/televisions.md).
-
 All numbers are tunable.
 
 ## Intent
@@ -25,9 +23,10 @@ better than another's and none stays dark until the story says so.
   service day in one region. On about one day in five a region with events has one. It's
   on all day whether or not you watch, and every TV announces it from two days before.
 - **Then one programme, if one is on the air:** Gabby and Ty's, an interview you gave, or
-  another show from the original game. One airs on each visit to a map, on any TV, and
-  names the right place wherever you watch it.
-- **You can watch as often as you like.** The news is the same all day.
+  another of your own shows from the original game. One airs on each visit to a map, on any
+  TV.
+- **You can watch as often as you like.** The news only changes with the day, and when an
+  event's message turns to "ends today" at 20:00.
 - **No region is special.** TVs, events and programmes follow the same rules everywhere;
   only each region's lists differ.
 
@@ -36,7 +35,7 @@ better than another's and none stays dark until the story says so.
 | Event | On its day |
 | --- | --- |
 | Energy Guru's sale, Slateport | His vitamins are half price. |
-| Game Corner service day, Mauville | The slot machines and the second roulette table pay better. |
+| Game Corner service day, Mauville | The slot machines pay better, and the second roulette table takes bigger bets. |
 | Clear-out sale, Lilycove Department Store | A saleswoman on the roof sells secret base decorations. |
 | Blend Master, Lilycove Contest Hall | An expert blends with you and makes much better Pokéblocks, the way to a Gold Pokéblock. |
 
@@ -45,10 +44,11 @@ better than another's and none stays dark until the story says so.
 - Only Hoenn has news events. Sales in other regions are on the
   [roadmap](../roadmap/prds/televisions.md).
 - The Blend Master blends only with Hoenn's Champion; his news airs for everyone.
-- Shows about what you do (a catch, a shopping trip, a shiny Pokémon and others) still air
-  only on a friend's game after mixing records, as in the original. Playing alone you see
-  Gabby and Ty, your interviews, Contest shows and a few others.
-- Show texts are the original game's. Some name Hoenn or a Hoenn town wherever they air.
+- **No record-mixing shows.** The original game makes shows about what you do (a catch, a
+  shopping trip, a shiny Pokémon and others) for a friend's game. Wayfarer doesn't, and
+  mixing records leaves TV alone.
+- Show texts are the original game's. The Trainer Fan Club's special names Hoenn wherever it
+  airs.
 
 ## Interactions
 

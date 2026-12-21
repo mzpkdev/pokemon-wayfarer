@@ -222,7 +222,10 @@ static void PrepareExchangePacketForRubySapphire(struct PlayerRecordRS *dest)
 static void PrepareExchangePacket(void)
 {
     SetPlayerSecretBaseParty();
+#if !IS_WAYFARER
+    // Wayfarer's mixing leaves TV alone (.product/specs/tv-programmes.md#record-mixing).
     DeactivateAllNormalTVShows();
+#endif
     SetSrcLookupPointers();
 
     if (Link_AnyPartnersPlayingRubyOrSapphire())

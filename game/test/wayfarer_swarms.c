@@ -403,50 +403,34 @@ TEST("TV programmes: one follows the news per map visit in any region, and a sho
     EXPECT_EQ(wrongPlace, 0);
 }
 
-TEST("TV programmes: a show made in any region keeps its place when a TV in another region airs it")
+TEST("TV programmes: what the player does makes no record-mix show")
 {
     struct Snapshot *snapshot = TakeSnapshot();
     TVShow *savedShows = Alloc(sizeof(gSaveBlock1Ptr->tvShows));
-    u8 *expected = Alloc(64), *place = Alloc(64);
-    static const struct { u8 mapGroup, mapNum; bool8 inHoenn; } sPlaces[] =
+    static const u8 sMaps[][2] =
     {
-        { MAP_GROUP(MAP_ROUTE101), MAP_NUM(MAP_ROUTE101), TRUE },
-        { MAP_GROUP(MAP_ROUTE29_HNS), MAP_NUM(MAP_ROUTE29_HNS), FALSE },
-        { MAP_GROUP(MAP_MELEMELE_ISLE_HNS), MAP_NUM(MAP_MELEMELE_ISLE_HNS), FALSE },
-        { MAP_GROUP(MAP_ROUTE50_HNS), MAP_NUM(MAP_ROUTE50_HNS), FALSE },
+        { MAP_GROUP(MAP_ROUTE101), MAP_NUM(MAP_ROUTE101) },
+        { MAP_GROUP(MAP_ROUTE29_HNS), MAP_NUM(MAP_ROUTE29_HNS) },
     };
-    u32 i, j, made = 0, unnamed = 0, wrongPlace = 0;
+    u32 i, j, made = 0;
 
-    EXPECT(savedShows != NULL && expected != NULL && place != NULL);
+    EXPECT(savedShows != NULL);
     memcpy(savedShows, gSaveBlock1Ptr->tvShows, sizeof(gSaveBlock1Ptr->tvShows));
-    for (i = 0; i < ARRAY_COUNT(sPlaces); i++)
+    for (i = 0; i < ARRAY_COUNT(sMaps); i++)
     {
         memset(gSaveBlock1Ptr->tvShows, 0, sizeof(gSaveBlock1Ptr->tvShows));
-        EnterMap(sPlaces[i].mapGroup, sPlaces[i].mapNum);
-        WayfarerGetSectionName(expected, gMapHeader.regionMapSectionId, sPlaces[i].inHoenn);
-        unnamed += expected[0] == EOS;
+        EnterMap(sMaps[i][0], sMaps[i][1]);
         TryPutTreasureInvestigatorsOnAir();
+        TryPutTodaysRivalTrainerOnAir();
+        TryPutLotteryWinnerReportOnAir();
+        TryPutTrainerFanClubOnAir();
         for (j = 0; j < ARRAY_COUNT(gSaveBlock1Ptr->tvShows); j++)
-        {
-            TVShow *show = &gSaveBlock1Ptr->tvShows[j];
-
-            if (show->common.kind != TVSHOW_TREASURE_INVESTIGATORS)
-                continue;
-            made++;
-            // The TV is in another region.
-            EnterMap(sPlaces[(i + 1) % ARRAY_COUNT(sPlaces)].mapGroup, sPlaces[(i + 1) % ARRAY_COUNT(sPlaces)].mapNum);
-            CopyShowPlaceName(place, show->treasureInvestigators.location, show->treasureInvestigators.placeInHoenn);
-            wrongPlace += StringCompare(place, expected) != 0;
-        }
+            made += gSaveBlock1Ptr->tvShows[j].common.kind != TVSHOW_OFF_AIR;
     }
     memcpy(gSaveBlock1Ptr->tvShows, savedShows, sizeof(gSaveBlock1Ptr->tvShows));
     Free(savedShows);
-    Free(expected);
-    Free(place);
     RestoreSnapshot(snapshot);
-    EXPECT_EQ(made, ARRAY_COUNT(sPlaces));
-    EXPECT_EQ(unnamed, 0);
-    EXPECT_EQ(wrongPlace, 0);
+    EXPECT_EQ(made, 0);
 }
 
 TEST("News events: the Blend Master blends at Lilycove on his day only")

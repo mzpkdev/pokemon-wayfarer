@@ -6,7 +6,8 @@ Implemented: Yes
 ## Scope
 
 This spec defines the programmes that can follow the news: which ones exist, what puts each
-on the air, how one is picked, and what record mixing does to them. Where a programme sits
+on the air and how one is picked. It also defines that the original game's record-mix shows
+are gone. Where a programme sits
 in a broadcast belongs to [Televisions](televisions.md). The programmes are the original
 game's, with their original texts (`data/text/tv.inc`).
 
@@ -25,15 +26,16 @@ A programme airs once. When it ends, the show is switched off (`TVShowDone`); it
 slot until a new show of the same kind replaces it. Gabby and Ty leave the air the same way
 (`TakeGabbyAndTyOffTheAir`).
 
-A show names the place it was made, and stores whether that place is in Hoenn
-(`placeInHoenn`), so the name is right on a TV in any region (`CopyShowPlaceName`).
+Gabby and Ty's programme names the Hoenn route they were met on, with Hoenn's name for it on
+a TV in any region (`CopyShowPlaceName`). The other programmes name no place.
 
 ### Slots
 
 The save holds 25 show slots (`TV_SHOWS_COUNT`): slots 0 to 4 for the player's own
-programmes, 5 to 23 for record-mix shows, and the last as scratch space for an interview in
-progress. A new show needs a free slot of its group, or an aired show of its kind to replace;
-otherwise it isn't made. A show of a kind that hasn't aired yet blocks a new one of that kind.
+programmes, 5 to 23 for the original game's record-mix shows, which Wayfarer doesn't make,
+and the last as scratch space for an interview in progress. A new programme needs a free slot,
+or an aired programme of its kind to replace; otherwise it isn't made. A programme of a kind
+that hasn't aired yet blocks a new one of that kind.
 
 ### Programmes made by playing
 
@@ -48,55 +50,32 @@ These are on the air as soon as they're made, on every TV in every region.
 | Bravo Trainer (Pokémon profile) | The interview after a Contest in Lilycove. |
 | Bravo Trainer (Battle Tower) | The reporter in the Battle Tower lobby. |
 | Trainer Fan Club special | The interviewer at the Trainer Fan Club in Lilycove. |
-| Contest lady | Giving Pokéblocks to the lady in Lilycove's Pokémon Center. |
+| Contest lady | Giving Pokéblocks to the lady in Lilycove's Pokémon Center, on a day she's the Contest lady. |
 
 Three programmes of this group come only from playing with another player: Contest live
-updates (a link Contest), Three cheers for Pokéblocks (a link Berry Blender win) and Battle
+updates (a link Contest), Three cheers for Pokéblocks (a link Berry Blender) and Battle
 update (a link battle).
-
-### Record-mix shows
-
-These shows are about something the player did. Their game makes the show switched off, and
-it only airs in another player's game after mixing records. The player never sees their own.
-
-| Show | Made by |
-| --- | --- |
-| Pokémon Today | Catching a wild Pokémon and nicknaming it. |
-| Pokémon Today (it got away) | A wild battle that ends without a catch after throwing Poké Balls. |
-| Today's Smart Shopper | Buying a lot in one shop. |
-| Pokémon Angler | More than four bites in a row that all land, or all get away. |
-| The World of Masters | Catching 20 or more Pokémon in one day. |
-| Today's Rival Trainer | The player's progress, from time to time. |
-| Dewford Trend-Watcher Network | Setting Dewford's trendy phrase. |
-| Hoenn Treasure Investigators | Finding a hidden item. |
-| Find That Gamer! | Playing the Game Corner's slots or roulette. |
-| Breaking News TV | Meeting a shiny wild Pokémon. |
-| Secret Base Visit | Decorating a secret base. |
-| Pokémon Lottery Winner Flash Report | Winning the lottery in Lilycove or Goldenrod. |
-| The Pokémon Battle Seminar | A link battle. |
-| Trainer Fan Club | Talking to the Trainer Fan Club in Lilycove. |
-| Spot the Cuties! | A Pokémon wearing ribbons. |
-| Pokémon News: Battle Frontier | A Battle Frontier streak. |
-| What's No. 1 in Hoenn Today? | Doing one thing a lot in a day. |
-| Secret Base Secrets | Someone visiting a secret base. |
-| Safari Fan Club | A visit to the Safari Zone. |
 
 ### Record mixing
 
-Record mixing is at the Record Corner, upstairs in a Pokémon Center, as in the original game;
-Wayfarer leaves the link code in place
-([Legacy multiboot removal](wayfarer-legacy-multiboot-removal.md)). Mixing moves each show
-to the other player's game and switches it on there (`ReceiveTvShowsData`). The sender's copy
-is deleted, and a show never goes back to the player it's about. The player's own
-programmes that were mixed air for the other player too.
+Wayfarer has no record-mix shows. The original game makes a show switched off whenever the
+player does something notable, for another player's game to air after mixing records:
+Pokémon Today, Today's Smart Shopper, Pokémon Angler, The World of Masters, Today's Rival
+Trainer, Dewford Trend-Watcher Network, Hoenn Treasure Investigators, Find That Gamer!,
+Breaking News TV, Secret Base Visit, the Lottery Winner Flash Report, The Pokémon Battle
+Seminar, Trainer Fan Club, Spot the Cuties!, Pokémon News: Battle Frontier, What's No. 1 in
+Hoenn Today?, Secret Base Secrets and Safari Fan Club. In Wayfarer none is made: there is
+never a free slot for one (`FindFirstEmptyRecordMixTVShowSlot`), so slots 5 to 23 stay
+empty.
 
-A mass outbreak received by mixing is stored but never airs.
+Mixing records still swaps its other records, but leaves TV alone: the player's programmes
+aren't switched off or sent (`PrepareExchangePacket`), and no show is received
+(`ReceiveTvShowsData`).
 
 ### Texts
 
-The texts are the original game's. Some name Hoenn or a Hoenn place in their words, wherever
-they air: the Trainer Fan Club special, Dewford Trend-Watcher Network, Hoenn Treasure
-Investigators, the Lottery Winner Flash Report and What's No. 1 in Hoenn Today?.
+The texts are the original game's. The Trainer Fan Club special says "all over HOENN"
+wherever it airs.
 
 ## References
 
