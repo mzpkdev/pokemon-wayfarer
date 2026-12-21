@@ -66,11 +66,12 @@ Breaking News TV, Secret Base Visit, the Lottery Winner Flash Report, The Pokém
 Seminar, Trainer Fan Club, Spot the Cuties!, Pokémon News: Battle Frontier, What's No. 1 in
 Hoenn Today?, Secret Base Secrets and Safari Fan Club. In Wayfarer none is made: there is
 never a free slot for one (`FindFirstEmptyRecordMixTVShowSlot`), so slots 5 to 23 stay
-empty.
+empty in a new save.
 
 Mixing records still swaps its other records, but leaves TV alone: the player's programmes
-aren't switched off or sent (`PrepareExchangePacket`), and no show is received
-(`ReceiveTvShowsData`).
+aren't switched off (`PrepareExchangePacket`). The packet still carries the TV data, but a
+Wayfarer game keeps none of the shows or news it receives (`ReceiveTvShowsData`,
+`ReceivePokeNewsData`).
 
 ### Texts
 
