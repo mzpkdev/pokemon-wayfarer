@@ -54,10 +54,15 @@ build stops if an entry breaks a rule:
   - a **visitor**'s line lives nowhere in the region, counting its Safari Zone and the
     Bug-Catching Contest. It isn't a [prowler](prowlers.md#prowlers), and it has at least
     10% (`VISITOR_HOME_SHARE`) of one grass table in another region, outside the Safari
-    Zones. So a visitor is an ordinary Pokémon at home, never a prize or a reserve's;
+    Zones and the Bug-Catching Contest. So a visitor is an ordinary Pokémon at home, never
+    a prize or a reserve's;
   - a **local rarity**'s line has at most 5% (`RARITY_SHARE`) of every table in the
-    region: grass, water, Rock Smash and Headbutt, and each rod on its own. A share is the
-    slot chances of the line's slots in one table, day or night;
+    region: grass, water, Rock Smash and Headbutt, and each rod on its own;
+  - a share is the weight of the line's slots in one table, day or night, as the engine
+    rolls them. Every rod rolls all ten fishing slots with its weights from
+    `src/data/standard_rod_fishing.json`, where no slot is under 9% on the Super Rod, so a
+    Pokémon you can fish for in a region is never rare there. A line counts its babies, so
+    Mime Jr. counts for Mr. Mime;
 - its [temperament](prowlers.md#prowlers) is allowed in the map's
   [reach](reach-assignments.md): Harmless on a Road, also Fierce in the Wilds, any in the
   Outlands. Species that aren't prowlers are allowed everywhere;
@@ -75,8 +80,8 @@ region for a Pokémon that's common there. A local rarity is easier to find on i
 day than anywhere else in the region.
 
 The species is the stage cap, so a low-level route shows an earlier stage. A visitor's
-cap is the highest stage its home tables have, or the stage before it where the map's reach
-doesn't allow that evolution. The Kind column names a visitor's home: the region where its
+cap is the highest stage that tables outside the region have, or the stage before it where
+the map's reach doesn't allow that evolution. The Kind column names a visitor's home: the region where its
 line has its biggest share of a grass table.
 
 #### Kanto
@@ -110,7 +115,7 @@ line has its biggest share of a grass table.
 | Route 31 | Road | Lurantis | Visitor from Alola |
 | Route 32 | Road | Lombre | Visitor from Hoenn |
 | Route 33 | Road | Breloom | Visitor from Hoenn |
-| Route 34 | Road | Togepi | Rare here |
+| Route 34 | Road | Plusle | Visitor from Hoenn |
 | Route 35 | Road | Boltund | Visitor from Sevii |
 | Route 36 | Road | Kadabra | Rare here |
 | Route 37 | Road | Gothitelle | Visitor from Hoenn |
@@ -156,7 +161,7 @@ line has its biggest share of a grass table.
 | Place | Reach | Species | Kind |
 | --- | --- | --- | --- |
 | One Island Kindle Road | Road | Camerupt | Visitor from Hoenn |
-| One Island Treasure Beach | Wilds | Pyukumuku | Rare here |
+| One Island Treasure Beach | Wilds | Ribombee | Rare here |
 | Two Island Cape Brink | Wilds | Cramorant | Rare here |
 | Three Island Port | Road | Unfezant | Visitor from Hoenn |
 | Three Island Bond Bridge | Road | Grumpig | Visitor from Hoenn |
@@ -176,7 +181,7 @@ line has its biggest share of a grass table.
 | Melemele Isle | Road | Swellow | Visitor from Hoenn |
 | Akala Isle | Wilds | Spinda | Visitor from Hoenn |
 | Akala Isle | Wilds | Komala | Rare here |
-| Akala Forest | Wilds | Tangrowth | Visitor from Kanto |
+| Akala Forest | Wilds | Butterfree | Visitor from Kanto |
 | Akala Forest | Wilds | Komala | Rare here |
 | Ulaula Isle | Outlands | Dusknoir | Visitor from Hoenn |
 | Ulaula Isle | Outlands | Hatterene | Visitor from Sevii |
