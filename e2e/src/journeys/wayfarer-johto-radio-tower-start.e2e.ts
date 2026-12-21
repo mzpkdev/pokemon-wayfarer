@@ -14,7 +14,8 @@ const settleField = async (game: GameSession, description: string): Promise<void
   )
 }
 
-// Talk to the scout and advance his text until the follow prompt is on screen.
+// Talk to the scout and advance his text until the follow prompt is on screen. A press on a
+// frame the field ignores starts nothing, so talking is retried while nothing is open.
 const talkToScout = async (game: GameSession): Promise<void> => {
   const before = (await game.state.read()).dialogue.sequence
   await game.player.interact()
@@ -27,6 +28,7 @@ const talkToScout = async (game: GameSession): Promise<void> => {
       return
     }
     if (state.dialogueOpen || state.scriptActive) await game.controls.press("a")
+    else if (state.dialogue.sequence === before) await game.player.interact()
   }
   throw new Error(`The scout never asked to be followed: ${JSON.stringify(await game.state.read())}`)
 }
