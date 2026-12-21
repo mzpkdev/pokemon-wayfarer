@@ -30,7 +30,9 @@ const talkToScout = async (game: GameSession): Promise<void> => {
     if (state.dialogueOpen || state.scriptActive) await game.controls.press("a")
     else if (state.dialogue.sequence === before) await game.player.interact()
   }
-  throw new Error(`The scout never asked to be followed: ${JSON.stringify(await game.state.read())}`)
+  throw new Error(
+    `The scout never asked to be followed: ${JSON.stringify(await game.state.read())}`,
+  )
 }
 
 describe.sequential("Johto Radio Tower start", () => {
