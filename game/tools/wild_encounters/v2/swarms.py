@@ -4,6 +4,9 @@
 The data is {region: [[map, stage cap], ...]}. Rules (the daily swarms spec, "The lists"):
 - the map has a land table and belongs to the list's region;
 - the species' line is not in the map's own land table, day or night;
+- it is a visitor or a local rarity: a visitor's line lives nowhere in the region, isn't a prowler and is
+  common at home (VISITOR_HOME_SHARE of a grass table in another region); a rarity's line is at most
+  RARITY_SHARE of every table in the region;
 - its temperament is allowed in the map's reach (.product/specs/prowlers.md#prowlers);
 - a cap reached by a non-level evolution appears only in Outlands, and no swarm is in a dungeon;
 - no pair is listed twice.
@@ -22,6 +25,63 @@ DATA = v2_emit.ROOT / "src/data/wild_swarms.json"
 OUTPUT = v2_emit.ROOT / "src/data/wild_swarms.h"
 REGIONS = ("Kanto", "Johto", "Hoenn", "Sevii", "Alola", "Sinjoh")
 ALLOWED = {"Road": {"Harmless"}, "Wilds": {"Harmless", "Fierce"}, "Outlands": {"Harmless", "Fierce", "Dangerous"}}
+RARITY_SHARE = 5  # percent: the most a local rarity's line has of any of its region's tables
+VISITOR_HOME_SHARE = 10  # percent: the least a visitor's line has of one grass table in another region
+# Slot weights of each table, as the engine rolls them (GetWildEncounterProfileView in src/wild_encounter.c):
+# land, water and rock use sWildEncounter*Weights there; every rod rolls all ten fishing slots with its row of
+# src/data/standard_rod_fishing.json, so each rod is its own table.
+LAND_WEIGHTS = (20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1)
+WATER_WEIGHTS = (60, 30, 5, 4, 1)
+ROCK_WEIGHTS = (60, 30, 5, 4, 1)
+ROD_WEIGHTS = v2_emit.ROOT / "src/data/standard_rod_fishing.json"
+
+
+def slot_weights(path=ROD_WEIGHTS):
+    """{method: [weights of one table, ...]}: one table for land, surf and rock, one per rod for fishing."""
+    rods = v2_emit._json(path)["qualityWeights"]
+    return {"land": [LAND_WEIGHTS], "surf": [WATER_WEIGHTS], "rock": [ROCK_WEIGHTS],
+            "fish": [tuple(rods[rod]) for rod in ("OLD_ROD", "GOOD_ROD", "SUPER_ROD")]}
+
+
+def family(lines, name):
+    """The line a species belongs to, babies included: Mime Jr. counts as Mr. Mime's line."""
+    root = lines.root(name)
+    while root in lines.babies and lines.species[root]["evolves_to"]:
+        root = lines.root(lines.species[root]["evolves_to"][0]["target"])
+    return root
+
+
+def region_of(key, meta):
+    """The region a map is in. Safari Zones and the Bug-Catching Contest count for the region they're in."""
+    region = meta[key]["region"]
+    if region != "Safari":
+        return region
+    return "Johto" if meta[key]["band"].startswith("Bug-Catching") else meta[key]["band"].split()[0]
+
+
+def line_shares(tables, meta, lines):
+    """({region: {line: best share}} over every table, {region: {line: best share}} over grass tables outside
+    the Safari Zones and the Bug-Catching Contest), a share being the percent of a table's encounters (day or
+    night, one rod) that are the line, babies included. A Safari Zone's Pokémon count as living in its region, but they are
+    the reserve's, so they don't make a line common at home."""
+    every, grass = {}, {}
+    for key, methods in tables.items():
+        region = region_of(key, meta)
+        ordinary = meta[key]["region"] != "Safari"
+        for method, tables_weights in slot_weights().items():
+            if method not in methods:
+                continue
+            for time in ("day", "night"):
+                for weights in tables_weights:
+                    shares = {}
+                    for species, weight in zip(methods[method][time], weights):
+                        line = family(lines, species)
+                        shares[line] = shares.get(line, 0) + weight * 100 / sum(weights)
+                    for line, share in shares.items():
+                        for out, wanted in ((every, True), (grass, method == "land" and ordinary)):
+                            if wanted and share > out.setdefault(region, {}).get(line, 0):
+                                out[region][line] = share
+    return every, grass
 
 
 def temperaments(path=v2_emit.PROWLERS_SPEC):
@@ -42,6 +102,7 @@ def check(swarms, tables=None, meta=None):
         _, tables, meta = v2_emit.load()
     lines = v2_emit.Lines(v2_emit._json(v2_emit.DATA_DIR / "species.json"))
     tempers = temperaments()
+    every, grass = line_shares(tables, meta, lines)
     errors = []
     if tuple(swarms) != REGIONS:
         errors.append(f"regions must be {REGIONS} in that order, found {tuple(swarms)}")
@@ -76,6 +137,16 @@ def check(swarms, tables=None, meta=None):
                 temper = tempers.get(form)
             if temper is not None and temper not in ALLOWED[reach]:
                 errors.append(f"{where}: a {temper} prowler isn't allowed in {reach}")
+            line = family(lines, cap)
+            local = every.get(region, {}).get(line)
+            if local is None:
+                home = max((shares.get(line, 0) for other, shares in grass.items() if other != region), default=0)
+                if temper is not None:
+                    errors.append(f"{where}: a visitor can't be a prowler")
+                elif home < VISITOR_HOME_SHARE:
+                    errors.append(f"{where}: a visitor must be common at home, but its best grass table has {home:.0f}%")
+            elif local > RARITY_SHARE:
+                errors.append(f"{where}: the line has {local:.0f}% of a table in {region}, too common to swarm there")
             if reach != "Outlands":
                 for parent in lines.predecessors.get(cap, []):
                     if parent in lines.babies:

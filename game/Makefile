@@ -407,7 +407,7 @@ $(DATA_SRC_SUBDIR)/wild_encounters.h: $(WILD_ENCOUNTERS_V2_CHECK_STAMP) $(DATA_S
 	python3 $(WILD_ENCOUNTERS_TOOL_DIR)/wild_encounters_to_header.py
 
 # The generator checks the daily swarm lists against the v2 tables and refuses to write bad ones.
-$(DATA_SRC_SUBDIR)/wild_swarms.h: $(DATA_SRC_SUBDIR)/wild_swarms.json $(wildcard $(WILD_ENCOUNTERS_V2_DATA_DIR)/*.json) ../.product/specs/prowlers.md $(WILD_ENCOUNTERS_TOOL_DIR)/v2/swarms.py $(WILD_ENCOUNTERS_TOOL_DIR)/v2/v2_emit.py $(INCLUDE_DIRS)/constants/species.h
+$(DATA_SRC_SUBDIR)/wild_swarms.h: $(DATA_SRC_SUBDIR)/wild_swarms.json $(DATA_SRC_SUBDIR)/standard_rod_fishing.json $(wildcard $(WILD_ENCOUNTERS_V2_DATA_DIR)/*.json) ../.product/specs/prowlers.md $(WILD_ENCOUNTERS_TOOL_DIR)/v2/swarms.py $(WILD_ENCOUNTERS_TOOL_DIR)/v2/v2_emit.py $(INCLUDE_DIRS)/constants/species.h
 	PYTHONDONTWRITEBYTECODE=1 python3 $(WILD_ENCOUNTERS_TOOL_DIR)/v2/swarms.py
 
 $(INCLUDE_DIRS)/constants/script_commands.h: $(MISC_TOOL_DIR)/make_scr_cmd_constants.py $(DATA_ASM_SUBDIR)/script_cmd_table.inc
