@@ -22,32 +22,24 @@ EventScript_TV::
 	end
 
 #if IS_WAYFARER
-@ Every TV opens with POKéMON NEWS (.product/specs/televisions.md): today's swarms, the
-@ player's region first, then each region's sale or service day when one is on or coming up. One
+@ Every TV opens with POKéMON NEWS (.product/specs/televisions.md): today's swarm in the
+@ TV's region, then the region's sale or service day when one is on or coming up. One
 @ programme follows on each map visit, in any region.
 EventScript_PokemonNews::
 	msgbox PokemonNews_Text_Greeting, MSGBOX_DEFAULT
-	setvar VAR_0x8004, 0
-	specialvar VAR_RESULT, WildSwarms_BufferNextReport
-	goto_if_eq VAR_RESULT, FALSE, EventScript_PokemonNewsNoSwarms
-EventScript_PokemonNewsSwarm:
+	specialvar VAR_RESULT, WildSwarms_BufferReport
+	goto_if_eq VAR_RESULT, FALSE, EventScript_PokemonNewsNoSwarm
 	msgbox PokemonNews_Text_Swarm, MSGBOX_DEFAULT
-	specialvar VAR_RESULT, WildSwarms_BufferNextReport
-	goto_if_eq VAR_RESULT, TRUE, EventScript_PokemonNewsSwarm
-	goto EventScript_PokemonNewsEvents
-
-EventScript_PokemonNewsNoSwarms:
-	msgbox PokemonNews_Text_NoSwarms, MSGBOX_DEFAULT
-EventScript_PokemonNewsEvents:
-	setvar VAR_0x8004, 0
-EventScript_PokemonNewsNextEvent:
-	specialvar VAR_RESULT, NewsEvents_BufferNextReport
+	goto EventScript_PokemonNewsEvent
+EventScript_PokemonNewsNoSwarm:
+	msgbox PokemonNews_Text_NoSwarm, MSGBOX_DEFAULT
+EventScript_PokemonNewsEvent:
+	specialvar VAR_RESULT, NewsEvents_BufferReport
 	goto_if_eq VAR_RESULT, FALSE, EventScript_PokemonNewsEnd
-	msgbox PokemonNews_Text_LatestFrom, MSGBOX_DEFAULT
+	msgbox PokemonNews_Text_InOtherNews, MSGBOX_DEFAULT
 	special NewsEvents_ShowReport
 	waitmessage
 	waitbuttonpress
-	goto EventScript_PokemonNewsNextEvent
 EventScript_PokemonNewsEnd:
 	return
 
@@ -60,16 +52,15 @@ PokemonNews_Text_Greeting:
 	.string "It's time for POKéMON NEWS!$"
 
 PokemonNews_Text_Swarm:
-	.string "{STR_VAR_1}, {STR_VAR_3}:\n"
+	.string "{STR_VAR_1}:\n"
 	.string "{STR_VAR_2} are swarming today!$"
 
-PokemonNews_Text_NoSwarms:
+PokemonNews_Text_NoSwarm:
 	.string "No swarms have been reported today.\n"
 	.string "Check in again tomorrow!$"
 
-PokemonNews_Text_LatestFrom:
-	.string "And now, the latest from\n"
-	.string "{STR_VAR_3}.$"
+PokemonNews_Text_InOtherNews:
+	.string "In other news…$"
 #endif
 
 EventScript_TryDoTVShow::

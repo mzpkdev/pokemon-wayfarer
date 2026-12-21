@@ -17,11 +17,14 @@ better than another's and none stays dark until the story says so.
 
 ## Design
 
-- **Every TV opens with POKéMON NEWS:** today's [swarms](daily-swarms.md) in every region,
-  your own region first. On a day with none, it says so.
-- **Then any news event that's on or coming up.** A news event is a one-day sale or
-  service day in one region. On about one day in five a region with events has one. It's
-  on all day whether or not you watch, and every TV announces it from two days before.
+- **Every TV opens with POKéMON NEWS:** today's [swarm](daily-swarms.md) in the region
+  the TV is in. On a day with none, it says so.
+- **Then the region's news event, if one is on or coming up.** A news event is a one-day
+  sale or service day in one region. On about one day in five a region with events has
+  one. It's on all day whether or not you watch, and the region's TVs announce it from two
+  days before.
+- **The news is local.** A TV never reports another region's swarms or events: they'd
+  need a long trip to reach, so the news sticks to what's around you.
 - **Then one programme, if one is on the air:** Gabby and Ty's, an interview you gave, or
   another of your own shows from the original game. One airs on each visit to a map, on any
   TV.
@@ -41,9 +44,9 @@ better than another's and none stays dark until the story says so.
 
 ## Boundaries
 
-- Only Hoenn has news events. Sales in other regions are on the
-  [roadmap](../roadmap/prds/televisions.md).
-- The Blend Master blends only with Hoenn's Champion; his news airs for everyone.
+- Only Hoenn has news events, so only Hoenn's TVs report one. Sales in other regions are
+  on the [roadmap](../roadmap/prds/televisions.md).
+- The Blend Master blends only with Hoenn's Champion; his news airs on every Hoenn TV for everyone.
 - **No record-mixing shows.** The original game makes shows about what you do (a catch, a
   shopping trip, a shiny Pokémon and others) for a friend's game. Wayfarer doesn't, and
   mixing records leaves TV alone.
@@ -61,4 +64,5 @@ better than another's and none stays dark until the story says so.
 
 - Is one event in about five days often enough that the news feels worth checking, and
   rare enough that an event feels special?
-- Does two days' notice give time to travel to a sale from another region?
+- Does two days' notice give time to plan a trip to a sale across the region?
+- With news only about your own region, do players miss hearing what's on elsewhere?

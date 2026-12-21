@@ -16,7 +16,7 @@ Travel in Wayfarer is costly: reaching another region takes ships, changes and a
 part of a day. Each region is home to its own Pokémon, so most swarms bring a visitor
 from another region, and a day's swarm saves a trip across the sea and back.
 
-Televisions say where: every TV in every region opens with POKéMON NEWS
+Televisions say where: every TV opens with POKéMON NEWS on its own region's swarm
 ([Televisions](televisions.md)).
 
 ## Design
@@ -30,8 +30,9 @@ Televisions say where: every TV in every region opens with POKéMON NEWS
 - **It's as strong as the route.** A swarm follows the same level, stage and Repel
   rules as the route's own Pokémon.
 - **It runs whether or not you watch.** You can walk into a swarm by chance.
-- **Any TV tells you about all of them,** your own region first: the place, the
-  region and the species. On a day with none, it says so.
+- **A TV tells you about its own region's swarm:** the place and the species. On a day
+  with none, it says so. Other regions' swarms aren't on the news; you learn of them by
+  watching TV there.
 - **No region is special.** Swarms follow the same rules everywhere; only each
   region's list differs.
 

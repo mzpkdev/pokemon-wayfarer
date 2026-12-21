@@ -17,9 +17,9 @@ u8 NewsEvents_GetKind(enum WildSwarmRegion region, u32 daysAhead);
 bool8 NewsEvents_IsOnToday(u8 newsKind);
 
 // Scripts (data/scripts/tv.inc).
-// Finds the next region with an event today or soon, from report VAR_0x8004 (advanced past it), and
-// buffers its name in STR_VAR_3 and the event for NewsEvents_ShowReport. FALSE when there is none left.
-bool8 NewsEvents_BufferNextReport(void);
+// Buffers the player's region's event, today's or else the soonest within NEWS_EVENT_NOTICE_DAYS,
+// for NewsEvents_ShowReport. FALSE when it has none.
+bool8 NewsEvents_BufferReport(void);
 void NewsEvents_ShowReport(void);
 
 #endif // GUARD_WAYFARER_NEWS_EVENTS_H

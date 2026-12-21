@@ -253,39 +253,56 @@ TEST("Swarms: half the grass encounters on the swarm's map are its species at th
     EXPECT_EQ(quietSwarms, 0);
 }
 
-TEST("TV news: it names every swarm of the day once, the player's own region first, and each line fits the box")
+TEST("TV news: it names only its own region's swarm of the day, and each line fits the box")
 {
     struct Snapshot *snapshot = TakeSnapshot();
-    u32 day, region, expected, reports, homeFirst = 0, homeDays = 0, mismatches = 0, tooWide = 0;
-    u8 *line = Alloc(128);
-
-    EXPECT(line != NULL);
-    EnterMap(MAP_GROUP(MAP_ROUTE29_HNS), MAP_NUM(MAP_ROUTE29_HNS));
-    for (day = FIRST_DAY; day < FIRST_DAY + DAYS; day++)
+    static const u8 sMaps[][2] =
     {
-        PinDay(day);
-        for (region = 0, expected = 0; region < WILD_SWARM_REGION_COUNT; region++)
-            expected += WildSwarms_GetToday(region) != NULL;
-        gSpecialVar_0x8004 = 0;
-        for (reports = 0; WildSwarms_BufferNextReport(); reports++)
+        { MAP_GROUP(MAP_ROUTE29_HNS), MAP_NUM(MAP_ROUTE29_HNS) },
+        { MAP_GROUP(MAP_ROUTE1_HNS), MAP_NUM(MAP_ROUTE1_HNS) },
+        { MAP_GROUP(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP), MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP) },
+    };
+    static const enum WildSwarmRegion sRegions[] = { WILD_SWARM_REGION_JOHTO, WILD_SWARM_REGION_KANTO, WILD_SWARM_REGION_HOENN };
+    u32 day, i, swarmDays = 0, quietDays = 0, mismatches = 0, tooWide = 0;
+    u8 *line = Alloc(128), *place = Alloc(64);
+
+    EXPECT(line != NULL && place != NULL);
+    for (i = 0; i < ARRAY_COUNT(sMaps); i++)
+    {
+        EnterMap(sMaps[i][0], sMaps[i][1]);
+        mismatches += WildSwarms_PlayerRegion() != sRegions[i];
+        for (day = FIRST_DAY; day < FIRST_DAY + DAYS; day++)
         {
-            if (reports == 0 && WildSwarms_GetToday(WILD_SWARM_REGION_JOHTO) != NULL)
+            const struct WildSwarm *swarm;
+
+            PinDay(day);
+            swarm = WildSwarms_GetToday(sRegions[i]);
+            if (!WildSwarms_BufferReport())
             {
-                homeDays++;
-                homeFirst += StringCompare(gStringVar3, COMPOUND_STRING("JOHTO")) == 0;
+                quietDays++;
+                mismatches += swarm != NULL;
+                continue;
             }
-            StringExpandPlaceholders(line, COMPOUND_STRING("{STR_VAR_1}, {STR_VAR_3}:"));
+            swarmDays++;
+            if (swarm == NULL)
+            {
+                mismatches++;
+                continue;
+            }
+            WayfarerGetPlaceNameOfMap(place, swarm->mapGroup, swarm->mapNum);
+            mismatches += StringCompare(gStringVar1, place) != 0;
+            StringExpandPlaceholders(line, COMPOUND_STRING("{STR_VAR_1}:"));
             tooWide += GetStringWidth(FONT_NORMAL, line, 0) > MESSAGE_LINE_PIXELS;
             StringExpandPlaceholders(line, COMPOUND_STRING("{STR_VAR_2} are swarming today!"));
             tooWide += GetStringWidth(FONT_NORMAL, line, 0) > MESSAGE_LINE_PIXELS;
         }
-        mismatches += reports != expected;
     }
+    Free(place);
     Free(line);
     RestoreSnapshot(snapshot);
     EXPECT_EQ(mismatches, 0);
-    EXPECT_GT(homeDays, 0);
-    EXPECT_EQ(homeFirst, homeDays);
+    EXPECT_GT(swarmDays, 0);
+    EXPECT_GT(quietDays, 0);
     EXPECT_EQ(tooWide, 0);
 }
 
@@ -333,7 +350,7 @@ TEST("News events: one is on all day with no TV watched and no League cleared, a
         EXPECT_GT(seen[kind], 0);
 }
 
-TEST("News events: the news reports a region's soonest event once, the same from every region, and a sale applies at its shop")
+TEST("News events: a TV reports only its own region's soonest event, and a sale applies at its shop")
 {
     struct Snapshot *snapshot = TakeSnapshot();
     static const u8 sMaps[][2] =
@@ -342,7 +359,7 @@ TEST("News events: the news reports a region's soonest event once, the same from
         { MAP_GROUP(MAP_ROUTE1_HNS), MAP_NUM(MAP_ROUTE1_HNS) },
         { MAP_GROUP(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP), MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP) },
     };
-    u32 day, i, ahead, kind, reports, mismatches = 0, wrongSale = 0, saleDays = 0;
+    u32 day, i, ahead, kind, reportDays = 0, mismatches = 0, wrongSale = 0, saleDays = 0;
 
     for (day = FIRST_DAY; day < FIRST_DAY + DAYS; day++)
     {
@@ -351,11 +368,18 @@ TEST("News events: the news reports a region's soonest event once, the same from
             kind = NewsEvents_GetKind(WILD_SWARM_REGION_HOENN, ahead);
         for (i = 0; i < ARRAY_COUNT(sMaps); i++)
         {
+            bool32 inHoenn = i == ARRAY_COUNT(sMaps) - 1;
+            bool32 reported;
+
             EnterMap(sMaps[i][0], sMaps[i][1]);
-            gSpecialVar_0x8004 = 0;
-            for (reports = 0; NewsEvents_BufferNextReport(); reports++)
-                mismatches += gSpecialVar_0x8005 != kind || gSpecialVar_0x8006 != ahead - 1 || StringCompare(gStringVar3, COMPOUND_STRING("HOENN"));
-            mismatches += reports != (kind != POKENEWS_NONE);
+            reported = NewsEvents_BufferReport();
+            // Only Hoenn has events, so only its TVs report them.
+            mismatches += reported != (inHoenn && kind != POKENEWS_NONE);
+            if (reported && inHoenn)
+            {
+                reportDays++;
+                mismatches += gSpecialVar_0x8005 != kind || gSpecialVar_0x8006 != ahead - 1;
+            }
         }
         // Still on the Lilycove rooftop, where its clear-out sale is.
         saleDays += IsPokeNewsActive(POKENEWS_LILYCOVE);
@@ -363,6 +387,7 @@ TEST("News events: the news reports a region's soonest event once, the same from
     }
     RestoreSnapshot(snapshot);
     EXPECT_EQ(mismatches, 0);
+    EXPECT_GT(reportDays, 0);
     EXPECT_EQ(wrongSale, 0);
     EXPECT_GT(saleDays, 0);
 }
