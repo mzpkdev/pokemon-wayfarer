@@ -1,4 +1,4 @@
-# Daily swarms and TV news
+# Daily swarms
 
 Implemented: Yes
 
@@ -12,9 +12,8 @@ A route's wild Pokémon are the same every day, so once you know a route there i
 little reason to walk its grass again. A swarm gives a route one special day: a
 species that doesn't live there fills half the grass, and it's gone tomorrow.
 
-Televisions say where. Every TV in every region shows POKéMON NEWS from the first
-day of the game, so checking one is a small daily habit that can point you at a
-place you weren't planning to visit.
+Televisions say where: every TV in every region opens with POKéMON NEWS
+([Televisions](televisions.md)).
 
 ## Design
 
@@ -27,30 +26,19 @@ place you weren't planning to visit.
 - **It runs whether or not you watch.** You can walk into a swarm by chance.
 - **Any TV tells you about all of them,** your own region first: the place, the
   region and the species. On a day with none, it says so.
-- **Special events work the same way.** On about one day in five, a region with events
-  has one: a sale or a service day. It's on all day whether or not you watch, and every
-  TV announces it from two days before.
-- **You can watch as often as you like.** The news is the same all day.
-- **A programme can follow the news,** on any TV, once per visit: Gabby and Ty's, or an
-  interview you gave.
-- **No region is special.** Swarms, events and TVs follow the same rules everywhere;
-  only each region's lists differ.
+- **No region is special.** Swarms follow the same rules everywhere; only each
+  region's list differs.
 
 ## Boundaries
 
 - Swarms are only outdoors, where you meet wild Pokémon on foot: not in caves, on
   water, in Safari Zones or in the Bug-Catching Contest.
 - Starters, legendary Pokémon and pseudo-legendary lines don't swarm.
-- The four Hoenn events (the Energy Guru's sale, the Lilycove clear-out sale, the
-  Blend Master and the Game Corner's service day) still happen only in Hoenn. The
-  Blend Master turns away anyone who isn't Hoenn's Champion.
-- No sales outside Hoenn, and no swarm tips by phone or radio yet: see
+- No swarm tips by phone or radio yet: see
   [roadmap](../roadmap/prds/daily-swarms.md).
 
 ## Interactions
 
-- **Scenes on a home TV come first.** The Latias and Latios news flash in
-  Littleroot, and the film in Red's house until a Kanto player's first battle.
 - **Wild doubles:** a swarm encounter is always a single battle.
 - **Nuzlocke and other challenge rules** judge a swarm encounter like any other.
 - **Randomized wild Pokémon:** a swarm stays the species the news names.

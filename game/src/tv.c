@@ -870,7 +870,7 @@ void SetTVProgrammeWatched(void)
 void UpdateTVScreensOnMap(int width, int height)
 {
 #if IS_WAYFARER
-    // POKéMON NEWS is on every day in every region (.product/specs/daily-swarms.md#tv-news), so a screen
+    // POKéMON NEWS is on every day in every region (.product/specs/televisions.md#the-screen), so a screen
     // is lit until it's watched. The watch flag allows one programme after the news on each map visit.
     WayfarerTvWatchSet(FALSE);
     SetTVMetatilesOnMap(width, height, TRUE);

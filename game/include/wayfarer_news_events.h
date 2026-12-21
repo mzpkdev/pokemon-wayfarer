@@ -4,7 +4,7 @@
 // News events (Wayfarer only): sales and service days that televisions announce. Like
 // swarms, a region's event is a pure function of the save and the day: it's on all day
 // whether or not anyone watched, and nothing is saved.
-// Spec: .product/specs/daily-swarms.md#news-events.
+// Spec: .product/specs/news-events.md.
 
 #include "gba/types.h"
 #include "wayfarer_swarms.h"

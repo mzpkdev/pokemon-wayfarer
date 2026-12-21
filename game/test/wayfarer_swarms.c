@@ -27,7 +27,8 @@
 
 #if IS_WAYFARER
 
-// Daily swarms and TV news (.product/specs/daily-swarms.md).
+// Daily swarms, news events and TV programmes (.product/specs/daily-swarms.md,
+// .product/specs/news-events.md, .product/specs/tv-programmes.md).
 
 #define TEST_SEED           0x5EEDF00D
 #define FIRST_DAY           100

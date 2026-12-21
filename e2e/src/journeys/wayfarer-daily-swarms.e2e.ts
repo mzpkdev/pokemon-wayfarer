@@ -7,7 +7,7 @@ import { type RunningSkyEmu } from "../harness/skyemu/server"
 import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
-// TV news (.product/specs/daily-swarms.md#tv-news): a new save's TVs report the day's swarms in every
+// TV news (.product/specs/televisions.md#a-broadcast): a new save's TVs report the day's swarms in every
 // region, with no League clear and no Mauville visit. One TV per metatile the games draw.
 // SWARM_SHOTS=<dir> also keeps a screenshot of each screen before and after watching.
 const seed = 0x51ab1e5
@@ -113,7 +113,7 @@ describe.sequential("Wayfarer TV news and daily swarms", () => {
       expect(bulletin(await watch(game))).toBe(first)
     })
 
-  // News events (.product/specs/daily-swarms.md#news-events): no TV is watched before the sale is found open.
+  // News events (.product/specs/news-events.md): no TV is watched before the sale is found open.
   it("opens the Lilycove clear-out sale on its day by itself, and TVs in another region announce it", async () => {
     const saleWoman = 3
     const saleIsOn = async (day: number): Promise<boolean> => {
