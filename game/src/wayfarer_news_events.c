@@ -1,4 +1,4 @@
-// News events (Wayfarer only). Spec: .product/specs/daily-swarms.md#news-events.
+// News events (Wayfarer only). Spec: .product/specs/news-events.md.
 
 #include "global.h"
 #include "wayfarer_news_events.h"

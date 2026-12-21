@@ -22,7 +22,7 @@ EventScript_TV::
 	end
 
 #if IS_WAYFARER
-@ Every TV opens with POKéMON NEWS (.product/specs/daily-swarms.md#tv-news): today's swarms, the
+@ Every TV opens with POKéMON NEWS (.product/specs/televisions.md): today's swarms, the
 @ player's region first, then each region's sale or service day when one is on or coming up. One
 @ programme follows on each map visit, in any region.
 EventScript_PokemonNews::
