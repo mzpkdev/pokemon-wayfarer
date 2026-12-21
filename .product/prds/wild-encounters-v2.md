@@ -168,6 +168,9 @@ the source games.
 | IV (Sinnoh) | Reserved for a future Sinnoh region, so it isn't complete. Its babies and its evolutions of older lines come with those lines, and a few species that fit Sinjoh join Sinjoh's blend |
 | IX (Paldea) | Not included, and switched off to free space. Its evolutions of older lines, such as Annihilape, Farigiraf, Kingambit and Dudunsparce, stay through the engine's cross-generation switch |
 
+A [swarm](daily-swarms.md) can bring a Pokémon from another region for a day, such as
+Zigzagoon in Kanto or Pidgey in Hoenn.
+
 **The Kalos reserve.** Kalos lives only in the three Safari Zones, apart from
 three Vivillon patterns found in the Bug-Catching Contest. Each Safari Zone
 holds a third of Kalos, so completing it means visiting all three.

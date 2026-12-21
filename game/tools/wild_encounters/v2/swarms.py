@@ -4,6 +4,9 @@
 The data is {region: [[map, stage cap], ...]}. Rules (the daily swarms spec, "The lists"):
 - the map has a land table and belongs to the list's region;
 - the species' line is not in the map's own land table, day or night;
+- it is a visitor or a local rarity: a visitor's line lives nowhere in the region, isn't a prowler and is
+  common at home (VISITOR_HOME_SHARE of a grass table in another region); a rarity's line is at most
+  RARITY_SHARE of every table in the region;
 - its temperament is allowed in the map's reach (.product/specs/prowlers.md#prowlers);
 - a cap reached by a non-level evolution appears only in Outlands, and no swarm is in a dungeon;
 - no pair is listed twice.
@@ -22,6 +25,49 @@ DATA = v2_emit.ROOT / "src/data/wild_swarms.json"
 OUTPUT = v2_emit.ROOT / "src/data/wild_swarms.h"
 REGIONS = ("Kanto", "Johto", "Hoenn", "Sevii", "Alola", "Sinjoh")
 ALLOWED = {"Road": {"Harmless"}, "Wilds": {"Harmless", "Fierce"}, "Outlands": {"Harmless", "Fierce", "Dangerous"}}
+RARITY_SHARE = 5  # percent: the most a local rarity's line has of any of its region's tables
+VISITOR_HOME_SHARE = 10  # percent: the least a visitor's line has of one grass table in another region
+# Slot chances (src/data/wild_encounters.json encounter_rates). Each rod is its own table.
+SLOT_RATES = {
+    "land": ((0, 12, (20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1)),),
+    "surf": ((0, 5, (60, 30, 5, 4, 1)),),
+    "rock": ((0, 5, (60, 30, 5, 4, 1)),),
+    "fish": ((0, 2, (70, 30)), (2, 5, (60, 20, 20)), (5, 10, (40, 40, 15, 4, 1))),
+}
+
+
+def region_of(key, meta):
+    """The region a map is in. Safari Zones and the Bug-Catching Contest count for the region they're in."""
+    region = meta[key]["region"]
+    if region != "Safari":
+        return region
+    return "Johto" if meta[key]["band"].startswith("Bug-Catching") else meta[key]["band"].split()[0]
+
+
+def line_shares(tables, meta, lines):
+    """({region: {line: best share}} over every table, {region: {line: best share}} over grass tables outside
+    the Safari Zones and the Bug-Catching Contest), a share being the percent of a table's encounters (day or
+    night, one rod) that are the line. A Safari Zone's Pokémon count as living in its region, but they are
+    the reserve's, so they don't make a line common at home."""
+    every, grass = {}, {}
+    for key, methods in tables.items():
+        region = region_of(key, meta)
+        ordinary = meta[key]["region"] != "Safari"
+        for method, groups in SLOT_RATES.items():
+            if method not in methods:
+                continue
+            for time in ("day", "night"):
+                slots = methods[method][time]
+                for start, end, rates in groups:
+                    shares = {}
+                    for species, rate in zip(slots[start:end], rates):
+                        root = lines.root(species)
+                        shares[root] = shares.get(root, 0) + rate * 100 / sum(rates)
+                    for root, share in shares.items():
+                        for out, wanted in ((every, True), (grass, method == "land" and ordinary)):
+                            if wanted and share > out.setdefault(region, {}).get(root, 0):
+                                out[region][root] = share
+    return every, grass
 
 
 def temperaments(path=v2_emit.PROWLERS_SPEC):
@@ -42,6 +88,7 @@ def check(swarms, tables=None, meta=None):
         _, tables, meta = v2_emit.load()
     lines = v2_emit.Lines(v2_emit._json(v2_emit.DATA_DIR / "species.json"))
     tempers = temperaments()
+    every, grass = line_shares(tables, meta, lines)
     errors = []
     if tuple(swarms) != REGIONS:
         errors.append(f"regions must be {REGIONS} in that order, found {tuple(swarms)}")
@@ -76,6 +123,15 @@ def check(swarms, tables=None, meta=None):
                 temper = tempers.get(form)
             if temper is not None and temper not in ALLOWED[reach]:
                 errors.append(f"{where}: a {temper} prowler isn't allowed in {reach}")
+            local = every.get(region, {}).get(root)
+            if local is None:
+                home = max((shares.get(root, 0) for other, shares in grass.items() if other != region), default=0)
+                if temper is not None:
+                    errors.append(f"{where}: a visitor can't be a prowler")
+                elif home < VISITOR_HOME_SHARE:
+                    errors.append(f"{where}: a visitor must be common at home, but its best grass table has {home:.0f}%")
+            elif local > RARITY_SHARE:
+                errors.append(f"{where}: the line has {local:.0f}% of a table in {region}, too common to swarm there")
             if reach != "Outlands":
                 for parent in lines.predecessors.get(cap, []):
                     if parent in lines.babies:
