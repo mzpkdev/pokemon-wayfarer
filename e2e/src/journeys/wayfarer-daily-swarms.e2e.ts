@@ -65,6 +65,8 @@ describe.sequential("Wayfarer TV news and daily swarms", () => {
   let game: GameSession
   let swarmDay = 0
   let johtoSwarm = ""
+  // Each region's swarm lines as its first TV showed them on the swarm day.
+  const regionNews = new Map<string, string[]>()
 
   beforeAll(async () => {
     game = await GameSession.launch()
@@ -89,11 +91,12 @@ describe.sequential("Wayfarer TV news and daily swarms", () => {
       const said = bulletin(await watch(game))
       expect(said).toContain(greeting)
       expect(swarms(said).length).toBeLessThanOrEqual(1)
-      for (const region of ["JOHTO", "KANTO", "HOENN", "SEVII", "ALOLA", "SINJOH"])
-        expect(said).not.toContain(`, ${region}:`)
+      // The line names the place alone: the news is only ever about its own region.
+      expect(said).not.toMatch(/, (KANTO|JOHTO|HOENN|the SEVII ISLANDS|ALOLA|SINJOH):/)
       const [swarm] = swarms(said)
       if (swarm) {
         johtoSwarm = swarm
+        regionNews.set("JOHTO", [swarm])
         swarmDay = day
         return
       }
@@ -112,8 +115,10 @@ describe.sequential("Wayfarer TV news and daily swarms", () => {
       await shot(game, `${tv.map}-after`)
       expect(first).toContain(greeting)
       expect(swarms(first).length).toBeLessThanOrEqual(1)
-      if (tv.region === "JOHTO") expect(swarms(first)).toEqual([johtoSwarm])
-      else expect(first).not.toContain(johtoSwarm)
+      if (tv.region !== "JOHTO") expect(first).not.toContain(johtoSwarm)
+      const seen = regionNews.get(tv.region)
+      if (seen) expect(swarms(first)).toEqual(seen)
+      else regionNews.set(tv.region, swarms(first))
       expect(bulletin(await watch(game))).toBe(first)
     })
 
@@ -169,6 +174,7 @@ describe.sequential("Wayfarer TV news and daily swarms", () => {
     )
     const first = bulletin(await watch(game))
     expect(first).toContain(greeting)
+    expect(johtoSwarm).not.toBe("")
     expect(first.indexOf("IN SEARCH OF TRAINERS")).toBeGreaterThan(first.indexOf(johtoSwarm))
     expect(first).toContain("near ROUTE 118.")
     const second = bulletin(await watch(game))

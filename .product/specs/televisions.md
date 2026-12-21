@@ -25,11 +25,11 @@ plays, in order:
    reported today. Check in again tomorrow!"
 2. **News event.** When the region has an event today or in the next two days, its news as
    [News events](news-events.md#the-news) defines it.
+3. **One programme,** when one is on the air and none has aired on this map visit, as
+   [TV programmes](tv-programmes.md) defines it.
 
 Other regions' swarms and events are never reported. On a map in none of the regions, the
 news has no swarm and no event.
-3. **One programme,** when one is on the air and none has aired on this map visit, as
-   [TV programmes](tv-programmes.md) defines it.
 
 Then the screen goes dark. The news is the same on every viewing, except that an event's
 message changes at 20:00, and it works the same from the first day of a new game, in every
