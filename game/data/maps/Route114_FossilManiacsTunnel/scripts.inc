@@ -6,8 +6,10 @@ Route114_FossilManiacsTunnel_MapScripts::
 Route114_FossilManiacsTunnel_OnTransition:
 #if IS_WAYFARER
 	@ The Desert Underpass is open without a League win, with the Fossil Maniac standing aside
-	@ as he does after one (.product/specs/league-free-exploration.md).
+	@ as he does after one (.product/specs/league-free-exploration.md). His remark about the
+	@ cave-in comes on the first visit, the way the Hall of Fame would arm it.
 	call Route114_FossilManiacsTunnel_EventScript_MoveFossilManiac
+	call_if_eq VAR_FOSSIL_MANIAC_STATE, 0, Route114_FossilManiacsTunnel_EventScript_ArmCaveInRemark
 #else
 	call_if_set FLAG_SYS_GAME_CLEAR, Route114_FossilManiacsTunnel_EventScript_MoveFossilManiac
 #endif
@@ -18,6 +20,12 @@ Route114_FossilManiacsTunnel_EventScript_MoveFossilManiac::
 	setobjectmovementtype LOCALID_FOSSIL_MANIAC, MOVEMENT_TYPE_FACE_DOWN
 	return
 
+#if IS_WAYFARER
+Route114_FossilManiacsTunnel_EventScript_ArmCaveInRemark::
+	setvar VAR_FOSSIL_MANIAC_STATE, 1
+	return
+
+#endif
 Route114_FossilManiacsTunnel_OnLoad:
 #if !IS_WAYFARER
 	call_if_unset FLAG_SYS_GAME_CLEAR, Route114_FossilManiacsTunnel_EventScript_CloseDesertUnderpass

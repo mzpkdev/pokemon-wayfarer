@@ -7,7 +7,8 @@
 #if IS_WAYFARER
 
 // .product/specs/league-free-exploration.md: the Easy Chat Events and Moves words are there from the
-// start, so the Berry Master's wife's CHALLENGE CONTEST and SUPER HUSTLE phrases need no League win.
+// start, so the Berry Master's wife's CHALLENGE CONTEST and SUPER HUSTLE phrases need no League win
+// (CHALLENGE, HUSTLE and GREAT BATTLE's words were never gated).
 TEST("League-free exploration: the Easy Chat Events and Moves words are unlocked before any League win")
 {
     WayfarerInitPersistentState();
@@ -18,7 +19,6 @@ TEST("League-free exploration: the Easy Chat Events and Moves words are unlocked
     EXPECT_GT(EasyChat_GetNumWordsInGroup(EC_GROUP_MOVE_2), 0);
     EXPECT(IsEasyChatAnswerUnlocked(EC_WORD_CONTEST));
     EXPECT(IsEasyChatAnswerUnlocked(EC_WORD_SUPER));
-    EXPECT(IsEasyChatAnswerUnlocked(EC_WORD_HUSTLE));
 }
 
 #endif

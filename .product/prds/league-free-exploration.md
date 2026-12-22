@@ -37,8 +37,12 @@ Blend Master.
 
 - Only the League check goes. Badges, field moves and the places' own story
   stay as they are.
-- A League win changes nothing further at these places. The Fossil Maniac's
-  one-time cave-in remark after a Hoenn League win stays.
+- A League win changes nothing further at these places. Lines that assumed one
+  are rewritten to be true either way: the Fossil Maniac warns about the
+  cave-in on the player's first visit to his tunnel, and Vincent in puzzle 8
+  marvels that the player got through seven puzzles rather than that they beat
+  the Champion.
+- Dialogue elsewhere that only changes after a League win is not covered here.
 - Standalone builds keep Emerald's behavior.
 
 ## Playtesting

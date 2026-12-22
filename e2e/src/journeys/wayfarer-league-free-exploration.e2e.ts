@@ -8,6 +8,8 @@ import { type GameMap } from "../harness/game-session/catalog"
 
 type Step = "up" | "right"
 
+const expansionAttendant = 5
+
 const startInHoenn = async (): Promise<GameSession> => {
   const game = await GameSession.launch()
   await game.arrange({
@@ -62,6 +64,8 @@ describe("Wayfarer: League-free exploration", () => {
       try {
         await game.player.warp("fossil-maniacs-tunnel", 6, 3, "up")
         await game.wait.forReady()
+        // His cave-in remark is armed by the first visit, not by a League win.
+        expect(await game.story.var("hoennFossilManiacState")).toBe(1)
         await walkInto(game, "up", "desert-underpass", 3)
       } finally {
         await game.close()
@@ -78,6 +82,15 @@ describe("Wayfarer: League-free exploration", () => {
         await game.player.warp("safari-zone-south", 35, 16, "right")
         await game.wait.forReady()
         await walkInto(game, "right", "safari-zone-southeast", 6)
+        // The expansion's attendant stands a few steps in, at (12, 16).
+        for (let step = 0; step < 6; step++) {
+          await game.controls.press("right", { holdFrames: 18, releaseFrames: 2 })
+          await game.wait.frames(20)
+        }
+        const attendant = (await game.state.read()).objects.find(
+          (object) => object.localId === expansionAttendant && object.mapNum === 13,
+        )
+        expect(attendant?.visible).toBe(true)
       } finally {
         await game.close()
       }

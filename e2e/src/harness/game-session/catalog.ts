@@ -629,6 +629,7 @@ export const storyVars = {
   mahoganyTownState: 0x4072,
   leagueState: 0x4070,
   hoennEliteFourState: 0x709c,
+  hoennFossilManiacState: 0x70cc, // VAR_FOSSIL_MANIAC_STATE in the Hoenn bank
   hoennTrickHouseLevel: 0x7044, // VAR_TRICK_HOUSE_LEVEL in the Hoenn bank
   hoennTrickHouseEntranceState: 0x70a7, // VAR_TRICK_HOUSE_ENTRANCE_STATE in the Hoenn bank
   hoennMeteorFallsState: 0x70bf,
