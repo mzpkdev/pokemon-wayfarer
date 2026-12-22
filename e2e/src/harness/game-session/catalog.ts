@@ -291,6 +291,12 @@ export const maps = {
   "melemele-villa": { mapGroup: 26, mapNum: 0 },
   "route-101": { mapGroup: 31, mapNum: 16 },
   "route-103": { mapGroup: 31, mapNum: 18 },
+  "altering-cave": { mapGroup: 55, mapNum: 106 },
+  "desert-underpass": { mapGroup: 55, mapNum: 98 },
+  "fossil-maniacs-tunnel": { mapGroup: 51, mapNum: 1 },
+  "safari-zone-south": { mapGroup: 57, mapNum: 3 },
+  "safari-zone-southeast": { mapGroup: 57, mapNum: 13 },
+  "trick-house-entrance": { mapGroup: 60, mapNum: 0 },
   "littleroot-town": { mapGroup: 31, mapNum: 9 },
   "lavaridge-town": { mapGroup: 31, mapNum: 12 },
   "lavaridge-gym-1f": { mapGroup: 35, mapNum: 1 },
@@ -623,6 +629,8 @@ export const storyVars = {
   mahoganyTownState: 0x4072,
   leagueState: 0x4070,
   hoennEliteFourState: 0x709c,
+  hoennTrickHouseLevel: 0x7044, // VAR_TRICK_HOUSE_LEVEL in the Hoenn bank
+  hoennTrickHouseEntranceState: 0x70a7, // VAR_TRICK_HOUSE_ENTRANCE_STATE in the Hoenn bank
   hoennMeteorFallsState: 0x70bf,
   hoennMossdeepCityState: 0x705d,
   hoennSootopolisCityState: 0x705e,

@@ -76,6 +76,7 @@ A separate traversal-recovery PRD owns those softlock-prevention and emergency-r
 - Ever Grande's League area, Victory Road, and the Battle Frontier are endgame locations.
 - Sootopolis is unlockable content. This pass does not bypass its Dive entrance, Gym state, Cave of Origin state, or crisis progression.
 - New Mauville, hideouts, legendary rooms, Regi chambers, Safari expansion, and event islands are optional content.
+- Optional places that only waited for a League win (Altering Cave, the Desert Underpass, the Safari Zone expansion and Trick House puzzle 8) open without one under [League-free exploration](league-free-exploration.md).
 - Rusturf Tunnel may retain Rock Smash because it is a shortcut between already reachable settlements.
 - The Route 111 desert uses the survey story above and remains a gated shortcut.
 - This pass does not redesign shortcut rewards or optional encounters unless they block the only settlement route.
@@ -98,6 +99,7 @@ A separate traversal-recovery PRD owns those softlock-prevention and emergency-r
 ## References
 
 - [Wayfarer interregional League circuit](wayfarer-interregional-league-circuit.md)
+- [League-free exploration](league-free-exploration.md)
 - [Badge-free HM field use](hm-field-use.md)
 - [Native HM catch windows](native-hm-catch-windows.md)
 - [Standard Rod fishing](standard-rod-fishing.md)

@@ -5098,6 +5098,17 @@ static void AddMainScreenButtonWindow(void)
     PutWindowTilemap(windowId);
 }
 
+// Emerald unlocks the Events and Moves word groups with the Hall of Fame. Wayfarer has them from
+// the start (.product/specs/league-free-exploration.md).
+static bool8 AreEasyChatEventAndMoveWordsUnlocked(void)
+{
+#if IS_WAYFARER
+    return TRUE;
+#else
+    return HasAnyRegionGameClear();
+#endif
+}
+
 static bool8 IsEasyChatGroupUnlocked(u8 groupId)
 {
     switch (groupId)
@@ -5107,7 +5118,7 @@ static bool8 IsEasyChatGroupUnlocked(u8 groupId)
     case EC_GROUP_EVENTS:
     case EC_GROUP_MOVE_1:
     case EC_GROUP_MOVE_2:
-        return HasAnyRegionGameClear();
+        return AreEasyChatEventAndMoveWordsUnlocked();
     case EC_GROUP_POKEMON_NATIONAL:
         return EasyChatIsNationalPokedexEnabled();
     default:
@@ -5664,7 +5675,7 @@ static void SetUnlockedEasyChatGroups(void)
     for (i = EC_GROUP_TRAINER; i <= EC_GROUP_ADJECTIVES; i++)
         sWordData->unlockedGroupIds[sWordData->numUnlockedGroups++] = i;
 
-    if (HasAnyRegionGameClear())
+    if (AreEasyChatEventAndMoveWordsUnlocked())
     {
         sWordData->unlockedGroupIds[sWordData->numUnlockedGroups++] = EC_GROUP_EVENTS;
         sWordData->unlockedGroupIds[sWordData->numUnlockedGroups++] = EC_GROUP_MOVE_1;

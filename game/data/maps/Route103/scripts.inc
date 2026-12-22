@@ -16,7 +16,12 @@ Route103_EventScript_HideRival::
 	return
 
 Route103_OnLoad:
+#if IS_WAYFARER
+	@ Altering Cave is open without a League win (.product/specs/league-free-exploration.md).
+	call Route103_EventScript_OpenAlteringCave
+#else
 	call_if_set FLAG_SYS_GAME_CLEAR, Route103_EventScript_OpenAlteringCave
+#endif
 	end
 
 Route103_EventScript_OpenAlteringCave::

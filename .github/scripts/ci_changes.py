@@ -23,6 +23,7 @@ BUILD_INPUT_DOCS = frozenset({
     ".product/specs/home-pokedex-lists.md",
     ".product/specs/in-game-clock.md",
     ".product/specs/johto-independent-story-beats.md",
+    ".product/specs/league-free-exploration.md",
     ".product/specs/leagues.md",
     ".product/specs/news-events.md",
     ".product/specs/notable-ambience.md",

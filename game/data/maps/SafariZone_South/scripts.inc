@@ -19,6 +19,13 @@ SafariZone_South_EventScript_EnterSafariZone::
 	end
 
 SafariZone_South_OnTransition:
+#if IS_WAYFARER
+	@ The southeast expansion is open without a League win: the construction workers are gone
+	@ and its attendant is in place, as the Hall of Fame would leave them (.product/specs/league-free-exploration.md). Setting the
+	@ flags here covers every save, however the player reached Hoenn.
+	setflag FLAG_HIDE_SAFARI_ZONE_SOUTH_CONSTRUCTION_WORKERS
+	clearflag FLAG_HIDE_SAFARI_ZONE_SOUTH_EAST_EXPANSION
+#endif
 	call_if_eq VAR_SAFARI_ZONE_STATE, 2, SafariZone_South_EventScript_SetExitAttendantAside
 	end
 
