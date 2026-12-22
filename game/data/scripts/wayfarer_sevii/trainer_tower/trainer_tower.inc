@@ -314,7 +314,13 @@ WayfarerSevii_TrainerTower_Lobby_MartClerk::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_WAYFARER && WAYFARER_TR_MARTS_ENABLED
+	setvar VAR_0x8004, MART_PROFILE_TRAINER_TOWER
+	special WayfarerOpenMartProfile
+	waitstate
+#else
 	pokemart WayfarerSevii_TrainerTower_LobbyMartItems
+#endif
 	msgbox gText_PleaseComeAgain
 	release
 	end

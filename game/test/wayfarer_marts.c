@@ -77,6 +77,10 @@ static const u16 sCeladon[] = { ITEM_LUXURY_BALL, ITEM_POKE_DOLL, ITEM_RETRO_MAI
 static const u16 sSaffron[] = { ITEM_X_SP_ATK, ITEM_X_SP_DEF, ITEM_GUARD_SPEC };
 static const u16 sFuchsia[] = { ITEM_NET_BALL, ITEM_NEST_BALL, ITEM_FLUFFY_TAIL };
 static const u16 sCinnabar[] = { ITEM_BURN_HEAL, ITEM_ESCAPE_ROPE, ITEM_DUSK_BALL };
+static const u16 sThreeIsland[] = { ITEM_NEST_BALL, ITEM_HEAL_BALL, ITEM_X_ATTACK };
+static const u16 sFourIsland[] = { ITEM_DUSK_BALL, ITEM_NET_BALL, ITEM_X_SP_DEF };
+static const u16 sSixIsland[] = { ITEM_DUSK_BALL, ITEM_DIVE_BALL, ITEM_DREAM_MAIL };
+static const u16 sSevenIsland[] = { ITEM_TIMER_BALL, ITEM_DIRE_HIT, ITEM_X_ACCURACY };
 static const u16 sOldale[] = { ITEM_HEAL_BALL, ITEM_NEST_BALL };
 static const u16 sPetalburg[] = { ITEM_NEST_BALL, ITEM_X_DEFENSE, ITEM_ORANGE_MAIL };
 static const u16 sRustboro[] = { ITEM_TIMER_BALL, ITEM_REPEAT_BALL };
@@ -103,6 +107,7 @@ static const u16 sFortreeRetained[] = { ITEM_WOOD_MAIL };
 static const u16 sMossdeepRetained[] = { ITEM_NET_BALL, ITEM_DIVE_BALL, ITEM_X_ATTACK, ITEM_X_DEFENSE };
 static const u16 sSootopolisRetained[] = { ITEM_X_ATTACK, ITEM_X_DEFENSE, ITEM_SHADOW_MAIL };
 static const u16 sLilycoveLeftRetained[] = { ITEM_FLUFFY_TAIL };
+static const u16 sSixIslandRetained[] = { ITEM_DREAM_MAIL };
 static const u16 sLilycoveRightRetained[] = { ITEM_WAVE_MAIL, ITEM_MECH_MAIL };
 static const u16 sVitamins[] = { ITEM_PROTEIN, ITEM_CALCIUM, ITEM_IRON, ITEM_ZINC, ITEM_CARBOS, ITEM_HP_UP };
 static const u16 sTrainerHillRetained[] = { ITEM_X_SPEED, ITEM_X_SP_ATK, ITEM_X_ATTACK, ITEM_X_DEFENSE, ITEM_DIRE_HIT, ITEM_GUARD_SPEC, ITEM_X_ACCURACY };
@@ -154,6 +159,11 @@ static const struct ExpectedProfile sExpectedProfiles[] =
     PROFILE_EMPTY_FACILITY(MART_PROFILE_TRAINER_HILL_HNS, MART_CATEGORY_FACILITY),
     PROFILE_FACILITY(MART_PROFILE_TRAINER_HILL, MART_CATEGORY_FACILITY, sTrainerHillRetained),
     PROFILE_NO_RETAINED(MART_PROFILE_CINNABAR, MART_COMMON_ALL, TRUE, MART_CATEGORY_TOWN, sCinnabar),
+    PROFILE_NO_RETAINED(MART_PROFILE_THREE_ISLAND, MART_COMMON_ALL, TRUE, MART_CATEGORY_TOWN, sThreeIsland),
+    PROFILE_NO_RETAINED(MART_PROFILE_FOUR_ISLAND, MART_COMMON_ALL, TRUE, MART_CATEGORY_TOWN, sFourIsland),
+    PROFILE(MART_PROFILE_SIX_ISLAND, MART_COMMON_ALL, TRUE, MART_CATEGORY_TOWN, sSixIsland, sSixIslandRetained),
+    PROFILE_NO_RETAINED(MART_PROFILE_SEVEN_ISLAND, MART_COMMON_ALL, TRUE, MART_CATEGORY_TOWN, sSevenIsland),
+    PROFILE_EMPTY_FACILITY(MART_PROFILE_TRAINER_TOWER, MART_CATEGORY_FACILITY),
 };
 
 #undef PROFILE
@@ -321,7 +331,7 @@ TEST("Wayfarer town signatures are distinct and two to four items at every tier"
             EXPECT(!same);
         }
     }
-    EXPECT_EQ(townCount, 30);
+    EXPECT_EQ(townCount, 34);
 }
 
 TEST("Wayfarer mart resolver keeps PP supplements and Lilycove's common split exact")

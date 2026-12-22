@@ -18,7 +18,12 @@ from pathlib import Path
 GAME_ROOT = Path(__file__).resolve().parents[2]
 DATA_PATH = GAME_ROOT / "src/data/wayfarer_marts.h"
 DEFAULT_OUTPUT = Path(__file__).with_name("catalog_manifest.json")
-PROFILE_COUNT = 37
+PROFILE_COUNT = 42
+# Sevii maps link Wayfarer-owned scripts from the Sevii manifest, never their
+# FRLG scripts.inc, so their shops are found through that manifest's
+# ``wayfarer_script`` bindings and the scripts under SEVII_SCRIPTS_DIR.
+SEVII_MANIFEST_PATH = GAME_ROOT / "src/data/wayfarer_sevii_maps.json"
+SEVII_SCRIPTS_DIR = GAME_ROOT / "data/scripts/wayfarer_sevii"
 TIER_RATINGS = (0, 4, 16, 30, 40, 55)
 WAYFARER_CONDITIONS = {
     "IS_WAYFARER": True,
@@ -26,6 +31,8 @@ WAYFARER_CONDITIONS = {
     "IS_FRLG": False,
     "WAYFARER_TR_MARTS_ENABLED": True,
     "WAYFARER_LEAGUE_CIRCUIT_ENABLED": True,
+    "WAYFARER_V0_TRAINERS": True,
+    "WAYFARER_LEAGUE_EVENTS": True,
     "OW_SHOW_ITEM_DESCRIPTIONS": 1,
     "OW_ITEM_DESCRIPTIONS_OFF": 0,
     # This audit does not need optional bugfix blocks, but it must balance
@@ -127,6 +134,15 @@ def parse_npc_bindings(binding: dict) -> list[dict]:
     map_data = json.loads(map_path.read_text())
     if map_data["id"] != binding["compiled_map"].split("(")[1].split(")")[0]:
         raise ValueError(f"compiled map mismatch for {binding['map']}")
+    events = map_data.get("object_events", [])
+    script_of = lambda event: event.get("script")
+    record = sevii_records().get(binding["map"])
+    if record is not None:
+        events = [
+            {**event["source"], "wayfarer_script": event.get("wayfarer_script")}
+            for event in record["retained_events"].get("object_events", [])
+        ]
+        script_of = lambda event: event.get("wayfarer_script")
     matches = [
         {
             "local_id": event.get("local_id"),
@@ -135,8 +151,8 @@ def parse_npc_bindings(binding: dict) -> list[dict]:
             "elevation": event["elevation"],
             "visibility_flag": event["flag"],
         }
-        for event in map_data.get("object_events", [])
-        if event.get("script") == binding["script_binding"]
+        for event in events
+        if script_of(event) == binding["script_binding"]
     ]
     if len(matches) != 1:
         raise ValueError(f"expected one map NPC for {binding['profile_id']}, found {len(matches)}")
@@ -213,7 +229,83 @@ def active_wayfarer_map_names() -> set[str]:
     }
     if 'data/maps/wayfarer_cinnabar_full_scripts.inc' in source:
         maps.add("CinnabarIsland_Mart_Frlg")
+    if 'data/wayfarer_sevii_event_scripts.inc' in source:
+        maps |= set(sevii_records())
     return maps
+
+
+def sevii_records() -> dict[str, dict]:
+    """The Sevii manifest's map records, by FRLG source map name."""
+    return {
+        record["source_map"]: record
+        for record in json.loads(SEVII_MANIFEST_PATH.read_text())["maps"]
+    }
+
+
+def sevii_script_sections() -> dict[str, tuple[Path, list[tuple[int, str]]]]:
+    """Active Wayfarer lines under every label of the Sevii-owned scripts."""
+    sections: dict[str, tuple[Path, list[tuple[int, str]]]] = {}
+    for path in sorted(SEVII_SCRIPTS_DIR.rglob("*.inc")):
+        current = None
+        for line_number, line in active_wayfarer_lines(path.read_text()):
+            label = re.match(r"^([A-Za-z0-9_]+)::?\s*$", line)
+            if label:
+                current = label.group(1)
+                if current in sections:
+                    raise ValueError(f"duplicate Sevii script label {current}")
+                sections[current] = (path, [])
+            elif current is not None:
+                sections[current][1].append((line_number, line))
+    return sections
+
+
+def sevii_mart_commands() -> dict[str, list[dict]]:
+    """Active pokemart opcodes reached from each Sevii map's object events."""
+    sections = sevii_script_sections()
+    branch_re = re.compile(r"^\s*(?:goto|call)(?:_if_[A-Za-z0-9_]+)?\s+(?:[^,]+,\s*)*([A-Za-z0-9_]+)\s*$")
+    found: dict[str, list[dict]] = {}
+    for map_name, record in sevii_records().items():
+        roots = {
+            event["wayfarer_script"]
+            for event in record["retained_events"].get("object_events", [])
+            if event.get("wayfarer_script") in sections
+        }
+        reachable, pending = set(roots), list(roots)
+        while pending:
+            for _, line in sections[pending.pop()][1]:
+                branch = branch_re.match(line)
+                if branch and branch.group(1) in sections and branch.group(1) not in reachable:
+                    reachable.add(branch.group(1))
+                    pending.append(branch.group(1))
+        commands = []
+        for label in sorted(reachable):
+            path, lines = sections[label]
+            for line_number, line in lines:
+                command = re.match(r"^\s*pokemart\s+([A-Za-z0-9_]+)", line)
+                if command:
+                    commands.append({
+                        "script_label": label,
+                        "command_index": len(commands) + 1,
+                        "line": line_number,
+                        "root_event": label in roots,
+                        "source": str(path.relative_to(GAME_ROOT)),
+                        "list_label": command.group(1),
+                    })
+        if commands:
+            found[map_name] = commands
+    return found
+
+
+def sevii_mart_list(list_label: str) -> list[str]:
+    """The items of a Sevii pokemart list, up to its ITEM_NONE terminator."""
+    path, lines = sevii_script_sections()[list_label]
+    items = []
+    for _, line in lines:
+        item = re.match(r"^\s*\.2byte\s+(ITEM_[A-Z0-9_]+)", line)
+        if not item or item.group(1) == "ITEM_NONE":
+            break
+        items.append(item.group(1))
+    return items
 
 
 def reachable_mart_commands(map_name: str) -> list[dict]:
@@ -282,12 +374,24 @@ def classify_mart_sources(profiles: list[dict]) -> list[dict]:
         "VioletCity_Mart_EventScript_Clerk",
         "BattleFrontier_Mart_EventScript_Clerk",
         "BattleFrontier_Mart_EventScript_Clerk_hns",
+        # Kanto's opening wraps Viridian's clerk; after the parcel errand it
+        # forwards to the Cherrygrove entry point.
+        "ViridianCity_Mart_EventScript_Clerk",
     }
     rows = []
     converted_entries = set()
     profile_maps = {profile["map"] for profile in profiles}
+    sevii = sevii_mart_commands()
+    sevii_maps = set(sevii_records())
     for map_name in sorted(active_wayfarer_map_names()):
-        for command in reachable_mart_commands(map_name):
+        if map_name in sevii_maps:
+            commands = [
+                {key: command[key] for key in ("script_label", "command_index", "line", "root_event")}
+                for command in sevii.get(map_name, [])
+            ]
+        else:
+            commands = reachable_mart_commands(map_name)
+        for command in commands:
             binding = (map_name, command["script_label"])
             if binding in converted_bindings:
                 classification = "converted"
