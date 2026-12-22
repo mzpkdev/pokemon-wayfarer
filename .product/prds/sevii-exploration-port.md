@@ -80,7 +80,8 @@ The exploration baseline retains the scripts needed for:
 
 - ferry entry, departure, and return;
 - Pokemon Center healing and ordinary PC access;
-- Mart purchases and the Four Island Day Care's ordinary service;
+- Mart purchases, with stock that follows [Trainer Rating tiers](global-tr-pokemarts.md) like
+  every other ordinary mart, and the Four Island Day Care's ordinary service;
 - signs and other fixed map information that does not read or write story
   state; and
 - environmental traversal and local puzzle state.

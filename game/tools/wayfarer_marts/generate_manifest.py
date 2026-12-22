@@ -18,7 +18,17 @@ from pathlib import Path
 GAME_ROOT = Path(__file__).resolve().parents[2]
 DATA_PATH = GAME_ROOT / "src/data/wayfarer_marts.h"
 DEFAULT_OUTPUT = Path(__file__).with_name("catalog_manifest.json")
-PROFILE_COUNT = 37
+PROFILE_COUNT = 41
+# Sevii maps link Wayfarer-owned scripts from the Sevii manifest, never their
+# FRLG scripts.inc, so their clerks are found through that manifest.
+SEVII_MANIFEST_PATH = GAME_ROOT / "src/data/wayfarer_sevii_maps.json"
+SEVII_SERVICES_PATH = GAME_ROOT / "data/scripts/wayfarer_sevii/services.inc"
+SEVII_MART_MAPS = frozenset((
+    "ThreeIsland_Mart_Frlg",
+    "FourIsland_Mart_Frlg",
+    "SixIsland_Mart_Frlg",
+    "SevenIsland_Mart_Frlg",
+))
 TIER_RATINGS = (0, 4, 16, 30, 40, 55)
 WAYFARER_CONDITIONS = {
     "IS_WAYFARER": True,
@@ -26,6 +36,8 @@ WAYFARER_CONDITIONS = {
     "IS_FRLG": False,
     "WAYFARER_TR_MARTS_ENABLED": True,
     "WAYFARER_LEAGUE_CIRCUIT_ENABLED": True,
+    "WAYFARER_V0_TRAINERS": True,
+    "WAYFARER_LEAGUE_EVENTS": True,
     "OW_SHOW_ITEM_DESCRIPTIONS": 1,
     "OW_ITEM_DESCRIPTIONS_OFF": 0,
     # This audit does not need optional bugfix blocks, but it must balance
@@ -127,6 +139,18 @@ def parse_npc_bindings(binding: dict) -> list[dict]:
     map_data = json.loads(map_path.read_text())
     if map_data["id"] != binding["compiled_map"].split("(")[1].split(")")[0]:
         raise ValueError(f"compiled map mismatch for {binding['map']}")
+    events = map_data.get("object_events", [])
+    script_of = lambda event: event.get("script")
+    if binding["map"] in SEVII_MART_MAPS:
+        record = next(
+            record for record in json.loads(SEVII_MANIFEST_PATH.read_text())["maps"]
+            if record["source_map"] == binding["map"]
+        )
+        events = [
+            {**event["source"], "wayfarer_script": event.get("wayfarer_script")}
+            for event in record["retained_events"]["object_events"]
+        ]
+        script_of = lambda event: event.get("wayfarer_script")
     matches = [
         {
             "local_id": event.get("local_id"),
@@ -135,8 +159,8 @@ def parse_npc_bindings(binding: dict) -> list[dict]:
             "elevation": event["elevation"],
             "visibility_flag": event["flag"],
         }
-        for event in map_data.get("object_events", [])
-        if event.get("script") == binding["script_binding"]
+        for event in events
+        if script_of(event) == binding["script_binding"]
     ]
     if len(matches) != 1:
         raise ValueError(f"expected one map NPC for {binding['profile_id']}, found {len(matches)}")
@@ -213,6 +237,8 @@ def active_wayfarer_map_names() -> set[str]:
     }
     if 'data/maps/wayfarer_cinnabar_full_scripts.inc' in source:
         maps.add("CinnabarIsland_Mart_Frlg")
+    if 'data/wayfarer_sevii_event_scripts.inc' in source:
+        maps |= SEVII_MART_MAPS
     return maps
 
 
@@ -282,11 +308,14 @@ def classify_mart_sources(profiles: list[dict]) -> list[dict]:
         "VioletCity_Mart_EventScript_Clerk",
         "BattleFrontier_Mart_EventScript_Clerk",
         "BattleFrontier_Mart_EventScript_Clerk_hns",
+        # Kanto's opening wraps Viridian's clerk; after the parcel errand it
+        # forwards to the Cherrygrove entry point.
+        "ViridianCity_Mart_EventScript_Clerk",
     }
     rows = []
     converted_entries = set()
     profile_maps = {profile["map"] for profile in profiles}
-    for map_name in sorted(active_wayfarer_map_names()):
+    for map_name in sorted(active_wayfarer_map_names() - SEVII_MART_MAPS):
         for command in reachable_mart_commands(map_name):
             binding = (map_name, command["script_label"])
             if binding in converted_bindings:

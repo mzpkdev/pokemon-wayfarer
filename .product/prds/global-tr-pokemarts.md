@@ -7,7 +7,7 @@ Implemented: Yes
 ## Intent
 
 Keep ordinary Poké Marts useful throughout a Wayfarer journey across Kanto,
-Johto and Hoenn. A player returning to an early town should find supplies
+Johto, Hoenn and the Sevii Islands. A player returning to an early town should find supplies
 appropriate to their current Trainer Rating (TR). Local stock should also
 make towns recognizable and give players reasons to visit different shops.
 
@@ -52,7 +52,7 @@ Ordinary towns carry two to four specialty items, with deliberate overlap
 between similar places and different combinations per town. Preserve authored
 identities such as Mossdeep's Net/Dive Balls, Verdanturf's Nest Balls and Fluffy
 Tails, and Rustboro's Timer/Repeat Balls. The specification supplies the complete
-map-by-map selection for all three regions, including inherited battle items
+map-by-map selection for every region with ordinary marts, including inherited battle items
 and mail that remain available in addition to these signatures.
 
 Situational balls, battle consumables and souvenirs provide local identity.
@@ -111,10 +111,12 @@ specification. Existing restrictions on using items still apply.
 
 Apply this feature only to the combined Wayfarer build, including HNS Kanto,
 Johto and imported Hoenn. Standalone HNS, Emerald, FireRed and LeafGreen retain
-their behavior. FRLG Kanto/Sevii map files are outside Wayfarer's ordinary
-Mart coverage except for the selected
+their behavior. FRLG Kanto map files are outside Wayfarer's ordinary Mart
+coverage except for the selected
 [FRLG Cinnabar port](frlg-cinnabar-seafoam-port.md), whose Mart uses the global
 profile defined in the [Mart specification](../specs/global-tr-pokemarts.md).
+The Sevii Islands' four marts (Three, Four, Six and Seven Island) use the same
+tiers: sailing to Sevii early doesn't open late-game stock.
 Alola, Sinjoh and other outlying specialist services are outside the ordinary
 three-region catalog unless explicitly listed in the specification.
 
@@ -147,7 +149,7 @@ claims that ordinary Poké Balls are sold out until a story event.
 ## Playtesting
 
 - Revisit an early town at tier 5 and buy the same essentials available in a late town.
-- Enter each region at low TR and check that ordinary counters follow the same tiers.
+- Enter each region at low TR, the Sevii Islands included, and check that ordinary counters follow the same tiers.
 - Check whether each town's signature goods are useful and recognizable without
   requiring frequent travel solely for everyday supplies.
 - Try the tier thresholds with typical party HP and available money; evaluate

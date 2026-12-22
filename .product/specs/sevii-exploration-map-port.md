@@ -139,7 +139,7 @@ Apply these output rules:
 | Passive flavor NPCs | Omit unless selected by a content layer. |
 | Signs and fixed labels | Retain only when the script has no story read, story write, item delivery, battle, or movement scene. |
 | Pokemon Center and PC service | Retain the ordinary service path; content layers may add their owned actors without replacing the service path. |
-| Mart service | Retain the ordinary clerk and stock dispatch. |
+| Mart service | Retain the ordinary clerk; its stock follows [Global TR Poké Marts](global-tr-pokemarts.md#sevii-island-profiles). |
 | Four Island Day Care | Retain ordinary deposit and withdrawal only. Remove story dialogue and gifts. |
 | Ferry sailors | Retain the shared all-island menu and a guaranteed HNS Vermilion return. |
 | Environmental mechanics | Retain reviewed map-local mechanics needed for collision, currents, ice, holes, boulders, doors, and directional puzzles. |

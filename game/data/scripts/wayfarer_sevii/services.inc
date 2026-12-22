@@ -44,7 +44,13 @@ WayfarerSevii_EventScript_ThreeIslandMart::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_WAYFARER && WAYFARER_TR_MARTS_ENABLED
+	setvar VAR_0x8004, MART_PROFILE_THREE_ISLAND
+	special WayfarerOpenMartProfile
+	waitstate
+#else
 	pokemart WayfarerSevii_ThreeIslandMartItems
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
@@ -54,7 +60,13 @@ WayfarerSevii_EventScript_FourIslandMart::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_WAYFARER && WAYFARER_TR_MARTS_ENABLED
+	setvar VAR_0x8004, MART_PROFILE_FOUR_ISLAND
+	special WayfarerOpenMartProfile
+	waitstate
+#else
 	pokemart WayfarerSevii_FourIslandMartItems
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
@@ -64,7 +76,13 @@ WayfarerSevii_EventScript_SixIslandMart::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_WAYFARER && WAYFARER_TR_MARTS_ENABLED
+	setvar VAR_0x8004, MART_PROFILE_SIX_ISLAND
+	special WayfarerOpenMartProfile
+	waitstate
+#else
 	pokemart WayfarerSevii_SixIslandMartItems
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end
@@ -74,7 +92,13 @@ WayfarerSevii_EventScript_SevenIslandMart::
 	faceplayer
 	message gText_HowMayIServeYou
 	waitmessage
+#if IS_WAYFARER && WAYFARER_TR_MARTS_ENABLED
+	setvar VAR_0x8004, MART_PROFILE_SEVEN_ISLAND
+	special WayfarerOpenMartProfile
+	waitstate
+#else
 	pokemart WayfarerSevii_SevenIslandMartItems
+#endif
 	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
 	release
 	end

@@ -19159,6 +19159,12 @@
           "sha256": "1e4b4246cb2249cb00a1ab319b486da43211a1f848a6654381e94ea96fde6f2c"
         },
         {
+          "label": "WayfarerOpenMartProfile",
+          "kind": "special",
+          "path": "data/specials.inc",
+          "sha256": "1e4b4246cb2249cb00a1ab319b486da43211a1f848a6654381e94ea96fde6f2c"
+        },
+        {
           "label": "GetSeagallopNumber",
           "kind": "special",
           "path": "data/specials.inc",

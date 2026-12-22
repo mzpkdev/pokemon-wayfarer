@@ -12,8 +12,9 @@ reads the player's TR once when a converted counter opens.
 
 This specification covers shared Trainer Rating (TR) essentials and permanent local stock for
 the Wayfarer counters enumerated below. Kanto uses active HNS maps plus the
-implemented FRLG Cinnabar counter defined below. Johto uses HNS maps and Hoenn
-uses imported Emerald maps. It defines the catalog, bindings,
+implemented FRLG Cinnabar counter defined below. Johto uses HNS maps, Hoenn
+uses imported Emerald maps, and the Sevii Islands use their Wayfarer-owned clerk
+scripts. It defines the catalog, bindings,
 script changes and runtime contract. It does not authorize changes
 to Pokémon species, teams, movesets or learnsets.
 
@@ -155,8 +156,8 @@ convert. These are explicit coverage boundaries, not missing profiles.
 
 The ordinary Kanto employees stand at (2,3). Preserve Mt. Moon's Moon Stones,
 drinks and souvenirs, and all Celadon specialist floors. Pallet and HNS
-Cinnabar (not compiled) have no mart to convert. Do not add other FRLG or Sevii marts to
-claim Kanto coverage. Existing alternatives to these signature items remain
+Cinnabar (not compiled) have no mart to convert. Other FRLG Kanto marts are not
+compiled; the Sevii marts have their own profiles below. Existing alternatives to these signature items remain
 available.
 
 ### FRLG Cinnabar Mart
@@ -174,6 +175,30 @@ The FRLG source list contains only common essentials, so the Cinnabar profile
 has no retained stock after the common-ID removal rule. Its profile, binding,
 source-list record, and all-tier outputs are part of the catalog manifest. The
 Mart integration does not alter standalone HNS or FRLG interactions.
+
+### Sevii Island profiles
+
+The four Sevii marts follow the same essentials, ordering, challenge PP
+supplement, price rules and script guard as every other converted town counter.
+No Sevii mart sells an essential before its tier, wherever the player sails
+first.
+
+| Map / counter | Clerk script | Permanent signature IDs |
+| --- | --- | --- |
+| `ThreeIsland_Mart_Frlg` | `WayfarerSevii_EventScript_ThreeIslandMart` | `ITEM_NEST_BALL`, `ITEM_HEAL_BALL`, `ITEM_X_ATTACK` |
+| `FourIsland_Mart_Frlg` | `WayfarerSevii_EventScript_FourIslandMart` | `ITEM_ICE_HEAL`, `ITEM_DUSK_BALL`, `ITEM_NET_BALL` |
+| `SixIsland_Mart_Frlg` | `WayfarerSevii_EventScript_SixIslandMart` | `ITEM_DUSK_BALL`, `ITEM_DIVE_BALL`, `ITEM_DREAM_MAIL` |
+| `SevenIsland_Mart_Frlg` | `WayfarerSevii_EventScript_SevenIslandMart` | `ITEM_TIMER_BALL`, `ITEM_DIRE_HIT`, `ITEM_X_ACCURACY` |
+
+Sevii maps never link their FRLG `scripts.inc`. Each clerk's map event runs the
+Wayfarer script named above, from `data/scripts/wayfarer_sevii/services.inc`,
+which the [Sevii map manifest](sevii-exploration-map-port.md) binds. Each script
+is a direct-profile clerk with the guarded branch described in
+[Clerk interactions](#clerk-interactions); its `#else` branch keeps the old
+fixed list. The retained sources are those fixed lists in `services.inc`: after
+the common-ID removal rule only Six Island's Dream Mail remains. The Sevii
+script checker lists `WayfarerOpenMartProfile` as a reviewed special for the
+`common` module.
 
 ### Hoenn town profiles
 
@@ -250,6 +275,7 @@ Indigo, which explicitly reuses the Frontier source.
 | Mossdeep | `ITEM_NET_BALL`, `ITEM_DIVE_BALL`, `ITEM_X_ATTACK`, `ITEM_X_DEFENSE` |
 | Sootopolis | `ITEM_X_ATTACK`, `ITEM_X_DEFENSE`, `ITEM_SHADOW_MAIL` |
 | Lilycove 2F left | `ITEM_FLUFFY_TAIL` |
+| Six Island | `ITEM_DREAM_MAIL` |
 | Lilycove 2F right | `ITEM_WAVE_MAIL`, `ITEM_MECH_MAIL` |
 | Indigo, both Frontier marts | `ITEM_PROTEIN`, `ITEM_CALCIUM`, `ITEM_IRON`, `ITEM_ZINC`, `ITEM_CARBOS`, `ITEM_HP_UP` |
 | Hoenn Trainer Hill | `ITEM_X_SPEED`, `ITEM_X_SP_ATK`, `ITEM_X_ATTACK`, `ITEM_X_DEFENSE`, `ITEM_DIRE_HIT`, `ITEM_GUARD_SPEC`, `ITEM_X_ACCURACY` |
@@ -425,12 +451,14 @@ files containing `pokemart`. Classify each shop entry as converted, preserved
 specialist, or excluded/inactive with a reason. Check every row in this spec and
 every discovered active mart; reject missing profiles, unclassified counters,
 duplicate bindings and residual legacy stock paths at converted counters.
-Include shared-script users and both Lilycove counters. Outlying-region NULL
+Include shared-script users and both Lilycove counters. The Sevii clerks are
+found through the Sevii map manifest's `wayfarer_script` bindings, since their
+FRLG `scripts.inc` files are not linked. Outlying-region NULL
 callers must be classified and retain legacy behavior, not be reprofiled.
 
 For each profile and every integer TR 0 through 160, test exact expected item
 membership, no duplicates, correct order/terminator, capacity and monotonic
-common stock. Assert that each of the 30 current town-counter signature sets
+common stock. Assert that each of the 34 current town-counter signature sets
 has two to four IDs and that those sets are pairwise distinct. The six facility
 profiles are explicit exceptions with no new signatures. The selected catalog's
 largest list is Mauville in challenge mode at tier 5: 31 unique IDs,
