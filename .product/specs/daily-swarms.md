@@ -40,7 +40,7 @@ Pokémon are still checked first. The wild randomizer doesn't change the species
 
 ### TV news
 
-Every television reports the day's swarms first: see [Televisions](televisions.md#a-broadcast).
+Every television reports its own region's swarm of the day first: see [Televisions](televisions.md#a-broadcast).
 
 ### The lists
 

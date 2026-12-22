@@ -1001,8 +1001,8 @@ gSpecials::
 
 #if IS_WAYFARER
     def_special GetLegendaryResult
-    def_special WildSwarms_BufferNextReport
-    def_special NewsEvents_BufferNextReport
+    def_special WildSwarms_BufferReport
+    def_special NewsEvents_BufferReport
     def_special NewsEvents_ShowReport
     def_special IsTVProgrammeNext
     def_special SetTVProgrammeWatched

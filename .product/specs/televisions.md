@@ -17,16 +17,19 @@ and what programmes air to [TV programmes](tv-programmes.md).
 Every television that runs the shared TV script (`data/scripts/tv.inc`, `EventScript_TV`)
 plays, in order:
 
-1. **POKéMON NEWS.** "It's time for POKéMON NEWS!", then one message for each of today's
-   swarms: the region the player is in first, then the others in the order of
-   [Daily swarms](daily-swarms.md#the-days-swarms). The message gives the map's name, the
-   region, and the stage the swarm most often has at the place's current level, as in
-   "ROUTE 36, JOHTO: SMEARGLE are swarming today!". With no swarm anywhere, it says "No
-   swarms have been reported today. Check in again tomorrow!"
-2. **News events.** For each region with an event today or in the next two days, in the same
-   region order, the event's news as [News events](news-events.md#the-news) defines it.
+1. **POKéMON NEWS.** "It's time for POKéMON NEWS!", then today's
+   [swarm](daily-swarms.md#the-days-swarms) in the region the TV is in
+   (`WildSwarms_PlayerRegion`, the region of the player's map): the map's name and the stage
+   the swarm most often has at the place's current level, as in "ROUTE 36: SMEARGLE are
+   swarming today!". When the region has no swarm today, it says "No swarms have been
+   reported today. Check in again tomorrow!"
+2. **News event.** When the region has an event today or in the next two days, its news as
+   [News events](news-events.md#the-news) defines it.
 3. **One programme,** when one is on the air and none has aired on this map visit, as
    [TV programmes](tv-programmes.md) defines it.
+
+Other regions' swarms and events are never reported. On a map in none of the regions, the
+news has no swarm and no event.
 
 Then the screen goes dark. The news is the same on every viewing, except that an event's
 message changes at 20:00, and it works the same from the first day of a new game, in every
@@ -58,4 +61,4 @@ The original game's mass outbreak doesn't run. One queued in an older save never
 
 ## References
 
-- `data/scripts/tv.inc`, `src/tv.c`, `src/wayfarer_swarms.c` (`WildSwarms_BufferNextReport`).
+- `data/scripts/tv.inc`, `src/tv.c`, `src/wayfarer_swarms.c` (`WildSwarms_BufferReport`), `src/wayfarer_news_events.c` (`NewsEvents_BufferReport`).

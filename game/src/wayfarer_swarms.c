@@ -89,32 +89,19 @@ const struct WildSwarm *WildSwarms_OnMap(u8 mapGroup, u8 mapNum)
     return NULL;
 }
 
-// Report 0 is the player's own region; the others follow in table order.
-enum WildSwarmRegion WildSwarms_RegionOfReport(u32 report)
+enum WildSwarmRegion WildSwarms_PlayerRegion(void)
 {
-    u32 home = WildSwarms_RegionOfMap(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
-
-    if (home >= WILD_SWARM_REGION_COUNT)
-        return report;
-    if (report == 0)
-        return home;
-    return report <= home ? report - 1 : report;
+    return WildSwarms_RegionOfMap(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
 }
 
-bool8 WildSwarms_BufferNextReport(void)
+bool8 WildSwarms_BufferReport(void)
 {
-    while (gSpecialVar_0x8004 < WILD_SWARM_REGION_COUNT)
-    {
-        enum WildSwarmRegion region = WildSwarms_RegionOfReport(gSpecialVar_0x8004++);
-        const struct WildSwarm *swarm = WildSwarms_GetToday(region);
+    const struct WildSwarm *swarm = WildSwarms_GetToday(WildSwarms_PlayerRegion());
 
-        if (swarm == NULL)
-            continue;
-        WayfarerGetPlaceNameOfMap(gStringVar1, swarm->mapGroup, swarm->mapNum);
-        StringCopy(gStringVar2, GetSpeciesName(GetWildSwarmLikelySpecies(swarm)));
-        StringCopy(gStringVar3, WildSwarms_GetRegionName(region));
-        return TRUE;
-    }
-    return FALSE;
+    if (swarm == NULL)
+        return FALSE;
+    WayfarerGetPlaceNameOfMap(gStringVar1, swarm->mapGroup, swarm->mapNum);
+    StringCopy(gStringVar2, GetSpeciesName(GetWildSwarmLikelySpecies(swarm)));
+    return TRUE;
 }
 #endif // IS_WAYFARER

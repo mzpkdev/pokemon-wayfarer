@@ -5,7 +5,6 @@
 
 #if IS_WAYFARER
 #include "event_data.h"
-#include "string_util.h"
 #include "tv.h"
 #include "wayfarer_daily_slots.h"
 #include "constants/tv.h"
@@ -50,25 +49,21 @@ bool8 NewsEvents_IsOnToday(u8 newsKind)
     return FALSE;
 }
 
-// One report a region: today's event, or else the soonest one.
-bool8 NewsEvents_BufferNextReport(void)
+// The player's region's event today, or else its soonest one.
+bool8 NewsEvents_BufferReport(void)
 {
-    while (gSpecialVar_0x8004 < WILD_SWARM_REGION_COUNT)
+    enum WildSwarmRegion region = WildSwarms_PlayerRegion();
+    u32 daysAhead;
+
+    for (daysAhead = 0; daysAhead <= NEWS_EVENT_NOTICE_DAYS; daysAhead++)
     {
-        enum WildSwarmRegion region = WildSwarms_RegionOfReport(gSpecialVar_0x8004++);
-        u32 daysAhead;
+        u32 kind = NewsEvents_GetKind(region, daysAhead);
 
-        for (daysAhead = 0; daysAhead <= NEWS_EVENT_NOTICE_DAYS; daysAhead++)
-        {
-            u32 kind = NewsEvents_GetKind(region, daysAhead);
-
-            if (kind == POKENEWS_NONE)
-                continue;
-            gSpecialVar_0x8005 = kind;
-            gSpecialVar_0x8006 = daysAhead;
-            StringCopy(gStringVar3, WildSwarms_GetRegionName(region));
-            return TRUE;
-        }
+        if (kind == POKENEWS_NONE)
+            continue;
+        gSpecialVar_0x8005 = kind;
+        gSpecialVar_0x8006 = daysAhead;
+        return TRUE;
     }
     return FALSE;
 }

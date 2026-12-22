@@ -49,9 +49,9 @@ whether the opponent is him: in Hoenn that is his event day.
 
 ### The news
 
-For each region with an event today or in the next two days, in the order of
-[Daily swarms](daily-swarms.md#the-days-swarms), a broadcast says "And now, the latest from"
-the region, then the event's own message from the original game, without its old greeting:
+When the region the TV is in (`WildSwarms_PlayerRegion`) has an event today or in the next
+two days, a broadcast says "In other news…", then the event's own message from the original
+game, without its old greeting:
 
 - before the day, the countdown message, with the number of days left;
 - on the day before 20:00, the message that it's on;
@@ -65,5 +65,5 @@ advertises the sale dates keeps his original line.
 
 ## References
 
-- [Daily swarms](daily-swarms.md): the regions and their order.
+- [Daily swarms](daily-swarms.md): the regions.
 - `src/wayfarer_news_events.c`, `src/tv.c` (`IsPokeNewsActive`, `ShowPokeNewsMessage`).

@@ -38,8 +38,8 @@ struct WildSwarmList
 const struct WildSwarmList *WildSwarms_GetList(enum WildSwarmRegion region);
 // The region of a map; WILD_SWARM_REGION_COUNT for a map in none of them.
 enum WildSwarmRegion WildSwarms_RegionOfMap(u8 mapGroup, u8 mapNum);
-// The news goes through the regions in this order: the player's own first, then the rest. Report 0 to WILD_SWARM_REGION_COUNT - 1.
-enum WildSwarmRegion WildSwarms_RegionOfReport(u32 report);
+// The region of the map the player is in, the only one whose news its TVs show.
+enum WildSwarmRegion WildSwarms_PlayerRegion(void);
 const u8 *WildSwarms_GetRegionName(enum WildSwarmRegion region);
 // Today's swarm of a region, or NULL.
 const struct WildSwarm *WildSwarms_GetToday(enum WildSwarmRegion region);
@@ -47,9 +47,8 @@ const struct WildSwarm *WildSwarms_GetToday(enum WildSwarmRegion region);
 const struct WildSwarm *WildSwarms_OnMap(u8 mapGroup, u8 mapNum);
 
 // Scripts (data/scripts/tv.inc).
-// Starting at report VAR_0x8004, buffers today's next swarm (the player's region first):
-// the place in STR_VAR_1, the species in STR_VAR_2 and the region in STR_VAR_3. Moves
-// VAR_0x8004 past it and returns TRUE, or FALSE when no report is left.
-bool8 WildSwarms_BufferNextReport(void);
+// Buffers today's swarm in the player's region: the place in STR_VAR_1 and the species in
+// STR_VAR_2. FALSE when the region has none today.
+bool8 WildSwarms_BufferReport(void);
 
 #endif // GUARD_WAYFARER_SWARMS_H

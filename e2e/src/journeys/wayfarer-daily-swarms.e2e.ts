@@ -7,14 +7,16 @@ import { type RunningSkyEmu } from "../harness/skyemu/server"
 import { readSkyEmuSymbols } from "../harness/skyemu/symbols"
 import { requireSymbolsPath } from "../harness/skyemu/utils"
 
-// TV news (.product/specs/televisions.md#a-broadcast): a new save's TVs report the day's swarms in every
-// region, with no League clear and no Mauville visit. One TV per metatile the games draw.
+// TV news (.product/specs/televisions.md#a-broadcast): a new save's TVs report the day's swarm in their
+// own region only, with no League clear and no Mauville visit. One TV per metatile the games draw.
 // SWARM_SHOTS=<dir> also keeps a screenshot of each screen before and after watching.
 const seed = 0x51ab1e5
 const firstDay = 22_000
 // Shortly before a day with the Lilycove sale and none the day before, under this seed.
 const firstSaleSearchDay = 22_024
 const greeting = "It's time for POKéMON NEWS!"
+const swarmLine = /[A-Z0-9][A-Z0-9 .'é-]*: [^!:]+ are swarming today!/g
+const swarms = (said: string): string[] => said.match(swarmLine) ?? []
 const tvs = [
   { map: "players-house-1f", x: 5, y: 2, region: "JOHTO" },
   { map: "olivine-house-3", x: 2, y: 2, region: "JOHTO" },
@@ -62,12 +64,18 @@ const bulletin = (said: string[]): string =>
 describe.sequential("Wayfarer TV news and daily swarms", () => {
   let game: GameSession
   let swarmDay = 0
+  let johtoSwarm = ""
+  // Each region's swarm lines as its first TV showed them on the swarm day.
+  const regionNews = new Map<string, string[]>()
 
   beforeAll(async () => {
     game = await GameSession.launch()
     await game.arrange({
       checkpoint: "new-bark-after-intro",
-      player: { facing: "up", position: { map: "players-house-1f", x: 5, y: 2 } },
+      player: {
+        facing: "up",
+        position: { map: "players-house-1f", x: 5, y: 2 },
+      },
       determinism: { rngSeed: 1, textSpeed: "instant" },
     })
   })
@@ -75,31 +83,30 @@ describe.sequential("Wayfarer TV news and daily swarms", () => {
     await game?.close()
   })
 
-  it("reports a swarm at home in New Bark on a new save, the player's region first", async () => {
+  it("reports Johto's swarm at home in New Bark on a new save, and no other region's", async () => {
     for (let day = firstDay; day < firstDay + 30; day++) {
       await game.dailySlots.pin({ day, seed })
       await game.player.warp("players-house-1f", 5, 2, "up")
       await game.wait.forReady()
       const said = bulletin(await watch(game))
       expect(said).toContain(greeting)
-      if (/, JOHTO: .* are swarming today!/.test(said)) {
-        expect(said.indexOf("JOHTO")).toBeLessThan(
-          Math.min(
-            ...["KANTO:", "HOENN:", "ALOLA:"].map((r) =>
-              said.includes(r) ? said.indexOf(r) : Infinity,
-            ),
-          ),
-        )
+      expect(swarms(said).length).toBeLessThanOrEqual(1)
+      // The line names the place alone: the news is only ever about its own region.
+      expect(said).not.toMatch(/, (KANTO|JOHTO|HOENN|the SEVII ISLANDS|ALOLA|SINJOH):/)
+      const [swarm] = swarms(said)
+      if (swarm) {
+        johtoSwarm = swarm
+        regionNews.set("JOHTO", [swarm])
         swarmDay = day
         return
       }
-      if (!said.includes("swarming")) expect(said).toContain("No swarms have been reported today.")
+      expect(said).toContain("No swarms have been reported today.")
     }
     throw new Error("Johto had no swarm in 30 days")
   })
 
   for (const tv of tvs)
-    it(`shows the same swarms on the TV in ${tv.map}, and it can be watched again`, async () => {
+    it(`shows only ${tv.region}'s swarm on the TV in ${tv.map}, and it can be watched again`, async () => {
       await game.dailySlots.pin({ day: swarmDay, seed })
       await game.player.warp(tv.map, tv.x, tv.y, "up")
       await game.wait.forReady()
@@ -107,14 +114,16 @@ describe.sequential("Wayfarer TV news and daily swarms", () => {
       const first = bulletin(await watch(game, tv.map))
       await shot(game, `${tv.map}-after`)
       expect(first).toContain(greeting)
-      expect(first).toMatch(/, JOHTO: .* are swarming today!/)
-      const own = first.indexOf(`${tv.region}:`)
-      if (own >= 0) expect(first.slice(0, own)).not.toContain("swarming")
+      expect(swarms(first).length).toBeLessThanOrEqual(1)
+      if (tv.region !== "JOHTO") expect(first).not.toContain(johtoSwarm)
+      const seen = regionNews.get(tv.region)
+      if (seen) expect(swarms(first)).toEqual(seen)
+      else regionNews.set(tv.region, swarms(first))
       expect(bulletin(await watch(game))).toBe(first)
     })
 
   // News events (.product/specs/news-events.md): no TV is watched before the sale is found open.
-  it("opens the Lilycove clear-out sale on its day by itself, and TVs in another region announce it", async () => {
+  it("opens the Lilycove clear-out sale on its day by itself, and only Hoenn's TVs announce it", async () => {
     const saleWoman = 3
     const saleIsOn = async (day: number): Promise<boolean> => {
       await game.dailySlots.pin({ day, seed })
@@ -130,16 +139,20 @@ describe.sequential("Wayfarer TV news and daily swarms", () => {
     }
     await shot(game, "lilycove-sale")
 
-    const news = async (day: number): Promise<string> => {
+    const news = async (day: number, tv: (typeof tvs)[number]): Promise<string> => {
       await game.dailySlots.pin({ day, seed })
-      await game.player.warp("players-house-1f", 5, 2, "up")
+      await game.player.warp(tv.map, tv.x, tv.y, "up")
       await game.wait.forReady()
       return bulletin(await watch(game))
     }
-    const today = await news(saleDay)
-    expect(today).toContain("And now, the latest from HOENN.")
+    const hoenn = (day: number) => news(day, tvs[5])
+    const today = await hoenn(saleDay)
+    expect(today).toContain("In other news")
     expect(today).toContain("clear-out sale has finally arrived!")
-    expect(await news(saleDay - 1)).toContain("clear-out sale will be in just this many days: 1!")
+    expect(await hoenn(saleDay - 1)).toContain("clear-out sale will be in just this many days: 1!")
+    const johto = await news(saleDay, tvs[0])
+    expect(johto).not.toContain("In other news")
+    expect(johto).not.toContain("clear-out sale")
   })
 
   // Gabby and Ty film only in Hoenn; their programme airs on any TV, once, after the news.
@@ -161,7 +174,8 @@ describe.sequential("Wayfarer TV news and daily swarms", () => {
     )
     const first = bulletin(await watch(game))
     expect(first).toContain(greeting)
-    expect(first.indexOf("IN SEARCH OF TRAINERS")).toBeGreaterThan(first.indexOf("JOHTO:"))
+    expect(johtoSwarm).not.toBe("")
+    expect(first.indexOf("IN SEARCH OF TRAINERS")).toBeGreaterThan(first.indexOf(johtoSwarm))
     expect(first).toContain("near ROUTE 118.")
     const second = bulletin(await watch(game))
     expect(second).toContain(greeting)
