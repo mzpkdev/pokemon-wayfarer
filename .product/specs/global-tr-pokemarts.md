@@ -260,6 +260,7 @@ new signature goods.
 | `BattleFrontier_Mart` | `BattleFrontier_Mart_EventScript_Clerk`; full essentials plus retained vitamins |
 | `TrainerHill_Entrance_hns` / clerk 2 at (12,9) | `TrainerHill_Entrance_hns_EventScript_Clerk2`; full essentials |
 | `TrainerHill_Entrance` / clerk at (14,9) | `TrainerHill_Entrance_EventScript_Clerk`; full essentials plus union of authored X/battle items |
+| `TrainerTower_Lobby_Frlg` / clerk at (14,9) | `WayfarerSevii_TrainerTower_Lobby_MartClerk`; full essentials ([Sevii Island profiles](#sevii-island-profiles)) |
 
 HNS Trainer Hill's first clerk at (14,9) remains a battle-item specialist.
 BP exchanges, décor and challenge-admission NPCs are excluded. Facility access
