@@ -186,7 +186,7 @@ first.
 | Map / counter | Clerk script | Permanent signature IDs |
 | --- | --- | --- |
 | `ThreeIsland_Mart_Frlg` | `WayfarerSevii_EventScript_ThreeIslandMart` | `ITEM_NEST_BALL`, `ITEM_HEAL_BALL`, `ITEM_X_ATTACK` |
-| `FourIsland_Mart_Frlg` | `WayfarerSevii_EventScript_FourIslandMart` | `ITEM_ICE_HEAL`, `ITEM_DUSK_BALL`, `ITEM_NET_BALL` |
+| `FourIsland_Mart_Frlg` | `WayfarerSevii_EventScript_FourIslandMart` | `ITEM_DUSK_BALL`, `ITEM_NET_BALL`, `ITEM_X_SP_DEF` |
 | `SixIsland_Mart_Frlg` | `WayfarerSevii_EventScript_SixIslandMart` | `ITEM_DUSK_BALL`, `ITEM_DIVE_BALL`, `ITEM_DREAM_MAIL` |
 | `SevenIsland_Mart_Frlg` | `WayfarerSevii_EventScript_SevenIslandMart` | `ITEM_TIMER_BALL`, `ITEM_DIRE_HIT`, `ITEM_X_ACCURACY` |
 
@@ -198,7 +198,22 @@ is a direct-profile clerk with the guarded branch described in
 fixed list. The retained sources are those fixed lists in `services.inc`: after
 the common-ID removal rule only Six Island's Dream Mail remains. The Sevii
 script checker lists `WayfarerOpenMartProfile` as a reviewed special for the
-`common` module.
+`common` and `trainer_tower` modules.
+
+Two other Sevii counters sell items:
+
+- **Trainer Tower lobby clerk** (`TrainerTower_Lobby_Frlg`,
+  `WayfarerSevii_TrainerTower_Lobby_MartClerk` in
+  `data/scripts/wayfarer_sevii/trainer_tower/trainer_tower.inc`) is a facility
+  counter like Hoenn's Trainer Hill: `MART_PROFILE_TRAINER_TOWER` has the common
+  essentials and nothing else, since its old list held only common items.
+- **Two Island's stall** (`WayfarerSevii_Story_Passive_TwoIsland_0` in
+  `data/scripts/wayfarer_sevii/story/local_services.inc`) is a preserved
+  specialist that sells Repeat and Timer Balls and drinks and snacks from
+  distant lands. It sells no common essential; its old Ultra Ball is gone,
+  since Ultra Balls come from the tiers.
+
+A Sevii shop that keeps its own list must not sell any of the 19 common items.
 
 ### Hoenn town profiles
 
@@ -259,7 +274,8 @@ The baseline retained sets below make the union rule concrete. Items already
 present in a signature appear only once after de-duplication. All converted
 profiles not named here have an empty retained set. Each row's source is the
 literal ordinary `pokemart` list or lists in that map's `scripts.inc`, except
-Indigo, which explicitly reuses the Frontier source.
+Indigo, which explicitly reuses the Frontier source, and the Sevii marts, whose
+lists are in their Wayfarer scripts ([Sevii Island profiles](#sevii-island-profiles)).
 
 | Profile | Retained item IDs in source-union order |
 | --- | --- |
@@ -275,10 +291,10 @@ Indigo, which explicitly reuses the Frontier source.
 | Mossdeep | `ITEM_NET_BALL`, `ITEM_DIVE_BALL`, `ITEM_X_ATTACK`, `ITEM_X_DEFENSE` |
 | Sootopolis | `ITEM_X_ATTACK`, `ITEM_X_DEFENSE`, `ITEM_SHADOW_MAIL` |
 | Lilycove 2F left | `ITEM_FLUFFY_TAIL` |
-| Six Island | `ITEM_DREAM_MAIL` |
 | Lilycove 2F right | `ITEM_WAVE_MAIL`, `ITEM_MECH_MAIL` |
 | Indigo, both Frontier marts | `ITEM_PROTEIN`, `ITEM_CALCIUM`, `ITEM_IRON`, `ITEM_ZINC`, `ITEM_CARBOS`, `ITEM_HP_UP` |
 | Hoenn Trainer Hill | `ITEM_X_SPEED`, `ITEM_X_SP_ATK`, `ITEM_X_ATTACK`, `ITEM_X_DEFENSE`, `ITEM_DIRE_HIT`, `ITEM_GUARD_SPEC`, `ITEM_X_ACCURACY` |
+| Six Island | `ITEM_DREAM_MAIL` |
 
 ### Clerk interactions
 
@@ -452,14 +468,16 @@ specialist, or excluded/inactive with a reason. Check every row in this spec and
 every discovered active mart; reject missing profiles, unclassified counters,
 duplicate bindings and residual legacy stock paths at converted counters.
 Include shared-script users and both Lilycove counters. The Sevii clerks are
-found through the Sevii map manifest's `wayfarer_script` bindings, since their
-FRLG `scripts.inc` files are not linked. Outlying-region NULL
+found by walking every `wayfarer_script` binding in the Sevii map manifest
+through the scripts under `data/scripts/wayfarer_sevii`, since their FRLG
+`scripts.inc` files are not linked. Outlying-region NULL
 callers must be classified and retain legacy behavior, not be reprofiled.
 
 For each profile and every integer TR 0 through 160, test exact expected item
 membership, no duplicates, correct order/terminator, capacity and monotonic
 common stock. Assert that each of the 34 current town-counter signature sets
-has two to four IDs and that those sets are pairwise distinct. The six facility
+has two to four IDs and that those sets are pairwise distinct, and still
+distinct once common items in them are left out. The seven facility
 profiles are explicit exceptions with no new signatures. The selected catalog's
 largest list is Mauville in challenge mode at tier 5: 31 unique IDs,
 including eight distinct signature/retained goods. Treat future capacity

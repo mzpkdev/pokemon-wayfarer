@@ -21976,6 +21976,12 @@
           "implementation_sha256": "2746911b4754d57a98509d4181fbbedfdd0c649b6180e827c4cc31df20d0bd51"
         },
         {
+          "label": "WayfarerOpenMartProfile",
+          "kind": "special",
+          "path": "data/specials.inc",
+          "sha256": "1e4b4246cb2249cb00a1ab319b486da43211a1f848a6654381e94ea96fde6f2c"
+        },
+        {
           "label": "gStringVar4",
           "kind": "script_data",
           "path": "src/string_util.c",

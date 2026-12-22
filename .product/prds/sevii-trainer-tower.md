@@ -18,7 +18,8 @@ Trainer Tower is available whenever the player can reach Seven Island. It does
 not require a league win, a Rainbow Pass, Celio's repair, the National Pokédex,
 another Sevii objective, or a minimum Trainer Rating (TR).
 
-The lobby remains a safe service area with healing, its Mart, challenge
+The lobby remains a safe service area with healing, its Mart (stocked by
+[Trainer Rating tiers](global-tr-pokemarts.md)), challenge
 information, and the records board. Starting, abandoning, winning, or losing a
 challenge never changes ferry destinations or another island's story.
 

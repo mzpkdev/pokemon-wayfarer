@@ -1,6 +1,6 @@
 {
   "generated_from": "game/src/data/wayfarer_marts.h",
-  "profile_count_including_none": 41,
+  "profile_count_including_none": 42,
   "common_items_in_display_order": [
     {
       "minimum_tr": 0,
@@ -5208,9 +5208,9 @@
       "supports_pp_recovery": true,
       "common_category_mask": "MART_COMMON_ALL",
       "signature_ids": [
-        "ITEM_ICE_HEAL",
         "ITEM_DUSK_BALL",
-        "ITEM_NET_BALL"
+        "ITEM_NET_BALL",
+        "ITEM_X_SP_DEF"
       ],
       "retained_source_lists": [
         {
@@ -5231,7 +5231,8 @@
             "ITEM_REPEL",
             "ITEM_ESCAPE_ROPE",
             "ITEM_DUSK_BALL",
-            "ITEM_NET_BALL"
+            "ITEM_NET_BALL",
+            "ITEM_X_SP_DEF"
           ],
           "challenge": [
             "ITEM_POKE_BALL",
@@ -5245,7 +5246,8 @@
             "ITEM_ESCAPE_ROPE",
             "ITEM_ETHER",
             "ITEM_DUSK_BALL",
-            "ITEM_NET_BALL"
+            "ITEM_NET_BALL",
+            "ITEM_X_SP_DEF"
           ]
         },
         "4": {
@@ -5262,7 +5264,8 @@
             "ITEM_REPEL",
             "ITEM_ESCAPE_ROPE",
             "ITEM_DUSK_BALL",
-            "ITEM_NET_BALL"
+            "ITEM_NET_BALL",
+            "ITEM_X_SP_DEF"
           ],
           "challenge": [
             "ITEM_POKE_BALL",
@@ -5278,7 +5281,8 @@
             "ITEM_ESCAPE_ROPE",
             "ITEM_ETHER",
             "ITEM_DUSK_BALL",
-            "ITEM_NET_BALL"
+            "ITEM_NET_BALL",
+            "ITEM_X_SP_DEF"
           ]
         },
         "16": {
@@ -5296,7 +5300,8 @@
             "ITEM_SUPER_REPEL",
             "ITEM_ESCAPE_ROPE",
             "ITEM_DUSK_BALL",
-            "ITEM_NET_BALL"
+            "ITEM_NET_BALL",
+            "ITEM_X_SP_DEF"
           ],
           "challenge": [
             "ITEM_POKE_BALL",
@@ -5314,7 +5319,8 @@
             "ITEM_ETHER",
             "ITEM_ELIXIR",
             "ITEM_DUSK_BALL",
-            "ITEM_NET_BALL"
+            "ITEM_NET_BALL",
+            "ITEM_X_SP_DEF"
           ]
         },
         "30": {
@@ -5335,7 +5341,8 @@
             "ITEM_SUPER_REPEL",
             "ITEM_ESCAPE_ROPE",
             "ITEM_DUSK_BALL",
-            "ITEM_NET_BALL"
+            "ITEM_NET_BALL",
+            "ITEM_X_SP_DEF"
           ],
           "challenge": [
             "ITEM_POKE_BALL",
@@ -5357,7 +5364,8 @@
             "ITEM_ELIXIR",
             "ITEM_MAX_ETHER",
             "ITEM_DUSK_BALL",
-            "ITEM_NET_BALL"
+            "ITEM_NET_BALL",
+            "ITEM_X_SP_DEF"
           ]
         },
         "40": {
@@ -5380,7 +5388,8 @@
             "ITEM_MAX_REPEL",
             "ITEM_ESCAPE_ROPE",
             "ITEM_DUSK_BALL",
-            "ITEM_NET_BALL"
+            "ITEM_NET_BALL",
+            "ITEM_X_SP_DEF"
           ],
           "challenge": [
             "ITEM_POKE_BALL",
@@ -5404,7 +5413,8 @@
             "ITEM_ELIXIR",
             "ITEM_MAX_ETHER",
             "ITEM_DUSK_BALL",
-            "ITEM_NET_BALL"
+            "ITEM_NET_BALL",
+            "ITEM_X_SP_DEF"
           ]
         },
         "55": {
@@ -5429,7 +5439,8 @@
             "ITEM_MAX_REPEL",
             "ITEM_ESCAPE_ROPE",
             "ITEM_DUSK_BALL",
-            "ITEM_NET_BALL"
+            "ITEM_NET_BALL",
+            "ITEM_X_SP_DEF"
           ],
           "challenge": [
             "ITEM_POKE_BALL",
@@ -5456,7 +5467,8 @@
             "ITEM_MAX_ETHER",
             "ITEM_MAX_ELIXIR",
             "ITEM_DUSK_BALL",
-            "ITEM_NET_BALL"
+            "ITEM_NET_BALL",
+            "ITEM_X_SP_DEF"
           ]
         }
       }
@@ -6029,6 +6041,251 @@
             "ITEM_TIMER_BALL",
             "ITEM_DIRE_HIT",
             "ITEM_X_ACCURACY"
+          ]
+        }
+      }
+    },
+    {
+      "profile_id": "MART_PROFILE_TRAINER_TOWER",
+      "map": "TrainerTower_Lobby_Frlg",
+      "compiled_map": "MAP_GROUP(MAP_TRAINER_TOWER_LOBBY), MAP_NUM(MAP_TRAINER_TOWER_LOBBY)",
+      "script_binding": "WayfarerSevii_TrainerTower_Lobby_MartClerk",
+      "category_mask": "MART_CATEGORY_FACILITY",
+      "retained_source": "wayfarer_sevii/trainer_tower/trainer_tower.inc:WayfarerSevii_TrainerTower_LobbyMartItems",
+      "classification": "converted",
+      "npc_bindings": [
+        {
+          "local_id": "LOCALID_TOWER_MART_CLERK",
+          "x": 14,
+          "y": 9,
+          "elevation": 3,
+          "visibility_flag": "0"
+        }
+      ],
+      "supports_pp_recovery": true,
+      "common_category_mask": "MART_COMMON_ALL",
+      "signature_ids": [],
+      "retained_source_lists": [
+        {
+          "label": "wayfarer_sevii/trainer_tower/trainer_tower.inc:WayfarerSevii_TrainerTower_LobbyMartItems",
+          "ids": []
+        }
+      ],
+      "outputs": {
+        "0": {
+          "normal": [
+            "ITEM_POKE_BALL",
+            "ITEM_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_BURN_HEAL",
+            "ITEM_ICE_HEAL",
+            "ITEM_REPEL",
+            "ITEM_ESCAPE_ROPE"
+          ],
+          "challenge": [
+            "ITEM_POKE_BALL",
+            "ITEM_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_BURN_HEAL",
+            "ITEM_ICE_HEAL",
+            "ITEM_REPEL",
+            "ITEM_ESCAPE_ROPE",
+            "ITEM_ETHER"
+          ]
+        },
+        "4": {
+          "normal": [
+            "ITEM_POKE_BALL",
+            "ITEM_GREAT_BALL",
+            "ITEM_POTION",
+            "ITEM_SUPER_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_BURN_HEAL",
+            "ITEM_ICE_HEAL",
+            "ITEM_REPEL",
+            "ITEM_ESCAPE_ROPE"
+          ],
+          "challenge": [
+            "ITEM_POKE_BALL",
+            "ITEM_GREAT_BALL",
+            "ITEM_POTION",
+            "ITEM_SUPER_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_BURN_HEAL",
+            "ITEM_ICE_HEAL",
+            "ITEM_REPEL",
+            "ITEM_ESCAPE_ROPE",
+            "ITEM_ETHER"
+          ]
+        },
+        "16": {
+          "normal": [
+            "ITEM_POKE_BALL",
+            "ITEM_GREAT_BALL",
+            "ITEM_POTION",
+            "ITEM_SUPER_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_BURN_HEAL",
+            "ITEM_ICE_HEAL",
+            "ITEM_REPEL",
+            "ITEM_SUPER_REPEL",
+            "ITEM_ESCAPE_ROPE"
+          ],
+          "challenge": [
+            "ITEM_POKE_BALL",
+            "ITEM_GREAT_BALL",
+            "ITEM_POTION",
+            "ITEM_SUPER_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_BURN_HEAL",
+            "ITEM_ICE_HEAL",
+            "ITEM_REPEL",
+            "ITEM_SUPER_REPEL",
+            "ITEM_ESCAPE_ROPE",
+            "ITEM_ETHER",
+            "ITEM_ELIXIR"
+          ]
+        },
+        "30": {
+          "normal": [
+            "ITEM_POKE_BALL",
+            "ITEM_GREAT_BALL",
+            "ITEM_ULTRA_BALL",
+            "ITEM_POTION",
+            "ITEM_SUPER_POTION",
+            "ITEM_HYPER_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_BURN_HEAL",
+            "ITEM_ICE_HEAL",
+            "ITEM_REVIVE",
+            "ITEM_REPEL",
+            "ITEM_SUPER_REPEL",
+            "ITEM_ESCAPE_ROPE"
+          ],
+          "challenge": [
+            "ITEM_POKE_BALL",
+            "ITEM_GREAT_BALL",
+            "ITEM_ULTRA_BALL",
+            "ITEM_POTION",
+            "ITEM_SUPER_POTION",
+            "ITEM_HYPER_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_BURN_HEAL",
+            "ITEM_ICE_HEAL",
+            "ITEM_REVIVE",
+            "ITEM_REPEL",
+            "ITEM_SUPER_REPEL",
+            "ITEM_ESCAPE_ROPE",
+            "ITEM_ETHER",
+            "ITEM_ELIXIR",
+            "ITEM_MAX_ETHER"
+          ]
+        },
+        "40": {
+          "normal": [
+            "ITEM_POKE_BALL",
+            "ITEM_GREAT_BALL",
+            "ITEM_ULTRA_BALL",
+            "ITEM_POTION",
+            "ITEM_SUPER_POTION",
+            "ITEM_HYPER_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_BURN_HEAL",
+            "ITEM_ICE_HEAL",
+            "ITEM_FULL_HEAL",
+            "ITEM_REVIVE",
+            "ITEM_REPEL",
+            "ITEM_SUPER_REPEL",
+            "ITEM_MAX_REPEL",
+            "ITEM_ESCAPE_ROPE"
+          ],
+          "challenge": [
+            "ITEM_POKE_BALL",
+            "ITEM_GREAT_BALL",
+            "ITEM_ULTRA_BALL",
+            "ITEM_POTION",
+            "ITEM_SUPER_POTION",
+            "ITEM_HYPER_POTION",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_BURN_HEAL",
+            "ITEM_ICE_HEAL",
+            "ITEM_FULL_HEAL",
+            "ITEM_REVIVE",
+            "ITEM_REPEL",
+            "ITEM_SUPER_REPEL",
+            "ITEM_MAX_REPEL",
+            "ITEM_ESCAPE_ROPE",
+            "ITEM_ETHER",
+            "ITEM_ELIXIR",
+            "ITEM_MAX_ETHER"
+          ]
+        },
+        "55": {
+          "normal": [
+            "ITEM_POKE_BALL",
+            "ITEM_GREAT_BALL",
+            "ITEM_ULTRA_BALL",
+            "ITEM_POTION",
+            "ITEM_SUPER_POTION",
+            "ITEM_HYPER_POTION",
+            "ITEM_MAX_POTION",
+            "ITEM_FULL_RESTORE",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_BURN_HEAL",
+            "ITEM_ICE_HEAL",
+            "ITEM_FULL_HEAL",
+            "ITEM_REVIVE",
+            "ITEM_REPEL",
+            "ITEM_SUPER_REPEL",
+            "ITEM_MAX_REPEL",
+            "ITEM_ESCAPE_ROPE"
+          ],
+          "challenge": [
+            "ITEM_POKE_BALL",
+            "ITEM_GREAT_BALL",
+            "ITEM_ULTRA_BALL",
+            "ITEM_POTION",
+            "ITEM_SUPER_POTION",
+            "ITEM_HYPER_POTION",
+            "ITEM_MAX_POTION",
+            "ITEM_FULL_RESTORE",
+            "ITEM_ANTIDOTE",
+            "ITEM_PARALYZE_HEAL",
+            "ITEM_AWAKENING",
+            "ITEM_BURN_HEAL",
+            "ITEM_ICE_HEAL",
+            "ITEM_FULL_HEAL",
+            "ITEM_REVIVE",
+            "ITEM_REPEL",
+            "ITEM_SUPER_REPEL",
+            "ITEM_MAX_REPEL",
+            "ITEM_ESCAPE_ROPE",
+            "ITEM_ETHER",
+            "ITEM_ELIXIR",
+            "ITEM_MAX_ETHER",
+            "ITEM_MAX_ELIXIR"
           ]
         }
       }
@@ -11832,6 +12089,15 @@
       "reason": "Separate legacy specialist, standalone, alternate, or outlying cash-mart call; no approved profile is bound to this script entry."
     },
     {
+      "map": "TwoIsland_Frlg",
+      "script_label": "WayfarerSevii_Story_Passive_TwoIsland_0",
+      "command_index": 1,
+      "line": 726,
+      "root_event": true,
+      "classification": "preserved",
+      "reason": "Separate legacy specialist, standalone, alternate, or outlying cash-mart call; no approved profile is bound to this script entry."
+    },
+    {
       "map": "VioletCity_Mart_hns",
       "script_label": "VioletCity_Mart_EventScript_ClerkLegacy",
       "command_index": 1,
@@ -11995,6 +12261,14 @@
     {
       "map": "SevenIsland_Mart_Frlg",
       "script_label": "WayfarerSevii_EventScript_SevenIslandMart",
+      "command_index": null,
+      "line": null,
+      "classification": "converted",
+      "reason": "Approved global-TR profile opened directly by this map event."
+    },
+    {
+      "map": "TrainerTower_Lobby_Frlg",
+      "script_label": "WayfarerSevii_TrainerTower_Lobby_MartClerk",
       "command_index": null,
       "line": null,
       "classification": "converted",

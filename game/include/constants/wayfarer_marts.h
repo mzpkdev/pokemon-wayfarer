@@ -43,7 +43,8 @@
 #define MART_PROFILE_FOUR_ISLAND                 38
 #define MART_PROFILE_SIX_ISLAND                  39
 #define MART_PROFILE_SEVEN_ISLAND                40
-#define MART_PROFILE_COUNT                       41
+#define MART_PROFILE_TRAINER_TOWER               41
+#define MART_PROFILE_COUNT                       42
 
 #define MART_CLERK_FAMILY_CHERRYGROVE             0
 #define MART_CLERK_FAMILY_VIOLET                  1

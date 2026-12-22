@@ -716,7 +716,8 @@ WayfarerSevii_Story_Passive_OneIsland_2::
 
 
 @ Two Island's outdoor shop exposes its complete local stock without tying
-@ expansion to Lostelle, Champion, National Dex, or network state.
+@ expansion to Lostelle, Champion, National Dex, or network state. It is a
+@ specialist stall: Ultra Balls come from Trainer Rating marts, not from here.
 WayfarerSevii_Story_Passive_TwoIsland_0::
 	lock
 	faceplayer
@@ -729,7 +730,6 @@ WayfarerSevii_Story_Passive_TwoIsland_0::
 
 	.align 2
 WayfarerSevii_Story_TwoIslandShopItems::
-	.2byte ITEM_ULTRA_BALL
 	.2byte ITEM_REPEAT_BALL
 	.2byte ITEM_TIMER_BALL
 	.2byte ITEM_LEMONADE

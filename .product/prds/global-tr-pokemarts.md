@@ -115,10 +115,11 @@ their behavior. FRLG Kanto map files are outside Wayfarer's ordinary Mart
 coverage except for the selected
 [FRLG Cinnabar port](frlg-cinnabar-seafoam-port.md), whose Mart uses the global
 profile defined in the [Mart specification](../specs/global-tr-pokemarts.md).
-The Sevii Islands' four marts (Three, Four, Six and Seven Island) use the same
-tiers: sailing to Sevii early doesn't open late-game stock.
+The Sevii Islands' four marts (Three, Four, Six and Seven Island) and the
+Trainer Tower lobby clerk use the same tiers, and Two Island's stall sells only
+specialty goods: sailing to Sevii early doesn't open late-game stock.
 Alola, Sinjoh and other outlying specialist services are outside the ordinary
-three-region catalog unless explicitly listed in the specification.
+catalog unless explicitly listed in the specification.
 
 Preserve iconic Pokémon species, authored Trainer teams, hand-authored
 movesets, learnsets, encounters, Gym and League battles. This feature also

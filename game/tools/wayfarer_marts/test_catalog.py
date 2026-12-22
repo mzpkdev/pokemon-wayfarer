@@ -51,7 +51,7 @@ SIGNATURES = {
     "MART_PROFILE_FUCHSIA": ("ITEM_NET_BALL", "ITEM_NEST_BALL", "ITEM_FLUFFY_TAIL"),
     "MART_PROFILE_CINNABAR": ("ITEM_BURN_HEAL", "ITEM_ESCAPE_ROPE", "ITEM_DUSK_BALL"),
     "MART_PROFILE_THREE_ISLAND": ("ITEM_NEST_BALL", "ITEM_HEAL_BALL", "ITEM_X_ATTACK"),
-    "MART_PROFILE_FOUR_ISLAND": ("ITEM_ICE_HEAL", "ITEM_DUSK_BALL", "ITEM_NET_BALL"),
+    "MART_PROFILE_FOUR_ISLAND": ("ITEM_DUSK_BALL", "ITEM_NET_BALL", "ITEM_X_SP_DEF"),
     "MART_PROFILE_SIX_ISLAND": ("ITEM_DUSK_BALL", "ITEM_DIVE_BALL", "ITEM_DREAM_MAIL"),
     "MART_PROFILE_SEVEN_ISLAND": ("ITEM_TIMER_BALL", "ITEM_DIRE_HIT", "ITEM_X_ACCURACY"),
     "MART_PROFILE_OLDALE": ("ITEM_HEAL_BALL", "ITEM_NEST_BALL"),
@@ -131,7 +131,7 @@ def main() -> int:
         fail("common catalog or display order differs from approved tiers")
     if tuple((entry["minimum_tr"], entry["item"]) for entry in manifest["challenge_pp_items_in_display_order"]) != PP:
         fail("challenge PP thresholds differ from approved tiers")
-    if len(profiles) != 40 or set(SIGNATURES) - set(profiles):
+    if len(profiles) != 41 or set(SIGNATURES) - set(profiles):
         fail("conversion registry is incomplete")
     if not classifications or any(not row["reason"] for row in classifications):
         fail("every authored mart source needs a preserved/excluded/converted classification")
@@ -210,6 +210,19 @@ def main() -> int:
 
     if len(town_signatures) != 34 or len(set(town_signatures)) != 34:
         fail("town signatures must be 34 pairwise-distinct 2..4 item sets")
+    # A tier-0 common item in a signature adds nothing to the shelf, so towns
+    # must still differ once those are left out.
+    common_ids = {item for _, _, item in COMMON}
+    effective = [frozenset(set(signature) - common_ids) for signature in town_signatures]
+    if len(set(effective)) != len(effective):
+        fail("two towns sell the same local goods once common items are left out")
+    # Sevii shops that keep their own list are specialists: none may sell a
+    # common essential, which would bypass the Trainer Rating tiers.
+    for map_name, commands in generate_manifest.sevii_mart_commands().items():
+        for command in commands:
+            early = common_ids & set(generate_manifest.sevii_mart_list(command["list_label"]))
+            if early:
+                fail(f"Sevii shop {map_name}:{command['script_label']} sells common items {sorted(early)}")
     if max(len(expected_output(profile_id, 55, True)) for profile_id in profiles) != 31:
         fail("largest catalog must remain 31 items")
 
@@ -242,8 +255,9 @@ def main() -> int:
         if profile_id == "MART_PROFILE_CINNABAR":
             source = (GAME_ROOT / "data/maps/wayfarer_cinnabar_full_scripts.inc").read_text()
             guarded = 'data/maps/wayfarer_cinnabar_full_scripts.inc' in (GAME_ROOT / "data/event_scripts.s").read_text()
-        elif map_name in generate_manifest.SEVII_MART_MAPS:
-            source = generate_manifest.SEVII_SERVICES_PATH.read_text()
+        elif map_name in generate_manifest.sevii_records():
+            path, _ = generate_manifest.sevii_script_sections()[profile["script_binding"]]
+            source = path.read_text()
             guarded = GUARD in source
         else:
             source = (GAME_ROOT / "data/maps" / map_name / "scripts.inc").read_text()

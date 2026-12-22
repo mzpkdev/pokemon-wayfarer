@@ -2,23 +2,24 @@ import { expect, it } from "webanvil/test"
 
 import { GameSession } from "../harness/game-session"
 
-// Sevii marts follow Trainer Rating tiers (.product/specs/global-tr-pokemarts.md#sevii-island-profiles):
-// on a new save the first item on each clerk's list is a Poké Ball, where the old fixed lists
-// opened with Ultra Balls.
+// Sevii marts and the Trainer Tower lobby clerk follow Trainer Rating tiers
+// (.product/specs/global-tr-pokemarts.md#sevii-island-profiles): on a new save the first item on
+// each clerk's list is a Poké Ball, where the old fixed lists opened with Ultra Balls.
 const marts = [
-  "sevii-three-island-mart",
-  "sevii-four-island-mart",
-  "sevii-six-island-mart",
-  "sevii-seven-island-mart",
+  { map: "sevii-three-island-mart", x: 3, y: 3, facing: "left" },
+  { map: "sevii-four-island-mart", x: 3, y: 3, facing: "left" },
+  { map: "sevii-six-island-mart", x: 3, y: 3, facing: "left" },
+  { map: "sevii-seven-island-mart", x: 3, y: 3, facing: "left" },
+  { map: "sevii-trainer-tower-lobby", x: 14, y: 11, facing: "up" },
 ] as const
 
-for (const map of marts)
+for (const { map, x, y, facing } of marts)
   it(`sells a Poké Ball, not an Ultra Ball, first at ${map} on a new save`, async () => {
     const game = await GameSession.launch()
     try {
       await game.arrange({
         checkpoint: "new-bark-after-intro",
-        player: { facing: "left", position: { map, x: 3, y: 3 } },
+        player: { facing, position: { map, x, y } },
         determinism: { textSpeed: "instant" },
       })
       const before = await game.state.read()

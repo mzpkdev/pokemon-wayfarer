@@ -18,17 +18,12 @@ from pathlib import Path
 GAME_ROOT = Path(__file__).resolve().parents[2]
 DATA_PATH = GAME_ROOT / "src/data/wayfarer_marts.h"
 DEFAULT_OUTPUT = Path(__file__).with_name("catalog_manifest.json")
-PROFILE_COUNT = 41
+PROFILE_COUNT = 42
 # Sevii maps link Wayfarer-owned scripts from the Sevii manifest, never their
-# FRLG scripts.inc, so their clerks are found through that manifest.
+# FRLG scripts.inc, so their shops are found through that manifest's
+# ``wayfarer_script`` bindings and the scripts under SEVII_SCRIPTS_DIR.
 SEVII_MANIFEST_PATH = GAME_ROOT / "src/data/wayfarer_sevii_maps.json"
-SEVII_SERVICES_PATH = GAME_ROOT / "data/scripts/wayfarer_sevii/services.inc"
-SEVII_MART_MAPS = frozenset((
-    "ThreeIsland_Mart_Frlg",
-    "FourIsland_Mart_Frlg",
-    "SixIsland_Mart_Frlg",
-    "SevenIsland_Mart_Frlg",
-))
+SEVII_SCRIPTS_DIR = GAME_ROOT / "data/scripts/wayfarer_sevii"
 TIER_RATINGS = (0, 4, 16, 30, 40, 55)
 WAYFARER_CONDITIONS = {
     "IS_WAYFARER": True,
@@ -141,14 +136,11 @@ def parse_npc_bindings(binding: dict) -> list[dict]:
         raise ValueError(f"compiled map mismatch for {binding['map']}")
     events = map_data.get("object_events", [])
     script_of = lambda event: event.get("script")
-    if binding["map"] in SEVII_MART_MAPS:
-        record = next(
-            record for record in json.loads(SEVII_MANIFEST_PATH.read_text())["maps"]
-            if record["source_map"] == binding["map"]
-        )
+    record = sevii_records().get(binding["map"])
+    if record is not None:
         events = [
             {**event["source"], "wayfarer_script": event.get("wayfarer_script")}
-            for event in record["retained_events"]["object_events"]
+            for event in record["retained_events"].get("object_events", [])
         ]
         script_of = lambda event: event.get("wayfarer_script")
     matches = [
@@ -238,8 +230,82 @@ def active_wayfarer_map_names() -> set[str]:
     if 'data/maps/wayfarer_cinnabar_full_scripts.inc' in source:
         maps.add("CinnabarIsland_Mart_Frlg")
     if 'data/wayfarer_sevii_event_scripts.inc' in source:
-        maps |= SEVII_MART_MAPS
+        maps |= set(sevii_records())
     return maps
+
+
+def sevii_records() -> dict[str, dict]:
+    """The Sevii manifest's map records, by FRLG source map name."""
+    return {
+        record["source_map"]: record
+        for record in json.loads(SEVII_MANIFEST_PATH.read_text())["maps"]
+    }
+
+
+def sevii_script_sections() -> dict[str, tuple[Path, list[tuple[int, str]]]]:
+    """Active Wayfarer lines under every label of the Sevii-owned scripts."""
+    sections: dict[str, tuple[Path, list[tuple[int, str]]]] = {}
+    for path in sorted(SEVII_SCRIPTS_DIR.rglob("*.inc")):
+        current = None
+        for line_number, line in active_wayfarer_lines(path.read_text()):
+            label = re.match(r"^([A-Za-z0-9_]+)::?\s*$", line)
+            if label:
+                current = label.group(1)
+                if current in sections:
+                    raise ValueError(f"duplicate Sevii script label {current}")
+                sections[current] = (path, [])
+            elif current is not None:
+                sections[current][1].append((line_number, line))
+    return sections
+
+
+def sevii_mart_commands() -> dict[str, list[dict]]:
+    """Active pokemart opcodes reached from each Sevii map's object events."""
+    sections = sevii_script_sections()
+    branch_re = re.compile(r"^\s*(?:goto|call)(?:_if_[A-Za-z0-9_]+)?\s+(?:[^,]+,\s*)*([A-Za-z0-9_]+)\s*$")
+    found: dict[str, list[dict]] = {}
+    for map_name, record in sevii_records().items():
+        roots = {
+            event["wayfarer_script"]
+            for event in record["retained_events"].get("object_events", [])
+            if event.get("wayfarer_script") in sections
+        }
+        reachable, pending = set(roots), list(roots)
+        while pending:
+            for _, line in sections[pending.pop()][1]:
+                branch = branch_re.match(line)
+                if branch and branch.group(1) in sections and branch.group(1) not in reachable:
+                    reachable.add(branch.group(1))
+                    pending.append(branch.group(1))
+        commands = []
+        for label in sorted(reachable):
+            path, lines = sections[label]
+            for line_number, line in lines:
+                command = re.match(r"^\s*pokemart\s+([A-Za-z0-9_]+)", line)
+                if command:
+                    commands.append({
+                        "script_label": label,
+                        "command_index": len(commands) + 1,
+                        "line": line_number,
+                        "root_event": label in roots,
+                        "source": str(path.relative_to(GAME_ROOT)),
+                        "list_label": command.group(1),
+                    })
+        if commands:
+            found[map_name] = commands
+    return found
+
+
+def sevii_mart_list(list_label: str) -> list[str]:
+    """The items of a Sevii pokemart list, up to its ITEM_NONE terminator."""
+    path, lines = sevii_script_sections()[list_label]
+    items = []
+    for _, line in lines:
+        item = re.match(r"^\s*\.2byte\s+(ITEM_[A-Z0-9_]+)", line)
+        if not item or item.group(1) == "ITEM_NONE":
+            break
+        items.append(item.group(1))
+    return items
 
 
 def reachable_mart_commands(map_name: str) -> list[dict]:
@@ -315,8 +381,17 @@ def classify_mart_sources(profiles: list[dict]) -> list[dict]:
     rows = []
     converted_entries = set()
     profile_maps = {profile["map"] for profile in profiles}
-    for map_name in sorted(active_wayfarer_map_names() - SEVII_MART_MAPS):
-        for command in reachable_mart_commands(map_name):
+    sevii = sevii_mart_commands()
+    sevii_maps = set(sevii_records())
+    for map_name in sorted(active_wayfarer_map_names()):
+        if map_name in sevii_maps:
+            commands = [
+                {key: command[key] for key in ("script_label", "command_index", "line", "root_event")}
+                for command in sevii.get(map_name, [])
+            ]
+        else:
+            commands = reachable_mart_commands(map_name)
+        for command in commands:
             binding = (map_name, command["script_label"])
             if binding in converted_bindings:
                 classification = "converted"

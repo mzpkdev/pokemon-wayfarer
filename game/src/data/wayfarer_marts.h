@@ -55,7 +55,7 @@ static const u16 sSignatureSaffron[] = { ITEM_X_SP_ATK, ITEM_X_SP_DEF, ITEM_GUAR
 static const u16 sSignatureFuchsia[] = { ITEM_NET_BALL, ITEM_NEST_BALL, ITEM_FLUFFY_TAIL };
 static const u16 sSignatureCinnabar[] = { ITEM_BURN_HEAL, ITEM_ESCAPE_ROPE, ITEM_DUSK_BALL };
 static const u16 sSignatureThreeIsland[] = { ITEM_NEST_BALL, ITEM_HEAL_BALL, ITEM_X_ATTACK };
-static const u16 sSignatureFourIsland[] = { ITEM_ICE_HEAL, ITEM_DUSK_BALL, ITEM_NET_BALL };
+static const u16 sSignatureFourIsland[] = { ITEM_DUSK_BALL, ITEM_NET_BALL, ITEM_X_SP_DEF };
 static const u16 sSignatureSixIsland[] = { ITEM_DUSK_BALL, ITEM_DIVE_BALL, ITEM_DREAM_MAIL };
 static const u16 sSignatureSevenIsland[] = { ITEM_TIMER_BALL, ITEM_DIRE_HIT, ITEM_X_ACCURACY };
 static const u16 sSignatureOldale[] = { ITEM_HEAL_BALL, ITEM_NEST_BALL };
@@ -156,6 +156,7 @@ static const struct WayfarerMartProfile sWayfarerMartProfiles[MART_PROFILE_COUNT
     [MART_PROFILE_FOUR_ISLAND] = MART_PROFILE_NO_RETAINED(sSignatureFourIsland, MART_COMMON_ALL, TRUE, MART_CATEGORY_TOWN),
     [MART_PROFILE_SIX_ISLAND] = MART_PROFILE_WITH_RETAINED(sSignatureSixIsland, sRetainedSixIsland, MART_COMMON_ALL, TRUE, MART_CATEGORY_TOWN),
     [MART_PROFILE_SEVEN_ISLAND] = MART_PROFILE_NO_RETAINED(sSignatureSevenIsland, MART_COMMON_ALL, TRUE, MART_CATEGORY_TOWN),
+    [MART_PROFILE_TRAINER_TOWER] = MART_PROFILE_EMPTY_FACILITY(MART_CATEGORY_FACILITY),
     [MART_PROFILE_OLDALE] = MART_PROFILE_NO_RETAINED(sSignatureOldale, MART_COMMON_ALL, TRUE, MART_CATEGORY_TOWN),
     [MART_PROFILE_PETALBURG] = MART_PROFILE_WITH_RETAINED(sSignaturePetalburg, sRetainedPetalburg, MART_COMMON_ALL, TRUE, MART_CATEGORY_TOWN),
     [MART_PROFILE_RUSTBORO] = MART_PROFILE_WITH_RETAINED(sSignatureRustboro, sRetainedRustboro, MART_COMMON_ALL, TRUE, MART_CATEGORY_TOWN),
@@ -203,6 +204,7 @@ static const struct WayfarerMartProfile sWayfarerMartProfiles[MART_PROFILE_COUNT
     X(MART_PROFILE_FOUR_ISLAND, "FourIsland_Mart_Frlg", MAP_FOUR_ISLAND_MART, "WayfarerSevii_EventScript_FourIslandMart", MART_CATEGORY_TOWN, "wayfarer_sevii/services.inc:WayfarerSevii_FourIslandMartItems") \
     X(MART_PROFILE_SIX_ISLAND, "SixIsland_Mart_Frlg", MAP_SIX_ISLAND_MART, "WayfarerSevii_EventScript_SixIslandMart", MART_CATEGORY_TOWN, "wayfarer_sevii/services.inc:WayfarerSevii_SixIslandMartItems") \
     X(MART_PROFILE_SEVEN_ISLAND, "SevenIsland_Mart_Frlg", MAP_SEVEN_ISLAND_MART, "WayfarerSevii_EventScript_SevenIslandMart", MART_CATEGORY_TOWN, "wayfarer_sevii/services.inc:WayfarerSevii_SevenIslandMartItems") \
+    X(MART_PROFILE_TRAINER_TOWER, "TrainerTower_Lobby_Frlg", MAP_TRAINER_TOWER_LOBBY, "WayfarerSevii_TrainerTower_Lobby_MartClerk", MART_CATEGORY_FACILITY, "wayfarer_sevii/trainer_tower/trainer_tower.inc:WayfarerSevii_TrainerTower_LobbyMartItems") \
     X(MART_PROFILE_OLDALE, "OldaleTown_Mart", MAP_OLDALE_TOWN_MART, "OldaleTown_Mart_EventScript_Clerk", MART_CATEGORY_TOWN, "OldaleTown_Mart/scripts.inc:OldaleTown_Mart_EventScript_Clerk") \
     X(MART_PROFILE_PETALBURG, "PetalburgCity_Mart", MAP_PETALBURG_CITY_MART, "PetalburgCity_Mart_EventScript_Clerk", MART_CATEGORY_TOWN, "PetalburgCity_Mart/scripts.inc:PetalburgCity_Mart_EventScript_ClerkItems") \
     X(MART_PROFILE_RUSTBORO, "RustboroCity_Mart", MAP_RUSTBORO_CITY_MART, "RustboroCity_Mart_EventScript_Clerk", MART_CATEGORY_TOWN, "RustboroCity_Mart/scripts.inc:RustboroCity_Mart_EventScript_ClerkItems") \
