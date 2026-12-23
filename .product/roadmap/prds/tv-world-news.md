@@ -26,13 +26,14 @@ programme, whenever there's something true to tell. It picks one of four kinds:
 | **Trainer sightings** | A Gym Leader, Elite Four member, Champion or other well-known trainer is at one of their favourite spots in the region today. | "Trainer sightings! MISTY has been spotted at CERULEAN CAPE today." |
 | **Legendary stirrings** | A rumour of a strange cry at a place where a legendary Pokémon waits for you now. It names the place, never the Pokémon. | "Hikers report a strange cry echoing from the POWER PLANT…" |
 | **Harbor report** | One of the region's ships: where it calls and where it sails next. | "Harbor report: the S.S. TIDAL calls at LILYCOVE CITY tonight, bound for SEVEN ISLAND." |
-| **Rising trainer** | Your own badge or League win, for two days after it, on every TV in every region. | "Big news from the PEWTER GYM! A young trainer named {PLAYER} has won the BOULDER BADGE!" |
+| **Rising trainer** | Your own badge or League win, for two days after it, on every TV in every region. | "Big news from KANTO! A young trainer named {PLAYER} has won the BOULDER BADGE!" |
 
 - **Your own news comes first, everywhere.** For two days after you win a badge or a
   League, every TV in every region leads with it: your fame travels.
 - **Otherwise the day decides.** Each region draws which kind of story airs today and
-  which subject, from those that have something true to say. The story stays the same
-  all day, so watching again gives the same report.
+  which subject, from those that have something true to say. The story usually stays
+  the same all day. It changes only when what's true changes: the legendary is driven
+  off, the day's ship has sailed, or a better story turns up.
 - **Always true, and local apart from you.** A story only names a trainer who is there
   now, a place you could go and a legendary you could face there, or a ship that really
   sails. Those stories are always about the TV's own region. Your own deeds are the one
@@ -41,15 +42,18 @@ programme, whenever there's something true to tell. It picks one of four kinds:
 ### What each story checks
 
 - **Trainer sightings:** the trainer is placed at their spot today and isn't walking with
-  you, and you can get there: the spot is in this region, and any field move it needs is
-  one you can use now.
+  you, and you can get there: any field move the way needs is one you can use now, and
+  nothing in the story still bars the way (the guard at Cerulean Cave, for example).
 - **Legendary stirrings:** the legendary isn't caught or settled, isn't resting after you
-  drove it off today, and everything it waits for is done (Trainer Rating, story, puzzle).
+  drove it off today, everything it waits for is done (Trainer Rating, story, puzzle),
+  and you can get there, as for a trainer sighting.
   Its name stays a secret: the rumour only points at the place.
-- **Harbor report:** the ship really calls at that port at that time, counting the S.S.
-  Anne before its captain's reward, a ship away on its maiden voyage, and a closed berth.
+- **Harbor report:** the ship really calls at that port at that time, and the sailing is
+  still to come today. It counts the S.S. Anne waiting for her first departure, the S.S.
+  Aqua waiting for a Johto start's maiden voyage, and a closed berth.
 - **Rising trainer:** only badges and League wins. Trainer Rating stays hidden, as it is
-  everywhere else.
+  everywhere else. The story names the region rather than the Gym town, since one badge
+  can be won in two places.
 
 ## Boundaries
 
@@ -60,7 +64,8 @@ programme, whenever there's something true to tell. It picks one of four kinds:
 - No species names in legendary stirrings, and no numbers for Trainer Rating.
 - No notable passengers in the harbor report: nothing records who is aboard before you
   board.
-- Old saves don't report deeds done before the update.
+- Old saves don't report deeds done before the update. The deed record adds 12 bytes to
+  the save.
 
 ## Presentation
 
