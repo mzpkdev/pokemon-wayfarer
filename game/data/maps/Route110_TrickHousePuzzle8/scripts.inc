@@ -42,8 +42,14 @@ Route110_TrickHousePuzzle8_Text_VincentDefeat:
 	.string "That must mean you're tough, too…$"
 
 Route110_TrickHousePuzzle8_Text_VincentPostBattle:
+#if IS_WAYFARER
+	@ This puzzle no longer waits for a League win (.product/specs/league-free-exploration.md).
+	.string "You got through all seven of the\n"
+	.string "TRICK MASTER's puzzles? That's too much!$"
+#else
 	.string "You've beaten the POKéMON LEAGUE\n"
 	.string "CHAMPION? That's too much!$"
+#endif
 
 Route110_TrickHousePuzzle8_Text_KeiraIntro:
 	.string "Consider yourself lucky to be\n"

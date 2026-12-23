@@ -19,6 +19,12 @@ SafariZone_South_EventScript_EnterSafariZone::
 	end
 
 SafariZone_South_OnTransition:
+#if IS_WAYFARER
+	@ The southeast expansion is open without a League win (.product/specs/league-free-exploration.md).
+	@ These are the flags the Hall of Fame writes; setting them here covers every save.
+	setflag FLAG_HIDE_SAFARI_ZONE_SOUTH_CONSTRUCTION_WORKERS
+	clearflag FLAG_HIDE_SAFARI_ZONE_SOUTH_EAST_EXPANSION
+#endif
 	call_if_eq VAR_SAFARI_ZONE_STATE, 2, SafariZone_South_EventScript_SetExitAttendantAside
 	end
 

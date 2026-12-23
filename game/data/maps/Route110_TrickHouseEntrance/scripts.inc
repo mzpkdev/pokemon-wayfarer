@@ -81,7 +81,12 @@ Route110_TrickHouseEntrance_EventScript_CheckReadyForPuzzle7::
 	return
 
 Route110_TrickHouseEntrance_EventScript_CheckReadyForPuzzle8::
+#if IS_WAYFARER
+	@ The last puzzle follows the seventh, which already needs Hoenn's eighth badge, without a
+	@ League win (.product/specs/league-free-exploration.md).
+#else
 	call_if_unset FLAG_SYS_GAME_CLEAR, Route110_TrickHouseEntrance_EventScript_NotReadyForPuzzle
+#endif
 	return
 
 Route110_TrickHouseEntrance_EventScript_FinishedPuzzles::
