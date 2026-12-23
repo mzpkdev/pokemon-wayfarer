@@ -52,8 +52,13 @@ Route8_Text_BikerHarrisBeaten:
 	.string "F-forgive me!$"
 
 Route8_Text_BikerHarrisAfter:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	.string "Wiped out by some punk kid…$"
+#else
 	.string "Wiped out by some punk from\n"
 	.string "JOHTO…$"
+#endif
 
 Route8_Text_BikerZekeSeen:
 	.string "We're the KANTO POKéMON FEDERA-\n"

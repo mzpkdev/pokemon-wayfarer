@@ -20,6 +20,7 @@ BUILD_INPUT_DOCS = frozenset({
     ".product/specs/daily-swarms.md",
     ".product/specs/daily-world-slots.md",
     ".product/specs/gym-leader-rematches.md",
+    ".product/specs/hns-open-world-region-traversal.md",
     ".product/specs/home-pokedex-lists.md",
     ".product/specs/in-game-clock.md",
     ".product/specs/johto-independent-story-beats.md",

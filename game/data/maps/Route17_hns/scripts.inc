@@ -97,13 +97,24 @@ Route17_EventScript_RematchCharlesTryGiveItem::
 	end
 
 Route17_Text_BikerRileySeen:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	.string "Hey, you! Who said you could ride\n"
+	.string "on our road?$"
+#else
 	.string "Hey, you! You're from JOHTO, huh?$"
+#endif
 
 Route17_Text_BikerRileyBeaten:
 	.string "Whoa, you kick!$"
 
 Route17_Text_BikerRileyAfterBattle:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	.string "Don't get cocky, you punk!$"
+#else
 	.string "Don't get cocky, you JOHTO punk!$"
+#endif
 
 Route17_Text_BikerJoelSeen:
 	.string "Wow. That's a cool BICYCLE!$"
@@ -137,10 +148,20 @@ Route17_Text_BikerCharlesAfterBattle:
 	.string "Take it easy!$"
 
 Route17_Text_RileyRegister:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	.string "Not bad, kid!$"
+#else
 	.string "Not bad for a JOHTO kid!$"
+#endif
 
 Route17_Text_RileyRematchIntro:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	.string "Punks like you can only win once!$"
+#else
 	.string "JOHTO punks can only win once!$"
+#endif
 
 Route17_Text_RileyRematchDefeat:
 	.string "I got kicked...$"

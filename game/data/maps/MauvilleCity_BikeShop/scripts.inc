@@ -194,9 +194,16 @@ MauvilleCity_BikeShop_Text_GuessYouDontNeedBike:
 	.string "any of my BIKES.$"
 
 MauvilleCity_BikeShop_Text_ExplainBikesChooseWhichOne:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	.string "RYDEL: Hm, hm… … … … …\p"
+	.string "You're saying that you came all this\n"
+	.string "way in those SHOES?\p"
+#else
 	.string "RYDEL: Hm, hm… … … … …\p"
 	.string "You're saying that you came all this\n"
 	.string "way from LITTLEROOT?\p"
+#endif
 	.string "My goodness!\n"
 	.string "That's ridiculously far!\p"
 	.string "If you had one of my BIKES, you could\n"

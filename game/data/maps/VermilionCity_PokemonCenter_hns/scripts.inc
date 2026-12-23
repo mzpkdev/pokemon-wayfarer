@@ -40,7 +40,15 @@ VermilionCity_PokemonCenter1F_Text_Sailor:
 	.string "meet and battle trainers.$"
 
 VermilionCity_PokemonCenter1F_Text_BugCatcher:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	.string "Trainers from all over come\n"
+	.string "through VERMILION on the ships.\p"
+	.string "Some of them have BADGES I've\n"
+	.string "never seen before!$"
+#else
 	.string "Oh? You have some BADGES I've\n"
 	.string "never seen before.\p"
 	.string "Oh, I get it. You got them in\n"
 	.string "JOHTO.$"
+#endif

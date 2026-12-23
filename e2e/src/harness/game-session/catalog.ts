@@ -76,6 +76,8 @@ export const maps = {
   "rock-tunnel-b1f": { mapGroup: 24, mapNum: 59 },
   "mt-moon-outside": { mapGroup: 24, mapNum: 58 },
   "vermilion-port-outside": { mapGroup: 15, mapNum: 2 },
+  "saffron-route5-gate": { mapGroup: 23, mapNum: 10 },
+  "ecruteak-route38-gate": { mapGroup: 22, mapNum: 8 },
   "route-13": { mapGroup: 0, mapNum: 53 },
   "route-16": { mapGroup: 0, mapNum: 56 },
   "route-17": { mapGroup: 0, mapNum: 57 },

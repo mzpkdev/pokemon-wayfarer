@@ -114,14 +114,29 @@ SaffronCity_Text_Lass1_ReturnedPart:
 	.string "POKé DOLL--CLEFAIRY.$"
 
 SaffronCity_Text_PokefanM:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	.string "The MAGNET TRAIN zips over to\n"
+	.string "GOLDENROD in JOHTO…\p"
+	.string "When it's running, anyway.$"
+#else
 	.string "You came out from JOHTO?\p"
 	.string "You can zip back home if the\n"
 	.string "MAGNET TRAIN's running.$"
+#endif
 
 SaffronCity_Text_PokefanM_ReturnedPart:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	.string "The MAGNET TRAIN zips over to\n"
+	.string "GOLDENROD in JOHTO.\p"
+	.string "Hop on and you're there in\n"
+	.string "no time!$"
+#else
 	.string "You came out from JOHTO?\p"
 	.string "You can zip back home by hopping\n"
 	.string "on the MAGNET TRAIN.$"
+#endif
 
 SaffronCity_Text_CooltrainerM:
 	.string "I went to the GYM, raring for\n"

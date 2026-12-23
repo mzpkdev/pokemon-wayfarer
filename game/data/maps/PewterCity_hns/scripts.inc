@@ -33,11 +33,12 @@ PewterCity_EventScript_Gramps::
 
 PewterCity_EventScript_GrampsSpeech::
 #if IS_WAYFARER
-	specialvar VAR_RESULT, WayfarerIsJohtoOrigin
-	goto_if_eq VAR_RESULT, FALSE, PewterCity_EventScript_GrampsSpeechAway
-#endif
+	@ One line for every origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	goto PewterCity_EventScript_GrampsSpeechAway
+#else
 	msgbox PewterCity_Text_Gramps, MSGBOX_DEFAULT
 	return
+#endif
 
 PewterCity_EventScript_GrampsSpeechAway::
 	msgbox PewterCity_Text_GrampsAway, MSGBOX_DEFAULT
@@ -117,8 +118,8 @@ PewterCity_Text_BugCatcher:
 	.string "But not every night.$"
 
 PewterCity_Text_GrampsAway:
-	.string "Ah, you came a long way to get out\n"
-	.string "here, didn't you?\p"
+	.string "Ah, you've got the look of a well-\n"
+	.string "traveled young trainer!\p"
 	.string "That brings back memories. When I was\n"
 	.string "young, I went to JOHTO to train.\p"
 	.string "You remind me so much of what I was like\n"

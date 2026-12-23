@@ -369,7 +369,7 @@ as the dialogue audit read them. A mark in the last column means a line names a 
 | TRAINER_TOM_HNS | Route8_hns | say | GYM BADGES give you advantages in battles. |  |
 | TRAINER_HARRIS_HNS | Route8_hns | intro | The way is open again! Now, let's battle! |  |
 | TRAINER_HARRIS_HNS | Route8_hns | defeat | F-forgive me! |  |
-| TRAINER_HARRIS_HNS | Route8_hns | say | Wiped out by some punk from JOHTO… |  |
+| TRAINER_HARRIS_HNS | Route8_hns | say | Wiped out by some punk kid… |  |
 | TRAINER_DWAYNE_HNS | Route8_hns | intro | We're the KANTO POKéMON FEDERATION trainer group. We'll drive you under our wheels! |  |
 | TRAINER_DWAYNE_HNS | Route8_hns | defeat | S-sorry! |  |
 | TRAINER_DWAYNE_HNS | Route8_hns | say | The KANTO POKéMON FEDERATION will never fall! |  |
@@ -487,10 +487,10 @@ as the dialogue audit read them. A mark in the last column means a line names a 
 | TRAINER_BILLY_HNS | Route15_hns | rematch | I've been studying hard! Let me show you what I learned! |  |
 | TRAINER_BILLY_HNS | Route15_hns | rematch | I need to study more… |  |
 | TRAINER_BILLY_HNS | Route15_hns | say | Book smarts aren't everything. I need battle experience too! |  |
-| TRAINER_RILEY_HNS | Route17_hns | intro | Hey, you! You're from JOHTO, huh? |  |
+| TRAINER_RILEY_HNS | Route17_hns | intro | Hey, you! Who said you could ride on our road? |  |
 | TRAINER_RILEY_HNS | Route17_hns | defeat | Whoa, you kick! |  |
-| TRAINER_RILEY_HNS | Route17_hns | say | Don't get cocky, you JOHTO punk! |  |
-| TRAINER_RILEY_HNS | Route17_hns | rematch | JOHTO punks can only win once! |  |
+| TRAINER_RILEY_HNS | Route17_hns | say | Don't get cocky, you punk! |  |
+| TRAINER_RILEY_HNS | Route17_hns | rematch | Punks like you can only win once! |  |
 | TRAINER_RILEY_HNS | Route17_hns | rematch | I got kicked... |  |
 | TRAINER_RILEY_HNS | Route17_hns | say | Maybe I should train in JOHTO after all. |  |
 | TRAINER_JOEL_HNS | Route17_hns | intro | Wow. That's a cool BICYCLE! |  |
