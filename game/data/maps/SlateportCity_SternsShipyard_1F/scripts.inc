@@ -4,8 +4,14 @@ SlateportCity_SternsShipyard_1F_MapScripts::
 SlateportCity_SternsShipyard_1F_EventScript_Dock::
 	lockall
 	setflag FLAG_HIDE_SLATEPORT_CITY_TEAM_AQUA
+#if IS_WAYFARER
+	@ The S.S. Tidal sails from the start in Wayfarer (.product/specs/ss-ferries.md#hoenn-ferry-talk). Dock's Devon
+	@ Goods lines stay until the goods are delivered, League win or not.
+	goto_if_set FLAG_DELIVERED_DEVON_GOODS, SlateportCity_SternsShipyard_1F_EventScript_FerryReady
+#else
 	goto_if_set FLAG_SYS_GAME_CLEAR, SlateportCity_SternsShipyard_1F_EventScript_FerryReady
 	goto_if_set FLAG_DELIVERED_DEVON_GOODS, SlateportCity_SternsShipyard_1F_EventScript_NeedVeteran
+#endif
 	checkitem ITEM_DEVON_PARTS
 	goto_if_eq VAR_RESULT, FALSE, SlateportCity_SternsShipyard_1F_EventScript_NoGoods
 	goto_if_set FLAG_DOCK_REJECTED_DEVON_GOODS, SlateportCity_SternsShipyard_1F_EventScript_GoFindStern
@@ -107,9 +113,15 @@ SlateportCity_SternsShipyard_1F_Text_CouldUseAdviceFromVeteran:
 	.string "who knows the seas…$"
 
 SlateportCity_SternsShipyard_1F_Text_FerryIsReady:
+#if IS_WAYFARER
+	@ The Tidal has sailed from the start, so no "finally" (.product/specs/ss-ferries.md#hoenn-ferry-talk).
+	.string "DOCK: The S.S. TIDAL is a marvel\n"
+	.string "of technology!\p"
+#else
 	.string "DOCK: The ferry is finally ready!\p"
 	.string "The new S.S. TIDAL is truly a marvel\n"
 	.string "of technology!\p"
+#endif
 	.string "But, I get the feeling that we can\n"
 	.string "make something even better.\p"
 	.string "You know, there's never an end to\n"

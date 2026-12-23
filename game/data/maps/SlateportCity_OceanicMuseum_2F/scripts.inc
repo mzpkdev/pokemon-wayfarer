@@ -471,8 +471,14 @@ SlateportCity_OceanicMuseum_2F_Text_SurfaceSeawaterDisplay:
 
 SlateportCity_OceanicMuseum_2F_Text_SSTidalReplica:
 	.string "“THE FERRY S.S. TIDAL\p"
+#if IS_WAYFARER
+	@ The S.S. Tidal sails from the start in Wayfarer (.product/specs/ss-ferries.md#hoenn-ferry-talk).
+	.string "“A scale replica of the ship built\n"
+	.string "at STERN'S SHIPYARD.”$"
+#else
 	.string "“A scale replica of the ship under\n"
 	.string "construction at STERN'S SHIPYARD.”$"
+#endif
 
 SlateportCity_OceanicMuseum_2F_Text_SubmarineReplica:
 	.string "“SUBMARINE EXPLORER 1\p"

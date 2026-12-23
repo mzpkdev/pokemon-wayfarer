@@ -425,10 +425,15 @@ SlateportCity_Harbor_EventScript_CaptSternFerryOrScannerComment::
 	goto_if_eq VAR_TEMP_1, 1, SlateportCity_Harbor_EventScript_TradedScanner
 	checkitem ITEM_SCANNER
 	goto_if_eq VAR_RESULT, TRUE, SlateportCity_Harbor_EventScript_AskToTradeScanner
+#if IS_WAYFARER
+	@ The S.S. Tidal sails from the start in Wayfarer (.product/specs/ss-ferries.md#hoenn-ferry-talk).
+	goto SlateportCity_Harbor_EventScript_FerryFinished
+#else
 	goto_if_set FLAG_SYS_GAME_CLEAR, SlateportCity_Harbor_EventScript_FerryFinished
 	msgbox SlateportCity_Harbor_Text_WontBeLongBeforeWeFinishFerry, MSGBOX_DEFAULT
 	release
 	end
+#endif
 
 SlateportCity_Harbor_EventScript_FerryFinished::
 	msgbox SlateportCity_Harbor_Text_FinishedMakingFerry, MSGBOX_DEFAULT
@@ -620,12 +625,22 @@ SlateportCity_Harbor_Text_WontBeLongBeforeWeFinishFerry:
 	.string "making the ferry!$"
 
 SlateportCity_Harbor_Text_FinishedMakingFerry:
+#if IS_WAYFARER
+	@ The Tidal has sailed from the start, so no "finally" (.product/specs/ss-ferries.md#hoenn-ferry-talk).
+	.string "CAPT. STERN: {PLAYER}{KUN}!\p"
+	.string "The ferry S.S. TIDAL is the pride\n"
+	.string "of our SHIPYARD.\p"
+	.string "We couldn't have built her without\n"
+	.string "all of DOCK's hard work.\p"
+	.string "Please go for a cruise on her!$"
+#else
 	.string "CAPT. STERN: {PLAYER}{KUN}!\p"
 	.string "We finally finished making the ferry\n"
 	.string "S.S. TIDAL!\p"
 	.string "We couldn't have done it without\n"
 	.string "all of DOCK's hard work.\p"
 	.string "Please go for a short cruise on it!$"
+#endif
 
 SlateportCity_Harbor_Text_WouldYouTradeScanner:
 	.string "CAPT. STERN: Oh?\n"

@@ -253,6 +253,14 @@ class Dock(unittest.TestCase):
         badge = play('SlateportCity_SternsShipyard_1F', self.TALK, flags=['FLAG_BADGE07_GET'], items=[PARTS])
         self.assertIn('SlateportCity_SternsShipyard_1F_Text_MeetDockDeliverToStern', badge.messages)
 
+    def test_he_praises_the_ferry_only_after_the_goods_league_win_or_not(self):
+        ready = 'SlateportCity_SternsShipyard_1F_Text_FerryIsReady'
+        for flags in ((DELIVERED_GOODS,), (DELIVERED_GOODS, 'FLAG_SYS_GAME_CLEAR')):
+            self.assertIn(ready, play('SlateportCity_SternsShipyard_1F', self.TALK, flags=flags).messages)
+        won = play('SlateportCity_SternsShipyard_1F', self.TALK, flags=['FLAG_SYS_GAME_CLEAR'], items=[PARTS])
+        self.assertIn('SlateportCity_SternsShipyard_1F_Text_MeetDockDeliverToStern', won.messages)
+        self.assertNotIn(ready, won.messages)
+
     def test_the_woman_outside_goes_by_the_queue(self):
         talk = 'SlateportCity_EventScript_Woman1'
         self.assertEqual(play('SlateportCity', talk).messages, ['SlateportCity_Text_WhatsLongLineOverThere'])
@@ -313,10 +321,12 @@ class SternAndHarbor(unittest.TestCase):
         self.assertEqual(line([escaped]), 'SlateportCity_Harbor_Text_TeamAquaLeftNeedDive')
         self.assertEqual(line([escaped, badge]), 'SlateportCity_Harbor_Text_TeamAquaLeftNeedDive')
         self.assertEqual(line([escaped, spoke]), 'SlateportCity_Harbor_Text_NeedDiveToCatchSub')
-        self.assertEqual(line([escaped, spoke, badge]), 'SlateportCity_Harbor_Text_WontBeLongBeforeWeFinishFerry')
+        # The Tidal sails from the start, so his ferry line says it's finished, no League win needed.
+        ferry = 'SlateportCity_Harbor_Text_FinishedMakingFerry'
+        self.assertEqual(line([escaped, spoke, badge]), ferry)
         # Steven's Dive came first: he sends nobody to Mossdeep for what they already have.
         for flags in ([escaped, badge, 'FLAG_RECEIVED_HM_DIVE'], [badge, 'FLAG_RECEIVED_HM_DIVE']):
-            self.assertEqual(line(flags), 'SlateportCity_Harbor_Text_WontBeLongBeforeWeFinishFerry')
+            self.assertEqual(line(flags), ferry)
 
     def test_the_scanner_trade_does_not_wait_for_aquas_escape(self):
         dive = self.harbor(items=['ITEM_SCANNER'], flags=['FLAG_BADGE07_GET', 'FLAG_RECEIVED_HM_DIVE'])

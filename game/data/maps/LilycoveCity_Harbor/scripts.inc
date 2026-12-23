@@ -503,10 +503,15 @@ LilycoveCity_Harbor_Movement_UnusedBoardFerry:
 LilycoveCity_Harbor_EventScript_Sailor::
 	lock
 	faceplayer
+#if IS_WAYFARER
+	@ The S.S. Tidal sails from the start in Wayfarer (.product/specs/ss-ferries.md#hoenn-ferry-talk).
+	goto LilycoveCity_Harbor_EventScript_SailorFerryAvailable
+#else
 	goto_if_set FLAG_SYS_GAME_CLEAR, LilycoveCity_Harbor_EventScript_SailorFerryAvailable
 	msgbox LilycoveCity_Harbor_Text_SailorFerryUnavailable, MSGBOX_DEFAULT
 	release
 	end
+#endif
 
 LilycoveCity_Harbor_EventScript_SailorFerryAvailable::
 	msgbox LilycoveCity_Harbor_Text_SailorFerryAvailable, MSGBOX_DEFAULT
@@ -654,11 +659,19 @@ LilycoveCity_Harbor_Text_SailorFerryUnavailable:
 	.string "at the SHIPYARD in SLATEPORT.$"
 
 LilycoveCity_Harbor_Text_SailorFerryAvailable:
+#if IS_WAYFARER
+	@ The Tidal has sailed from the start, so no "finally" (.product/specs/ss-ferries.md#hoenn-ferry-talk).
+	.string "The ferry S.S. TIDAL keeps us\n"
+	.string "sailors busy.\p"
+	.string "The folks at the SHIPYARD in SLATEPORT\n"
+	.string "did a fine job on her!$"
+#else
 	.string "The ferry S.S. TIDAL is finally in\n"
 	.string "operation.\p"
 	.string "The folks at the SHIPYARD in SLATEPORT\n"
 	.string "must've worked extra hard.\p"
 	.string "Well, it's my turn to get busy now!$"
+#endif
 
 #if IS_WAYFARER
 LilycoveCity_Harbor_Text_DepartureBoard:
