@@ -122,6 +122,10 @@ Kanto behavior remains available. The dedicated
 later specifications own any optional local starter or campaign entry offered
 to visitors.
 
+People met along the way never guess where the player started: a gate guard,
+a fisher or Rydel speaks in words true for a Johto, Hoenn or Kanto start
+alike.
+
 A visit never replaces the first partner or changes
 the other rival's team. The player's name, party, Bag, money, Pokédex
 records, and completed quests survive every regional visit.

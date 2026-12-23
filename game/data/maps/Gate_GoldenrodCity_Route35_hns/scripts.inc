@@ -92,12 +92,22 @@ Route35GoldenrodGate_Text_ReceivedMonWithMail:
 	.string "{PLAYER} received a POKéMON with MAIL.$"
 
 Route35GoldenrodGate_Text_RandyWeirdTree:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/hns-open-world-region-traversal.md).
+	.string "Make sure to put it at the front of\n"
+	.string "your team when you find my friend!\p"
+	.string "ROUTE 31!\p"
+	.string "Oh, yeah. Folks say there's a weird\n"
+	.string "tree out on ROUTE 36.\p"
+	.string "I wonder if it's still there?$"
+#else
 	.string "Make sure to put it at the front of\n"
 	.string "your team when you find my friend!\p"
 	.string "ROUTE 31!\p"
 	.string "Oh, yeah. There was a weird tree\n"
 	.string "blocking the road.\p"
 	.string "I wonder if it's been cleared?$"
+#endif
 
 Route35GoldenrodGate_Text_CantCarryMoreMon:
 	.string "You can't carry another POKéMON…$"
@@ -115,10 +125,19 @@ Route35GoldenrodGate_Text_RandyMyPalSnoozing:
 	.string "what'd I say?$"
 
 Route35GoldenrodGate_Text_PokefanF_TreeBlocking:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/hns-open-world-region-traversal.md).
+	.string "There's a strange tree in a\n"
+	.string "clearing on ROUTE 36.\p"
+	.string "It wriggles around if you talk to it.\p"
+	.string "I heard it became wild when someone\n"
+	.string "watered it with a SQUIRTBOTTLE.$"
+#else
 	.string "A strange tree is blocking the road.\p"
 	.string "It wriggles around if you talk to it.\p"
 	.string "I heard it became wild when someone\n"
 	.string "watered it with a SQUIRTBOTTLE.$"
+#endif
 
 Route35GoldenrodGate_Text_PokefanF_Lullaby:
 	.string "I like the POKéMON Lullaby they play\n"

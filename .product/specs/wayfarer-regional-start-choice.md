@@ -332,6 +332,27 @@ retain Hoenn's visitor household behavior. Audit Norman, Mom, Oak, and rival
 dialogue that assumes home origin and adapt only affected passages. Shared
 Pokédex receipt is idempotent and never clears, replaces, or downgrades records.
 
+### Origin-neutral townsfolk
+
+People met along the way don't guess where the player started. These lines
+assumed a Johto, New Bark Town or Littleroot start, and each has one Wayfarer
+version, true for any origin and order of play, with no origin check:
+
+| Who | Text label | Wayfarer line, in short |
+| --- | --- | --- |
+| Saffron north gate guard | `Route5_Text_SaffronGateOfficer` (`Gate_SaffronCity_Route5_hns`) | Saffron is the heart of Kanto; how do you like it here? |
+| Saffron City PokéFan | `SaffronCity_Text_PokefanM`, `SaffronCity_Text_PokefanM_ReturnedPart` (`SaffronCity_hns`) | The Magnet Train zips over to Goldenrod (when it's running / hop on) |
+| Vermilion dockside fisher | `VermilionCity_PortOutside_Text_Fisher` | He asks every sailor about the fishing back home; Johto has red Gyarados?! |
+| Vermilion Pokémon Center Bug Catcher | `VermilionCity_PokemonCenter1F_Text_BugCatcher` | Trainers from all over come through on the ships, some with badges he's never seen |
+| Professor Oak, no Kanto badges | `PalletTown_Lab_Text_OakNoKantoBadges` | Kanto's Gym Leaders are as tough as any in the world |
+| Biker Riley, Route 17 | `Route17_Text_BikerRileySeen`, `Route17_Text_BikerRileyAfterBattle`, `Route17_Text_RileyRematchIntro` | "Who said you could ride on our road?" / "you punk!" / "Punks like you can only win once!" |
+| Biker Harris, Route 8 | `Route8_Text_BikerHarrisAfter` | "Wiped out by some punk kid…" |
+| Route 38 gate officer | `Route38_Text_EcruteakGateOfficer` (`Gate_EcruteakCity_Route38_hns`) | Ecruteak is just ahead; you look like you've been on the road a while |
+| New Sinjoh Celebi request | `NewSinjoh_House1_Text_Looking4Celebi` (first page) | "You look like you've come a long way!" |
+| Rydel, Mauville | `MauvilleCity_BikeShop_Text_ExplainBikesChooseWhichOne` (first page) | "You came all this way on foot?" in place of "from LITTLEROOT?" |
+
+Standalone builds keep the original text.
+
 ### Shared equipment and local recovery
 
 Every origin gets the Pokégear and the Running Shoes at the start of its own

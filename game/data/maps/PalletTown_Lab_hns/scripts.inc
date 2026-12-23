@@ -1542,11 +1542,20 @@ PalletTown_Lab_Text_OakOpenIndigoPlateau:
 	.string "Good luck, {PLAYER}!$"
 
 PalletTown_Lab_Text_OakNoKantoBadges:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	.string "OAK: Hmm? You're not collecting\n"
+	.string "KANTO GYM BADGES?\p"
+	.string "The GYM LEADERS in KANTO are as\n"
+	.string "tough as any in the world.\p"
+	.string "I recommend that you challenge them.$"
+#else
 	.string "OAK: Hmm? You're not collecting\n"
 	.string "KANTO GYM BADGES?\p"
 	.string "The GYM LEADERS in KANTO are as\n"
 	.string "tough as any you battled in JOHTO.\p"
 	.string "I recommend that you challenge them.$"
+#endif
 
 PalletTown_Lab_Text_OakYesKantoBadges:
 	.string "OAK: Ah, you're collecting KANTO\n"

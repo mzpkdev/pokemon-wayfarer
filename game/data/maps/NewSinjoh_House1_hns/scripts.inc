@@ -36,9 +36,16 @@ NewSinjoh_House1_EventScript_GiveWooperPaldea::
     end
 
 NewSinjoh_House1_Text_Looking4Celebi:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	.string "Hey there, Trainer!\p"
+	.string "You look like you've come a long\n"
+	.string "way!\p"
+#else
     .string "Hey there, Trainer!\p"
 	.string "You came all the way from\n"
 	.string "NEW BARK TOWN?\p"
+#endif
 	.string "I have a request for someone as\n"
 	.string "well traveled as you are.\l"
 	.string "You see, my favorite POKEMON in the\l"
