@@ -313,10 +313,12 @@ class SternAndHarbor(unittest.TestCase):
         self.assertEqual(line([escaped]), 'SlateportCity_Harbor_Text_TeamAquaLeftNeedDive')
         self.assertEqual(line([escaped, badge]), 'SlateportCity_Harbor_Text_TeamAquaLeftNeedDive')
         self.assertEqual(line([escaped, spoke]), 'SlateportCity_Harbor_Text_NeedDiveToCatchSub')
-        self.assertEqual(line([escaped, spoke, badge]), 'SlateportCity_Harbor_Text_WontBeLongBeforeWeFinishFerry')
+        # The Tidal sails from the start, so his ferry line says it's finished, no League win needed.
+        ferry = 'SlateportCity_Harbor_Text_FinishedMakingFerry'
+        self.assertEqual(line([escaped, spoke, badge]), ferry)
         # Steven's Dive came first: he sends nobody to Mossdeep for what they already have.
         for flags in ([escaped, badge, 'FLAG_RECEIVED_HM_DIVE'], [badge, 'FLAG_RECEIVED_HM_DIVE']):
-            self.assertEqual(line(flags), 'SlateportCity_Harbor_Text_WontBeLongBeforeWeFinishFerry')
+            self.assertEqual(line(flags), ferry)
 
     def test_the_scanner_trade_does_not_wait_for_aquas_escape(self):
         dive = self.harbor(items=['ITEM_SCANNER'], flags=['FLAG_BADGE07_GET', 'FLAG_RECEIVED_HM_DIVE'])

@@ -164,10 +164,15 @@ LilycoveCity_EventScript_MuseumSignNoPaintings::
 
 LilycoveCity_EventScript_HarborSign::
 	lockall
+#if IS_WAYFARER
+	@ The S.S. Tidal sails from the start in Wayfarer (.product/specs/ss-ferries.md#hoenn-ferry-talk).
+	goto LilycoveCity_EventScript_HarborSignFerryReady
+#else
 	goto_if_set FLAG_SYS_GAME_CLEAR, LilycoveCity_EventScript_HarborSignFerryReady
 	msgbox LilycoveCity_Text_HarborSignUnderConstruction, MSGBOX_DEFAULT
 	releaseall
 	end
+#endif
 
 LilycoveCity_EventScript_HarborSignFerryReady::
 	msgbox LilycoveCity_Text_HarborSign, MSGBOX_DEFAULT
