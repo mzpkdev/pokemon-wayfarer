@@ -25,25 +25,26 @@ programme. When this lands, the [Televisions](../../specs/televisions.md#a-broad
 broadcast list gains this step, and the new special is added to `data/specials.inc`, which
 re-pins that file's hashes.
 
-The story uses the same region as the rest of the broadcast, `WildSwarms_PlayerRegion()`.
-A map in none of the regions has no story.
+The story uses the same region as the rest of the broadcast, `WildSwarms_PlayerRegion()`,
+except the rising trainer story, which airs everywhere. A map in none of the regions has
+no story other than the rising trainer story.
 
 ### Picking the story
 
 For region `R` and today's day (`DailySlots_GetStampedDay()`):
 
-1. **Rising trainer first.** If the saved deed's region is `R` and it was recorded today
-   or yesterday (`TV_RISING_TRAINER_DAYS`, 2), the story is the rising trainer story.
-2. **Today's chance.** Otherwise, `roll(DAILY_ROLL_TV_STORY, R, 0) % 100` under
-   `TV_WORLD_STORY_CHANCE` (placeholder: 100) means a story airs today.
-3. **The kind.** Build the list of kinds that have at least one subject right now, in the
+1. **Rising trainer first.** If a deed is saved and was recorded today or yesterday
+   (`TV_RISING_TRAINER_DAYS`, 2), the story is the rising trainer story, whatever region
+   the deed belongs to and whatever region `R` is. This is the one story that isn't local.
+2. **The kind.** Build the list of kinds that have at least one subject right now, in the
    fixed order trainer sightings, legendary stirrings, harbor report. If it's empty,
    there's no story. Otherwise the kind is entry `roll(DAILY_ROLL_TV_STORY_KIND, R, 0) %
    count`.
-4. **The subject.** List the kind's subjects in the fixed order given below. The subject
+3. **The subject.** List the kind's subjects in the fixed order given below. The subject
    is entry `roll(DAILY_ROLL_TV_STORY_PICK, R, kind) % count`.
 
-`DAILY_ROLL_TV_STORY`, `DAILY_ROLL_TV_STORY_KIND` and `DAILY_ROLL_TV_STORY_PICK` are
+Every broadcast carries a story whenever one has a subject. `DAILY_ROLL_TV_STORY_KIND` and
+`DAILY_ROLL_TV_STORY_PICK` are
 appended to `enum DailyRollKind`, so existing draws don't change. Nothing about the pick
 is saved. Every viewing runs the pick again on the current state, so the story is the
 same all day. If its subject stops being true, for example the legendary is driven off
@@ -178,7 +179,8 @@ cleared stages are compared with the snapshot:
 Recording happens when the change is noticed, which is the next map load after the badge
 or win, the same day in practice.
 
-**Region and text:** a badge's region is its own. A League stage's region is the region
+**Region and text:** the deed's region is used only for its names, not for where it
+airs. A badge's region is its own. A League stage's region is the region
 of that stage's League in the [League circuit](../../specs/wayfarer-interregional-league-circuit.md).
 A static table gives each region's eight badge names and Gym towns. `{STR_VAR_1}` is the
 Gym town and `{STR_VAR_2}` the badge name:
@@ -202,14 +204,12 @@ opens with "In other news…" first.
 
 | Name | Placeholder | Meaning |
 | --- | --- | --- |
-| `TV_WORLD_STORY_CHANCE` | 100 | percent of days a region airs a world story, when one is available |
-| `TV_RISING_TRAINER_DAYS` | 2 | days, counting the deed's day, that a region leads with the player's deed |
+| `TV_RISING_TRAINER_DAYS` | 2 | days, counting the deed's day, that every TV leads with the player's deed |
 
 ## Open questions
 
 - Each Sinjoh Regi's and each Tapu's unlock condition, and every table entry's settled
   flag, are to be confirmed against their scripts before the table is written.
-- Whether the rising trainer story should also air in other regions (see the PRD).
 
 ## References
 
