@@ -1,6 +1,6 @@
 # TV world news
 
-Implemented: No
+Implemented: Yes
 
 Specification: [TV world news](../specs/tv-world-news.md)
 
@@ -8,7 +8,7 @@ All numbers are tunable.
 
 ## Intent
 
-The [television](../../prds/televisions.md) already tells you about today's swarm and a
+The [television](../prds/televisions.md) already tells you about today's swarm and a
 coming sale. TV world news adds one more story about the region: something true that is
 going on right now and is worth a trip. Someone you can meet, a place where something
 stirs, a ship you can catch, or the news that you yourself made. A TV becomes a reason
@@ -26,7 +26,7 @@ programme, whenever there's something true to tell. It picks one of four kinds:
 | **Trainer sightings** | A Gym Leader, Elite Four member, Champion or other well-known trainer is at one of their favourite spots in the region today. | "Trainer sightings! MISTY has been spotted at CERULEAN CAPE today." |
 | **Legendary stirrings** | A rumour of a strange cry at a place where a legendary Pokémon waits for you now. It names the place, never the Pokémon. | "Hikers report a strange cry echoing from the POWER PLANT…" |
 | **Harbor report** | One of the region's ships: where it calls and where it sails next. | "Harbor report: the S.S. TIDAL calls at LILYCOVE CITY tonight, bound for SEVEN ISLAND." |
-| **Rising trainer** | Your own badge or League win, for two days after it, on every TV in every region. | "Big news from KANTO! A young trainer named {PLAYER} has won the BOULDER BADGE!" |
+| **Rising trainer** | Your own badge or League win, for two days after it, on every TV in every region. | "Big news from JOHTO! A young trainer named {PLAYER} has won the ZEPHYR BADGE!" |
 
 - **Your own news comes first, everywhere.** For two days after you win a badge or a
   League, every TV in every region leads with it: your fame travels.
@@ -46,8 +46,11 @@ programme, whenever there's something true to tell. It picks one of four kinds:
   nothing in the story still bars the way (the guard at Cerulean Cave, for example).
 - **Legendary stirrings:** the legendary isn't caught or settled, isn't resting after you
   drove it off today, everything it waits for is done (Trainer Rating, story, puzzle),
-  and you can get there, as for a trainer sighting.
-  Its name stays a secret: the rumour only points at the place.
+  and you can get there, as for a trainer sighting. Its name stays a secret: the rumour
+  only points at the place.
+- **When in doubt, leave it out.** Where it's unclear what a place's way in needs, the
+  check asks for more, so a doubtful story doesn't air rather than send you somewhere you
+  can't reach.
 - **Harbor report:** the ship really calls at that port at that time, and the sailing is
   still to come today. It counts the S.S. Anne waiting for her first departure, the S.S.
   Aqua waiting for a Johto start's maiden voyage, and a closed berth.
@@ -69,9 +72,10 @@ programme, whenever there's something true to tell. It picks one of four kinds:
 
 ## Presentation
 
-Each story is one or two pages in the news anchor's voice, after "In other news…" when a
-news event aired, or straight after the swarm otherwise. Its first words name the
-segment ("Trainer sightings!", "Harbor report:"), so a regular viewer learns them.
+Each story is two pages in the news anchor's voice. "In other news…" comes before it, once:
+after the swarm when no news event aired, or before the event when one did. Its first
+words name the segment ("Trainer sightings!", "Harbor report!"), so a regular viewer
+learns them.
 
 ## Playtesting
 
@@ -83,6 +87,6 @@ segment ("Trainer sightings!", "Harbor report:"), so a regular viewer learns the
 
 ## References
 
-- [Televisions](../../prds/televisions.md), [Notable haunts](../../prds/notable-haunts.md),
-  [Legendaries never faint](../../prds/legendaries-never-faint.md),
-  [S.S. ferries](../../prds/ss-ferries.md), [Player Trainer Rating](../../prds/player-trainer-rating.md)
+- [Televisions](televisions.md), [Notable haunts](notable-haunts.md),
+  [Legendaries never faint](legendaries-never-faint.md),
+  [S.S. ferries](ss-ferries.md), [Player Trainer Rating](player-trainer-rating.md)

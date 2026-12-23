@@ -4,6 +4,7 @@
 #include "wayfarer_daily_slots.h"
 #include "notable_haunts.h"
 #include "wayfarer_ferry.h"
+#include "wayfarer_tv_world_news.h"
 #include "wayfarer_berry_ground.h"
 #include "trainer_only_encounter.h"
 #include "league_circuit.h"
@@ -626,6 +627,8 @@ void LoadObjEventTemplatesFromHeader(void)
     DailySlots_OnMapLoad();
     // Haunt placement follows the day (and world progress) before anything spawns.
     NotableHaunts_UpdatePlacement();
+    // TV world news notices a new badge or League win on the day's terms.
+    TvWorldNews_OnMapLoad();
     DailyItems_RewriteTemplates();
     DailyTrainers_RewriteTemplates();
 #endif

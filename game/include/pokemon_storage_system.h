@@ -11,6 +11,7 @@
 #include "wayfarer_world_data.h"
 #include "wayfarer_daily_slots.h"
 #include "wayfarer_ferry.h"
+#include "wayfarer_tv_world_news.h"
 #endif
 
 // Wayfarer gives up the 14th box to make room in PokemonStorage for the saved
@@ -49,6 +50,7 @@ struct PokemonStorage
     struct WayfarerDailySlots dailySlots;
     struct WayfarerVoyage voyage;
     struct NotableTradedSlot notableTradedSlots[NOTABLE_TRADE_RECORD_COUNT];
+    struct TvWorldNewsRecord tvWorldNews;   // TV world news: the player's newest deed
 #endif
 };
 

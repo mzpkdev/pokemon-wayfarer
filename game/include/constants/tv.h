@@ -292,4 +292,13 @@
 #define BRAVOTOWER_STATE_RESPONSE_UNSATISFIED 13
 #define BRAVOTOWER_STATE_OUTRO                14
 
+// The world story a broadcast airs (TvWorldNews_BufferStory's result). Spec: .product/specs/tv-world-news.md.
+#define TV_STORY_NONE           0
+#define TV_STORY_TRAINER        1   // STR_VAR_1 trainer, STR_VAR_2 haunt
+#define TV_STORY_LEGENDARY      2   // STR_VAR_1 place
+#define TV_STORY_HARBOR_DAY     3   // STR_VAR_1 ship, STR_VAR_2 port, STR_VAR_3 next port
+#define TV_STORY_HARBOR_NIGHT   4   // the same
+#define TV_STORY_BADGE          5   // STR_VAR_1 region, STR_VAR_2 badge
+#define TV_STORY_LEAGUE         6   // STR_VAR_1 League
+
 #endif //GUARD_CONSTANTS_TV_H

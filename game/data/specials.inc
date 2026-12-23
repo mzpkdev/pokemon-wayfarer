@@ -1004,6 +1004,7 @@ gSpecials::
     def_special WildSwarms_BufferReport
     def_special NewsEvents_BufferReport
     def_special NewsEvents_ShowReport
+    def_special TvWorldNews_BufferStory
     def_special IsTVProgrammeNext
     def_special SetTVProgrammeWatched
 #endif

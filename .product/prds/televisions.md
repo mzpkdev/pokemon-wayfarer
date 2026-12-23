@@ -4,7 +4,8 @@ Implemented: Yes
 
 Specifications: [Televisions](../specs/televisions.md),
 [News events](../specs/news-events.md),
-[TV programmes](../specs/tv-programmes.md)
+[TV programmes](../specs/tv-programmes.md),
+[TV world news](../specs/tv-world-news.md)
 
 All numbers are tunable.
 
@@ -23,13 +24,19 @@ better than another's and none stays dark until the story says so.
   sale or service day in one region. On about one day in five a region with events has
   one. It's on all day whether or not you watch, and the region's TVs announce it from two
   days before.
-- **The news is local.** A TV never reports another region's swarms or events: they'd
-  need a long trip to reach, so the news sticks to what's around you.
+- **Then one story about the region:** a well-known trainer seen nearby, a rumour of a
+  legendary's cry, or a ship calling at a port. For two days after you win a badge or a
+  League, every TV in every region leads with that instead. See
+  [TV world news](tv-world-news.md).
+- **The news is local.** A TV never reports another region's swarms, events or stories:
+  they'd need a long trip to reach, so the news sticks to what's around you. Your own wins
+  are the one exception: your fame travels.
 - **Then one programme, if one is on the air:** Gabby and Ty's, an interview you gave, or
   another of your own shows from the original game. One airs on each visit to a map, on any
   TV.
-- **You can watch as often as you like.** The news only changes with the day, and when an
-  event's message turns to "ends today" at 20:00.
+- **You can watch as often as you like.** The news only changes with the day, when the
+  world story stops being true, and when an event's message turns to "ends today" at
+  20:00.
 - **No region is special.** TVs, events and programmes follow the same rules everywhere;
   only each region's lists differ.
 
@@ -58,7 +65,8 @@ better than another's and none stays dark until the story says so.
 - **Scenes on a home TV come first.** The Latias and Latios news flash in Littleroot, and
   the film in Red's house until a Kanto player's first battle.
 - **Older saves:** an event or mass outbreak queued by the original game's schedule never
-  happens, and no save space is added.
+  happens. The world story's record of your newest win takes 12 bytes; a save from before
+  it never reports a win from before.
 
 ## Playtesting
 

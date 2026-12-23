@@ -79,6 +79,9 @@ void Ferry_OnMinute(void);
 // ---- Scripts: berths and boarding ----
 u16 Ferry_GetBerthShip(void);              // the ship the sailor here offers now, FERRY_SHIP_NONE if none
 u16 Ferry_GetPortShip(u8 port);            // the same at a given port's berth
+u8 Ferry_GetPortShipAt(u8 port, u8 hour);  // the same at an hour of today
+const u8 *Ferry_GetPortName(u8 port);
+u8 Ferry_PortRegion(u8 port);              // WILD_SWARM_REGION_*
 u16 Ferry_GetBerthPort(void);
 bool8 Ferry_BerthNeedsRespawn(u8 shownPlusOne, u8 ship);
 u16 Ferry_BufferNextShip(void);            // STR_VAR_1 ship, STR_VAR_2 hour; FALSE if no ship ever calls
