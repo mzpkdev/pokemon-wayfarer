@@ -148,7 +148,12 @@ Route17_Text_BikerCharlesAfterBattle:
 	.string "Take it easy!$"
 
 Route17_Text_RileyRegister:
+#if IS_WAYFARER
+	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	.string "Not bad, kid!$"
+#else
 	.string "Not bad for a JOHTO kid!$"
+#endif
 
 Route17_Text_RileyRematchIntro:
 #if IS_WAYFARER

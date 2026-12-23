@@ -198,7 +198,7 @@ MauvilleCity_BikeShop_Text_ExplainBikesChooseWhichOne:
 	@ True for any origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
 	.string "RYDEL: Hm, hm… … … … …\p"
 	.string "You're saying that you came all this\n"
-	.string "way on foot?\p"
+	.string "way in those SHOES?\p"
 #else
 	.string "RYDEL: Hm, hm… … … … …\p"
 	.string "You're saying that you came all this\n"
