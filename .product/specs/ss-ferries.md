@@ -544,9 +544,14 @@ a League win. The Wayfarer branch drops the `FLAG_SYS_GAME_CLEAR` check:
 | Stern's Shipyard sign | `SlateportCity_EventScript_SternsShipyardSign` | `SlateportCity_Text_SternsShipyardFerryComplete` (boarding at the harbor); the "Wanted" and "nears completion" lines are unused |
 | Lilycove harbor sign | `LilycoveCity_EventScript_HarborSign` | `LilycoveCity_Text_HarborSign` |
 | Lilycove harbor sailor (not the attendant) | `LilycoveCity_Harbor_EventScript_Sailor` | `LilycoveCity_Harbor_Text_SailorFerryAvailable` |
-| Capt. Stern, Slateport Harbor (after the submarine theft) | `SlateportCity_Harbor_EventScript_CaptSternFerryOrScannerComment` | `SlateportCity_Harbor_Text_FinishedMakingFerry` ("We finally finished making the ferry…"), after his Scanner trade lines as in Emerald |
+| Capt. Stern, Slateport Harbor (once he's done with the submarine: `FLAG_RECEIVED_HM_DIVE`, or Aqua's escape, his remark on it and `FLAG_BADGE07_GET`) | `SlateportCity_Harbor_EventScript_CaptSternFerryOrScannerComment` | `SlateportCity_Harbor_Text_FinishedMakingFerry`, after his Scanner trade lines as in Emerald |
 | Oceanic Museum 2F model of the Tidal | `SlateportCity_OceanicMuseum_2F_Text_SSTidalReplica` | A Wayfarer line: "A scale replica of the ship built at STERN'S SHIPYARD." |
 | Dock, Stern's Shipyard 1F | `SlateportCity_SternsShipyard_1F_EventScript_Dock` | Until `FLAG_DELIVERED_DEVON_GOODS`, his Devon Goods lines as in Emerald, League win or not. After it, `SlateportCity_SternsShipyard_1F_Text_FerryIsReady` in place of asking for a veteran sailor |
+
+The Tidal has sailed all game, so the reused lines for Capt. Stern, Dock and
+the Lilycove sailor have Wayfarer wording without Emerald's "finally": Stern
+calls her the pride of the shipyard, Dock calls her a marvel of technology, and
+the sailor says she keeps the sailors busy.
 
 ### Region and saves
 

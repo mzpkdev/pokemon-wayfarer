@@ -189,8 +189,9 @@ don't show ships, and nothing ashore shows who's aboard.
 
 The S.S. Tidal is in service from the start, so Hoenn's harbor signs, the
 Stern's Shipyard sign, Capt. Stern, its designer Dock, the Oceanic Museum's
-model of it and the Lilycove harbor sailor talk about it as a running ferry, not one still being built. Dock's lines about the
-Devon Goods stay until they are delivered.
+model of it and the Lilycove harbor sailor talk about it as a running ferry,
+not one still being built. Dock's lines about the Devon Goods stay until they
+are delivered.
 
 ## Boundaries
 

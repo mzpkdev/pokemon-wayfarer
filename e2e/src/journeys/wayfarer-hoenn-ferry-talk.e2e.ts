@@ -63,7 +63,7 @@ describe("Wayfarer Hoenn: talk about the S.S. Tidal", () => {
         await readAbove(game, "slateport-city", 24, 13, "delightful cruise")
         await readAbove(game, "slateport-city", 23, 39, "Boarding of the")
         await readAbove(game, "lilycove-city", 6, 31, "delightful cruise")
-        await readAbove(game, "lilycove-city-harbor", 3, 14, "finally in")
+        await readAbove(game, "lilycove-city-harbor", 3, 14, "keeps us")
         await readAbove(game, "slateport-oceanic-museum-2f", 3, 8, "ship built")
       } finally {
         await game.close()
@@ -72,13 +72,13 @@ describe("Wayfarer Hoenn: talk about the S.S. Tidal", () => {
   )
 
   it(
-    "has Dock say the ferry is ready once the Devon Goods are delivered",
+    "has Dock praise the S.S. Tidal once the Devon Goods are delivered",
     { timeout: 180_000 },
     async () => {
       // Until then he keeps his Devon Goods lines, League win or not.
       const game = await startInHoenn({ hoennDeliveredDevonGoods: true })
       try {
-        await readAbove(game, "slateport-sterns-shipyard-1f", 5, 6, "finally ready")
+        await readAbove(game, "slateport-sterns-shipyard-1f", 5, 6, "is a marvel")
       } finally {
         await game.close()
       }

@@ -113,9 +113,15 @@ SlateportCity_SternsShipyard_1F_Text_CouldUseAdviceFromVeteran:
 	.string "who knows the seas…$"
 
 SlateportCity_SternsShipyard_1F_Text_FerryIsReady:
+#if IS_WAYFARER
+	@ The Tidal has sailed from the start, so no "finally" (.product/specs/ss-ferries.md#hoenn-ferry-talk).
+	.string "DOCK: The S.S. TIDAL is a marvel\n"
+	.string "of technology!\p"
+#else
 	.string "DOCK: The ferry is finally ready!\p"
 	.string "The new S.S. TIDAL is truly a marvel\n"
 	.string "of technology!\p"
+#endif
 	.string "But, I get the feeling that we can\n"
 	.string "make something even better.\p"
 	.string "You know, there's never an end to\n"

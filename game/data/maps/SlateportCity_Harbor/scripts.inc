@@ -625,12 +625,22 @@ SlateportCity_Harbor_Text_WontBeLongBeforeWeFinishFerry:
 	.string "making the ferry!$"
 
 SlateportCity_Harbor_Text_FinishedMakingFerry:
+#if IS_WAYFARER
+	@ The Tidal has sailed from the start, so no "finally" (.product/specs/ss-ferries.md#hoenn-ferry-talk).
+	.string "CAPT. STERN: {PLAYER}{KUN}!\p"
+	.string "The ferry S.S. TIDAL is the pride\n"
+	.string "of our SHIPYARD.\p"
+	.string "We couldn't have built her without\n"
+	.string "all of DOCK's hard work.\p"
+	.string "Please go for a cruise on her!$"
+#else
 	.string "CAPT. STERN: {PLAYER}{KUN}!\p"
 	.string "We finally finished making the ferry\n"
 	.string "S.S. TIDAL!\p"
 	.string "We couldn't have done it without\n"
 	.string "all of DOCK's hard work.\p"
 	.string "Please go for a short cruise on it!$"
+#endif
 
 SlateportCity_Harbor_Text_WouldYouTradeScanner:
 	.string "CAPT. STERN: Oh?\n"
