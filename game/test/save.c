@@ -12,7 +12,7 @@
 // 33724 plus the 12-byte ferry voyage state (S.S. ferries spec, Voyage state), plus the 8 bytes the S.S. liners'
 // 46 trainer slots add to the daily state, plus the 640-byte notable trade record pool (Notable haunts spec, Saved
 // state), appended last so an older save reads its zeroed bytes as free records.
-#define T_POKEMONSTORAGE_SIZE 34384
+#define T_POKEMONSTORAGE_SIZE 34396
 #else
 #define T_POKEMONSTORAGE_SIZE 34144
 #endif
@@ -65,9 +65,11 @@ TEST("Wayfarer PC storage has 13 boxes and holds the world state")
     EXPECT_LE(offsetof(struct PokemonStorage, wayfarerWorld) + sizeof(struct WayfarerWorldState), sizeof(struct PokemonStorage));
     EXPECT_EQ(storageSectorBytes, 35712);
     EXPECT_LE(sizeof(struct PokemonStorage), storageSectorBytes);
-    // The notable trade records are the last field, so older saves keep every other field in place.
-    EXPECT_EQ(offsetof(struct PokemonStorage, notableTradedSlots) + sizeof(gPokemonStoragePtr->notableTradedSlots),
-              sizeof(struct PokemonStorage));
+    // New fields go last, so older saves keep every other field in place: the notable trade records, then TV world
+    // news's deed record (.product/specs/tv-world-news.md#saved-record).
+    EXPECT_EQ(offsetof(struct PokemonStorage, tvWorldNews),
+              offsetof(struct PokemonStorage, notableTradedSlots) + sizeof(gPokemonStoragePtr->notableTradedSlots));
+    EXPECT_EQ(offsetof(struct PokemonStorage, tvWorldNews) + sizeof(struct TvWorldNewsRecord), sizeof(struct PokemonStorage));
 }
 #endif
 

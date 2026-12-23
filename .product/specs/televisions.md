@@ -25,15 +25,20 @@ plays, in order:
    reported today. Check in again tomorrow!"
 2. **News event.** When the region has an event today or in the next two days, its news as
    [News events](news-events.md#the-news) defines it.
-3. **One programme,** when one is on the air and none has aired on this map visit, as
+3. **World story.** One story about the region, or the player's own new badge or League
+   win, as [TV world news](tv-world-news.md) defines it. "In other news…" opens it when no
+   news event came first.
+4. **One programme,** when one is on the air and none has aired on this map visit, as
    [TV programmes](tv-programmes.md) defines it.
 
-Other regions' swarms and events are never reported. On a map in none of the regions, the
-news has no swarm and no event.
+Other regions' swarms, events and world stories are never reported; the player's own deed
+is the one story that airs everywhere. On a map in none of the regions, the news has no
+swarm, no event, and no world story other than the player's deed.
 
 Then the screen goes dark. The news is the same on every viewing, except that an event's
-message changes at 20:00, and it works the same from the first day of a new game, in every
-region.
+message changes at 20:00, and the world story follows what is true when it airs (see
+[TV world news](tv-world-news.md#picking-the-story)). It works the same from the first day
+of a new game, in every region.
 
 A television with a script of its own shows only that script's lines.
 

@@ -51,6 +51,8 @@ enum DailyRollKind
     DAILY_ROLL_SWARM_PICK,      // which of its list
     DAILY_ROLL_NEWS_EVENT,      // whether a region has a news event (daily swarms)
     DAILY_ROLL_NEWS_EVENT_PICK, // which of its list
+    DAILY_ROLL_TV_STORY_KIND,   // which kind of world story a region's TVs air (TV world news)
+    DAILY_ROLL_TV_STORY_PICK,   // which subject of that kind
 };
 
 // Shape of a spot row's attrs.

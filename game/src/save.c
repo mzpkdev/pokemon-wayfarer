@@ -117,6 +117,8 @@ STATIC_ASSERT(sizeof(struct NotableHauntState) == 105, NotableHauntStateSize);
 STATIC_ASSERT(NOTABLE_HAUNT_COUNT < 128, NotableHauntNumberBits);
 // Traded-slot records (roadmap notable-haunts.md#saved-state): 37 bytes of fields and 3 reserved zero bytes.
 STATIC_ASSERT(sizeof(struct NotableTradedSlot) == 40, NotableTradedSlotSize);
+// TV world news: the deed snapshot (.product/specs/tv-world-news.md#saved-record).
+STATIC_ASSERT(sizeof(struct TvWorldNewsRecord) == 12, TvWorldNewsRecordSize);
 STATIC_ASSERT(sizeof(struct PokemonStorage) <= 35712, WayfarerPokemonStorageSectorAllocation);
 STATIC_ASSERT(TOTAL_BOXES_COUNT == 13, WayfarerPcBoxCount);
 STATIC_ASSERT(sizeof(struct WayfarerWorldRecord) == 8, WayfarerWorldRecordSize);

@@ -6,6 +6,7 @@
 
 #include "global.h"
 #include "wayfarer_ferry.h"
+#include "wayfarer_swarms.h"
 #include "notable_haunt_walk.h"
 
 #if IS_WAYFARER
@@ -412,14 +413,19 @@ static bool8 IsBerthClosed(u8 port)
     return port == FERRY_PORT_SLATEPORT && VarGet(FERRY_SLATEPORT_HARBOR_STATE_VAR) == 1;
 }
 
-// What the berth shows now. The maiden voyage keeps Olivine's Aqua in the water whatever the table says.
-static u8 GetShownShip(u8 port)
+// What the berth shows at an hour. The maiden voyage keeps Olivine's Aqua in the water whatever the table says.
+static u8 GetShownShipAt(u8 port, u8 hour)
 {
     if (IsBerthClosed(port))
         return FERRY_SHIP_NONE;
     if (port == FERRY_PORT_OLIVINE && Ferry_IsMaidenVoyagePending())
         return FERRY_SHIP_AQUA;
-    return Ferry_ShipAt(port, GetTimeOfDayHours());
+    return Ferry_ShipAt(port, hour);
+}
+
+static u8 GetShownShip(u8 port)
+{
+    return GetShownShipAt(port, GetTimeOfDayHours());
 }
 
 u16 Ferry_GetBerthPort(void)
@@ -433,14 +439,21 @@ u16 Ferry_GetBerthShip(void)
     return Ferry_GetPortShip(GetBerthPort());
 }
 
-// The ship the sailor at this port's berth offers now, wherever the player is.
-u16 Ferry_GetPortShip(u8 port)
+// The ship the sailor at this port's berth offers at an hour, wherever the player is. None of the overrides
+// depends on the hour.
+u8 Ferry_GetPortShipAt(u8 port, u8 hour)
 {
-    if (port == FERRY_PORT_NONE || IsBerthClosed(port))
+    if (port >= FERRY_PORT_COUNT || IsBerthClosed(port))
         return FERRY_SHIP_NONE;
     if (port == FERRY_PORT_VERMILION && Voyage()->annePending && Voyage()->ship == FERRY_SHIP_NONE)
         return FERRY_SHIP_ANNE;
-    return GetShownShip(port);
+    return GetShownShipAt(port, hour);
+}
+
+// The ship the sailor at this port's berth offers now, wherever the player is.
+u16 Ferry_GetPortShip(u8 port)
+{
+    return Ferry_GetPortShipAt(port, GetTimeOfDayHours());
 }
 
 // The Anne is 128x64 (four rows tall), the Aqua and the Tidal 96x40. Anchored on the Aqua's tile she would cover
@@ -575,6 +588,28 @@ void Ferry_RefreshAnneWarp(void)
 static const u8 *GetPortName(u8 port)
 {
     return port < FERRY_PORT_COUNT ? sPorts[port].name : sNameNone;
+}
+
+const u8 *Ferry_GetPortName(u8 port)
+{
+    return GetPortName(port);
+}
+
+// The region each port belongs to (TV world news).
+static const u8 sPortRegions[FERRY_PORT_COUNT] =
+{
+    [FERRY_PORT_OLIVINE]      = WILD_SWARM_REGION_JOHTO,
+    [FERRY_PORT_VERMILION]    = WILD_SWARM_REGION_KANTO,
+    [FERRY_PORT_SLATEPORT]    = WILD_SWARM_REGION_HOENN,
+    [FERRY_PORT_LILYCOVE]     = WILD_SWARM_REGION_HOENN,
+    [FERRY_PORT_ONE_ISLAND]   = WILD_SWARM_REGION_SEVII,
+    [FERRY_PORT_SEVEN_ISLAND] = WILD_SWARM_REGION_SEVII,
+    [FERRY_PORT_MELEMELE]     = WILD_SWARM_REGION_ALOLA,
+};
+
+u8 Ferry_PortRegion(u8 port)
+{
+    return port < FERRY_PORT_COUNT ? sPortRegions[port] : WILD_SWARM_REGION_COUNT;
 }
 
 void Ferry_BufferPortName(u8 port)

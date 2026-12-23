@@ -350,6 +350,15 @@ class SourceBoundaryTests(unittest.TestCase):
             "VAR_GOLDENROD_CITY_STATE": "other",
             # Only Baoba's HnS Safari Zone Gate writes it, on its engine id; the regional starter gifts read that id
             "VAR_BAOBA_QUEST_STATE": "other",
+            # TV world news reads HnS encounters and gates that only HnS scripts write, on their engine ids; the Emerald
+            # names of the same ids belong to retired copies (Navel Rock, Birth Island) or to Emerald-only state
+            "FLAG_BATTLED_DEOXYS": "other",
+            "FLAG_CAUGHT_HO_OH": "other",
+            "FLAG_CAUGHT_LUGIA": "other",
+            "FLAG_DEFEATED_DEOXYS": "other",
+            "VAR_AZALEA_TOWN_STATE": "other",
+            "VAR_SAFARI_ZONE_GATE_STATE": "other",
+            "VAR_SUICUNE_ENCOUNTERS": "other",
             # Battle Frontier, Battle Tent and Trainer Hill facility state is shared with the engine by rule
             # (ENGINE_SHARED_STATE), so it needs no entry here
             # Pokenav match-call and rematch tables: the HNS contacts read engine ids, the Scott/Hoenn rows already use HOENN_FLAG_ID

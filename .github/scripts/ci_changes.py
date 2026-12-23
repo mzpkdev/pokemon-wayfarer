@@ -40,6 +40,7 @@ BUILD_INPUT_DOCS = frozenset({
     ".product/specs/regional-starter-gifts.md",
     ".product/specs/ss-ferries.md",
     ".product/specs/televisions.md",
+    ".product/specs/tv-world-news.md",
     ".product/specs/tv-programmes.md",
     ".product/specs/wayfarer-hoenn-content-port.md",
     ".product/specs/wayfarer-regional-start-choice.md",

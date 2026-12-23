@@ -35,12 +35,46 @@ EventScript_PokemonNewsNoSwarm:
 	msgbox PokemonNews_Text_NoSwarm, MSGBOX_DEFAULT
 EventScript_PokemonNewsEvent:
 	specialvar VAR_RESULT, NewsEvents_BufferReport
-	goto_if_eq VAR_RESULT, FALSE, EventScript_PokemonNewsEnd
+	goto_if_eq VAR_RESULT, FALSE, EventScript_PokemonNewsNoEvent
 	msgbox PokemonNews_Text_InOtherNews, MSGBOX_DEFAULT
 	special NewsEvents_ShowReport
 	waitmessage
 	waitbuttonpress
+	specialvar VAR_RESULT, TvWorldNews_BufferStory
+	goto EventScript_PokemonNewsStory
+@ One world story about the TV's region, or the player's own new badge or League win
+@ (.product/specs/tv-world-news.md). "In other news…" opens it when no event came first.
+EventScript_PokemonNewsNoEvent:
+	specialvar VAR_RESULT, TvWorldNews_BufferStory
+	goto_if_eq VAR_RESULT, TV_STORY_NONE, EventScript_PokemonNewsEnd
+	msgbox PokemonNews_Text_InOtherNews, MSGBOX_DEFAULT
+EventScript_PokemonNewsStory:
+	switch VAR_RESULT
+	case TV_STORY_TRAINER, EventScript_PokemonNewsTrainer
+	case TV_STORY_LEGENDARY, EventScript_PokemonNewsLegendary
+	case TV_STORY_HARBOR_DAY, EventScript_PokemonNewsHarborDay
+	case TV_STORY_HARBOR_NIGHT, EventScript_PokemonNewsHarborNight
+	case TV_STORY_BADGE, EventScript_PokemonNewsBadge
+	case TV_STORY_LEAGUE, EventScript_PokemonNewsLeague
 EventScript_PokemonNewsEnd:
+	return
+EventScript_PokemonNewsTrainer:
+	msgbox PokemonNews_Text_TrainerSighting, MSGBOX_DEFAULT
+	return
+EventScript_PokemonNewsLegendary:
+	msgbox PokemonNews_Text_LegendaryStirring, MSGBOX_DEFAULT
+	return
+EventScript_PokemonNewsHarborDay:
+	msgbox PokemonNews_Text_HarborDay, MSGBOX_DEFAULT
+	return
+EventScript_PokemonNewsHarborNight:
+	msgbox PokemonNews_Text_HarborNight, MSGBOX_DEFAULT
+	return
+EventScript_PokemonNewsBadge:
+	msgbox PokemonNews_Text_RisingBadge, MSGBOX_DEFAULT
+	return
+EventScript_PokemonNewsLeague:
+	msgbox PokemonNews_Text_RisingLeague, MSGBOX_DEFAULT
 	return
 
 EventScript_TurnOffWatchedTV::
@@ -61,6 +95,35 @@ PokemonNews_Text_NoSwarm:
 
 PokemonNews_Text_InOtherNews:
 	.string "In other news…$"
+
+PokemonNews_Text_TrainerSighting:
+	.string "Trainer sightings! {STR_VAR_1}\n"
+	.string "has been spotted at\p"
+	.string "{STR_VAR_2} today.$"
+
+PokemonNews_Text_LegendaryStirring:
+	.string "Hikers report a strange cry\n"
+	.string "echoing from {STR_VAR_1}…$"
+
+PokemonNews_Text_HarborDay:
+	.string "Harbor report! The {STR_VAR_1}\n"
+	.string "calls at {STR_VAR_2} today,\p"
+	.string "bound for {STR_VAR_3}.$"
+
+PokemonNews_Text_HarborNight:
+	.string "Harbor report! The {STR_VAR_1}\n"
+	.string "calls at {STR_VAR_2} tonight,\p"
+	.string "bound for {STR_VAR_3}.$"
+
+PokemonNews_Text_RisingBadge:
+	.string "Big news from {STR_VAR_1}!\n"
+	.string "A young trainer named {PLAYER}\p"
+	.string "has won the {STR_VAR_2}!$"
+
+PokemonNews_Text_RisingLeague:
+	.string "Big news from the {STR_VAR_1}!\n"
+	.string "A young trainer named {PLAYER}\p"
+	.string "has won it all!$"
 #endif
 
 EventScript_TryDoTVShow::

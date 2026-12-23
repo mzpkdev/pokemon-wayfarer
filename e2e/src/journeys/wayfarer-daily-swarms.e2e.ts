@@ -150,8 +150,8 @@ describe.sequential("Wayfarer TV news and daily swarms", () => {
     expect(today).toContain("In other news")
     expect(today).toContain("clear-out sale has finally arrived!")
     expect(await hoenn(saleDay - 1)).toContain("clear-out sale will be in just this many days: 1!")
+    // Johto's TV may add its own world story (tv-world-news.md), but never Hoenn's sale.
     const johto = await news(saleDay, tvs[0])
-    expect(johto).not.toContain("In other news")
     expect(johto).not.toContain("clear-out sale")
   })
 
