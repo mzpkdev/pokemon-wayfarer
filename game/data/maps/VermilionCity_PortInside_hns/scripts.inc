@@ -6,11 +6,12 @@ VermilionPortIndoor_EventScript_Teacher::
 	end
 VermilionPortIndoor_EventScript_Nerd::
 #if IS_WAYFARER
-	specialvar VAR_RESULT, WayfarerIsJohtoOrigin
-	goto_if_eq VAR_RESULT, FALSE, VermilionPortIndoor_EventScript_NerdNotJohto
-#endif
+	@ One line for every origin and order of play (.product/specs/wayfarer-regional-start-choice.md#origin-neutral-townsfolk).
+	goto VermilionPortIndoor_EventScript_NerdNotJohto
+#else
 	msgbox VermilionPort_Text_SuperNerd, MSGBOX_NPC
 	end
+#endif
 
 VermilionPortIndoor_EventScript_NerdNotJohto::
 	msgbox VermilionPort_Text_SuperNerdNotJohto, MSGBOX_NPC

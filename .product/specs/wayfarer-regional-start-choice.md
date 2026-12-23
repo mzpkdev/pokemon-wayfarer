@@ -349,6 +349,8 @@ version, true for any origin and order of play, with no origin check:
 | Biker Harris, Route 8 | `Route8_Text_BikerHarrisAfter` | "Wiped out by some punk kid…" |
 | Route 38 gate officer | `Route38_Text_EcruteakGateOfficer` (`Gate_EcruteakCity_Route38_hns`) | Ecruteak is right next door; you look like you've been on the road a while |
 | New Sinjoh Celebi request | `NewSinjoh_House1_Text_Looking4Celebi` (first page) | "You look like you've come a long way!" |
+| Vermilion port Super Nerd | `VermilionPortIndoor_EventScript_Nerd` | Always `VermilionPort_Text_SuperNerdNotJohto` ("Thinking of sailing off somewhere?…"); no origin check |
+| Gramps, Pewter (before the Wing) | `PewterCity_EventScript_GrampsSpeech` | Always `PewterCity_Text_GrampsAway`, opening "you've got the look of a well-traveled young trainer!"; no origin check |
 | Rydel, Mauville | `MauvilleCity_BikeShop_Text_ExplainBikesChooseWhichOne` (first page) | "You came all this way in those SHOES?" in place of "from LITTLEROOT?" |
 
 Standalone builds keep the original text.
