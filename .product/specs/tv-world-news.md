@@ -74,6 +74,8 @@ A way in (`struct TvWayIn`) lists what any way there needs, not counting Fly:
 | `TV_GATE_CERULEAN_CAVE` | the guard has left the door (`FLAG_HIDE_CERULEANCAVE_GUARD`) |
 | `TV_GATE_JOHTO_SAFARI` | the player has met Baoba at the gate (`VAR_SAFARI_ZONE_GATE_STATE` at least 4) |
 | `TV_GATE_FRONTIER` | Scott's invitation, which opens the Lilycove charter (`Ferry_IsBattleFrontierInvited`) |
+| `TV_GATE_MT_SILVER` | Oak has sent the Reception Gate's Mt. Silver guard away (`FLAG_INDIGOJUNCTION_HIDE_SILVER_GUARD`, at 8 Kanto badges) |
+| `TV_GATE_INDIGO` | the Reception Gate's north door: the Kanto guard has gone (`FLAG_INDIGOJUNCTION_HIDE_KANTO_GUARD`, once the Vermilion Snorlax is dealt with), or a Surf user for Route 27's water from Johto |
 
 Where it's unclear what a way needs, it asks for more, so a doubtful story is left out
 rather than untrue.
@@ -95,9 +97,10 @@ nothing:
 
 | Haunt | Way in |
 | --- | --- |
-| Seafoam Islands, Cinnabar shore, Cianwood shore, Tohjo Falls, Mt. Silver | Surf |
+| Seafoam Islands, Cinnabar shore, Cianwood shore, Tohjo Falls | Surf |
+| Mt. Silver | Surf, the Mt. Silver gate |
 | Cerulean Cave | Surf, the Cerulean Cave gate |
-| Victory Road, Indigo Plateau, League plaza (Kanto) | Strength |
+| Victory Road, Indigo Plateau, League plaza (Kanto) | Strength, the Indigo gate |
 | Johto Safari Zone | Surf, the Johto Safari gate |
 | Mt. Pyre, Shoal Cave | Surf |
 | Hoenn Victory Road | Surf, Waterfall |
@@ -142,7 +145,7 @@ and vars are read through the Hoenn bank (`HOENN_FLAG_ID`, `HOENN_VAR_ID`).
 | --- | --- | --- | --- | --- |
 | Kanto | Mewtwo (Cerulean Cave) | `WayfarerCeruleanCave_IsMewtwoEligible` | `FLAG_HIDE_MEWTWO` | Surf, Rock Smash, the Cerulean Cave gate |
 | Kanto | Articuno (Seafoam Islands) | `WayfarerCoast_IsArticunoEligible` | `FLAG_WAYFARER_FOUGHT_ARTICUNO` | Surf, Strength |
-| Kanto | Zapdos (Power Plant) | `WayfarerPowerPlant_IsZapdosEligible` | `FLAG_WAYFARER_POWER_PLANT_ZAPDOS_RESOLVED` | Surf |
+| Kanto | Zapdos (Power Plant) | `WayfarerPowerPlant_IsZapdosEligible` | `FLAG_WAYFARER_POWER_PLANT_ZAPDOS_RESOLVED` | |
 | Kanto | Suicune (Route 25) | `VAR_SUICUNE_ENCOUNTERS` at least 6, and not hidden | | |
 | Kanto | Jirachi (Mt. Moon) | night (`FLAG_NIGHT_POKEMON` clear), or summoned and not hidden | `FLAG_CAUGHT_JIRACHI` | Surf |
 | Kanto | Deoxys (Birth Island) | `WayfarerCanSailToBirthIsland` | battled or defeated | |
@@ -150,7 +153,7 @@ and vars are read through the Hoenn bank (`HOENN_FLAG_ID`, `HOENN_VAR_ID`).
 | Johto | Lugia (Whirl Islands) | `VAR_COMPLETED_LUGIA` at least 2 | `FLAG_CAUGHT_LUGIA` | Surf, Whirlpool |
 | Johto | Ho-Oh (Tin Tower) | `VAR_COMPLETED_HO_OH` at least 2 | `FLAG_CAUGHT_HO_OH` | |
 | Johto | Celebi (Ilex Forest) | `VAR_AZALEA_TOWN_STATE` 9 with the GS Ball, or at least 10 | `FLAG_CAUGHT_CELEBI` | |
-| Johto | Moltres (Mt. Silver) | `WayfarerMtSilver_IsMoltresEligible` | `FLAG_HIDE_MOLTRES` | Surf, Waterfall |
+| Johto | Moltres (Mt. Silver) | `WayfarerMtSilver_IsMoltresEligible` | `FLAG_HIDE_MOLTRES` | Surf, Waterfall, the Mt. Silver gate |
 | Johto | Rayquaza (Embedded Tower) | always | `FLAG_HIDE_RAYQUAZA` | Surf |
 | Hoenn | Regirock (Desert Ruins) | its puzzle is done and the Bag holds the Go-Goggles | Hoenn `0x1BB` | |
 | Hoenn | Regice (Island Cave) | its puzzle is done | Hoenn `0x1BC` | Surf |

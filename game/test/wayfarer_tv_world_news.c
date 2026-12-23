@@ -13,9 +13,11 @@
 #include "region_map.h"
 #include "string_util.h"
 #include "text.h"
+#include "trainer_rating.h"
 #include "wayfarer_daily_slots.h"
 #include "wayfarer_ferry.h"
 #include "wayfarer_persistence.h"
+#include "wayfarer_sevii_story.h"
 #include "wayfarer_swarms.h"
 #include "wayfarer_tv_world_legendaries.h"
 #include "wayfarer_tv_world_news.h"
@@ -66,6 +68,19 @@ static void ResetWorld(void)
     TvWorldNews_OnMapLoad();
 }
 
+// Leaves nothing behind for later tests: no party, no pinned day, an empty record.
+static void LeaveWorld(void)
+{
+    ZeroPlayerPartyMons();
+    gPlayerPartyCount = 0;
+    gDailySlotsDebugFlags = 0;
+    gDailySlotsDebugDay = 0;
+    gDailySlotsDebugSeed = 0;
+    gPokemonStoragePtr->dailySlots.stampDay = 0;
+    TvWorldNews_InitNewGame();
+    FakeRtc_Reset();
+}
+
 static void GivePartyMonMove(u16 move)
 {
     CreateMon(&gPlayerParty[0], SPECIES_LAPRAS, 30, 0, OTID_STRUCT_PRESET(0));
@@ -100,6 +115,7 @@ TEST("TV world news: a new game or a save from before takes the snapshot and rep
     EXPECT(record->badges[1] & 1);
     for (region = 0; region <= WILD_SWARM_REGION_COUNT; region++)
         EXPECT_NE(TvWorldNews_GetStory(region), TV_STORY_BADGE);
+    LeaveWorld();
 }
 
 TEST("TV world news: a new badge leads every TV in every region for two days, then stops")
@@ -126,6 +142,7 @@ TEST("TV world news: a new badge leads every TV in every region for two days, th
     EXPECT_EQ(TvWorldNews_GetStory(WILD_SWARM_REGION_KANTO), TV_STORY_BADGE);
     PinDay(102);
     EXPECT_NE(TvWorldNews_GetStory(WILD_SWARM_REGION_KANTO), TV_STORY_BADGE);
+    LeaveWorld();
 }
 
 TEST("TV world news: a League win is the newest deed and names its League")
@@ -137,6 +154,7 @@ TEST("TV world news: a League win is the newest deed and names its League")
     EXPECT_EQ(gPokemonStoragePtr->tvWorldNews.deedKind, TV_DEED_LEAGUE);
     EXPECT_EQ(TvWorldNews_BufferStory(), TV_STORY_LEAGUE);
     EXPECT_EQ(StringCompare(gStringVar1, COMPOUND_STRING("HOENN LEAGUE")), 0);
+    LeaveWorld();
 }
 
 TEST("TV world news: a harbor report names only sailings still to come, with the ship the berth will offer")
@@ -172,6 +190,7 @@ TEST("TV world news: a harbor report names only sailings still to come, with the
     EXPECT_EQ(StringCompare(gStringVar1, COMPOUND_STRING("S.S. ANNE")), 0);
     EXPECT_EQ(StringCompare(gStringVar2, Ferry_GetPortName(FERRY_PORT_VERMILION)), 0);
     EXPECT_EQ(StringCompare(gStringVar3, Ferry_GetPortName(FERRY_PORT_ONE_ISLAND)), 0);
+    LeaveWorld();
 }
 
 TEST("TV world news: a ship not yet in service is never reported")
@@ -179,6 +198,7 @@ TEST("TV world news: a ship not yet in service is never reported")
     ResetWorld();
     // Before the captain's reward the Anne doesn't sail, so One Island and Melemele have no sailing.
     EXPECT_EQ(TvWorldNews_PickSubject(TV_KIND_HARBOR, WILD_SWARM_REGION_ALOLA), TV_NO_SUBJECT);
+    LeaveWorld();
 }
 
 TEST("TV world news: a legendary is rumoured only while it waits, not resting and not settled")
@@ -200,6 +220,7 @@ TEST("TV world news: a legendary is rumoured only while it waits, not resting an
     EXPECT_EQ(TvWorldNews_PickSubject(TV_KIND_STIRRING, WILD_SWARM_REGION_JOHTO), TV_NO_SUBJECT);
     FlagClear(FLAG_CAUGHT_HO_OH);
     VarSet(VAR_COMPLETED_HO_OH, 0);
+    LeaveWorld();
 }
 
 TEST("TV world news: a place is named only once the player can get there")
@@ -213,6 +234,26 @@ TEST("TV world news: a place is named only once the player can get there")
     EXPECT_EQ(TvWorldNews_PickSubject(TV_KIND_STIRRING, WILD_SWARM_REGION_JOHTO), TV_NO_SUBJECT);
     GivePartyMonMove(MOVE_SURF);
     EXPECT_EQ(TvWorldNews_PickSubject(TV_KIND_STIRRING, WILD_SWARM_REGION_JOHTO), rayquaza);
+    LeaveWorld();
+}
+
+TEST("TV world news: Mt. Silver is named only once Oak has sent its guard away")
+{
+    u16 moltres;
+
+    ResetWorld();
+    moltres = FindStirring(FLAG_REST_MOLTRES_HNS);
+    ASSUME(moltres != TV_NO_SUBJECT);
+    FlagSet(FLAG_HIDE_RAYQUAZA); // the Embedded Tower is settled, so Moltres is Johto's only candidate
+    SetTrainerRating(WAYFARER_BIRD_CAPTURE_TR);
+    GivePartyMonMove(MOVE_SURF);
+    SetMonMoveSlot(&gPlayerParty[0], MOVE_WATERFALL, 1);
+    // Surf and Waterfall are ready, but the Reception Gate's guard still blocks Route 28.
+    EXPECT_EQ(TvWorldNews_PickSubject(TV_KIND_STIRRING, WILD_SWARM_REGION_JOHTO), TV_NO_SUBJECT);
+    FlagSet(FLAG_INDIGOJUNCTION_HIDE_SILVER_GUARD);
+    EXPECT_EQ(TvWorldNews_PickSubject(TV_KIND_STIRRING, WILD_SWARM_REGION_JOHTO), moltres);
+    SetTrainerRating(0);
+    LeaveWorld();
 }
 
 TEST("TV world news: the day's story stays put while other subjects come and go")
@@ -239,6 +280,7 @@ TEST("TV world news: the day's story stays put while other subjects come and go"
     VarSet(HOENN_VAR_ID(0x40A0), 0);
     EXPECT_GT(checked, 0);
     EXPECT_EQ(changed, 0);
+    LeaveWorld();
 }
 
 static u32 CountWideLines(const u8 *const *lines, u32 count)
@@ -262,7 +304,18 @@ TEST("TV world news: every story's lines fit the message box with every name it 
     const u8 *const harborLines[] = { COMPOUND_STRING("Harbor report! The {STR_VAR_1}"), COMPOUND_STRING("calls at {STR_VAR_2} tonight,"), COMPOUND_STRING("bound for {STR_VAR_3}.") };
     const u8 *const risingLines[] = { COMPOUND_STRING("Big news from the {STR_VAR_1}!"), COMPOUND_STRING("A young trainer named {PLAYER}"), COMPOUND_STRING("has won the {STR_VAR_2}!") };
     static const u8 widestName[] = _("WWWWWWW");
-    u32 wide = 0, i, ship, port;
+    const u8 *const badges[] =
+    {
+        COMPOUND_STRING("BOULDER BADGE"), COMPOUND_STRING("CASCADE BADGE"), COMPOUND_STRING("THUNDER BADGE"),
+        COMPOUND_STRING("RAINBOW BADGE"), COMPOUND_STRING("SOUL BADGE"), COMPOUND_STRING("MARSH BADGE"),
+        COMPOUND_STRING("VOLCANO BADGE"), COMPOUND_STRING("EARTH BADGE"), COMPOUND_STRING("ZEPHYR BADGE"),
+        COMPOUND_STRING("HIVE BADGE"), COMPOUND_STRING("PLAIN BADGE"), COMPOUND_STRING("FOG BADGE"),
+        COMPOUND_STRING("STORM BADGE"), COMPOUND_STRING("MINERAL BADGE"), COMPOUND_STRING("GLACIER BADGE"),
+        COMPOUND_STRING("RISING BADGE"), COMPOUND_STRING("STONE BADGE"), COMPOUND_STRING("KNUCKLE BADGE"),
+        COMPOUND_STRING("DYNAMO BADGE"), COMPOUND_STRING("HEAT BADGE"), COMPOUND_STRING("BALANCE BADGE"),
+        COMPOUND_STRING("FEATHER BADGE"), COMPOUND_STRING("MIND BADGE"), COMPOUND_STRING("RAIN BADGE"),
+    };
+    u32 wide = 0, i, ship, port, badge;
 
     ResetWorld();
     StringCopy(gSaveBlock2Ptr->playerName, widestName);
@@ -292,16 +345,20 @@ TEST("TV world news: every story's lines fit the message box with every name it 
             wide += CountWideLines(harborLines, ARRAY_COUNT(harborLines));
         }
     }
-    // The League line is the wider of the two openings; every badge and League name goes through both.
+    // Every badge and League name goes through both openings; the League one is the wider.
     for (i = 0; i < 3; i++)
     {
         const u8 *const names[] = { COMPOUND_STRING("INDIGO PLATEAU"), COMPOUND_STRING("SEVII MASTERS"), COMPOUND_STRING("HOENN LEAGUE") };
 
         StringCopy(gStringVar1, names[i]);
-        StringCopy(gStringVar2, COMPOUND_STRING("VOLCANO BADGE"));
-        wide += CountWideLines(risingLines, ARRAY_COUNT(risingLines));
+        for (badge = 0; badge < ARRAY_COUNT(badges); badge++)
+        {
+            StringCopy(gStringVar2, badges[badge]);
+            wide += CountWideLines(risingLines, ARRAY_COUNT(risingLines));
+        }
     }
     EXPECT_EQ(wide, 0);
+    LeaveWorld();
 }
 
 #endif // IS_WAYFARER

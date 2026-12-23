@@ -21,6 +21,8 @@ enum TvGate
     TV_GATE_CERULEAN_CAVE,  // the guard has left the cave door (Masters clear)
     TV_GATE_JOHTO_SAFARI,   // the player has met Baoba at the gate
     TV_GATE_FRONTIER,       // Scott's invitation, which opens the charter
+    TV_GATE_MT_SILVER,      // Oak has sent the Reception Gate's Mt. Silver guard away
+    TV_GATE_INDIGO,         // the Reception Gate's north door: the Kanto guard gone (the Snorlax), or Surf from Johto
 };
 
 struct TvWayIn
